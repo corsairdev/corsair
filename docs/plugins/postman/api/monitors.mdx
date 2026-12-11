@@ -1,0 +1,440 @@
+---
+title: "Postman API: Monitors"
+sidebarTitle: "Monitors"
+description: "Postman API reference for Monitors: 6 `postman.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Postman API reference](/plugins/postman/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`monitors.create`
+
+Create a monitor
+
+**Risk:** `write`
+
+```ts
+await corsair.postman.api.monitors.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace` | `string` | Yes | — |
+| `monitor` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="monitor full type">
+
+```text
+{
+  name: string,
+  active?: boolean,
+  notificationLimit?: number,
+  collection: string,
+  environment?: string,
+  retry?: {
+    attempts?: number
+  },
+  options?: {
+    followRedirects?: boolean,
+    requestDelay?: number,
+    requestTimeout?: number,
+    strictSSL?: boolean
+  },
+  schedule: {
+    cron?: string,
+    timezone?: string
+  },
+  distribution?: {
+    region?: us-east | us-west | ap-southeast | ca-central | eu-central | sa-east | uk | us-east-staticip | us-west-staticip
+  }[],
+  notifications?: {
+    onError?: {
+      email?: string
+    }[],
+    onFailure?: {
+      email?: string
+    }[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `monitor` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="monitor full type">
+
+```text
+{
+  id?: string,
+  name?: string,
+  active?: boolean,
+  uid?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`monitors.get`
+
+Get a monitor
+
+**Risk:** `read`
+
+```ts
+await corsair.postman.api.monitors.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `monitorId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `monitor` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="monitor full type">
+
+```text
+{
+  id?: string,
+  name?: string,
+  uid?: string,
+  owner?: number,
+  active?: boolean,
+  notificationLimit?: number,
+  collectionUid?: string,
+  environmentUid?: string,
+  jobId?: string,
+  options?: {
+    followRedirects?: boolean,
+    requestDelay?: number,
+    requestTimeout?: number,
+    strictSSL?: boolean
+  },
+  notifications?: {
+    onError?: any[],
+    onFailure?: any[]
+  },
+  distribution?: {
+    region?: us-east | us-west | ap-southeast | ca-central | eu-central | sa-east | uk | us-east-staticip | us-west-staticip
+  }[],
+  schedule?: {
+    cron?: string,
+    nextRun?: string,
+    timezone?: string
+  },
+  retry?: {
+    attempts?: number
+  },
+  lastRun?: {
+    status?: string,
+    startedAt?: string,
+    finishedAt?: string,
+    stats?: {
+      assertions?: any,
+      requests?: any,
+      runCount?: number,
+      errorCount?: number,
+      abortedCount?: number,
+      responseLatency?: number,
+      responseSize?: number
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`monitors.list`
+
+Get all monitors
+
+**Risk:** `read`
+
+```ts
+await corsair.postman.api.monitors.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace` | `string` | No | — |
+| `active` | `boolean` | No | — |
+| `owner` | `number` | No | — |
+| `collectionUid` | `string` | No | — |
+| `environmentUid` | `string` | No | — |
+| `cursor` | `string` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `monitors` | `object[]` | No | — |
+| `meta` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="monitors full type">
+
+```text
+{
+  id?: string,
+  name?: string,
+  active?: boolean,
+  uid?: string,
+  owner?: number,
+  collectionUid?: string,
+  environmentUid?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  nextCursor?: string | null,
+  limit?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`monitors.remove`
+
+Delete a monitor
+
+**Risk:** `destructive`
+
+```ts
+await corsair.postman.api.monitors.remove({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `monitorId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `monitor` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="monitor full type">
+
+```text
+{
+  id?: string,
+  uid?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## run
+
+`monitors.run`
+
+Run a monitor
+
+**Risk:** `write`
+
+```ts
+await corsair.postman.api.monitors.run({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `monitorId` | `string` | Yes | — |
+| `async` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `run` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="run full type">
+
+```text
+{
+  info?: {
+    jobId?: string,
+    collectionUid?: string,
+    environmentUid?: string,
+    monitorId?: string,
+    name?: string,
+    status?: string,
+    startedAt?: string,
+    finishedAt?: string
+  },
+  stats?: {
+    assertions?: {
+      total?: number,
+      failed?: number
+    },
+    requests?: {
+      total?: number,
+      failed?: number
+    },
+    runCount?: number,
+    errorCount?: number,
+    abortedCount?: number,
+    responseLatency?: number,
+    responseSize?: number
+  },
+  executions?: {
+    id?: number,
+    item?: any,
+    request?: any,
+    response?: any,
+    errors?: any[]
+  }[],
+  failures?: Record<string, any>[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`monitors.update`
+
+Update a monitor
+
+**Risk:** `write`
+
+```ts
+await corsair.postman.api.monitors.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `monitorId` | `string` | Yes | — |
+| `monitor` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="monitor full type">
+
+```text
+{
+  name?: string,
+  active?: boolean,
+  notificationLimit?: number,
+  retry?: {
+    attempts?: number
+  },
+  options?: {
+    followRedirects?: boolean,
+    requestDelay?: number,
+    requestTimeout?: number,
+    strictSSL?: boolean
+  },
+  schedule?: {
+    cron?: string,
+    timezone?: string
+  },
+  distribution?: {
+    region?: us-east | us-west | ap-southeast | ca-central | eu-central | sa-east | uk | us-east-staticip | us-west-staticip
+  }[],
+  notifications?: {
+    onError?: {
+      email?: string
+    }[],
+    onFailure?: {
+      email?: string
+    }[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `monitor` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="monitor full type">
+
+```text
+{
+  id?: string,
+  name?: string,
+  active?: boolean,
+  uid?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,315 @@
+---
+title: "noCRM API: Lead Comments"
+sidebarTitle: "Lead Comments"
+description: "noCRM API reference for Lead Comments: 4 `nocrm.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [noCRM API reference](/plugins/nocrm/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`leadComments.create`
+
+Create a comment on a lead.
+
+**Risk:** `write`
+
+```ts
+await corsair.nocrm.api.leadComments.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `leadId` | `number` | Yes | Lead's id. The identifier of the lead. |
+| `content` | `string` | Yes | Content of the comment. |
+| `userId` | `number \| string` | No | User’s email address or id to whom the comment should belong. This parameter is ignored in case of the login method to authenticate is used. (USER token) |
+| `attachments` | `object` | No | Attachment to add on the comment |
+| `activityId` | `number` | No | Activity's id to set on the comment |
+| `createdAt` | `string` | No | Change the creation date of the comment |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+{
+  filename: string,
+  contentType: string,
+  base64: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `content` | `string \| null` | No | — |
+| `commented_item` | `object \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `attachments` | `any[] \| null` | No | — |
+| `activity_id` | `any \| null` | No | — |
+| `is_pinned` | `boolean \| null` | No | — |
+| `raw_content` | `string \| null` | No | — |
+| `extended_info` | `any \| null` | No | — |
+| `reactions` | `any[] \| null` | No | — |
+| `user` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="commented_item full type">
+
+```text
+{
+  item?: string | null,
+  id?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="user full type">
+
+```text
+{
+  id?: number | string | null,
+  lastname?: string | null,
+  firstname?: string | null,
+  email?: string | null,
+  phone?: string | null,
+  mobile_phone?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`leadComments.delete`
+
+Delete a comment on a lead.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nocrm.api.leadComments.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `leadId` | `number` | Yes | Lead's id. The identifier of the lead. |
+| `id` | `number` | Yes | Comment's id. The identifier of the comment to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`leadComments.list`
+
+Retrieve all comments of a lead.
+
+**Risk:** `read`
+
+```ts
+await corsair.nocrm.api.leadComments.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `leadId` | `number` | Yes | Lead's id. The identifier of the lead. |
+| `direction` | `asc \| desc` | No | Direction for ordereing the data returned in ascending or descending. The value should be asc or desc. Default: desc. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  content?: string | null,
+  commented_item?: {
+    item?: string | null,
+    id?: number | string | null
+  } | null,
+  created_at?: string | null,
+  attachments?: {
+    id?: number | string | null,
+    name?: string | null,
+    url?: string | null,
+    permalink?: string | null,
+    content_type?: any | null,
+    kind?: string | null
+  }[] | null,
+  activity_id?: number | string | null,
+  is_pinned?: boolean | null,
+  raw_content?: string | null,
+  extended_info?: {
+    from?: string | null,
+    to?: string | null,
+    cc?: string | null,
+    subject?: string | null
+  } | null,
+  reactions?: any[] | null,
+  user?: {
+    id?: number | string | null,
+    lastname?: string | null,
+    firstname?: string | null,
+    email?: string | null,
+    phone?: string | null,
+    mobile_phone?: string | null
+  } | null,
+  activity?: {
+    id?: number | string | null,
+    name?: string | null,
+    kind?: string | null,
+    duration?: any | null,
+    icon?: string | null,
+    color?: string | null,
+    created_at?: string | null,
+    is_outcome?: boolean | null
+  } | null,
+  action_item?: {
+    type?: string | null,
+    email?: {
+      id?: number | string | null,
+      parent_item?: Record<string, any> | null,
+      to?: string | null,
+      from?: string | null,
+      from_name?: any | null,
+      cc?: string | null,
+      bcc?: string | null,
+      subject?: string | null,
+      content?: string | null,
+      threaded_content?: (string | null)[] | null,
+      has_more_content?: boolean | null,
+      sent_at?: string | null,
+      created_at?: string | null,
+      attachments?: any[] | null,
+      is_read?: boolean | null,
+      lead_id?: number | string | null,
+      status?: number | string | null,
+      scheduled_at?: string | null,
+      user?: Record<string, any> | null
+    } | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`leadComments.update`
+
+Update a comment on a lead
+
+**Risk:** `write`
+
+```ts
+await corsair.nocrm.api.leadComments.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `leadId` | `number` | Yes | Lead id. |
+| `id` | `number` | Yes | Id. |
+| `content` | `string` | Yes | Replace existing content |
+| `activityId` | `number` | No | Activity's id to set on the comment |
+| `isPinned` | `boolean` | No | Pinned the comment |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `content` | `string \| null` | No | — |
+| `commented_item` | `object \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `attachments` | `any[] \| null` | No | — |
+| `activity_id` | `number \| string \| null` | No | — |
+| `is_pinned` | `boolean \| null` | No | — |
+| `raw_content` | `string \| null` | No | — |
+| `extended_info` | `any \| null` | No | — |
+| `reactions` | `any[] \| null` | No | — |
+| `user` | `object \| null` | No | — |
+| `activity` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="commented_item full type">
+
+```text
+{
+  item?: string | null,
+  id?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="user full type">
+
+```text
+{
+  id?: number | string | null,
+  lastname?: string | null,
+  firstname?: string | null,
+  email?: string | null,
+  phone?: string | null,
+  mobile_phone?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="activity full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  kind?: string | null,
+  duration?: any | null,
+  icon?: string | null,
+  color?: string | null,
+  created_at?: string | null,
+  is_outcome?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

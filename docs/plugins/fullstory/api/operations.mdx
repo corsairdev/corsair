@@ -1,0 +1,148 @@
+---
+title: "Fullstory API: Operations"
+sidebarTitle: "Operations"
+description: "Fullstory API reference for Operations: 3 `fullstory.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Fullstory API reference](/plugins/fullstory/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`operations.cancel`
+
+Cancel Operation (POST /operations/v1/&#123;id&#125;/cancel).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fullstory.api.operations.cancel({ id: 'aHR0cHM6Ly9leGFtcGxlLmNvbS9mdWxsc3Rvcnktd2ViaG9va3M' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the initiated operation |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## getOperationStatus
+
+`operations.getOperationStatus`
+
+Get Operation (GET /operations/v1/&#123;id&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.fullstory.api.operations.getOperationStatus({ id: 'aHR0cHM6Ly9leGFtcGxlLmNvbS9mdWxsc3Rvcnktd2ViaG9va3M' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the initiated operation |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The id of the operation. |
+| `type` | `string \| null` | No | The type of the operation. |
+| `details` | `object \| null` | No | May contain additional information about the operation. See [Operation Results and Details](../operation-results-and-details) for operation specific information. |
+| `results` | `object \| null` | No | If the operation produces results and the operation completed successfully, this will contain information relevant to the type of operation. See [Operation Results and Details](../operation-results-and-details) for operation specific information. |
+| `state` | `string \| null` | No | The current state of the operation. |
+| `errorDetails` | `string \| null` | No | If the state is `FAILED`, this will contain a message describing why the operation failed. |
+| `createdAt` | `string \| null` | No | UTC RFC 3339 timestamp for when the operation was scheduled. |
+| `finishedAt` | `string \| null` | No | UTC RFC 3339 timestamp for when the operation finished, either successfully or with an error. |
+| `estimatePctComplete` | `number \| null` | No | A number from 0 to 100 that indicates an estimation of how much progress has been made on a pending operation. |
+| `step` | `string \| null` | No | Indicator of the operation's current step which can provide non-quantitative information about an operation's progress. |
+
+<AccordionGroup>
+<Accordion title="details full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="results full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`operations.list`
+
+List Operation (GET /operations/v1).
+
+**Risk:** `read`
+
+```ts
+await corsair.fullstory.api.operations.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paginationToken` | `string` | No | Optional pagination token for retrieving further results from a known state. List params should not change between consecutive paginated requests (limit is an exception). |
+| `limit` | `number` | No | Optional limit to the number of operations returned. If not specified, the max (100) operations are returned. |
+| `state` | `PENDING \| COMPLETED \| FAILED` | No | If set, filters the returned operations to include only those in the given state. |
+| `type` | `DELETE_USER \| SEARCH_EXPORT \| DELETE_SESSION \| DELETE_SEGMENT_SESSIONS \| DELETE_SEGMENT_USERS` | No | If set, filters the returned operations to include only those with the given type. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `operations` | `object[] \| null` | No | The list of matching operations up to the limit. If empty, no operations matched. |
+| `nextPaginationToken` | `string \| null` | No | If present, this pagination token can be supplied in a subsequent request to get the next batch of results. If not present, there are no further results. |
+
+<AccordionGroup>
+<Accordion title="operations full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  details?: {
+  } | null,
+  results?: {
+  } | null,
+  state?: string | null,
+  errorDetails?: string | null,
+  createdAt?: string | null,
+  finishedAt?: string | null,
+  estimatePctComplete?: number | null,
+  step?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

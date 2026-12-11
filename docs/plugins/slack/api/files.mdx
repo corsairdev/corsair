@@ -1,0 +1,916 @@
+---
+title: "Slack API: Files"
+sidebarTitle: "Files"
+description: "Slack API reference for Files: 15 `slack.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Slack API reference](/plugins/slack/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## commentsDelete
+
+`files.commentsDelete`
+
+Deletes an existing comment on a file.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.slack.api.files.commentsDelete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string` | Yes | File to delete a comment from. Example: F1234567890. |
+| `id` | `string` | Yes | The comment to delete. Example: Fc1234567890. |
+| `as_user` | `boolean` | No | Act as the person with their own Slack sign-in instead of the Corsair bot. Default false: the bot acts. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean` | Yes | — |
+
+
+
+---
+
+## delete
+
+`files.delete`
+
+Deletes a file.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.slack.api.files.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string` | Yes | ID of file to delete. |
+| `as_user` | `boolean` | No | Act as the person with their own Slack sign-in instead of the Corsair bot. Default false: the bot acts. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean` | Yes | — |
+
+
+
+---
+
+## download
+
+`files.download`
+
+Download one file's content by id (an image, PDF or any upload). Needs a token that can see the file; private channels and DMs need the user token.
+
+**Risk:** `read`
+
+```ts
+await corsair.slack.api.files.download({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string` | Yes | Slack file id such as F0CL9G3CAR2, from files[] in channels.getHistory or files.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## get
+
+`files.get`
+
+Get metadata of one file by id, not its content.
+
+**Risk:** `read`
+
+```ts
+await corsair.slack.api.files.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string` | Yes | File id such as F2147483862. |
+| `cursor` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `page` | `number` | No | — |
+| `count` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean` | Yes | — |
+| `error` | `string` | No | — |
+| `needed` | `string` | No | — |
+| `provided` | `string` | No | — |
+| `response_metadata` | `object` | No | — |
+| `file` | `object` | No | — |
+| `comments` | `object[]` | No | — |
+| `paging` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="response_metadata full type">
+
+```text
+{
+  next_cursor?: string,
+  messages?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="file full type">
+
+```text
+{
+  id: string,
+  created?: number,
+  timestamp?: number,
+  name?: string,
+  title?: string,
+  mimetype?: string,
+  filetype?: string,
+  pretty_type?: string,
+  user?: string,
+  user_team?: string,
+  editable?: boolean,
+  size?: number,
+  mode?: string,
+  is_external?: boolean,
+  external_type?: string,
+  is_public?: boolean,
+  public_url_shared?: boolean,
+  display_as_bot?: boolean,
+  username?: string,
+  url_private?: string,
+  url_private_download?: string,
+  permalink?: string,
+  permalink_public?: string,
+  channels?: string[],
+  groups?: string[],
+  ims?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="comments full type">
+
+```text
+{
+  id: string,
+  timestamp: number,
+  user: string,
+  comment: string
+}[]
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  count: number,
+  total: number,
+  page: number,
+  pages: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`files.list`
+
+List file metadata, not file content. Filter by channel, user, types or ts_from/ts_to.
+
+**Risk:** `read`
+
+```ts
+await corsair.slack.api.files.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel` | `string` | No | — |
+| `user` | `string` | No | — |
+| `types` | `string` | No | Comma-separated: all, spaces, snippets, images, gdocs, zips, pdfs. Default all. |
+| `ts_from` | `string` | No | Unix timestamp. Files created at or after it. |
+| `ts_to` | `string` | No | Unix timestamp. Files created at or before it. |
+| `show_files_hidden_by_limit` | `boolean` | No | — |
+| `team_id` | `string` | No | — |
+| `page` | `number` | No | Default 1. |
+| `count` | `number` | No | Files per page, default 100. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean` | Yes | — |
+| `error` | `string` | No | — |
+| `needed` | `string` | No | — |
+| `provided` | `string` | No | — |
+| `response_metadata` | `object` | No | — |
+| `files` | `object[]` | No | — |
+| `paging` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="response_metadata full type">
+
+```text
+{
+  next_cursor?: string,
+  messages?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="files full type">
+
+```text
+{
+  id: string,
+  created?: number,
+  timestamp?: number,
+  name?: string,
+  title?: string,
+  mimetype?: string,
+  filetype?: string,
+  pretty_type?: string,
+  user?: string,
+  user_team?: string,
+  editable?: boolean,
+  size?: number,
+  mode?: string,
+  is_external?: boolean,
+  external_type?: string,
+  is_public?: boolean,
+  public_url_shared?: boolean,
+  display_as_bot?: boolean,
+  username?: string,
+  url_private?: string,
+  url_private_download?: string,
+  permalink?: string,
+  permalink_public?: string,
+  channels?: string[],
+  groups?: string[],
+  ims?: string[]
+}[]
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  count: number,
+  total: number,
+  page: number,
+  pages: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remoteAdd
+
+`files.remoteAdd`
+
+Adds a file from a remote service
+
+**Risk:** `write`
+
+```ts
+await corsair.slack.api.files.remoteAdd({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `external_id` | `string \| number` | Yes | Creator defined GUID for the file. Example: 123456. |
+| `external_url` | `string` | Yes | URL of the remote file. Example: http://example.com/my_cloud_service_file/abc123. |
+| `title` | `string` | Yes | Title of the file being shared. Example: Danger, High Voltage!. |
+| `filetype` | `string` | No | type of file Example: doc. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean` | Yes | — |
+| `file` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+{
+  id?: string | number | null,
+  created?: string | number | null,
+  timestamp?: string | number | null,
+  name?: string | number | null,
+  title?: string | number | null,
+  mimetype?: string | number | null,
+  filetype?: string | number | null,
+  pretty_type?: string | number | null,
+  user?: string | number | null,
+  user_team?: string | number | null,
+  editable?: boolean | null,
+  size?: string | number | null,
+  mode?: string | number | null,
+  is_external?: boolean | null,
+  external_type?: string | number | null,
+  is_public?: boolean | null,
+  public_url_shared?: boolean | null,
+  display_as_bot?: boolean | null,
+  username?: string | number | null,
+  url_private?: string | number | null,
+  media_display_type?: string | number | null,
+  permalink?: string | number | null,
+  comments_count?: string | number | null,
+  is_starred?: boolean | null,
+  shares?: {
+  } | null,
+  channels?: (any | null)[] | null,
+  groups?: (any | null)[] | null,
+  ims?: (any | null)[] | null,
+  has_more_shares?: boolean | null,
+  external_id?: string | number | null,
+  external_url?: string | number | null,
+  has_rich_preview?: boolean | null,
+  file_access?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remoteGet
+
+`files.remoteGet`
+
+Retrieve information about a remote file added to Slack
+
+**Risk:** `read`
+
+```ts
+await corsair.slack.api.files.remoteGet({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `external_id` | `string \| number` | No | Creator defined GUID for the file. Example: 123456. |
+| `file` | `string` | No | Specify a file by providing its ID. Example: F2147483862. |
+| `as_user` | `boolean` | No | Read with the person's own Slack sign-in (true) or the Corsair bot (false). Default: the person's when this connection has one. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean` | Yes | — |
+| `file` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+{
+  id?: string | number | null,
+  created?: string | number | null,
+  timestamp?: string | number | null,
+  name?: string | number | null,
+  title?: string | number | null,
+  mimetype?: string | number | null,
+  filetype?: string | number | null,
+  pretty_type?: string | number | null,
+  user?: string | number | null,
+  user_team?: string | number | null,
+  editable?: boolean | null,
+  size?: string | number | null,
+  mode?: string | number | null,
+  is_external?: boolean | null,
+  external_type?: string | number | null,
+  is_public?: boolean | null,
+  public_url_shared?: boolean | null,
+  display_as_bot?: boolean | null,
+  username?: string | number | null,
+  url_private?: string | number | null,
+  media_display_type?: string | number | null,
+  permalink?: string | number | null,
+  comments_count?: string | number | null,
+  is_starred?: boolean | null,
+  shares?: {
+  } | null,
+  channels?: (any | null)[] | null,
+  groups?: (any | null)[] | null,
+  ims?: (any | null)[] | null,
+  has_more_shares?: boolean | null,
+  external_id?: string | number | null,
+  external_url?: string | number | null,
+  has_rich_preview?: boolean | null,
+  file_access?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remoteList
+
+`files.remoteList`
+
+Retrieve information about a remote file added to Slack
+
+**Risk:** `read`
+
+```ts
+await corsair.slack.api.files.remoteList({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel` | `string` | No | Filter files appearing in a specific channel, indicated by its ID. |
+| `cursor` | `string` | No | Paginate through collections of data by setting the `cursor` parameter to a `next_cursor` attribute returned by a previous request's `response_metadata`. Default value fetches the first "page" of the collection. See pagination for more detail. Example: dXNlcjpVMDYxTkZUVDI=. |
+| `limit` | `number` | No | The maximum number of items to return. Example: 20. |
+| `ts_from` | `string` | No | Filter files created after this timestamp (inclusive). Example: 123456789. |
+| `ts_to` | `string` | No | Filter files created before this timestamp (inclusive). Example: 123456789. |
+| `as_user` | `boolean` | No | Read with the person's own Slack sign-in (true) or the Corsair bot (false). Default: the person's when this connection has one. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean` | Yes | — |
+| `files` | `(any \| null)[] \| null` | No | — |
+| `response_metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="response_metadata full type">
+
+```text
+{
+  next_cursor?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remoteRemove
+
+`files.remoteRemove`
+
+Remove a remote file.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.slack.api.files.remoteRemove({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `external_id` | `string \| number` | No | Creator defined GUID for the file. Example: 123456. |
+| `file` | `string` | No | Specify a file by providing its ID. Example: F2147483862. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean` | Yes | — |
+
+
+
+---
+
+## remoteShare
+
+`files.remoteShare`
+
+Share a remote file into a channel.
+
+**Risk:** `write`
+
+```ts
+await corsair.slack.api.files.remoteShare({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channels` | `string` | Yes | Comma-separated list of channel IDs where the file will be shared. |
+| `external_id` | `string \| number` | No | The globally unique identifier (GUID) for the file, as set by the app registering the file with Slack. Either this field or `file` or both are required. Example: 123456. |
+| `file` | `string` | No | Specify a file registered with Slack by providing its ID. Either this field or `external_id` or both are required. Example: F2147483862. |
+| `as_user` | `boolean` | No | Act as the person with their own Slack sign-in instead of the Corsair bot. Default false: the bot acts. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean` | Yes | — |
+| `file` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+{
+  id?: string | number | null,
+  created?: string | number | null,
+  timestamp?: string | number | null,
+  name?: string | number | null,
+  title?: string | number | null,
+  mimetype?: string | number | null,
+  filetype?: string | number | null,
+  pretty_type?: string | number | null,
+  user?: string | number | null,
+  user_team?: string | number | null,
+  editable?: boolean | null,
+  size?: string | number | null,
+  mode?: string | number | null,
+  is_external?: boolean | null,
+  external_type?: string | number | null,
+  is_public?: boolean | null,
+  public_url_shared?: boolean | null,
+  display_as_bot?: boolean | null,
+  username?: string | number | null,
+  url_private?: string | number | null,
+  media_display_type?: string | number | null,
+  permalink?: string | number | null,
+  comments_count?: string | number | null,
+  is_starred?: boolean | null,
+  shares?: {
+  } | null,
+  channels?: (any | null)[] | null,
+  groups?: (any | null)[] | null,
+  ims?: (any | null)[] | null,
+  has_more_shares?: boolean | null,
+  external_id?: string | number | null,
+  external_url?: string | number | null,
+  has_rich_preview?: boolean | null,
+  file_access?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remoteUpdate
+
+`files.remoteUpdate`
+
+Updates an existing remote file.
+
+**Risk:** `write`
+
+```ts
+await corsair.slack.api.files.remoteUpdate({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `external_id` | `string \| number` | No | Creator defined GUID for the file. Example: 123456. |
+| `external_url` | `string` | No | URL of the remote file. Example: http://example.com/my_cloud_service_file/abc123. |
+| `file` | `string` | No | Specify a file by providing its ID. Example: F2147483862. |
+| `filetype` | `string` | No | type of file Example: doc. |
+| `title` | `string` | No | Title of the file being shared. Example: Danger, High Voltage!. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean` | Yes | — |
+| `file` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+{
+  id?: string | number | null,
+  created?: string | number | null,
+  timestamp?: string | number | null,
+  name?: string | number | null,
+  title?: string | number | null,
+  mimetype?: string | number | null,
+  filetype?: string | number | null,
+  pretty_type?: string | number | null,
+  user?: string | number | null,
+  user_team?: string | number | null,
+  editable?: boolean | null,
+  size?: string | number | null,
+  mode?: string | number | null,
+  is_external?: boolean | null,
+  external_type?: string | number | null,
+  is_public?: boolean | null,
+  public_url_shared?: boolean | null,
+  display_as_bot?: boolean | null,
+  username?: string | number | null,
+  url_private?: string | number | null,
+  media_display_type?: string | number | null,
+  permalink?: string | number | null,
+  comments_count?: string | number | null,
+  is_starred?: boolean | null,
+  shares?: {
+  } | null,
+  channels?: (any | null)[] | null,
+  groups?: (any | null)[] | null,
+  ims?: (any | null)[] | null,
+  has_more_shares?: boolean | null,
+  external_id?: string | number | null,
+  external_url?: string | number | null,
+  has_rich_preview?: boolean | null,
+  file_access?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## revokePublicURL
+
+`files.revokePublicURL`
+
+Revokes public/external sharing access for a file
+
+**Risk:** `write`
+
+```ts
+await corsair.slack.api.files.revokePublicURL({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string` | Yes | File to revoke |
+| `as_user` | `boolean` | No | Act as the person with their own Slack sign-in instead of the Corsair bot. Default false: the bot acts. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean` | Yes | — |
+
+
+
+---
+
+## search
+
+`files.search`
+
+Searches for files matching a query. Legacy search (search:read). Needs the person's own Slack sign-in (a user token).
+
+**Risk:** `read`
+
+```ts
+await corsair.slack.api.files.search({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | Search query. Example: pickleface. |
+| `count` | `number` | No | — |
+| `highlight` | `boolean` | No | Pass a value of `true` to enable query highlight markers (see below). Example: true. |
+| `page` | `number` | No | — |
+| `sort` | `string` | No | Return matches sorted by either `score` or `timestamp`. Example: timestamp. |
+| `sort_dir` | `asc \| desc` | No | Change sort direction to ascending (`asc`) or descending (`desc`). Example: asc. |
+| `team_id` | `string` | No | encoded team id to search in, required if org token is used |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `files` | `object \| null` | No | — |
+| `ok` | `boolean` | Yes | — |
+| `query` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="files full type">
+
+```text
+{
+  matches?: (any | null)[] | null,
+  pagination?: {
+  } | null,
+  paging?: {
+  } | null,
+  total?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sharedPublicURL
+
+`files.sharedPublicURL`
+
+Enables a file for public/external sharing. Needs the person's own Slack sign-in (a user token).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.slack.api.files.sharedPublicURL({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string` | Yes | File to share |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean` | Yes | — |
+
+
+
+---
+
+## upload
+
+`files.upload`
+
+Upload a file to Slack
+
+**Risk:** `write`
+
+```ts
+await corsair.slack.api.files.upload({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channels` | `string` | No | — |
+| `content` | `string` | No | — |
+| `file` | `any` | No | — |
+| `filename` | `string` | No | — |
+| `filetype` | `string` | No | — |
+| `initial_comment` | `string` | No | — |
+| `thread_ts` | `string` | No | — |
+| `title` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean` | Yes | — |
+| `error` | `string` | No | — |
+| `needed` | `string` | No | — |
+| `provided` | `string` | No | — |
+| `response_metadata` | `object` | No | — |
+| `file` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="response_metadata full type">
+
+```text
+{
+  next_cursor?: string,
+  messages?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="file full type">
+
+```text
+{
+  id: string,
+  created?: number,
+  timestamp?: number,
+  name?: string,
+  title?: string,
+  mimetype?: string,
+  filetype?: string,
+  pretty_type?: string,
+  user?: string,
+  user_team?: string,
+  editable?: boolean,
+  size?: number,
+  mode?: string,
+  is_external?: boolean,
+  external_type?: string,
+  is_public?: boolean,
+  public_url_shared?: boolean,
+  display_as_bot?: boolean,
+  username?: string,
+  url_private?: string,
+  url_private_download?: string,
+  permalink?: string,
+  permalink_public?: string,
+  channels?: string[],
+  groups?: string[],
+  ims?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,335 @@
+---
+title: "Printful API: Legacy Approval Sheets"
+sidebarTitle: "Legacy Approval Sheets"
+description: "Printful API reference for Legacy Approval Sheets: 4 `printful.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Printful API reference](/plugins/printful/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## approveDesign
+
+`legacyApprovalSheets.approveDesign`
+
+Approve a design. Printful POST /approval-sheets.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.printful.api.legacyApprovalSheets.approveDesign({ confirm_hash: 'a14e51714be01f98487fcf5131727d31', status: 'approved' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `storeId` | `string` | No | Use this to specify which store you want to use (required only for account level token). The store IDs can be retrieved with the [Get basic information about stores](#tag/Store-Information-API/operation/getStores) endpoint. |
+| `confirm_hash` | `string` | Yes | The confirm hash for the approval sheet you would like to approve. |
+| `group_hash` | `string` | No | Filters results by the group hash common to all approval sheets that relate to the same design. |
+| `status` | `approved` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | Response status code `200` |
+| `result` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  message?: string | null,
+  approval_sheet_count?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`legacyApprovalSheets.list`
+
+Retrieve a list of approval sheets. Printful GET /approval-sheets.
+
+**Risk:** `read`
+
+```ts
+await corsair.printful.api.legacyApprovalSheets.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `storeId` | `string` | No | Use this to specify which store you want to use (required only for account level token). The store IDs can be retrieved with the [Get basic information about stores](#tag/Store-Information-API/operation/getStores) endpoint. |
+| `group_hash` | `string` | No | Filters results by the group hash common to all approval sheets that relate to the same design. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | Response status code `200` |
+| `result` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  id?: number | null,
+  status?: string | null,
+  confirm_hash?: string | null,
+  group_hash?: string | null,
+  submitted_design?: string | null | null,
+  recommended_design?: string | null | null,
+  approval_sheet?: string | null,
+  placement?: string | null,
+  placement_label?: string | null,
+  product_name?: string | null,
+  product_image_url?: string | null,
+  variant_color?: string | null,
+  variant_color_code?: string | null,
+  original_artwork_url?: string | null,
+  thread_colors?: Record<string, string[]>[] | null,
+  recommended_design_rotation?: string | null,
+  advanced_embroidery_details?: {
+    digitiser_comment?: string | null,
+    additional_design_urls?: string[] | null,
+    is_unlimited_color?: boolean | null
+  } | null | null,
+  related_pending_approval_sheet_count?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  issues?: {
+    code?: number | null,
+    topic?: string | null,
+    description?: string | null
+  }[] | null,
+  recommended_options?: {
+    thread_colors?: string[] | null,
+    embroidery_type?: string | null
+  } | null,
+  item_options?: {
+    lifelike?: boolean | null,
+    embroidery_type?: string | null,
+    thread_colors?: string[] | null,
+    text_thread_colors?: string[] | null,
+    thread_colors_3d?: string[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## submitApprovalSheetBulkChanges
+
+`legacyApprovalSheets.submitApprovalSheetBulkChanges`
+
+Submit changes to an approval sheets in bulk. Printful POST /approval-sheets/bulk-changes.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.printful.api.legacyApprovalSheets.submitApprovalSheetBulkChanges({
+	message: 'Have a nice day',
+	files: [{ url: 'https://example.com/article' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `storeId` | `string` | No | Use this to specify which store you want to use (required only for account level token). The store IDs can be retrieved with the [Get basic information about stores](#tag/Store-Information-API/operation/getStores) endpoint. |
+| `group_hash` | `string` | No | Filters results by the group hash common to all approval sheets that relate to the same design. |
+| `message` | `string` | Yes | A message to send to Printful designers. Customers should use this to describe the changes they want. |
+| `files` | `object[]` | Yes | An array of images to help describe the requested changes. Consider using the mockup generator to generate these images. The array is required but can be empty if you do not want to email any images. |
+
+<AccordionGroup>
+<Accordion title="files full type">
+
+```text
+{
+  url: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | Response status code `200` |
+| `result` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  id?: number | null,
+  status?: string | null,
+  confirm_hash?: string | null,
+  group_hash?: string | null,
+  submitted_design?: string | null | null,
+  recommended_design?: string | null | null,
+  approval_sheet?: string | null,
+  placement?: string | null,
+  placement_label?: string | null,
+  product_name?: string | null,
+  product_image_url?: string | null,
+  variant_color?: string | null,
+  variant_color_code?: string | null,
+  original_artwork_url?: string | null,
+  thread_colors?: Record<string, string[]>[] | null,
+  recommended_design_rotation?: string | null,
+  advanced_embroidery_details?: {
+    digitiser_comment?: string | null,
+    additional_design_urls?: string[] | null,
+    is_unlimited_color?: boolean | null
+  } | null | null,
+  related_pending_approval_sheet_count?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  issues?: {
+    code?: number | null,
+    topic?: string | null,
+    description?: string | null
+  }[] | null,
+  recommended_options?: {
+    thread_colors?: string[] | null,
+    embroidery_type?: string | null
+  } | null,
+  item_options?: {
+    lifelike?: boolean | null,
+    embroidery_type?: string | null,
+    thread_colors?: string[] | null,
+    text_thread_colors?: string[] | null,
+    thread_colors_3d?: string[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## submitApprovalSheetChanges
+
+`legacyApprovalSheets.submitApprovalSheetChanges`
+
+Submit changes to an approval sheet. Printful POST /approval-sheets/changes.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.printful.api.legacyApprovalSheets.submitApprovalSheetChanges({
+	confirm_hash: 'a14e51714be01f98487fcf5131727d31',
+	message: 'Have a nice day',
+	files: [{ url: 'https://example.com/article' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `storeId` | `string` | No | Use this to specify which store you want to use (required only for account level token). The store IDs can be retrieved with the [Get basic information about stores](#tag/Store-Information-API/operation/getStores) endpoint. |
+| `confirm_hash` | `string` | Yes | The confirm hash for the approval sheet you would like to approve. |
+| `message` | `string` | Yes | A message to send to Printful designers. Customers should use this to describe the changes they want. |
+| `files` | `object[]` | Yes | An array of images to help describe the requested changes. Consider using the mockup generator to generate these images. The array is required but can be empty if you do not want to email any images. |
+
+<AccordionGroup>
+<Accordion title="files full type">
+
+```text
+{
+  url: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | Response status code `200` |
+| `result` | `object \| null` | No | Approval sheet |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  id?: number | null,
+  status?: string | null,
+  confirm_hash?: string | null,
+  group_hash?: string | null,
+  submitted_design?: string | null | null,
+  recommended_design?: string | null | null,
+  approval_sheet?: string | null,
+  placement?: string | null,
+  placement_label?: string | null,
+  product_name?: string | null,
+  product_image_url?: string | null,
+  variant_color?: string | null,
+  variant_color_code?: string | null,
+  original_artwork_url?: string | null,
+  thread_colors?: Record<string, string[]>[] | null,
+  recommended_design_rotation?: string | null,
+  advanced_embroidery_details?: {
+    digitiser_comment?: string | null,
+    additional_design_urls?: string[] | null,
+    is_unlimited_color?: boolean | null
+  } | null | null,
+  related_pending_approval_sheet_count?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  issues?: {
+    code?: number | null,
+    topic?: string | null,
+    description?: string | null
+  }[] | null,
+  recommended_options?: {
+    thread_colors?: string[] | null,
+    embroidery_type?: string | null
+  } | null,
+  item_options?: {
+    lifelike?: boolean | null,
+    embroidery_type?: string | null,
+    thread_colors?: string[] | null,
+    text_thread_colors?: string[] | null,
+    thread_colors_3d?: string[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

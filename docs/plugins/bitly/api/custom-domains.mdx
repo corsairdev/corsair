@@ -1,0 +1,309 @@
+---
+title: "Bitly API: Custom Domains"
+sidebarTitle: "Custom Domains"
+description: "Bitly API reference for Custom Domains: 5 `bitly.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Bitly API reference](/plugins/bitly/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`customDomains.create`
+
+Add a domain you already own to an organization and queue it for DNS verification. Set prevalidate to true to check the domain without adding it. The caller must be an organization admin. Verification runs asynchronously and takes up to 24 hours, so read GET /custom_domains for the validation_status when your user returns. The request fails when another Bitly account already holds the domain.
+
+**Risk:** `write`
+
+```ts
+await corsair.bitly.api.customDomains.create({
+	organization_guid: 'Oa1bcd234eF',
+	custom_domain: 'chauncey.ly',
+	group_guids: ['Ba1bc23dE4F'],
+	prevalidate: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_guid` | `string` | Yes | — |
+| `custom_domain` | `string` | Yes | — |
+| `group_guids` | `string[]` | No | — |
+| `prevalidate` | `boolean` | No | Check the domain without adding it. The response says whether the domain can be used, and no custom domain is created. Use this to catch a typo or a domain another account holds before you commit. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_guid` | `string \| null` | No | — |
+| `custom_domain` | `string \| null` | No | — |
+| `domain` | `string \| null` | No | — |
+| `subdomain` | `string \| null` | No | — |
+| `group_guids` | `string[] \| null` | No | — |
+| `prevalidate` | `boolean \| null` | No | — |
+
+
+
+---
+
+## get
+
+`customDomains.get`
+
+Get one custom domain, with its verification state, group assignments, and SSL status. Any member of a group the domain is assigned to can call it, and so can an administrator of the organization that holds it, which is the only way to read a domain that still waits on DNS verification. Only for a custom domain the account has added, a paid Bitly feature; any other domain answers 403.
+
+**Risk:** `read`
+
+```ts
+await corsair.bitly.api.customDomains.get({ custom_domain: 'chauncey.ly' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `custom_domain` | `string` | Yes | a custom domain on your account, in Unicode or punycode |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `custom_domain` | `string \| null` | No | — |
+| `is_active` | `boolean \| null` | No | — |
+| `group_guids` | `string[] \| null` | No | — |
+| `ssl_configuration_error` | `string \| null` | No | — |
+| `configuration_last_check_ts` | `string \| null` | No | — |
+| `root_redirect` | `string \| null` | No | — |
+| `https_bitlinks` | `boolean \| null` | No | — |
+| `ssl_autoconfigure_error` | `boolean \| null` | No | — |
+| `https_enabled` | `boolean \| null` | No | — |
+| `hsts_enabled` | `boolean \| null` | No | — |
+| `created` | `string \| null` | No | ISO_TIMESTAMP |
+| `wildcard_redirect` | `string \| null` | No | — |
+| `validation_status` | `string \| null` | No | — |
+| `validation_error` | `string \| null` | No | — |
+| `deeplink_apps` | `object[] \| null` | No | — |
+| `upgrade_insecure_requests` | `boolean \| null` | No | — |
+| `ssl_cert` | `object \| null` | No | SSL Certification |
+
+<AccordionGroup>
+<Accordion title="deeplink_apps full type">
+
+```text
+{
+  guid?: string | null,
+  os?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="ssl_cert full type">
+
+```text
+{
+  valid_end?: string | null,
+  custom_cert?: boolean | null,
+  issuer?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDns
+
+`customDomains.getDns`
+
+Get the records to create at your registrar, the records that resolve today, and whether they match. A root domain needs the A records. A subdomain needs the CNAME record. Only for a custom domain the account has added, a paid Bitly feature; any other domain answers 403.
+
+**Risk:** `read`
+
+```ts
+await corsair.bitly.api.customDomains.getDns({ custom_domain: 'chauncey.ly', organization_guid: 'Oa1bcd234eF' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `custom_domain` | `string` | Yes | a custom domain on your account, in Unicode or punycode |
+| `organization_guid` | `string` | Yes | A GUID for a Bitly organization |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string \| null` | No | the requested domain. An internationalized domain is returned in Unicode. |
+| `dns_provider` | `string \| null` | No | the detected DNS provider for the requested domain |
+| `type` | `string \| null` | No | the type of DNS record returned |
+| `records` | `string[] \| null` | No | the records returned by the lookup |
+| `required_records` | `object[] \| null` | No | The records to create at your registrar for the domain to verify. A root domain needs the A records. A subdomain needs the CNAME record. |
+| `records_valid` | `boolean \| null` | No | whether the returned records represent a valid configuration |
+
+<AccordionGroup>
+<Accordion title="required_records full type">
+
+```text
+{
+  type?: string | null,
+  host?: string | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`customDomains.list`
+
+Get the custom domains of an organization, each with its verification state and group assignments. Without the organization_guid filter, the response covers every organization where the caller is an admin. Organizations where the caller is not an admin are left out.
+
+**Risk:** `read`
+
+```ts
+await corsair.bitly.api.customDomains.list({ organization_guid: 'Oa1bcd234eF' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_guid` | `string` | No | A GUID for a Bitly organization |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `custom_domains` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="custom_domains full type">
+
+```text
+{
+  custom_domain?: string | null,
+  is_active?: boolean | null,
+  group_guids?: string[] | null,
+  ssl_configuration_error?: string | null,
+  configuration_last_check_ts?: string | null,
+  root_redirect?: string | null,
+  https_bitlinks?: boolean | null,
+  ssl_autoconfigure_error?: boolean | null,
+  https_enabled?: boolean | null,
+  hsts_enabled?: boolean | null,
+  created?: string | null,
+  wildcard_redirect?: string | null,
+  validation_status?: string | null,
+  validation_error?: string | null,
+  deeplink_apps?: {
+    guid?: string | null,
+    os?: string | null
+  }[] | null,
+  upgrade_insecure_requests?: boolean | null,
+  ssl_cert?: {
+    valid_end?: string | null,
+    custom_cert?: boolean | null,
+    issuer?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`customDomains.update`
+
+Change the settings of a custom domain. Send only the settings to change. An empty root_redirect or wildcard_redirect clears that redirect. The domain must be verified, because a domain that waits on DNS has no settings yet. Organization admins only.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.bitly.api.customDomains.update({ custom_domain: 'chauncey.ly', root_redirect: 'https://dev.bitly.com', https_enabled: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `custom_domain` | `string` | Yes | a custom domain on your account, in Unicode or punycode |
+| `root_redirect` | `string` | No | — |
+| `wildcard_redirect` | `string` | No | — |
+| `https_enabled` | `boolean` | No | — |
+| `hsts_enabled` | `boolean` | No | — |
+| `upgrade_insecure_requests` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `custom_domain` | `string \| null` | No | — |
+| `is_active` | `boolean \| null` | No | — |
+| `group_guids` | `string[] \| null` | No | — |
+| `ssl_configuration_error` | `string \| null` | No | — |
+| `configuration_last_check_ts` | `string \| null` | No | — |
+| `root_redirect` | `string \| null` | No | — |
+| `https_bitlinks` | `boolean \| null` | No | — |
+| `ssl_autoconfigure_error` | `boolean \| null` | No | — |
+| `https_enabled` | `boolean \| null` | No | — |
+| `hsts_enabled` | `boolean \| null` | No | — |
+| `created` | `string \| null` | No | ISO_TIMESTAMP |
+| `wildcard_redirect` | `string \| null` | No | — |
+| `validation_status` | `string \| null` | No | — |
+| `validation_error` | `string \| null` | No | — |
+| `deeplink_apps` | `object[] \| null` | No | — |
+| `upgrade_insecure_requests` | `boolean \| null` | No | — |
+| `ssl_cert` | `object \| null` | No | SSL Certification |
+
+<AccordionGroup>
+<Accordion title="deeplink_apps full type">
+
+```text
+{
+  guid?: string | null,
+  os?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="ssl_cert full type">
+
+```text
+{
+  valid_end?: string | null,
+  custom_cert?: boolean | null,
+  issuer?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

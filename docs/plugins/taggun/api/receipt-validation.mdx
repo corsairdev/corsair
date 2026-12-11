@@ -1,0 +1,760 @@
+---
+title: "Taggun API: Receipt Validation"
+sidebarTitle: "Receipt Validation"
+description: "Taggun API reference for Receipt Validation: 2 `taggun.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Taggun API reference](/plugins/taggun/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## file
+
+`receiptValidation.file`
+
+Check an uploaded receipt against rules sent with this request, storing nothing; a failed rule is a successful call reporting `successful: false`
+
+**Risk:** `write`
+
+```ts
+await corsair.taggun.api.receiptValidation.file({ file: new File([bytes], 'receipt.jpg'), validation: { merchantName: { allowed: ['H-E-B'] } } });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `custom` | Yes | The receipt or invoice, under 20 MB: PDF, JPG, PNG, GIF or HEIC. A `File` carries its own name and type, so prefer it over a bare `Blob`. |
+| `validation` | `object` | Yes | Rules for this request; nothing is stored. |
+| `additionalExtractionFields` | `modelNumber[]` | No | Extra fields to expose on extracted objects. Only `modelNumber` is supported. |
+| `containerId` | `string` | No | Caller-supplied identifier, maximum 50 characters. |
+| `incognito` | `boolean` | No | — |
+| `ipAddress` | `string` | No | — |
+| `near` | `string` | No | — |
+| `referenceId` | `string` | No | Caller-supplied identifier, maximum 50 characters. |
+| `userId` | `string` | No | Caller-supplied identifier, maximum 50 characters. |
+| `subAccountId` | `string` | No | Attribute usage to a subdivision of the account. Up to 100 characters on receipt-validation requests. |
+| `language` | `string` | No | Two-letter language hint; leave empty for auto-detection. Taggun documents en, es, fr, jp, he/iw, et, lv, lt, fi, el, zh, th, ar and kh, recommends it for ar, kh, th and he, and ignores a code it does not act on. |
+
+The inline `validation` rules travel as a JSON string inside the multipart body, because a form field cannot carry an object. Set `required: false` on a rule to report its output without letting it affect `successful`.
+
+<AccordionGroup>
+<Accordion title="validation full type">
+
+```text
+{
+  date?: {
+    start: string,
+    end: string,
+    required?: boolean
+  },
+  merchantName?: {
+    allowed?: string[],
+    blocked?: string[],
+    returnFromTheList?: boolean,
+    required?: boolean
+  },
+  merchantAddress?: {
+    value: string,
+    confidenceThreshold?: number,
+    required?: boolean
+  },
+  productCodes?: {
+    description?: string,
+    allowed?: string[],
+    required?: boolean
+  },
+  serialNumber?: {
+    value: string,
+    required?: boolean
+  },
+  balanceOwing?: {
+    max: number,
+    required?: boolean
+  },
+  productLineItems?: {
+    products: {
+      names?: string[],
+      sku?: {
+        allowed: string[]
+      },
+      modelNumber?: {
+        allowed: string[]
+      },
+      unitPrice?: {
+        min?: number,
+        max?: number
+      },
+      totalPrice?: {
+        min?: number,
+        max?: number
+      },
+      quantity?: {
+        min?: number,
+        max?: number
+      },
+      shouldMatchAbbreviations?: boolean
+    }[],
+    required?: boolean
+  },
+  fraudDetection?: {
+    similarityCheck?: {
+      enabled: boolean,
+      required?: boolean
+    },
+    tamperDetection?: {
+      enabled: boolean,
+      required?: boolean
+    },
+    handwritingDetection?: {
+      enabled: boolean,
+      required?: boolean
+    },
+    digitalDetection?: {
+      enabled: boolean,
+      required?: boolean
+    }
+  },
+  smartValidate?: {
+    prompts: {
+      question: string,
+      example: Record<string, boolean>,
+      skip?: boolean
+    }[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `successful` | `boolean` | Yes | True only when every enabled check passed. A receipt that fails a rule is a successful call with `false` here, not an error. |
+| `failedValidations` | `string[]` | No | Validation keys that failed. |
+| `passedValidations` | `string[]` | No | Validation keys that passed. |
+| `productLineItems` | `object[] \| object` | No | The value itself, or `{ data, valid, expected, confidenceLevel }` when Taggun returns it with its verdict. |
+| `matchedProductLineItems` | `object[]` | No | Items matched by the campaign rules. |
+| `date` | `string \| object` | No | The value itself, or `{ data, valid, expected, confidenceLevel }` when Taggun returns it with its verdict. |
+| `merchantName` | `string \| object` | No | The value itself, or `{ data, valid, expected, confidenceLevel }` when Taggun returns it with its verdict. |
+| `merchantAddress` | `string \| object` | No | The value itself, or `{ data, valid, expected, confidenceLevel }` when Taggun returns it with its verdict. |
+| `merchantCity` | `string \| object` | No | The value itself, or `{ data, valid, expected, confidenceLevel }` when Taggun returns it with its verdict. |
+| `merchantState` | `string \| object` | No | The value itself, or `{ data, valid, expected, confidenceLevel }` when Taggun returns it with its verdict. |
+| `merchantCountryCode` | `string \| object` | No | The value itself, or `{ data, valid, expected, confidenceLevel }` when Taggun returns it with its verdict. |
+| `merchantPostalCode` | `string \| object` | No | The value itself, or `{ data, valid, expected, confidenceLevel }` when Taggun returns it with its verdict. |
+| `productCodes` | `string[] \| object` | No | The value itself, or `{ data, valid, expected, confidenceLevel }` when Taggun returns it with its verdict. |
+| `serialNumber` | `string \| object` | No | The value itself, or `{ data, valid, expected, confidenceLevel }` when Taggun returns it with its verdict. |
+| `balanceAmount` | `number \| object \| null` | No | The value itself, or `{ data, valid, expected, confidenceLevel }` when Taggun returns it with its verdict. |
+| `smartValidate` | `object` | No | Boolean answer per configured SmartValidate prompt. |
+| `totalAmount` | `number` | No | — |
+| `currencyCode` | `string` | No | — |
+| `receiptNumber` | `string \| number \| null` | No | — |
+| `invoiceNumber` | `string \| number \| null` | No | — |
+| `purchaseOrderNumber` | `string \| number \| null` | No | — |
+| `trackingId` | `string` | No | — |
+| `targetRotation` | `number` | No | — |
+| `similarReceipts` | `object[]` | No | — |
+| `tamperDetection` | `object` | No | — |
+| `digitalDetection` | `object` | No | — |
+| `fraudDetection` | `object` | No | Inline validation only: one verdict per enabled detector, e.g. `handwritingDetection`. |
+
+<AccordionGroup>
+<Accordion title="productLineItems full type">
+
+```text
+{
+  name?: string,
+  unitPrice?: number,
+  totalPrice?: number,
+  quantity?: number
+}[] | {
+  data?: {
+    name?: string,
+    unitPrice?: number,
+    totalPrice?: number,
+    quantity?: number
+  }[] | null,
+  valid?: boolean,
+  expected?: any,
+  confidenceLevel?: number
+}
+```
+</Accordion>
+
+<Accordion title="matchedProductLineItems full type">
+
+```text
+{
+  name?: string,
+  unitPrice?: number,
+  totalPrice?: number,
+  quantity?: number
+}[]
+```
+</Accordion>
+
+<Accordion title="date full type">
+
+```text
+string | {
+  data?: string | null,
+  valid?: boolean,
+  expected?: any,
+  confidenceLevel?: number
+}
+```
+</Accordion>
+
+<Accordion title="merchantName full type">
+
+```text
+string | {
+  data?: string | null,
+  valid?: boolean,
+  expected?: any,
+  confidenceLevel?: number
+}
+```
+</Accordion>
+
+<Accordion title="merchantAddress full type">
+
+```text
+string | {
+  data?: string | null,
+  valid?: boolean,
+  expected?: any,
+  confidenceLevel?: number
+}
+```
+</Accordion>
+
+<Accordion title="merchantCity full type">
+
+```text
+string | {
+  data?: string | null,
+  valid?: boolean,
+  expected?: any,
+  confidenceLevel?: number
+}
+```
+</Accordion>
+
+<Accordion title="merchantState full type">
+
+```text
+string | {
+  data?: string | null,
+  valid?: boolean,
+  expected?: any,
+  confidenceLevel?: number
+}
+```
+</Accordion>
+
+<Accordion title="merchantCountryCode full type">
+
+```text
+string | {
+  data?: string | null,
+  valid?: boolean,
+  expected?: any,
+  confidenceLevel?: number
+}
+```
+</Accordion>
+
+<Accordion title="merchantPostalCode full type">
+
+```text
+string | {
+  data?: string | null,
+  valid?: boolean,
+  expected?: any,
+  confidenceLevel?: number
+}
+```
+</Accordion>
+
+<Accordion title="productCodes full type">
+
+```text
+string[] | {
+  data?: string[] | null,
+  valid?: boolean,
+  expected?: any,
+  confidenceLevel?: number
+}
+```
+</Accordion>
+
+<Accordion title="serialNumber full type">
+
+```text
+string | {
+  data?: string | null,
+  valid?: boolean,
+  expected?: any,
+  confidenceLevel?: number
+}
+```
+</Accordion>
+
+<Accordion title="balanceAmount full type">
+
+```text
+number | {
+  data?: number | null,
+  valid?: boolean,
+  expected?: any,
+  confidenceLevel?: number
+} | null
+```
+</Accordion>
+
+<Accordion title="smartValidate full type">
+
+```text
+Record<string, boolean | {
+  data?: boolean | null,
+  valid?: boolean,
+  expected?: any,
+  confidenceLevel?: number
+}>
+```
+</Accordion>
+
+<Accordion title="similarReceipts full type">
+
+```text
+{
+  referenceId?: string | null,
+  userId?: string | null,
+  trackingId?: string,
+  similarityScore?: number
+}[]
+```
+</Accordion>
+
+<Accordion title="tamperDetection full type">
+
+```text
+{
+  isTampered?: boolean,
+  tamperedScore?: number
+}
+```
+</Accordion>
+
+<Accordion title="digitalDetection full type">
+
+```text
+{
+  data?: {
+    isDigital?: boolean,
+    digitalScore?: number
+  }
+}
+```
+</Accordion>
+
+<Accordion title="fraudDetection full type">
+
+```text
+Record<string, any | {
+  data?: any | null,
+  valid?: boolean,
+  expected?: any,
+  confidenceLevel?: number
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## url
+
+`receiptValidation.url`
+
+Check a receipt at an HTTPS URL against rules sent with this request, storing nothing; a failed rule is a successful call reporting `successful: false`
+
+**Risk:** `write`
+
+```ts
+await corsair.taggun.api.receiptValidation.url({
+	url: 'https://example.com/receipts/receipt-123.png',
+	validation: {
+		merchantName: {
+			allowed: ['H-E-B'],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | HTTPS URL of the receipt or invoice, reachable by Taggun. Only https is accepted; localhost, loopback, link-local and private-network targets are rejected. |
+| `headers` | `Record<string, string>` | No | Headers to forward when fetching a protected HTTPS URL the document is hosted at. |
+| `validation` | `object` | Yes | Rules for this request; nothing is stored. |
+| `additionalExtractionFields` | `modelNumber[]` | No | Extra fields to expose on extracted objects. Only `modelNumber` is supported. |
+| `containerId` | `string` | No | Caller-supplied identifier, maximum 50 characters. |
+| `incognito` | `boolean` | No | — |
+| `ipAddress` | `string` | No | — |
+| `near` | `string` | No | — |
+| `referenceId` | `string` | No | Caller-supplied identifier, maximum 50 characters. |
+| `userId` | `string` | No | Caller-supplied identifier, maximum 50 characters. |
+| `subAccountId` | `string` | No | Attribute usage to a subdivision of the account. Up to 100 characters on receipt-validation requests. |
+| `language` | `string` | No | Two-letter language hint; leave empty for auto-detection. Taggun documents en, es, fr, jp, he/iw, et, lv, lt, fi, el, zh, th, ar and kh, recommends it for ar, kh, th and he, and ignores a code it does not act on. |
+
+Nothing is stored: the rules in `validation` apply to this request only. Set `required: false` on a rule to report its output without letting it affect `successful`.
+
+<AccordionGroup>
+<Accordion title="validation full type">
+
+```text
+{
+  date?: {
+    start: string,
+    end: string,
+    required?: boolean
+  },
+  merchantName?: {
+    allowed?: string[],
+    blocked?: string[],
+    returnFromTheList?: boolean,
+    required?: boolean
+  },
+  merchantAddress?: {
+    value: string,
+    confidenceThreshold?: number,
+    required?: boolean
+  },
+  productCodes?: {
+    description?: string,
+    allowed?: string[],
+    required?: boolean
+  },
+  serialNumber?: {
+    value: string,
+    required?: boolean
+  },
+  balanceOwing?: {
+    max: number,
+    required?: boolean
+  },
+  productLineItems?: {
+    products: {
+      names?: string[],
+      sku?: {
+        allowed: string[]
+      },
+      modelNumber?: {
+        allowed: string[]
+      },
+      unitPrice?: {
+        min?: number,
+        max?: number
+      },
+      totalPrice?: {
+        min?: number,
+        max?: number
+      },
+      quantity?: {
+        min?: number,
+        max?: number
+      },
+      shouldMatchAbbreviations?: boolean
+    }[],
+    required?: boolean
+  },
+  fraudDetection?: {
+    similarityCheck?: {
+      enabled: boolean,
+      required?: boolean
+    },
+    tamperDetection?: {
+      enabled: boolean,
+      required?: boolean
+    },
+    handwritingDetection?: {
+      enabled: boolean,
+      required?: boolean
+    },
+    digitalDetection?: {
+      enabled: boolean,
+      required?: boolean
+    }
+  },
+  smartValidate?: {
+    prompts: {
+      question: string,
+      example: Record<string, boolean>,
+      skip?: boolean
+    }[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `successful` | `boolean` | Yes | True only when every enabled check passed. A receipt that fails a rule is a successful call with `false` here, not an error. |
+| `failedValidations` | `string[]` | No | Validation keys that failed. |
+| `passedValidations` | `string[]` | No | Validation keys that passed. |
+| `productLineItems` | `object[] \| object` | No | The value itself, or `{ data, valid, expected, confidenceLevel }` when Taggun returns it with its verdict. |
+| `matchedProductLineItems` | `object[]` | No | Items matched by the campaign rules. |
+| `date` | `string \| object` | No | The value itself, or `{ data, valid, expected, confidenceLevel }` when Taggun returns it with its verdict. |
+| `merchantName` | `string \| object` | No | The value itself, or `{ data, valid, expected, confidenceLevel }` when Taggun returns it with its verdict. |
+| `merchantAddress` | `string \| object` | No | The value itself, or `{ data, valid, expected, confidenceLevel }` when Taggun returns it with its verdict. |
+| `merchantCity` | `string \| object` | No | The value itself, or `{ data, valid, expected, confidenceLevel }` when Taggun returns it with its verdict. |
+| `merchantState` | `string \| object` | No | The value itself, or `{ data, valid, expected, confidenceLevel }` when Taggun returns it with its verdict. |
+| `merchantCountryCode` | `string \| object` | No | The value itself, or `{ data, valid, expected, confidenceLevel }` when Taggun returns it with its verdict. |
+| `merchantPostalCode` | `string \| object` | No | The value itself, or `{ data, valid, expected, confidenceLevel }` when Taggun returns it with its verdict. |
+| `productCodes` | `string[] \| object` | No | The value itself, or `{ data, valid, expected, confidenceLevel }` when Taggun returns it with its verdict. |
+| `serialNumber` | `string \| object` | No | The value itself, or `{ data, valid, expected, confidenceLevel }` when Taggun returns it with its verdict. |
+| `balanceAmount` | `number \| object \| null` | No | The value itself, or `{ data, valid, expected, confidenceLevel }` when Taggun returns it with its verdict. |
+| `smartValidate` | `object` | No | Boolean answer per configured SmartValidate prompt. |
+| `totalAmount` | `number` | No | — |
+| `currencyCode` | `string` | No | — |
+| `receiptNumber` | `string \| number \| null` | No | — |
+| `invoiceNumber` | `string \| number \| null` | No | — |
+| `purchaseOrderNumber` | `string \| number \| null` | No | — |
+| `trackingId` | `string` | No | — |
+| `targetRotation` | `number` | No | — |
+| `similarReceipts` | `object[]` | No | — |
+| `tamperDetection` | `object` | No | — |
+| `digitalDetection` | `object` | No | — |
+| `fraudDetection` | `object` | No | Inline validation only: one verdict per enabled detector, e.g. `handwritingDetection`. |
+
+<AccordionGroup>
+<Accordion title="productLineItems full type">
+
+```text
+{
+  name?: string,
+  unitPrice?: number,
+  totalPrice?: number,
+  quantity?: number
+}[] | {
+  data?: {
+    name?: string,
+    unitPrice?: number,
+    totalPrice?: number,
+    quantity?: number
+  }[] | null,
+  valid?: boolean,
+  expected?: any,
+  confidenceLevel?: number
+}
+```
+</Accordion>
+
+<Accordion title="matchedProductLineItems full type">
+
+```text
+{
+  name?: string,
+  unitPrice?: number,
+  totalPrice?: number,
+  quantity?: number
+}[]
+```
+</Accordion>
+
+<Accordion title="date full type">
+
+```text
+string | {
+  data?: string | null,
+  valid?: boolean,
+  expected?: any,
+  confidenceLevel?: number
+}
+```
+</Accordion>
+
+<Accordion title="merchantName full type">
+
+```text
+string | {
+  data?: string | null,
+  valid?: boolean,
+  expected?: any,
+  confidenceLevel?: number
+}
+```
+</Accordion>
+
+<Accordion title="merchantAddress full type">
+
+```text
+string | {
+  data?: string | null,
+  valid?: boolean,
+  expected?: any,
+  confidenceLevel?: number
+}
+```
+</Accordion>
+
+<Accordion title="merchantCity full type">
+
+```text
+string | {
+  data?: string | null,
+  valid?: boolean,
+  expected?: any,
+  confidenceLevel?: number
+}
+```
+</Accordion>
+
+<Accordion title="merchantState full type">
+
+```text
+string | {
+  data?: string | null,
+  valid?: boolean,
+  expected?: any,
+  confidenceLevel?: number
+}
+```
+</Accordion>
+
+<Accordion title="merchantCountryCode full type">
+
+```text
+string | {
+  data?: string | null,
+  valid?: boolean,
+  expected?: any,
+  confidenceLevel?: number
+}
+```
+</Accordion>
+
+<Accordion title="merchantPostalCode full type">
+
+```text
+string | {
+  data?: string | null,
+  valid?: boolean,
+  expected?: any,
+  confidenceLevel?: number
+}
+```
+</Accordion>
+
+<Accordion title="productCodes full type">
+
+```text
+string[] | {
+  data?: string[] | null,
+  valid?: boolean,
+  expected?: any,
+  confidenceLevel?: number
+}
+```
+</Accordion>
+
+<Accordion title="serialNumber full type">
+
+```text
+string | {
+  data?: string | null,
+  valid?: boolean,
+  expected?: any,
+  confidenceLevel?: number
+}
+```
+</Accordion>
+
+<Accordion title="balanceAmount full type">
+
+```text
+number | {
+  data?: number | null,
+  valid?: boolean,
+  expected?: any,
+  confidenceLevel?: number
+} | null
+```
+</Accordion>
+
+<Accordion title="smartValidate full type">
+
+```text
+Record<string, boolean | {
+  data?: boolean | null,
+  valid?: boolean,
+  expected?: any,
+  confidenceLevel?: number
+}>
+```
+</Accordion>
+
+<Accordion title="similarReceipts full type">
+
+```text
+{
+  referenceId?: string | null,
+  userId?: string | null,
+  trackingId?: string,
+  similarityScore?: number
+}[]
+```
+</Accordion>
+
+<Accordion title="tamperDetection full type">
+
+```text
+{
+  isTampered?: boolean,
+  tamperedScore?: number
+}
+```
+</Accordion>
+
+<Accordion title="digitalDetection full type">
+
+```text
+{
+  data?: {
+    isDigital?: boolean,
+    digitalScore?: number
+  }
+}
+```
+</Accordion>
+
+<Accordion title="fraudDetection full type">
+
+```text
+Record<string, any | {
+  data?: any | null,
+  valid?: boolean,
+  expected?: any,
+  confidenceLevel?: number
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

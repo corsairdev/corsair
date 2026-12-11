@@ -1,0 +1,125 @@
+---
+title: "BILL API: Exchange Rates"
+sidebarTitle: "Exchange Rates"
+description: "BILL API reference for Exchange Rates: 2 `billcom.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [BILL API reference](/plugins/billcom/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`exchangeRates.get`
+
+Get the current BILL exchange rate and exchange rate batch ID for paying an international vendor. When the vendor bill currency is not `USD`, the exchange rate batch ID is required for creating a payment with `POST /v3/payments` or `POST /v3/payments/bulk`. BILL maintains all `exchangeRate` values in a batch. When a batch expires, a new batch ID is generated and all `exchangeRate` values are updated in the new batch. Use this endpoint to get the current exchange rate and batch ID based on the payment amount and vendor bill currency. In production, a BILL batch is valid for a maximum of 20 minutes. response provides the timestamp when the current batch will expire.
+
+**Risk:** `read`
+
+```ts
+await corsair.billcom.api.exchangeRates.get({ vendorId: '00901ZTKAMYJXLRP3gd4', amount: 1000 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vendorId` | `string` | Yes | BILL-generated ID of the international vendor to be paid. The value begins with `009`. |
+| `amount` | `number` | Yes | Payment amount. The amount is in the vendor bill currency. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `billCurrency` | `string \| null` | No | Bill currency. This is the currency in which vendor bills are presented. |
+| `paymentCurrency` | `string \| null` | No | Payment currency. This is the currency in which the vendor accepts payments. |
+| `baseCurrency` | `string \| null` | No | Organization base currency. |
+| `exchangeRate` | `number \| null` | No | Exchange rate. This rate compares the organization's base currency and the vendor `paymentCurrency` value. For example, if the organization's base currency is USD and the vendor `paymentCurrency` is CAD, an `exchangeRate` of `1.372` tells us that `1 USD = 1.372 CAD`. |
+| `exchangeRateBatchId` | `number \| null` | No | Exchange rate batch ID. BILL maintains all `exchangeRate` values in a batch. When a batch expires, a new batch ID is generated and all `exchangeRate` values are updated in the new batch. |
+| `vendorId` | `string \| null` | No | BILL-generated ID of the international vendor |
+| `amountRange` | `object \| null` | No | Payment amount range information for the exchange rate. The `exchangeRate` is valid for the amount range specified with the `from` and `to` values. When you set `baseCurrency` as `false` in your request, this range is in the vendor `paymentCurrency` value. |
+| `expirationTime` | `string \| null` | No | Exchange rate batch expiration date and time |
+
+<AccordionGroup>
+<Accordion title="amountRange full type">
+
+```text
+{
+  from?: number | null,
+  to?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMany
+
+`exchangeRates.getMany`
+
+Get the current BILL exchange rate and exchange rate batch ID for multiple international vendors with one API request. When the vendor bill currency is not `USD`, the exchange rate batch ID is required for creating a payment with `POST /v3/payments` or `POST /v3/payments/bulk`. BILL maintains all `exchangeRate` values in a batch. When a batch expires, a new batch ID is generated and all `exchangeRate` values are updated in the new batch. Use this endpoint to get the current exchange rate and batch ID based on the payment amount and vendor bill currency. In production, a BILL batch is valid for a maximum of 20 minutes. response provides the timestamp when the current batch will expire.
+
+**Risk:** `read`
+
+```ts
+await corsair.billcom.api.exchangeRates.getMany({
+	requests: [{ amount: 1000, vendorId: '00901ZTKAMYJXLRP3gd4' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requests` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="requests full type">
+
+```text
+{
+  vendorId: string,
+  amount: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `exchangeRateBatchId` | `number \| null` | No | — |
+| `exchangeRates` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="exchangeRates full type">
+
+```text
+{
+  billCurrency?: string | null,
+  paymentCurrency?: string | null,
+  baseCurrency?: string | null,
+  exchangeRate?: number | null,
+  vendorId?: string | null,
+  amountRange?: {
+    from?: number | null,
+    to?: number | null
+  } | null,
+  expirationTime?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

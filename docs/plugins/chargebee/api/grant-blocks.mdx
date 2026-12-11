@@ -1,0 +1,179 @@
+---
+title: "Chargebee API: Grant Blocks"
+sidebarTitle: "Grant Blocks"
+description: "Chargebee API reference for Grant Blocks: 1 `chargebee.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Chargebee API reference](/plugins/chargebee/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`grantBlocks.list`
+
+List grant blocks. Returns a list of grant blocks meeting all the conditions specified in the filter parameters below.
+
+**Risk:** `read`
+
+```ts
+await corsair.chargebee.api.grantBlocks.list({
+	subscription_id: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `limit` | `number` | No | Specifies the maximum number of resources to return per page. **Default and Hard Cap** * Optional parameter; if omitted, a server-defined default is applied. * Values exceeding the server's maximum limit are capped (clamped) to the allowed maximum. **Example →** *limit = "50"* |
+| `offset` | `string` | No | Opaque cursor indicating the current position in the result set for pagination. **Behavior** * To fetch the next page, pass the next_offset value returned in the previous response. * The value is opaque and must not be parsed, modified, or constructed manually. **Example →** *offset = "\\["1771176208000","96000000006"\\]"* |
+| `subscription_id` | `object` | Yes | required, string filter Filters results by subscription identifier. This is the subscription whose grant blocks you are listing. **Supported operators :** is **Example →** *subscription_id\\[is\\] = "1mGETgZVF2umUZq"* |
+| `unit_id` | `object` | No | optional, string filter Filters results by unit identifier. For example, a credit unit id such as `ai_credits`. **Supported operators :** is **Example →** *unit_id\\[is\\] = "ai_credits"* |
+| `account_type` | `object` | No | optional, enum filter Filters results by the account the grant block belongs to: **provisioned** (plan-issued credits) or **overdraft** (consumption beyond configured grants). **Supported operators :** is **Example →** *account_type\\[is\\] = "provisioned"* |
+| `effective_from` | `object` | No | optional, timestamp(UTC) in seconds filter Filter by when blocks become effective (`effective_from`). **Supported operators :** after, before, on, between (per [List operations](/docs/api/list-ops)). **Example →** *effective_from\\[after\\] = "1765283483"* |
+| `expires_at` | `object` | No | optional, timestamp(UTC) in seconds filter Filter by grant expiry (`expires_at`). **Supported operators :** after, before, on, between (per [List operations](/docs/api/list-ops)). **Example →** *expires_at\\[before\\] = "2863729974"* |
+| `created_at` | `object` | No | optional, timestamp(UTC) in seconds filter Filter by when the grant block was persisted (`created_at`). **Supported operators :** after, before, on, between. **Example →** *created_at\\[between\\] = "\\[1771175750, 1771175800\\]"* |
+| `sort_by` | `object` | No | optional, string filter Specifies the field used to sort the result set. **Supported attributes** * `created_at` * `effective_from` * `expires_at` **Sort Order** * `asc` (ascending order) * `desc` (descending order) **Example →** *sort_by\\[desc\\] = "effective_from"* This sorts grant blocks by `effective_from` in descending order (latest effective time first). |
+
+<AccordionGroup>
+<Accordion title="subscription_id full type">
+
+```text
+{
+  is?: string
+}
+```
+</Accordion>
+
+<Accordion title="unit_id full type">
+
+```text
+{
+  is?: string
+}
+```
+</Accordion>
+
+<Accordion title="account_type full type">
+
+```text
+{
+  is?: provisioned | overdraft
+}
+```
+</Accordion>
+
+<Accordion title="effective_from full type">
+
+```text
+{
+  after?: string,
+  before?: string,
+  on?: string,
+  between?: string
+}
+```
+</Accordion>
+
+<Accordion title="expires_at full type">
+
+```text
+{
+  after?: string,
+  before?: string,
+  on?: string,
+  between?: string
+}
+```
+</Accordion>
+
+<Accordion title="created_at full type">
+
+```text
+{
+  after?: string,
+  before?: string,
+  on?: string,
+  between?: string
+}
+```
+</Accordion>
+
+<Accordion title="sort_by full type">
+
+```text
+{
+  asc?: effective_from | expires_at | created_at,
+  desc?: effective_from | expires_at | created_at
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list` | `object[] \| null` | No | — |
+| `next_offset` | `string \| null` | No | This attribute is returned only if more resources are present. To fetch the next set of resources use this value for the input parameter `offset`. |
+
+<AccordionGroup>
+<Accordion title="list full type">
+
+```text
+{
+  grant_block?: {
+    id?: string | null,
+    subscription_id?: string | null,
+    unit_id?: string | null,
+    unit_type?: string | null,
+    account_type?: string | null,
+    effective_from?: number | null,
+    expires_at?: number | null,
+    origin_grant_block_id?: string | null,
+    status?: string | null,
+    grant_source?: string | null,
+    created_at?: number | null,
+    modified_at?: number | null,
+    resource_version?: number | null,
+    metadata?: {
+    } | null,
+    provisioned_block_balance?: {
+      granted_amount?: string | null,
+      total_balance?: string | null,
+      usable_balance?: string | null,
+      hold_amount?: string | null,
+      used_amount?: string | null,
+      expired_amount?: string | null,
+      rolled_over_amount?: string | null,
+      voided_amount?: string | null
+    } | null,
+    overdraft_block_balance?: {
+      is_unlimited?: boolean | null,
+      limit?: string | null,
+      total_balance?: string | null,
+      usable_balance?: string | null,
+      used_amount?: string | null
+    } | null,
+    billing_metadata?: {
+      item_price_id?: string | null,
+      line_items?: {
+        id?: string | null,
+        invoice_number?: string | null,
+        quantity?: number | null
+      }[] | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

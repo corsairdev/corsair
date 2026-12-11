@@ -1,0 +1,198 @@
+---
+title: "Vimeo API: Files"
+sidebarTitle: "Files"
+description: "Vimeo API reference for Files: 2 `vimeo.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Vimeo API reference](/plugins/vimeo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getPublic
+
+`files.getPublic`
+
+This method returns a single hosted file by its public ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.vimeo.api.files.getPublic({ file_id: 'yZa81Bv12' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_id` | `string` | Yes | The public ID of the file. |
+| `password` | `string` | No | The password required to view the file when its privacy is `password`. The value stored in the visitor's unlock cookie may be sent in place of the plaintext password. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `allow_downloads` | `boolean \| null` | No | Whether viewers are allowed to download the file. |
+| `can_user_delete` | `boolean \| null` | No | Whether the current user can delete the file. |
+| `can_user_edit` | `boolean \| null` | No | Whether the current user can edit the file. |
+| `can_user_view` | `boolean \| null` | No | Whether the current user can view the file. |
+| `content_type` | `string \| null` | No | The IANA media type of the file. |
+| `created_time` | `string \| null` | No | The time in ISO 8601 format when the file was uploaded. |
+| `deleted_by` | `object \| null` | No | The user who deleted this file. Null when the file was deleted by its owner, isn't in Recently Deleted, or was moved to permanent deletion. |
+| `description` | `string \| null` | No | The description of the file. A Quill Delta JSON string when rich text is enabled. |
+| `download_url` | `string \| null` | No | A signed URL to download the original file, when the current user is allowed to download it. |
+| `file_size` | `number \| null` | No | The size of the file in bytes. |
+| `height` | `number \| null` | No | The pixel height of the file, for visual items (images) where it is known. |
+| `is_cold_storage` | `boolean \| null` | No | Whether the file has been frozen in cold storage. |
+| `is_recently_deleted` | `boolean \| null` | No | Whether the file is in the owner's Recently Deleted bin. |
+| `modified_time` | `string \| null` | No | The time in ISO 8601 format when the file was last modified. |
+| `name` | `string \| null` | No | The display name of the file. |
+| `parent_folder` | `object \| null` | No | The folder that contains the file, when the file lives inside a folder. |
+| `password` | `string \| null` | No | The password required to view the file. Only returned to the owner or a user with edit access, and only when **privacy** is `password`. |
+| `preview` | `object \| null` | No | The multi-page preview of a PDF file, when one applies. |
+| `privacy` | `string \| null` | No | — |
+| `public_id` | `string \| null` | No | The public identifier of the file. |
+| `scan_status` | `string \| null` | No | The malware scan state of a PDF: `pending`, `clean` or `failed`. Absent for content types that are never scanned. |
+| `thumbnail` | `object \| null` | No | The image that represents the file in a library, when one has been generated. |
+| `upload` | `object \| null` | No | The file's upload information. |
+| `upload_state` | `string \| null` | No | The upload state of the file. Option descriptions: * `complete` - The file was uploaded and stored. * `failed` - The upload failed. * `uploading` - The file is being uploaded. |
+| `uploader` | `object \| null` | No | The file's uploader. |
+| `uri` | `string \| null` | No | The URI of the file. |
+| `width` | `number \| null` | No | The pixel width of the file, for visual items (images) where it is known. |
+| `metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="deleted_by full type">
+
+```text
+{
+  name?: string | null,
+  pictures?: {
+  } | null,
+  uri?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="parent_folder full type">
+
+```text
+{
+  is_private_to_user?: boolean | null,
+  name?: string | null,
+  uri?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="preview full type">
+
+```text
+{
+  rendered_pages?: number | null,
+  state?: string | null,
+  total_pages?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="thumbnail full type">
+
+```text
+{
+  url?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="upload full type">
+
+```text
+{
+  approach?: string | null,
+  error?: string | null,
+  form?: string | null,
+  size?: number | null,
+  status?: string | null,
+  upload_link?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="uploader full type">
+
+```text
+{
+  link?: string | null,
+  name?: string | null,
+  pictures?: {
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  connections?: {
+    ancestor_path?: any[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPublicFilePages
+
+`files.listPublicFilePages`
+
+This method returns a page of a hosted PDF's rendered pages, with their dimensions.
+
+**Risk:** `read`
+
+```ts
+await corsair.vimeo.api.files.listPublicFilePages({ file_id: 'yZa81Bv12' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_id` | `string` | Yes | The public ID of the file. |
+| `limit` | `number` | No | The number of pages to return, from 1 to 50. Defaults to 10. |
+| `offset` | `number` | No | The number of pages to skip, ordered by page number. Defaults to 0. |
+| `password` | `string` | No | The password required to view the file when its privacy is `password`. The value stored in the visitor's unlock cookie may be sent in place of the plaintext password. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pages` | `object[] \| null` | No | The page images, ordered by page number. |
+| `total` | `number \| null` | No | The number of page images the file has. |
+
+<AccordionGroup>
+<Accordion title="pages full type">
+
+```text
+{
+  height?: number | null,
+  page?: number | null,
+  url?: string | null,
+  width?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,422 @@
+---
+title: "incident.io API: Api Keys"
+sidebarTitle: "Api Keys"
+description: "incident.io API reference for Api Keys: 6 `incidentio.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [incident.io API reference](/plugins/incidentio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`apiKeys.create`
+
+Create API Keys V1 (POST /v1/api_keys).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.incidentio.api.apiKeys.create({
+	name: 'Checkout API',
+	role_names: ['viewer'],
+	team_ids: ['01FCNDV6P870EA6S7TK1DSYDG0'],
+	team_role_names: ['catalog_editor'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `comments` | `string` | No | Freeform notes about the API key |
+| `expires_at` | `string` | No | When the API key stops working. Leave it out for a key that never expires. It must be in the future and within your organization's maximum lifetime for API keys. |
+| `name` | `string` | Yes | Human-readable name for the new API key |
+| `role_names` | `(viewer \| incident_creator \| incident_editor \| manage_settings \| glossary_entries_manage \| global_access \| catalog_viewer \| catalog_editor \| incident_memberships_editor \| schedules_editor \| schedules_reader \| schedule_overrides_editor \| workflows_editor \| workflows_viewer \| private_workflows_editor \| private_escalation_workflows_editor \| on_call_editor \| on_call_viewer \| escalation_creator \| post_incident_flow_opt_out \| security_settings_editor \| investigation_download \| team_memberships_manage \| status_page_publisher \| status_page_viewer \| postmortems_manage \| api_keys_manage \| notification_methods_manage \| notification_methods_unredacted_viewer \| incident_workload_viewer \| incident_workload_private_viewer \| act_on_behalf_of_users \| secrets_manage \| secrets_use \| call_transcripts_viewer \| heartbeats_ping \| telemetry_query_restricted \| telemetry_data_source_update \| policies_viewer \| policy_findings_manage \| private_policies_editor \| pay_reports_viewer \| pay_reports_editor \| pay_configs_viewer \| pay_configs_editor \| investigations_editor \| telemetry_viewer \| documents_viewer \| user_sessions_revoke \| users_viewer \| access_control_manage \| audit_logs_viewer)[]` | Yes | Account-level roles to assign to the API key. These roles apply across the entire account, not scoped to specific teams. Pass an empty array if no account-level roles are needed. |
+| `team_ids` | `string[]` | Yes | IDs of teams to scope the `team_role_names` to. If provided, `team_role_names` must also be a non-empty array, and vice versa. Pass an empty array if the key should not be scoped to any teams. |
+| `team_role_names` | `(catalog_editor \| schedules_editor \| schedules_reader \| schedule_overrides_editor \| on_call_editor \| escalation_creator \| api_keys_manage \| workflows_editor \| private_workflows_editor \| secrets_manage \| secrets_use \| heartbeats_ping \| telemetry_query_restricted \| telemetry_data_source_update)[]` | Yes | Roles to grant for the teams specified in `team_ids`. If provided, `team_ids` must also be a non-empty array, and vice versa. Pass an empty array if no team-level roles are needed. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `api_key` | `object \| null` | No | — |
+| `token` | `string \| null` | No | The bearer token to use in API requests. This is the only time the token is returned — store it securely. |
+
+<AccordionGroup>
+<Accordion title="api_key full type">
+
+```text
+{
+  comments?: string | null,
+  created_at?: string | null,
+  creator?: {
+    api_key?: {
+      id?: string | null,
+      name?: string | null
+    } | null,
+    user?: {
+      email?: string | null,
+      id?: string | null,
+      name?: string | null,
+      role?: string | null,
+      slack_user_id?: string | null
+    } | null
+  } | null,
+  expires_at?: string | null,
+  id?: string | null,
+  last_used_at?: string | null,
+  name?: string | null,
+  roles?: {
+    description?: string | null,
+    name?: string | null
+  }[] | null,
+  team_ids?: string[] | null,
+  team_roles?: {
+    description?: string | null,
+    name?: string | null
+  }[] | null,
+  token_last_issued_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`apiKeys.delete`
+
+Delete API Keys V1 (DELETE /v1/api_keys/&#123;id&#125;).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.incidentio.api.apiKeys.delete({ id: '01FCNDV6P870EA6S7TK1DSYDG0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Unique identifier of the API key to delete |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | incident.io accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`apiKeys.get`
+
+Show API Keys V1 (GET /v1/api_keys/&#123;id&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.incidentio.api.apiKeys.get({ id: '01FCNDV6P870EA6S7TK1DSYDG0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Unique identifier of the API key to retrieve |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `api_key` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="api_key full type">
+
+```text
+{
+  comments?: string | null,
+  created_at?: string | null,
+  creator?: {
+    api_key?: {
+      id?: string | null,
+      name?: string | null
+    } | null,
+    user?: {
+      email?: string | null,
+      id?: string | null,
+      name?: string | null,
+      role?: string | null,
+      slack_user_id?: string | null
+    } | null
+  } | null,
+  expires_at?: string | null,
+  id?: string | null,
+  last_used_at?: string | null,
+  name?: string | null,
+  roles?: {
+    description?: string | null,
+    name?: string | null
+  }[] | null,
+  team_ids?: string[] | null,
+  team_roles?: {
+    description?: string | null,
+    name?: string | null
+  }[] | null,
+  token_last_issued_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`apiKeys.list`
+
+List API Keys V1 (GET /v1/api_keys).
+
+**Risk:** `read`
+
+```ts
+await corsair.incidentio.api.apiKeys.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_size` | `number` | No | Integer number of records to return |
+| `after` | `string` | No | An record's ID. This endpoint will return a list of records after this ID in relation to the API response order. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `api_keys` | `object[] \| null` | No | — |
+| `pagination_meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="api_keys full type">
+
+```text
+{
+  comments?: string | null,
+  created_at?: string | null,
+  creator?: {
+    api_key?: {
+      id?: string | null,
+      name?: string | null
+    } | null,
+    user?: {
+      email?: string | null,
+      id?: string | null,
+      name?: string | null,
+      role?: string | null,
+      slack_user_id?: string | null
+    } | null
+  } | null,
+  expires_at?: string | null,
+  id?: string | null,
+  last_used_at?: string | null,
+  name?: string | null,
+  roles?: {
+    description?: string | null,
+    name?: string | null
+  }[] | null,
+  team_ids?: string[] | null,
+  team_roles?: {
+    description?: string | null,
+    name?: string | null
+  }[] | null,
+  token_last_issued_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination_meta full type">
+
+```text
+{
+  after?: string | null,
+  page_size?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replace
+
+`apiKeys.replace`
+
+Update API Keys V1 (PUT /v1/api_keys/&#123;id&#125;).
+
+**Risk:** `write`
+
+```ts
+await corsair.incidentio.api.apiKeys.replace({
+	id: '01FCNDV6P870EA6S7TK1DSYDG0',
+	name: 'Checkout API',
+	role_names: ['viewer'],
+	team_ids: ['01FCNDV6P870EA6S7TK1DSYDG0'],
+	team_role_names: ['catalog_editor'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Unique identifier of the API key to update |
+| `comments` | `string` | No | Freeform notes about the API key |
+| `name` | `string` | Yes | Human-readable name for the API key |
+| `role_names` | `(viewer \| incident_creator \| incident_editor \| manage_settings \| glossary_entries_manage \| global_access \| catalog_viewer \| catalog_editor \| incident_memberships_editor \| schedules_editor \| schedules_reader \| schedule_overrides_editor \| workflows_editor \| workflows_viewer \| private_workflows_editor \| private_escalation_workflows_editor \| on_call_editor \| on_call_viewer \| escalation_creator \| post_incident_flow_opt_out \| security_settings_editor \| investigation_download \| team_memberships_manage \| status_page_publisher \| status_page_viewer \| postmortems_manage \| api_keys_manage \| notification_methods_manage \| notification_methods_unredacted_viewer \| incident_workload_viewer \| incident_workload_private_viewer \| act_on_behalf_of_users \| secrets_manage \| secrets_use \| call_transcripts_viewer \| heartbeats_ping \| telemetry_query_restricted \| telemetry_data_source_update \| policies_viewer \| policy_findings_manage \| private_policies_editor \| pay_reports_viewer \| pay_reports_editor \| pay_configs_viewer \| pay_configs_editor \| investigations_editor \| telemetry_viewer \| documents_viewer \| user_sessions_revoke \| users_viewer \| access_control_manage \| audit_logs_viewer)[]` | Yes | Account-level roles for the API key. These roles apply across the entire account, not scoped to specific teams. Pass an empty array if no account-level roles are needed. |
+| `team_ids` | `string[]` | Yes | IDs of teams to scope the `team_role_names` to. If provided, `team_role_names` must also be a non-empty array, and vice versa. Pass an empty array if the key should not be scoped to any teams. |
+| `team_role_names` | `(catalog_editor \| schedules_editor \| schedules_reader \| schedule_overrides_editor \| on_call_editor \| escalation_creator \| api_keys_manage \| workflows_editor \| private_workflows_editor \| secrets_manage \| secrets_use \| heartbeats_ping \| telemetry_query_restricted \| telemetry_data_source_update)[]` | Yes | Roles to grant for the teams specified in `team_ids`. If provided, `team_ids` must also be a non-empty array, and vice versa. Pass an empty array if no team-level roles are needed. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `api_key` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="api_key full type">
+
+```text
+{
+  comments?: string | null,
+  created_at?: string | null,
+  creator?: {
+    api_key?: {
+      id?: string | null,
+      name?: string | null
+    } | null,
+    user?: {
+      email?: string | null,
+      id?: string | null,
+      name?: string | null,
+      role?: string | null,
+      slack_user_id?: string | null
+    } | null
+  } | null,
+  expires_at?: string | null,
+  id?: string | null,
+  last_used_at?: string | null,
+  name?: string | null,
+  roles?: {
+    description?: string | null,
+    name?: string | null
+  }[] | null,
+  team_ids?: string[] | null,
+  team_roles?: {
+    description?: string | null,
+    name?: string | null
+  }[] | null,
+  token_last_issued_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## rotate
+
+`apiKeys.rotate`
+
+Rotate API Keys V1 (POST /v1/api_keys/&#123;id&#125;/actions/rotate).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.incidentio.api.apiKeys.rotate({ id: '01FCNDV6P870EA6S7TK1DSYDG0', grace_period_minutes: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Unique identifier of the API key to rotate |
+| `expires_at` | `string` | No | A new expiry for the API key. Leave it blank to keep its current expiry. It must be in the future and within your organization's maximum lifetime for API keys. |
+| `grace_period_minutes` | `number` | Yes | How many minutes to keep the old access token alive. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `api_key` | `object \| null` | No | — |
+| `token` | `string \| null` | No | The new bearer token to use in API requests. This is the only time the token is returned — store it securely. |
+
+<AccordionGroup>
+<Accordion title="api_key full type">
+
+```text
+{
+  comments?: string | null,
+  created_at?: string | null,
+  creator?: {
+    api_key?: {
+      id?: string | null,
+      name?: string | null
+    } | null,
+    user?: {
+      email?: string | null,
+      id?: string | null,
+      name?: string | null,
+      role?: string | null,
+      slack_user_id?: string | null
+    } | null
+  } | null,
+  expires_at?: string | null,
+  id?: string | null,
+  last_used_at?: string | null,
+  name?: string | null,
+  roles?: {
+    description?: string | null,
+    name?: string | null
+  }[] | null,
+  team_ids?: string[] | null,
+  team_roles?: {
+    description?: string | null,
+    name?: string | null
+  }[] | null,
+  token_last_issued_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

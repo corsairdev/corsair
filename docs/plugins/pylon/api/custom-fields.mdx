@@ -1,0 +1,869 @@
+---
+title: "Pylon API: Custom Fields"
+sidebarTitle: "Custom Fields"
+description: "Pylon API reference for Custom Fields: 7 `pylon.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Pylon API reference](/plugins/pylon/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`customFields.create`
+
+Create a custom field. Creates a new custom field definition for the specified object type. With `is_ai_enabled` (always on for `web_research` fields) Pylon AI fills the field on every record of the object type, now and as records change. Pylon allows 120 requests per minute to this route for the whole organization.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pylon.api.customFields.create({
+	object_type: 'account',
+	label: 'Plan tier',
+	type: 'select',
+	slug: 'plan_tier',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `default_value` | `string` | No | The default value for single-valued custom fields. |
+| `default_values` | `string[]` | No | The default values for multi-valued custom fields. |
+| `description` | `string` | No | The description of the custom field. |
+| `instructions` | `string` | No | Field-wide instructions for how AI should populate the field. For AI-enabled fields, an empty value falls back to description. |
+| `is_ai_enabled` | `boolean` | No | Whether AI should populate the field. Web research fields are always AI-enabled. |
+| `json_schema` | `string` | No | JSON schema for structured web research results. Required for contact web research fields. |
+| `label` | `string` | Yes | The label of the custom field. |
+| `object_type` | `account \| issue \| contact \| task \| project \| meeting \| opportunity \| feature_request` | Yes | The object type of the custom field. Can be "account", "issue", "contact", "task", "project", "meeting", "opportunity", or "feature_request". |
+| `select_options` | `object[]` | No | The list of options for the select or multiselect custom field. Option slugs may contain only letters, numbers, and underscores. |
+| `slug` | `string` | No | The slug of the custom field. May contain only lowercase letters, numbers, and underscores. Derived from the label when omitted. |
+| `type` | `string` | Yes | The type of the custom field. Can be one of `text`, `number`, `boolean`, `date`, `datetime`, `user`, `url`, `select`, `multiselect`, or `web_research`. Number fields accept integers and fractional values, such as 7.4; decimal is not a separate field type. Web research is supported for accounts and for contacts when enabled for the organization. |
+
+<AccordionGroup>
+<Accordion title="select_options full type">
+
+```text
+{
+  ai_description?: string,
+  label?: string,
+  slug?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `request_id` | `string \| null` | No | The request ID for tracking. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  created_at?: string | null,
+  created_by?: {
+    type?: string | null,
+    user?: {
+      email?: string | null,
+      id?: string | null
+    } | null
+  } | null | null,
+  default_value?: string | null,
+  default_values?: string[] | null,
+  description?: string | null,
+  id?: string | null,
+  instructions?: string | null,
+  is_ai_enabled?: boolean | null,
+  is_read_only?: boolean | null,
+  json_schema?: string | null,
+  label?: string | null,
+  number_metadata?: {
+    currency?: string | null | null,
+    decimal_places?: number | null | null,
+    duration_display_format?: string | null,
+    duration_input_unit?: string | null,
+    format?: string | null | null
+  } | null,
+  object_type?: string | null,
+  requirement?: {
+    filter?: {
+      field?: string | null,
+      operator?: string | null,
+      related_object?: {
+        custom_field?: string | null,
+        filter?: {
+          field?: string | null,
+          operator?: string | null,
+          related_object?: {
+            custom_field?: string | null,
+            filter?: (recursive) | null,
+            relationship?: string | null
+          } | null,
+          subfilters?: {
+            field?: string | null,
+            operator?: string | null,
+            related_object?: {
+              custom_field?: string | null,
+              filter?: (recursive) | null,
+              relationship?: string | null
+            } | null,
+            subfilters?: (recursive)[] | null,
+            value?: string | null,
+            values?: string[] | null
+          }[] | null,
+          value?: string | null,
+          values?: string[] | null
+        } | null,
+        relationship?: string | null
+      } | null,
+      subfilters?: {
+        field?: string | null,
+        operator?: string | null,
+        related_object?: {
+          custom_field?: string | null,
+          filter?: {
+            field?: string | null,
+            operator?: string | null,
+            related_object?: {
+              custom_field?: string | null,
+              filter?: (recursive) | null,
+              relationship?: string | null
+            } | null,
+            subfilters?: (recursive)[] | null,
+            value?: string | null,
+            values?: string[] | null
+          } | null,
+          relationship?: string | null
+        } | null,
+        subfilters?: (recursive)[] | null,
+        value?: string | null,
+        values?: string[] | null
+      }[] | null,
+      value?: string | null,
+      values?: string[] | null
+    } | null,
+    filter_unsupported?: boolean | null,
+    setting?: string | null
+  } | null | null,
+  select_metadata?: {
+    options?: {
+      ai_description?: string | null,
+      label?: string | null,
+      slug?: string | null
+    }[] | null | null
+  } | null,
+  slug?: string | null,
+  source?: string | null,
+  type?: string | null,
+  updated_at?: string | null,
+  updated_by?: {
+    type?: string | null,
+    user?: {
+      email?: string | null,
+      id?: string | null
+    } | null
+  } | null | null,
+  visible_by_default?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createSelectOption
+
+`customFields.createSelectOption`
+
+Create a custom field select option. Adds an option to a select or multiselect custom field. Pylon allows 120 requests per minute to this route for the whole organization.
+
+**Risk:** `write`
+
+```ts
+await corsair.pylon.api.customFields.createSelectOption({ id: 'a3c5e7f9-1b2d-4f4a-8c6e-0a2b4c6d8e0a', slug: 'enterprise', label: 'Enterprise' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the custom field. |
+| `ai_description` | `string` | No | The AI description used to help AI-enabled fields select this option. |
+| `label` | `string` | Yes | The display label of the option. |
+| `slug` | `string` | Yes | The API slug stored as the option value. May contain only letters, numbers, and underscores. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `request_id` | `string \| null` | No | The request ID for tracking. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  ai_description?: string | null,
+  label?: string | null,
+  slug?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteSelectOption
+
+`customFields.deleteSelectOption`
+
+Delete a custom field select option. Deletes an option and asynchronously clears it from affected objects. Pylon allows 120 requests per minute to this route for the whole organization.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pylon.api.customFields.deleteSelectOption({ id: 'a3c5e7f9-1b2d-4f4a-8c6e-0a2b4c6d8e0a', current_slug: 'enterprise' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the custom field. |
+| `current_slug` | `string` | Yes | The current option slug. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `request_id` | `string \| null` | No | The request ID for tracking. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  success?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`customFields.get`
+
+Get a custom field by its ID. Returns a single custom field definition by ID. Pylon allows 300 requests per minute to this route for the whole organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.pylon.api.customFields.get({ id: 'a3c5e7f9-1b2d-4f4a-8c6e-0a2b4c6d8e0a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the custom field. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `request_id` | `string \| null` | No | The request ID for tracking. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  created_at?: string | null,
+  created_by?: {
+    type?: string | null,
+    user?: {
+      email?: string | null,
+      id?: string | null
+    } | null
+  } | null | null,
+  default_value?: string | null,
+  default_values?: string[] | null,
+  description?: string | null,
+  id?: string | null,
+  instructions?: string | null,
+  is_ai_enabled?: boolean | null,
+  is_read_only?: boolean | null,
+  json_schema?: string | null,
+  label?: string | null,
+  number_metadata?: {
+    currency?: string | null | null,
+    decimal_places?: number | null | null,
+    duration_display_format?: string | null,
+    duration_input_unit?: string | null,
+    format?: string | null | null
+  } | null,
+  object_type?: string | null,
+  requirement?: {
+    filter?: {
+      field?: string | null,
+      operator?: string | null,
+      related_object?: {
+        custom_field?: string | null,
+        filter?: {
+          field?: string | null,
+          operator?: string | null,
+          related_object?: {
+            custom_field?: string | null,
+            filter?: (recursive) | null,
+            relationship?: string | null
+          } | null,
+          subfilters?: {
+            field?: string | null,
+            operator?: string | null,
+            related_object?: {
+              custom_field?: string | null,
+              filter?: (recursive) | null,
+              relationship?: string | null
+            } | null,
+            subfilters?: (recursive)[] | null,
+            value?: string | null,
+            values?: string[] | null
+          }[] | null,
+          value?: string | null,
+          values?: string[] | null
+        } | null,
+        relationship?: string | null
+      } | null,
+      subfilters?: {
+        field?: string | null,
+        operator?: string | null,
+        related_object?: {
+          custom_field?: string | null,
+          filter?: {
+            field?: string | null,
+            operator?: string | null,
+            related_object?: {
+              custom_field?: string | null,
+              filter?: (recursive) | null,
+              relationship?: string | null
+            } | null,
+            subfilters?: (recursive)[] | null,
+            value?: string | null,
+            values?: string[] | null
+          } | null,
+          relationship?: string | null
+        } | null,
+        subfilters?: (recursive)[] | null,
+        value?: string | null,
+        values?: string[] | null
+      }[] | null,
+      value?: string | null,
+      values?: string[] | null
+    } | null,
+    filter_unsupported?: boolean | null,
+    setting?: string | null
+  } | null | null,
+  select_metadata?: {
+    options?: {
+      ai_description?: string | null,
+      label?: string | null,
+      slug?: string | null
+    }[] | null | null
+  } | null,
+  slug?: string | null,
+  source?: string | null,
+  type?: string | null,
+  updated_at?: string | null,
+  updated_by?: {
+    type?: string | null,
+    user?: {
+      email?: string | null,
+      id?: string | null
+    } | null
+  } | null | null,
+  visible_by_default?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`customFields.list`
+
+Get all custom fields. Returns all custom field definitions for the specified object type. Use `slug` (and `select_metadata.options[].slug` for option values) in API writes and filters. Pylon allows 300 requests per minute to this route for the whole organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.pylon.api.customFields.list({ object_type: 'issue' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object_type` | `account \| issue \| contact \| task \| project \| meeting \| opportunity \| feature_request` | Yes | The object type of the custom fields. Can be "account", "issue", "contact", "task", "project", "meeting", "opportunity", or "feature_request". |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | The data payload of the response. |
+| `pagination` | `object \| null` | No | Pagination information for list responses. Absent when there are no more results. |
+| `request_id` | `string \| null` | No | The request ID for tracking. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  created_at?: string | null,
+  created_by?: {
+    type?: string | null,
+    user?: {
+      email?: string | null,
+      id?: string | null
+    } | null
+  } | null | null,
+  default_value?: string | null,
+  default_values?: string[] | null,
+  description?: string | null,
+  id?: string | null,
+  instructions?: string | null,
+  is_ai_enabled?: boolean | null,
+  is_read_only?: boolean | null,
+  json_schema?: string | null,
+  label?: string | null,
+  number_metadata?: {
+    currency?: string | null | null,
+    decimal_places?: number | null | null,
+    duration_display_format?: string | null,
+    duration_input_unit?: string | null,
+    format?: string | null | null
+  } | null,
+  object_type?: string | null,
+  requirement?: {
+    filter?: {
+      field?: string | null,
+      operator?: string | null,
+      related_object?: {
+        custom_field?: string | null,
+        filter?: {
+          field?: string | null,
+          operator?: string | null,
+          related_object?: {
+            custom_field?: string | null,
+            filter?: (recursive) | null,
+            relationship?: string | null
+          } | null,
+          subfilters?: {
+            field?: string | null,
+            operator?: string | null,
+            related_object?: {
+              custom_field?: string | null,
+              filter?: (recursive) | null,
+              relationship?: string | null
+            } | null,
+            subfilters?: (recursive)[] | null,
+            value?: string | null,
+            values?: string[] | null
+          }[] | null,
+          value?: string | null,
+          values?: string[] | null
+        } | null,
+        relationship?: string | null
+      } | null,
+      subfilters?: {
+        field?: string | null,
+        operator?: string | null,
+        related_object?: {
+          custom_field?: string | null,
+          filter?: {
+            field?: string | null,
+            operator?: string | null,
+            related_object?: {
+              custom_field?: string | null,
+              filter?: (recursive) | null,
+              relationship?: string | null
+            } | null,
+            subfilters?: (recursive)[] | null,
+            value?: string | null,
+            values?: string[] | null
+          } | null,
+          relationship?: string | null
+        } | null,
+        subfilters?: (recursive)[] | null,
+        value?: string | null,
+        values?: string[] | null
+      }[] | null,
+      value?: string | null,
+      values?: string[] | null
+    } | null,
+    filter_unsupported?: boolean | null,
+    setting?: string | null
+  } | null | null,
+  select_metadata?: {
+    options?: {
+      ai_description?: string | null,
+      label?: string | null,
+      slug?: string | null
+    }[] | null | null
+  } | null,
+  slug?: string | null,
+  source?: string | null,
+  type?: string | null,
+  updated_at?: string | null,
+  updated_by?: {
+    type?: string | null,
+    user?: {
+      email?: string | null,
+      id?: string | null
+    } | null
+  } | null | null,
+  visible_by_default?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  cursor?: string | null,
+  has_next_page?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`customFields.update`
+
+Update a custom field. Updates a custom field definition. Only provided fields are modified. With `is_ai_enabled` Pylon AI fills the field on every record of the object type, now and as records change. Pylon allows 120 requests per minute to this route for the whole organization.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pylon.api.customFields.update({ id: 'a3c5e7f9-1b2d-4f4a-8c6e-0a2b4c6d8e0a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the custom field. |
+| `add_select_options` | `object[]` | No | Options to add without replacing existing options or changing existing labels and AI criteria. New slugs may contain only letters, numbers, and underscores. Cannot be combined with select_options. |
+| `default_value` | `string` | No | The default value for single-valued custom fields. |
+| `default_values` | `string[]` | No | The default values for multi-valued custom fields. |
+| `description` | `string` | No | The description of the custom field. |
+| `instructions` | `string` | No | Field-wide instructions for how AI should populate the field. An empty string clears saved instructions when AI is disabled. |
+| `is_ai_enabled` | `boolean` | No | Whether AI should populate the field. Omit to preserve the current setting. |
+| `label` | `string` | No | The label of the custom field. |
+| `option_descriptions` | `Record<string, string>` | No | AI selection criteria keyed by exact option slug. Omitted options are preserved; an empty string clears an option's criteria. |
+| `requirement` | `object` | No | — |
+| `select_options` | `object[]` | No | The complete list of options for a select or multiselect custom field. New slugs may contain only letters, numbers, and underscores. Options missing from the list are deleted and their stored values are cleared asynchronously. Prefer the dedicated select option endpoints, which can rename an option without losing stored values. |
+| `slug` | `string` | No | The slug of the custom field. |
+| `visible_by_default` | `boolean` | No | Whether the custom field shows on records in Pylon by default. When false, it shows only where a field visibility condition makes it visible. Omit to keep the current setting. |
+
+<AccordionGroup>
+<Accordion title="add_select_options full type">
+
+```text
+{
+  ai_description?: string,
+  label?: string,
+  slug?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="requirement full type">
+
+```text
+{
+  filter?: {
+    field?: string,
+    operator?: equals | not_equals | contains | does_not_contain | in | not_in | and | or | not | time_is_after | time_is_before | time_range | string_contains | string_does_not_contain | is_set | is_unset | greater_than | less_than | greater_than_or_equals | less_than_or_equals | includes_all_of | starts_with | ends_with | time_is_in_last | time_is_not_in_last | time_is_in_next | time_is_not_in_next | includes_exactly | belongs_to | not_belongs_to,
+    related_object?: {
+      custom_field?: string,
+      filter: {
+        field?: string,
+        operator?: equals | not_equals | contains | does_not_contain | in | not_in | and | or | not | time_is_after | time_is_before | time_range | string_contains | string_does_not_contain | is_set | is_unset | greater_than | less_than | greater_than_or_equals | less_than_or_equals | includes_all_of | starts_with | ends_with | time_is_in_last | time_is_not_in_last | time_is_in_next | time_is_not_in_next | includes_exactly | belongs_to | not_belongs_to,
+        related_object?: {
+          custom_field?: string,
+          filter: (recursive),
+          relationship?: string
+        },
+        subfilters?: {
+          field?: string,
+          operator?: equals | not_equals | contains | does_not_contain | in | not_in | and | or | not | time_is_after | time_is_before | time_range | string_contains | string_does_not_contain | is_set | is_unset | greater_than | less_than | greater_than_or_equals | less_than_or_equals | includes_all_of | starts_with | ends_with | time_is_in_last | time_is_not_in_last | time_is_in_next | time_is_not_in_next | includes_exactly | belongs_to | not_belongs_to,
+          related_object?: {
+            custom_field?: string,
+            filter: (recursive),
+            relationship?: string
+          },
+          subfilters?: (recursive)[],
+          value?: string,
+          values?: string[]
+        }[],
+        value?: string,
+        values?: string[]
+      },
+      relationship?: string
+    },
+    subfilters?: {
+      field?: string,
+      operator?: equals | not_equals | contains | does_not_contain | in | not_in | and | or | not | time_is_after | time_is_before | time_range | string_contains | string_does_not_contain | is_set | is_unset | greater_than | less_than | greater_than_or_equals | less_than_or_equals | includes_all_of | starts_with | ends_with | time_is_in_last | time_is_not_in_last | time_is_in_next | time_is_not_in_next | includes_exactly | belongs_to | not_belongs_to,
+      related_object?: {
+        custom_field?: string,
+        filter: {
+          field?: string,
+          operator?: equals | not_equals | contains | does_not_contain | in | not_in | and | or | not | time_is_after | time_is_before | time_range | string_contains | string_does_not_contain | is_set | is_unset | greater_than | less_than | greater_than_or_equals | less_than_or_equals | includes_all_of | starts_with | ends_with | time_is_in_last | time_is_not_in_last | time_is_in_next | time_is_not_in_next | includes_exactly | belongs_to | not_belongs_to,
+          related_object?: {
+            custom_field?: string,
+            filter: (recursive),
+            relationship?: string
+          },
+          subfilters?: (recursive)[],
+          value?: string,
+          values?: string[]
+        },
+        relationship?: string
+      },
+      subfilters?: (recursive)[],
+      value?: string,
+      values?: string[]
+    }[],
+    value?: string,
+    values?: string[]
+  },
+  filter_unsupported?: boolean,
+  setting: not_required | required | required_for_closed | required_under_certain_conditions
+}
+```
+</Accordion>
+
+<Accordion title="select_options full type">
+
+```text
+{
+  ai_description?: string,
+  label?: string,
+  slug?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `request_id` | `string \| null` | No | The request ID for tracking. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  created_at?: string | null,
+  created_by?: {
+    type?: string | null,
+    user?: {
+      email?: string | null,
+      id?: string | null
+    } | null
+  } | null | null,
+  default_value?: string | null,
+  default_values?: string[] | null,
+  description?: string | null,
+  id?: string | null,
+  instructions?: string | null,
+  is_ai_enabled?: boolean | null,
+  is_read_only?: boolean | null,
+  json_schema?: string | null,
+  label?: string | null,
+  number_metadata?: {
+    currency?: string | null | null,
+    decimal_places?: number | null | null,
+    duration_display_format?: string | null,
+    duration_input_unit?: string | null,
+    format?: string | null | null
+  } | null,
+  object_type?: string | null,
+  requirement?: {
+    filter?: {
+      field?: string | null,
+      operator?: string | null,
+      related_object?: {
+        custom_field?: string | null,
+        filter?: {
+          field?: string | null,
+          operator?: string | null,
+          related_object?: {
+            custom_field?: string | null,
+            filter?: (recursive) | null,
+            relationship?: string | null
+          } | null,
+          subfilters?: {
+            field?: string | null,
+            operator?: string | null,
+            related_object?: {
+              custom_field?: string | null,
+              filter?: (recursive) | null,
+              relationship?: string | null
+            } | null,
+            subfilters?: (recursive)[] | null,
+            value?: string | null,
+            values?: string[] | null
+          }[] | null,
+          value?: string | null,
+          values?: string[] | null
+        } | null,
+        relationship?: string | null
+      } | null,
+      subfilters?: {
+        field?: string | null,
+        operator?: string | null,
+        related_object?: {
+          custom_field?: string | null,
+          filter?: {
+            field?: string | null,
+            operator?: string | null,
+            related_object?: {
+              custom_field?: string | null,
+              filter?: (recursive) | null,
+              relationship?: string | null
+            } | null,
+            subfilters?: (recursive)[] | null,
+            value?: string | null,
+            values?: string[] | null
+          } | null,
+          relationship?: string | null
+        } | null,
+        subfilters?: (recursive)[] | null,
+        value?: string | null,
+        values?: string[] | null
+      }[] | null,
+      value?: string | null,
+      values?: string[] | null
+    } | null,
+    filter_unsupported?: boolean | null,
+    setting?: string | null
+  } | null | null,
+  select_metadata?: {
+    options?: {
+      ai_description?: string | null,
+      label?: string | null,
+      slug?: string | null
+    }[] | null | null
+  } | null,
+  slug?: string | null,
+  source?: string | null,
+  type?: string | null,
+  updated_at?: string | null,
+  updated_by?: {
+    type?: string | null,
+    user?: {
+      email?: string | null,
+      id?: string | null
+    } | null
+  } | null | null,
+  visible_by_default?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateSelectOption
+
+`customFields.updateSelectOption`
+
+Update a custom field select option. Updates an option's slug, label, or AI description. Slug changes preserve existing values and migrate persisted filters. Pylon allows 120 requests per minute to this route for the whole organization.
+
+**Risk:** `write`
+
+```ts
+await corsair.pylon.api.customFields.updateSelectOption({ id: 'a3c5e7f9-1b2d-4f4a-8c6e-0a2b4c6d8e0a', current_slug: 'enterprise' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the custom field. |
+| `current_slug` | `string` | Yes | The current option slug. |
+| `ai_description` | `string` | No | A replacement AI description. Pass an empty string to clear it. |
+| `label` | `string` | No | A replacement display label. |
+| `slug` | `string` | No | A replacement API slug. New slugs may contain only letters, numbers, and underscores. Existing object values and persisted filters are migrated to this slug. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `request_id` | `string \| null` | No | The request ID for tracking. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  ai_description?: string | null,
+  label?: string | null,
+  slug?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

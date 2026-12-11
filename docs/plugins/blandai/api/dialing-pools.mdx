@@ -1,0 +1,241 @@
+---
+title: "Bland AI API: Dialing Pools"
+sidebarTitle: "Dialing Pools"
+description: "Bland AI API reference for Dialing Pools: 4 `blandai.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Bland AI API reference](/plugins/blandai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`dialingPools.create`
+
+Create a new custom dialing pool with phone numbers for optimized call routing. Enterprise Feature - Custom dialing is only available on Enterprise plans. Contact your Bland representative for access. Custom dialing pools allow you to create collections of phone numbers that will be automatically selected based on geographic proximity to optimize call pickup rates.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blandai.api.dialingPools.create({
+	phone_numbers: ['+14155550101'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phone_numbers` | `any[]` | Yes | Array of phone numbers to include in the pool. All numbers must be valid US phone numbers with +1 prefix. **Format**: Each phone number must be exactly 12 characters: `+1` followed by 10 digits. **Example**: `["+12345678901", "+19876543210"]` |
+| `encrypted_key` | `string` | No | Optional UUID of Twilio credentials to associate with this pool. If provided, must be valid credentials that belong to your account. **Format**: UUID format (e.g., `550e8400-e29b-41d4-a716-446655440000`) Learn more about BYOT [here](https://docs.bland.ai/tutorials/custom-twilio). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | Can be `success` or `error`. |
+| `data` | `object \| null` | No | The created custom dialing pool object (present only if status is `success`). |
+| `errors` | `object[] \| null` | No | Array of error objects (present only if status is `error`). |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  owner_id?: string | null,
+  phone_numbers?: string[] | null,
+  encrypted_key?: string | null,
+  created_at?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  error?: string | null,
+  message?: string | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`dialingPools.get`
+
+Retrieve a specific custom dialing pool by its ID. Enterprise Feature - Custom dialing is only available on Enterprise plans. Contact your Bland representative for access. Retrieve details for a specific custom dialing pool using its unique identifier. Marked destructive: the response carries the pool's Twilio `encrypted_key`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blandai.api.dialingPools.get({ pool_id: 'bd039087-decb-435a-a6e3-ca1ffbf89974' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pool_id` | `string` | Yes | The unique identifier of the custom dialing pool to retrieve. **Format**: UUID format (e.g., `550e8400-e29b-41d4-a716-446655440000`) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | Can be `success` or `error`. |
+| `data` | `object \| null` | No | The custom dialing pool object (present only if status is `success`). |
+| `errors` | `object[] \| null` | No | Array of error objects (present only if status is `error`). |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  owner_id?: string | null,
+  phone_numbers?: string[] | null,
+  encrypted_key?: string | null,
+  created_at?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  error?: string | null,
+  message?: string | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`dialingPools.list`
+
+Retrieve all custom dialing pools for your organization. Enterprise Feature - Custom dialing is only available on Enterprise plans. Retrieve a list of all custom dialing pools that belong to your organization. Marked destructive: each pool carries the `encrypted_key` of the Twilio account it dials from.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blandai.api.dialingPools.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | Can be `success` or `error`. |
+| `data` | `object[] \| null` | No | Array of custom dialing pool objects (present only if status is `success`). |
+| `errors` | `object[] \| null` | No | Array of error objects (present only if status is `error`). |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  owner_id?: string | null,
+  phone_numbers?: string[] | null,
+  encrypted_key?: string | null | null,
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  error?: string | null,
+  message?: string | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`dialingPools.update`
+
+Update an existing custom dialing pool with new phone numbers or credentials. Enterprise Feature - Custom dialing is only available on Enterprise plans. Contact your Bland representative for access. Update an existing custom dialing pool by replacing its phone numbers and/or Twilio credentials. This operation will completely replace the existing phone numbers with the new ones provided.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blandai.api.dialingPools.update({
+	pool_id: 'bd039087-decb-435a-a6e3-ca1ffbf89974',
+	phone_numbers: ['+14155550101'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pool_id` | `string` | Yes | The unique identifier of the custom dialing pool to update. **Format**: UUID format (e.g., `550e8400-e29b-41d4-a716-446655440000`) |
+| `phone_numbers` | `any[]` | Yes | Array of phone numbers to replace the existing numbers in the pool. All numbers must be valid US phone numbers with +1 prefix. **Format**: Each phone number must be exactly 12 characters: `+1` followed by 10 digits. **Example**: `["+12345678901", "+19876543210"]` This will completely replace all existing phone numbers in the pool. Any numbers not included in this array will be removed. |
+| `encrypted_key` | `string` | No | Optional UUID of Twilio credentials to associate with this pool. If provided, must be valid credentials that belong to your account. To remove credentials, pass `null`. **Format**: UUID format (e.g., `550e8400-e29b-41d4-a716-446655440000`) or `null` Learn more about BYOT [here](https://docs.bland.ai/tutorials/custom-twilio). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | Can be `success` or `error`. |
+| `data` | `object \| null` | No | The updated custom dialing pool object (present only if status is `success`). |
+| `errors` | `object[] \| null` | No | Array of error objects (present only if status is `error`). |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  owner_id?: string | null,
+  phone_numbers?: string[] | null,
+  encrypted_key?: string | null,
+  created_at?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  error?: string | null,
+  message?: string | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

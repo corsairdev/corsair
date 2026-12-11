@@ -1,0 +1,296 @@
+---
+title: "Podio API: Grants"
+sidebarTitle: "Grants"
+description: "Podio API reference for Grants: 9 `podio.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Podio API reference](/plugins/podio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## count
+
+`grants.count`
+
+Count grants on object. Returns the count of grants on the given object.
+
+**Risk:** `read`
+
+```ts
+await corsair.podio.api.grants.count({ ref_type: 'item', ref_id: 2148306524 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ref_type` | `string` | Yes | — |
+| `ref_id` | `number` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## create
+
+`grants.create`
+
+Create grant. Create a grant on the given object to the given users. It shares the object with the listed people and sends them your message. It can invite people by email (contact identifiers of type `mail` invite non-Podio users).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.podio.api.grants.create({ ref_type: 'item', ref_id: 2148306524 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ref_type` | `string` | Yes | — |
+| `ref_id` | `number` | Yes | — |
+| `people` | `object[]` | No | The list of people to grant access to. This is a list of contact identifiers |
+| `action` | `view \| comment \| rate` | No | The action required of the people, either "view", "comment" or "rate", or left out |
+| `message` | `string` | No | Any special message to the users |
+| `access_level` | `edit \| view` | No | The level of access the users should have, either "edit" or "view" (Only applicable for item sharing. Access level is decided via a different mechanism for app sharing) |
+| `shared_as_client` | `boolean` | No | Whether shared as employee or client to some user. Optional arg for app sharing only. |
+
+<AccordionGroup>
+<Accordion title="people full type">
+
+```text
+{
+  type: string,
+  id: number | string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## getOwn
+
+`grants.getOwn`
+
+Get own grant information. Return the grant information for the active user, if any.
+
+**Risk:** `read`
+
+```ts
+await corsair.podio.api.grants.getOwn({ ref_type: 'item', ref_id: 2148306524 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ref_type` | `string` | Yes | — |
+| `ref_id` | `number` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## list
+
+`grants.list`
+
+Get grants on object. Returns the grants on the given object.
+
+**Risk:** `read`
+
+```ts
+await corsair.podio.api.grants.list({ ref_type: 'item', ref_id: 2148306524 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ref_type` | `string` | Yes | — |
+| `ref_id` | `number` | Yes | — |
+
+
+
+**Output:** `any[]`
+
+
+---
+
+## listOwnOnOrg
+
+`grants.listOwnOnOrg`
+
+Get own grants on org. Returns all the grants for the current user on the given organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.podio.api.grants.listOwnOnOrg({ org_id: 1873402 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `number` | Yes | — |
+
+
+
+**Output:** `any[]`
+
+
+---
+
+## listToUserOnSpace
+
+`grants.listToUserOnSpace`
+
+Get grants to user on space. Returns all the grants for the user on the given space.
+
+**Risk:** `read`
+
+```ts
+await corsair.podio.api.grants.listToUserOnSpace({ space_id: 7413206, user_id: 5129873 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `space_id` | `number` | Yes | — |
+| `user_id` | `number` | Yes | — |
+
+
+
+**Output:** `any[]`
+
+
+---
+
+## remove
+
+`grants.remove`
+
+Remove grant. Removes the grant from the given user on the given object. It takes away the person's access to the object.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.podio.api.grants.remove({ ref_type: 'item', ref_id: 2148306524, user_id: 5129873 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ref_type` | `string` | Yes | — |
+| `ref_id` | `number` | Yes | — |
+| `user_id` | `number` | Yes | — |
+
+
+
+**Output:** `any \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+any | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## removeAll
+
+`grants.removeAll`
+
+Remove all grants. Removes all grants on the object with the given type and id. It takes away everyone's access to the object. Podio's API has no way to restore it.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.podio.api.grants.removeAll({ ref_type: 'item', ref_id: 2148306524 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ref_type` | `string` | Yes | — |
+| `ref_id` | `number` | Yes | — |
+
+
+
+**Output:** `any \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+any | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`grants.update`
+
+Update grant. Updates the grant with a new access level. App sharing updates are not allowed in this API. It changes what a person can do with a shared object.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.podio.api.grants.update({ ref_type: 'item', ref_id: 2148306524, user_id: 5129873 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ref_type` | `string` | Yes | — |
+| `ref_id` | `number` | Yes | — |
+| `user_id` | `number` | Yes | — |
+| `access_level` | `edit \| view` | No | The new access level for the grant, either "edit" or "view" |
+
+
+
+**Output:** `any \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+any | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

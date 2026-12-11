@@ -1,0 +1,239 @@
+---
+title: "CompanyEnrich API: Geo"
+sidebarTitle: "Geo"
+description: "CompanyEnrich API reference for Geo: 5 `companyenrich.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [CompanyEnrich API reference](/plugins/companyenrich/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getCountry
+
+`geo.getCountry`
+
+Get one country by its two-letter ISO code. Free.
+
+**Risk:** `read`
+
+```ts
+await corsair.companyenrich.api.geo.getCountry({ countryCode: 'US' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `countryCode` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `latitude` | `number \| null` | No | — |
+| `longitude` | `number \| null` | No | — |
+
+
+
+---
+
+## regions
+
+`geo.regions`
+
+List geographic regions and the country codes they cover. Free.
+
+**Risk:** `read`
+
+```ts
+await corsair.companyenrich.api.geo.regions({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: string,
+  name: string,
+  parentId?: string | null,
+  countryCodes: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## searchCities
+
+`geo.searchCities`
+
+Search cities by name substring, state or country, with cursor pagination. Free.
+
+**Risk:** `read`
+
+```ts
+await corsair.companyenrich.api.geo.searchCities({
+	stateIds: [1],
+	countryCodes: ['US'],
+	query: 'San Francisco',
+	pageSize: 10,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `stateIds` | `number[]` | No | — |
+| `countryCodes` | `string[]` | No | — |
+| `query` | `string` | No | — |
+| `pageSize` | `number` | No | — |
+| `cursor` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `nextCursor` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: number,
+  name: string,
+  countryCode?: string | null,
+  stateId?: number | null,
+  latitude?: number | null,
+  longitude?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## searchCountries
+
+`geo.searchCountries`
+
+Search countries by a literal name substring, with cursor pagination. Free.
+
+**Risk:** `read`
+
+```ts
+await corsair.companyenrich.api.geo.searchCountries({ query: 'United', pageSize: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | No | — |
+| `pageSize` | `number` | No | — |
+| `cursor` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `nextCursor` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  code: string,
+  name: string,
+  latitude?: number | null,
+  longitude?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## searchStates
+
+`geo.searchStates`
+
+Search states or provinces by name substring, optionally by country, with cursor pagination. Free.
+
+**Risk:** `read`
+
+```ts
+await corsair.companyenrich.api.geo.searchStates({
+	countryCodes: ['US'],
+	query: 'California',
+	pageSize: 10,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `countryCodes` | `string[]` | No | — |
+| `query` | `string` | No | — |
+| `pageSize` | `number` | No | — |
+| `cursor` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `nextCursor` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: number,
+  name: string,
+  code?: string | null,
+  countryCode?: string | null,
+  latitude?: number | null,
+  longitude?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

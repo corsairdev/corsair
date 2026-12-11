@@ -1,0 +1,161 @@
+---
+title: "Avalara API: User Defined Fields"
+sidebarTitle: "User Defined Fields"
+description: "Avalara API reference for User Defined Fields: 3 `avalara.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Avalara API reference](/plugins/avalara/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`userDefinedFields.delete`
+
+Marks the existing user defined field for a company as deleted. Needs one of these Avalara subscriptions: AvaTaxPro, BasicReturns.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.avalara.api.userDefinedFields.delete({ companyId: 1, id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | The id of the company the User Defined Field belongs to. |
+| `id` | `number` | Yes | The id of the User Defined Field you wish to delete. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  code?: string | null,
+  number?: number | null,
+  message?: string | null,
+  description?: string | null,
+  faultCode?: string | null,
+  faultSubCode?: string | null,
+  helpLink?: string | null,
+  refersTo?: string | null,
+  severity?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`userDefinedFields.list`
+
+. Needs one of these Avalara subscriptions: AvaTaxPro, BasicReturns.
+
+**Risk:** `read`
+
+```ts
+await corsair.avalara.api.userDefinedFields.list({ companyId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | — |
+| `udfType` | `Document \| Line \| Detail` | No | Document, Line, or Detail level UDF |
+| `allowDefaults` | `boolean` | No | If true this will add defaulted UDFs to the list that are not named yet |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `@recordsetCount` | `number \| null` | No | — |
+| `value` | `object[] \| null` | No | — |
+| `@nextLink` | `string \| null` | No | — |
+| `pageKey` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  id?: number | null,
+  companyId?: number | null,
+  name?: string | null,
+  friendlyName?: string | null,
+  dataType?: string | null,
+  userDefinedFieldType?: string | null,
+  createdUserId?: number | null,
+  createdDate?: string | null,
+  modifiedUserId?: number | null,
+  modifiedDate?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`userDefinedFields.update`
+
+Updates a User Defined Field for a company. Needs one of these Avalara subscriptions: AvaTaxPro, BasicReturns.
+
+**Risk:** `write`
+
+```ts
+await corsair.avalara.api.userDefinedFields.update({
+	companyId: 1,
+	id: 1,
+	name: 'UDF1',
+	friendlyName: 'General Ledger Account Number',
+	dataType: 'Number',
+	userDefinedFieldType: 'Document',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | The id of the company the user defined field belongs to. |
+| `id` | `number` | No | — |
+| `name` | `string` | Yes | The extractor/connector id. |
+| `friendlyName` | `string` | Yes | The unique ID number of this connection. |
+| `dataType` | `String \| Number \| Date \| Boolean` | No | The unique ID number of this connection. |
+| `userDefinedFieldType` | `Document \| Line \| Detail` | No | The scope of the user-defined field: Document, Line, or Detail. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The id of the datasource. |
+| `companyId` | `number \| null` | No | The id of the company to which the datasource belongs to. |
+| `name` | `string \| null` | No | The extractor/connector id. |
+| `friendlyName` | `string \| null` | No | The unique ID number of this connection. |
+| `dataType` | `string \| null` | No | The unique ID number of this connection. |
+| `userDefinedFieldType` | `string \| null` | No | The scope of the user-defined field: Document, Line, or Detail. |
+| `createdUserId` | `number \| null` | No | The User ID of the user who created this record. |
+| `createdDate` | `string \| null` | No | The date when this record was created. |
+| `modifiedUserId` | `number \| null` | No | The user ID of the user who last modified this record. |
+| `modifiedDate` | `string \| null` | No | The date/time when this record was last modified. |
+
+
+
+---
+

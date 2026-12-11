@@ -1,0 +1,1043 @@
+---
+title: "Unipile API: Sales Navigator"
+sidebarTitle: "Sales Navigator"
+description: "Unipile API reference for Sales Navigator: 10 `unipile.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Unipile API reference](/plugins/unipile/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## browseAccountList
+
+`salesNavigator.browseAccountList`
+
+List the companies in a Sales Navigator account list, with filters; offset paging
+
+**Risk:** `read`
+
+```ts
+await corsair.unipile.api.salesNavigator.browseAccountList({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_id` | `string` | Yes | The ID of the list to be browsed. |
+| `account_id` | `string` | Yes | Unipile account ID (acc_…) of the connected account to act as, from accounts.list |
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `persona` | `string` | No | A parameter ID. Use List Search Parameters with `PERSONA` type to find out the possible values. Native filter : Persona |
+| `filter` | `STARRED \| GROWTH_ALERTS \| RISK_ALERTS` | No | Native filter : Filter companies |
+| `sort_by` | `DATE_ADDED \| NAME` | No | The sort method. |
+| `sort_order` | `ASCENDING \| DESCENDING` | No | The sort order. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `total_count` | `number \| null` | No | Total number of results if supported by the provider. |
+| `next_cursor` | `string \| null` | No | Cursor to get the next page of results if supported. Else use `offset`. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  display_name: string,
+  public_identifier?: string | null,
+  profile_url?: string | null,
+  public_picture_url?: string | null,
+  public_picture_url_large?: string | null,
+  location?: string | null,
+  industry?: string | null,
+  summary?: string | null,
+  relations_count?: number | null,
+  type?: string | null,
+  headcount?: number | null,
+  specialties?: string[] | null,
+  is_hiring_on_linkedin?: boolean | null,
+  lists_count: number,
+  notes_count: number,
+  website?: string | null,
+  founded_on?: number | null,
+  is_starred: boolean,
+  object: string,
+  recommended_lead?: Record<string, any> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## browseLeadList
+
+`salesNavigator.browseLeadList`
+
+List the leads in a Sales Navigator lead list, with filters; offset paging
+
+**Risk:** `read`
+
+```ts
+await corsair.unipile.api.salesNavigator.browseLeadList({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_id` | `string` | Yes | The ID of the list to be browsed. |
+| `account_id` | `string` | Yes | Unipile account ID (acc_…) of the connected account to act as, from accounts.list |
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `spotlight` | `RECENT_POSITION_CHANGE \| RECENTLY_POSTED_ON_LINKEDIN \| FOLLOW_YOUR_COMPANY \| SHARE_EXPERIENCE` | No | Smart filter to help you prioritize leads. |
+| `sort_by` | `DATE_ADDED \| ACCOUNT \| NAME \| OUTREACH_ACTIVITY` | No | The sort method. |
+| `sort_order` | `ASCENDING \| DESCENDING` | No | The sort order. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `total_count` | `number \| null` | No | Total number of results if supported by the provider. |
+| `next_cursor` | `string \| null` | No | Cursor to get the next page of results if supported. Else use `offset`. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  member_id?: string | null,
+  display_name: string,
+  public_identifier?: string | null,
+  profile_url?: string | null,
+  public_picture_url?: string | null,
+  public_picture_url_large?: string | null,
+  relations_count?: number | null,
+  location?: string | null,
+  headline?: string | null,
+  network_distance: string,
+  can_send_inmail?: boolean | null,
+  shared_relations_count?: number | null,
+  summary?: string | null,
+  has_posted_recently: boolean,
+  has_viewed_your_profile: boolean,
+  was_hired_recently: boolean,
+  was_promoted_recently: boolean,
+  follows_your_company: boolean,
+  is_premium: boolean,
+  is_past_colleague: boolean,
+  is_open_profile: boolean,
+  websites?: string[] | null,
+  addresses?: string[] | null,
+  contact_info: Record<string, any>,
+  latest_contact?: Record<string, any> | null,
+  lists_count: number,
+  notes_count: number,
+  social_handles?: Record<string, any> | null,
+  industry?: string | null,
+  education: any[],
+  skills: any[],
+  work_experience: any[],
+  languages: any[],
+  volunteering: any[],
+  object: string,
+  saved_at: string,
+  associated_account?: Record<string, any> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSearchParameters
+
+`salesNavigator.getSearchParameters`
+
+Look up the IDs Sales Navigator filters need (type COMPANY, LOCATION, INDUSTRY, JOB_TITLE, PERSONA, LEAD_LIST, saved and recent searches…; up to 100). Needs Sales Navigator
+
+**Risk:** `read`
+
+```ts
+await corsair.unipile.api.salesNavigator.getSearchParameters({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | Unipile account ID (acc_…) of the connected account to act as, from accounts.list |
+| `keywords` | `string` | No | — |
+| `type` | `COMPANY \| ACCOUNT_LIST \| LEAD_LIST \| LOCATION \| POSTAL_CODE \| JOB_FUNCTION \| JOB_TITLE \| INDUSTRY \| GROUP \| SCHOOL \| RELATION \| PERSONA \| SAVED_PEOPLE_SEARCH \| SAVED_COMPANY_SEARCH \| RECENT_SEARCH \| PROFILE_LANGUAGE` | Yes | — |
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `total_count` | `number \| null` | No | Total number of results if supported by the provider. |
+| `next_cursor` | `string \| null` | No | Cursor to get the next page of results if supported. Else use `offset`. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  object: string,
+  id: string,
+  name: string,
+  metadata?: Record<string, any> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAccountLists
+
+`salesNavigator.listAccountLists`
+
+List the account's Sales Navigator account (company) lists; offset paging
+
+**Risk:** `read`
+
+```ts
+await corsair.unipile.api.salesNavigator.listAccountLists({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | Unipile account ID (acc_…) of the connected account to act as, from accounts.list |
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `total_count` | `number \| null` | No | Total number of results if supported by the provider. |
+| `next_cursor` | `string \| null` | No | Cursor to get the next page of results if supported. Else use `offset`. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  type: string,
+  id: string,
+  name: string,
+  description?: string | null,
+  items_count: number,
+  last_modified_at: string,
+  last_viewed_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listLeadLists
+
+`salesNavigator.listLeadLists`
+
+List the account's Sales Navigator lead lists (with several contracts, run linkedin.selectContract first); offset paging
+
+**Risk:** `read`
+
+```ts
+await corsair.unipile.api.salesNavigator.listLeadLists({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | Unipile account ID (acc_…) of the connected account to act as, from accounts.list |
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `total_count` | `number \| null` | No | Total number of results if supported by the provider. |
+| `next_cursor` | `string \| null` | No | Cursor to get the next page of results if supported. Else use `offset`. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  type: string,
+  id: string,
+  name: string,
+  description?: string | null,
+  items_count: number,
+  last_modified_at: string,
+  last_viewed_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## saveAccount
+
+`salesNavigator.saveAccount`
+
+Add a company (company_id from a companies search) to an existing Sales Navigator account list. Lists cannot be created here
+
+**Risk:** `write`
+
+```ts
+await corsair.unipile.api.salesNavigator.saveAccount({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_id` | `string` | Yes | The ID of the List to save the Account to. |
+| `account_id` | `string` | Yes | Unipile account ID (acc_…) of the connected account to act as, from accounts.list |
+| `company_id` | `string` | Yes | The ID of the Company to be saved as Account to the List. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string` | Yes | — |
+
+
+
+---
+
+## saveLead
+
+`salesNavigator.saveLead`
+
+Add a lead (user_id from a people search) to an existing Sales Navigator lead list. Lists cannot be created here
+
+**Risk:** `write`
+
+```ts
+await corsair.unipile.api.salesNavigator.saveLead({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_id` | `string` | Yes | The ID of the List to save the Lead to. |
+| `account_id` | `string` | Yes | Unipile account ID (acc_…) of the connected account to act as, from accounts.list |
+| `user_id` | `string` | Yes | The ID of the User to be saved as Lead to the List. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string` | Yes | — |
+
+
+
+---
+
+## searchCompanies
+
+`salesNavigator.searchCompanies`
+
+Search accounts (companies) in Sales Navigator with include/exclude filters, spotlights and headcount ranges; offset paging, up to 100 per page
+
+**Risk:** `read`
+
+```ts
+await corsair.unipile.api.salesNavigator.searchCompanies({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | Unipile account ID (acc_…) of the connected account to act as, from accounts.list |
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `keywords` | `string` | No | A keyword or group of keywords. |
+| `save_search` | `object` | No | Allows you to save the current search. |
+| `load_saved_search` | `object` | No | Saved search to be loaded. Overrides all other filters. |
+| `load_recent_search` | `object` | No | Recent search to be loaded. Overrides all other filters. |
+| `annual_revenue` | `object` | No | Native filter : Company attributes / Annual revenue |
+| `headcount` | `object[]` | No | A list of headcount ranges. |
+| `headcount_growth` | `object` | No | Native filter : Company attributes / Company headcount growth |
+| `location` | `object` | No | Native filter : Company attributes / Headquarters location / Region |
+| `postal_code` | `object` | No | Native filter : Company attributes / Headquarters location / Postal code |
+| `industry` | `object` | No | Native filter : Company attributes / Industry |
+| `followers` | `object[]` | No | A list of followers ranges. |
+| `department_headcount` | `object` | No | Native filter : Company attributes / Department headcount |
+| `department_headcount_growth` | `object` | No | Native filter : Company attributes / Department headcount growth |
+| `fortune` | `object[]` | No | A list of fortune ranges. |
+| `spotlights` | `(HIRING_ON_LINKEDIN \| RECENT_LEADERSHIP_CHANGE \| RECENT_FUNDING_EVENTS \| FIRST_DEGREE_CONNECTIONS)[]` | No | A list of spotlights. |
+| `saved_accounts` | `boolean` | No | Whether to include all your saved accounts in the results. Native filter : Workflow / Saved accounts / All my saved accounts |
+| `account_list` | `object` | No | Native filter : Workflow / Account lists |
+
+<AccordionGroup>
+<Accordion title="save_search full type">
+
+```text
+{
+  name: string
+}
+```
+</Accordion>
+
+<Accordion title="load_saved_search full type">
+
+```text
+{
+  id: string,
+  last_viewed_at?: number
+}
+```
+</Accordion>
+
+<Accordion title="load_recent_search full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+
+<Accordion title="annual_revenue full type">
+
+```text
+{
+  min?: number,
+  max?: number,
+  currency: string
+}
+```
+</Accordion>
+
+<Accordion title="headcount full type">
+
+```text
+{
+  min?: number,
+  max?: number
+}[]
+```
+</Accordion>
+
+<Accordion title="headcount_growth full type">
+
+```text
+{
+  min: number,
+  max: number
+}
+```
+</Accordion>
+
+<Accordion title="location full type">
+
+```text
+{
+  include?: string[],
+  exclude?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="postal_code full type">
+
+```text
+{
+  include?: string[],
+  exclude?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="industry full type">
+
+```text
+{
+  include?: string[],
+  exclude?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="followers full type">
+
+```text
+{
+  min?: number,
+  max?: number
+}[]
+```
+</Accordion>
+
+<Accordion title="department_headcount full type">
+
+```text
+{
+  min: number,
+  max: number,
+  department: string
+}
+```
+</Accordion>
+
+<Accordion title="department_headcount_growth full type">
+
+```text
+{
+  min: number,
+  max: number,
+  department: string
+}
+```
+</Accordion>
+
+<Accordion title="fortune full type">
+
+```text
+{
+  min?: number,
+  max?: number
+}[]
+```
+</Accordion>
+
+<Accordion title="account_list full type">
+
+```text
+{
+  include?: string[],
+  exclude?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `total_count` | `number \| null` | No | Total number of results if supported by the provider. |
+| `next_cursor` | `string \| null` | No | Cursor to get the next page of results if supported. Else use `offset`. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  object: string,
+  id: string,
+  display_name: string,
+  public_identifier?: string | null,
+  profile_url?: string | null,
+  public_picture_url?: string | null,
+  public_picture_url_large?: string | null,
+  location?: string | null,
+  industry?: string | null,
+  summary?: string | null,
+  relations_count?: number | null,
+  product: string,
+  type?: string | null,
+  headcount?: number | null,
+  specialties?: string[] | null,
+  is_hiring_on_linkedin?: boolean | null,
+  lists_count: number,
+  notes_count: number,
+  website?: string | null,
+  founded_on?: number | null,
+  has_been_saved: boolean,
+  is_starred: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## searchFromUrl
+
+`salesNavigator.searchFromUrl`
+
+Run a Sales Navigator search from a linkedin.com/sales/search/people or /company URL; offset paging, up to 50 per page. Needs Sales Navigator; LinkedIn advises at most 2,500 profiles a day
+
+**Risk:** `read`
+
+```ts
+await corsair.unipile.api.salesNavigator.searchFromUrl({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | Unipile account ID (acc_…) of the connected account to act as, from accounts.list |
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `url` | `string` | Yes | The URL to perform the search from. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `total_count` | `number \| null` | No | Total number of results if supported by the provider. |
+| `next_cursor` | `string \| null` | No | Cursor to get the next page of results if supported. Else use `offset`. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  object: string,
+  id: string,
+  member_id?: string | null,
+  display_name: string,
+  public_identifier?: string | null,
+  profile_url?: string | null,
+  public_picture_url?: string | null,
+  public_picture_url_large?: string | null,
+  relations_count?: number | null,
+  location?: string | null,
+  headline?: string | null,
+  network_distance: string,
+  can_send_inmail?: boolean | null,
+  product: string,
+  shared_relations_count?: number | null,
+  summary?: string | null,
+  has_been_viewed: boolean,
+  has_been_saved: boolean,
+  has_posted_recently: boolean,
+  has_viewed_your_profile: boolean,
+  was_hired_recently: boolean,
+  was_promoted_recently: boolean,
+  follows_your_company: boolean,
+  is_premium: boolean,
+  is_past_colleague: boolean,
+  is_open_profile: boolean,
+  websites?: string[] | null,
+  addresses?: string[] | null,
+  contact_info: Record<string, any>,
+  latest_contact?: Record<string, any> | null,
+  lists_count: number,
+  notes_count: number,
+  social_handles?: Record<string, any> | null,
+  industry?: string | null,
+  education: any[],
+  skills: any[],
+  work_experience: any[],
+  languages: any[],
+  volunteering: any[]
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## searchPeople
+
+`salesNavigator.searchPeople`
+
+Search leads in Sales Navigator with include/exclude filters (IDs from salesNavigator.getSearchParameters) or a saved search; offset paging, up to 100 per page. LinkedIn advises at most 2,500 profiles a day
+
+**Risk:** `read`
+
+```ts
+await corsair.unipile.api.salesNavigator.searchPeople({ account_id: 'acc_9f2c1d7e', keywords: 'platform engineering', limit: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | Unipile account ID (acc_…) of the connected account to act as, from accounts.list |
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `keywords` | `string` | No | A keyword or group of keywords. |
+| `save_search` | `object` | No | Allows you to save the current search. |
+| `load_saved_search` | `object` | No | Saved search to be loaded. Overrides all other filters. |
+| `load_recent_search` | `object` | No | Recent search to be loaded. Overrides all other filters. |
+| `current_company` | `object` | No | You can also use company names in plain text format. Native filter : Company / Current company |
+| `past_company` | `object` | No | You can also use company names in plain text format. Native filter : Company / Past company |
+| `company_headcount` | `object[]` | No | A list of headcount ranges. |
+| `company_type` | `(PUBLIC_COMPANY \| PRIVATELY_HELD \| NON_PROFIT \| EDUCATIONAL_INSTITUTION \| PARTNERSHIP \| SELF_EMPLOYED \| SELF_OWNED \| GOVERNMENT_AGENCY)[]` | No | A list of company types. |
+| `company_location` | `object` | No | Native filter : Company / Company headquarters location |
+| `function` | `object` | No | Native filter : Role / Function |
+| `current_job_title` | `object` | No | You can also use job titles in plain text format. Native filter : Role / Current job title |
+| `past_job_title` | `object` | No | You can also use job titles in plain text format. Native filter : Role / Past job title |
+| `seniority` | `object` | No | Native filter : Role / Seniority level |
+| `years_in_company` | `object[]` | No | A list of years ranges. |
+| `years_in_position` | `object[]` | No | A list of years ranges. |
+| `location` | `object` | No | Native filter : Personal / Geography / Region |
+| `postal_code` | `object` | No | Native filter : Personal / Geography / Postal code |
+| `industry` | `object` | No | Native filter : Personal / Industry |
+| `first_name` | `string[]` | No | A list of names. |
+| `last_name` | `string[]` | No | A list of names. |
+| `profile_language` | `string[]` | No | A list of parameter IDs. Use List Search Parameters with `PROFILE_LANGUAGE` type to find out the possible values. Native filter : Personal / Profile language |
+| `years_of_experience` | `object[]` | No | A list of years ranges. |
+| `group` | `object` | No | Native filter : Personal / Groups |
+| `school` | `object` | No | Native filter : Personal / School |
+| `following_your_company` | `boolean` | No | Whether the users are following your company. Native filter : Buyer intent / Following your company |
+| `viewed_your_profile_recently` | `boolean` | No | Whether the users visited your profile recently. Native filter : Buyer intent / Viewed your profile recently |
+| `network_distance` | `(number \| GROUP)[]` | No | A list of connection degrees (1 for First, 2 for Second, 3 for Third+ and GROUP for Common group members). Native filter : Best path in / Connection |
+| `connections_of` | `string[]` | No | A list of parameter IDs. Use List Search Parameters with `RELATION` type to find out the possible values. Native filter : Best path in / Connections of |
+| `past_colleague` | `boolean` | No | Whether the users are past colleagues of yours. Native filter : Best path in / Past colleague |
+| `shared_experiences` | `boolean` | No | Whether the users share professionnal experiences with you. Native filter : Buyer intent / Shared experiences |
+| `changed_jobs` | `boolean` | No | Whether the users recently changed jobs. Native filter : Recent updates / Changed jobs |
+| `posted_on_linkedin` | `boolean` | No | Whether the users recently published posts on LinkedIn. Native filter : Recent updates / Posted on Linkedin |
+| `persona` | `string[]` | No | A list of parameter IDs. Use List Search Parameters with `PERSONA` type to find out the possible values. Native filter : Workflow / Persona |
+| `account_list` | `object` | No | Native filter : Workflow / Account lists |
+| `lead_list` | `object` | No | Native filter : Workflow / Lead lists |
+| `recent_interaction` | `object` | No | Native filter : Workflow / People you interacted with |
+| `saved_resources` | `object` | No | Native filter : Workflow / Saved leads and accounts |
+
+<AccordionGroup>
+<Accordion title="save_search full type">
+
+```text
+{
+  name: string
+}
+```
+</Accordion>
+
+<Accordion title="load_saved_search full type">
+
+```text
+{
+  id: string,
+  last_viewed_at?: number
+}
+```
+</Accordion>
+
+<Accordion title="load_recent_search full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+
+<Accordion title="current_company full type">
+
+```text
+{
+  include?: string[],
+  exclude?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="past_company full type">
+
+```text
+{
+  include?: string[],
+  exclude?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="company_headcount full type">
+
+```text
+{
+  min?: number,
+  max?: number
+}[]
+```
+</Accordion>
+
+<Accordion title="company_location full type">
+
+```text
+{
+  include?: string[],
+  exclude?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="function full type">
+
+```text
+{
+  include?: string[],
+  exclude?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="current_job_title full type">
+
+```text
+{
+  include?: string[],
+  exclude?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="past_job_title full type">
+
+```text
+{
+  include?: string[],
+  exclude?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="seniority full type">
+
+```text
+{
+  include?: (OWNER/PARTNER | CXO | VICE_PRESIDENT | DIRECTOR | EXPERIENCED_MANAGER | ENTRY_LEVEL_MANAGER | STRATEGIC | SENIOR | ENTRY_LEVEL | IN_TRAINING)[],
+  exclude?: (OWNER/PARTNER | CXO | VICE_PRESIDENT | DIRECTOR | EXPERIENCED_MANAGER | ENTRY_LEVEL_MANAGER | STRATEGIC | SENIOR | ENTRY_LEVEL | IN_TRAINING)[]
+}
+```
+</Accordion>
+
+<Accordion title="years_in_company full type">
+
+```text
+{
+  min?: number,
+  max?: number
+}[]
+```
+</Accordion>
+
+<Accordion title="years_in_position full type">
+
+```text
+{
+  min?: number,
+  max?: number
+}[]
+```
+</Accordion>
+
+<Accordion title="location full type">
+
+```text
+{
+  include?: string[],
+  exclude?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="postal_code full type">
+
+```text
+{
+  include?: string[],
+  exclude?: string[],
+  radius?: number
+}
+```
+</Accordion>
+
+<Accordion title="industry full type">
+
+```text
+{
+  include?: string[],
+  exclude?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="years_of_experience full type">
+
+```text
+{
+  min?: number,
+  max?: number
+}[]
+```
+</Accordion>
+
+<Accordion title="group full type">
+
+```text
+{
+  include?: string[],
+  exclude?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="school full type">
+
+```text
+{
+  include?: string[],
+  exclude?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="account_list full type">
+
+```text
+{
+  include?: string[],
+  exclude?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="lead_list full type">
+
+```text
+{
+  include?: string[],
+  exclude?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="recent_interaction full type">
+
+```text
+{
+  viewed_profile?: boolean,
+  messaged?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="saved_resources full type">
+
+```text
+{
+  saved_leads?: boolean,
+  saved_accounts?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `total_count` | `number \| null` | No | Total number of results if supported by the provider. |
+| `next_cursor` | `string \| null` | No | Cursor to get the next page of results if supported. Else use `offset`. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  object: string,
+  id: string,
+  member_id?: string | null,
+  display_name: string,
+  public_identifier?: string | null,
+  profile_url?: string | null,
+  public_picture_url?: string | null,
+  public_picture_url_large?: string | null,
+  relations_count?: number | null,
+  location?: string | null,
+  headline?: string | null,
+  network_distance: string,
+  can_send_inmail?: boolean | null,
+  product: string,
+  shared_relations_count?: number | null,
+  summary?: string | null,
+  has_been_viewed: boolean,
+  has_been_saved: boolean,
+  has_posted_recently: boolean,
+  has_viewed_your_profile: boolean,
+  was_hired_recently: boolean,
+  was_promoted_recently: boolean,
+  follows_your_company: boolean,
+  is_premium: boolean,
+  is_past_colleague: boolean,
+  is_open_profile: boolean,
+  websites?: string[] | null,
+  addresses?: string[] | null,
+  contact_info: Record<string, any>,
+  latest_contact?: Record<string, any> | null,
+  lists_count: number,
+  notes_count: number,
+  social_handles?: Record<string, any> | null,
+  industry?: string | null,
+  education: any[],
+  skills: any[],
+  work_experience: any[],
+  languages: any[],
+  volunteering: any[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

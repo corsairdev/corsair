@@ -1,0 +1,599 @@
+---
+title: "Instantly API: Emails"
+sidebarTitle: "Emails"
+description: "Instantly API reference for Emails: 9 `instantly.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Instantly API reference](/plugins/instantly/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## countUnread
+
+`emails.countUnread`
+
+Count unread emails in the Unibox
+
+**Risk:** `read`
+
+```ts
+await corsair.instantly.api.emails.countUnread({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`emails.delete`
+
+Delete an email from the Unibox
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.instantly.api.emails.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the item to delete |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  timestamp_created?: string | null,
+  timestamp_email?: string | null,
+  message_id?: string | null,
+  subject?: string | null,
+  from_address_email?: string | null,
+  to_address_email_list?: string | null,
+  cc_address_email_list?: string | null,
+  bcc_address_email_list?: string | null,
+  reply_to?: string | null,
+  body?: Record<string, any> | null,
+  organization_id?: string | null,
+  campaign_id?: string | null,
+  subsequence_id?: string | null,
+  list_id?: string | null,
+  lead?: string | null,
+  lead_id?: string | null,
+  eaccount?: string | null,
+  ue_type?: number | null,
+  step?: string | null,
+  is_unread?: number | null,
+  is_auto_reply?: number | null,
+  reminder_ts?: string | null,
+  ai_interest_value?: number | null,
+  ai_assisted?: number | null,
+  is_focused?: number | null,
+  i_status?: number | null,
+  thread_id?: string | null,
+  content_preview?: string | null,
+  body_fallback_reason?: string | null,
+  attachment_json?: Record<string, any> | null,
+  from_address_json?: any[] | null,
+  to_address_json?: any[] | null,
+  cc_address_json?: any[] | null,
+  ai_agent_id?: string | null
+} | {
+  parse_warning: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## forward
+
+`emails.forward`
+
+Forward an email from the Unibox to other recipients. This SENDS REAL EMAIL from the chosen sending account, and is never retried automatically
+
+**Risk:** `write`
+
+```ts
+await corsair.instantly.api.emails.forward({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | No | Optional body content for the forwarded email. When `include_original_body` is `true`, this can be used as a note before the appended original email content. You can specify either the `html` or the `text` field, or... |
+| `include_original_body` | `boolean` | No | When true, append the original email headers and content after the provided body. Default: false. |
+| `eaccount` | `string` | No | The email account that will be used to send this email. It has to be an email account connected to your workspace |
+| `reply_to_uuid` | `string` | No | The id of the email you want to forward |
+| `to_address_email_list` | `string` | No | Comma-separated list of recipients that will receive the forwarded email |
+| `subject` | `string` | No | Subject line of the forwarded email message |
+| `cc_address_email_list` | `string` | No | Comma-separated list of CC email addresses |
+| `bcc_address_email_list` | `string` | No | Comma-separated list of BCC email addresses |
+| `reply_to` | `string` | No | Reply-to email address that recipients should use when replying |
+| `forwarded_attachments` | `string` | No | JSON-encoded forwarded attachment metadata from the original email |
+| `assigned_to` | `string` | No | The user id assigned to the lead |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  html?: string,
+  text?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  timestamp_created?: string | null,
+  timestamp_email?: string | null,
+  message_id?: string | null,
+  subject?: string | null,
+  from_address_email?: string | null,
+  to_address_email_list?: string | null,
+  cc_address_email_list?: string | null,
+  bcc_address_email_list?: string | null,
+  reply_to?: string | null,
+  body?: Record<string, any> | null,
+  organization_id?: string | null,
+  campaign_id?: string | null,
+  subsequence_id?: string | null,
+  list_id?: string | null,
+  lead?: string | null,
+  lead_id?: string | null,
+  eaccount?: string | null,
+  ue_type?: number | null,
+  step?: string | null,
+  is_unread?: number | null,
+  is_auto_reply?: number | null,
+  reminder_ts?: string | null,
+  ai_interest_value?: number | null,
+  ai_assisted?: number | null,
+  is_focused?: number | null,
+  i_status?: number | null,
+  thread_id?: string | null,
+  content_preview?: string | null,
+  body_fallback_reason?: string | null,
+  attachment_json?: Record<string, any> | null,
+  from_address_json?: any[] | null,
+  to_address_json?: any[] | null,
+  cc_address_json?: any[] | null,
+  ai_agent_id?: string | null
+} | {
+  parse_warning: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`emails.get`
+
+Get one email with its full body and thread_id
+
+**Risk:** `read`
+
+```ts
+await corsair.instantly.api.emails.get({ id: '01a181d1-c62c-745b-b842-870e55aa2c19' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Email ID (UUID) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Email ID; pass as reply_to_uuid to emails.reply |
+| `thread_id` | `string \| null` | No | — |
+| `message_id` | `string \| null` | No | — |
+| `subject` | `string \| null` | No | — |
+| `from_address_email` | `string \| null` | No | — |
+| `to_address_email_list` | `string \| null` | No | Comma-separated |
+| `cc_address_email_list` | `string \| null` | No | — |
+| `reply_to` | `string \| null` | No | — |
+| `eaccount` | `string \| null` | No | Sending account that sent or received it |
+| `lead` | `string \| null` | No | Lead email |
+| `lead_id` | `string \| null` | No | — |
+| `campaign_id` | `string \| null` | No | — |
+| `list_id` | `string \| null` | No | — |
+| `ue_type` | `number \| null` | No | 1 Sent from a campaign, 2 Received, 3 Sent manually, 4 Scheduled |
+| `step` | `string \| number \| null` | No | — |
+| `is_unread` | `number \| null` | No | 1 unread |
+| `is_auto_reply` | `number \| null` | No | 1 auto-reply |
+| `i_status` | `number \| null` | No | Interest status of the lead |
+| `ai_interest_value` | `number \| null` | No | — |
+| `content_preview` | `string \| null` | No | — |
+| `body` | `object \| null` | No | Full body; an excerpt when body_fallback_reason is set |
+| `body_fallback_reason` | `string \| null` | No | — |
+| `timestamp_email` | `string \| null` | No | When the email was sent or received |
+| `timestamp_created` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  text?: string | null,
+  html?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`emails.list`
+
+List Unibox emails; email_type received lists replies from leads, the way to read replies on plans without webhooks. Filter by lead, campaign, sending account, unread or date. Limited to 20 requests a minute
+
+**Risk:** `read`
+
+```ts
+await corsair.instantly.api.emails.list({ email_type: 'received', is_unread: true, limit: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Items per page, 1 to 100 |
+| `starting_after` | `string` | No | Cursor: `next_starting_after` from the previous page |
+| `email_type` | `received \| sent \| manual` | No | received = replies from leads |
+| `lead` | `string` | No | Lead email |
+| `campaign_id` | `string` | No | — |
+| `list_id` | `string` | No | — |
+| `eaccount` | `string` | No | Sending account email(s), comma-separated |
+| `search` | `string` | No | A lead email, or `thread:<thread_id>` for one thread |
+| `is_unread` | `boolean` | No | — |
+| `i_status` | `number` | No | Interest status |
+| `mode` | `emode_focused \| emode_others \| emode_all` | No | Unibox tab: Primary, Others or all |
+| `min_timestamp_created` | `string` | No | ISO timestamp: only emails stored after this |
+| `max_timestamp_created` | `string` | No | — |
+| `latest_of_thread` | `boolean` | No | Only the newest email of each thread |
+| `preview_only` | `boolean` | No | Return content_preview instead of full bodies |
+| `sort_order` | `asc \| desc` | No | — |
+| `company_domain` | `string` | No | — |
+| `marked_as_done` | `boolean` | No | — |
+| `assigned_to` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `next_starting_after` | `string \| null` | No | Pass as starting_after to get the next page; absent on the last page |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: string,
+  thread_id?: string | null,
+  message_id?: string | null,
+  subject?: string | null,
+  from_address_email?: string | null,
+  to_address_email_list?: string | null,
+  cc_address_email_list?: string | null,
+  reply_to?: string | null,
+  eaccount?: string | null,
+  lead?: string | null,
+  lead_id?: string | null,
+  campaign_id?: string | null,
+  list_id?: string | null,
+  ue_type?: number | null,
+  step?: string | number | null,
+  is_unread?: number | null,
+  is_auto_reply?: number | null,
+  i_status?: number | null,
+  ai_interest_value?: number | null,
+  content_preview?: string | null,
+  body?: {
+    text?: string | null,
+    html?: string | null
+  } | null,
+  body_fallback_reason?: string | null,
+  timestamp_email?: string | null,
+  timestamp_created?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## markThreadRead
+
+`emails.markThreadRead`
+
+Mark every email in a thread as read
+
+**Risk:** `write`
+
+```ts
+await corsair.instantly.api.emails.markThreadRead({ thread_id: '01a181d1-c62c-745b-b842-870f8d0b9e33' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `thread_id` | `string` | Yes | thread_id from an email |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success?: boolean | null
+} | {
+  parse_warning: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## reply
+
+`emails.reply`
+
+Reply to an email in its thread. This SENDS A REAL EMAIL from the chosen sending account to the lead, and is never retried automatically
+
+**Risk:** `write` · **Irreversible**
+
+```ts
+await corsair.instantly.api.emails.reply({ reply_to_uuid: '01a181d1-c62c-745b-b842-870e55aa2c19', eaccount: 'sam@fieldkit-mail.com', subject: 'Re: Quick question, Jordan', body: { text: 'Tuesday 10am works.' } });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reply_to_uuid` | `string` | Yes | ID of the email to reply to (from emails.list or a webhook email_id) |
+| `eaccount` | `string` | Yes | Sending account in this workspace to reply from |
+| `subject` | `string` | Yes | Subject, usually "Re: " plus the original |
+| `body` | `object` | Yes | — |
+| `cc_address_email_list` | `string` | No | Comma-separated |
+| `bcc_address_email_list` | `string` | No | Comma-separated |
+| `additional_recipients` | `string[]` | No | — |
+| `reminder_ts` | `string` | No | ISO timestamp for a Unibox reminder |
+| `assigned_to` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  html?: string,
+  text?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string,
+  thread_id?: string | null,
+  message_id?: string | null,
+  subject?: string | null,
+  from_address_email?: string | null,
+  to_address_email_list?: string | null,
+  cc_address_email_list?: string | null,
+  reply_to?: string | null,
+  eaccount?: string | null,
+  lead?: string | null,
+  lead_id?: string | null,
+  campaign_id?: string | null,
+  list_id?: string | null,
+  ue_type?: number | null,
+  step?: string | number | null,
+  is_unread?: number | null,
+  is_auto_reply?: number | null,
+  i_status?: number | null,
+  ai_interest_value?: number | null,
+  content_preview?: string | null,
+  body?: {
+    text?: string | null,
+    html?: string | null
+  } | null,
+  body_fallback_reason?: string | null,
+  timestamp_email?: string | null,
+  timestamp_created?: string | null
+} | {
+  parse_warning: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## sendTest
+
+`emails.sendTest`
+
+Send a test email from a sending account. This SENDS REAL EMAIL to the given addresses (it does not appear in the Unibox). Limited to 10 a minute
+
+**Risk:** `write`
+
+```ts
+await corsair.instantly.api.emails.sendTest({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eaccount` | `string` | Yes | The email account that will be used to send this email. It has to be an email account connected to your workspace. |
+| `to_address_email_list` | `string` | Yes | Comma-separated list of recipients that will receive the test email. |
+| `subject` | `string` | Yes | Subject line of the test email. |
+| `body` | `object` | Yes | HTML body of the test email. Use `` tags for delivered email line breaks. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  html: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  parse_warning: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`emails.update`
+
+Mark an email read or unread, or set a Unibox reminder on it
+
+**Risk:** `write`
+
+```ts
+await corsair.instantly.api.emails.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the item to update |
+| `is_unread` | `number \| null` | No | Indicates if the email is unread |
+| `reminder_ts` | `string \| null` | No | Timestamp for the reminder. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  timestamp_created?: string | null,
+  timestamp_email?: string | null,
+  message_id?: string | null,
+  subject?: string | null,
+  from_address_email?: string | null,
+  to_address_email_list?: string | null,
+  cc_address_email_list?: string | null,
+  bcc_address_email_list?: string | null,
+  reply_to?: string | null,
+  body?: Record<string, any> | null,
+  organization_id?: string | null,
+  campaign_id?: string | null,
+  subsequence_id?: string | null,
+  list_id?: string | null,
+  lead?: string | null,
+  lead_id?: string | null,
+  eaccount?: string | null,
+  ue_type?: number | null,
+  step?: string | null,
+  is_unread?: number | null,
+  is_auto_reply?: number | null,
+  reminder_ts?: string | null,
+  ai_interest_value?: number | null,
+  ai_assisted?: number | null,
+  is_focused?: number | null,
+  i_status?: number | null,
+  thread_id?: string | null,
+  content_preview?: string | null,
+  body_fallback_reason?: string | null,
+  attachment_json?: Record<string, any> | null,
+  from_address_json?: any[] | null,
+  to_address_json?: any[] | null,
+  cc_address_json?: any[] | null,
+  ai_agent_id?: string | null
+} | {
+  parse_warning: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

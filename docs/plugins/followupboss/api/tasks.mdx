@@ -1,0 +1,254 @@
+---
+title: "Follow Up Boss API: Tasks"
+sidebarTitle: "Tasks"
+description: "Follow Up Boss API reference for Tasks: 5 `followupboss.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Follow Up Boss API reference](/plugins/followupboss/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`tasks.create`
+
+Create a task such as a follow-up on a person
+
+**Risk:** `write`
+
+```ts
+await corsair.followupboss.api.tasks.create({ personId: 123, name: 'Send listing packet', type: 'Email', dueDate: '2026-05-22' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `personId` | `number` | Yes | The person this task is related to. |
+| `assignedTo` | `string` | No | — |
+| `assignedUserId` | `number` | No | — |
+| `name` | `string` | No | — |
+| `type` | `Follow Up \| Call \| Email \| Text Message \| Drop-off Mail \| Drop-off Package \| Meeting` | No | — |
+| `isCompleted` | `boolean` | No | — |
+| `dueDate` | `string` | No | Due date in YYYY-MM-DD format. |
+| `dueDateTime` | `string` | No | — |
+| `remindSecondsBefore` | `number` | No | Seconds before the due time to send a reminder; needs dueDateTime. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `personId` | `number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `isCompleted` | `boolean \| number \| null` | No | — |
+| `dueDate` | `string \| null` | No | — |
+| `dueDateTime` | `string \| null` | No | — |
+| `completed` | `string \| null` | No | — |
+| `assignedUserId` | `number \| null` | No | — |
+| `created` | `string \| null` | No | — |
+| `updated` | `string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`tasks.delete`
+
+Permanently delete a task
+
+**Risk:** `destructive`
+
+```ts
+await corsair.followupboss.api.tasks.delete({ id: 14 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The task ID to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `resource` | `Record<string, any> \| null` | No | — |
+
+
+
+---
+
+## get
+
+`tasks.get`
+
+Get one task by ID with its type, due date and completion status
+
+**Risk:** `read`
+
+```ts
+await corsair.followupboss.api.tasks.get({ id: 14 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The task ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `personId` | `number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `isCompleted` | `boolean \| number \| null` | No | — |
+| `dueDate` | `string \| null` | No | — |
+| `dueDateTime` | `string \| null` | No | — |
+| `completed` | `string \| null` | No | — |
+| `assignedUserId` | `number \| null` | No | — |
+| `created` | `string \| null` | No | — |
+| `updated` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`tasks.list`
+
+List tasks, filtered by person, assignee, type or due range, paged
+
+**Risk:** `read`
+
+```ts
+await corsair.followupboss.api.tasks.list({ due: 'today' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `next` | `string` | No | Keyset cursor from the _metadata.next field; FUB enforces it for deep pagination. |
+| `limit` | `number` | No | Number of results to return, 1-100; FUB defaults to 10. |
+| `offset` | `number` | No | Number of rows to skip before returning results. |
+| `personId` | `number` | No | — |
+| `assignedTo` | `string` | No | — |
+| `assignedUserId` | `number` | No | — |
+| `name` | `string` | No | — |
+| `type` | `string` | No | — |
+| `isCompleted` | `boolean` | No | — |
+| `due` | `string` | No | Due range filter: `today`, `overdue`, `tomorrow`, `thisweek`, `nextweek` or `later`. |
+| `dueStart` | `string` | No | — |
+| `dueEnd` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tasks` | `object[]` | Yes | — |
+| `_metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tasks full type">
+
+```text
+{
+  id?: number | null,
+  personId?: number | null,
+  name?: string | null,
+  type?: string | null,
+  isCompleted?: boolean | number | null,
+  dueDate?: string | null,
+  dueDateTime?: string | null,
+  completed?: string | null,
+  assignedUserId?: number | null,
+  created?: string | null,
+  updated?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="_metadata full type">
+
+```text
+{
+  collection?: string | null,
+  offset?: number | string | null,
+  limit?: number | string | null,
+  total?: number | string | null,
+  next?: string | null,
+  nextLink?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`tasks.update`
+
+Update a task's name, type, due date or completion
+
+**Risk:** `write`
+
+```ts
+await corsair.followupboss.api.tasks.update({ id: 14, isCompleted: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The task ID. |
+| `name` | `string` | No | — |
+| `type` | `Follow Up \| Call \| Email \| Text Message \| Drop-off Mail \| Drop-off Package \| Meeting` | No | — |
+| `isCompleted` | `boolean` | No | — |
+| `dueDate` | `string` | No | — |
+| `dueDateTime` | `string` | No | — |
+| `personId` | `number` | No | — |
+| `assignedTo` | `string` | No | Full name of the agent to assign the task to. |
+| `assignedUserId` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `personId` | `number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `isCompleted` | `boolean \| number \| null` | No | — |
+| `dueDate` | `string \| null` | No | — |
+| `dueDateTime` | `string \| null` | No | — |
+| `completed` | `string \| null` | No | — |
+| `assignedUserId` | `number \| null` | No | — |
+| `created` | `string \| null` | No | — |
+| `updated` | `string \| null` | No | — |
+
+
+
+---
+

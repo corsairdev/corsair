@@ -1,0 +1,1111 @@
+---
+title: "Microsoft Advertising API: Billing"
+sidebarTitle: "Billing"
+description: "Microsoft Advertising API reference for Billing: 16 `microsoftadvertising.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Microsoft Advertising API reference](/plugins/microsoftadvertising/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addInsertionOrder
+
+`billing.addInsertionOrder`
+
+Adds an insertion order to the specified account.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.microsoftadvertising.api.billing.addInsertionOrder({
+	InsertionOrder: {
+		AccountId: '180512345',
+		Name: 'Contoso Outdoor Q2 2027 IO',
+		StartDate: '2027-04-01T00:00:00Z',
+		EndDate: '2027-06-30T00:00:00Z',
+		SpendCapAmount: 15000,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerAccountId` | `string` | No | The ad account the request acts on; must match the AccountId in the body when both are set. Defaults to the plugin's accountId. |
+| `customerId` | `string` | No | The manager account (customer) the user operates from. Defaults to the plugin's customerId. |
+| `InsertionOrder` | `object \| null` | No | An insertion order to add to the account. |
+
+<AccordionGroup>
+<Accordion title="InsertionOrder full type">
+
+```text
+{
+  AccountId?: string | null,
+  BookingCountryCode?: string | null,
+  Comment?: string | null,
+  EndDate?: string | null,
+  Id?: string | null,
+  LastModifiedByUserId?: string | null,
+  LastModifiedTime?: string | null,
+  NotificationThreshold?: number | null,
+  ReferenceId?: string | null,
+  SpendCapAmount?: number | null,
+  StartDate?: string | null,
+  Name?: string | null,
+  Status?: PendingUserReview | Active | Declined | Expired | Canceled | NotStarted | Exhausted | Queued | null,
+  PurchaseOrder?: string | null,
+  PendingChanges?: {
+    Comment?: string | null,
+    EndDate?: string | null,
+    RequestedByUserId?: number | null,
+    ModifiedDateTime?: string | null,
+    NotificationThreshold?: number | null,
+    ReferenceId?: string | null,
+    SpendCapAmount?: number | null,
+    StartDate?: string | null,
+    Name?: string | null,
+    PurchaseOrder?: string | null,
+    ChangeStatus?: PendingUserReview | ApproveChanges | DeclineChanges | CancelChanges | null
+  } | null,
+  AccountNumber?: string | null,
+  BudgetRemaining?: number | null,
+  BudgetSpent?: number | null,
+  BudgetRemainingPercent?: number | null,
+  BudgetSpentPercent?: number | null,
+  SeriesName?: string | null,
+  IsInSeries?: boolean | null,
+  SeriesFrequencyType?: string | null,
+  IsUnlimited?: boolean | null,
+  IsEndless?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `InsertionOrderId` | `string \| null \| null` | No | — |
+| `CreateTime` | `string \| null \| null` | No | — |
+
+
+
+---
+
+## checkFeatureAdoptionCouponEligibility
+
+`billing.checkFeatureAdoptionCouponEligibility`
+
+Checks which of the given ad accounts (`AccountIds`) are eligible for the feature adoption coupon of a feature (`FeatureId`). Returns the `EligibleAccountIds`.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftadvertising.api.billing.checkFeatureAdoptionCouponEligibility({
+	FeatureId: 986114022,
+	AccountIds: ['180512345'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerAccountId` | `string` | No | The ad account the request acts on; must match the AccountId in the body when both are set. Defaults to the plugin's accountId. |
+| `customerId` | `string` | No | The manager account (customer) the user operates from. Defaults to the plugin's customerId. |
+| `FeatureId` | `number \| null` | No | The identifier of the feature. |
+| `AccountIds` | `string[] \| null` | No | A list of account identifiers to check for eligibility. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `EligibleAccountIds` | `string[] \| null \| null` | No | — |
+
+
+
+---
+
+## claimFeatureAdoptionCoupons
+
+`billing.claimFeatureAdoptionCoupons`
+
+Claims feature adoption coupons, one coupon code per account (`AccountCouponPairs`), adding the coupon's credit to each account. Returns the claim date per account and the pairs that failed.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.microsoftadvertising.api.billing.claimFeatureAdoptionCoupons({
+	AccountCouponPairs: [{ Key: '180512345', Value: 'CORSAIRTEST27' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerAccountId` | `string` | No | The ad account the request acts on; must match the AccountId in the body when both are set. Defaults to the plugin's accountId. |
+| `customerId` | `string` | No | The manager account (customer) the user operates from. Defaults to the plugin's customerId. |
+| `AccountCouponPairs` | `object[] \| null` | No | A list of account id and coupon code pairs. |
+
+<AccordionGroup>
+<Accordion title="AccountCouponPairs full type">
+
+```text
+(
+  {
+    Key?: string | null,
+    Value?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ClaimedDateByAccountId` | `object[] \| null` | No | — |
+| `OperationErrors` | `object[] \| null` | No | — |
+| `PartialErrors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="ClaimedDateByAccountId full type">
+
+```text
+(
+  {
+    Key?: string | null | null,
+    Value?: string | null | null
+  } | null
+)[] | null | null
+```
+</Accordion>
+
+<Accordion title="OperationErrors full type">
+
+```text
+(
+  {
+    Code?: number | null | null,
+    Details?: string | null | null,
+    Message?: string | null | null
+  } | null
+)[] | null | null
+```
+</Accordion>
+
+<Accordion title="PartialErrors full type">
+
+```text
+(
+  {
+    Code?: number | null | null,
+    Details?: string | null | null,
+    Message?: string | null | null
+  }[] | {
+    Code?: number | null | null,
+    Details?: string | null | null,
+    Message?: string | null | null
+  } | null
+)[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## dispatchCoupons
+
+`billing.dispatchCoupons`
+
+Dispatch coupons of the specified coupon class name owned by the specified customer. Coupons that are already redeemed or dispatched coupons won't be dispatched.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.microsoftadvertising.api.billing.dispatchCoupons({
+	SendToEmails: ['corsair-tests@inkboxmail.com'],
+	CustomerId: '251873421',
+	CouponClassName: 'Spring2027Welcome',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerAccountId` | `string` | No | The ad account the request acts on; must match the AccountId in the body when both are set. Defaults to the plugin's accountId. |
+| `customerId` | `string` | No | The manager account (customer) the user operates from. Defaults to the plugin's customerId. |
+| `SendToEmails` | `string[] \| null` | No | Email addresses to which the coupons are dispatched. Email address count should not exceed 1000. |
+| `CustomerId` | `string \| null` | No | The identifier of the customer that the coupon class belongs to. |
+| `CouponClassName` | `string \| null` | No | The name of coupon class whose available coupons are dispatched. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `PartialErrors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="PartialErrors full type">
+
+```text
+(
+  {
+    Code?: number | null | null,
+    Details?: string | null | null,
+    Index?: number | null | null,
+    Message?: string | null | null
+  } | null
+)[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## distributeCoupons
+
+`billing.distributeCoupons`
+
+Distribute coupons of the specified coupon class name to the specified accounts.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.microsoftadvertising.api.billing.distributeCoupons({
+	AccountIds: [180512345],
+	ClassName: 'Spring2027Welcome',
+	FeatureId: 986114022,
+	SendNotification: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerAccountId` | `string` | No | The ad account the request acts on; must match the AccountId in the body when both are set. Defaults to the plugin's accountId. |
+| `customerId` | `string` | No | The manager account (customer) the user operates from. Defaults to the plugin's customerId. |
+| `AccountIds` | `number[] \| null` | No | The account IDs. |
+| `ClassName` | `string \| null` | No | The class name of the distributed coupons. |
+| `FeatureId` | `number \| null` | No | The feature ID attached to the coupon. |
+| `SendNotification` | `boolean \| null` | No | Whether or not a notification is sent. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `OperationErrors` | `object[] \| null` | No | — |
+| `PartialErrors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="OperationErrors full type">
+
+```text
+(
+  {
+    Code?: number | null | null,
+    Details?: string | null | null,
+    Message?: string | null | null
+  } | null
+)[] | null | null
+```
+</Accordion>
+
+<Accordion title="PartialErrors full type">
+
+```text
+(
+  {
+    Code?: number | null | null,
+    Details?: string | null | null,
+    Message?: string | null | null
+  }[] | {
+    Code?: number | null | null,
+    Details?: string | null | null,
+    Message?: string | null | null
+  } | null
+)[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAccountMonthlySpend
+
+`billing.getAccountMonthlySpend`
+
+Gets the amount spent by the account in the specified month.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftadvertising.api.billing.getAccountMonthlySpend({ AccountId: '180512345', MonthYear: '2027-02-01T00:00:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerAccountId` | `string` | No | The ad account the request acts on; must match the AccountId in the body when both are set. Defaults to the plugin's accountId. |
+| `customerId` | `string` | No | The manager account (customer) the user operates from. Defaults to the plugin's customerId. |
+| `AccountId` | `string \| null` | No | The identifier of the account that contains the spend information to get. The account must use the invoice payment method; credit card accounts are not supported. |
+| `MonthYear` | `string \| null` | No | The month and year for which you want to get the monthly spend information (the operation ignores the day and time values). The service uses the month and year components corresponding to the specified *dateTime*. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Amount` | `number \| null \| null` | No | — |
+
+
+
+---
+
+## getCouponInfo
+
+`billing.getCouponInfo`
+
+Gets information about coupons associated with a customer ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftadvertising.api.billing.getCouponInfo({ CustomerId: '251873421' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerAccountId` | `string` | No | The ad account the request acts on; must match the AccountId in the body when both are set. Defaults to the plugin's accountId. |
+| `customerId` | `string` | No | The manager account (customer) the user operates from. Defaults to the plugin's customerId. |
+| `CustomerId` | `string \| null` | No | The customer ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `CouponInfoData` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="CouponInfoData full type">
+
+```text
+(
+  {
+    AccountId?: number | null | null,
+    CouponId?: number | null | null,
+    ClaimDate?: string | null | null,
+    Status?: number | null | null,
+    RedemptionDate?: string | null | null,
+    ExpirationDate?: string | null | null,
+    PercentOff?: number | null | null,
+    CouponValue?: number | null | null,
+    UpfrontSpending?: number | null | null,
+    ActiveDuration?: number | null | null,
+    SpendToThreshold?: number | null | null,
+    StartDate?: string | null | null,
+    EndDate?: string | null | null,
+    Balance?: number | null | null,
+    CurrencyCode?: string | null | null,
+    FeatureId?: number | null | null,
+    CouponType?: number | null | null
+  } | null
+)[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDocumentsInfo
+
+`billing.getDocumentsInfo`
+
+Gets a list of objects that contains billing document identification information, for example the billing document identifier, amount, and account identifier.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftadvertising.api.billing.getDocumentsInfo({
+	AccountIds: ['180512345'],
+	StartDate: '2027-03-01T00:00:00Z',
+	EndDate: '2027-03-01T00:00:00Z',
+	ReturnInvoiceNumber: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerAccountId` | `string` | No | The ad account the request acts on; must match the AccountId in the body when both are set. Defaults to the plugin's accountId. |
+| `customerId` | `string` | No | The manager account (customer) the user operates from. Defaults to the plugin's customerId. |
+| `AccountIds` | `string[] \| null` | No | A list of identifiers of the accounts whose billing document information you want to get. |
+| `StartDate` | `string \| null` | No | The start date to use for specifying the billing documents to get. The start date cannot be later than the end date. You must specify the date in Coordinated Universal Time (UTC). |
+| `EndDate` | `string \| null` | No | The end date to use for specifying the billing documents to get. To specify today's date as the end date, set *EndDate* to NULL. The end date cannot be earlier than the start date. You must specify the date in Coordinated Universal Time (UTC). |
+| `ReturnInvoiceNumber` | `boolean \| null` | No | Include the invoice number with the request. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `BillingDocumentsInfo` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="BillingDocumentsInfo full type">
+
+```text
+(
+  {
+    AccountId?: string | null | null,
+    AccountName?: string | null | null,
+    AccountNumber?: string | null | null,
+    Amount?: number | null | null,
+    CurrencyCode?: string | null | null,
+    DocumentDate?: string | null | null,
+    DocumentId?: string | null | null,
+    CustomerId?: number | null | null,
+    CampaignId?: string | null | null,
+    DocumentNumber?: string | null | null
+  } | null
+)[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listDocuments
+
+`billing.listDocuments`
+
+Downloads up to 25 billing documents (invoices), each named by `CustomerId` and `DocumentId` in `BillingDocumentsInfo` (from `billing.getDocumentsInfo`), in the format `Type` (for example `Pdf` or `Xml`). Returns the document data, base64-encoded.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftadvertising.api.billing.listDocuments({
+	BillingDocumentsInfo: [{
+		AccountId: '180512345',
+		AccountName: 'Contoso Outdoor - US Search',
+		AccountNumber: 'X7123456',
+		Amount: 50,
+		CurrencyCode: 'USD',
+		DocumentDate: '2027-03-01T00:00:00Z',
+		DocumentId: '645351490',
+		CustomerId: 251873421,
+		CampaignId: '804003141',
+		DocumentNumber: '2027030001234',
+	}],
+	Type: 'Xml',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerAccountId` | `string` | No | The ad account the request acts on; must match the AccountId in the body when both are set. Defaults to the plugin's accountId. |
+| `customerId` | `string` | No | The manager account (customer) the user operates from. Defaults to the plugin's customerId. |
+| `BillingDocumentsInfo` | `object[] \| null` | No | Identifies the list of billing documents that you want to get. Each BillingDocumentInfo object in the list must contain the CustomerId and DocumentId. The other properties are ignored. You can include up to 25 items in the list. |
+| `Type` | `Xml \| Pdf \| null` | No | The format to use to generate the billing document. For example, you can generate the billing document in PDF or XML format. |
+
+<AccordionGroup>
+<Accordion title="BillingDocumentsInfo full type">
+
+```text
+(
+  {
+    AccountId?: string | null,
+    AccountName?: string | null,
+    AccountNumber?: string | null,
+    Amount?: number | null,
+    CurrencyCode?: string | null,
+    DocumentDate?: string | null,
+    DocumentId?: string | null,
+    CustomerId?: number | null,
+    CampaignId?: string | null,
+    DocumentNumber?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `BillingDocuments` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="BillingDocuments full type">
+
+```text
+(
+  {
+    Data?: string | null | null,
+    Id?: string | null | null,
+    Type?: string | null | null,
+    Number?: string | null | null
+  } | null
+)[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listGroups
+
+`billing.listGroups`
+
+Lists the billing groups of the customer `CustomerId`: the groups that consolidate several ad accounts on one invoice, with their ids and names.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftadvertising.api.billing.listGroups({ CustomerId: '251873421' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerAccountId` | `string` | No | The ad account the request acts on; must match the AccountId in the body when both are set. Defaults to the plugin's accountId. |
+| `customerId` | `string` | No | The manager account (customer) the user operates from. Defaults to the plugin's customerId. |
+| `CustomerId` | `string \| null` | No | The Microsoft Advertising identifier of the customer whose billing groups you want to get. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `BillingGroups` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="BillingGroups full type">
+
+```text
+(
+  {
+    BillingGroupId?: string | null | null,
+    CustomerId?: string | null | null,
+    Name?: string | null | null,
+    Description?: string | null | null
+  } | null
+)[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listUngroupedAccounts
+
+`billing.listUngroupedAccounts`
+
+Lists the ad accounts of the customer `CustomerId` that are not in a billing group.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftadvertising.api.billing.listUngroupedAccounts({ CustomerId: '251873421' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerAccountId` | `string` | No | The ad account the request acts on; must match the AccountId in the body when both are set. Defaults to the plugin's accountId. |
+| `customerId` | `string` | No | The manager account (customer) the user operates from. Defaults to the plugin's customerId. |
+| `CustomerId` | `string \| null` | No | The Microsoft Advertising identifier of the customer whose ungrouped accounts you want to get. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `UngroupedAccounts` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="UngroupedAccounts full type">
+
+```text
+(
+  {
+    AccountId?: string | null | null,
+    AccountNumber?: string | null | null,
+    AccountName?: string | null | null,
+    PotentialBillingGroups?: (
+      {
+        Key?: string | null | null,
+        Value?: string | null | null
+      } | null
+    )[] | null | null
+  } | null
+)[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## redeemCoupon
+
+`billing.redeemCoupon`
+
+Redeems a coupon to the specified account.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.microsoftadvertising.api.billing.redeemCoupon({ AccountId: '180512345', CouponCode: 'CORSAIRTEST27' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerAccountId` | `string` | No | The ad account the request acts on; must match the AccountId in the body when both are set. Defaults to the plugin's accountId. |
+| `customerId` | `string` | No | The manager account (customer) the user operates from. Defaults to the plugin's customerId. |
+| `AccountId` | `string \| null` | No | The identifier of the account to which the coupon is redeemed. |
+| `CouponCode` | `string \| null` | No | The code of coupon to redeem. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `RedemptionDate` | `string \| null \| null` | No | — |
+
+
+
+---
+
+## searchCoupons
+
+`billing.searchCoupons`
+
+Searches for coupons that match a specified criteria from within the set of coupons where the supplied *customerID* is identified as the *ownerCustomer*. The *ownerCustomer* designation is assigned to coupons at the time of minting.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftadvertising.api.billing.searchCoupons({
+	Predicates: [{ Field: 'AccountId', Operator: 'Equals', Value: '180512345' }],
+	Ordering: [{ Field: 'Id', Order: 'Ascending' }],
+	PageInfo: { Index: 0, Size: 100 },
+	ReturnAdditionalFields: 'TaxCertificate',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerAccountId` | `string` | No | The ad account the request acts on; must match the AccountId in the body when both are set. Defaults to the plugin's accountId. |
+| `customerId` | `string` | No | The manager account (customer) the user operates from. Defaults to the plugin's customerId. |
+| `Predicates` | `object[] \| null` | No | Determines the request conditions. This operation's response will include coupons that match all of the specified predicates. You may specify up to 4 predicates, and one of the predicate fields must be CustomerId. |
+| `Ordering` | `object[] \| null` | No | Determines the order of results by the specified property of a coupon. You should only specify one *OrderBy* element in the array. Additional elements are not supported and will be ignored by the service. |
+| `PageInfo` | `object \| null` | No | Determines the index and size of results per page. |
+| `ReturnAdditionalFields` | `string \| null` | No | If set to "CouponClaimInfo", return *CouponClaimInfo* in the response. |
+
+<AccordionGroup>
+<Accordion title="Predicates full type">
+
+```text
+(
+  {
+    Field?: string | null,
+    Operator?: Equals | NotEquals | Contains | In | GreaterThanEquals | LessThanEquals | StartsWith | NotContains | null,
+    Value?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="Ordering full type">
+
+```text
+(
+  {
+    Field?: Id | Name | Number | LifeCycleStatus | CouponClassName | CouponStartDate | null,
+    Order?: Ascending | Descending | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="PageInfo full type">
+
+```text
+{
+  Index?: number | null,
+  Size?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Coupons` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Coupons full type">
+
+```text
+(
+  {
+    CouponCode?: string | null | null,
+    ClassName?: string | null | null,
+    CouponType?: string | null | null,
+    Amount?: number | null | null,
+    SpendThreshold?: number | null | null,
+    CurrencyCode?: string | null | null,
+    PercentOff?: number | null | null,
+    ActiveDuration?: number | null | null,
+    ExpirationDate?: string | null | null,
+    StartDate?: string | null | null,
+    EndDate?: string | null | null,
+    SendToEmail?: string | null | null,
+    SendToDate?: string | null | null,
+    IsRedeemed?: boolean | null | null,
+    RedemptionInfo?: {
+      AccountId?: string | null | null,
+      AccountNumber?: string | null | null,
+      SpendToThreshold?: number | null | null,
+      Balance?: number | null | null,
+      CurrencyCode?: string | null | null,
+      RedemptionDate?: string | null | null,
+      ExpirationDate?: string | null | null,
+      ActivationDate?: string | null | null
+    } | null | null,
+    ClaimInfo?: {
+      AccountId?: string | null | null,
+      AccountNumber?: string | null | null,
+      ClaimDate?: string | null | null
+    } | null | null
+  } | null
+)[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## searchInsertionOrders
+
+`billing.searchInsertionOrders`
+
+Searches for insertion orders that match a specified criteria.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftadvertising.api.billing.searchInsertionOrders({
+	Predicates: [{ Field: 'AccountId', Operator: 'Equals', Value: '180512345' }],
+	Ordering: [{ Field: 'Id', Order: 'Ascending' }],
+	PageInfo: { Index: 0, Size: 25 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerAccountId` | `string` | No | The ad account the request acts on; must match the AccountId in the body when both are set. Defaults to the plugin's accountId. |
+| `customerId` | `string` | No | The manager account (customer) the user operates from. Defaults to the plugin's customerId. |
+| `Predicates` | `object[] \| null` | No | Determines the request conditions. This operation's response will include accounts that match all of the specified predicates. You may specify up to 6 predicates, and one of the predicate fields must be AccountId. |
+| `Ordering` | `object[] \| null` | No | Determines the order of results by the specified property of an account. You should only specify one *OrderBy* element in the array. Additional elements are not supported and will be ignored by the service. |
+| `PageInfo` | `object \| null` | No | Determines the index and size of results per page. |
+| `ReturnAdditionalFields` | `string \| null` | No | The list of additional properties that you want included within each returned insertion order. The additional field values enable you to get the latest features using the current version of Customer Billing API. *Note*: Corresponding elements will be included by default in a future update. |
+
+<AccordionGroup>
+<Accordion title="Predicates full type">
+
+```text
+(
+  {
+    Field?: string | null,
+    Operator?: Equals | NotEquals | Contains | In | GreaterThanEquals | LessThanEquals | StartsWith | NotContains | null,
+    Value?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="Ordering full type">
+
+```text
+(
+  {
+    Field?: Id | Name | Number | LifeCycleStatus | CouponClassName | CouponStartDate | null,
+    Order?: Ascending | Descending | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="PageInfo full type">
+
+```text
+{
+  Index?: number | null,
+  Size?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `InsertionOrders` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="InsertionOrders full type">
+
+```text
+(
+  {
+    AccountId?: string | null | null,
+    BookingCountryCode?: string | null | null,
+    Comment?: string | null | null,
+    EndDate?: string | null | null,
+    Id?: string | null | null,
+    LastModifiedByUserId?: string | null | null,
+    LastModifiedTime?: string | null | null,
+    NotificationThreshold?: number | null | null,
+    ReferenceId?: string | null | null,
+    SpendCapAmount?: number | null | null,
+    StartDate?: string | null | null,
+    Name?: string | null | null,
+    Status?: string | null | null,
+    PurchaseOrder?: string | null | null,
+    PendingChanges?: {
+      Comment?: string | null | null,
+      EndDate?: string | null | null,
+      RequestedByUserId?: number | null | null,
+      ModifiedDateTime?: string | null | null,
+      NotificationThreshold?: number | null | null,
+      ReferenceId?: string | null | null,
+      SpendCapAmount?: number | null | null,
+      StartDate?: string | null | null,
+      Name?: string | null | null,
+      PurchaseOrder?: string | null | null,
+      ChangeStatus?: string | null | null
+    } | null | null,
+    AccountNumber?: string | null | null,
+    BudgetRemaining?: number | null | null,
+    BudgetSpent?: number | null | null,
+    BudgetRemainingPercent?: number | null | null,
+    BudgetSpentPercent?: number | null | null,
+    SeriesName?: string | null | null,
+    IsInSeries?: boolean | null | null,
+    SeriesFrequencyType?: string | null | null,
+    IsUnlimited?: boolean | null | null,
+    IsEndless?: boolean | null | null
+  } | null
+)[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateGroupAccounts
+
+`billing.updateGroupAccounts`
+
+Adds ad accounts (`AccountsToAdd`) to the billing group `BillingGroupId` of customer `CustomerId`, so they are invoiced together. Accounts that could not be added come back in `PartialErrors`.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.microsoftadvertising.api.billing.updateGroupAccounts({
+	CustomerId: '251873421',
+	BillingGroupId: '202611011',
+	AccountsToAdd: ['180512345'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerAccountId` | `string` | No | The ad account the request acts on; must match the AccountId in the body when both are set. Defaults to the plugin's accountId. |
+| `customerId` | `string` | No | The manager account (customer) the user operates from. Defaults to the plugin's customerId. |
+| `CustomerId` | `string \| null` | No | The Microsoft Advertising identifier of the customer that owns the billing group. |
+| `BillingGroupId` | `string \| null` | No | The Microsoft Advertising identifier of the billing group. |
+| `AccountsToAdd` | `string[] \| null` | No | The Microsoft Advertising identifiers of the accounts to add to the billing group. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `PartialErrors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="PartialErrors full type">
+
+```text
+(
+  {
+    Code?: number | null | null,
+    Details?: string | null | null,
+    Message?: string | null | null
+  }[] | {
+    Code?: number | null | null,
+    Details?: string | null | null,
+    Message?: string | null | null
+  } | null
+)[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateInsertionOrder
+
+`billing.updateInsertionOrder`
+
+Updates an insertion order within the specified account.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.microsoftadvertising.api.billing.updateInsertionOrder({
+	InsertionOrder: { Id: '339911220', Status: 'Active' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerAccountId` | `string` | No | The ad account the request acts on; must match the AccountId in the body when both are set. Defaults to the plugin's accountId. |
+| `customerId` | `string` | No | The manager account (customer) the user operates from. Defaults to the plugin's customerId. |
+| `InsertionOrder` | `object \| null` | No | An insertion order to update within the account. |
+
+<AccordionGroup>
+<Accordion title="InsertionOrder full type">
+
+```text
+{
+  AccountId?: string | null,
+  BookingCountryCode?: string | null,
+  Comment?: string | null,
+  EndDate?: string | null,
+  Id?: string | null,
+  LastModifiedByUserId?: string | null,
+  LastModifiedTime?: string | null,
+  NotificationThreshold?: number | null,
+  ReferenceId?: string | null,
+  SpendCapAmount?: number | null,
+  StartDate?: string | null,
+  Name?: string | null,
+  Status?: PendingUserReview | Active | Declined | Expired | Canceled | NotStarted | Exhausted | Queued | null,
+  PurchaseOrder?: string | null,
+  PendingChanges?: {
+    Comment?: string | null,
+    EndDate?: string | null,
+    RequestedByUserId?: number | null,
+    ModifiedDateTime?: string | null,
+    NotificationThreshold?: number | null,
+    ReferenceId?: string | null,
+    SpendCapAmount?: number | null,
+    StartDate?: string | null,
+    Name?: string | null,
+    PurchaseOrder?: string | null,
+    ChangeStatus?: PendingUserReview | ApproveChanges | DeclineChanges | CancelChanges | null
+  } | null,
+  AccountNumber?: string | null,
+  BudgetRemaining?: number | null,
+  BudgetSpent?: number | null,
+  BudgetRemainingPercent?: number | null,
+  BudgetSpentPercent?: number | null,
+  SeriesName?: string | null,
+  IsInSeries?: boolean | null,
+  SeriesFrequencyType?: string | null,
+  IsUnlimited?: boolean | null,
+  IsEndless?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `LastModifiedTime` | `string \| null \| null` | No | — |
+
+
+
+---
+

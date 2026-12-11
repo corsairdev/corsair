@@ -1,0 +1,897 @@
+---
+title: "InfluxDB API: Tasks"
+sidebarTitle: "Tasks"
+description: "InfluxDB API reference for Tasks: 15 `influxdb.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [InfluxDB API reference](/plugins/influxdb/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`tasks.create`
+
+Create a task in the connected InfluxDB instance.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.influxdb.api.tasks.create({ org: 'demo-org', flux: 'option task = {name: "Hourly temperature", every: 1h}\nfrom(bucket: "get-started") |> range(start: -task.every)' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgID` | `string` | No | The ID of the organization that owns this Task. |
+| `org` | `string` | No | The name of the organization that owns this Task. |
+| `status` | `active \| inactive` | No | `inactive` cancels scheduled runs and prevents manual runs of the task. |
+| `flux` | `string` | Yes | The Flux script to run for this task. |
+| `description` | `string` | No | An optional description of the task. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `orgID` | `string \| null` | No | An [organization](&#123;&#123;% INFLUXDB_DOCS_URL %&#125;&#125;/reference/glossary/#organization) ID. Specifies the organization that owns the task. |
+| `org` | `string \| null` | No | An [organization](&#123;&#123;% INFLUXDB_DOCS_URL %&#125;&#125;/reference/glossary/#organization) name. Specifies the organization that owns the task. |
+| `name` | `string \| null` | No | The name of the task. |
+| `ownerID` | `string \| null` | No | A [user](&#123;&#123;% INFLUXDB_DOCS_URL %&#125;&#125;/reference/glossary/#user) ID. Specifies the owner of the task. To find a user ID, you can use the [`GET /api/v2/users` endpoint](#operation/GetUsers) to list users. |
+| `description` | `string \| null` | No | A description of the task. |
+| `status` | `string \| null` | No | `inactive` cancels scheduled runs and prevents manual runs of the task. |
+| `labels` | `object[] \| null` | No | — |
+| `authorizationID` | `string \| null` | No | An authorization ID. Specifies the authorization used when the task communicates with the query engine. To find an authorization ID, use the [`GET /api/v2/authorizations` endpoint](#operation/GetAuthorizations) to list authorizations. |
+| `flux` | `string \| null` | No | The Flux script that the task executes. |
+| `every` | `string \| null` | No | The interval ([duration literal](&#123;&#123;% INFLUXDB_DOCS_URL %&#125;&#125;/reference/glossary/#rfc3339-timestamp)) at which the task runs. `every` also determines when the task first runs, depending on the specified time. |
+| `cron` | `string \| null` | No | A [Cron expression](https://en.wikipedia.org/wiki/Cron#Overview) that defines the schedule on which the task runs. InfluxDB uses the system time when evaluating Cron expressions. |
+| `offset` | `string \| null` | No | A [duration](https://docs.influxdata.com/flux/v0.x/spec/lexical-elements/#duration-literals) to delay execution of the task after the scheduled time has elapsed. `0` removes the offset. |
+| `latestCompleted` | `string \| null` | No | A timestamp ([RFC3339 date/time format](&#123;&#123;% INFLUXDB_DOCS_URL %&#125;&#125;/reference/glossary/#rfc3339-timestamp)) of the latest scheduled and completed run. |
+| `lastRunStatus` | `string \| null` | No | — |
+| `lastRunError` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="labels full type">
+
+```text
+{
+  id?: string | null,
+  orgID?: string | null,
+  name?: string | null,
+  properties?: Record<string, string> | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  self?: string | null,
+  owners?: string | null,
+  members?: string | null,
+  runs?: string | null,
+  logs?: string | null,
+  labels?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`tasks.delete`
+
+Delete a task in the connected InfluxDB instance.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.influxdb.api.tasks.delete({ taskID: '09cfb87051cbe000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taskID` | `string` | Yes | The ID of the task to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | InfluxDB accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`tasks.get`
+
+Retrieve a task in the connected InfluxDB instance.
+
+**Risk:** `read`
+
+```ts
+await corsair.influxdb.api.tasks.get({ taskID: '09cfb87051cbe000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taskID` | `string` | Yes | The ID of the task to retrieve. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `orgID` | `string \| null` | No | An [organization](&#123;&#123;% INFLUXDB_DOCS_URL %&#125;&#125;/reference/glossary/#organization) ID. Specifies the organization that owns the task. |
+| `org` | `string \| null` | No | An [organization](&#123;&#123;% INFLUXDB_DOCS_URL %&#125;&#125;/reference/glossary/#organization) name. Specifies the organization that owns the task. |
+| `name` | `string \| null` | No | The name of the task. |
+| `ownerID` | `string \| null` | No | A [user](&#123;&#123;% INFLUXDB_DOCS_URL %&#125;&#125;/reference/glossary/#user) ID. Specifies the owner of the task. To find a user ID, you can use the [`GET /api/v2/users` endpoint](#operation/GetUsers) to list users. |
+| `description` | `string \| null` | No | A description of the task. |
+| `status` | `string \| null` | No | `inactive` cancels scheduled runs and prevents manual runs of the task. |
+| `labels` | `object[] \| null` | No | — |
+| `authorizationID` | `string \| null` | No | An authorization ID. Specifies the authorization used when the task communicates with the query engine. To find an authorization ID, use the [`GET /api/v2/authorizations` endpoint](#operation/GetAuthorizations) to list authorizations. |
+| `flux` | `string \| null` | No | The Flux script that the task executes. |
+| `every` | `string \| null` | No | The interval ([duration literal](&#123;&#123;% INFLUXDB_DOCS_URL %&#125;&#125;/reference/glossary/#rfc3339-timestamp)) at which the task runs. `every` also determines when the task first runs, depending on the specified time. |
+| `cron` | `string \| null` | No | A [Cron expression](https://en.wikipedia.org/wiki/Cron#Overview) that defines the schedule on which the task runs. InfluxDB uses the system time when evaluating Cron expressions. |
+| `offset` | `string \| null` | No | A [duration](https://docs.influxdata.com/flux/v0.x/spec/lexical-elements/#duration-literals) to delay execution of the task after the scheduled time has elapsed. `0` removes the offset. |
+| `latestCompleted` | `string \| null` | No | A timestamp ([RFC3339 date/time format](&#123;&#123;% INFLUXDB_DOCS_URL %&#125;&#125;/reference/glossary/#rfc3339-timestamp)) of the latest scheduled and completed run. |
+| `lastRunStatus` | `string \| null` | No | — |
+| `lastRunError` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="labels full type">
+
+```text
+{
+  id?: string | null,
+  orgID?: string | null,
+  name?: string | null,
+  properties?: Record<string, string> | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  self?: string | null,
+  owners?: string | null,
+  members?: string | null,
+  runs?: string | null,
+  logs?: string | null,
+  labels?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## labels.add
+
+`tasks.labels.add`
+
+Add a label to a task.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.influxdb.api.tasks.labels.add({ taskID: '09cfb87051cbe000', labelID: '09cfb87051cbe000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taskID` | `string` | Yes | The ID of the task to label. |
+| `labelID` | `string` | Yes | A label ID. Specifies the label to attach. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `label` | `object \| null` | No | — |
+| `links` | `object \| null` | No | URI pointers for additional paged results. |
+
+<AccordionGroup>
+<Accordion title="label full type">
+
+```text
+{
+  id?: string | null,
+  orgID?: string | null,
+  name?: string | null,
+  properties?: Record<string, string> | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  next?: string | null,
+  self?: string | null,
+  prev?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## labels.delete
+
+`tasks.labels.delete`
+
+Delete a label from a task.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.influxdb.api.tasks.labels.delete({ taskID: '09cfb87051cbe000', labelID: '09cfb87051cbe000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taskID` | `string` | Yes | The ID of the task to delete the label from. |
+| `labelID` | `string` | Yes | The ID of the label to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | InfluxDB accepted the call; it answered with no body. |
+
+
+
+---
+
+## labels.list
+
+`tasks.labels.list`
+
+List labels for a task.
+
+**Risk:** `read`
+
+```ts
+await corsair.influxdb.api.tasks.labels.list({ taskID: '09cfb87051cbe000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taskID` | `string` | Yes | The ID of the task to retrieve labels for. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `labels` | `object[] \| null` | No | — |
+| `links` | `object \| null` | No | URI pointers for additional paged results. |
+
+<AccordionGroup>
+<Accordion title="labels full type">
+
+```text
+{
+  id?: string | null,
+  orgID?: string | null,
+  name?: string | null,
+  properties?: Record<string, string> | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  next?: string | null,
+  self?: string | null,
+  prev?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`tasks.list`
+
+List tasks in the connected InfluxDB instance.
+
+**Risk:** `read`
+
+```ts
+await corsair.influxdb.api.tasks.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | A [task](&#123;&#123;% INFLUXDB_DOCS_URL %&#125;&#125;/reference/glossary/#task) name. Only returns tasks with the specified name. Different tasks may have the same name. |
+| `after` | `string` | No | A [task](&#123;&#123;% INFLUXDB_DOCS_URL %&#125;&#125;/reference/glossary/#task) ID. Only returns tasks created after the specified task. |
+| `user` | `string` | No | A [user](&#123;&#123;% INFLUXDB_DOCS_URL %&#125;&#125;/reference/glossary/#user) ID. Only returns tasks owned by the specified user. |
+| `org` | `string` | No | An [organization](&#123;&#123;% INFLUXDB_DOCS_URL %&#125;&#125;/reference/glossary/#organization) name. Only returns tasks owned by the specified organization. |
+| `orgID` | `string` | No | An [organization](&#123;&#123;% INFLUXDB_DOCS_URL %&#125;&#125;/reference/glossary/#organization) ID. Only returns tasks owned by the specified organization. |
+| `status` | `active \| inactive` | No | A [task](&#123;&#123;% INFLUXDB_DOCS_URL %&#125;&#125;/reference/glossary/#task) status. Only returns tasks that have the specified status (`active` or `inactive`). |
+| `limit` | `number` | No | The maximum number of [tasks](&#123;&#123;% INFLUXDB_DOCS_URL %&#125;&#125;/reference/glossary/#task) to return. Default is `100`. The minimum is `1` and the maximum is `500`. To reduce the payload size, combine _`type=basic`_ and _`limit`_ (see _Request samples_). For more information about the `basic` response, see the _`type`_ parameter. |
+| `type` | `basic \| system` | No | A [task](&#123;&#123;% INFLUXDB_DOCS_URL %&#125;&#125;/reference/glossary/#task) type (`basic` or `system`). Default is `system`. Specifies the level of detail for tasks in the response. The default (`system`) response contains all the metadata properties for tasks. To reduce the response size, pass `basic` to omit some task properties (`flux`, `createdAt`, `updatedAt`). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `object \| null` | No | URI pointers for additional paged results. |
+| `tasks` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  next?: string | null,
+  self?: string | null,
+  prev?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="tasks full type">
+
+```text
+{
+  id?: string | null,
+  orgID?: string | null,
+  org?: string | null,
+  name?: string | null,
+  ownerID?: string | null,
+  description?: string | null,
+  status?: string | null,
+  labels?: {
+    id?: string | null,
+    orgID?: string | null,
+    name?: string | null,
+    properties?: Record<string, string> | null
+  }[] | null,
+  authorizationID?: string | null,
+  flux?: string | null,
+  every?: string | null,
+  cron?: string | null,
+  offset?: string | null,
+  latestCompleted?: string | null,
+  lastRunStatus?: string | null,
+  lastRunError?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  links?: {
+    self?: string | null,
+    owners?: string | null,
+    members?: string | null,
+    runs?: string | null,
+    logs?: string | null,
+    labels?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## logs.list
+
+`tasks.logs.list`
+
+Retrieve all logs for a task.
+
+**Risk:** `read`
+
+```ts
+await corsair.influxdb.api.tasks.logs.list({ taskID: '09cfb87051cbe000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taskID` | `string` | Yes | The task ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `events` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="events full type">
+
+```text
+{
+  time?: string | null,
+  message?: string | null,
+  runID?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## runs.cancel
+
+`tasks.runs.cancel`
+
+Cancel a running task.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.influxdb.api.tasks.runs.cancel({ taskID: '09cfb87051cbe000', runID: '09cfb87051cbe000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taskID` | `string` | Yes | The ID of the task to cancel. |
+| `runID` | `string` | Yes | The ID of the task run to cancel. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | InfluxDB accepted the call; it answered with no body. |
+
+
+
+---
+
+## runs.get
+
+`tasks.runs.get`
+
+Retrieve a run for a task.
+
+**Risk:** `read`
+
+```ts
+await corsair.influxdb.api.tasks.runs.get({ taskID: '09cfb87051cbe000', runID: '09cfb87051cbe000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taskID` | `string` | Yes | The ID of the task to retrieve runs for. |
+| `runID` | `string` | Yes | The ID of the run to retrieve. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `taskID` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `scheduledFor` | `string \| null` | No | The time [RFC3339 date/time format](&#123;&#123;% INFLUXDB_DOCS_URL %&#125;&#125;/reference/glossary/#rfc3339-timestamp) used for the run's `now` option. |
+| `log` | `object[] \| null` | No | An array of logs associated with the run. |
+| `flux` | `string \| null` | No | Flux used for the task |
+| `startedAt` | `string \| null` | No | The time ([RFC3339Nano date/time format](https://go.dev/src/time/format.go)) the run started executing. |
+| `finishedAt` | `string \| null` | No | The time ([RFC3339Nano date/time format](https://go.dev/src/time/format.go)) the run finished executing. |
+| `requestedAt` | `string \| null` | No | The time ([RFC3339Nano date/time format](&#123;&#123;% INFLUXDB_DOCS_URL %&#125;&#125;/reference/glossary/#rfc3339nano-timestamp)) the run was manually requested. |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="log full type">
+
+```text
+{
+  time?: string | null,
+  message?: string | null,
+  runID?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  self?: string | null,
+  task?: string | null,
+  retry?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## runs.list
+
+`tasks.runs.list`
+
+List runs for a task.
+
+**Risk:** `read`
+
+```ts
+await corsair.influxdb.api.tasks.runs.list({ taskID: '09cfb87051cbe000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taskID` | `string` | Yes | The ID of the task to get runs for. Only returns runs for this task. |
+| `after` | `string` | No | A task run ID. Only returns runs created after this run. |
+| `limit` | `number` | No | Limits the number of task runs returned. Default is `100`. |
+| `afterTime` | `string` | No | A timestamp ([RFC3339 date/time format](&#123;&#123;% INFLUXDB_DOCS_URL %&#125;&#125;/reference/glossary/#rfc3339-timestamp)). Only returns runs scheduled after this time. |
+| `beforeTime` | `string` | No | A timestamp ([RFC3339 date/time format](&#123;&#123;% INFLUXDB_DOCS_URL %&#125;&#125;/reference/glossary/#rfc3339-timestamp)). Only returns runs scheduled before this time. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `object \| null` | No | URI pointers for additional paged results. |
+| `runs` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  next?: string | null,
+  self?: string | null,
+  prev?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="runs full type">
+
+```text
+{
+  id?: string | null,
+  taskID?: string | null,
+  status?: string | null,
+  scheduledFor?: string | null,
+  log?: {
+    time?: string | null,
+    message?: string | null,
+    runID?: string | null
+  }[] | null,
+  flux?: string | null,
+  startedAt?: string | null,
+  finishedAt?: string | null,
+  requestedAt?: string | null,
+  links?: {
+    self?: string | null,
+    task?: string | null,
+    retry?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## runs.listLogs
+
+`tasks.runs.listLogs`
+
+Retrieve all logs for a run.
+
+**Risk:** `read`
+
+```ts
+await corsair.influxdb.api.tasks.runs.listLogs({ taskID: '09cfb87051cbe000', runID: '09cfb87051cbe000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taskID` | `string` | Yes | The ID of the task to get logs for. |
+| `runID` | `string` | Yes | The ID of the run to get logs for. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `events` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="events full type">
+
+```text
+{
+  time?: string | null,
+  message?: string | null,
+  runID?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## runs.retry
+
+`tasks.runs.retry`
+
+Retry a task run in the connected InfluxDB instance.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.influxdb.api.tasks.runs.retry({ taskID: '09cfb87051cbe000', runID: '09cfb87051cbe000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taskID` | `string` | Yes | A [task](&#123;&#123;% INFLUXDB_DOCS_URL %&#125;&#125;/reference/glossary/#task) ID. Specifies the task to retry. |
+| `runID` | `string` | Yes | A [task](&#123;&#123;% INFLUXDB_DOCS_URL %&#125;&#125;/reference/glossary/#task) run ID. Specifies the task run to retry. To find a task run ID, use the [`GET /api/v2/tasks/{taskID}/runs` endpoint](#operation/GetTasksIDRuns) to list task runs. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `taskID` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `scheduledFor` | `string \| null` | No | The time [RFC3339 date/time format](&#123;&#123;% INFLUXDB_DOCS_URL %&#125;&#125;/reference/glossary/#rfc3339-timestamp) used for the run's `now` option. |
+| `log` | `object[] \| null` | No | An array of logs associated with the run. |
+| `flux` | `string \| null` | No | Flux used for the task |
+| `startedAt` | `string \| null` | No | The time ([RFC3339Nano date/time format](https://go.dev/src/time/format.go)) the run started executing. |
+| `finishedAt` | `string \| null` | No | The time ([RFC3339Nano date/time format](https://go.dev/src/time/format.go)) the run finished executing. |
+| `requestedAt` | `string \| null` | No | The time ([RFC3339Nano date/time format](&#123;&#123;% INFLUXDB_DOCS_URL %&#125;&#125;/reference/glossary/#rfc3339nano-timestamp)) the run was manually requested. |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="log full type">
+
+```text
+{
+  time?: string | null,
+  message?: string | null,
+  runID?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  self?: string | null,
+  task?: string | null,
+  retry?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## runs.start
+
+`tasks.runs.start`
+
+Start a task run, overriding the schedule.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.influxdb.api.tasks.runs.start({ taskID: '09cfb87051cbe000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taskID` | `string` | Yes | — |
+| `scheduledFor` | `string \| null` | No | The time [RFC3339 date/time format](&#123;&#123;% INFLUXDB_DOCS_URL %&#125;&#125;/reference/glossary/#rfc3339-timestamp) used for the run's `now` option. Default is the server _now_ time. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `taskID` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `scheduledFor` | `string \| null` | No | The time [RFC3339 date/time format](&#123;&#123;% INFLUXDB_DOCS_URL %&#125;&#125;/reference/glossary/#rfc3339-timestamp) used for the run's `now` option. |
+| `log` | `object[] \| null` | No | An array of logs associated with the run. |
+| `flux` | `string \| null` | No | Flux used for the task |
+| `startedAt` | `string \| null` | No | The time ([RFC3339Nano date/time format](https://go.dev/src/time/format.go)) the run started executing. |
+| `finishedAt` | `string \| null` | No | The time ([RFC3339Nano date/time format](https://go.dev/src/time/format.go)) the run finished executing. |
+| `requestedAt` | `string \| null` | No | The time ([RFC3339Nano date/time format](&#123;&#123;% INFLUXDB_DOCS_URL %&#125;&#125;/reference/glossary/#rfc3339nano-timestamp)) the run was manually requested. |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="log full type">
+
+```text
+{
+  time?: string | null,
+  message?: string | null,
+  runID?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  self?: string | null,
+  task?: string | null,
+  retry?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`tasks.update`
+
+Update a task in the connected InfluxDB instance.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.influxdb.api.tasks.update({ taskID: '09cfb87051cbe000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taskID` | `string` | Yes | The ID of the task to update. |
+| `status` | `active \| inactive` | No | `inactive` cancels scheduled runs and prevents manual runs of the task. |
+| `flux` | `string` | No | The Flux script that the task runs. |
+| `name` | `string` | No | Update the 'name' option in the flux script. |
+| `every` | `string` | No | Update the 'every' option in the flux script. |
+| `cron` | `string` | No | Update the 'cron' option in the flux script. |
+| `offset` | `string` | No | Update the 'offset' option in the flux script. |
+| `description` | `string` | No | Update the description of the task. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `orgID` | `string \| null` | No | An [organization](&#123;&#123;% INFLUXDB_DOCS_URL %&#125;&#125;/reference/glossary/#organization) ID. Specifies the organization that owns the task. |
+| `org` | `string \| null` | No | An [organization](&#123;&#123;% INFLUXDB_DOCS_URL %&#125;&#125;/reference/glossary/#organization) name. Specifies the organization that owns the task. |
+| `name` | `string \| null` | No | The name of the task. |
+| `ownerID` | `string \| null` | No | A [user](&#123;&#123;% INFLUXDB_DOCS_URL %&#125;&#125;/reference/glossary/#user) ID. Specifies the owner of the task. To find a user ID, you can use the [`GET /api/v2/users` endpoint](#operation/GetUsers) to list users. |
+| `description` | `string \| null` | No | A description of the task. |
+| `status` | `string \| null` | No | `inactive` cancels scheduled runs and prevents manual runs of the task. |
+| `labels` | `object[] \| null` | No | — |
+| `authorizationID` | `string \| null` | No | An authorization ID. Specifies the authorization used when the task communicates with the query engine. To find an authorization ID, use the [`GET /api/v2/authorizations` endpoint](#operation/GetAuthorizations) to list authorizations. |
+| `flux` | `string \| null` | No | The Flux script that the task executes. |
+| `every` | `string \| null` | No | The interval ([duration literal](&#123;&#123;% INFLUXDB_DOCS_URL %&#125;&#125;/reference/glossary/#rfc3339-timestamp)) at which the task runs. `every` also determines when the task first runs, depending on the specified time. |
+| `cron` | `string \| null` | No | A [Cron expression](https://en.wikipedia.org/wiki/Cron#Overview) that defines the schedule on which the task runs. InfluxDB uses the system time when evaluating Cron expressions. |
+| `offset` | `string \| null` | No | A [duration](https://docs.influxdata.com/flux/v0.x/spec/lexical-elements/#duration-literals) to delay execution of the task after the scheduled time has elapsed. `0` removes the offset. |
+| `latestCompleted` | `string \| null` | No | A timestamp ([RFC3339 date/time format](&#123;&#123;% INFLUXDB_DOCS_URL %&#125;&#125;/reference/glossary/#rfc3339-timestamp)) of the latest scheduled and completed run. |
+| `lastRunStatus` | `string \| null` | No | — |
+| `lastRunError` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="labels full type">
+
+```text
+{
+  id?: string | null,
+  orgID?: string | null,
+  name?: string | null,
+  properties?: Record<string, string> | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  self?: string | null,
+  owners?: string | null,
+  members?: string | null,
+  runs?: string | null,
+  logs?: string | null,
+  labels?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

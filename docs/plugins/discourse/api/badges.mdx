@@ -1,0 +1,433 @@
+---
+title: "Discourse API: Badges"
+sidebarTitle: "Badges"
+description: "Discourse API reference for Badges: 6 `discourse.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Discourse API reference](/plugins/discourse/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`badges.create`
+
+Create badge. Needs an admin API key. (POST /admin/badges.json)
+
+**Risk:** `write`
+
+```ts
+await corsair.discourse.api.badges.create({ name: 'staff', badge_type_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The name for the new badge. |
+| `badge_type_id` | `number` | Yes | The ID for the badge type. 1 for Gold, 2 for Silver, 3 for Bronze. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `badge_types` | `object[] \| null` | No | — |
+| `badge` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="badge_types full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  sort_order?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="badge full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  description?: string | null,
+  grant_count?: number | null,
+  allow_title?: boolean | null,
+  multiple_grant?: boolean | null,
+  icon?: string | null,
+  image_url?: string | null | null,
+  image_upload_id?: number | null | null,
+  listable?: boolean | null,
+  enabled?: boolean | null,
+  badge_grouping_id?: number | null,
+  system?: boolean | null,
+  long_description?: string | null,
+  slug?: string | null,
+  manually_grantable?: boolean | null,
+  query?: string | null | null,
+  trigger?: string | null | null,
+  target_posts?: boolean | null,
+  auto_revoke?: boolean | null,
+  show_posts?: boolean | null,
+  badge_type_id?: number | null,
+  show_in_post_header?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`badges.delete`
+
+Delete badge. Needs an admin API key. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.discourse.api.badges.delete({ id: 42 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Discourse accepted the call; it answered with no body. |
+
+
+
+---
+
+## grant
+
+`badges.grant`
+
+Grant a badge to a user. (POST /user_badges.json)
+
+**Risk:** `destructive`
+
+```ts
+await corsair.discourse.api.badges.grant({ username: 'ada' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string` | Yes | The username of the user to grant the badge to. |
+| `badge_id` | `number` | No | The ID of the badge to grant. Either badge_id or badge_name is required. |
+| `badge_name` | `string` | No | The name of the badge to grant. Either badge_id or badge_name is required. |
+| `reason` | `string` | No | Optional URL of a post or topic associated with the grant. Cannot be used together with post_id. |
+| `post_id` | `number` | No | Optional ID of a visible, non-deleted post associated with the grant. Cannot be used together with reason. |
+| `suppress_notification` | `boolean` | No | Suppress the notification for this grant only. Omit or set to false to preserve normal notification behavior, including existing suppression rules. The badge is still granted and grant events still occur. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Discourse accepted the call; it answered with no body. |
+
+
+
+---
+
+## list
+
+`badges.list`
+
+List badges. Needs an admin API key. (GET /admin/badges.json)
+
+**Risk:** `read`
+
+```ts
+await corsair.discourse.api.badges.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `badges` | `object[] \| null` | No | — |
+| `badge_types` | `object[] \| null` | No | — |
+| `badge_groupings` | `object[] \| null` | No | — |
+| `admin_badges` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="badges full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  description?: string | null,
+  grant_count?: number | null,
+  allow_title?: boolean | null,
+  multiple_grant?: boolean | null,
+  icon?: string | null,
+  image_url?: string | null | null,
+  listable?: boolean | null,
+  enabled?: boolean | null,
+  badge_grouping_id?: number | null,
+  system?: boolean | null,
+  long_description?: string | null,
+  slug?: string | null,
+  manually_grantable?: boolean | null,
+  query?: string | null | null,
+  trigger?: number | null | null,
+  target_posts?: boolean | null,
+  auto_revoke?: boolean | null,
+  show_posts?: boolean | null,
+  i18n_name?: string | null | null,
+  image_upload_id?: number | null | null,
+  badge_type_id?: number | null,
+  show_in_post_header?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="badge_types full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  sort_order?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="badge_groupings full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  description?: string | null | null,
+  position?: number | null,
+  system?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="admin_badges full type">
+
+```text
+{
+  protected_system_fields?: any[] | null,
+  triggers?: {
+    user_change?: number | null,
+    none?: number | null,
+    post_revision?: number | null,
+    trust_level_change?: number | null,
+    post_action?: number | null
+  } | null,
+  badge_ids?: any[] | null,
+  badge_grouping_ids?: any[] | null,
+  badge_type_ids?: any[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listForUser
+
+`badges.listForUser`
+
+List badges for a user. (GET /user-badges/&#123;username&#125;.json)
+
+**Risk:** `read`
+
+```ts
+await corsair.discourse.api.badges.listForUser({ username: 'ada' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `badges` | `object[] \| null` | No | — |
+| `badge_types` | `object[] \| null` | No | — |
+| `granted_bies` | `object[] \| null` | No | — |
+| `user_badges` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="badges full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  description?: string | null,
+  grant_count?: number | null,
+  allow_title?: boolean | null,
+  multiple_grant?: boolean | null,
+  icon?: string | null,
+  image_url?: string | null | null,
+  listable?: boolean | null,
+  enabled?: boolean | null,
+  badge_grouping_id?: number | null,
+  system?: boolean | null,
+  slug?: string | null,
+  manually_grantable?: boolean | null,
+  badge_type_id?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="badge_types full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  sort_order?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="granted_bies full type">
+
+```text
+{
+  id?: number | null,
+  username?: string | null,
+  name?: string | null,
+  avatar_template?: string | null,
+  flair_name?: string | null | null,
+  admin?: boolean | null,
+  moderator?: boolean | null,
+  trust_level?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="user_badges full type">
+
+```text
+{
+  id?: number | null,
+  granted_at?: string | null,
+  grouping_position?: number | null,
+  is_favorite?: string | null | null,
+  can_favorite?: boolean | null,
+  badge_id?: number | null,
+  granted_by_id?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`badges.update`
+
+Update badge. Needs an admin API key. (PUT /admin/badges/&#123;id&#125;.json)
+
+**Risk:** `write`
+
+```ts
+await corsair.discourse.api.badges.update({ id: 42, name: 'staff', badge_type_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `name` | `string` | Yes | The name for the new badge. |
+| `badge_type_id` | `number` | Yes | The ID for the badge type. 1 for Gold, 2 for Silver, 3 for Bronze. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `badge_types` | `object[] \| null` | No | — |
+| `badge` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="badge_types full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  sort_order?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="badge full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  description?: string | null,
+  grant_count?: number | null,
+  allow_title?: boolean | null,
+  multiple_grant?: boolean | null,
+  icon?: string | null,
+  image_url?: string | null | null,
+  image_upload_id?: number | null | null,
+  listable?: boolean | null,
+  enabled?: boolean | null,
+  badge_grouping_id?: number | null,
+  system?: boolean | null,
+  long_description?: string | null,
+  slug?: string | null,
+  manually_grantable?: boolean | null,
+  query?: string | null | null,
+  trigger?: string | null | null,
+  target_posts?: boolean | null,
+  auto_revoke?: boolean | null,
+  show_posts?: boolean | null,
+  badge_type_id?: number | null,
+  show_in_post_header?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

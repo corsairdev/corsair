@@ -1,0 +1,543 @@
+---
+title: "Wistia API: Captions"
+sidebarTitle: "Captions"
+description: "Wistia API reference for Captions: 9 `wistia.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Wistia API reference](/plugins/wistia/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`captions.create`
+
+Adds captions to a specified media by providing an SRT file or its contents directly.
+
+**Risk:** `write`
+
+```ts
+await corsair.wistia.api.captions.create({ mediaHashedId: '4d23503f70', caption_file: 'northwind-catalog.csv' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mediaHashedId` | `string` | Yes | The hashed ID of the media for which captions are to be added. |
+| `caption_file` | `string` | Yes | Either an attached SRT file or a string parameter with the contents of an SRT file. |
+| `language` | `string` | No | An optional parameter that denotes which language this file represents. Should conform to ISO-639–2. If left unspecified, the language code will be detected automatically. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Wistia accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteMany
+
+`captions.deleteMany`
+
+Removes the captions file from a media for the specified language.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.wistia.api.captions.deleteMany({ mediaHashedId: '4d23503f70', languageCode: 'eng' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mediaHashedId` | `string` | Yes | Unique identifier for the media. |
+| `languageCode` | `string` | Yes | Language code conforming to ISO-639-2 for which the captions should be removed. Must be the track's stored code (e.g., `fre`). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Wistia accepted the call; it answered with no body. |
+
+
+
+---
+
+## editText
+
+`captions.editText`
+
+Applies targeted find-and-replace corrections to a media's transcript for the specified language, preserving the timings of unchanged words.
+
+**Risk:** `write`
+
+```ts
+await corsair.wistia.api.captions.editText({
+	mediaHashedId: '4d23503f70',
+	languageCode: 'eng',
+	edits: [{ target_text: 'northwind-targettext', replacement_text: 'northwind-replacementtext' }],
+	expected_version: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mediaHashedId` | `string` | Yes | The hashed ID of the media whose transcript should be edited. |
+| `languageCode` | `string` | Yes | The 3-character ISO 639-2 language code of the caption track to edit (e.g., `eng`, `fre`, `spa`), exactly as stored. Some languages use extended IETF subtags (e.g., `zh-Hant`). |
+| `edits` | `object[]` | Yes | The corrections to apply, all-or-nothing, in one new version. |
+| `expected_version` | `number` | Yes | The active caption version returned with the caption content used to prepare these edits. The edit applies only if that is still the active version; otherwise it returns 409 so you re-read and retry. |
+
+<AccordionGroup>
+<Accordion title="edits full type">
+
+```text
+{
+  target_text: string,
+  replacement_text: string,
+  start_ms?: number,
+  end_ms?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `applied` | `boolean \| null` | No | Always true on a 200; the whole batch was applied. |
+| `media_id` | `string \| null` | No | The hashed ID of the media whose transcript was edited. Differs from the path media when the transcript is projected from a composite recording. |
+| `language` | `string \| null` | No | The ISO-639-2 language tag of the edited caption track. |
+| `version` | `object \| null` | No | The caption version before and after the edit. |
+| `edits` | `object[] \| null` | No | One entry per applied edit, echoing what matched and where it landed. |
+| `warnings` | `string[] \| null` | No | Non-fatal advisories, usually empty. For a Remix output, these may identify source media whose transcripts can be edited. |
+
+<AccordionGroup>
+<Accordion title="version full type">
+
+```text
+{
+  from?: number | null,
+  to?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="edits full type">
+
+```text
+{
+  target_text?: string | null,
+  replacement_text?: string | null,
+  matched_text?: string | null,
+  context?: string | null,
+  original?: {
+    start_ms?: number | null,
+    end_ms?: number | null
+  } | null,
+  replacement?: {
+    start_ms?: number | null,
+    end_ms?: number | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## findMatches
+
+`captions.findMatches`
+
+Find Caption Matches.
+
+**Risk:** `read`
+
+```ts
+await corsair.wistia.api.captions.findMatches({
+	media_ids: ['northwind-mediaids'],
+	target_text: 'northwind-targettext',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `media_ids` | `string[]` | Yes | Explicit hashed IDs of the media whose captions should be searched. |
+| `target_text` | `string` | Yes | Exact caption wording to locate. |
+| `language_code` | `string` | No | Exact IETF language tag. Omit when each media has only one caption track. |
+| `occurrence` | `number` | No | One-based exact occurrence to start the page of matches at, including occurrences after the first 10. |
+| `start_ms` | `number` | No | Optional start of a time range used to disambiguate the match. Omit to start at the beginning. |
+| `end_ms` | `number` | No | Optional end of a time range used to disambiguate the match. Omit to run to the end. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requested_count` | `number \| null` | No | — |
+| `succeeded_count` | `number \| null` | No | Number of media whose transcript search was processed successfully, whether or not an exact match was found. |
+| `failed_count` | `number \| null` | No | Number of media that returned a non-ok per-media status. |
+| `complete` | `boolean \| null` | No | True when every requested media ID was processed, including per-media negative results. |
+| `results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  media_hashed_id?: string | null,
+  status?: string | null,
+  tracks?: {
+    id?: string | null,
+    language?: string | null,
+    english_name?: string | null | null,
+    native_name?: string | null | null,
+    version?: number | null | null,
+    is_draft?: boolean | null
+  }[] | null,
+  track?: {
+    id?: string | null,
+    language?: string | null,
+    english_name?: string | null | null,
+    native_name?: string | null | null,
+    version?: number | null | null,
+    is_draft?: boolean | null
+  } | null,
+  match_status?: string | null,
+  match_count?: number | null,
+  matches?: {
+    text?: string | null,
+    context?: string | null,
+    start_ms?: number | null,
+    end_ms?: number | null
+  }[] | null,
+  matches_truncated?: boolean | null,
+  next_occurrence?: number | null,
+  suggestions?: {
+    text?: string | null,
+    context?: string | null,
+    start_ms?: number | null,
+    end_ms?: number | null
+  }[] | null,
+  suggestions_truncated?: boolean | null,
+  hint?: string | null | null,
+  recovery?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`captions.get`
+
+Returns a media's captions in the specified language.
+
+**Risk:** `read`
+
+```ts
+await corsair.wistia.api.captions.get({ mediaHashedId: '4d23503f70', languageCode: 'eng' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mediaHashedId` | `string` | Yes | The hashed ID of the media from which captions are to be retrieved. |
+| `languageCode` | `string` | Yes | The 3-character ISO 639-2 language code of the captions to be retrieved (e.g., `eng`, `fre`, `spa`). Some languages use extended IETF subtags (e.g., `zh-Hant`). |
+| `include` | `segments \| diarized_segments` | No | Set to `segments` for time-coded caption cues or `diarized_segments` for speaker-turn segments in JSON responses. |
+| `include_speakers` | `boolean` | No | For TXT responses, set to true to group the transcript by speaker turns and include speaker labels. Ignored for other response formats. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `english_name` | `string \| null` | No | English name of the language. |
+| `native_name` | `string \| null` | No | Native name of the language. |
+| `language` | `string \| null` | No | A 3 character language code as specified by ISO-639–2. |
+| `text` | `string \| null \| null` | No | The text of the captions for the specified language in SRT format. |
+| `is_draft` | `boolean \| null` | No | — |
+| `id` | `string \| null` | No | The unique hashed identifier of the time-coded transcript. |
+| `media_id` | `string \| null` | No | The hashed ID of the media the captions belong to. |
+| `version` | `number \| null \| null` | No | The active caption payload version, or null when no payload is active. |
+| `segments` | `object[] \| null` | No | Time-coded caption cues when `include=segments`; null otherwise. |
+| `diarized_segments` | `object[] \| null` | No | Transcript text split at speaker-turn boundaries when `include=diarized_segments`. The media-level speaker timeline is shared across language tracks. |
+| `diarization_status` | `string \| null` | No | Speaker-data availability when `include=diarized_segments`. Reading a derivable media with no speaker data starts generating it and reports `processing`; read again shortly for `ready`. `disabled` means the account has speaker identification turned off; an account owner or manager can turn it on in Account Settings. |
+| `diarization_derivable` | `boolean \| null` | No | Whether speaker data can be generated from the active default transcript when `include=diarized_segments`. When false, the media stays `unavailable`. |
+| `speaker_data_version` | `number \| null \| null` | No | The concurrency version for speaker assignments when `include=diarized_segments`, or null when speaker data is unavailable. |
+| `cursor` | `string \| null \| null` | No | A cursor for stable pagination based on current `sort_by` order. You can pass this to `cursor[before]` or `cursor[after]` as a parameter to fetch the records before or after this record in the same sort order. This is only populated if records were fetched with `cursor[enabled]`, or `cursor[before]` or `cursor[after]`. |
+
+<AccordionGroup>
+<Accordion title="segments full type">
+
+```text
+{
+  start_ms?: number | null,
+  end_ms?: number | null,
+  text?: string | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="diarized_segments full type">
+
+```text
+{
+  start_ms?: number | null,
+  end_ms?: number | null,
+  text?: string | null,
+  speaker?: {
+    media_speaker_id?: string | null | null,
+    speaker_profile_id?: string | null | null,
+    detected_speaker_id?: string | null | null,
+    display_label?: string | null,
+    name?: string | null | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`captions.list`
+
+Lists captions belonging to the account.
+
+**Risk:** `read`
+
+```ts
+await corsair.wistia.api.captions.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `media_id` | `string` | No | Find captions for a particular media by providing the media hashed ID |
+| `media_ids[]` | `string[]` | No | Find captions belonging to any of these media hashed IDs. IDs that don't match a media the token can access are ignored rather than returning an error. |
+| `languages[]` | `string[]` | No | Find captions in any of these languages, using the codes returned in each caption's `language` field (for example `eng` or `spa`). When combined with `media_ids[]`, captions must match both. |
+| `include` | `metadata` | No | Set to `metadata` to omit caption text and return only track metadata. Omitting this parameter preserves the existing response, including SRT text. |
+| `page` | `number` | No | The page number to retrieve. This cannot be combined with `cursor`, pagination. |
+| `per_page` | `number` | No | The number of medias per page. Use this for both offset pagination and cursor pagination. |
+| `cursor` | `object` | No | Cursor pagination. When cursor pagination is enabled, each record returned has a `cursor`: pass the last one as `cursor[after]` for the next page, or the first one as `cursor[before]` for the previous page. A cursor only works with the `sort_by` it was fetched with. For example, you cannot fetch using `sort_by` id and then pass that cursor value to a `sort_by` name. Setting `cursor[enabled]` to 1 fetches the first page with cursor pagination on, up to `per_page` records. Setting `cursor[before]` or `cursor[after]` turns it on too. |
+| `sort_by` | `id \| created \| updated \| language` | No | Ordering. When using cursor pagination (see cursor param), only `id` is supported. |
+| `sort_direction` | `0 \| 1` | No | Ordering Sort Direction (0 = desc, 1 = asc; default is 1) |
+
+<AccordionGroup>
+<Accordion title="cursor full type">
+
+```text
+{
+  enabled?: 0 | 1,
+  before?: string,
+  after?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  english_name?: string | null,
+  native_name?: string | null,
+  language?: string | null,
+  text?: string | null | null,
+  is_draft?: boolean | null,
+  id?: string | null,
+  media_id?: string | null,
+  version?: number | null | null,
+  segments?: {
+    start_ms?: number | null,
+    end_ms?: number | null,
+    text?: string | null
+  }[] | null | null,
+  diarized_segments?: {
+    start_ms?: number | null,
+    end_ms?: number | null,
+    text?: string | null,
+    speaker?: {
+      media_speaker_id?: string | null | null,
+      speaker_profile_id?: string | null | null,
+      detected_speaker_id?: string | null | null,
+      display_label?: string | null,
+      name?: string | null | null
+    } | null
+  }[] | null,
+  diarization_status?: string | null,
+  diarization_derivable?: boolean | null,
+  speaker_data_version?: number | null | null,
+  cursor?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listByMedia
+
+`captions.listByMedia`
+
+List Captions by Media.
+
+**Risk:** `read`
+
+```ts
+await corsair.wistia.api.captions.listByMedia({ mediaHashedId: '4d23503f70' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mediaHashedId` | `string` | Yes | The hashed ID of the media for which captions are to be retrieved. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  english_name?: string | null,
+  native_name?: string | null,
+  language?: string | null,
+  text?: string | null | null,
+  is_draft?: boolean | null,
+  id?: string | null,
+  media_id?: string | null,
+  version?: number | null | null,
+  segments?: {
+    start_ms?: number | null,
+    end_ms?: number | null,
+    text?: string | null
+  }[] | null | null,
+  diarized_segments?: {
+    start_ms?: number | null,
+    end_ms?: number | null,
+    text?: string | null,
+    speaker?: {
+      media_speaker_id?: string | null | null,
+      speaker_profile_id?: string | null | null,
+      detected_speaker_id?: string | null | null,
+      display_label?: string | null,
+      name?: string | null | null
+    } | null
+  }[] | null,
+  diarization_status?: string | null,
+  diarization_derivable?: boolean | null,
+  speaker_data_version?: number | null | null,
+  cursor?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## purchase
+
+`captions.purchase`
+
+This method is for purchasing English captions for a media.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.wistia.api.captions.purchase({ mediaHashedId: '4d23503f70', automated: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mediaHashedId` | `string` | Yes | Unique identifier for the media. |
+| `automated` | `boolean` | Yes | Generate computer-generated captions (true) or human-reviewed ones (false). How each is metered depends on the account's plan and settings; computer-generated captions are included on some plans and metered per minute on others. |
+| `rush` | `boolean` | No | Enable rush for one business day turnaround instead of the standard four, for human-reviewed captions only. Rush is metered at the account's higher per-minute rate. |
+| `automatically_enable` | `boolean` | No | Automatically enable captions for the media once they are ready or hold the captions for review before manually enabling. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Message confirming that caption generation has started |
+| `id` | `string \| null` | No | The unique hashed identifier of the time-coded transcript that was created |
+
+
+
+---
+
+## update
+
+`captions.update`
+
+This method is for replacing the captions on a video or audio media for the specified language.
+
+**Risk:** `write`
+
+```ts
+await corsair.wistia.api.captions.update({ mediaHashedId: '4d23503f70', languageCode: 'eng', caption_file: 'northwind-catalog.csv' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mediaHashedId` | `string` | Yes | Unique identifier for the media. |
+| `languageCode` | `string` | Yes | Language code conforming to ISO-639-2 for which the captions should be updated. Must be the track's stored code (e.g., `fre`). |
+| `caption_file` | `string` | Yes | Either an attached SRT file or a string parameter with the contents of an SRT file. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Wistia accepted the call; it answered with no body. |
+
+
+
+---
+

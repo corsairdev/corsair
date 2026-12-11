@@ -1,0 +1,338 @@
+---
+title: "Zoho Analytics API: Variables"
+sidebarTitle: "Variables"
+description: "Zoho Analytics API reference for Variables: 5 `zohoanalytics.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zoho Analytics API reference](/plugins/zohoanalytics/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`variables.create`
+
+Create Variable in Zoho Analytics.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoanalytics.api.variables.create({
+	workspace_id: '35130000001055707',
+	CONFIG: { variableName: 'Zylker Orders', variableDataType: 1, variableType: 0 },
+	organization_id: '55522777',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | Organization ID. It is shown in the Zoho Analytics UI under Settings &gt; Organisation. |
+| `workspace_id` | `string` | Yes | ID of the workspace. |
+| `CONFIG` | `object` | Yes | Configuration that holds the complete definition of a workspace variable. The Edit Variable API uses the same structure and requires the full definition to be resent, because it replaces rather than patches the variable. |
+
+<AccordionGroup>
+<Accordion title="CONFIG full type">
+
+```text
+{
+  variableName: string,
+  variableDataType: 1 | 4 | 5 | 6 | 7 | 8,
+  variableType: 0 | 1 | 3,
+  defaultData?: {
+    values?: string[],
+    minValue?: string,
+    maxValue?: string,
+    stepSize?: string,
+    defaultValue?: string
+  },
+  userSpecificData?: {
+    values?: string[],
+    minValue?: string,
+    maxValue?: string,
+    stepSize?: string,
+    defaultValue?: string,
+    emailIds?: string[],
+    domainName?: string
+  }[],
+  format?: {
+    alignment?: Left | Center | Right,
+    decimalPlaces?: number,
+    userLocale?: true | false,
+    thousandSeparator?: number,
+    decimalSeparator?: number,
+    units?: string,
+    numberingType?: number,
+    currencySymbol?: string,
+    showNegativeSign?: true | false,
+    showPercent?: true | false,
+    dateFormat?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | Status of the request. |
+| `summary` | `string \| null` | No | Summary of the action performed. |
+| `data` | `object \| null` | No | JSONObject that holds the identifier of the newly created variable. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  variableId?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`variables.delete`
+
+Delete Variable in Zoho Analytics.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohoanalytics.api.variables.delete({ workspace_id: '35130000001055707', variable_id: '3888833000000114027', organization_id: '55522777' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | Organization ID. It is shown in the Zoho Analytics UI under Settings &gt; Organisation. |
+| `workspace_id` | `string` | Yes | ID of the workspace. |
+| `variable_id` | `string` | Yes | ID of the variable. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ZohoAnalytics accepted the call; it answered with no body. |
+
+
+
+---
+
+## getDetails
+
+`variables.getDetails`
+
+Get Variable Details.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohoanalytics.api.variables.getDetails({ workspace_id: '35130000001055707', variable_id: '3888833000000114027', organization_id: '55522777' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | Organization ID. It is shown in the Zoho Analytics UI under Settings &gt; Organisation. |
+| `workspace_id` | `string` | Yes | ID of the workspace. |
+| `variable_id` | `string` | Yes | ID of the variable. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | Status of the request. |
+| `summary` | `string \| null` | No | Summary of the action performed. |
+| `data` | `object \| null` | No | JSONObject that holds the full definition of the variable, including its values or range, every per-user override and its display format. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  variableName?: string | null,
+  variableType?: number | null,
+  variableDataType?: number | null,
+  userSpecificData?: {
+    values?: string[] | null,
+    minValue?: string | null,
+    maxValue?: string | null,
+    stepSize?: string | null,
+    defaultValue?: string | null,
+    emailIds?: string[] | null,
+    domainName?: string | null
+  }[] | null,
+  defaultData?: {
+    values?: string[] | null,
+    minValue?: string | null,
+    maxValue?: string | null,
+    stepSize?: string | null,
+    defaultValue?: string | null
+  } | null,
+  format?: {
+    alignment?: string | null,
+    decimalPlaces?: number | null,
+    userLocale?: boolean | null,
+    thousandSeparator?: number | null,
+    decimalSeparator?: number | null,
+    units?: string | null,
+    numberingType?: number | null,
+    currencySymbol?: string | null,
+    showNegativeSign?: boolean | null,
+    showPercent?: boolean | null,
+    dateFormat?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`variables.list`
+
+Get Variables in Zoho Analytics.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohoanalytics.api.variables.list({ workspace_id: '35130000001055707', organization_id: '55522777' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | Organization ID. It is shown in the Zoho Analytics UI under Settings &gt; Organisation. |
+| `workspace_id` | `string` | Yes | ID of the workspace. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | Status of the request. |
+| `summary` | `string \| null` | No | Summary of the action performed. |
+| `data` | `object \| null` | No | JSONObject that holds the list of variables. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  variables?: {
+    variableName?: string | null,
+    variableId?: string | null,
+    variableType?: string | null,
+    variableDataType?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`variables.update`
+
+Edit Variable in Zoho Analytics.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoanalytics.api.variables.update({
+	workspace_id: '35130000001055707',
+	variable_id: '3888833000000114027',
+	CONFIG: { variableName: 'Zylker Orders', variableDataType: 1, variableType: 0 },
+	organization_id: '55522777',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | Organization ID. It is shown in the Zoho Analytics UI under Settings &gt; Organisation. |
+| `workspace_id` | `string` | Yes | ID of the workspace. |
+| `variable_id` | `string` | Yes | ID of the variable. |
+| `CONFIG` | `object` | Yes | Configuration that holds the complete definition of a workspace variable. The Edit Variable API uses the same structure and requires the full definition to be resent, because it replaces rather than patches the variable. |
+
+<AccordionGroup>
+<Accordion title="CONFIG full type">
+
+```text
+{
+  variableName: string,
+  variableDataType: 1 | 4 | 5 | 6 | 7 | 8,
+  variableType: 0 | 1 | 3,
+  defaultData?: {
+    values?: string[],
+    minValue?: string,
+    maxValue?: string,
+    stepSize?: string,
+    defaultValue?: string
+  },
+  userSpecificData?: {
+    values?: string[],
+    minValue?: string,
+    maxValue?: string,
+    stepSize?: string,
+    defaultValue?: string,
+    emailIds?: string[],
+    domainName?: string
+  }[],
+  format?: {
+    alignment?: Left | Center | Right,
+    decimalPlaces?: number,
+    userLocale?: true | false,
+    thousandSeparator?: number,
+    decimalSeparator?: number,
+    units?: string,
+    numberingType?: number,
+    currencySymbol?: string,
+    showNegativeSign?: true | false,
+    showPercent?: true | false,
+    dateFormat?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ZohoAnalytics accepted the call; it answered with no body. |
+
+
+
+---
+

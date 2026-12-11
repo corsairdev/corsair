@@ -1,0 +1,173 @@
+---
+title: "Slack API: Dnd"
+sidebarTitle: "Dnd"
+description: "Slack API reference for Dnd: 5 `slack.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Slack API reference](/plugins/slack/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## endDnd
+
+`dnd.endDnd`
+
+Ends the current user's Do Not Disturb session immediately. Needs the person's own Slack sign-in (a user token).
+
+**Risk:** `write`
+
+```ts
+await corsair.slack.api.dnd.endDnd({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean` | Yes | — |
+
+
+
+---
+
+## endSnooze
+
+`dnd.endSnooze`
+
+Ends the current user's snooze mode immediately. Needs the person's own Slack sign-in (a user token).
+
+**Risk:** `write`
+
+```ts
+await corsair.slack.api.dnd.endSnooze({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean` | Yes | — |
+
+
+
+---
+
+## get
+
+`dnd.get`
+
+Retrieves a user's current Do Not Disturb status.
+
+**Risk:** `read`
+
+```ts
+await corsair.slack.api.dnd.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user` | `string` | No | User to fetch status for (defaults to current user) Example: U1234. |
+| `team_id` | `string` | No | Encoded team id where passed in user param belongs, required if org token is used. If no user param is passed, then a team which has access to the app should be passed |
+| `as_user` | `boolean` | No | Read with the person's own Slack sign-in (true) or the Corsair bot (false). Default: the person's when this connection has one. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean` | Yes | — |
+
+
+
+---
+
+## getTeam
+
+`dnd.getTeam`
+
+Retrieves the Do Not Disturb status for up to 50 users on a team.
+
+**Risk:** `read`
+
+```ts
+await corsair.slack.api.dnd.getTeam({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `users` | `string` | Yes | Comma-separated list of users to fetch Do Not Disturb status for Example: U1234,W4567. |
+| `team_id` | `string` | No | Encoded team id where passed in users belong, required if org token is used |
+| `as_user` | `boolean` | No | Read with the person's own Slack sign-in (true) or the Corsair bot (false). Default: the person's when this connection has one. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean` | Yes | — |
+| `users` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="users full type">
+
+```text
+{
+  U023BECGF?: {
+  } | null,
+  W058CJVAA?: {
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setSnooze
+
+`dnd.setSnooze`
+
+Turns on Do Not Disturb mode for the current user, or changes its duration. Needs the person's own Slack sign-in (a user token).
+
+**Risk:** `write`
+
+```ts
+await corsair.slack.api.dnd.setSnooze({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `num_minutes` | `string \| number` | Yes | This argument is required. Number of minutes, from now, to snooze until. Example: 60. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean` | Yes | — |
+| `snooze_enabled` | `boolean \| null` | No | — |
+| `snooze_endtime` | `string \| number \| null` | No | — |
+| `snooze_remaining` | `string \| number \| null` | No | — |
+| `snooze_is_indefinite` | `boolean \| null` | No | — |
+
+
+
+---
+

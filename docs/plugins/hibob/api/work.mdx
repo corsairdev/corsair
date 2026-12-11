@@ -1,0 +1,345 @@
+---
+title: "HiBob API: Work"
+sidebarTitle: "Work"
+description: "HiBob API reference for Work: 5 `hibob.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [HiBob API reference](/plugins/hibob/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`work.create`
+
+Create a new work entry for a given employee
+
+**Risk:** `write`
+
+```ts
+await corsair.hibob.api.work.create({ id: '1001', effectiveDate: '2025-01-06' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Employee ID. |
+| `reason` | `string` | No | The reason for this change. |
+| `effectiveDate` | `string` | Yes | The date this entry becomes effective. This is a mandatory field for a work entry. |
+| `title` | `string` | No | The job title of the employee for this work entry. This field should contain the ID of the job title entry from the job title list. |
+| `department` | `string` | No | The department the employee belonged to for this work entry. This field should contain the ID of the department entry in department list. |
+| `site` | `string` | No | The site of the employee. This is a mandatory field for a work entry (you must pass either the site or the siteId). |
+| `siteId` | `number` | No | The id of the site of the employee. This is a mandatory field for a work entry (you must pass either the site or the siteId). |
+| `reportsTo` | `object` | No | The manager's details. |
+| `customColumns` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="reportsTo full type">
+
+```text
+{
+  id: string,
+  firstName?: string,
+  surname?: string,
+  email?: string,
+  displayName?: string
+}
+```
+</Accordion>
+
+<Accordion title="customColumns full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | HiBob accepted the call; it answered with no body. |
+
+
+
+---
+
+## delete
+
+`work.delete`
+
+Deletes a work entry from a given employee's work history
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.hibob.api.work.delete({ id: '1001', entry_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Employee ID. |
+| `entry_id` | `number` | Yes | The entry ID to delete |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | HiBob accepted the call; it answered with no body. |
+
+
+
+---
+
+## list
+
+`work.list`
+
+Returns a list of historical work entries from the work table for an employee.&lt;br /&gt; &lt;br /&gt; **&lt;b&gt;Required permissions&lt;/b&gt;** &lt;br /&gt; In order to access the work history, the service user making the call must have the following permissions: &lt;br /&gt; **For all the work table entries**: People's Data &gt; People's fields &gt; Work &gt; View history, and View on the category or required fields. &lt;br /&gt; **For the current effective work entry only**: People's Data &gt; People's fields &gt; Work &gt; View. &lt;br /&gt; **For the employee**: People's Data &gt; Access data for &gt; Make sure the employee is in the list. &lt;br /&gt; &lt;br /&gt;
+
+**Risk:** `read`
+
+```ts
+await corsair.hibob.api.work.list({ id: '1001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Employee backend-id. |
+| `includeArchived` | `boolean` | No | By default (false), archived columns are excluded from the response. When set to true, archived columns are included. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `values` | `object[] \| null` | No | — |
+| `restricted_columns` | `object \| null` | No | Indicates which columns were filtered from the response due to field-level permissions. This object is only present when the service user has partial column permissions. To learn more, see &lt;a href="https://apidocs.hibob.com/docs/employee-data-api-field-level-permissions#detecting-restricted-columns-in-api-responses" target="_blank"&gt;Field level permissions&lt;/a&gt;. |
+
+<AccordionGroup>
+<Accordion title="values full type">
+
+```text
+{
+  canBeDeleted?: boolean | null,
+  workChangeType?: string | null,
+  change?: {
+    reason?: string | null,
+    changedBy?: string | null,
+    changedById?: string | null
+  } | null,
+  reportsTo?: {
+    id?: string | null,
+    firstName?: string | null,
+    surname?: string | null,
+    email?: string | null,
+    displayName?: string | null
+  } | null,
+  creationDate?: string | null,
+  title?: string | null,
+  customColumns?: {
+  } | null,
+  isCurrent?: boolean | null,
+  modificationDate?: string | null,
+  site?: string | null,
+  siteId?: number | null,
+  id?: number | null,
+  endEffectiveDate?: string | null,
+  activeEffectiveDate?: string | null,
+  department?: string | null,
+  effectiveDate?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="restricted_columns full type">
+
+```text
+{
+  no_view_permission?: string[] | null,
+  no_view_history_permission?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listForEmployees
+
+`work.listForEmployees`
+
+Returns a list of historical work entries from the work table for all employees or a specific list of employees.&lt;br /&gt; &lt;br /&gt; **&lt;b&gt;Required permissions&lt;/b&gt;** &lt;br /&gt; In order to access the work history of each requested employee, the service user making the call must have the following permissions: &lt;br /&gt; **For all the work table entries**: People's Data &gt; People's fields &gt; Work &gt; View history, and View on the category or required fields. &lt;br /&gt; **For the current effective work entry only**: People's Data &gt; People's fields &gt; Work &gt; View. &lt;br /&gt; **For the employees**: People's Data &gt; Access data for &gt; Make sure the employees are in the list. Employees that are not listed and were specifically requested will be listed under `errors` in the response. &lt;br /&gt; &lt;br /&gt; **&lt;b&gt;Pagination&lt;/b&gt;** &lt;br /&gt; This endpoint uses cursor-based pagination to handle large number of table entries. To learn more, see &lt;a href="https://apidocs.hibob.com/docs/pagination" target=”_blank”&gt;Pagination in Bob's API&lt;/a&gt;
+
+**Risk:** `read`
+
+```ts
+await corsair.hibob.api.work.listForEmployees({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Specifies the number of table entries to include on each page of the results. |
+| `cursor` | `string` | No | A marker representing the first item on the next page to read. Make sure to URL encode this value before you send it as a query parameter. To learn more, see &lt;a href="https://apidocs.hibob.com/docs/pagination" target=”_blank”&gt;Pagination in Bob's API&lt;/a&gt;. |
+| `employeeIds` | `string` | No | Comma separated list of employee ids. Maximum employees per request: 200. If this parameter is not passed, the API will return table entries for all the employees for which the service user has the permission for. |
+| `includeArchived` | `boolean` | No | By default (false), archived columns are excluded from the response. When set to true, archived columns are included. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | — |
+| `response_metadata` | `object \| null` | No | — |
+| `errors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  employeeId?: string | null,
+  values?: {
+    values?: {
+      canBeDeleted?: boolean | null,
+      workChangeType?: string | null,
+      change?: {
+        reason?: string | null,
+        changedBy?: string | null,
+        changedById?: string | null
+      } | null,
+      reportsTo?: {
+        id?: string | null,
+        firstName?: string | null,
+        surname?: string | null,
+        email?: string | null,
+        displayName?: string | null
+      } | null,
+      creationDate?: string | null,
+      title?: string | null,
+      customColumns?: {
+      } | null,
+      isCurrent?: boolean | null,
+      modificationDate?: string | null,
+      site?: string | null,
+      siteId?: number | null,
+      id?: number | null,
+      endEffectiveDate?: string | null,
+      activeEffectiveDate?: string | null,
+      department?: string | null,
+      effectiveDate?: string | null
+    }[] | null,
+    restricted_columns?: {
+      no_view_permission?: string[] | null,
+      no_view_history_permission?: string[] | null
+    } | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="response_metadata full type">
+
+```text
+{
+  next_cursor?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  employeeId?: {
+    error?: string | null,
+    message?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`work.update`
+
+This endpoint updates an entry in the employee’s work history table.&lt;br&gt; The unique identifier for the work entry is the site and effective date.&lt;br&gt; &lt;p&gt;Note that the entire work entry will be overwritten with the data provided in your payload. Any columns not included in the payload will be cleared (set to empty values).&lt;/p&gt; &lt;b&gt;Patch Update Flag&lt;/b&gt;:&lt;br&gt; As a best practice, we recommend reading the entire work entry data, updating the necessary fields, and then writing back the entire entry. However, for legacy purposes, we provide the flag: patchUpdate=true, which functions similarly to a PATCH request. &lt;br&gt; When using this flag, please note:&lt;br&gt; 1. Only the fields included in the payload will be updated; all others will remain unchanged.&lt;br&gt; 2. The identifier for the work entry should be entry_id, not the site/effective date.&lt;br&gt; 3. Note that using the patchUpdate approach is not recommended and should be reserved for legacy implementations only.
+
+**Risk:** `write`
+
+```ts
+await corsair.hibob.api.work.update({ id: '1001', entry_id: 1, effectiveDate: '2025-01-06' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the employee you are updating. This can be the Employee ID from the URL in the user interface or the id field returned when retrieving an employee's data. |
+| `entry_id` | `number` | Yes | The ID of the entry in the work table which you are updating. To obtain the work entry use the GET /people/&#123;id&#125;/work endpoint. |
+| `reason` | `string` | No | The reason for this change. |
+| `effectiveDate` | `string` | Yes | The date this entry becomes effective. This is a mandatory field for a work entry. |
+| `title` | `string` | No | The job title of the employee for this work entry. This field should contain the ID of the job title entry from the job title list. |
+| `department` | `string` | No | The department the employee belonged to for this work entry. This field should contain the ID of the department entry in department list. |
+| `site` | `string` | No | The site of the employee. This is a mandatory field for a work entry (you must pass either the site or the siteId). |
+| `siteId` | `number` | No | The id of the site of the employee. This is a mandatory field for a work entry (you must pass either the site or the siteId). |
+| `reportsTo` | `object` | No | The manager's details. |
+| `customColumns` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="reportsTo full type">
+
+```text
+{
+  id: string,
+  firstName?: string,
+  surname?: string,
+  email?: string,
+  displayName?: string
+}
+```
+</Accordion>
+
+<Accordion title="customColumns full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | HiBob accepted the call; it answered with no body. |
+
+
+
+---
+

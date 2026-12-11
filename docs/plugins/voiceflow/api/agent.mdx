@@ -1,0 +1,1861 @@
+---
+title: "Voiceflow API: Agent"
+sidebarTitle: "Agent"
+description: "Voiceflow API reference for Agent: 16 `voiceflow.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Voiceflow API reference](/plugins/voiceflow/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addToolMessage
+
+`agent.addToolMessage`
+
+Gives one of the agent's tools a message in a slot that has none yet, either generative (examples the model writes from) or scripted (an existing response said verbatim). Address a built-in tool with `nativeTool` or an attached tool with `toolID`, and compile the environment afterward.
+
+**Risk:** `write`
+
+```ts
+await corsair.voiceflow.api.agent.addToolMessage({
+	projectID: '6745c1a9e3b0f2a1d4c8e901',
+	environmentAlias: 'main',
+	slot: 'delay',
+	nativeTool: 'knowledgeBaseTool',
+	type: 'generative',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectID` | `string` | Yes | Addresses one message on one tool. Exactly one of toolID and nativeTool is required; sending neither or both is rejected. |
+| `environmentAlias` | `string` | Yes | Addresses one message on one tool. Exactly one of toolID and nativeTool is required; sending neither or both is rejected. |
+| `slot` | `delay \| failure \| execution \| completion` | Yes | Which of the tool's four messages to write. `execution` is said when the tool starts (the editor labels it Start), `completion` when it finishes (Complete), `failure` when it errors (Failed), `delay` when it is taking a while (Delayed). |
+| `toolID` | `string` | No | Addresses one message on one tool. Exactly one of toolID and nativeTool is required; sending neither or both is rejected. |
+| `nativeTool` | `endTool \| cardTool \| buttonTool \| carouselTool \| webSearchTool \| callForwardTool \| knowledgeBaseTool` | No | Addresses one message on one tool. Exactly one of toolID and nativeTool is required; sending neither or both is rejected. |
+| `type` | `generative \| scripted` | Yes | Discriminator: the model writes this message itself, guided by the examples below. |
+| `examples` | `string[]` | No | Example phrasings the model writes from. Replaces every example the slot holds today. |
+| `messageID` | `string` | No | The ID of an existing response in this environment — the same ID this slot reports as &lt;slot&gt;MessageID on a read. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A human-readable message confirming the update. |
+| `unresolvedReferences` | `object[] \| null` | No | References this write kept as literal text instead of binding, each with the reason. The write still succeeded. |
+
+<AccordionGroup>
+<Accordion title="unresolvedReferences full type">
+
+```text
+{
+  path?: string | null,
+  token?: string | null,
+  reason?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteToolMessage
+
+`agent.deleteToolMessage`
+
+Clears one message slot on one of the agent's tools, discarding its examples and unlinking its scripted response. The response carries only a confirmation message, so refetch the agent's tool to see its remaining messages.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.voiceflow.api.agent.deleteToolMessage({
+	projectID: '6745c1a9e3b0f2a1d4c8e901',
+	environmentAlias: 'main',
+	slot: 'delay',
+	nativeTool: 'knowledgeBaseTool',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectID` | `string` | Yes | Addresses one message on one tool. Exactly one of toolID and nativeTool is required; sending neither or both is rejected. |
+| `environmentAlias` | `string` | Yes | Addresses one message on one tool. Exactly one of toolID and nativeTool is required; sending neither or both is rejected. |
+| `slot` | `delay \| failure \| execution \| completion` | Yes | Which of the tool's four messages to write. `execution` is said when the tool starts (the editor labels it Start), `completion` when it finishes (Complete), `failure` when it errors (Failed), `delay` when it is taking a while (Delayed). |
+| `toolID` | `string` | No | Addresses one message on one tool. Exactly one of toolID and nativeTool is required; sending neither or both is rejected. |
+| `nativeTool` | `endTool \| cardTool \| buttonTool \| carouselTool \| webSearchTool \| callForwardTool \| knowledgeBaseTool` | No | Addresses one message on one tool. Exactly one of toolID and nativeTool is required; sending neither or both is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A human-readable message confirming the deletion. |
+
+
+
+---
+
+## get
+
+`agent.get`
+
+Returns the environment's agent: the global prompt, the instructions that route a turn, and the settings wrapping both. The prompt and instructions are plain Markdown strings, and each entry in the agent's playbook and workflow lists can carry a condition.
+
+**Risk:** `read`
+
+```ts
+await corsair.voiceflow.api.agent.get({ projectID: '6745c1a9e3b0f2a1d4c8e901', environmentAlias: 'main' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectID` | `string` | Yes | The ID of the project to operate on. |
+| `environmentAlias` | `string` | Yes | The alias of the environment to operate on (e.g. `main`). |
+| `includeInstructions` | `boolean` | No | Instructions can be tens of thousands of lines. Leave this off and use read_instructions to page through them only when you need the text. |
+| `includePrompt` | `boolean` | No | The global prompt can be tens of thousands of lines. Leave this off and use read_prompt to page through it only when you need the text. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="agent full type">
+
+```text
+{
+  llm?: {
+    priorityProcessing?: boolean | null,
+    defaults?: {
+      model?: string | null,
+      maxTokens?: number | null,
+      temperature?: number | null,
+      reasoningEffort?: string | null | null,
+      serviceTier?: string | null | null
+    } | null
+  } | null,
+  prompt?: string | null,
+  includeGuidelines?: boolean | null,
+  voice?: {
+    stt?: {
+      provider?: string | null,
+      model?: string | null,
+      language?: string | null,
+      commitStrategy?: string | null,
+      vadSilenceThresholdSecs?: number | null,
+      vadThreshold?: number | null,
+      minSpeechDurationMS?: number | null,
+      minSilenceDurationMS?: number | null
+    } | {
+      provider?: string | null,
+      model?: string | null,
+      locale?: string | null,
+      keywords?: string | null,
+      partialWaitMS?: number | null,
+      silenceWaitMS?: number | null,
+      punctuationWaitMS?: number | null,
+      interruptionWaitWords?: number | null,
+      EOTTimeout?: number | null,
+      EOTThreshold?: number | null,
+      languageHints?: string[] | null
+    } | {
+      provider?: string | null,
+      model?: string | null,
+      mode?: string | null,
+      language?: string | null,
+      keyterms?: string | null,
+      confidenceThreshold?: number | null,
+      maxTurnSilence?: number | null,
+      minTurnSilence?: number | null
+    } | {
+      provider?: string | null,
+      model?: string | null,
+      language?: string | null
+    } | {
+      provider?: string | null,
+      model?: string | null,
+      endpointing?: number | null,
+      maxDurationWithoutEndpointing?: number | null,
+      languages?: string[] | null
+    } | {
+      provider?: string | null,
+      model?: string | null,
+      languages?: string[] | null
+    } | {
+      provider?: string | null,
+      model?: string | null,
+      maxEndpointDelayMS?: number | null,
+      endpointSensitivity?: number | null,
+      keyterms?: string | null,
+      languages?: string[] | null
+    } | null,
+    tts?: {
+      provider?: string | null,
+      voice?: string | null
+    } | {
+      provider?: string | null,
+      model?: string | null,
+      languageCode?: string | null,
+      voice?: string | null,
+      settings?: {
+        prompt?: string | null
+      } | null
+    } | {
+      provider?: string | null,
+      model?: string | null,
+      voice?: string | null,
+      settings?: {
+        speed?: number | null
+      } | null
+    } | {
+      provider?: string | null,
+      model?: string | null,
+      voice?: string | null,
+      language?: string | null
+    } | {
+      provider?: string | null,
+      model?: string | null,
+      voice?: string | null,
+      language?: string | null
+    } | {
+      provider?: string | null,
+      voice?: string | null
+    } | {
+      provider?: string | null,
+      model?: string | null,
+      voice?: string | null,
+      useCustomVoice?: boolean | null,
+      settings?: {
+        speed?: number | null,
+        style?: number | null,
+        stability?: number | null,
+        speaker_boost?: boolean | null,
+        similarity_boost?: number | null
+      } | null,
+      pronunciation_dictionaries?: {
+        pronunciation_dictionary_id?: string | null,
+        version_id?: string | null
+      }[] | null
+    } | null,
+    localeOverrides?: {
+      locale?: string | null,
+      tts?: {
+        provider?: string | null,
+        voice?: string | null
+      } | {
+        provider?: string | null,
+        model?: string | null,
+        languageCode?: string | null,
+        voice?: string | null,
+        settings?: {
+          prompt?: string | null
+        } | null
+      } | {
+        provider?: string | null,
+        model?: string | null,
+        voice?: string | null,
+        settings?: {
+          speed?: number | null
+        } | null
+      } | {
+        provider?: string | null,
+        model?: string | null,
+        voice?: string | null,
+        language?: string | null
+      } | {
+        provider?: string | null,
+        model?: string | null,
+        voice?: string | null,
+        language?: string | null
+      } | {
+        provider?: string | null,
+        voice?: string | null
+      } | {
+        provider?: string | null,
+        model?: string | null,
+        voice?: string | null,
+        useCustomVoice?: boolean | null,
+        settings?: {
+          speed?: number | null,
+          style?: number | null,
+          stability?: number | null,
+          speaker_boost?: boolean | null,
+          similarity_boost?: number | null
+        } | null,
+        pronunciation_dictionaries?: {
+          pronunciation_dictionary_id?: string | null,
+          version_id?: string | null
+        }[] | null
+      } | null
+    }[] | null,
+    pronunciationDictionary?: {
+      from?: string | null,
+      to?: string | null
+    }[] | null,
+    failureMessage?: string | null | null,
+    hasCallRecording?: boolean | null,
+    hasProviderCallRecording?: boolean | null,
+    audioCue?: number | null | null,
+    backgroundAudio?: string | null | null,
+    backgroundAudioSettings?: {
+      volume?: number | null
+    } | null,
+    audioSync?: boolean | null,
+    keypadInput?: {
+      enabled?: boolean | null,
+      delimiter?: string[] | null,
+      timeoutInSeconds?: number | null
+    } | null,
+    silenceTimeoutMs?: number | null,
+    maxDuration?: {
+      enabled?: boolean | null,
+      seconds?: number | null | null,
+      message?: string | null | null
+    } | null,
+    callerIdentity?: string | null
+  } | null,
+  playbooks?: {
+    condition?: {
+      type?: string | null,
+      matchAll?: boolean | null,
+      assertions?: {
+        key?: string | null,
+        lhs?: {
+          variableID?: string | null | null,
+          path?: string | null
+        } | null,
+        rhs?: string | null,
+        operation?: string | null
+      }[] | null
+    } | null | null,
+    description?: string | null | null,
+    requiredVariables?: {
+      id?: string | null,
+      description?: string | null | null,
+      variableOrEntityID?: string | null | null
+    }[] | null,
+    playbookID?: string | null
+  }[] | null,
+  workflows?: {
+    condition?: {
+      type?: string | null,
+      matchAll?: boolean | null,
+      assertions?: {
+        key?: string | null,
+        lhs?: {
+          variableID?: string | null | null,
+          path?: string | null
+        } | null,
+        rhs?: string | null,
+        operation?: string | null
+      }[] | null
+    } | null | null,
+    description?: string | null | null,
+    requiredVariables?: {
+      id?: string | null,
+      description?: string | null | null,
+      variableOrEntityID?: string | null | null
+    }[] | null,
+    workflowID?: string | null
+  }[] | null,
+  endTool?: {
+    enabled?: boolean | null,
+    messages?: {
+      generative?: {
+        execution?: {
+          enabled?: boolean | null,
+          examples?: string[] | null
+        } | null,
+        failure?: {
+          enabled?: boolean | null,
+          examples?: string[] | null
+        } | null,
+        delay?: {
+          enabled?: boolean | null,
+          examples?: string[] | null
+        } | null,
+        completion?: {
+          enabled?: boolean | null,
+          examples?: string[] | null
+        } | null
+      } | null,
+      delayMessageID?: string | null | null,
+      failureMessageID?: string | null | null,
+      executionMessageID?: string | null | null,
+      completionMessageID?: string | null | null,
+      delayMessageSeconds?: number | null | null
+    } | null | null,
+    toolSound?: {
+      ref?: string | null | null,
+      volume?: number | null
+    } | null | null,
+    description?: string | null
+  } | null | null,
+  cardTool?: {
+    enabled?: boolean | null,
+    messages?: {
+      generative?: {
+        execution?: {
+          enabled?: boolean | null,
+          examples?: string[] | null
+        } | null,
+        failure?: {
+          enabled?: boolean | null,
+          examples?: string[] | null
+        } | null,
+        delay?: {
+          enabled?: boolean | null,
+          examples?: string[] | null
+        } | null,
+        completion?: {
+          enabled?: boolean | null,
+          examples?: string[] | null
+        } | null
+      } | null,
+      delayMessageID?: string | null | null,
+      failureMessageID?: string | null | null,
+      executionMessageID?: string | null | null,
+      completionMessageID?: string | null | null,
+      delayMessageSeconds?: number | null | null
+    } | null | null,
+    description?: string | null
+  } | null | null,
+  buttonTool?: {
+    enabled?: boolean | null,
+    messages?: {
+      generative?: {
+        execution?: {
+          enabled?: boolean | null,
+          examples?: string[] | null
+        } | null,
+        failure?: {
+          enabled?: boolean | null,
+          examples?: string[] | null
+        } | null,
+        delay?: {
+          enabled?: boolean | null,
+          examples?: string[] | null
+        } | null,
+        completion?: {
+          enabled?: boolean | null,
+          examples?: string[] | null
+        } | null
+      } | null,
+      delayMessageID?: string | null | null,
+      failureMessageID?: string | null | null,
+      executionMessageID?: string | null | null,
+      completionMessageID?: string | null | null,
+      delayMessageSeconds?: number | null | null
+    } | null | null,
+    description?: string | null
+  } | null | null,
+  carouselTool?: {
+    enabled?: boolean | null,
+    messages?: {
+      generative?: {
+        execution?: {
+          enabled?: boolean | null,
+          examples?: string[] | null
+        } | null,
+        failure?: {
+          enabled?: boolean | null,
+          examples?: string[] | null
+        } | null,
+        delay?: {
+          enabled?: boolean | null,
+          examples?: string[] | null
+        } | null,
+        completion?: {
+          enabled?: boolean | null,
+          examples?: string[] | null
+        } | null
+      } | null,
+      delayMessageID?: string | null | null,
+      failureMessageID?: string | null | null,
+      executionMessageID?: string | null | null,
+      completionMessageID?: string | null | null,
+      delayMessageSeconds?: number | null | null
+    } | null | null,
+    description?: string | null
+  } | null | null,
+  webSearchTool?: {
+    enabled?: boolean | null,
+    messages?: {
+      generative?: {
+        execution?: {
+          enabled?: boolean | null,
+          examples?: string[] | null
+        } | null,
+        failure?: {
+          enabled?: boolean | null,
+          examples?: string[] | null
+        } | null,
+        delay?: {
+          enabled?: boolean | null,
+          examples?: string[] | null
+        } | null,
+        completion?: {
+          enabled?: boolean | null,
+          examples?: string[] | null
+        } | null
+      } | null,
+      delayMessageID?: string | null | null,
+      failureMessageID?: string | null | null,
+      executionMessageID?: string | null | null,
+      completionMessageID?: string | null | null,
+      delayMessageSeconds?: number | null | null
+    } | null | null,
+    toolSound?: {
+      ref?: string | null | null,
+      volume?: number | null
+    } | null | null,
+    description?: string | null,
+    allowedDomains?: string[] | null | null,
+    sourceUrlsCount?: number | null | null
+  } | null | null,
+  callForwardTool?: {
+    enabled?: boolean | null,
+    address?: string | null,
+    messages?: {
+      generative?: {
+        execution?: {
+          enabled?: boolean | null,
+          examples?: string[] | null
+        } | null,
+        failure?: {
+          enabled?: boolean | null,
+          examples?: string[] | null
+        } | null,
+        delay?: {
+          enabled?: boolean | null,
+          examples?: string[] | null
+        } | null,
+        completion?: {
+          enabled?: boolean | null,
+          examples?: string[] | null
+        } | null
+      } | null,
+      delayMessageID?: string | null | null,
+      failureMessageID?: string | null | null,
+      executionMessageID?: string | null | null,
+      completionMessageID?: string | null | null,
+      delayMessageSeconds?: number | null | null
+    } | null | null,
+    extension?: string | null,
+    toolSound?: {
+      ref?: string | null | null,
+      volume?: number | null
+    } | null | null,
+    description?: string | null,
+    addressType?: string | null,
+    callerIDPassthrough?: boolean | null
+  } | null | null,
+  knowledgeBaseTool?: {
+    query?: string | null | null,
+    enabled?: boolean | null,
+    filters?: {
+      description?: string | null | null,
+      defaultValue?: string | null | null,
+      key?: string | null
+    }[] | null,
+    messages?: {
+      generative?: {
+        execution?: {
+          enabled?: boolean | null,
+          examples?: string[] | null
+        } | null,
+        failure?: {
+          enabled?: boolean | null,
+          examples?: string[] | null
+        } | null,
+        delay?: {
+          enabled?: boolean | null,
+          examples?: string[] | null
+        } | null,
+        completion?: {
+          enabled?: boolean | null,
+          examples?: string[] | null
+        } | null
+      } | null,
+      delayMessageID?: string | null | null,
+      failureMessageID?: string | null | null,
+      executionMessageID?: string | null | null,
+      completionMessageID?: string | null | null,
+      delayMessageSeconds?: number | null | null
+    } | null | null,
+    toolSound?: {
+      ref?: string | null | null,
+      volume?: number | null
+    } | null | null,
+    chunkLimit?: number | null | null,
+    description?: string | null,
+    queryMode?: string | null,
+    sourceUrlsCount?: number | null | null
+  } | null | null,
+  instructions?: string | null | null,
+  skipTurnTool?: {
+    enabled?: boolean | null,
+    description?: string | null
+  } | null | null,
+  pathToolOrder?: string[] | null,
+  promptLineCount?: number | null,
+  instructionsLineCount?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getInitializationWorkflow
+
+`agent.getInitializationWorkflow`
+
+Returns the agent's initialization workflow, the workflow set in Behaviour settings that runs at launch, before the user says anything. The name is null when the ID points at a workflow that no longer exists.
+
+**Risk:** `read`
+
+```ts
+await corsair.voiceflow.api.agent.getInitializationWorkflow({ projectID: '6745c1a9e3b0f2a1d4c8e901', environmentAlias: 'main' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectID` | `string` | Yes | The ID of the project to operate on. |
+| `environmentAlias` | `string` | Yes | The alias of the environment to operate on (e.g. `main`). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflowID` | `string \| null \| null` | No | The workflow that runs before the user's first turn, or null when none is set or this project has no initialization workflow setting. |
+| `name` | `string \| null \| null` | No | That workflow's name. Null when none is set, or when the stored ID names a workflow that no longer exists. |
+
+
+
+---
+
+## getInstructions
+
+`agent.getInstructions`
+
+Returns one page of the main agent's routing instructions, each line prefixed with its 1-based number, so a later patch can quote text exactly as it appears. `offset` and `limit` pick the page; the totals in the response cover the whole document.
+
+**Risk:** `read`
+
+```ts
+await corsair.voiceflow.api.agent.getInstructions({ projectID: '6745c1a9e3b0f2a1d4c8e901', environmentAlias: 'main' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectID` | `string` | Yes | The ID of the project to operate on. |
+| `environmentAlias` | `string` | Yes | The alias of the environment to operate on (e.g. `main`). |
+| `offset` | `number` | No | The 1-based line number to start from. Clamped to the last line of the document. |
+| `limit` | `number` | No | The maximum number of lines to return. A page is also capped at 24,000 characters, so a page of very long lines can come back shorter than this — follow nextOffset while hasMore is true. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content` | `string \| null` | No | The requested lines, each as its 1-based number, a tab, then the text, joined by newlines. |
+| `offset` | `number \| null` | No | The line number this page actually starts at, after clamping. |
+| `returnedLines` | `number \| null` | No | How many lines this page carries. |
+| `totalLines` | `number \| null` | No | How many lines the whole document has. |
+| `totalCharacters` | `number \| null` | No | How many characters the whole document has. |
+| `hasMore` | `boolean \| null` | No | Whether lines remain after this page. |
+| `nextOffset` | `number \| null \| null` | No | The first line not returned, or null when there is nothing more to read. |
+| `note` | `string \| null` | No | Names the backticked names on this page that are links to a tool, playbook or workflow. A link reads as the resource's current name, whatever spelling the write used. Absent when the page shows no link. |
+
+
+
+---
+
+## getPrompt
+
+`agent.getPrompt`
+
+Returns one page of the global prompt, each line prefixed with its 1-based number, so a later patch can quote text exactly as it appears. `offset` and `limit` pick the page; the totals in the response cover the whole prompt.
+
+**Risk:** `read`
+
+```ts
+await corsair.voiceflow.api.agent.getPrompt({ projectID: '6745c1a9e3b0f2a1d4c8e901', environmentAlias: 'main' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectID` | `string` | Yes | The ID of the project to operate on. |
+| `environmentAlias` | `string` | Yes | The alias of the environment to operate on (e.g. `main`). |
+| `offset` | `number` | No | The 1-based line number to start from. Clamped to the last line of the document. |
+| `limit` | `number` | No | The maximum number of lines to return. A page is also capped at 24,000 characters, so a page of very long lines can come back shorter than this — follow nextOffset while hasMore is true. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content` | `string \| null` | No | The requested lines, each as its 1-based number, a tab, then the text, joined by newlines. |
+| `offset` | `number \| null` | No | The line number this page actually starts at, after clamping. |
+| `returnedLines` | `number \| null` | No | How many lines this page carries. |
+| `totalLines` | `number \| null` | No | How many lines the whole document has. |
+| `totalCharacters` | `number \| null` | No | How many characters the whole document has. |
+| `hasMore` | `boolean \| null` | No | Whether lines remain after this page. |
+| `nextOffset` | `number \| null \| null` | No | The first line not returned, or null when there is nothing more to read. |
+| `note` | `string \| null` | No | Names the backticked names on this page that are links to a tool, playbook or workflow. A link reads as the resource's current name, whatever spelling the write used. Absent when the page shows no link. |
+
+
+
+---
+
+## searchInstructions
+
+`agent.searchInstructions`
+
+Searches the main agent's routing instructions line by line with a JavaScript regular expression and returns one page of matching lines with surrounding context, up to `limit`; the match totals count the whole document.
+
+**Risk:** `read`
+
+```ts
+await corsair.voiceflow.api.agent.searchInstructions({ projectID: '6745c1a9e3b0f2a1d4c8e901', environmentAlias: 'main', pattern: 'shipping' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectID` | `string` | Yes | The ID of the project to operate on. |
+| `environmentAlias` | `string` | Yes | The alias of the environment to operate on (e.g. `main`). |
+| `pattern` | `string` | Yes | A JavaScript regular expression, evaluated against each line on its own. |
+| `ignoreCase` | `boolean` | No | Match case-insensitively. Defaults to false, like grep. |
+| `contextLines` | `number` | No | How many lines either side of each match to return. |
+| `limit` | `number` | No | The maximum number of matching LINES to return. The reported totals cover the whole document. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `matches` | `object[] \| null` | No | — |
+| `totalMatches` | `number \| null` | No | Total occurrences across the whole document, not just this page. |
+| `matchingLines` | `number \| null` | No | Total lines with at least one occurrence, across the whole document. |
+| `hasMore` | `boolean \| null` | No | Whether matching lines were left out because of the limit. |
+
+<AccordionGroup>
+<Accordion title="matches full type">
+
+```text
+{
+  line?: number | null,
+  count?: number | null,
+  before?: string[] | null,
+  text?: string | null,
+  after?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## searchPrompt
+
+`agent.searchPrompt`
+
+Searches the global prompt line by line with a JavaScript regular expression and returns one page of matching lines with surrounding context, up to `limit`; the match totals count the whole prompt.
+
+**Risk:** `read`
+
+```ts
+await corsair.voiceflow.api.agent.searchPrompt({ projectID: '6745c1a9e3b0f2a1d4c8e901', environmentAlias: 'main', pattern: 'shipping' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectID` | `string` | Yes | The ID of the project to operate on. |
+| `environmentAlias` | `string` | Yes | The alias of the environment to operate on (e.g. `main`). |
+| `pattern` | `string` | Yes | A JavaScript regular expression, evaluated against each line on its own. |
+| `ignoreCase` | `boolean` | No | Match case-insensitively. Defaults to false, like grep. |
+| `contextLines` | `number` | No | How many lines either side of each match to return. |
+| `limit` | `number` | No | The maximum number of matching LINES to return. The reported totals cover the whole document. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `matches` | `object[] \| null` | No | — |
+| `totalMatches` | `number \| null` | No | Total occurrences across the whole document, not just this page. |
+| `matchingLines` | `number \| null` | No | Total lines with at least one occurrence, across the whole document. |
+| `hasMore` | `boolean \| null` | No | Whether matching lines were left out because of the limit. |
+
+<AccordionGroup>
+<Accordion title="matches full type">
+
+```text
+{
+  line?: number | null,
+  count?: number | null,
+  before?: string[] | null,
+  text?: string | null,
+  after?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## searchVoices
+
+`agent.searchVoices`
+
+Search the ElevenLabs and Cartesia voice catalog.
+
+**Risk:** `read`
+
+```ts
+await corsair.voiceflow.api.agent.searchVoices({ projectID: '6745c1a9e3b0f2a1d4c8e901' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectID` | `string` | Yes | The ID of the project to operate on. |
+| `search` | `string` | No | Words to find in the name, description or accent, or one whole voice ID. Every word must match, ignoring case: "vikram" or "calm british". |
+| `language` | `string` | No | Only voices that speak this language: a language ("hi") or a language and region ("en-IN"). Native speakers come first, and with a region those native to it before the rest. |
+| `provider` | `elevenlabs \| cartesia` | No | A TTS provider whose voices are in the voice catalog. |
+| `gender` | `male \| female \| neutral` | No | How the vendor describes the voice. |
+| `limit` | `number` | No | The most voices to return in one page. |
+| `offset` | `number` | No | How many matching voices to skip: nextOffset from the previous page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `voices` | `object[] \| null` | No | This page of the matching voices, best match first. |
+| `total` | `number \| null` | No | How many voices match, across every page. |
+| `nextOffset` | `number \| null \| null` | No | The offset of the next page, or null when this page reaches the last match. |
+
+<AccordionGroup>
+<Accordion title="voices full type">
+
+```text
+{
+  provider?: string | null,
+  voiceID?: string | null,
+  name?: string | null,
+  gender?: string | null | null,
+  accent?: string | null | null,
+  description?: string | null | null,
+  nativeLanguages?: string[] | null,
+  otherLanguages?: string[] | null,
+  featured?: boolean | null,
+  previewURL?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setInitializationWorkflow
+
+`agent.setInitializationWorkflow`
+
+Sets which workflow the agent runs at launch, replacing the one set before, or clears the setting when `workflowID` is null. Only a workflow ID from the workflow list is accepted, and compiling the environment is what makes a test conversation use it.
+
+**Risk:** `write`
+
+```ts
+await corsair.voiceflow.api.agent.setInitializationWorkflow({ projectID: '6745c1a9e3b0f2a1d4c8e901', environmentAlias: 'main', workflowID: '6745c1a9e3b0f2a1d4c8e902' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectID` | `string` | Yes | The ID of the project to operate on. |
+| `environmentAlias` | `string` | Yes | The alias of the environment to operate on (e.g. `main`). |
+| `workflowID` | `string \| null` | Yes | The workflow to run before the user's first turn, or null to run none. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A human-readable message confirming the update. |
+
+
+
+---
+
+## update
+
+`agent.update`
+
+Changes the agent that shapes every turn - its global prompt, its routing instructions, or its settings - in the environment named by the request. The prompt and instructions are sent as plain Markdown strings.
+
+**Risk:** `write`
+
+```ts
+await corsair.voiceflow.api.agent.update({ projectID: '6745c1a9e3b0f2a1d4c8e901', environmentAlias: 'main', prompt: 'You are the support agent for Northstar Supply. Answer order, shipping and returns questions, and hand billing disputes to a person.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectID` | `string` | Yes | The ID of the project to operate on. |
+| `environmentAlias` | `string` | Yes | The alias of the environment to operate on (e.g. `main`). |
+| `prompt` | `string` | No | Markdown text. Backticked `Name` resolves to a tool, playbook, or workflow reference, and a system tool is written as its field name, such as `webSearchTool`; braced &#123;name&#125; resolves to a variable or entity reference. A name that resolves to nothing is stored as literal text and reported back in the response. Text is saved in one form: a numbered list keeps its first number and counts up from it, bullets are -, italics are _x_, a nested list is indented to its parent's text, and every callout line starts with &gt;. Outside inline code a backslash before punctuation is a markdown escape and is not kept; put regular expressions and code in backticks. |
+| `endTool` | `object \| null` | No | — |
+| `cardTool` | `object \| null` | No | — |
+| `playbooks` | `object[]` | No | Playbooks available for the agent to invoke. This list REPLACES the registry: send the complete list you want, or omit the field to leave routing untouched. An agent with no playbooks AND no workflows registered cannot run - the runtime fails the conversation - so never send an empty list unless `workflows` still holds at least one. |
+| `workflows` | `object[]` | No | Workflows available for the agent to invoke. This list REPLACES the registry: send the complete list you want, or omit the field to leave routing untouched. An agent with no workflows AND no playbooks registered cannot run, so never send an empty list unless `playbooks` still holds at least one. |
+| `buttonTool` | `object \| null` | No | — |
+| `carouselTool` | `object \| null` | No | — |
+| `instructions` | `string \| null` | No | Markdown text. Backticked `Name` resolves to a tool, playbook, or workflow reference, and a system tool is written as its field name, such as `webSearchTool`; braced &#123;name&#125; resolves to a variable or entity reference. A name that resolves to nothing is stored as literal text and reported back in the response. Text is saved in one form: a numbered list keeps its first number and counts up from it, bullets are -, italics are _x_, a nested list is indented to its parent's text, and every callout line starts with &gt;. Outside inline code a backslash before punctuation is a markdown escape and is not kept; put regular expressions and code in backticks. |
+| `skipTurnTool` | `object \| null` | No | — |
+| `pathToolOrder` | `string[]` | No | The ordered list of path tool IDs that controls the order of the agent exit paths. |
+| `webSearchTool` | `object \| null` | No | — |
+| `callForwardTool` | `object \| null` | No | — |
+| `knowledgeBaseTool` | `object \| null` | No | — |
+| `includeGuidelines` | `boolean` | No | Whether to append the default prompting guidelines to the global prompt. |
+| `llm` | `object` | No | — |
+| `voice` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="endTool full type">
+
+```text
+{
+  enabled: boolean,
+  messages?: {
+    generative?: {
+      execution?: {
+        enabled: boolean,
+        examples?: string[]
+      },
+      failure?: {
+        enabled: boolean,
+        examples?: string[]
+      },
+      delay?: {
+        enabled: boolean,
+        examples?: string[]
+      },
+      completion?: {
+        enabled: boolean,
+        examples?: string[]
+      }
+    },
+    delayMessageID: string | null,
+    failureMessageID: string | null,
+    executionMessageID: string | null,
+    completionMessageID: string | null,
+    delayMessageSeconds: number | null
+  } | null,
+  toolSound?: {
+    ref: string | null,
+    volume?: number
+  } | null,
+  description: string
+} | null
+```
+</Accordion>
+
+<Accordion title="cardTool full type">
+
+```text
+{
+  enabled: boolean,
+  messages?: {
+    generative?: {
+      execution?: {
+        enabled: boolean,
+        examples?: string[]
+      },
+      failure?: {
+        enabled: boolean,
+        examples?: string[]
+      },
+      delay?: {
+        enabled: boolean,
+        examples?: string[]
+      },
+      completion?: {
+        enabled: boolean,
+        examples?: string[]
+      }
+    },
+    delayMessageID: string | null,
+    failureMessageID: string | null,
+    executionMessageID: string | null,
+    completionMessageID: string | null,
+    delayMessageSeconds: number | null
+  } | null,
+  description: string
+} | null
+```
+</Accordion>
+
+<Accordion title="playbooks full type">
+
+```text
+{
+  condition?: {
+    type: value-variable,
+    matchAll: boolean,
+    assertions: {
+      key: string,
+      lhs: {
+        variableID: string | null,
+        path?: string
+      },
+      rhs: string,
+      operation?: is | is_not | greater_than | greater_or_equal | less_than | less_or_equal | contains | not_contains | starts_with | ends_with | is_empty | is_not_empty
+    }[]
+  } | null,
+  description: string | null,
+  requiredVariables?: {
+    id?: string,
+    description: string | null,
+    variableOrEntityID: string | null
+  }[],
+  playbookID: string
+}[]
+```
+</Accordion>
+
+<Accordion title="workflows full type">
+
+```text
+{
+  condition?: {
+    type: value-variable,
+    matchAll: boolean,
+    assertions: {
+      key: string,
+      lhs: {
+        variableID: string | null,
+        path?: string
+      },
+      rhs: string,
+      operation?: is | is_not | greater_than | greater_or_equal | less_than | less_or_equal | contains | not_contains | starts_with | ends_with | is_empty | is_not_empty
+    }[]
+  } | null,
+  description: string | null,
+  requiredVariables?: {
+    id?: string,
+    description: string | null,
+    variableOrEntityID: string | null
+  }[],
+  workflowID: string
+}[]
+```
+</Accordion>
+
+<Accordion title="buttonTool full type">
+
+```text
+{
+  enabled: boolean,
+  messages?: {
+    generative?: {
+      execution?: {
+        enabled: boolean,
+        examples?: string[]
+      },
+      failure?: {
+        enabled: boolean,
+        examples?: string[]
+      },
+      delay?: {
+        enabled: boolean,
+        examples?: string[]
+      },
+      completion?: {
+        enabled: boolean,
+        examples?: string[]
+      }
+    },
+    delayMessageID: string | null,
+    failureMessageID: string | null,
+    executionMessageID: string | null,
+    completionMessageID: string | null,
+    delayMessageSeconds: number | null
+  } | null,
+  description: string
+} | null
+```
+</Accordion>
+
+<Accordion title="carouselTool full type">
+
+```text
+{
+  enabled: boolean,
+  messages?: {
+    generative?: {
+      execution?: {
+        enabled: boolean,
+        examples?: string[]
+      },
+      failure?: {
+        enabled: boolean,
+        examples?: string[]
+      },
+      delay?: {
+        enabled: boolean,
+        examples?: string[]
+      },
+      completion?: {
+        enabled: boolean,
+        examples?: string[]
+      }
+    },
+    delayMessageID: string | null,
+    failureMessageID: string | null,
+    executionMessageID: string | null,
+    completionMessageID: string | null,
+    delayMessageSeconds: number | null
+  } | null,
+  description: string
+} | null
+```
+</Accordion>
+
+<Accordion title="skipTurnTool full type">
+
+```text
+{
+  enabled: boolean,
+  description: string
+} | null
+```
+</Accordion>
+
+<Accordion title="webSearchTool full type">
+
+```text
+{
+  enabled: boolean,
+  messages?: {
+    generative?: {
+      execution?: {
+        enabled: boolean,
+        examples?: string[]
+      },
+      failure?: {
+        enabled: boolean,
+        examples?: string[]
+      },
+      delay?: {
+        enabled: boolean,
+        examples?: string[]
+      },
+      completion?: {
+        enabled: boolean,
+        examples?: string[]
+      }
+    },
+    delayMessageID: string | null,
+    failureMessageID: string | null,
+    executionMessageID: string | null,
+    completionMessageID: string | null,
+    delayMessageSeconds: number | null
+  } | null,
+  toolSound?: {
+    ref: string | null,
+    volume?: number
+  } | null,
+  description?: string,
+  allowedDomains?: string[] | null,
+  sourceUrlsCount?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="callForwardTool full type">
+
+```text
+{
+  enabled: boolean,
+  address: string,
+  messages?: {
+    generative?: {
+      execution?: {
+        enabled: boolean,
+        examples?: string[]
+      },
+      failure?: {
+        enabled: boolean,
+        examples?: string[]
+      },
+      delay?: {
+        enabled: boolean,
+        examples?: string[]
+      },
+      completion?: {
+        enabled: boolean,
+        examples?: string[]
+      }
+    },
+    delayMessageID: string | null,
+    failureMessageID: string | null,
+    executionMessageID: string | null,
+    completionMessageID: string | null,
+    delayMessageSeconds: number | null
+  } | null,
+  extension?: string,
+  toolSound?: {
+    ref: string | null,
+    volume?: number
+  } | null,
+  description: string,
+  addressType: phone | sip,
+  callerIDPassthrough?: boolean
+} | null
+```
+</Accordion>
+
+<Accordion title="knowledgeBaseTool full type">
+
+```text
+{
+  query?: string | null,
+  enabled: boolean,
+  filters?: {
+    description?: string | null,
+    defaultValue?: string | null,
+    key: string
+  }[],
+  messages?: {
+    generative?: {
+      execution?: {
+        enabled: boolean,
+        examples?: string[]
+      },
+      failure?: {
+        enabled: boolean,
+        examples?: string[]
+      },
+      delay?: {
+        enabled: boolean,
+        examples?: string[]
+      },
+      completion?: {
+        enabled: boolean,
+        examples?: string[]
+      }
+    },
+    delayMessageID: string | null,
+    failureMessageID: string | null,
+    executionMessageID: string | null,
+    completionMessageID: string | null,
+    delayMessageSeconds: number | null
+  } | null,
+  toolSound?: {
+    ref: string | null,
+    volume?: number
+  } | null,
+  chunkLimit?: number | null,
+  description: string,
+  queryMode?: custom | rewriting,
+  sourceUrlsCount?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="llm full type">
+
+```text
+{
+  priorityProcessing?: boolean,
+  defaults?: {
+    model?: gpt-3.5-turbo-1106 | gpt-3.5-turbo | gpt-4 | gpt-4o | gpt-4o-mini | gpt-4.1-2025-04-14 | gpt-4.1-mini-2025-04-14 | gpt-4.1-nano-2025-04-14 | gpt-o3-mini | o3-2025-04-16 | o4-mini-2025-04-16 | gpt-5 | gpt-5-mini | gpt-5-nano | gpt-5.2 | gpt-5.4 | gpt-5.4-mini | gpt-5.5 | gpt-5.6-sol | gpt-5.6-terra | gpt-5.6-luna | gpt-6-sol | gpt-6-luna | gpt-6.1-sol | gpt-realtime | gpt-live-1 | claude-4-opus | claude-4-sonnet | claude-4.5-sonnet | claude-4.6-sonnet | claude-4.5-haiku | claude-4.5-opus | claude-4.7-opus | bedrock-claude-4-sonnet | bedrock-claude-4.5-sonnet | bedrock-claude-4.6-sonnet | bedrock-claude-5-sonnet | bedrock-claude-5.5-sonnet | bedrock-claude-4.5-haiku | bedrock-claude-5.5-haiku | bedrock-claude-4.5-opus | bedrock-claude-4.7-opus | bedrock-claude-4.8-opus | voiceflow-core-4.0 | voiceflow-core-4.1 | voiceflow-core-4.2 | voiceflow-flash-4.2 | gemini-2.5-pro | gemini-2.5-flash | gemini-live-2.5-flash | gemini-3-flash | gemini-3.5-flash | gemini-3.1-pro | gpt-oss-20b | gpt-oss-120b | llama-guard-4 | llama-3.1-instant | llama-3.3-versatile | qwen3.6-27b | grok-4.6 | voiceflow-flash-4.1 | kimi-k3 | gemini-flash-2 | gpt-4-turbo | claude-3.5-haiku | claude-3-opus | claude-3.7-sonnet | claude-v2 | llama-3.2-1b-preview | gemini-pro-1.5 | claude-3-haiku | claude-3-sonnet | text-davinci-003 | claude-v1 | claude-instant-v1 | deep-seek-r1-distill-llama-70B | claude-3.5-sonnet,
+    maxTokens?: number,
+    temperature?: number,
+    reasoningEffort?: off | adaptive | minimal | low | medium | high | null,
+    serviceTier?: default | flex | priority | null
+  }
+}
+```
+</Accordion>
+
+<Accordion title="voice full type">
+
+```text
+{
+  stt?: {
+    provider: elevenlabs,
+    model: scribe_v2_realtime,
+    language: afr | amh | ara | hye | asm | ast | aze | bel | ben | bos | bul | mya | yue | cat | ceb | nya | hrv | ces | dan | nld | eng | est | fil | fin | fra | ful | glg | lug | kat | deu | ell | guj | hau | heb | hin | hun | isl | ibo | ind | gle | ita | jpn | jav | kea | kan | kaz | khm | kor | kur | kir | lao | lav | lin | lit | luo | ltz | mkd | msa | mal | mlt | zho | mri | mar | mon | nep | nso | nor | oci | ori | pus | fas | pol | por | pan | ron | rus | srp | sna | snd | slk | slv | som | spa | swa | swe | tam | tgk | tel | tha | tur | ukr | umb | urd | uzb | vie | cym | wol | xho | zul,
+    commitStrategy?: vad | manual,
+    vadSilenceThresholdSecs?: number,
+    vadThreshold?: number,
+    minSpeechDurationMS?: number,
+    minSilenceDurationMS?: number
+  } | {
+    provider: deepgram,
+    model?: nova-2 | nova-3 | nova-3-medical | flux,
+    locale?: multi | ar | ar-AE | ar-DZ | ar-EG | ar-IQ | ar-IR | ar-JO | ar-KW | ar-LB | ar-MA | ar-PS | ar-QA | ar-SA | ar-SD | ar-SY | ar-TD | ar-TN | be | bg | bn | bs | ca | cs | da | da-DK | de | de-CH | el | en | en-AU | en-GB | en-IN | en-NZ | en-US | es | es-419 | et | fa | fi | fr | fr-CA | he | hi | hr | hu | id | it | ja | kn | ko | ko-KR | lt | lv | mk | mr | ms | nl | nl-BE | no | pl | pt | pt-BR | pt-PT | ro | ru | sk | sl | sr | sv | sv-SE | ta | te | th | tl | tr | uk | ur | vi | zh | zh-HK | zh-TW,
+    keywords?: string,
+    partialWaitMS?: number,
+    silenceWaitMS?: number,
+    punctuationWaitMS?: number,
+    interruptionWaitWords?: number,
+    EOTTimeout?: number,
+    EOTThreshold?: number,
+    languageHints?: (multi | ar | ar-AE | ar-DZ | ar-EG | ar-IQ | ar-IR | ar-JO | ar-KW | ar-LB | ar-MA | ar-PS | ar-QA | ar-SA | ar-SD | ar-SY | ar-TD | ar-TN | be | bg | bn | bs | ca | cs | da | da-DK | de | de-CH | el | en | en-AU | en-GB | en-IN | en-NZ | en-US | es | es-419 | et | fa | fi | fr | fr-CA | he | hi | hr | hu | id | it | ja | kn | ko | ko-KR | lt | lv | mk | mr | ms | nl | nl-BE | no | pl | pt | pt-BR | pt-PT | ro | ru | sk | sl | sr | sv | sv-SE | ta | te | th | tl | tr | uk | ur | vi | zh | zh-HK | zh-TW)[]
+  } | {
+    provider: assemblyai,
+    model?: universal-streaming-english | universal-3-5-pro,
+    mode?: min_latency | balanced | max_accuracy,
+    language?: multi | en | ar | da | nl | fi | fr | de | he | hi | it | ja | zh | no | pt | es | sv | tr | vi,
+    keyterms?: string,
+    confidenceThreshold?: number,
+    maxTurnSilence?: number,
+    minTurnSilence?: number
+  } | {
+    provider: cartesia,
+    model: ink-whisper | ink-2,
+    language: en | af | ar | hy | az | be | bs | bg | ca | zh | hr | cs | da | nl | et | fi | fr | gl | de | el | he | hi | hu | is | id | it | ja | kn | kk | ko | lv | lt | mk | ms | mr | mi | ne | no | fa | pl | pt | ro | ru | sr | sk | sl | es | sw | sv | tl | ta | th | tr | uk | ur | vi | cy
+  } | {
+    provider: gladia,
+    model: solaria-1,
+    endpointing: number,
+    maxDurationWithoutEndpointing: number,
+    languages: (af | am | ar | as | az | ba | be | bg | bn | bo | br | bs | ca | cs | cy | da | de | el | en | es | et | eu | fa | fi | fo | fr | gl | gu | ha | haw | he | hi | hr | ht | hu | hy | id | is | it | ja | jw | ka | kk | km | kn | ko | la | lb | ln | lo | lt | lv | mg | mi | mk | ml | mn | mr | ms | mt | my | ne | nl | nn | no | oc | pa | pl | ps | pt | ro | ru | sa | sd | si | sk | sl | sn | so | sq | sr | su | sv | sw | ta | te | tg | th | tk | tl | tr | tt | uk | ur | uz | vi | yi | yo | zh)[]
+  } | {
+    provider: google,
+    model: chirp_3,
+    languages: (auto | ca-ES | cmn-Hans-CN | hr-HR | da-DK | nl-NL | en-AU | en-GB | en-IN | en-US | fi-FI | fr-CA | fr-FR | de-DE | el-GR | hi-IN | it-IT | ja-JP | ko-KR | pl-PL | pt-BR | pt-PT | ro-RO | ru-RU | es-ES | es-US | sv-SE | tr-TR | uk-UA | vi-VN | ar-XA | ar-DZ | ar-BH | ar-EG | ar-IL | ar-JO | ar-KW | ar-LB | ar-MR | ar-MA | ar-OM | ar-QA | ar-SA | ar-PS | ar-SY | ar-TN | ar-AE | ar-YE | hy-AM | bn-BD | bn-IN | bg-BG | my-MM | ar-IQ | yue-Hant-HK | cmn-Hant-TW | cs-CZ | en-PH | et-EE | fil-PH | gu-IN | iw-IL | hu-HU | id-ID | kn-IN | km-KH | lo-LA | lv-LV | lt-LT | ms-MY | ml-IN | mr-IN | ne-NP | no-NO | fa-IR | pa-Guru-IN | sr-RS | sk-SK | sl-SI | es-MX | sw | ta-IN | te-IN | th-TH | uz-UZ)[]
+  } | {
+    provider: soniox,
+    model: stt-rt-v5,
+    maxEndpointDelayMS?: number,
+    endpointSensitivity?: number,
+    keyterms?: string,
+    languages: (auto | af | sq | ar | az | eu | be | bn | bs | bg | ca | zh | hr | cs | da | nl | en | et | fi | fr | gl | de | el | gu | he | hi | hu | id | it | ja | kn | kk | ko | lv | lt | mk | ms | ml | mr | no | fa | pl | pt | pa | ro | ru | sr | sk | sl | es | sw | sv | tl | ta | te | th | tr | uk | ur | vi | cy)[]
+  },
+  tts?: {
+    provider: amazon,
+    voice: string
+  } | {
+    provider: google,
+    model?: standard | wavenet | neural2 | polyglot | studio | Chirp3-HD | gemini-2.5-flash,
+    languageCode?: string,
+    voice: string,
+    settings?: {
+      prompt?: string
+    }
+  } | {
+    provider: cartesia,
+    model: string,
+    voice: string,
+    settings?: {
+      speed?: number
+    }
+  } | {
+    provider: rimelabs,
+    model?: string,
+    voice: string,
+    language?: string
+  } | {
+    provider: soniox,
+    model?: string,
+    voice: string,
+    language?: string
+  } | {
+    provider: microsoft,
+    voice: string
+  } | {
+    provider: elevenlabs,
+    model: string,
+    voice: string,
+    useCustomVoice?: boolean,
+    settings: {
+      speed?: number,
+      style?: number,
+      stability?: number,
+      speaker_boost?: boolean,
+      similarity_boost?: number
+    },
+    pronunciation_dictionaries?: {
+      pronunciation_dictionary_id: string,
+      version_id?: string
+    }[]
+  },
+  localeOverrides?: {
+    locale: string,
+    tts: {
+      provider: amazon,
+      voice: string
+    } | {
+      provider: google,
+      model?: standard | wavenet | neural2 | polyglot | studio | Chirp3-HD | gemini-2.5-flash,
+      languageCode?: string,
+      voice: string,
+      settings?: {
+        prompt?: string
+      }
+    } | {
+      provider: cartesia,
+      model: string,
+      voice: string,
+      settings?: {
+        speed?: number
+      }
+    } | {
+      provider: rimelabs,
+      model?: string,
+      voice: string,
+      language?: string
+    } | {
+      provider: soniox,
+      model?: string,
+      voice: string,
+      language?: string
+    } | {
+      provider: microsoft,
+      voice: string
+    } | {
+      provider: elevenlabs,
+      model: string,
+      voice: string,
+      useCustomVoice?: boolean,
+      settings: {
+        speed?: number,
+        style?: number,
+        stability?: number,
+        speaker_boost?: boolean,
+        similarity_boost?: number
+      },
+      pronunciation_dictionaries?: {
+        pronunciation_dictionary_id: string,
+        version_id?: string
+      }[]
+    }
+  }[],
+  pronunciationDictionary?: {
+    from: string,
+    to: string
+  }[],
+  failureMessage?: string | null,
+  hasCallRecording?: boolean,
+  hasProviderCallRecording?: boolean,
+  audioCue?: number | null,
+  backgroundAudio?: string | null,
+  backgroundAudioSettings?: {
+    volume?: number
+  },
+  audioSync?: boolean,
+  keypadInput?: {
+    enabled: boolean,
+    delimiter: (# | *)[],
+    timeoutInSeconds: number
+  },
+  silenceTimeoutMs?: number,
+  maxDuration?: {
+    enabled: boolean,
+    seconds: number | null,
+    message: string | null
+  },
+  callerIdentity?: phone-number | call
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A human-readable message confirming the update. |
+| `unresolvedReferences` | `object[] \| null` | No | References this write kept as literal text instead of binding, each with the reason. The write still succeeded. |
+| `unresolvedMentions` | `object[] \| null` | No | Backticked `name` mentions that matched no attached tool, playbook or workflow and were stored as inline code. The write still succeeded. |
+
+<AccordionGroup>
+<Accordion title="unresolvedReferences full type">
+
+```text
+{
+  path?: string | null,
+  token?: string | null,
+  reason?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="unresolvedMentions full type">
+
+```text
+{
+  path?: string | null,
+  mention?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateInstructions
+
+`agent.updateInstructions`
+
+Replaces one exact string in the main agent's routing instructions with another, matching literally on whitespace, punctuation and case. Quote `oldString` from a read or search result; with `replaceAll` off, more than one match is an error rather than a guess.
+
+**Risk:** `write`
+
+```ts
+await corsair.voiceflow.api.agent.updateInstructions({
+	projectID: '6745c1a9e3b0f2a1d4c8e901',
+	environmentAlias: 'main',
+	oldString: 'two business days',
+	newString: 'one business day',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectID` | `string` | Yes | The ID of the project to operate on. |
+| `environmentAlias` | `string` | Yes | The alias of the environment to operate on (e.g. `main`). |
+| `oldString` | `string` | Yes | The exact text to replace, copied verbatim from a read or search result. Matching is literal — whitespace, punctuation and case must match. Do not include the line numbers a read adds. |
+| `newString` | `string` | Yes | The text to put in its place. May be empty to delete. |
+| `replaceAll` | `boolean` | No | Replace every occurrence. When false, more than one match is an error rather than a guess. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A human-readable summary naming the lines that changed. |
+| `replacements` | `number \| null` | No | How many occurrences were replaced. |
+| `diff` | `string \| null` | No | A unified diff of the changed lines, with 1-based hunk headers. |
+| `totalLines` | `number \| null` | No | How many lines the document has AFTER the write. |
+| `unresolvedReferences` | `object[] \| null` | No | References this write kept as literal text instead of binding, each with the reason. The write still succeeded. |
+| `unresolvedMentions` | `object[] \| null` | No | Backticked `name` mentions that matched no attached tool, playbook or workflow and were stored as inline code. The write still succeeded. |
+
+<AccordionGroup>
+<Accordion title="unresolvedReferences full type">
+
+```text
+{
+  path?: string | null,
+  token?: string | null,
+  reason?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="unresolvedMentions full type">
+
+```text
+{
+  path?: string | null,
+  mention?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updatePrompt
+
+`agent.updatePrompt`
+
+Replaces one exact string in the global prompt with another, matching literally on whitespace, punctuation and case. Quote `oldString` from a read or search result; with `replaceAll` off, more than one match is an error rather than a guess.
+
+**Risk:** `write`
+
+```ts
+await corsair.voiceflow.api.agent.updatePrompt({
+	projectID: '6745c1a9e3b0f2a1d4c8e901',
+	environmentAlias: 'main',
+	oldString: 'two business days',
+	newString: 'one business day',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectID` | `string` | Yes | The ID of the project to operate on. |
+| `environmentAlias` | `string` | Yes | The alias of the environment to operate on (e.g. `main`). |
+| `oldString` | `string` | Yes | The exact text to replace, copied verbatim from a read or search result. Matching is literal — whitespace, punctuation and case must match. Do not include the line numbers a read adds. |
+| `newString` | `string` | Yes | The text to put in its place. May be empty to delete. |
+| `replaceAll` | `boolean` | No | Replace every occurrence. When false, more than one match is an error rather than a guess. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A human-readable summary naming the lines that changed. |
+| `replacements` | `number \| null` | No | How many occurrences were replaced. |
+| `diff` | `string \| null` | No | A unified diff of the changed lines, with 1-based hunk headers. |
+| `totalLines` | `number \| null` | No | How many lines the document has AFTER the write. |
+| `unresolvedReferences` | `object[] \| null` | No | References this write kept as literal text instead of binding, each with the reason. The write still succeeded. |
+| `unresolvedMentions` | `object[] \| null` | No | Backticked `name` mentions that matched no attached tool, playbook or workflow and were stored as inline code. The write still succeeded. |
+
+<AccordionGroup>
+<Accordion title="unresolvedReferences full type">
+
+```text
+{
+  path?: string | null,
+  token?: string | null,
+  reason?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="unresolvedMentions full type">
+
+```text
+{
+  path?: string | null,
+  mention?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updatePronunciation
+
+`agent.updatePronunciation`
+
+Edits single entries of the voice pronunciation dictionary, a list of written words and how the voice says them. `set` adds words or replaces the entry for a word already stored, `remove` deletes every entry for a word, and words match ignoring letter case.
+
+**Risk:** `write`
+
+```ts
+await corsair.voiceflow.api.agent.updatePronunciation({
+	projectID: '6745c1a9e3b0f2a1d4c8e901',
+	environmentAlias: 'main',
+	set: [{ from: 'Northstar', to: 'north star' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectID` | `string` | Yes | The ID of the project to operate on. |
+| `environmentAlias` | `string` | Yes | The alias of the environment to operate on (e.g. `main`). |
+| `set` | `object[]` | No | Words to add, or to change when the dictionary already has them. `from` is the written word and `to` is how the voice says it; an empty `to` makes the voice skip the word. |
+| `remove` | `string[]` | No | Written words whose entries to delete. |
+
+<AccordionGroup>
+<Accordion title="set full type">
+
+```text
+{
+  from: string,
+  to: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A human-readable message confirming the update. |
+| `added` | `number \| null` | No | How many new words the dictionary gained. |
+| `replaced` | `number \| null` | No | How many stored words got the pronunciation this call sent. |
+| `removed` | `number \| null` | No | How many entries were deleted. |
+| `notFound` | `string[] \| null` | No | Words in `remove` the dictionary did not have. Nothing was deleted for them. |
+| `totalEntries` | `number \| null` | No | How many entries the dictionary holds now. |
+
+
+
+---
+
+## updateToolMessage
+
+`agent.updateToolMessage`
+
+Replaces the message in a slot that already has one, with the full set of examples or the response to say instead. Switching between generative and scripted keeps the stored text of the form you switched away from, switched off.
+
+**Risk:** `write`
+
+```ts
+await corsair.voiceflow.api.agent.updateToolMessage({
+	projectID: '6745c1a9e3b0f2a1d4c8e901',
+	environmentAlias: 'main',
+	slot: 'delay',
+	nativeTool: 'knowledgeBaseTool',
+	type: 'generative',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectID` | `string` | Yes | Addresses one message on one tool. Exactly one of toolID and nativeTool is required; sending neither or both is rejected. |
+| `environmentAlias` | `string` | Yes | Addresses one message on one tool. Exactly one of toolID and nativeTool is required; sending neither or both is rejected. |
+| `slot` | `delay \| failure \| execution \| completion` | Yes | Which of the tool's four messages to write. `execution` is said when the tool starts (the editor labels it Start), `completion` when it finishes (Complete), `failure` when it errors (Failed), `delay` when it is taking a while (Delayed). |
+| `toolID` | `string` | No | Addresses one message on one tool. Exactly one of toolID and nativeTool is required; sending neither or both is rejected. |
+| `nativeTool` | `endTool \| cardTool \| buttonTool \| carouselTool \| webSearchTool \| callForwardTool \| knowledgeBaseTool` | No | Addresses one message on one tool. Exactly one of toolID and nativeTool is required; sending neither or both is rejected. |
+| `type` | `generative \| scripted` | Yes | Discriminator: the model writes this message itself, guided by the examples below. |
+| `examples` | `string[]` | No | Example phrasings the model writes from. Replaces every example the slot holds today. |
+| `messageID` | `string` | No | The ID of an existing response in this environment — the same ID this slot reports as &lt;slot&gt;MessageID on a read. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A human-readable message confirming the update. |
+| `unresolvedReferences` | `object[] \| null` | No | References this write kept as literal text instead of binding, each with the reason. The write still succeeded. |
+
+<AccordionGroup>
+<Accordion title="unresolvedReferences full type">
+
+```text
+{
+  path?: string | null,
+  token?: string | null,
+  reason?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateVoices
+
+`agent.updateVoices`
+
+Set the agent's default voice, or add, change or remove one language voice, from the voice catalog.
+
+**Risk:** `write`
+
+```ts
+await corsair.voiceflow.api.agent.updateVoices({
+	projectID: '6745c1a9e3b0f2a1d4c8e901',
+	environmentAlias: 'main',
+	primary: { provider: 'elevenlabs', voiceID: '21m00Tcm4TlvDq8ikWAM' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectID` | `string` | Yes | The ID of the project to operate on. |
+| `environmentAlias` | `string` | Yes | The alias of the environment to operate on (e.g. `main`). |
+| `primary` | `object` | No | The default voice: the one a conversation speaks with unless a language voice matches its locale. |
+| `setOverrides` | `object[]` | No | Language voices to add, or to change when the agent already has one for that locale. |
+| `removeOverrides` | `string[]` | No | Locales whose language voice to delete, as stored. They match ignoring case and _, as the runtime matches them. |
+
+<AccordionGroup>
+<Accordion title="primary full type">
+
+```text
+{
+  provider: elevenlabs | cartesia,
+  voiceID: string,
+  model?: string
+}
+```
+</Accordion>
+
+<Accordion title="setOverrides full type">
+
+```text
+{
+  locale: string,
+  provider: elevenlabs | cartesia,
+  voiceID: string,
+  model?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A human-readable message confirming the update. |
+| `added` | `string[] \| null` | No | Locales that got a language voice they did not have. |
+| `replaced` | `string[] \| null` | No | Locales whose language voice changed. |
+| `removed` | `string[] \| null` | No | Locales whose language voice was deleted. |
+| `notFound` | `string[] \| null` | No | Locales in removeOverrides the agent had no language voice for. Nothing was deleted for them. |
+
+
+
+---
+

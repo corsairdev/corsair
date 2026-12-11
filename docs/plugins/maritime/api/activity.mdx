@@ -1,0 +1,77 @@
+---
+title: "Maritime API: Activity"
+sidebarTitle: "Activity"
+description: "Maritime API reference for Activity: 1 `maritime.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Maritime API reference](/plugins/maritime/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`activity.list`
+
+Get what happened across the account's agents and computers (creates, boots, starts, sleeps, wakes, takeovers, deletes, errors, triggers), newest first
+
+**Risk:** `read`
+
+```ts
+await corsair.maritime.api.activity.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `type` | `(lifecycle \| error \| trigger_fired)[]` | No | Only these types (repeat for several). Default: all three. |
+| `before` | `string` | No | Only entries strictly older than this ISO timestamp (pagination cursor). |
+| `since` | `string` | No | Only entries at or after this ISO timestamp. |
+| `until` | `string` | No | Only entries at or before this ISO timestamp. |
+| `agent_id` | `string` | No | Only the events of this agent or computer. |
+| `external_id` | `string` | No | Only the events of the machines of this end user (the external id). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `events` | `object[] \| null` | No | — |
+| `nextBefore` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="events full type">
+
+```text
+{
+  id?: string | null,
+  timestamp?: string | null,
+  type?: string | null,
+  success?: boolean | null,
+  triggerType?: string | null | null,
+  toolName?: string | null | null,
+  llmModel?: string | null | null,
+  lifecyclePhase?: string | null | null,
+  errorClass?: string | null | null,
+  promptTokens?: number | null,
+  completionTokens?: number | null,
+  latencyMs?: number | null,
+  agentId?: string | null,
+  agentName?: string | null | null,
+  source?: string | null,
+  machineKind?: string | null | null,
+  externalId?: string | null | null,
+  message?: string | null | null,
+  detail?: string | null | null,
+  deleted?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

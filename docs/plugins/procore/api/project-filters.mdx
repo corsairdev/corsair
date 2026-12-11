@@ -1,0 +1,110 @@
+---
+title: "Procore API: Project Filters"
+sidebarTitle: "Project Filters"
+description: "Procore API reference for Project Filters: 2 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`projectFilters.get`
+
+Return a filter. Returns selectable options for a named project-tool filter.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.projectFilters.get({ company_id: 8, name: 'name', tool: 'direct_costs' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | Yes | Unique identifier for the company. |
+| `name` | `name \| subcategory \| status \| executed \| vendor \| type \| cost_type \| cost_code \| date_search \| assigned` | Yes | Name of the filter whose options are returned. |
+| `tool` | `string` | Yes | Tool whose filter options are requested. |
+| `tab` | `string` | No | Tool tab whose filter options are requested. |
+| `tool_id` | `number` | No | Generic tool ID when `tool` is `generic_tool`. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  key?: string | number | number | string | boolean | null,
+  value?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`projectFilters.list`
+
+List filters. Returns available and saved filters for a project tool tab.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.projectFilters.list({ company_id: 8, tool: 'direct_costs' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | Yes | Unique identifier for the company. |
+| `tool` | `string` | Yes | Tool whose filters are listed. |
+| `tab` | `string` | No | Tool tab whose filters are listed. Required unless `tool` is `generic_tool`. |
+| `tool_id` | `number` | No | Generic tool ID when `tool` is `generic_tool`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filters` | `object[] \| null` | No | — |
+| `saved_filters` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  index?: number | string | null,
+  key?: string | number | null,
+  endpoint?: string | number | null,
+  value?: string | number | null,
+  type?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="saved_filters full type">
+
+```text
+{
+  name?: string | number | null,
+  value?: (string | number)[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

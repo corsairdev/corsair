@@ -1,0 +1,401 @@
+---
+title: "Dub API: Events"
+sidebarTitle: "Events"
+description: "Dub API reference for Events: 1 `dub.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Dub API reference](/plugins/dub/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`events.list`
+
+List raw click, lead and sale events with filters, newest first
+
+**Risk:** `read`
+
+```ts
+await corsair.dub.api.events.list({ event: 'clicks', limit: 100 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string` | No | — |
+| `key` | `string` | No | — |
+| `linkId` | `string` | No | — |
+| `externalId` | `string` | No | — |
+| `tenantId` | `string` | No | — |
+| `tagId` | `string` | No | — |
+| `folderId` | `string` | No | — |
+| `partnerTagId` | `string` | No | — |
+| `groupId` | `string` | No | — |
+| `partnerId` | `string` | No | — |
+| `customerId` | `string` | No | — |
+| `interval` | `24h \| 7d \| 30d \| 90d \| 1y \| mtd \| qtd \| ytd \| all` | No | Defaults to 24h. Ignored when start or end is set. |
+| `start` | `string` | No | Start date, taking precedence over interval. Accepts natural language such as "4 hours ago". |
+| `end` | `string` | No | — |
+| `timezone` | `string` | No | — |
+| `country` | `string` | No | — |
+| `city` | `string` | No | — |
+| `region` | `string` | No | — |
+| `continent` | `string` | No | — |
+| `device` | `string` | No | — |
+| `browser` | `string` | No | — |
+| `os` | `string` | No | — |
+| `trigger` | `string` | No | — |
+| `eventName` | `string` | No | — |
+| `referer` | `string` | No | — |
+| `refererUrl` | `string` | No | — |
+| `url` | `string` | No | — |
+| `utm_source` | `string` | No | — |
+| `utm_medium` | `string` | No | — |
+| `utm_campaign` | `string` | No | — |
+| `utm_term` | `string` | No | — |
+| `utm_content` | `string` | No | — |
+| `root` | `boolean` | No | — |
+| `saleType` | `new \| recurring` | No | — |
+| `query` | `string` | No | — |
+| `event` | `clicks \| leads \| sales` | No | — |
+| `page` | `number` | No | — |
+| `limit` | `number` | No | Defaults to 100. |
+| `sortBy` | `timestamp` | No | — |
+| `sortOrder` | `asc \| desc` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `page` | `number` | Yes | — |
+| `limit` | `number` | Yes | — |
+| `nextPage` | `number \| null` | Yes | The next page while this one came back full; null once it came back short. A full last page leads to one empty page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+(
+  {
+    event: click,
+    timestamp?: string | null,
+    click?: {
+      id: string,
+      timestamp?: string | null,
+      url?: string | null,
+      country?: string | null,
+      city?: string | null,
+      region?: string | null,
+      continent?: string | null,
+      device?: string | null,
+      browser?: string | null,
+      os?: string | null,
+      ua?: string | null,
+      trigger?: string | null,
+      referer?: string | null,
+      refererUrl?: string | null,
+      qr?: boolean | null,
+      ip?: string | null
+    } | null,
+    link?: {
+      id: string,
+      domain?: string | null,
+      key?: string | null,
+      url?: string | null,
+      trackConversion?: boolean | null,
+      externalId?: string | null,
+      tenantId?: string | null,
+      programId?: string | null,
+      partnerId?: string | null,
+      archived?: boolean | null,
+      expiresAt?: string | null,
+      expiredUrl?: string | null,
+      disabledAt?: string | null,
+      password?: string | null,
+      proxy?: boolean | null,
+      title?: string | null,
+      description?: string | null,
+      image?: string | null,
+      video?: string | null,
+      rewrite?: boolean | null,
+      doIndex?: boolean | null,
+      ios?: string | null,
+      android?: string | null,
+      geo?: Record<string, any> | null,
+      publicStats?: boolean | null,
+      tags?: {
+        id: string,
+        name?: string | null,
+        color?: string | null
+      }[] | null,
+      folderId?: string | null,
+      comments?: string | null,
+      shortLink?: string | null,
+      qrCode?: string | null,
+      utm_source?: string | null,
+      utm_medium?: string | null,
+      utm_campaign?: string | null,
+      utm_term?: string | null,
+      utm_content?: string | null,
+      testVariants?: {
+        url?: string | null,
+        percentage?: number | null
+      }[] | null,
+      testStartedAt?: string | null,
+      testCompletedAt?: string | null,
+      userId?: string | null,
+      workspaceId?: string | null,
+      clicks?: number | null,
+      leads?: number | null,
+      conversions?: number | null,
+      sales?: number | null,
+      saleAmount?: number | null,
+      lastClicked?: string | null,
+      createdAt?: string | null,
+      updatedAt?: string | null,
+      projectId?: string | null
+    } | null,
+    click_id?: string | null,
+    link_id?: string | null,
+    domain?: string | null,
+    key?: string | null,
+    url?: string | null,
+    continent?: string | null,
+    country?: string | null,
+    city?: string | null,
+    device?: string | null,
+    browser?: string | null,
+    os?: string | null,
+    qr?: boolean | null,
+    ip?: string | null
+  } | {
+    event: lead,
+    timestamp?: string | null,
+    eventId?: string | null,
+    eventName?: string | null,
+    metadata?: Record<string, any> | null,
+    customer?: {
+      id?: string | null,
+      name?: string | null,
+      email?: string | null,
+      avatar?: string | null,
+      externalId?: string | null,
+      createdAt?: string | null
+    } | null,
+    click?: {
+      id: string,
+      timestamp?: string | null,
+      url?: string | null,
+      country?: string | null,
+      city?: string | null,
+      region?: string | null,
+      continent?: string | null,
+      device?: string | null,
+      browser?: string | null,
+      os?: string | null,
+      ua?: string | null,
+      trigger?: string | null,
+      referer?: string | null,
+      refererUrl?: string | null,
+      qr?: boolean | null,
+      ip?: string | null
+    } | null,
+    link?: {
+      id: string,
+      domain?: string | null,
+      key?: string | null,
+      url?: string | null,
+      trackConversion?: boolean | null,
+      externalId?: string | null,
+      tenantId?: string | null,
+      programId?: string | null,
+      partnerId?: string | null,
+      archived?: boolean | null,
+      expiresAt?: string | null,
+      expiredUrl?: string | null,
+      disabledAt?: string | null,
+      password?: string | null,
+      proxy?: boolean | null,
+      title?: string | null,
+      description?: string | null,
+      image?: string | null,
+      video?: string | null,
+      rewrite?: boolean | null,
+      doIndex?: boolean | null,
+      ios?: string | null,
+      android?: string | null,
+      geo?: Record<string, any> | null,
+      publicStats?: boolean | null,
+      tags?: {
+        id: string,
+        name?: string | null,
+        color?: string | null
+      }[] | null,
+      folderId?: string | null,
+      comments?: string | null,
+      shortLink?: string | null,
+      qrCode?: string | null,
+      utm_source?: string | null,
+      utm_medium?: string | null,
+      utm_campaign?: string | null,
+      utm_term?: string | null,
+      utm_content?: string | null,
+      testVariants?: {
+        url?: string | null,
+        percentage?: number | null
+      }[] | null,
+      testStartedAt?: string | null,
+      testCompletedAt?: string | null,
+      userId?: string | null,
+      workspaceId?: string | null,
+      clicks?: number | null,
+      leads?: number | null,
+      conversions?: number | null,
+      sales?: number | null,
+      saleAmount?: number | null,
+      lastClicked?: string | null,
+      createdAt?: string | null,
+      updatedAt?: string | null,
+      projectId?: string | null
+    } | null,
+    click_id?: string | null,
+    link_id?: string | null,
+    domain?: string | null,
+    key?: string | null,
+    url?: string | null,
+    continent?: string | null,
+    country?: string | null,
+    city?: string | null,
+    device?: string | null,
+    browser?: string | null,
+    os?: string | null,
+    qr?: boolean | null,
+    ip?: string | null
+  } | {
+    event: sale,
+    timestamp?: string | null,
+    eventId?: string | null,
+    eventName?: string | null,
+    sale?: {
+      amount?: number | null,
+      currency?: string | null,
+      paymentProcessor?: string | null,
+      invoiceId?: string | null,
+      metadata?: Record<string, any> | null
+    } | null,
+    saleAmount?: number | null,
+    invoice_id?: string | null,
+    payment_processor?: string | null,
+    metadata?: Record<string, any> | null,
+    customer?: {
+      id?: string | null,
+      name?: string | null,
+      email?: string | null,
+      avatar?: string | null,
+      externalId?: string | null,
+      createdAt?: string | null
+    } | null,
+    click?: {
+      id: string,
+      timestamp?: string | null,
+      url?: string | null,
+      country?: string | null,
+      city?: string | null,
+      region?: string | null,
+      continent?: string | null,
+      device?: string | null,
+      browser?: string | null,
+      os?: string | null,
+      ua?: string | null,
+      trigger?: string | null,
+      referer?: string | null,
+      refererUrl?: string | null,
+      qr?: boolean | null,
+      ip?: string | null
+    } | null,
+    link?: {
+      id: string,
+      domain?: string | null,
+      key?: string | null,
+      url?: string | null,
+      trackConversion?: boolean | null,
+      externalId?: string | null,
+      tenantId?: string | null,
+      programId?: string | null,
+      partnerId?: string | null,
+      archived?: boolean | null,
+      expiresAt?: string | null,
+      expiredUrl?: string | null,
+      disabledAt?: string | null,
+      password?: string | null,
+      proxy?: boolean | null,
+      title?: string | null,
+      description?: string | null,
+      image?: string | null,
+      video?: string | null,
+      rewrite?: boolean | null,
+      doIndex?: boolean | null,
+      ios?: string | null,
+      android?: string | null,
+      geo?: Record<string, any> | null,
+      publicStats?: boolean | null,
+      tags?: {
+        id: string,
+        name?: string | null,
+        color?: string | null
+      }[] | null,
+      folderId?: string | null,
+      comments?: string | null,
+      shortLink?: string | null,
+      qrCode?: string | null,
+      utm_source?: string | null,
+      utm_medium?: string | null,
+      utm_campaign?: string | null,
+      utm_term?: string | null,
+      utm_content?: string | null,
+      testVariants?: {
+        url?: string | null,
+        percentage?: number | null
+      }[] | null,
+      testStartedAt?: string | null,
+      testCompletedAt?: string | null,
+      userId?: string | null,
+      workspaceId?: string | null,
+      clicks?: number | null,
+      leads?: number | null,
+      conversions?: number | null,
+      sales?: number | null,
+      saleAmount?: number | null,
+      lastClicked?: string | null,
+      createdAt?: string | null,
+      updatedAt?: string | null,
+      projectId?: string | null
+    } | null,
+    click_id?: string | null,
+    link_id?: string | null,
+    domain?: string | null,
+    key?: string | null,
+    url?: string | null,
+    continent?: string | null,
+    country?: string | null,
+    city?: string | null,
+    device?: string | null,
+    browser?: string | null,
+    os?: string | null,
+    qr?: boolean | null,
+    ip?: string | null
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

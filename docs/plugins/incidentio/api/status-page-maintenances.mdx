@@ -1,0 +1,333 @@
+---
+title: "incident.io API: Status Page Maintenances"
+sidebarTitle: "Status Page Maintenances"
+description: "incident.io API reference for Status Page Maintenances: 5 `incidentio.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [incident.io API reference](/plugins/incidentio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`statusPageMaintenances.create`
+
+CreateStatusPageMaintenance Status Pages V2.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.incidentio.api.statusPageMaintenances.create({
+	affected_component_ids: ['01FCNDV6P870EA6S7TK1DSYDG0'],
+	end_at: '2026-12-15T12:00:00Z',
+	idempotency_key: 'maintenance-12345-abcde',
+	maintenance_status: 'maintenance_scheduled',
+	message: 'Planned maintenance has been scheduled to upgrade our infrastructure. We expect minimal disruption, but some features may be briefly unavailable.',
+	name: 'Checkout API',
+	notify_subscribers: true,
+	start_at: '2026-12-15T10:00:00Z',
+	status_page_id: '01FCNDV6P870EA6S7TK1DSYDG0',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `affected_component_ids` | `string[]` | Yes | An array of IDs of component affected by the maintenance window |
+| `automate_maintenance_status` | `boolean` | No | Whether to publish updates automatically, moving this maintenance window to in progress at start_at and to complete at end_at. Defaults to false, which means you publish those updates yourself. When notify_subscribers is true, the automated updates notify subscribers too. Publishing your own update that sets maintenance_status turns automation off. |
+| `end_at` | `string` | Yes | The time the maintenance window ends |
+| `idempotency_key` | `string` | Yes | A unique key to de-duplicate requests. If you send a request with an idempotency_key that was already used, the original response will be returned. |
+| `maintenance_status` | `maintenance_scheduled \| maintenance_in_progress \| maintenance_complete` | Yes | Current status for this status page maintenance window |
+| `message` | `string` | Yes | Markdown initial update on this status page maintenance window |
+| `name` | `string` | Yes | A title for the maintenance window |
+| `notify_subscribers` | `boolean` | Yes | Whether to notify subscribers about this status page maintenance. If your status page has more than 1000 subscribers, requests that set this to true are rejected. This limit applies only to the public API: publishing from the incident.io dashboard or Slack always notifies every subscriber. |
+| `start_at` | `string` | Yes | The time the maintenance window starts |
+| `status_page_id` | `string` | Yes | ID of the status page. You can find this by calling the ListStatusPages endpoint. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status_page_maintenance` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="status_page_maintenance full type">
+
+```text
+{
+  automate_maintenance_status?: boolean | null,
+  component_maintenance_periods?: {
+    component_id?: string | null,
+    end_at?: string | null,
+    start_at?: string | null
+  }[] | null,
+  id?: string | null,
+  maintenance_status?: string | null,
+  name?: string | null,
+  published_at?: string | null,
+  status_page_id?: string | null,
+  updates?: {
+    component_statuses?: {
+      component_id?: string | null,
+      component_status?: string | null
+    }[] | null,
+    id?: string | null,
+    maintenance_status?: string | null,
+    message?: string | null,
+    published_at?: string | null,
+    status_page_maintenance_id?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`statusPageMaintenances.delete`
+
+DeleteStatusPageMaintenance Status Pages V2.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.incidentio.api.statusPageMaintenances.delete({ status_page_maintenance_id: '01FCNDV6P870EA6S7TK1DSYDG1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status_page_maintenance_id` | `string` | Yes | ID of the status page maintenance window |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | incident.io accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`statusPageMaintenances.get`
+
+ShowStatusPageMaintenance Status Pages V2.
+
+**Risk:** `read`
+
+```ts
+await corsair.incidentio.api.statusPageMaintenances.get({ status_page_maintenance_id: '01FCNDV6P870EA6S7TK1DSYDG1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status_page_maintenance_id` | `string` | Yes | ID of the status page maintenance window |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status_page_maintenance` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="status_page_maintenance full type">
+
+```text
+{
+  automate_maintenance_status?: boolean | null,
+  component_maintenance_periods?: {
+    component_id?: string | null,
+    end_at?: string | null,
+    start_at?: string | null
+  }[] | null,
+  id?: string | null,
+  maintenance_status?: string | null,
+  name?: string | null,
+  published_at?: string | null,
+  status_page_id?: string | null,
+  updates?: {
+    component_statuses?: {
+      component_id?: string | null,
+      component_status?: string | null
+    }[] | null,
+    id?: string | null,
+    maintenance_status?: string | null,
+    message?: string | null,
+    published_at?: string | null,
+    status_page_maintenance_id?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`statusPageMaintenances.list`
+
+ListStatusPageMaintenances Status Pages V2.
+
+**Risk:** `read`
+
+```ts
+await corsair.incidentio.api.statusPageMaintenances.list({ status_page_id: '01FCNDV6P870EA6S7TK1DSYDG0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status_page_id` | `string` | Yes | ID of the status page. You can find this by calling the ListStatusPages endpoint. |
+| `component_id` | `string` | No | Filter status page maintenance windows to only those that impacted the specified component. This ID may be found by calling the ShowStatusPageStructure endpoint. |
+| `group_id` | `string` | No | Filter status page maintenance windows to only those that impacted components in the specified group. This ID may be found by calling the ShowStatusPageStructure endpoint. |
+| `sub_page_id` | `string` | No | Filter status page maintenance windows to only those that impacted the specified sub-page. This ID may be found by calling the ShowStatusPageStructure endpoint. |
+| `start_at` | `string` | No | Filter status page maintenance windows to only those that had impacts during or after this time. |
+| `end_at` | `string` | No | Filter status page maintenance windows to only those that had impacts during or before this time. |
+| `page_size` | `number` | No | Integer number of records to return |
+| `after` | `string` | No | An record's ID. This endpoint will return a list of records after this ID in relation to the API response order. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pagination_meta` | `object \| null` | No | — |
+| `status_page_maintenances` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pagination_meta full type">
+
+```text
+{
+  after?: string | null,
+  page_size?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="status_page_maintenances full type">
+
+```text
+{
+  automate_maintenance_status?: boolean | null,
+  component_maintenance_periods?: {
+    component_id?: string | null,
+    end_at?: string | null,
+    start_at?: string | null
+  }[] | null,
+  id?: string | null,
+  maintenance_status?: string | null,
+  name?: string | null,
+  published_at?: string | null,
+  status_page_id?: string | null,
+  updates?: {
+    component_statuses?: {
+      component_id?: string | null,
+      component_status?: string | null
+    }[] | null,
+    id?: string | null,
+    maintenance_status?: string | null,
+    message?: string | null,
+    published_at?: string | null,
+    status_page_maintenance_id?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replace
+
+`statusPageMaintenances.replace`
+
+UpdateStatusPageMaintenance Status Pages V2.
+
+**Risk:** `write`
+
+```ts
+await corsair.incidentio.api.statusPageMaintenances.replace({
+	status_page_maintenance_id: '01FCNDV6P870EA6S7TK1DSYDG1',
+	end_at: '2026-12-15T12:00:00Z',
+	name: 'Checkout API',
+	start_at: '2026-12-15T10:00:00Z',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status_page_maintenance_id` | `string` | Yes | ID of the status page maintenance window |
+| `end_at` | `string` | Yes | The time the maintenance window ends |
+| `name` | `string` | Yes | A title for the maintenance window |
+| `start_at` | `string` | Yes | The time the maintenance window starts |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status_page_maintenance` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="status_page_maintenance full type">
+
+```text
+{
+  automate_maintenance_status?: boolean | null,
+  component_maintenance_periods?: {
+    component_id?: string | null,
+    end_at?: string | null,
+    start_at?: string | null
+  }[] | null,
+  id?: string | null,
+  maintenance_status?: string | null,
+  name?: string | null,
+  published_at?: string | null,
+  status_page_id?: string | null,
+  updates?: {
+    component_statuses?: {
+      component_id?: string | null,
+      component_status?: string | null
+    }[] | null,
+    id?: string | null,
+    maintenance_status?: string | null,
+    message?: string | null,
+    published_at?: string | null,
+    status_page_maintenance_id?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

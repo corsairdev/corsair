@@ -1,0 +1,918 @@
+---
+title: "Deputy API: Agreed Hours"
+sidebarTitle: "Agreed Hours"
+description: "Deputy API reference for Agreed Hours: 13 `deputy.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Deputy API reference](/plugins/deputy/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## archiveVersion
+
+`agreedHours.archiveVersion`
+
+Archive an Employee's Agreed Hours version with reason.
+
+**Risk:** `write`
+
+```ts
+await corsair.deputy.api.agreedHours.archiveVersion({ employeeId: '1', version: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `string` | Yes | — |
+| `version` | `string` | Yes | — |
+| `changesReason` | `UNDEFINED \| REQUESTED_BY_EMPLOYEE \| BONA_FIDE \| OTHER` | No | — |
+| `comment` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `error` | `string \| null` | No | — |
+
+
+
+---
+
+## consent
+
+`agreedHours.consent`
+
+Consent to Agreed Hours for an Employee.
+
+**Risk:** `write`
+
+```ts
+await corsair.deputy.api.agreedHours.consent({ employeeId: '1', version: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `string` | Yes | — |
+| `version` | `string` | Yes | — |
+| `status` | `UNKNOWN \| PENDING \| ACCEPTED \| DECLINED \| FORCED` | No | — |
+| `comment` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `error` | `string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`agreedHours.delete`
+
+Deletes/Archives Agreed Hours for an Employee.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.deputy.api.agreedHours.delete({ employeeId: '1', version: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `string` | Yes | — |
+| `version` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `error` | `string \| null` | No | — |
+
+
+
+---
+
+## diffVersions
+
+`agreedHours.diffVersions`
+
+Diff Agreed Hours for an Employee.
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.agreedHours.diffVersions({ employeeId: '1', baseVersion: '1', targetVersion: '2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `string` | Yes | — |
+| `baseVersion` | `string` | Yes | — |
+| `targetVersion` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `agreedHour` | `object \| null` | No | — |
+| `error` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="agreedHour full type">
+
+```text
+{
+  threshold?: number | null,
+  applyThreshold?: boolean | null,
+  workPeriod?: {
+    cycle?: string | null,
+    dayOfWeek?: string | null,
+    startDate?: string | null,
+    startCycleDate?: string | null,
+    endCycleDate?: string | null,
+    endDate?: string | null,
+    baselineDate?: string | null,
+    baselineComment?: string | null,
+    changesReason?: string | null,
+    metadata?: string | null
+  } | null,
+  details?: {
+    weeks?: {
+      week?: string | null,
+      days?: {
+        day?: number | null,
+        shifts?: {
+          startTime?: string | null,
+          endTime?: string | null,
+          breaks?: {
+            breakType?: string | null,
+            breakDuration?: string | null,
+            startBreakTime?: string | null,
+            endBreakTime?: string | null,
+            changeDetails?: string | null
+          }[] | null,
+          location?: number | null,
+          area?: number | null,
+          totalHours?: number | null,
+          changeDetails?: string | null
+        }[] | null
+      }[] | null
+    }[] | null
+  } | null,
+  workingDaysPerCycle?: number | null,
+  status?: string | null,
+  statusDate?: string | null,
+  statusChangedById?: number | null,
+  comment?: string | null,
+  version?: string | null,
+  createdAt?: string | null,
+  archivedAt?: string | null,
+  recordId?: string | null,
+  creatorEmployeeProfileId?: string | null,
+  creatorEmployeeDisplayName?: string | null,
+  creatorEmployeeProfilePic?: string | null,
+  effectiveDate?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`agreedHours.get`
+
+Get an Employee's Agreed Hours.
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.agreedHours.get({ employeeId: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agreedHour` | `object \| null` | No | — |
+| `error` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="agreedHour full type">
+
+```text
+{
+  threshold?: number | null,
+  applyThreshold?: boolean | null,
+  workPeriod?: {
+    cycle?: string | null,
+    dayOfWeek?: string | null,
+    startDate?: string | null,
+    startCycleDate?: string | null,
+    endCycleDate?: string | null,
+    endDate?: string | null,
+    baselineDate?: string | null,
+    baselineComment?: string | null,
+    changesReason?: string | null,
+    metadata?: string | null
+  } | null,
+  details?: {
+    weeks?: {
+      week?: string | null,
+      days?: {
+        day?: number | null,
+        shifts?: {
+          startTime?: string | null,
+          endTime?: string | null,
+          breaks?: {
+            breakType?: string | null,
+            breakDuration?: string | null,
+            startBreakTime?: string | null,
+            endBreakTime?: string | null,
+            changeDetails?: string | null
+          }[] | null,
+          location?: number | null,
+          area?: number | null,
+          totalHours?: number | null,
+          changeDetails?: string | null
+        }[] | null
+      }[] | null
+    }[] | null
+  } | null,
+  workingDaysPerCycle?: number | null,
+  status?: string | null,
+  statusDate?: string | null,
+  statusChangedById?: number | null,
+  comment?: string | null,
+  version?: string | null,
+  createdAt?: string | null,
+  archivedAt?: string | null,
+  recordId?: string | null,
+  creatorEmployeeProfileId?: string | null,
+  creatorEmployeeDisplayName?: string | null,
+  creatorEmployeeProfilePic?: string | null,
+  effectiveDate?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getConfiguration
+
+`agreedHours.getConfiguration`
+
+Get an Employee's Agreed Hours configuration.
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.agreedHours.getConfiguration({ employeeId: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `configuration` | `object \| null` | No | — |
+| `error` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="configuration full type">
+
+```text
+{
+  behaviour?: string | null,
+  needsEmployeeApproval?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getConsentRecords
+
+`agreedHours.getConsentRecords`
+
+Get an Employee's Agreed Hours Consent Records by RecordId.
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.agreedHours.getConsentRecords({ recordId: '15' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recordId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `consentRecords` | `object[] \| null` | No | — |
+| `error` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="consentRecords full type">
+
+```text
+{
+  id?: string | null,
+  recordId?: string | null,
+  recordType?: string | null,
+  transactionId?: string | null,
+  employeeId?: number | null,
+  status?: string | null,
+  description?: string | null,
+  metadata?: {
+    comment?: string | null,
+    extras?: Record<string, string> | null
+  } | null,
+  creator?: number | null,
+  createdAt?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCurrent
+
+`agreedHours.getCurrent`
+
+Get an Employee's Agreed Hours by Version.
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.agreedHours.getCurrent({ employeeId: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `string` | Yes | — |
+| `isBaseline` | `boolean` | No | — |
+| `date` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agreedHour` | `object \| null` | No | — |
+| `error` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="agreedHour full type">
+
+```text
+{
+  threshold?: number | null,
+  applyThreshold?: boolean | null,
+  workPeriod?: {
+    cycle?: string | null,
+    dayOfWeek?: string | null,
+    startDate?: string | null,
+    startCycleDate?: string | null,
+    endCycleDate?: string | null,
+    endDate?: string | null,
+    baselineDate?: string | null,
+    baselineComment?: string | null,
+    changesReason?: string | null,
+    metadata?: string | null
+  } | null,
+  details?: {
+    weeks?: {
+      week?: string | null,
+      days?: {
+        day?: number | null,
+        shifts?: {
+          startTime?: string | null,
+          endTime?: string | null,
+          breaks?: {
+            breakType?: string | null,
+            breakDuration?: string | null,
+            startBreakTime?: string | null,
+            endBreakTime?: string | null,
+            changeDetails?: string | null
+          }[] | null,
+          location?: number | null,
+          area?: number | null,
+          totalHours?: number | null,
+          changeDetails?: string | null
+        }[] | null
+      }[] | null
+    }[] | null
+  } | null,
+  workingDaysPerCycle?: number | null,
+  status?: string | null,
+  statusDate?: string | null,
+  statusChangedById?: number | null,
+  comment?: string | null,
+  version?: string | null,
+  createdAt?: string | null,
+  archivedAt?: string | null,
+  recordId?: string | null,
+  creatorEmployeeProfileId?: string | null,
+  creatorEmployeeDisplayName?: string | null,
+  creatorEmployeeProfilePic?: string | null,
+  effectiveDate?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getVersion
+
+`agreedHours.getVersion`
+
+Get an Employee's Agreed Hours by Version.
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.agreedHours.getVersion({ employeeId: '1', version: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `string` | Yes | — |
+| `version` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agreedHour` | `object \| null` | No | — |
+| `error` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="agreedHour full type">
+
+```text
+{
+  threshold?: number | null,
+  applyThreshold?: boolean | null,
+  workPeriod?: {
+    cycle?: string | null,
+    dayOfWeek?: string | null,
+    startDate?: string | null,
+    startCycleDate?: string | null,
+    endCycleDate?: string | null,
+    endDate?: string | null,
+    baselineDate?: string | null,
+    baselineComment?: string | null,
+    changesReason?: string | null,
+    metadata?: string | null
+  } | null,
+  details?: {
+    weeks?: {
+      week?: string | null,
+      days?: {
+        day?: number | null,
+        shifts?: {
+          startTime?: string | null,
+          endTime?: string | null,
+          breaks?: {
+            breakType?: string | null,
+            breakDuration?: string | null,
+            startBreakTime?: string | null,
+            endBreakTime?: string | null,
+            changeDetails?: string | null
+          }[] | null,
+          location?: number | null,
+          area?: number | null,
+          totalHours?: number | null,
+          changeDetails?: string | null
+        }[] | null
+      }[] | null
+    }[] | null
+  } | null,
+  workingDaysPerCycle?: number | null,
+  status?: string | null,
+  statusDate?: string | null,
+  statusChangedById?: number | null,
+  comment?: string | null,
+  version?: string | null,
+  createdAt?: string | null,
+  archivedAt?: string | null,
+  recordId?: string | null,
+  creatorEmployeeProfileId?: string | null,
+  creatorEmployeeDisplayName?: string | null,
+  creatorEmployeeProfilePic?: string | null,
+  effectiveDate?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCommonAreas
+
+`agreedHours.listCommonAreas`
+
+Get Common Areas by Employee Ids. Get all common areas of the given Employees by Ids NOTE: Will only returned shared areas.
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.agreedHours.listCommonAreas({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeIds` | `number[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `areas` | `object[] \| null` | No | — |
+| `error` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="areas full type">
+
+```text
+{
+  id?: number | null,
+  operationalUnitName?: string | null,
+  company?: number | null,
+  companyName?: string | null,
+  trainingModuleIds?: number[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## notify
+
+`agreedHours.notify`
+
+Notify an Employee of their Agreed Hours. Deputy notifies the employee of their agreed hours.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.deputy.api.agreedHours.notify({ employeeId: '1', version: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `string` | Yes | — |
+| `version` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `error` | `string \| null` | No | — |
+
+
+
+---
+
+## set
+
+`agreedHours.set`
+
+Set an Employee's Agreed Hours. Note that agreedHour.details.weeks is required but can be an empty array.
+
+**Risk:** `write`
+
+```ts
+await corsair.deputy.api.agreedHours.set({ employeeId: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `string` | Yes | — |
+| `agreedHour` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="agreedHour full type">
+
+```text
+{
+  threshold?: number,
+  applyThreshold?: boolean,
+  workPeriod?: {
+    cycle?: WEEKLY | TWO_WEEK | FOUR_WEEK,
+    dayOfWeek?: SUNDAY | MONDAY | TUESDAY | WEDNESDAY | THURSDAY | FRIDAY | SATURDAY,
+    startDate?: string,
+    startCycleDate?: string,
+    endCycleDate?: string,
+    endDate?: string,
+    baselineDate?: string,
+    baselineComment?: string,
+    changesReason?: UNDEFINED | REQUESTED_BY_EMPLOYEE | BONA_FIDE | OTHER,
+    metadata?: string
+  },
+  details?: {
+    weeks?: {
+      week?: UNSPECIFIED | ONE | TWO | THREE | FOUR,
+      days?: {
+        day?: number,
+        shifts?: {
+          startTime?: string,
+          endTime?: string,
+          breaks?: {
+            breakType?: NO_BREAK | MEAL | REST,
+            breakDuration?: string,
+            startBreakTime?: string,
+            endBreakTime?: string,
+            changeDetails?: any
+          }[],
+          location?: number,
+          area?: number,
+          totalHours?: number,
+          changeDetails?: any
+        }[]
+      }[]
+    }[]
+  },
+  workingDaysPerCycle?: number,
+  status?: UNKNOWN | PENDING | ACCEPTED | DECLINED | FORCED,
+  statusDate?: string,
+  statusChangedById?: any,
+  comment?: string,
+  version?: any,
+  createdAt?: any,
+  archivedAt?: any,
+  recordId?: any,
+  creatorEmployeeProfileId?: any,
+  creatorEmployeeDisplayName?: any,
+  creatorEmployeeProfilePic?: any,
+  effectiveDate?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `agreedHour` | `object \| null` | No | — |
+| `error` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="agreedHour full type">
+
+```text
+{
+  threshold?: number | null,
+  applyThreshold?: boolean | null,
+  workPeriod?: {
+    cycle?: string | null,
+    dayOfWeek?: string | null,
+    startDate?: string | null,
+    startCycleDate?: string | null,
+    endCycleDate?: string | null,
+    endDate?: string | null,
+    baselineDate?: string | null,
+    baselineComment?: string | null,
+    changesReason?: string | null,
+    metadata?: string | null
+  } | null,
+  details?: {
+    weeks?: {
+      week?: string | null,
+      days?: {
+        day?: number | null,
+        shifts?: {
+          startTime?: string | null,
+          endTime?: string | null,
+          breaks?: {
+            breakType?: string | null,
+            breakDuration?: string | null,
+            startBreakTime?: string | null,
+            endBreakTime?: string | null,
+            changeDetails?: string | null
+          }[] | null,
+          location?: number | null,
+          area?: number | null,
+          totalHours?: number | null,
+          changeDetails?: string | null
+        }[] | null
+      }[] | null
+    }[] | null
+  } | null,
+  workingDaysPerCycle?: number | null,
+  status?: string | null,
+  statusDate?: string | null,
+  statusChangedById?: number | null,
+  comment?: string | null,
+  version?: string | null,
+  createdAt?: string | null,
+  archivedAt?: string | null,
+  recordId?: string | null,
+  creatorEmployeeProfileId?: string | null,
+  creatorEmployeeDisplayName?: string | null,
+  creatorEmployeeProfilePic?: string | null,
+  effectiveDate?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateMany
+
+`agreedHours.updateMany`
+
+Set multiple Employees' Agreed Hours. Set one Agreed Hour for multiple Employees. Note that agreedHour.details.weeks is required but can be an empty array.
+
+**Risk:** `write`
+
+```ts
+await corsair.deputy.api.agreedHours.updateMany({
+	employeeIds: [7],
+	agreedHour: {
+		workPeriod: {
+			cycle: 'WEEKLY',
+			dayOfWeek: 'SUNDAY',
+			startDate: '2026-12-08',
+			startCycleDate: '2026-12-08',
+			endCycleDate: '2026-12-14',
+			endDate: '2026-12-14',
+			baselineDate: '2026-12-08',
+			baselineComment: 'Covering the Saturday close.',
+		},
+		status: 'PENDING',
+		statusDate: '2026-12-08',
+		comment: 'Covering the Saturday close.',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeIds` | `number[]` | No | One or more numeric employee IDs |
+| `agreedHour` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="agreedHour full type">
+
+```text
+{
+  threshold?: number,
+  applyThreshold?: boolean,
+  workPeriod?: {
+    cycle?: WEEKLY | TWO_WEEK | FOUR_WEEK,
+    dayOfWeek?: SUNDAY | MONDAY | TUESDAY | WEDNESDAY | THURSDAY | FRIDAY | SATURDAY,
+    startDate?: string,
+    startCycleDate?: string,
+    endCycleDate?: string,
+    endDate?: string,
+    baselineDate?: string,
+    baselineComment?: string,
+    changesReason?: UNDEFINED | REQUESTED_BY_EMPLOYEE | BONA_FIDE | OTHER,
+    metadata?: string
+  },
+  details?: {
+    weeks?: {
+      week?: UNSPECIFIED | ONE | TWO | THREE | FOUR,
+      days?: {
+        day?: number,
+        shifts?: {
+          startTime?: string,
+          endTime?: string,
+          breaks?: {
+            breakType?: NO_BREAK | MEAL | REST,
+            breakDuration?: string,
+            startBreakTime?: string,
+            endBreakTime?: string,
+            changeDetails?: any
+          }[],
+          location?: number,
+          area?: number,
+          totalHours?: number,
+          changeDetails?: any
+        }[]
+      }[]
+    }[]
+  },
+  workingDaysPerCycle?: number,
+  status?: UNKNOWN | PENDING | ACCEPTED | DECLINED | FORCED,
+  statusDate?: string,
+  statusChangedById?: any,
+  comment?: string,
+  version?: any,
+  createdAt?: any,
+  archivedAt?: any,
+  recordId?: any,
+  creatorEmployeeProfileId?: any,
+  creatorEmployeeDisplayName?: any,
+  creatorEmployeeProfilePic?: any,
+  effectiveDate?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `successfulEmployeeIds` | `number[] \| null` | No | — |
+| `failedEmployeeIds` | `number[] \| null` | No | — |
+
+
+
+---
+

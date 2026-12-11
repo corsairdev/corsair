@@ -1,0 +1,296 @@
+---
+title: "Avalara API: Tax Content"
+sidebarTitle: "Tax Content"
+description: "Avalara API reference for Tax Content: 6 `avalara.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Avalara API reference](/plugins/avalara/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## buildFile
+
+`taxContent.buildFile`
+
+Builds a tax content file containing information useful for a retail point-of-sale solution. Since tax rates may change based on decisions made by a variety of tax authorities, Avalara recommends that users of this tax content API download new data every day. Many tax authorities may finalize decisions on tax changes at unexpected times and may make changes in response to legal issues or governmental priorities. Any tax content downloaded for future time periods is subject to change if tax rates or tax laws change. A TaxContent file contains a matrix of the taxes that would be charged when you sell any of your Items at any of your Locations. To create items, use `items.create`. Needs one of these Avalara subscriptions: AvaTaxPro.
+
+**Risk:** `read`
+
+```ts
+await corsair.avalara.api.taxContent.buildFile({
+	companyCode: 'DEFAULT',
+	documentDate: '2026-12-10',
+	responseType: 'Json',
+	taxCodes: ['P0000000'],
+	itemCodes: ['TXINCL'],
+	locationCodes: ['DEFAULT'],
+	includeJurisCodes: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyCode` | `string` | Yes | A unique code that references a company within your account. |
+| `documentDate` | `string` | No | The date associated with the response content. Default is current date. This field can be used to backdate or postdate the response content. |
+| `responseType` | `Json \| Csv \| Xml` | No | The format of your response. Formats include JSON, CSV, and XML. |
+| `taxCodes` | `string[]` | No | A list of tax codes to include in this point-of-sale file. If no tax codes are specified, response will include all distinct tax codes associated with the Items within your company. |
+| `itemCodes` | `string[]` | No | A list of item codes to include in this point-of-sale file. If no item codes are specified, responese will include all distinct item codes associated with the Items within your company. |
+| `locationCodes` | `string[]` | No | A list of location codes to include in this point-of-sale file. If no location codes are specified, response will include all locations within your company. |
+| `includeJurisCodes` | `boolean` | No | Set this value to true to include Juris Code in the response. |
+| `partnerId` | `DMA \| AX7` | No | A unique code assoicated with the Partner you may be working with. If you are not working with a Partner or your Partner has not provided you an ID, leave null. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## buildFileForLocation
+
+`taxContent.buildFileForLocation`
+
+Builds a tax content file containing information useful for a retail point-of-sale solution. Since tax rates may change based on decisions made by a variety of tax authorities, Avalara recommends that users of this tax content API download new data every day. Many tax authorities may finalize decisions on tax changes at unexpected times and may make changes in response to legal issues or governmental priorities. Any tax content downloaded for future time periods is subject to change if tax rates or tax laws change. A TaxContent file contains a matrix of the taxes that would be charged when you sell any of your Items at any of your Locations. To create items, use `items.create`. Needs one of these Avalara subscriptions: AvaTaxPro.
+
+**Risk:** `read`
+
+```ts
+await corsair.avalara.api.taxContent.buildFileForLocation({ companyId: 1, id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | The ID number of the company that owns this location. |
+| `id` | `number` | Yes | The ID number of the location to retrieve point-of-sale data. |
+| `date` | `string` | No | The date for which point-of-sale data would be calculated (today by default) |
+| `format` | `Json \| Csv \| Xml` | No | The format of the file (JSON by default) |
+| `partnerId` | `DMA \| AX7` | No | If specified, requests a custom partner-formatted version of the file. |
+| `includeJurisCodes` | `boolean` | No | When true, the file will include jurisdiction codes in the result. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## downloadRatesByZipCode
+
+`taxContent.downloadRatesByZipCode`
+
+Download a CSV file containing all five digit postal codes in the United States and their sales and use tax rates for tangible personal property. Since tax rates may change based on decisions made by a variety of tax authorities, Avalara recommends that users of this tax content API download new data every day. Many tax authorities may finalize decisions on tax changes at unexpected times and may make changes in response to legal issues or governmental priorities. Any tax content downloaded for future time periods is subject to change if tax rates or tax laws change.
+
+**Risk:** `read`
+
+```ts
+await corsair.avalara.api.taxContent.downloadRatesByZipCode({ date: '2026-04-09T10:00:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `date` | `string` | Yes | The date for which point-of-sale data would be calculated (today by default). Example input: 2016-12-31 |
+| `region` | `string` | No | A two character region code which limits results to a specific region. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## getRatesByAddress
+
+`taxContent.getRatesByAddress`
+
+This API assumes that you are selling general tangible personal property at a retail point-of-sale location in the United States only. Please be advised that this endpoint is designed for approximate tax rate estimation only and may not yield precise results.
+
+**Risk:** `read`
+
+```ts
+await corsair.avalara.api.taxContent.getRatesByAddress({
+	line1: '255 S King St',
+	region: 'WA',
+	postalCode: '98104',
+	country: 'US',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `line1` | `string` | Yes | The street address of the location. |
+| `line2` | `string` | No | The street address of the location. |
+| `line3` | `string` | No | The street address of the location. |
+| `city` | `string` | No | The city name of the location. |
+| `region` | `string` | Yes | Name or ISO 3166 code identifying the region within the country. This field supports many different region identifiers: * Two and three character ISO 3166 region codes * Fully spelled out names of the region in ISO supported languages * Common alternative spellings for many regions For a full list of all supported codes and names, please see the Definitions API `ListRegions`. |
+| `postalCode` | `string` | Yes | The postal code of the location. |
+| `country` | `string` | Yes | Name or ISO 3166 code identifying the country. This field supports many different country identifiers: * Two character ISO 3166 codes * Three character ISO 3166 codes * Fully spelled out names of the country in ISO supported languages * Common alternative spellings for many countries For a full list of all supported codes and names, please see the Definitions API `ListCountries`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `totalRate` | `number \| null` | No | The total sales tax rate for general tangible personal property sold at a retail point of presence in this jurisdiction on this date. |
+| `rates` | `object[] \| null` | No | The list of individual rate elements for general tangible personal property sold at a retail point of presence in this jurisdiction on this date. |
+
+<AccordionGroup>
+<Accordion title="rates full type">
+
+```text
+{
+  rate?: number | null,
+  name?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getRatesByPostalCode
+
+`taxContent.getRatesByPostalCode`
+
+This API is only available for a US postal codes. Usage of this API is subject to rate limits. Users who exceed the rate limit will receive HTTP response code 429 - `Too Many Requests`. This API assumes that you are selling general tangible personal property at a retail point-of-sale location in the United States only. Please be advised that this endpoint is designed for approximate tax rate estimation only and may not yield precise results.
+
+**Risk:** `read`
+
+```ts
+await corsair.avalara.api.taxContent.getRatesByPostalCode({ country: 'US', postalCode: '98104' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `country` | `string` | Yes | Name or ISO 3166 code identifying the country. This field supports many different country identifiers: * Two character ISO 3166 codes * Three character ISO 3166 codes * Fully spelled out names of the country in ISO supported languages * Common alternative spellings for many countries For a full list of all supported codes and names, please see the Definitions API `ListCountries`. |
+| `postalCode` | `string` | Yes | The postal code of the location. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `totalRate` | `number \| null` | No | The total sales tax rate for general tangible personal property sold at a retail point of presence in this jurisdiction on this date. |
+| `rates` | `object[] \| null` | No | The list of individual rate elements for general tangible personal property sold at a retail point of presence in this jurisdiction on this date. |
+
+<AccordionGroup>
+<Accordion title="rates full type">
+
+```text
+{
+  rate?: number | null,
+  name?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listVatRates
+
+`taxContent.listVatRates`
+
+Returns VAT/GST rates for the specified country. JurisdictionTypeId is always 'CNT' (Country) for this API. Returns a FetchResult with Rate, DisplayName (formatted as " ( )"), and other fields. Supports filter, top, skip, and orderBy query parameters.
+
+**Risk:** `read`
+
+```ts
+await corsair.avalara.api.taxContent.listVatRates({ country: 'US' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `country` | `string` | Yes | Country code (e.g., "CA", "BE") |
+| `filter` | `string` | No | A filter statement to identify specific records to retrieve. For more information on filtering, see [Filtering in REST](http://developer.avalara.com/avatax/filtering-in-rest/).&lt;br /&gt;*Not filterable:* displayName, jurisCode, jurisdictionTypeId, country, taxTypeGroupId |
+| `top` | `number` | No | If nonzero, return no more than this number of results. Used with `$skip` to provide pagination for large datasets. Unless otherwise specified, the maximum number of records that can be returned from an API call is 1,000 records. |
+| `skip` | `number` | No | If nonzero, skip this number of results before returning data. Used with `$top` to provide pagination for large datasets. |
+| `orderBy` | `string` | No | A comma separated list of sort statements in the format `(fieldname) [ASC\|DESC]`, for example `id ASC`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `@recordsetCount` | `number \| null` | No | — |
+| `value` | `object[] \| null` | No | — |
+| `@nextLink` | `string \| null` | No | — |
+| `pageKey` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  rate?: number | null,
+  displayName?: string | null,
+  taxName?: string | null,
+  jurisCode?: string | null,
+  jurisName?: string | null,
+  jurisdictionTypeId?: string | null,
+  country?: string | null,
+  rateTypeId?: string | null,
+  taxTypeGroupId?: string | null,
+  taxSubType?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

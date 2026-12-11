@@ -1,0 +1,238 @@
+---
+title: "Bland AI API: Test Runs"
+sidebarTitle: "Test Runs"
+description: "Bland AI API reference for Test Runs: 3 `blandai.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Bland AI API reference](/plugins/blandai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## analyze
+
+`testRuns.analyze`
+
+Run AI-powered analysis on a failed test run to get root cause and fix suggestions.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blandai.api.testRuns.analyze({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The run ID to analyze. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `analysis` | `object \| null` | No | The AI-generated analysis of the failed test run. |
+
+<AccordionGroup>
+<Accordion title="analysis full type">
+
+```text
+{
+  root_cause?: string | null,
+  suggestions?: {
+    type?: string | null,
+    target_node_id?: string | null,
+    target_node_name?: string | null,
+    description?: string | null,
+    suggested_change?: string | null,
+    confidence?: number | null
+  }[] | null,
+  node_id_to_name?: {
+    node_8f3a2b1c?: string | null,
+    node_4d7e9f0a?: string | null,
+    node_1a2b3c4d?: string | null,
+    node_5e6f7a8b?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`testRuns.get`
+
+Retrieve detailed results for a specific test run including chat history, assertion results, and scores.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.testRuns.get({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unique identifier of the test run. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The unique identifier for the test run. |
+| `scenario_id` | `string \| null` | No | The ID of the scenario that was executed. |
+| `status` | `string \| null` | No | The current status of the run. One of: `PENDING`, `RUNNING`, `PASSED`, `FAILED`, `ERROR`, `CANCELLED`. |
+| `chat_history` | `object[] \| null` | No | The full conversation history between the simulated persona and the agent. Each entry contains: - `role` - Either `user` (the persona) or `assistant` (the agent). - `content` - The text spoken in that turn. |
+| `variables_extracted` | `object \| null` | No | Variables that were extracted or set during the test run. Keys are variable names, values are the extracted values. |
+| `nodes_visited` | `string[] \| null` | No | An ordered list of pathway node IDs that were visited during the test run. |
+| `current_node_id` | `string \| null` | No | The node ID where the conversation ended. |
+| `turn_count` | `number \| null` | No | The total number of conversational turns in the test run. |
+| `duration_ms` | `number \| null` | No | The total duration of the test run in milliseconds. |
+| `overall_score` | `number \| null` | No | A score between 0 and 1 representing how well the agent performed across all assertions and evaluations. |
+| `bland_tone_score` | `object \| null` | No | A detailed tone analysis of the agent's responses. Contains: - `naturalness` - Score (0-1) for how natural the agent sounded. - `conciseness` - Score (0-1) for response brevity and clarity. - `empathy` - Score (0-1) for empathetic responses. - `flow_preservation` - Score (0-1) for maintaining conversation flow. - `back_channeling` - Score (0-1) for appropriate use of acknowledgments. - `topic_transitions` - Score (0-1) for smooth topic changes. - `overall_tone_score` - Aggregate tone score (0-1). - `issues` - Array of identified tone issues. - `examples` - Array of specific examples from the conversation. |
+| `assertion_results` | `object[] \| null` | No | Results for each assertion defined in the scenario. Each entry includes the assertion configuration and whether it passed or failed. |
+| `error_message` | `string \| null \| null` | No | If the run status is `ERROR`, this contains a description of what went wrong. Otherwise `null`. |
+| `created_at` | `string \| null` | No | ISO 8601 timestamp for when the run was created. |
+| `pathway_id` | `string \| null` | No | — |
+| `persona_id` | `string \| null` | No | — |
+| `batch_id` | `any \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="chat_history full type">
+
+```text
+{
+  role?: string | null,
+  content?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="variables_extracted full type">
+
+```text
+{
+  appointment_date?: string | null,
+  appointment_time?: string | null,
+  service_type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="bland_tone_score full type">
+
+```text
+{
+  naturalness?: number | null,
+  conciseness?: number | null,
+  empathy?: number | null,
+  flow_preservation?: number | null,
+  back_channeling?: number | null,
+  topic_transitions?: number | null,
+  overall_tone_score?: number | null,
+  issues?: any[] | null,
+  examples?: {
+    turn?: number | null,
+    category?: string | null,
+    text?: string | null,
+    sentiment?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="assertion_results full type">
+
+```text
+{
+  assertion_id?: string | null,
+  type?: string | null,
+  target?: string | null,
+  expected?: string | null,
+  passed?: boolean | null,
+  field?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`testRuns.list`
+
+List test runs with optional filtering and pagination.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.testRuns.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scenario_id` | `string` | No | Filter runs by scenario ID. |
+| `pathway_id` | `string` | No | Filter runs by pathway ID. |
+| `persona_id` | `string` | No | Filter runs by persona ID. |
+| `batch_id` | `string` | No | Filter runs by batch ID. |
+| `status` | `string` | No | Filter runs by status. Possible values: `PENDING`, `RUNNING`, `PASSED`, `FAILED`, `ERROR`, `CANCELLED`. |
+| `limit` | `number` | No | Maximum number of results to return. Must be between 1 and 100. |
+| `offset` | `number` | No | Offset for pagination. Use in combination with `limit` to page through results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `runs` | `object[] \| null` | No | An array of test run objects. Each run includes scenario information and assertion results. |
+| `total_count` | `number \| null` | No | The total number of runs matching the applied filters. |
+
+<AccordionGroup>
+<Accordion title="runs full type">
+
+```text
+{
+  id?: string | null,
+  scenario_id?: string | null,
+  pathway_id?: string | null,
+  persona_id?: string | null,
+  batch_id?: any | null | null,
+  status?: string | null,
+  overall_score?: number | null,
+  turn_count?: number | null,
+  duration_ms?: number | null,
+  created_at?: string | null,
+  scenario?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  assertion_results?: {
+    assertion_id?: string | null,
+    type?: string | null,
+    target?: string | null,
+    expected?: string | null,
+    passed?: boolean | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

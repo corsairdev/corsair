@@ -1,0 +1,80 @@
+---
+title: "MailerSend webhooks: Sms Sent"
+sidebarTitle: "Sms Sent"
+description: "MailerSend webhooks for Sms Sent: 1 event with payload and response types."
+---
+
+<Info>
+Part of the [MailerSend webhooks reference](/plugins/mailersend/webhooks), which has the map of every event and the HTTP handler setup. **New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Sms Sent
+
+`smsSent`
+
+An SMS left MailerSend; MailerSend now waits for the carrier. `data` has the SMS, its recipient and status.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `sms.sent` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `sms_number_id` | `string` | Yes | — |
+| `sms_webhook_id` | `string` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  status: string,
+  sms_message_id?: string,
+  from?: string,
+  to?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type: sms.sent,
+  created_at: string,
+  sms_number_id: string,
+  sms_webhook_id?: string,
+  data: {
+    status: string,
+    sms_message_id?: string,
+    from?: string,
+    to?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+mailersend({
+    webhookHooks: {
+        smsSent: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+

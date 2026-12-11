@@ -1,0 +1,1049 @@
+---
+title: "Shippo API: Shipments"
+sidebarTitle: "Shipments"
+description: "Shippo API reference for Shipments: 5 `shippo.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Shippo API reference](/plugins/shippo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`shipments.create`
+
+Create a shipment from an origin, destination and one or more parcels; Shippo starts computing carrier rates. Pass `async: false` to get them back in the response
+
+**Risk:** `write`
+
+```ts
+await corsair.shippo.api.shipments.create({ address_from: 'd799c2679e644279b59fe661ac8fa488', address_to: '7c2b6f1e1d0a4f0d9a3b2c1d0e9f8a7b', parcels: [{ length: '5', width: '5', height: '5', distance_unit: 'in', weight: '12', mass_unit: 'lb' }], async: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `address_from` | `object \| string` | Yes | Sender address, or the `object_id` of an existing one. |
+| `address_to` | `object \| string` | Yes | Recipient address, or the `object_id` of an existing one. |
+| `address_return` | `object \| string` | No | — |
+| `parcels` | `object[]` | Yes | One or more parcels, or the `object_id`s of existing ones. |
+| `async` | `boolean` | No | Shippo defaults to true, which returns the shipment before any rate exists. Pass false to get `rates` back in the response. |
+| `carrier_accounts` | `string[]` | No | Only ask these carrier accounts for rates. Defaults to every active one. |
+| `customs_declaration` | `string \| Record<string, any>` | No | — |
+| `shipment_date` | `string` | No | ISO 8601. Defaults to now; some carriers require a future working day. |
+| `metadata` | `string` | No | — |
+| `extra` | `object` | No | — |
+| `shippo_account_id` | `string` | No | Sent as `SHIPPO-ACCOUNT-ID`: the managed Shippo account to act on behalf of. Platform accounts only. |
+
+Shippo defaults `async` to true, returning before rates exist. Pass `async: false` to get `rates` in the response, or read them later with `shipments.rates`.
+
+<AccordionGroup>
+<Accordion title="address_from full type">
+
+```text
+{
+  name?: string,
+  company?: string,
+  street1?: string,
+  street2?: string,
+  street3?: string,
+  street_no?: string,
+  city?: string,
+  state?: string,
+  zip?: string,
+  country: string,
+  phone?: string,
+  email?: string,
+  is_residential?: boolean,
+  metadata?: string
+} | string
+```
+</Accordion>
+
+<Accordion title="address_to full type">
+
+```text
+{
+  name?: string,
+  company?: string,
+  street1?: string,
+  street2?: string,
+  street3?: string,
+  street_no?: string,
+  city?: string,
+  state?: string,
+  zip?: string,
+  country: string,
+  phone?: string,
+  email?: string,
+  is_residential?: boolean,
+  metadata?: string
+} | string
+```
+</Accordion>
+
+<Accordion title="address_return full type">
+
+```text
+{
+  name?: string,
+  company?: string,
+  street1?: string,
+  street2?: string,
+  street3?: string,
+  street_no?: string,
+  city?: string,
+  state?: string,
+  zip?: string,
+  country: string,
+  phone?: string,
+  email?: string,
+  is_residential?: boolean,
+  metadata?: string
+} | string
+```
+</Accordion>
+
+<Accordion title="parcels full type">
+
+```text
+(
+  {
+    length: string,
+    width: string,
+    height: string,
+    distance_unit: cm | in | ft | m | mm | yd,
+    weight: string,
+    mass_unit: g | kg | lb | oz,
+    metadata?: string,
+    extra?: {
+      insurance?: {
+        amount?: string,
+        content?: string,
+        currency?: string,
+        provider?: FEDEX | UPS | ONTRAC
+      },
+      reference_1?: string,
+      reference_2?: string,
+      COD?: {
+        amount?: string,
+        currency?: string,
+        payment_method?: SECURED_FUNDS | CASH | ANY
+      }
+    }
+  } | string
+)[]
+```
+</Accordion>
+
+<Accordion title="extra full type">
+
+```text
+{
+  insurance?: {
+    amount?: string,
+    currency?: string,
+    content?: string,
+    provider?: string
+  },
+  signature_confirmation?: STANDARD | ADULT | CERTIFIED | INDIRECT | CARRIER_CONFIRMATION | NO_SIGNATURE,
+  authority_to_leave?: boolean,
+  bypass_address_validation?: boolean,
+  saturday_delivery?: boolean,
+  use_insured_shipping?: boolean,
+  alcohol?: Record<string, any>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object_id` | `string \| null` | No | — |
+| `object_owner` | `string \| null` | No | — |
+| `object_created` | `string \| null` | No | — |
+| `object_updated` | `string \| null` | No | — |
+| `status` | `string \| null` | No | `WAITING`, `QUEUED`, `SUCCESS` or `ERROR`. Under the async default, rates arrive while this is still `QUEUED`. |
+| `address_from` | `object \| null` | No | — |
+| `address_to` | `object \| null` | No | — |
+| `address_return` | `object \| null` | No | — |
+| `parcels` | `object[] \| null` | No | — |
+| `rates` | `object[] \| null` | No | — |
+| `carrier_accounts` | `string[] \| null` | No | — |
+| `messages` | `object[] \| null` | No | — |
+| `metadata` | `string \| null` | No | — |
+| `shipment_date` | `string \| null` | No | — |
+| `test` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="address_from full type">
+
+```text
+{
+  object_id?: string | null,
+  object_owner?: string | null,
+  object_created?: string | null,
+  object_updated?: string | null,
+  name?: string | null,
+  company?: string | null,
+  street_no?: string | null,
+  street1?: string | null,
+  street2?: string | null,
+  street3?: string | null,
+  city?: string | null,
+  state?: string | null,
+  zip?: string | null,
+  country?: string | null,
+  phone?: string | null,
+  email?: string | null,
+  is_residential?: boolean | null,
+  is_complete?: boolean | null,
+  metadata?: string | null,
+  latitude?: number | string | null,
+  longitude?: number | string | null,
+  validation_results?: {
+    is_valid?: boolean | null,
+    messages?: {
+      source?: string | null,
+      code?: string | null,
+      text?: string | null,
+      type?: string | null
+    }[] | null
+  } | null,
+  test?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="address_to full type">
+
+```text
+{
+  object_id?: string | null,
+  object_owner?: string | null,
+  object_created?: string | null,
+  object_updated?: string | null,
+  name?: string | null,
+  company?: string | null,
+  street_no?: string | null,
+  street1?: string | null,
+  street2?: string | null,
+  street3?: string | null,
+  city?: string | null,
+  state?: string | null,
+  zip?: string | null,
+  country?: string | null,
+  phone?: string | null,
+  email?: string | null,
+  is_residential?: boolean | null,
+  is_complete?: boolean | null,
+  metadata?: string | null,
+  latitude?: number | string | null,
+  longitude?: number | string | null,
+  validation_results?: {
+    is_valid?: boolean | null,
+    messages?: {
+      source?: string | null,
+      code?: string | null,
+      text?: string | null,
+      type?: string | null
+    }[] | null
+  } | null,
+  test?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="address_return full type">
+
+```text
+{
+  object_id?: string | null,
+  object_owner?: string | null,
+  object_created?: string | null,
+  object_updated?: string | null,
+  name?: string | null,
+  company?: string | null,
+  street_no?: string | null,
+  street1?: string | null,
+  street2?: string | null,
+  street3?: string | null,
+  city?: string | null,
+  state?: string | null,
+  zip?: string | null,
+  country?: string | null,
+  phone?: string | null,
+  email?: string | null,
+  is_residential?: boolean | null,
+  is_complete?: boolean | null,
+  metadata?: string | null,
+  latitude?: number | string | null,
+  longitude?: number | string | null,
+  validation_results?: {
+    is_valid?: boolean | null,
+    messages?: {
+      source?: string | null,
+      code?: string | null,
+      text?: string | null,
+      type?: string | null
+    }[] | null
+  } | null,
+  test?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="parcels full type">
+
+```text
+{
+  object_id?: string | null,
+  object_owner?: string | null,
+  object_created?: string | null,
+  object_updated?: string | null,
+  object_state?: string | null,
+  length?: string | null,
+  width?: string | null,
+  height?: string | null,
+  distance_unit?: string | null,
+  weight?: string | null,
+  mass_unit?: string | null,
+  template?: string | null,
+  extra?: {
+    insurance?: {
+      amount?: string | null,
+      content?: string | null,
+      currency?: string | null,
+      provider?: string | null
+    } | null,
+    reference_1?: string | null,
+    reference_2?: string | null,
+    COD?: {
+      amount?: string | null,
+      currency?: string | null,
+      payment_method?: string | null
+    } | null
+  } | null,
+  metadata?: string | null,
+  test?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="rates full type">
+
+```text
+{
+  object_id?: string | null,
+  object_owner?: string | null,
+  object_created?: string | null,
+  amount?: string | null,
+  amount_local?: string | null,
+  currency?: string | null,
+  currency_local?: string | null,
+  provider?: string | null,
+  provider_image_75?: string | null,
+  provider_image_200?: string | null,
+  arrives_by?: string | null,
+  attributes?: string[] | null,
+  estimated_days?: number | null,
+  duration_terms?: string | null,
+  included_insurance_price?: string | null,
+  servicelevel?: {
+    name?: string | null,
+    token?: string | null,
+    terms?: string | null,
+    extended_token?: string | null,
+    parent_servicelevel?: {
+      name?: string | null,
+      token?: string | null,
+      terms?: string | null,
+      extended_token?: string | null
+    } | null
+  } | null,
+  carrier_account?: string | null,
+  shipment?: string | null,
+  zone?: string | null,
+  messages?: {
+    source?: string | null,
+    code?: string | null,
+    text?: string | null
+  }[] | null,
+  test?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="messages full type">
+
+```text
+{
+  source?: string | null,
+  code?: string | null,
+  text?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`shipments.get`
+
+Read one shipment, including any rates already computed
+
+**Risk:** `read`
+
+```ts
+await corsair.shippo.api.shipments.get({ shipment_id: 'adcfdddf8ec64b84ad22772bce3ea37a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shipment_id` | `string` | Yes | The shipment `object_id`. |
+| `shippo_account_id` | `string` | No | Sent as `SHIPPO-ACCOUNT-ID`: the managed Shippo account to act on behalf of. Platform accounts only. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object_id` | `string \| null` | No | — |
+| `object_owner` | `string \| null` | No | — |
+| `object_created` | `string \| null` | No | — |
+| `object_updated` | `string \| null` | No | — |
+| `status` | `string \| null` | No | `WAITING`, `QUEUED`, `SUCCESS` or `ERROR`. Under the async default, rates arrive while this is still `QUEUED`. |
+| `address_from` | `object \| null` | No | — |
+| `address_to` | `object \| null` | No | — |
+| `address_return` | `object \| null` | No | — |
+| `parcels` | `object[] \| null` | No | — |
+| `rates` | `object[] \| null` | No | — |
+| `carrier_accounts` | `string[] \| null` | No | — |
+| `messages` | `object[] \| null` | No | — |
+| `metadata` | `string \| null` | No | — |
+| `shipment_date` | `string \| null` | No | — |
+| `test` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="address_from full type">
+
+```text
+{
+  object_id?: string | null,
+  object_owner?: string | null,
+  object_created?: string | null,
+  object_updated?: string | null,
+  name?: string | null,
+  company?: string | null,
+  street_no?: string | null,
+  street1?: string | null,
+  street2?: string | null,
+  street3?: string | null,
+  city?: string | null,
+  state?: string | null,
+  zip?: string | null,
+  country?: string | null,
+  phone?: string | null,
+  email?: string | null,
+  is_residential?: boolean | null,
+  is_complete?: boolean | null,
+  metadata?: string | null,
+  latitude?: number | string | null,
+  longitude?: number | string | null,
+  validation_results?: {
+    is_valid?: boolean | null,
+    messages?: {
+      source?: string | null,
+      code?: string | null,
+      text?: string | null,
+      type?: string | null
+    }[] | null
+  } | null,
+  test?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="address_to full type">
+
+```text
+{
+  object_id?: string | null,
+  object_owner?: string | null,
+  object_created?: string | null,
+  object_updated?: string | null,
+  name?: string | null,
+  company?: string | null,
+  street_no?: string | null,
+  street1?: string | null,
+  street2?: string | null,
+  street3?: string | null,
+  city?: string | null,
+  state?: string | null,
+  zip?: string | null,
+  country?: string | null,
+  phone?: string | null,
+  email?: string | null,
+  is_residential?: boolean | null,
+  is_complete?: boolean | null,
+  metadata?: string | null,
+  latitude?: number | string | null,
+  longitude?: number | string | null,
+  validation_results?: {
+    is_valid?: boolean | null,
+    messages?: {
+      source?: string | null,
+      code?: string | null,
+      text?: string | null,
+      type?: string | null
+    }[] | null
+  } | null,
+  test?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="address_return full type">
+
+```text
+{
+  object_id?: string | null,
+  object_owner?: string | null,
+  object_created?: string | null,
+  object_updated?: string | null,
+  name?: string | null,
+  company?: string | null,
+  street_no?: string | null,
+  street1?: string | null,
+  street2?: string | null,
+  street3?: string | null,
+  city?: string | null,
+  state?: string | null,
+  zip?: string | null,
+  country?: string | null,
+  phone?: string | null,
+  email?: string | null,
+  is_residential?: boolean | null,
+  is_complete?: boolean | null,
+  metadata?: string | null,
+  latitude?: number | string | null,
+  longitude?: number | string | null,
+  validation_results?: {
+    is_valid?: boolean | null,
+    messages?: {
+      source?: string | null,
+      code?: string | null,
+      text?: string | null,
+      type?: string | null
+    }[] | null
+  } | null,
+  test?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="parcels full type">
+
+```text
+{
+  object_id?: string | null,
+  object_owner?: string | null,
+  object_created?: string | null,
+  object_updated?: string | null,
+  object_state?: string | null,
+  length?: string | null,
+  width?: string | null,
+  height?: string | null,
+  distance_unit?: string | null,
+  weight?: string | null,
+  mass_unit?: string | null,
+  template?: string | null,
+  extra?: {
+    insurance?: {
+      amount?: string | null,
+      content?: string | null,
+      currency?: string | null,
+      provider?: string | null
+    } | null,
+    reference_1?: string | null,
+    reference_2?: string | null,
+    COD?: {
+      amount?: string | null,
+      currency?: string | null,
+      payment_method?: string | null
+    } | null
+  } | null,
+  metadata?: string | null,
+  test?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="rates full type">
+
+```text
+{
+  object_id?: string | null,
+  object_owner?: string | null,
+  object_created?: string | null,
+  amount?: string | null,
+  amount_local?: string | null,
+  currency?: string | null,
+  currency_local?: string | null,
+  provider?: string | null,
+  provider_image_75?: string | null,
+  provider_image_200?: string | null,
+  arrives_by?: string | null,
+  attributes?: string[] | null,
+  estimated_days?: number | null,
+  duration_terms?: string | null,
+  included_insurance_price?: string | null,
+  servicelevel?: {
+    name?: string | null,
+    token?: string | null,
+    terms?: string | null,
+    extended_token?: string | null,
+    parent_servicelevel?: {
+      name?: string | null,
+      token?: string | null,
+      terms?: string | null,
+      extended_token?: string | null
+    } | null
+  } | null,
+  carrier_account?: string | null,
+  shipment?: string | null,
+  zone?: string | null,
+  messages?: {
+    source?: string | null,
+    code?: string | null,
+    text?: string | null
+  }[] | null,
+  test?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="messages full type">
+
+```text
+{
+  source?: string | null,
+  code?: string | null,
+  text?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`shipments.list`
+
+List shipments, optionally limited to a creation-date window
+
+**Risk:** `read`
+
+```ts
+await corsair.shippo.api.shipments.list({ results: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number, starting at 1. Defaults to 1. |
+| `results` | `number` | No | Results per page. Defaults to 25, except addresses which default to 5. Maximum 100. |
+| `page_token` | `string` | No | Paging token, as an alternative to `page`. |
+| `object_created_gt` | `string` | No | — |
+| `object_created_gte` | `string` | No | — |
+| `object_created_lt` | `string` | No | — |
+| `object_created_lte` | `string` | No | — |
+| `shippo_account_id` | `string` | No | Sent as `SHIPPO-ACCOUNT-ID`: the managed Shippo account to act on behalf of. Platform accounts only. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `next` | `string \| null` | No | URL of the next page, or null. |
+| `previous` | `string \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  object_id?: string | null,
+  object_owner?: string | null,
+  object_created?: string | null,
+  object_updated?: string | null,
+  status?: string | null,
+  address_from?: {
+    object_id?: string | null,
+    object_owner?: string | null,
+    object_created?: string | null,
+    object_updated?: string | null,
+    name?: string | null,
+    company?: string | null,
+    street_no?: string | null,
+    street1?: string | null,
+    street2?: string | null,
+    street3?: string | null,
+    city?: string | null,
+    state?: string | null,
+    zip?: string | null,
+    country?: string | null,
+    phone?: string | null,
+    email?: string | null,
+    is_residential?: boolean | null,
+    is_complete?: boolean | null,
+    metadata?: string | null,
+    latitude?: number | string | null,
+    longitude?: number | string | null,
+    validation_results?: {
+      is_valid?: boolean | null,
+      messages?: {
+        source?: string | null,
+        code?: string | null,
+        text?: string | null,
+        type?: string | null
+      }[] | null
+    } | null,
+    test?: boolean | null
+  } | null,
+  address_to?: {
+    object_id?: string | null,
+    object_owner?: string | null,
+    object_created?: string | null,
+    object_updated?: string | null,
+    name?: string | null,
+    company?: string | null,
+    street_no?: string | null,
+    street1?: string | null,
+    street2?: string | null,
+    street3?: string | null,
+    city?: string | null,
+    state?: string | null,
+    zip?: string | null,
+    country?: string | null,
+    phone?: string | null,
+    email?: string | null,
+    is_residential?: boolean | null,
+    is_complete?: boolean | null,
+    metadata?: string | null,
+    latitude?: number | string | null,
+    longitude?: number | string | null,
+    validation_results?: {
+      is_valid?: boolean | null,
+      messages?: {
+        source?: string | null,
+        code?: string | null,
+        text?: string | null,
+        type?: string | null
+      }[] | null
+    } | null,
+    test?: boolean | null
+  } | null,
+  address_return?: {
+    object_id?: string | null,
+    object_owner?: string | null,
+    object_created?: string | null,
+    object_updated?: string | null,
+    name?: string | null,
+    company?: string | null,
+    street_no?: string | null,
+    street1?: string | null,
+    street2?: string | null,
+    street3?: string | null,
+    city?: string | null,
+    state?: string | null,
+    zip?: string | null,
+    country?: string | null,
+    phone?: string | null,
+    email?: string | null,
+    is_residential?: boolean | null,
+    is_complete?: boolean | null,
+    metadata?: string | null,
+    latitude?: number | string | null,
+    longitude?: number | string | null,
+    validation_results?: {
+      is_valid?: boolean | null,
+      messages?: {
+        source?: string | null,
+        code?: string | null,
+        text?: string | null,
+        type?: string | null
+      }[] | null
+    } | null,
+    test?: boolean | null
+  } | null,
+  parcels?: {
+    object_id?: string | null,
+    object_owner?: string | null,
+    object_created?: string | null,
+    object_updated?: string | null,
+    object_state?: string | null,
+    length?: string | null,
+    width?: string | null,
+    height?: string | null,
+    distance_unit?: string | null,
+    weight?: string | null,
+    mass_unit?: string | null,
+    template?: string | null,
+    extra?: {
+      insurance?: {
+        amount?: string | null,
+        content?: string | null,
+        currency?: string | null,
+        provider?: string | null
+      } | null,
+      reference_1?: string | null,
+      reference_2?: string | null,
+      COD?: {
+        amount?: string | null,
+        currency?: string | null,
+        payment_method?: string | null
+      } | null
+    } | null,
+    metadata?: string | null,
+    test?: boolean | null
+  }[] | null,
+  rates?: {
+    object_id?: string | null,
+    object_owner?: string | null,
+    object_created?: string | null,
+    amount?: string | null,
+    amount_local?: string | null,
+    currency?: string | null,
+    currency_local?: string | null,
+    provider?: string | null,
+    provider_image_75?: string | null,
+    provider_image_200?: string | null,
+    arrives_by?: string | null,
+    attributes?: string[] | null,
+    estimated_days?: number | null,
+    duration_terms?: string | null,
+    included_insurance_price?: string | null,
+    servicelevel?: {
+      name?: string | null,
+      token?: string | null,
+      terms?: string | null,
+      extended_token?: string | null,
+      parent_servicelevel?: {
+        name?: string | null,
+        token?: string | null,
+        terms?: string | null,
+        extended_token?: string | null
+      } | null
+    } | null,
+    carrier_account?: string | null,
+    shipment?: string | null,
+    zone?: string | null,
+    messages?: {
+      source?: string | null,
+      code?: string | null,
+      text?: string | null
+    }[] | null,
+    test?: boolean | null
+  }[] | null,
+  carrier_accounts?: string[] | null,
+  messages?: {
+    source?: string | null,
+    code?: string | null,
+    text?: string | null
+  }[] | null,
+  metadata?: string | null,
+  shipment_date?: string | null,
+  test?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## rates
+
+`shipments.rates`
+
+List the rates computed for a shipment. This is what you call after an async create returned no rates
+
+**Risk:** `read`
+
+```ts
+await corsair.shippo.api.shipments.rates({ shipment_id: 'adcfdddf8ec64b84ad22772bce3ea37a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shipment_id` | `string` | Yes | The shipment `object_id`. |
+| `page` | `number` | No | Page number, starting at 1. Defaults to 1. |
+| `results` | `number` | No | Results per page. Defaults to 25, except addresses which default to 5. Maximum 100. |
+| `shippo_account_id` | `string` | No | Sent as `SHIPPO-ACCOUNT-ID`: the managed Shippo account to act on behalf of. Platform accounts only. |
+
+Call this after an async create returned `status: QUEUED` with no rates.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `next` | `string \| null` | No | URL of the next page, or null. |
+| `previous` | `string \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  object_id?: string | null,
+  object_owner?: string | null,
+  object_created?: string | null,
+  amount?: string | null,
+  amount_local?: string | null,
+  currency?: string | null,
+  currency_local?: string | null,
+  provider?: string | null,
+  provider_image_75?: string | null,
+  provider_image_200?: string | null,
+  arrives_by?: string | null,
+  attributes?: string[] | null,
+  estimated_days?: number | null,
+  duration_terms?: string | null,
+  included_insurance_price?: string | null,
+  servicelevel?: {
+    name?: string | null,
+    token?: string | null,
+    terms?: string | null,
+    extended_token?: string | null,
+    parent_servicelevel?: {
+      name?: string | null,
+      token?: string | null,
+      terms?: string | null,
+      extended_token?: string | null
+    } | null
+  } | null,
+  carrier_account?: string | null,
+  shipment?: string | null,
+  zone?: string | null,
+  messages?: {
+    source?: string | null,
+    code?: string | null,
+    text?: string | null
+  }[] | null,
+  test?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## ratesInCurrency
+
+`shipments.ratesInCurrency`
+
+List a shipment’s rates expressed in a chosen currency
+
+**Risk:** `read`
+
+```ts
+await corsair.shippo.api.shipments.ratesInCurrency({ shipment_id: 'adcfdddf8ec64b84ad22772bce3ea37a', currency_code: 'EUR' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shipment_id` | `string` | Yes | The shipment `object_id`. |
+| `currency_code` | `string` | Yes | ISO 4217 code to express the amounts in, e.g. `EUR`. |
+| `page` | `number` | No | Page number, starting at 1. Defaults to 1. |
+| `results` | `number` | No | Results per page. Defaults to 25, except addresses which default to 5. Maximum 100. |
+| `shippo_account_id` | `string` | No | Sent as `SHIPPO-ACCOUNT-ID`: the managed Shippo account to act on behalf of. Platform accounts only. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `next` | `string \| null` | No | URL of the next page, or null. |
+| `previous` | `string \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  object_id?: string | null,
+  object_owner?: string | null,
+  object_created?: string | null,
+  amount?: string | null,
+  amount_local?: string | null,
+  currency?: string | null,
+  currency_local?: string | null,
+  provider?: string | null,
+  provider_image_75?: string | null,
+  provider_image_200?: string | null,
+  arrives_by?: string | null,
+  attributes?: string[] | null,
+  estimated_days?: number | null,
+  duration_terms?: string | null,
+  included_insurance_price?: string | null,
+  servicelevel?: {
+    name?: string | null,
+    token?: string | null,
+    terms?: string | null,
+    extended_token?: string | null,
+    parent_servicelevel?: {
+      name?: string | null,
+      token?: string | null,
+      terms?: string | null,
+      extended_token?: string | null
+    } | null
+  } | null,
+  carrier_account?: string | null,
+  shipment?: string | null,
+  zone?: string | null,
+  messages?: {
+    source?: string | null,
+    code?: string | null,
+    text?: string | null
+  }[] | null,
+  test?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

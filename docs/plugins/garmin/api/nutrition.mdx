@@ -1,0 +1,266 @@
+---
+title: "Garmin API: Nutrition"
+sidebarTitle: "Nutrition"
+description: "Garmin API reference for Nutrition: 1 `garmin.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Garmin API reference](/plugins/garmin/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getDailyLog
+
+`nutrition.getDailyLog`
+
+Retrieves the user's daily nutrition summary for a specific calendar date. This includes the user's nutrition goals, nutrients consumed, and discrete events for the day. The response can optionally include meal-by-meal breakdowns of calories and other nutrients consumed by the user on the given date.
+
+**Risk:** `read`
+
+```ts
+await corsair.garmin.api.nutrition.getDailyLog({ date: '2026-08-24' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `includeGoals` | `boolean` | No | Goals are included by default unless requested with includeGoals=false |
+| `includeNutrition` | `boolean` | No | Nutrition information is included by default unless requested with includeNutrition=false |
+| `includeMedia` | `boolean` | No | Images is included by default unless requested with includeMedia=false |
+| `mealId` | `number` | No | Id of the meal like id for Breakfast, Lunch, Snacks or Dinner |
+| `date` | `string` | Yes | Date for which to retrieve the daily nutrition logs. Date must be in the YYYY-MM-DD format. The date is interpreted in the user's local timezone. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dailyNutritionContent` | `object \| null` | No | All-day summary of calories and other nutrients consumed by the user on the given date. |
+| `dailyNutritionGoals` | `object \| null` | No | The portion of the daily nutrition goals that have been allocated. |
+| `dayEndTime` | `object \| null \| string` | No | — |
+| `dayStartTime` | `object \| null \| string` | No | — |
+| `loggedFoodsWithServingSizes` | `object[] \| null` | No | Unique logged foods details with all available serving sizes. Favorite flag won't be correctly populated in this context. |
+| `mealDate` | `string \| null` | No | simple date in the YYYY-MM-DD format |
+| `mealDetails` | `object[] \| null` | No | Meal-by-meal breakdown of calories and other nutrients consumed by the user on the given date. This list contains only enabled meals on the given date. |
+
+<AccordionGroup>
+<Accordion title="dailyNutritionContent full type">
+
+```text
+{
+  calories?: number | null | null,
+  caloriesPercentage?: number | null,
+  carbs?: number | null | null,
+  protein?: number | null | null,
+  fat?: number | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="dailyNutritionGoals full type">
+
+```text
+{
+  adjustedCalories?: number | null | null,
+  adjustedCarbs?: number | null | null,
+  adjustedFat?: number | null | null,
+  adjustedProtein?: number | null | null,
+  calories?: number | null,
+  carbs?: number | null,
+  fat?: number | null,
+  protein?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="dayEndTime full type">
+
+```text
+{
+  hour?: number | null,
+  minute?: number | null,
+  nano?: number | null,
+  second?: number | null
+} | null | string | null
+```
+</Accordion>
+
+<Accordion title="dayStartTime full type">
+
+```text
+{
+  hour?: number | null,
+  minute?: number | null,
+  nano?: number | null,
+  second?: number | null
+} | null | string | null
+```
+</Accordion>
+
+<Accordion title="loggedFoodsWithServingSizes full type">
+
+```text
+{
+  foodImages?: {
+    imageType?: string | null,
+    imageUrl?: string | null
+  }[] | null,
+  foodMetaData?: {
+    brandName?: string | null,
+    customFoodType?: string | null,
+    foodId?: string | null,
+    foodImageUrl?: string | null,
+    foodName?: string | null,
+    foodType?: string | null,
+    imageUuid?: string | null,
+    languageCode?: string | null,
+    regionCode?: string | null,
+    source?: string | null
+  } | null,
+  isFavorite?: boolean | null,
+  nutritionContents?: {
+    addedSugars?: number | null | null,
+    calcium?: number | null | null,
+    calories?: number | null | null,
+    carbs?: number | null | null,
+    cholesterol?: number | null | null,
+    fat?: number | null | null,
+    fiber?: number | null | null,
+    iron?: number | null | null,
+    monounsaturatedFat?: number | null | null,
+    numberOfUnits?: number | null,
+    polyunsaturatedFat?: number | null | null,
+    potassium?: number | null | null,
+    protein?: number | null | null,
+    saturatedFat?: number | null | null,
+    servingId?: string | null | null,
+    servingUnit?: string | null,
+    sodium?: number | null | null,
+    sugar?: number | null | null,
+    transFat?: number | null | null,
+    unitHasServing?: boolean | null | null,
+    vitaminA?: number | null | null,
+    vitaminC?: number | null | null,
+    vitaminD?: number | null | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="mealDetails full type">
+
+```text
+{
+  loggedFoods?: {
+    customMealId?: number | null,
+    foodImages?: {
+      imageType?: string | null,
+      imageUrl?: string | null
+    }[] | null,
+    foodInactive?: boolean | null,
+    foodMetaData?: {
+      brandName?: string | null,
+      customFoodType?: string | null,
+      foodId?: string | null,
+      foodImageUrl?: string | null,
+      foodName?: string | null,
+      foodType?: string | null,
+      imageUuid?: string | null,
+      languageCode?: string | null,
+      regionCode?: string | null,
+      source?: string | null
+    } | null,
+    id?: string | null,
+    isFavorite?: boolean | null,
+    logCategory?: string | null,
+    logId?: string | null,
+    logSource?: string | null,
+    logTimestamp?: string | null,
+    mealDateTimeWithOffset?: string | null,
+    mealId?: number | null,
+    mealTime?: string | null,
+    nutritionContent?: {
+      addedSugars?: number | null | null,
+      calcium?: number | null | null,
+      calories?: number | null | null,
+      carbs?: number | null | null,
+      cholesterol?: number | null | null,
+      fat?: number | null | null,
+      fiber?: number | null | null,
+      iron?: number | null | null,
+      monounsaturatedFat?: number | null | null,
+      numberOfUnits?: number | null,
+      polyunsaturatedFat?: number | null | null,
+      potassium?: number | null | null,
+      protein?: number | null | null,
+      saturatedFat?: number | null | null,
+      servingId?: string | null | null,
+      servingUnit?: string | null,
+      sodium?: number | null | null,
+      sugar?: number | null | null,
+      transFat?: number | null | null,
+      unitHasServing?: boolean | null | null,
+      vitaminA?: number | null | null,
+      vitaminC?: number | null | null,
+      vitaminD?: number | null | null
+    } | null,
+    servingQty?: number | null,
+    type?: string | null
+  }[] | null,
+  meal?: {
+    defaultMealName?: string | null,
+    displayOrder?: number | null | null,
+    endTime?: {
+      hour?: number | null,
+      minute?: number | null,
+      nano?: number | null,
+      second?: number | null
+    } | null | string | null,
+    goals?: {
+      adjustedCalories?: number | null | null,
+      adjustedCarbs?: number | null | null,
+      adjustedFat?: number | null | null,
+      adjustedProtein?: number | null | null,
+      calories?: number | null,
+      carbs?: number | null,
+      fat?: number | null,
+      protein?: number | null
+    } | null,
+    mealId?: number | null | null,
+    mealIndex?: number | null,
+    mealName?: string | null,
+    startTime?: {
+      hour?: number | null,
+      minute?: number | null,
+      nano?: number | null,
+      second?: number | null
+    } | null | string | null,
+    translated?: boolean | null | null
+  } | null | null,
+  mealNutritionContent?: {
+    calories?: number | null | null,
+    caloriesPercentage?: number | null,
+    carbs?: number | null | null,
+    protein?: number | null | null,
+    fat?: number | null | null
+  } | null,
+  mealNutritionGoals?: {
+    adjustedCalories?: number | null | null,
+    adjustedCarbs?: number | null | null,
+    adjustedFat?: number | null | null,
+    adjustedProtein?: number | null | null,
+    calories?: number | null,
+    carbs?: number | null,
+    fat?: number | null,
+    protein?: number | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

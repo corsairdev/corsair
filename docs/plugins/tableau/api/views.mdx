@@ -1,0 +1,365 @@
+---
+title: "Tableau API: Views"
+sidebarTitle: "Views"
+description: "Tableau API reference for Views: 8 `tableau.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Tableau API reference](/plugins/tableau/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`views.delete`
+
+Delete a view from a workbook.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tableau.api.views.delete({ viewId: '1f2f3e4e-5d6d-7c8c-9b0b-1a2a3f4f5e6e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `viewId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Tableau accepted the call; it answered with no body. |
+
+
+
+---
+
+## downloadCrosstab
+
+`views.downloadCrosstab`
+
+Download a view crosstab as an Excel file.
+
+**Risk:** `read`
+
+```ts
+await corsair.tableau.api.views.downloadCrosstab({ viewId: '1f2f3e4e-5d6d-7c8c-9b0b-1a2a3f4f5e6e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `viewId` | `string` | Yes | — |
+| `maxAge` | `number` | No | — |
+| `viewFilters` | `Record<string, string>` | No | View field names and values to send as vf_ query parameters. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## downloadCsv
+
+`views.downloadCsv`
+
+Download the data displayed in a view as CSV.
+
+**Risk:** `read`
+
+```ts
+await corsair.tableau.api.views.downloadCsv({ viewId: '1f2f3e4e-5d6d-7c8c-9b0b-1a2a3f4f5e6e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `viewId` | `string` | Yes | — |
+| `maxAge` | `number` | No | — |
+| `viewFilters` | `Record<string, string>` | No | View field names and values to send as vf_ query parameters. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## downloadImage
+
+`views.downloadImage`
+
+Download an image of a view.
+
+**Risk:** `read`
+
+```ts
+await corsair.tableau.api.views.downloadImage({ viewId: '1f2f3e4e-5d6d-7c8c-9b0b-1a2a3f4f5e6e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `viewId` | `string` | Yes | — |
+| `maxAge` | `number` | No | — |
+| `resolution` | `string` | No | — |
+| `viewFilters` | `Record<string, string>` | No | View field names and values to send as vf_ query parameters. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## downloadPdf
+
+`views.downloadPdf`
+
+Download a PDF of a view.
+
+**Risk:** `read`
+
+```ts
+await corsair.tableau.api.views.downloadPdf({ viewId: '1f2f3e4e-5d6d-7c8c-9b0b-1a2a3f4f5e6e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `viewId` | `string` | Yes | — |
+| `maxAge` | `number` | No | — |
+| `type` | `string` | No | — |
+| `orientation` | `string` | No | — |
+| `viewFilters` | `Record<string, string>` | No | View field names and values to send as vf_ query parameters. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## get
+
+`views.get`
+
+Get the details of a view.
+
+**Risk:** `read`
+
+```ts
+await corsair.tableau.api.views.get({ viewId: '1f2f3e4e-5d6d-7c8c-9b0b-1a2a3f4f5e6e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `viewId` | `string` | Yes | — |
+| `includeUsageStatistics` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `view` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="view full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  contentUrl?: string | null,
+  description?: string | null,
+  siteRole?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  state?: string | null,
+  webpageUrl?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`views.list`
+
+List views on the signed-in site.
+
+**Risk:** `read`
+
+```ts
+await corsair.tableau.api.views.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageSize` | `number` | No | — |
+| `pageNumber` | `number` | No | — |
+| `filter` | `string` | No | — |
+| `sort` | `string` | No | — |
+| `fields` | `string` | No | — |
+| `includeUsageStatistics` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `views` | `object \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="views full type">
+
+```text
+{
+  view?: {
+    id?: string | null,
+    name?: string | null,
+    contentUrl?: string | null,
+    description?: string | null,
+    siteRole?: string | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    state?: string | null,
+    webpageUrl?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  pageNumber?: number | string | null,
+  pageSize?: number | string | null,
+  totalAvailable?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listForWorkbook
+
+`views.listForWorkbook`
+
+List the views in a workbook.
+
+**Risk:** `read`
+
+```ts
+await corsair.tableau.api.views.listForWorkbook({ workbookId: '1a1b1c1d-2e2f-2a2b-3c3d-3e3f4a4b4c4d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workbookId` | `string` | Yes | — |
+| `includeUsageStatistics` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `views` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="views full type">
+
+```text
+{
+  view?: {
+    id?: string | null,
+    name?: string | null,
+    contentUrl?: string | null,
+    description?: string | null,
+    siteRole?: string | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    state?: string | null,
+    webpageUrl?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

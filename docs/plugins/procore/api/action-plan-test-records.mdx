@@ -1,0 +1,483 @@
+---
+title: "Procore API: Action Plan Test Records"
+sidebarTitle: "Action Plan Test Records"
+description: "Procore API reference for Action Plan Test Records: 6 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`actionPlanTestRecords.create`
+
+Create Action Plan Test Record. Create an Action Plan Test Record Action Plan Test Records can have one of the following payload formats (checklist_id, form_id, generic_tool_id, meeting_id, submittal_log_id, observation_item_id, attachment) Attachment payloads must be a binary file or contain an attachment_id, upload_id, drawing_revision_id, file_version_id, form_id, or image_id. A specific Action Plan Test Record Type can only leverage its corresponding format. *For instance, Checklist Test Records can only leverage checklist_id while Attachment/Photo Test Records can only leverage attachment.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.actionPlanTestRecords.create({
+	project_id: 6778,
+	plan_test_record: {
+		payload: { checklist_id: 55 },
+		plan_item_id: 54,
+		plan_test_record_request_id: 42,
+		type: 'checklist',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `auto_close` | `boolean` | No | Whether the Action Plan Item may close on its own when this request leaves it with nothing to wait for (every required signature collected and, with required records enabled, every required record linked). Defaults to `true`. When `false` or `0`, the change is still saved but an item that is not Closed yet moves to In Progress instead of Closed. An item that is already Closed stays Closed. |
+| `plan_test_record` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="plan_test_record full type">
+
+```text
+{
+  plan_item_id: number,
+  plan_test_record_request_id: number,
+  type: attachment | checklist | form | generic_tool | meeting | photo | submittal_log | observation,
+  payload: {
+    checklist_id?: number
+  } | {
+    form_id?: number
+  } | {
+    generic_tool_id?: number
+  } | {
+    meeting_id?: number
+  } | {
+    submittal_log_id?: number
+  } | {
+    observation_item_id?: number
+  } | {
+    attachment?: {
+      attachment_id?: number
+    } | {
+      upload_id?: string
+    } | {
+      drawing_revision_id?: number
+    } | {
+      file_version_id?: number
+    } | {
+      form_id?: number
+    } | {
+      image_id?: number
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `plan_item_id` | `number \| string \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `payload` | `object \| null` | No | — |
+| `plan_id` | `number \| string \| null` | No | — |
+| `plan_test_record_request_id` | `number \| string \| null` | No | — |
+| `source_name` | `string \| number \| null \| null` | No | — |
+| `source_status` | `string \| number \| null \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  checklist_id?: number | string | null,
+  checklist_template_id?: number | string | null,
+  form_id?: number | string | null,
+  form_template_id?: number | string | null,
+  generic_tool_id?: number | string | null | null,
+  generic_tool_item_id?: number | string | null | null,
+  meeting_id?: number | string | null,
+  submittal_log_id?: number | string | null,
+  observation_item_id?: number | string | null,
+  viewer_url?: string | number | null | null,
+  attachment?: {
+    id?: number | string | null,
+    url?: string | number | null,
+    thumbnail_url?: string | number | null | null,
+    name?: string | number | null,
+    content_type?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`actionPlanTestRecords.delete`
+
+Delete Action Plan Test Record. Deletes an Action Plan Test Record.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.actionPlanTestRecords.delete({ project_id: 6778, id: 507247 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `id` | `number` | Yes | Action Plan Test Record ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Procore accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`actionPlanTestRecords.get`
+
+View an Action Plan Test Record. Returns the details of an Action Plan Test Record.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.actionPlanTestRecords.get({ project_id: 6778, id: 507247 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `id` | `number` | Yes | Action Plan Test Record ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `plan_item_id` | `number \| string \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `payload` | `object \| null` | No | — |
+| `plan_id` | `number \| string \| null` | No | — |
+| `plan_test_record_request_id` | `number \| string \| null` | No | — |
+| `source_name` | `string \| number \| null \| null` | No | — |
+| `source_status` | `string \| number \| null \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  checklist_id?: number | string | null,
+  checklist_template_id?: number | string | null,
+  form_id?: number | string | null,
+  form_template_id?: number | string | null,
+  generic_tool_id?: number | string | null | null,
+  generic_tool_item_id?: number | string | null | null,
+  meeting_id?: number | string | null,
+  submittal_log_id?: number | string | null,
+  observation_item_id?: number | string | null,
+  viewer_url?: string | number | null | null,
+  attachment?: {
+    id?: number | string | null,
+    url?: string | number | null,
+    thumbnail_url?: string | number | null | null,
+    name?: string | number | null,
+    content_type?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getRecycled
+
+`actionPlanTestRecords.getRecycled`
+
+Show Recycled Action Plan Test Record. Returns a Recycled Action Plan Test Record.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.actionPlanTestRecords.getRecycled({ project_id: 6778, id: 507247 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `id` | `number` | Yes | Action Plan Test Record ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `plan_item_id` | `number \| string \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `deleted_at` | `string \| number \| null` | No | — |
+| `payload` | `object \| null` | No | — |
+| `plan_id` | `number \| string \| null` | No | — |
+| `plan_test_record_request_id` | `number \| string \| null` | No | — |
+| `source_name` | `string \| number \| null \| null` | No | — |
+| `source_status` | `string \| number \| null \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  checklist_id?: number | string | null,
+  checklist_template_id?: number | string | null,
+  form_id?: number | string | null,
+  form_template_id?: number | string | null,
+  generic_tool_id?: number | string | null | null,
+  generic_tool_item_id?: number | string | null | null,
+  meeting_id?: number | string | null,
+  submittal_log_id?: number | string | null,
+  observation_item_id?: number | string | null,
+  viewer_url?: string | number | null | null,
+  attachment?: {
+    id?: number | string | null,
+    url?: string | number | null,
+    thumbnail_url?: string | number | null | null,
+    name?: string | number | null,
+    content_type?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`actionPlanTestRecords.list`
+
+List Action Plan Test Records. List of all Action Plan Test Records.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.actionPlanTestRecords.list({ project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+| `sort` | `created_at \| updated_at` | No | Direction (asc/desc) can be controlled by the presence or absence of '-' before the sort parameter. |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  plan_item_id?: number[],
+  created_at?: string,
+  id?: number[],
+  plan_id?: number[],
+  plan_test_record_request_id?: number[],
+  type?: string[],
+  updated_at?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  plan_item_id?: number | string | null,
+  created_at?: string | number | null,
+  payload?: {
+    checklist_id?: number | string | null,
+    checklist_template_id?: number | string | null,
+    form_id?: number | string | null,
+    form_template_id?: number | string | null,
+    generic_tool_id?: number | string | null | null,
+    generic_tool_item_id?: number | string | null | null,
+    meeting_id?: number | string | null,
+    submittal_log_id?: number | string | null,
+    observation_item_id?: number | string | null,
+    viewer_url?: string | number | null | null,
+    attachment?: {
+      id?: number | string | null,
+      url?: string | number | null,
+      thumbnail_url?: string | number | null | null,
+      name?: string | number | null,
+      content_type?: string | number | null
+    } | null
+  } | null,
+  plan_id?: number | string | null,
+  plan_test_record_request_id?: number | string | null,
+  source_name?: string | number | null | null,
+  source_status?: string | number | null | null,
+  type?: string | null,
+  updated_at?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRecyled
+
+`actionPlanTestRecords.listRecyled`
+
+List Recyled Action Plan Test Records. List of all Recycled Action Plan Test Records.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.actionPlanTestRecords.listRecyled({ project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+| `sort` | `created_at \| updated_at` | No | Direction (asc/desc) can be controlled by the presence or absence of '-' before the sort parameter. |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  plan_item_id?: number[],
+  created_at?: string,
+  id?: number[],
+  plan_id?: number[],
+  plan_test_record_request_id?: number[],
+  type?: string[],
+  updated_at?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  plan_item_id?: number | string | null,
+  created_at?: string | number | null,
+  deleted_at?: string | number | null,
+  payload?: {
+    checklist_id?: number | string | null,
+    checklist_template_id?: number | string | null,
+    form_id?: number | string | null,
+    form_template_id?: number | string | null,
+    generic_tool_id?: number | string | null | null,
+    generic_tool_item_id?: number | string | null | null,
+    meeting_id?: number | string | null,
+    submittal_log_id?: number | string | null,
+    observation_item_id?: number | string | null,
+    viewer_url?: string | number | null | null,
+    attachment?: {
+      id?: number | string | null,
+      url?: string | number | null,
+      thumbnail_url?: string | number | null | null,
+      name?: string | number | null,
+      content_type?: string | number | null
+    } | null
+  } | null,
+  plan_id?: number | string | null,
+  plan_test_record_request_id?: number | string | null,
+  source_name?: string | number | null | null,
+  source_status?: string | number | null | null,
+  type?: string | null,
+  updated_at?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

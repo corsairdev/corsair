@@ -1,0 +1,443 @@
+---
+title: "Dovetail API: Notes"
+sidebarTitle: "Notes"
+description: "Dovetail API reference for Notes: 7 `dovetail.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Dovetail API reference](/plugins/dovetail/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`notes.create`
+
+Tool to create a note in a Dovetail project with text content, title and/or custom fields. Use when you need to document research notes, store interview findings, or create structured content within a project. The note content is stored but not returned in the response.
+
+**Risk:** `write`
+
+```ts
+await corsair.dovetail.api.notes.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | — |
+| `title` | `string` | No | — |
+| `content` | `string` | No | — |
+| `fields` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+  label: string,
+  value?: any,
+  type?: BOOLEAN | DATETIME | EMAIL | NPS | NUMBER | PERSON | PHONE | SELECT | TEXT | URL
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  project_id?: string,
+  title?: string | null,
+  folder_id?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  fields?: {
+    id?: string,
+    label: string,
+    value?: any,
+    type?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`notes.delete`
+
+Tool to delete an existing note. Use when you have confirmed the note ID and want to move it to trash (restorable for 30 days).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dovetail.api.notes.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `note_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  project_id?: string,
+  title?: string | null,
+  folder_id?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  fields?: {
+    id?: string,
+    label: string,
+    value?: any,
+    type?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## export
+
+`notes.export`
+
+Tool to export a note from Dovetail in HTML or Markdown format. Use when you need to retrieve the full content of a note in a specific export format.
+
+**Risk:** `read`
+
+```ts
+await corsair.dovetail.api.notes.export({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `note_id` | `string` | Yes | — |
+| `type` | `html \| markdown` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  title?: string | null,
+  content_html?: string,
+  content_markdown?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`notes.get`
+
+Tool to retrieve details of a specific note. Use when you have confirmed the note ID and need full note metadata from Dovetail.
+
+**Risk:** `read`
+
+```ts
+await corsair.dovetail.api.notes.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `note_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  project_id?: string,
+  title?: string | null,
+  folder_id?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  fields?: {
+    id?: string,
+    label: string,
+    value?: any,
+    type?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## importFile
+
+`notes.importFile`
+
+Tool to import a file from a public URL as a new note in Dovetail. Use when you need to create a note by importing content from an accessible file URL (PDF, video, audio, etc.).
+
+**Risk:** `write`
+
+```ts
+await corsair.dovetail.api.notes.importFile({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | — |
+| `title` | `string` | Yes | — |
+| `url` | `string` | Yes | — |
+| `mime_type` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  project_id?: string,
+  title?: string | null,
+  folder_id?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  fields?: {
+    id?: string,
+    label: string,
+    value?: any,
+    type?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`notes.list`
+
+List notes in Dovetail workspace with optional pagination and sorting. Use this tool to retrieve notes from your Dovetail workspace. Supports pagination for large result sets and sorting options. Returns note metadata including IDs, titles, timestamps, and associated project information.
+
+**Risk:** `read`
+
+```ts
+await corsair.dovetail.api.notes.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `object` | No | — |
+| `filter` | `object` | No | — |
+| `sort` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  start_cursor?: string,
+  limit?: number
+}
+```
+</Accordion>
+
+<Accordion title="filter full type">
+
+```text
+{
+  project_id?: string,
+  folder_id?: string,
+  created_at?: {
+    gt?: string,
+    gte?: string,
+    lt?: string,
+    lte?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `page` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  project_id?: string,
+  title?: string | null,
+  folder_id?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  fields?: {
+    id?: string,
+    label: string,
+    value?: any,
+    type?: string
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="page full type">
+
+```text
+{
+  total_count?: number,
+  has_more?: boolean,
+  next_cursor?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`notes.update`
+
+Tool to update an existing note in Dovetail. Use when you need to modify a note's title, content, or custom fields. Example: "Update note 8IFq5LEC6hV1Vgsu0jPNJ with new title 'Q1 Review'".
+
+**Risk:** `write`
+
+```ts
+await corsair.dovetail.api.notes.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `note_id` | `string` | Yes | — |
+| `title` | `string` | No | — |
+| `fields` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+  label: string,
+  value?: any,
+  type?: BOOLEAN | DATETIME | EMAIL | NPS | NUMBER | PERSON | PHONE | SELECT | TEXT | URL
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  project_id?: string,
+  title?: string | null,
+  folder_id?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  fields?: {
+    id?: string,
+    label: string,
+    value?: any,
+    type?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

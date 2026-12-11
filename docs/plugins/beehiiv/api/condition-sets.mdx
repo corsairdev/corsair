@@ -1,0 +1,115 @@
+---
+title: "beehiiv API: Condition Sets"
+sidebarTitle: "Condition Sets"
+description: "beehiiv API reference for Condition Sets: 2 `beehiiv.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [beehiiv API reference](/plugins/beehiiv/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`conditionSets.get`
+
+Get condition set &lt;Badge intent="info" minimal outlined&gt;OAuth Scope: condition_sets:read&lt;/Badge&gt;.
+
+**Risk:** `read`
+
+```ts
+await corsair.beehiiv.api.conditionSets.get({ publicationId: 'pub_00000000-0000-0000-0000-000000000000', conditionSetId: '1a3d9802-431a-521f-8a2e-dd1549323e21' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `publicationId` | `string` | Yes | The prefixed ID of the publication. |
+| `conditionSetId` | `string` | Yes | The UUID of the condition set object |
+| `expand[]` | `stats[] \| null` | No | Optionally expand the response to include additional data.&lt;br&gt; `stats` - Calculates and returns the active subscriber count for this condition set synchronously. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  status?: string | null,
+  created?: number | null,
+  updated?: number | null,
+  purpose?: string | null,
+  stats?: {
+    active_subscriber_count?: number | null
+  } | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`conditionSets.list`
+
+List condition sets &lt;Badge intent="info" minimal outlined&gt;OAuth Scope: condition_sets:read&lt;/Badge&gt;.
+
+**Risk:** `read`
+
+```ts
+await corsair.beehiiv.api.conditionSets.list({ publicationId: 'pub_00000000-0000-0000-0000-000000000000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `publicationId` | `string` | Yes | The prefixed ID of the publication. |
+| `limit` | `number \| null` | No | A limit on the number of objects to be returned. The limit can range between 1 and 100, and the default is 10. |
+| `cursor` | `string \| null` | No | **Cursor-based pagination (recommended)**: Use this opaque cursor token to fetch the next page of results. When provided, pagination will use cursor-based method which is more efficient and consistent than offset-based pagination. |
+| `page` | `number \| null` | No | **Offset-based pagination (deprecated)**: Page number for offset-based pagination. Please migrate to cursor-based pagination using the `cursor` parameter. If not specified, results 1-10 from page 1 will be returned. |
+| `purpose` | `dynamic_content \| null` | No | The purpose of the condition set, indicating its intended use. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | An array of condition sets. |
+| `limit` | `number \| null \| null` | No | The limit placed on the results. If no limit was specified in the request, this defaults to 10. |
+| `has_more` | `boolean \| null \| null` | No | **Cursor pagination only**: Indicates whether there are more results available after the current page. Only present when using cursor-based pagination. |
+| `next_cursor` | `string \| null \| null` | No | **Cursor pagination only**: The cursor token to use for fetching the next page of results. This will be null if has_more is false. Only present when using cursor-based pagination. |
+| `total_results` | `number \| null \| null` | No | The total number of results from all pages. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  status?: string | null,
+  created?: number | null,
+  updated?: number | null,
+  purpose?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

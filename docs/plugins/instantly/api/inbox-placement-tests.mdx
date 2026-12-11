@@ -1,0 +1,425 @@
+---
+title: "Instantly API: Inbox Placement Tests"
+sidebarTitle: "Inbox Placement Tests"
+description: "Instantly API reference for Inbox Placement Tests: 6 `instantly.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Instantly API reference](/plugins/instantly/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`inboxPlacementTests.create`
+
+Create an inbox placement test: a test email sent to seed inboxes to see where it lands (inbox, spam or a category tab). With sending_method 1, Instantly SENDS REAL EMAIL from the given accounts; with 2, you send it from outside Instantly
+
+**Risk:** `write`
+
+```ts
+await corsair.instantly.api.inboxPlacementTests.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name of the inbox placement test |
+| `delivery_mode` | `1 \| 2 \| null` | No | Whether to send emails one by one or all together; 1 One by one, 2 All together |
+| `description` | `string \| null` | No | Description of the inbox placement test |
+| `schedule` | `object` | No | Specifies the date and time when the automated inbox placement tests will be sent. |
+| `type` | `1 \| 2` | Yes | Whether the inbox placement test is a one-time test or an automated test |
+| `sending_method` | `1 \| 2` | Yes | Whether the inbox placement test will be sent from Instantly or from outside Instantly; 1 From Instantly, 2 From Outside Instantly |
+| `campaign_id` | `string \| null` | No | Campaign ID |
+| `email_subject` | `string` | Yes | Email subject of the inbox placement test |
+| `email_body` | `string` | Yes | Email body of the inbox placement test |
+| `emails` | `string[]` | Yes | Emails to send the inbox placement test to |
+| `test_code` | `string \| null` | No | Code for identifying inbox placement tests sent from outside Instantly. Use ptid_ followed by letters, numbers, hyphens, or underscores. When creating a test, the ptid_ prefix is added automatically if omitted. The full... |
+| `tags` | `string[] \| null` | No | List of tag IDs to use for sending emails |
+| `text_only` | `boolean \| null` | No | Disables open tracking |
+| `recipients_labels` | `object[]` | No | A list of email providers and their corresponding types to which emails will be sent. To retrieve the available options, use the `GET: /inbox-placement-tests/email-service-provider-options` endpoint |
+| `timestamp_next_run` | `string \| null` | No | Timestamp when the inbox placement test will run next |
+| `automations` | `object[] \| null` | No | Optional automations to trigger based on conditions |
+| `status` | `1 \| 2 \| 3 \| null` | No | Status of the inbox placement test; 1 Active, 2 Paused, 3 Completed |
+| `not_sending_status` | `daily_limits_hit \| other \| null` | No | Why the inbox placement test is currently not sending. It will be an empty string if there are no issues.; daily_limits_hit Daily limits hit, other Other reason |
+| `run_immediately` | `boolean` | No | Run the test immediately after creation, as well as on the schedule |
+
+<AccordionGroup>
+<Accordion title="schedule full type">
+
+```text
+{
+  days?: Record<string, boolean>,
+  timing?: {
+    from?: string
+  },
+  timezone?: Etc/GMT+12 | Etc/GMT+11 | Etc/GMT+10 | America/Anchorage | America/Dawson | America/Creston | America/Chihuahua | America/Boise | America/Belize | America/Chicago | America/Bahia_Banderas | America/Regina | America/Bogota | America/Detroit | America/Indiana/Marengo | America/Caracas | America/Asuncion | America/Glace_Bay | America/Campo_Grande | America/Anguilla | America/Santiago | America/St_Johns | America/Sao_Paulo | America/Argentina/La_Rioja | America/Araguaina | America/Godthab | America/Montevideo | America/Bahia | America/Noronha | America/Scoresbysund | Atlantic/Cape_Verde | Africa/Casablanca | America/Danmarkshavn | Europe/Isle_of_Man | Atlantic/Canary | Africa/Abidjan | Arctic/Longyearbyen | Europe/Belgrade | Africa/Ceuta | Europe/Sarajevo | Africa/Algiers | Africa/Windhoek | Asia/Nicosia | Asia/Beirut | Africa/Cairo | Asia/Damascus | Europe/Bucharest | Africa/Blantyre | Europe/Helsinki | Europe/Istanbul | Asia/Jerusalem | Africa/Tripoli | Asia/Amman | Asia/Baghdad | Europe/Kaliningrad | Asia/Aden | Africa/Addis_Ababa | Europe/Kirov | Europe/Astrakhan | Asia/Tehran | Asia/Dubai | Asia/Baku | Indian/Mahe | Asia/Tbilisi | Asia/Yerevan | Asia/Kabul | Antarctica/Mawson | Asia/Yekaterinburg | Asia/Karachi | Asia/Kolkata | Asia/Colombo | Asia/Kathmandu | Antarctica/Vostok | Asia/Dhaka | Asia/Rangoon | Antarctica/Davis | Asia/Novokuznetsk | Asia/Hong_Kong | Asia/Krasnoyarsk | Asia/Brunei | Australia/Perth | Asia/Taipei | Asia/Choibalsan | Asia/Irkutsk | Asia/Dili | Asia/Pyongyang | Australia/Adelaide | Australia/Darwin | Australia/Brisbane | Australia/Melbourne | Antarctica/DumontDUrville | Australia/Currie | Asia/Chita | Antarctica/Macquarie | Asia/Sakhalin | Pacific/Auckland | Etc/GMT-12 | Pacific/Fiji | Asia/Anadyr | Asia/Kamchatka | Etc/GMT-13 | Pacific/Apia | America/New_York | US/Eastern | America/Indiana/Indianapolis | America/Kentucky/Louisville | US/Central | America/Denver | US/Mountain | America/Phoenix | US/Arizona | US/Alaska | Pacific/Honolulu | US/Hawaii | America/Mexico_City | America/Lima | America/Argentina/Buenos_Aires | Europe/London | Europe/Dublin | Europe/Lisbon | Europe/Paris | Europe/Berlin | Europe/Madrid | Europe/Rome | Europe/Amsterdam | Europe/Brussels | Europe/Vienna | Europe/Zurich | Europe/Stockholm | Europe/Oslo | Europe/Copenhagen | Europe/Prague | Europe/Warsaw | Europe/Budapest | Europe/Athens | Europe/Kyiv | Europe/Kiev | Europe/Riga | Europe/Sofia | Europe/Moscow | Asia/Riyadh | Asia/Qatar | Asia/Kuwait | Asia/Tel_Aviv | Africa/Nairobi | Africa/Lagos | Africa/Johannesburg | Asia/Calcutta | Asia/Yangon | Asia/Bangkok | Asia/Jakarta | Asia/Ho_Chi_Minh | Asia/Singapore | Asia/Kuala_Lumpur | Asia/Shanghai | Asia/Manila | Asia/Tokyo | Asia/Seoul | Australia/Sydney | Australia/Canberra | Australia/Hobart | UTC | Etc/UTC | GMT | Etc/GMT
+}
+```
+</Accordion>
+
+<Accordion title="recipients_labels full type">
+
+```text
+{
+  region: string,
+  sub_region: string,
+  type: string,
+  esp: string
+}[]
+```
+</Accordion>
+
+<Accordion title="automations full type">
+
+```text
+{
+  when: Record<string, any>,
+  then: Record<string, any>
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  organization_id?: string | null,
+  name?: string | null,
+  delivery_mode?: number | null,
+  description?: string | null,
+  schedule?: Record<string, any> | null,
+  type?: number | null,
+  sending_method?: number | null,
+  campaign_id?: string | null,
+  email_subject?: string | null,
+  email_body?: string | null,
+  emails?: string[] | null,
+  test_code?: string | null,
+  tags?: string[] | null,
+  text_only?: boolean | null,
+  recipients?: string[] | null,
+  recipients_labels?: any[] | null,
+  timestamp_created?: string | null,
+  timestamp_next_run?: string | null,
+  automations?: any[] | null,
+  status?: number | null,
+  not_sending_status?: string | null
+} | {
+  parse_warning: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`inboxPlacementTests.delete`
+
+Delete an inbox placement test
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.instantly.api.inboxPlacementTests.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the item to delete |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  organization_id?: string | null,
+  name?: string | null,
+  delivery_mode?: number | null,
+  description?: string | null,
+  schedule?: Record<string, any> | null,
+  type?: number | null,
+  sending_method?: number | null,
+  campaign_id?: string | null,
+  email_subject?: string | null,
+  email_body?: string | null,
+  emails?: string[] | null,
+  test_code?: string | null,
+  tags?: string[] | null,
+  text_only?: boolean | null,
+  recipients?: string[] | null,
+  recipients_labels?: any[] | null,
+  timestamp_created?: string | null,
+  timestamp_next_run?: string | null,
+  automations?: any[] | null,
+  status?: number | null,
+  not_sending_status?: string | null
+} | {
+  parse_warning: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`inboxPlacementTests.get`
+
+Get one inbox placement test
+
+**Risk:** `read`
+
+```ts
+await corsair.instantly.api.inboxPlacementTests.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the requested item |
+| `with_metadata` | `boolean` | No | Whether to include additional metadata about the inbox placement test |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier for the inbox placement test |
+| `organization_id` | `string \| null` | No | Organization ID |
+| `name` | `string \| null` | No | Name of the inbox placement test |
+| `delivery_mode` | `number \| null` | No | Whether to send emails one by one or all together; 1 One by one, 2 All together |
+| `description` | `string \| null` | No | Description of the inbox placement test |
+| `schedule` | `Record<string, any> \| null` | No | Specifies the date and time when the automated inbox placement tests will be sent. |
+| `type` | `number \| null` | No | Whether the inbox placement test is a one-time test or an automated test |
+| `sending_method` | `number \| null` | No | Whether the inbox placement test will be sent from Instantly or from outside Instantly; 1 From Instantly, 2 From Outside Instantly |
+| `campaign_id` | `string \| null` | No | Campaign ID |
+| `email_subject` | `string \| null` | No | Email subject of the inbox placement test |
+| `email_body` | `string \| null` | No | Email body of the inbox placement test |
+| `emails` | `string[] \| null` | No | — |
+| `test_code` | `string \| null` | No | Code for identifying inbox placement tests sent from outside Instantly. Use ptid_ followed by letters, numbers, hyphens, or underscores.... |
+| `tags` | `string[] \| null` | No | — |
+| `text_only` | `boolean \| null` | No | Disables open tracking |
+| `recipients` | `string[] \| null` | No | — |
+| `recipients_labels` | `any[] \| null` | No | — |
+| `timestamp_created` | `string \| null` | No | Timestamp when the inbox placement test was created |
+| `timestamp_next_run` | `string \| null` | No | Timestamp when the inbox placement test will run next |
+| `automations` | `any[] \| null` | No | — |
+| `status` | `number \| null` | No | Status of the inbox placement test; 1 Active, 2 Paused, 3 Completed |
+| `not_sending_status` | `string \| null` | No | Why the inbox placement test is currently not sending. It will be an empty string if there are no issues.; daily_limits_hit Daily limits hit, other Other reason |
+| `metadata` | `Record<string, any> \| null` | No | Included only when the `with_metadata` parameter is `true`. Contains additional information about the inbox placement test as associated... |
+
+
+
+---
+
+## list
+
+`inboxPlacementTests.list`
+
+List inbox placement tests
+
+**Risk:** `read`
+
+```ts
+await corsair.instantly.api.inboxPlacementTests.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | The number of items to return |
+| `starting_after` | `string` | No | The ID of the last item in the previous page - used for pagination. You can use the value of the `next_starting_after` field from the previous response. |
+| `search` | `string` | No | — |
+| `status` | `1 \| 2 \| 3` | No | — |
+| `sort_order` | `asc \| desc` | No | Sort order for the results. Results are always sorted by id (which is timestamp-sorted due to UUIDv7). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `next_starting_after` | `string \| null` | No | Pass as starting_after to get the next page; absent on the last page |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null,
+  organization_id?: string | null,
+  name?: string | null,
+  delivery_mode?: number | null,
+  description?: string | null,
+  schedule?: Record<string, any> | null,
+  type?: number | null,
+  sending_method?: number | null,
+  campaign_id?: string | null,
+  email_subject?: string | null,
+  email_body?: string | null,
+  emails?: string[] | null,
+  test_code?: string | null,
+  tags?: string[] | null,
+  text_only?: boolean | null,
+  recipients?: string[] | null,
+  recipients_labels?: any[] | null,
+  timestamp_created?: string | null,
+  timestamp_next_run?: string | null,
+  automations?: any[] | null,
+  status?: number | null,
+  not_sending_status?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listEspOptions
+
+`inboxPlacementTests.listEspOptions`
+
+List the email providers an inbox placement test can send to (for recipients_labels)
+
+**Risk:** `read`
+
+```ts
+await corsair.instantly.api.inboxPlacementTests.listEspOptions({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  region?: string | null,
+  sub_region?: string | null,
+  type?: string | null,
+  esp?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`inboxPlacementTests.update`
+
+Rename an inbox placement test, change its schedule or automations, or pause or resume it
+
+**Risk:** `write`
+
+```ts
+await corsair.instantly.api.inboxPlacementTests.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the item to update |
+| `name` | `string` | No | Name of the inbox placement test |
+| `schedule` | `object` | No | Specifies the date and time when the automated inbox placement tests will be sent. |
+| `automations` | `object[] \| null` | No | Optional automations to trigger based on conditions |
+| `status` | `1 \| 2 \| 3 \| null` | No | Status of the inbox placement test; 1 Active, 2 Paused, 3 Completed |
+
+<AccordionGroup>
+<Accordion title="schedule full type">
+
+```text
+{
+  days?: Record<string, boolean>,
+  timing?: {
+    from?: string
+  },
+  timezone?: Etc/GMT+12 | Etc/GMT+11 | Etc/GMT+10 | America/Anchorage | America/Dawson | America/Creston | America/Chihuahua | America/Boise | America/Belize | America/Chicago | America/Bahia_Banderas | America/Regina | America/Bogota | America/Detroit | America/Indiana/Marengo | America/Caracas | America/Asuncion | America/Glace_Bay | America/Campo_Grande | America/Anguilla | America/Santiago | America/St_Johns | America/Sao_Paulo | America/Argentina/La_Rioja | America/Araguaina | America/Godthab | America/Montevideo | America/Bahia | America/Noronha | America/Scoresbysund | Atlantic/Cape_Verde | Africa/Casablanca | America/Danmarkshavn | Europe/Isle_of_Man | Atlantic/Canary | Africa/Abidjan | Arctic/Longyearbyen | Europe/Belgrade | Africa/Ceuta | Europe/Sarajevo | Africa/Algiers | Africa/Windhoek | Asia/Nicosia | Asia/Beirut | Africa/Cairo | Asia/Damascus | Europe/Bucharest | Africa/Blantyre | Europe/Helsinki | Europe/Istanbul | Asia/Jerusalem | Africa/Tripoli | Asia/Amman | Asia/Baghdad | Europe/Kaliningrad | Asia/Aden | Africa/Addis_Ababa | Europe/Kirov | Europe/Astrakhan | Asia/Tehran | Asia/Dubai | Asia/Baku | Indian/Mahe | Asia/Tbilisi | Asia/Yerevan | Asia/Kabul | Antarctica/Mawson | Asia/Yekaterinburg | Asia/Karachi | Asia/Kolkata | Asia/Colombo | Asia/Kathmandu | Antarctica/Vostok | Asia/Dhaka | Asia/Rangoon | Antarctica/Davis | Asia/Novokuznetsk | Asia/Hong_Kong | Asia/Krasnoyarsk | Asia/Brunei | Australia/Perth | Asia/Taipei | Asia/Choibalsan | Asia/Irkutsk | Asia/Dili | Asia/Pyongyang | Australia/Adelaide | Australia/Darwin | Australia/Brisbane | Australia/Melbourne | Antarctica/DumontDUrville | Australia/Currie | Asia/Chita | Antarctica/Macquarie | Asia/Sakhalin | Pacific/Auckland | Etc/GMT-12 | Pacific/Fiji | Asia/Anadyr | Asia/Kamchatka | Etc/GMT-13 | Pacific/Apia | America/New_York | US/Eastern | America/Indiana/Indianapolis | America/Kentucky/Louisville | US/Central | America/Denver | US/Mountain | America/Phoenix | US/Arizona | US/Alaska | Pacific/Honolulu | US/Hawaii | America/Mexico_City | America/Lima | America/Argentina/Buenos_Aires | Europe/London | Europe/Dublin | Europe/Lisbon | Europe/Paris | Europe/Berlin | Europe/Madrid | Europe/Rome | Europe/Amsterdam | Europe/Brussels | Europe/Vienna | Europe/Zurich | Europe/Stockholm | Europe/Oslo | Europe/Copenhagen | Europe/Prague | Europe/Warsaw | Europe/Budapest | Europe/Athens | Europe/Kyiv | Europe/Kiev | Europe/Riga | Europe/Sofia | Europe/Moscow | Asia/Riyadh | Asia/Qatar | Asia/Kuwait | Asia/Tel_Aviv | Africa/Nairobi | Africa/Lagos | Africa/Johannesburg | Asia/Calcutta | Asia/Yangon | Asia/Bangkok | Asia/Jakarta | Asia/Ho_Chi_Minh | Asia/Singapore | Asia/Kuala_Lumpur | Asia/Shanghai | Asia/Manila | Asia/Tokyo | Asia/Seoul | Australia/Sydney | Australia/Canberra | Australia/Hobart | UTC | Etc/UTC | GMT | Etc/GMT
+}
+```
+</Accordion>
+
+<Accordion title="automations full type">
+
+```text
+{
+  when: Record<string, any>,
+  then: Record<string, any>
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  organization_id?: string | null,
+  name?: string | null,
+  delivery_mode?: number | null,
+  description?: string | null,
+  schedule?: Record<string, any> | null,
+  type?: number | null,
+  sending_method?: number | null,
+  campaign_id?: string | null,
+  email_subject?: string | null,
+  email_body?: string | null,
+  emails?: string[] | null,
+  test_code?: string | null,
+  tags?: string[] | null,
+  text_only?: boolean | null,
+  recipients?: string[] | null,
+  recipients_labels?: any[] | null,
+  timestamp_created?: string | null,
+  timestamp_next_run?: string | null,
+  automations?: any[] | null,
+  status?: number | null,
+  not_sending_status?: string | null
+} | {
+  parse_warning: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

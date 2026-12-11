@@ -1,0 +1,300 @@
+---
+title: "LaunchDarkly API: Teams"
+sidebarTitle: "Teams"
+description: "LaunchDarkly API reference for Teams: 5 `launchdarkly.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [LaunchDarkly API reference](/plugins/launchdarkly/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`teams.create`
+
+Create a new team
+
+**Risk:** `write`
+
+```ts
+await corsair.launchdarkly.api.teams.create({ key: 'frontend-team', name: 'Frontend Team' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `description` | `string` | No | — |
+| `memberIDs` | `string[]` | No | — |
+| `customRoleKeys` | `string[]` | No | — |
+| `expand` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `description` | `string` | No | — |
+| `memberIDs` | `string[]` | No | — |
+| `customRoleKeys` | `string[]` | No | — |
+| `_creationDate` | `number` | No | — |
+| `_version` | `number` | No | — |
+| `_links` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string,
+  type?: string
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`teams.delete`
+
+Permanently delete a team
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.launchdarkly.api.teams.delete({ teamKey: 'legacy-team' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamKey` | `string` | Yes | — |
+
+
+
+**Output:** `void`
+
+
+---
+
+## get
+
+`teams.get`
+
+Get details of a team by key
+
+**Risk:** `read`
+
+```ts
+await corsair.launchdarkly.api.teams.get({ teamKey: 'frontend-team' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamKey` | `string` | Yes | — |
+| `expand` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `description` | `string` | No | — |
+| `memberIDs` | `string[]` | No | — |
+| `customRoleKeys` | `string[]` | No | — |
+| `_creationDate` | `number` | No | — |
+| `_version` | `number` | No | — |
+| `_links` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string,
+  type?: string
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`teams.list`
+
+List teams in the account
+
+**Risk:** `read`
+
+```ts
+await corsair.launchdarkly.api.teams.list({ limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `filter` | `string` | No | — |
+| `sort` | `string` | No | — |
+| `expand` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `totalCount` | `number` | No | — |
+| `_links` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  key: string,
+  name: string,
+  description?: string,
+  memberIDs?: string[],
+  customRoleKeys?: string[],
+  _creationDate?: number,
+  _version?: number,
+  _links?: Record<string, {
+    href?: string,
+    type?: string
+  }>
+}[]
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string,
+  type?: string
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`teams.update`
+
+Update a team via semantic instructions
+
+**Risk:** `write`
+
+```ts
+await corsair.launchdarkly.api.teams.update({
+	teamKey: 'frontend-team',
+	instructions: [{ kind: 'updateName', value: 'Frontend Core Team' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamKey` | `string` | Yes | — |
+| `instructions` | `object[]` | Yes | — |
+| `comment` | `string` | No | — |
+| `expand` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="instructions full type">
+
+```text
+(
+  {
+    kind: addCustomRoles | removeCustomRoles | addMembers | removeMembers | replaceMembers,
+    values: string[]
+  } | {
+    kind: updateDescription,
+    value: string
+  } | {
+    kind: updateName,
+    value: string
+  } | {
+    kind: addRoleAttribute,
+    key: string,
+    values: string[]
+  } | {
+    kind: removeRoleAttribute,
+    key: string
+  } | {
+    kind: updateRoleAttribute,
+    key: string,
+    values: string[]
+  } | {
+    kind: replaceRoleAttributes,
+    value: Record<string, string[]>
+  } | {
+    kind: addPermissionGrants | removePermissionGrants,
+    memberIDs: string[],
+    actionSet?: string,
+    actions?: string[]
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `description` | `string` | No | — |
+| `memberIDs` | `string[]` | No | — |
+| `customRoleKeys` | `string[]` | No | — |
+| `_creationDate` | `number` | No | — |
+| `_version` | `number` | No | — |
+| `_links` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string,
+  type?: string
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

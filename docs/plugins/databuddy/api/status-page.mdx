@@ -1,0 +1,781 @@
+---
+title: "Databuddy API: Status Page"
+sidebarTitle: "Status Page"
+description: "Databuddy API reference for Status Page: 21 `databuddy.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Databuddy API reference](/plugins/databuddy/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addMonitor
+
+`statusPage.addMonitor`
+
+Adds a monitor to a status page. Requires write:status_pages scope.
+
+**Risk:** `write`
+
+```ts
+await corsair.databuddy.api.statusPage.addMonitor({ statusPageId: 'page_123', uptimeScheduleId: 'schedule_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusPageId` | `string` | Yes | — |
+| `uptimeScheduleId` | `string` | Yes | — |
+
+
+
+**Output:** `any`
+
+
+---
+
+## create
+
+`statusPage.create`
+
+Creates a status page. Requires write:status_pages scope.
+
+**Risk:** `write`
+
+```ts
+await corsair.databuddy.api.statusPage.create({ name: 'Launch', slug: 'slug-1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `slug` | `string` | Yes | — |
+| `description` | `string` | No | — |
+| `logoUrl` | `string \| null` | No | — |
+| `faviconUrl` | `string \| null` | No | — |
+| `websiteUrl` | `string \| null` | No | — |
+| `supportUrl` | `string \| null` | No | — |
+| `theme` | `system \| light \| dark` | No | — |
+| `organizationId` | `string` | No | — |
+
+
+
+**Output:** `any`
+
+
+---
+
+## createAssetUploadUrl
+
+`statusPage.createAssetUploadUrl`
+
+Returns a short-lived presigned URL for uploading a status page logo or favicon. Requires write:status_pages scope.
+
+**Risk:** `write`
+
+```ts
+await corsair.databuddy.api.statusPage.createAssetUploadUrl({
+	asset: 'logo',
+	contentLength: 1,
+	contentType: 'image/jpeg',
+	organizationId: 'org_123',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asset` | `logo \| favicon` | Yes | — |
+| `contentLength` | `number` | Yes | — |
+| `contentType` | `image/jpeg \| image/png \| image/vnd.microsoft.icon \| image/webp \| image/x-icon` | Yes | — |
+| `organizationId` | `string` | Yes | — |
+
+
+
+**Output:** `any`
+
+
+---
+
+## createIncident
+
+`statusPage.createIncident`
+
+Creates a new status page incident. Requires write:status_pages scope. Publishes the incident on the public status page.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.databuddy.api.statusPage.createIncident({ statusPageId: 'page_123', title: 'API latency', message: 'We are looking into it.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusPageId` | `string` | Yes | — |
+| `title` | `string` | Yes | — |
+| `severity` | `minor \| major \| critical` | No | — |
+| `message` | `string` | Yes | — |
+| `affectedMonitors` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="affectedMonitors full type">
+
+```text
+{
+  statusPageMonitorId: string,
+  impact: degraded | down
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `any`
+
+
+---
+
+## customDomain
+
+`statusPage.customDomain`
+
+Returns the custom domain, the DNS records it needs, and whether each one is in place. Requires read:status_pages scope.
+
+**Risk:** `read`
+
+```ts
+await corsair.databuddy.api.statusPage.customDomain({ statusPageId: 'page_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusPageId` | `string` | Yes | — |
+
+
+
+**Output:** `any`
+
+
+---
+
+## delete
+
+`statusPage.delete`
+
+Deletes a status page. Requires write:status_pages scope.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.databuddy.api.statusPage.delete({ statusPageId: 'page_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusPageId` | `string` | Yes | — |
+
+
+
+**Output:** `any`
+
+
+---
+
+## deleteIncident
+
+`statusPage.deleteIncident`
+
+Deletes a status page incident. Requires write:status_pages scope.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.databuddy.api.statusPage.deleteIncident({ incidentId: 'incident_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `incidentId` | `string` | Yes | — |
+
+
+
+**Output:** `any`
+
+
+---
+
+## get
+
+`statusPage.get`
+
+Returns status page details including monitors. Requires read:status_pages scope.
+
+**Risk:** `read`
+
+```ts
+await corsair.databuddy.api.statusPage.get({ statusPageId: 'page_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusPageId` | `string` | Yes | — |
+
+
+
+**Output:** `any`
+
+
+---
+
+## getByDomain
+
+`statusPage.getByDomain`
+
+Get public status page by custom domain.
+
+**Risk:** `read`
+
+```ts
+await corsair.databuddy.api.statusPage.getByDomain({ hostname: 'status.example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hostname` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization` | `object` | No | — |
+| `statusPage` | `object` | No | — |
+| `overallStatus` | `string` | No | — |
+| `monitors` | `object[]` | No | — |
+| `incidents` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="organization full type">
+
+```text
+{
+  name?: string,
+  slug?: string,
+  logo?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="statusPage full type">
+
+```text
+{
+  name?: string,
+  description?: string | null,
+  customDomain?: string | null,
+  logoUrl?: string | null,
+  faviconUrl?: string | null,
+  websiteUrl?: string | null,
+  supportUrl?: string | null,
+  theme?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="monitors full type">
+
+```text
+{
+  id?: string,
+  statusPageMonitorId?: string,
+  name?: string,
+  domain?: string,
+  currentStatus?: string,
+  freshness?: string,
+  uptimePercentage?: number,
+  dailyData?: {
+    date?: string,
+    uptime_percentage?: number,
+    total_checks?: number,
+    successful_checks?: number,
+    downtime_seconds?: number,
+    avg_response_time?: number,
+    p95_response_time?: number
+  }[],
+  lastCheckedAt?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="incidents full type">
+
+```text
+{
+  id?: string,
+  title?: string,
+  status?: string,
+  severity?: string,
+  createdAt?: string,
+  resolvedAt?: string | null,
+  updates?: {
+    id?: string,
+    status?: string,
+    message?: string,
+    createdAt?: string
+  }[],
+  openDays?: string[],
+  affectedMonitors?: {
+    statusPageMonitorId?: string,
+    monitorName?: string,
+    impact?: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getBySlug
+
+`statusPage.getBySlug`
+
+Get public status page.
+
+**Risk:** `read`
+
+```ts
+await corsair.databuddy.api.statusPage.getBySlug({ slug: 'acme-status' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `slug` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization` | `object` | No | — |
+| `statusPage` | `object` | No | — |
+| `overallStatus` | `string` | No | — |
+| `monitors` | `object[]` | No | — |
+| `incidents` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="organization full type">
+
+```text
+{
+  name?: string,
+  slug?: string,
+  logo?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="statusPage full type">
+
+```text
+{
+  name?: string,
+  description?: string | null,
+  customDomain?: string | null,
+  logoUrl?: string | null,
+  faviconUrl?: string | null,
+  websiteUrl?: string | null,
+  supportUrl?: string | null,
+  theme?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="monitors full type">
+
+```text
+{
+  id?: string,
+  statusPageMonitorId?: string,
+  name?: string,
+  domain?: string,
+  currentStatus?: string,
+  freshness?: string,
+  uptimePercentage?: number,
+  dailyData?: {
+    date?: string,
+    uptime_percentage?: number,
+    total_checks?: number,
+    successful_checks?: number,
+    downtime_seconds?: number,
+    avg_response_time?: number,
+    p95_response_time?: number
+  }[],
+  lastCheckedAt?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="incidents full type">
+
+```text
+{
+  id?: string,
+  title?: string,
+  status?: string,
+  severity?: string,
+  createdAt?: string,
+  resolvedAt?: string | null,
+  updates?: {
+    id?: string,
+    status?: string,
+    message?: string,
+    createdAt?: string
+  }[],
+  openDays?: string[],
+  affectedMonitors?: {
+    statusPageMonitorId?: string,
+    monitorName?: string,
+    impact?: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`statusPage.list`
+
+Lists status pages for an organization. Requires read:status_pages scope.
+
+**Risk:** `read`
+
+```ts
+await corsair.databuddy.api.statusPage.list({ organizationId: 'org_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string` | Yes | — |
+
+
+
+**Output:** `any`
+
+
+---
+
+## listIncidents
+
+`statusPage.listIncidents`
+
+Lists incidents for a status page. Requires read:status_pages scope.
+
+**Risk:** `read`
+
+```ts
+await corsair.databuddy.api.statusPage.listIncidents({ statusPageId: 'page_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusPageId` | `string` | Yes | — |
+
+
+
+**Output:** `any`
+
+
+---
+
+## listPublic
+
+`statusPage.listPublic`
+
+List public status pages for sitemap generation.
+
+**Risk:** `read`
+
+```ts
+await corsair.databuddy.api.statusPage.listPublic({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  slug?: string,
+  updatedAt?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## removeMonitor
+
+`statusPage.removeMonitor`
+
+Removes a monitor from a status page. Requires write:status_pages scope.
+
+**Risk:** `write`
+
+```ts
+await corsair.databuddy.api.statusPage.removeMonitor({ statusPageId: 'page_123', uptimeScheduleId: 'schedule_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusPageId` | `string` | Yes | — |
+| `uptimeScheduleId` | `string` | Yes | — |
+
+
+
+**Output:** `any`
+
+
+---
+
+## reorderMonitors
+
+`statusPage.reorderMonitors`
+
+Sets the display order of every monitor on a status page. Requires write:status_pages scope.
+
+**Risk:** `write`
+
+```ts
+await corsair.databuddy.api.statusPage.reorderMonitors({
+	statusPageId: 'page_123',
+	monitorIds: ['page_monitor_123'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusPageId` | `string` | Yes | — |
+| `monitorIds` | `string[]` | Yes | — |
+
+
+
+**Output:** `any`
+
+
+---
+
+## setCustomDomain
+
+`statusPage.setCustomDomain`
+
+Sets the hostname a status page should be served on, or removes it when null. The domain serves the page only after verifyCustomDomain reports it active. Requires write:status_pages scope.
+
+**Risk:** `write`
+
+```ts
+await corsair.databuddy.api.statusPage.setCustomDomain({ statusPageId: 'page_123', hostname: 'status.example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusPageId` | `string` | Yes | — |
+| `hostname` | `string \| null` | Yes | — |
+
+
+
+**Output:** `any`
+
+
+---
+
+## transfer
+
+`statusPage.transfer`
+
+Transfers a status page to another organization. Requires write:status_pages scope on source and target.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.databuddy.api.statusPage.transfer({ statusPageId: 'page_123', targetOrganizationId: 'org_456' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusPageId` | `string` | Yes | — |
+| `targetOrganizationId` | `string` | Yes | — |
+| `includeMonitors` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | No | — |
+
+
+
+---
+
+## update
+
+`statusPage.update`
+
+Updates status page details. Requires write:status_pages scope.
+
+**Risk:** `write`
+
+```ts
+await corsair.databuddy.api.statusPage.update({ statusPageId: 'page_123', description: 'Status of Acme services' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | — |
+| `slug` | `string` | No | — |
+| `description` | `string` | No | — |
+| `logoUrl` | `string \| null` | No | — |
+| `faviconUrl` | `string \| null` | No | — |
+| `websiteUrl` | `string \| null` | No | — |
+| `supportUrl` | `string \| null` | No | — |
+| `theme` | `system \| light \| dark` | No | — |
+| `statusPageId` | `string` | Yes | — |
+
+
+
+**Output:** `any`
+
+
+---
+
+## updateIncident
+
+`statusPage.updateIncident`
+
+Posts an update to a status page incident. Requires write:status_pages scope. Publishes the update on the public status page.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.databuddy.api.statusPage.updateIncident({ incidentId: 'incident_123', status: 'investigating', message: 'We are looking into it.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `incidentId` | `string` | Yes | — |
+| `status` | `investigating \| identified \| monitoring \| resolved` | Yes | — |
+| `message` | `string` | Yes | — |
+
+
+
+**Output:** `any`
+
+
+---
+
+## updateMonitorSettings
+
+`statusPage.updateMonitorSettings`
+
+Updates visibility settings for a status page monitor. Requires write:status_pages scope.
+
+**Risk:** `write`
+
+```ts
+await corsair.databuddy.api.statusPage.updateMonitorSettings({ monitorId: 'page_monitor_123', hideUrl: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `monitorId` | `string` | Yes | — |
+| `displayName` | `string \| null` | No | — |
+| `hideUrl` | `boolean` | No | — |
+| `hideUptimePercentage` | `boolean` | No | — |
+| `hideLatency` | `boolean` | No | — |
+| `order` | `number` | No | — |
+
+
+
+**Output:** `any`
+
+
+---
+
+## verifyCustomDomain
+
+`statusPage.verifyCustomDomain`
+
+Checks the ownership TXT record and connects the custom domain. It goes live once its DNS points at Databuddy; until then the status is connecting. Requires write:status_pages scope.
+
+**Risk:** `write`
+
+```ts
+await corsair.databuddy.api.statusPage.verifyCustomDomain({ statusPageId: 'page_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusPageId` | `string` | Yes | — |
+
+
+
+**Output:** `any`
+
+
+---
+

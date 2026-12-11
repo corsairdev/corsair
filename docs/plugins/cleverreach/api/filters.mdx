@@ -1,0 +1,508 @@
+---
+title: "CleverReach API: Filters"
+sidebarTitle: "Filters"
+description: "CleverReach API reference for Filters: 10 `cleverreach.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [CleverReach API reference](/plugins/cleverreach/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`filters.create`
+
+Creates a saved filter (segment) in a group. `rules` are objects with `field` (email, source, registered, activated, an attribute name...), `logic` (eq, neq, sm, bg, isnull, notisnull, contains, begins, ends) and `condition`; `operator` AND (default) or OR combines them.
+
+**Risk:** `write`
+
+```ts
+await corsair.cleverreach.api.filters.create({
+	group_id: '1939',
+	name: 'Gmail readers',
+	operator: 'AND',
+	rules: [{ field: 'email', logic: 'contains', condition: '@gmail.com' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `string` | Yes | group ID |
+| `name` | `string` | Yes | name |
+| `rules` | `object[]` | Yes | Array of rules |
+| `operator` | `string` | No | default operator to use |
+| `description` | `string` | No | description |
+
+<AccordionGroup>
+<Accordion title="rules full type">
+
+```text
+{
+  field: string,
+  logic: string,
+  condition?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `description` | `any \| null` | No | — |
+| `id` | `any \| null` | No | — |
+| `name` | `any \| null` | No | — |
+| `rules` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="rules full type">
+
+```text
+{
+  condition?: any | null,
+  field?: any | null,
+  logic?: any | null,
+  operator?: any | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`filters.delete`
+
+Deletes a saved filter (segment) from a group. It can't be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.cleverreach.api.filters.delete({ group_id: '1939', filter_id: '23' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `string` | Yes | group ID |
+| `filter_id` | `string` | Yes | filter ID |
+
+
+
+**Output:** `boolean`
+
+
+---
+
+## get
+
+`filters.get`
+
+Returns one saved filter (segment) of a group with its rules and operator.
+
+**Risk:** `read`
+
+```ts
+await corsair.cleverreach.api.filters.get({ group_id: '1939', filter_id: '23' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `string` | Yes | Group ID |
+| `filter_id` | `string` | Yes | Filter ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `description` | `any \| null` | No | — |
+| `id` | `any \| null` | No | — |
+| `name` | `any \| null` | No | — |
+| `rules` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="rules full type">
+
+```text
+{
+  condition?: any | null,
+  field?: any | null,
+  logic?: any | null,
+  operator?: any | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCount
+
+`filters.getCount`
+
+Returns how many receivers of the group a saved filter matches.
+
+**Risk:** `read`
+
+```ts
+await corsair.cleverreach.api.filters.getCount({ filter_id: '23', group_id: '1939' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter_id` | `string` | Yes | Filter ID |
+| `group_id` | `string` | Yes | Group ID |
+
+
+
+**Output:** `string`
+
+
+---
+
+## getStats
+
+`filters.getStats`
+
+Returns a group's receiver statistics counted over the receivers a saved filter matches.
+
+**Risk:** `read`
+
+```ts
+await corsair.cleverreach.api.filters.getStats({ filter_id: '23', group_id: '1939' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter_id` | `string` | Yes | Filter ID |
+| `group_id` | `string` | Yes | Group ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `active_count` | `any \| null` | No | — |
+| `avg_points` | `any \| null` | No | — |
+| `bounce_count` | `any \| null` | No | — |
+| `inactive_count` | `any \| null` | No | — |
+| `quality` | `any \| null` | No | — |
+| `total_count` | `any \| null` | No | — |
+
+
+
+---
+
+## list
+
+`filters.list`
+
+Lists a group's saved filters (segments) with their names, rules and operator.
+
+**Risk:** `read`
+
+```ts
+await corsair.cleverreach.api.filters.list({ group_id: '1939' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  description?: any | null,
+  id?: any | null,
+  name?: any | null,
+  rules?: {
+    condition?: any | null,
+    field?: any | null,
+    logic?: any | null,
+    operator?: any | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listReceivers
+
+`filters.listReceivers`
+
+Lists the receivers a saved filter matches, with paging (`pagesize`, zero-based `page`).
+
+**Risk:** `read`
+
+```ts
+await corsair.cleverreach.api.filters.listReceivers({ group_id: '1939', filter_id: '23' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `string` | Yes | Group ID |
+| `filter_id` | `string` | Yes | Filter ID |
+| `pagesize` | `number` | No | Pagesize (max 5000) |
+| `page` | `number` | No | Page (zero-based) |
+| `type` | `all \| active \| inactive \| bounce` | No | Type |
+| `detail` | `number` | No | Detail depth (bitwise combinable) (0: none, 1: events, 2: orders, 4: tags) |
+| `email_list` | `string` | No | list of Receiver Emails's to filter for. comma separated like: "foo@bar.com,bar@foo.com,..." |
+| `id_list` | `string` | No | list of Receiver ID's to filter for. comma separated like: "123,633,5342" |
+| `order_by` | `string` | No | field to order by, append 'asc' or 'desc' with a space |
+| `last_id` | `number` | No | keyset paging: only receivers with an ID higher than this one, ordered by ID; page is ignored (default: 0 = off) |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  activated?: any | null,
+  active?: any | null,
+  attributes?: any | null,
+  bounced?: any | null,
+  click_rate?: any | null,
+  conversion_rate?: any | null,
+  deactivated?: any | null,
+  email?: any | null,
+  global_attributes?: any | null,
+  group_id?: any | null,
+  id?: any | null,
+  imported?: any | null,
+  last_client?: any | null,
+  last_ip?: any | null,
+  last_location?: any | null,
+  open_rate?: any | null,
+  points?: any | null,
+  registered?: any | null,
+  source?: any | null,
+  stars?: any | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## preview
+
+`filters.preview`
+
+Returns the receivers of `groups` that match `rules` without saving a filter: the rules take the same `field`, `logic` and `condition` as filters.create. Pages with `pagesize` and zero-based `page`.
+
+**Risk:** `read`
+
+```ts
+await corsair.cleverreach.api.filters.preview({
+	groups: ['1939'],
+	operator: 'AND',
+	rules: [{ field: 'email', logic: 'contains', condition: '@gotham.com' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rules` | `object[]` | Yes | Array of rules |
+| `groups` | `string[]` | Yes | Array of group IDs |
+| `operator` | `string` | No | the default operator to be used (default: AND) |
+| `orderby` | `string` | No | Order by given Field f.e. "registered DESC". only 1 possible |
+| `detail` | `number` | No | Detail depth (bitwise combinable) (0: none, 1: events, 2: orders, 4: tags) |
+| `pagesize` | `number` | No | Pagesize (default: 250) |
+| `page` | `number` | No | Page (default: 0) |
+| `mode` | `string` | No | Filter mode (e.g., 'active', 'inactive', 'bounce', 'softbounce', 'hardbounce') |
+| `last_id` | `number` | No | Keyset paging: only receivers with an ID higher than this one, ordered by ID; orderby and page are ignored (default: 0 = off) |
+
+<AccordionGroup>
+<Accordion title="rules full type">
+
+```text
+{
+  field: string,
+  logic: string,
+  condition?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  activated?: any | null,
+  active?: any | null,
+  attributes?: any | null,
+  bounced?: any | null,
+  click_rate?: any | null,
+  conversion_rate?: any | null,
+  deactivated?: any | null,
+  email?: any | null,
+  global_attributes?: any | null,
+  group_id?: any | null,
+  id?: any | null,
+  imported?: any | null,
+  last_client?: any | null,
+  last_ip?: any | null,
+  last_location?: any | null,
+  open_rate?: any | null,
+  points?: any | null,
+  registered?: any | null,
+  source?: any | null,
+  stars?: any | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## previewStats
+
+`filters.previewStats`
+
+Returns receiver statistics for `groups` filtered by `rules` without saving a filter (rules as in filters.create).
+
+**Risk:** `read`
+
+```ts
+await corsair.cleverreach.api.filters.previewStats({
+	groups: ['1939'],
+	operator: 'AND',
+	rules: [{ field: 'email', logic: 'contains', condition: '@gotham.com' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groups` | `string[]` | No | Array of group IDs |
+| `rules` | `object[]` | No | Array of filter rules |
+| `operator` | `string` | No | Default operator to combine rules (default: AND) |
+
+<AccordionGroup>
+<Accordion title="rules full type">
+
+```text
+{
+  field: string,
+  logic: string,
+  condition?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `active_count` | `any \| null` | No | — |
+| `avg_points` | `any \| null` | No | — |
+| `bounce_count` | `any \| null` | No | — |
+| `hardbounce_count` | `any \| null` | No | — |
+| `inactive_count` | `any \| null` | No | — |
+| `quality` | `any \| null` | No | — |
+| `softbounce_count` | `any \| null` | No | — |
+| `total_count` | `any \| null` | No | — |
+
+
+
+---
+
+## update
+
+`filters.update`
+
+Changes a saved filter's name, description, rules or operator; rules take the same `field`, `logic` and `condition` as filters.create.
+
+**Risk:** `write`
+
+```ts
+await corsair.cleverreach.api.filters.update({ group_id: '1939', filter_id: '23' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `string` | Yes | group ID |
+| `filter_id` | `string` | Yes | filter ID |
+| `name` | `string` | No | name |
+| `description` | `string` | No | description |
+| `rules` | `object[]` | No | Array of rules |
+| `operator` | `AND \| OR` | No | default operator to use |
+
+<AccordionGroup>
+<Accordion title="rules full type">
+
+```text
+{
+  field: string,
+  logic: string,
+  condition?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `any \| null` | No | — |
+| `success` | `any \| null` | No | — |
+
+
+
+---
+

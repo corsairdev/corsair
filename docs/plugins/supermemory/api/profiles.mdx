@@ -1,0 +1,319 @@
+---
+title: "Supermemory API: Profiles"
+sidebarTitle: "Profiles"
+description: "Supermemory API reference for Profiles: 4 `supermemory.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Supermemory API reference](/plugins/supermemory/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## buckets.delete
+
+`profiles.buckets.delete`
+
+Delete profile buckets. Remove profile categories created specifically for this namespace. Unknown names are safely ignored, while organization-wide buckets remain protected.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.supermemory.api.profiles.buckets.delete({
+	namespace: 'user_ada',
+	buckets: ['work_style'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `namespace` | `string` | Yes | The isolated namespace to search. This can be an ID for your user, a project ID, or any other identifier you wish to use to scope memories. |
+| `buckets` | `string[]` | Yes | Namespace-owned bucket names to delete. Organization-level buckets are protected and cannot be removed here. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `buckets` | `Record<string, string> \| null` | No | Effective bucket definitions keyed by name. Includes organization buckets and namespace-owned additions. |
+
+
+
+---
+
+## buckets.get
+
+`profiles.buckets.get`
+
+Get profile buckets. Inspect the profile taxonomy active in this namespace. The response combines organization-wide buckets with namespace-owned additions as a concise name-to-description map.
+
+**Risk:** `read`
+
+```ts
+await corsair.supermemory.api.profiles.buckets.get({ namespace: 'user_ada' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `namespace` | `string` | Yes | The isolated namespace to search. This can be an ID for your user, a project ID, or any other identifier you wish to use to scope memories. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `buckets` | `Record<string, string> \| null` | No | Effective bucket definitions keyed by name. Includes organization buckets and namespace-owned additions. |
+
+
+
+---
+
+## buckets.set
+
+`profiles.buckets.set`
+
+Add or update profile buckets. Teach Supermemory new ways to organize this namespace's profile, or refine how existing namespace-owned buckets are classified. Omitted buckets remain unchanged and organization-wide buckets stay protected.
+
+**Risk:** `write`
+
+```ts
+await corsair.supermemory.api.profiles.buckets.set({
+	namespace: 'user_ada',
+	buckets: { work_style: 'How the user likes to work and meet' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `namespace` | `string` | Yes | The isolated namespace to search. This can be an ID for your user, a project ID, or any other identifier you wish to use to scope memories. |
+| `buckets` | `Record<string, string>` | Yes | Namespace-owned bucket names mapped to descriptions that guide memory classification. Existing names are updated; new names are added. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `buckets` | `Record<string, string> \| null` | No | Effective bucket definitions keyed by name. Includes organization buckets and namespace-owned additions. |
+
+
+
+---
+
+## get
+
+`profiles.get`
+
+Get profile. Read a continuously maintained understanding of the subject represented by this namespace. Stable facts, evolving context, and selected custom buckets are returned together without requiring a search query.
+
+**Risk:** `read`
+
+```ts
+await corsair.supermemory.api.profiles.get({ namespace: 'user_ada' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `namespace` | `string` | Yes | The isolated namespace to search. This can be an ID for your user, a project ID, or any other identifier you wish to use to scope memories. |
+| `filter` | `object` | No | A type-safe metadata filter predicate or nested and/or expression. The API validates up to 5 levels of nesting. |
+| `buckets` | `string[]` | No | Custom buckets to return. Omit to return every effective bucket. |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  field: string,
+  operator: eq | neq,
+  value: string,
+  caseSensitive?: boolean
+} | {
+  field: string,
+  operator: eq | neq,
+  value: number | boolean
+} | {
+  field: string,
+  operator: gt | gte | lt | lte,
+  value: number
+} | {
+  field: string,
+  operator: contains | notContains,
+  value: string,
+  caseSensitive?: boolean
+} | {
+  field: string,
+  operator: arrayContains | arrayNotContains,
+  value: string
+} | {
+  operator: and,
+  operands: (
+    {
+      field: string,
+      operator: eq | neq,
+      value: string,
+      caseSensitive?: boolean
+    } | {
+      field: string,
+      operator: eq | neq,
+      value: number | boolean
+    } | {
+      field: string,
+      operator: gt | gte | lt | lte,
+      value: number
+    } | {
+      field: string,
+      operator: contains | notContains,
+      value: string,
+      caseSensitive?: boolean
+    } | {
+      field: string,
+      operator: arrayContains | arrayNotContains,
+      value: string
+    } | {
+      operator: and,
+      operands: (recursive)[]
+    } | {
+      operator: or,
+      operands: (
+        {
+          field: string,
+          operator: eq | neq,
+          value: string,
+          caseSensitive?: boolean
+        } | {
+          field: string,
+          operator: eq | neq,
+          value: number | boolean
+        } | {
+          field: string,
+          operator: gt | gte | lt | lte,
+          value: number
+        } | {
+          field: string,
+          operator: contains | notContains,
+          value: string,
+          caseSensitive?: boolean
+        } | {
+          field: string,
+          operator: arrayContains | arrayNotContains,
+          value: string
+        } | {
+          operator: and,
+          operands: (recursive)[]
+        } | {
+          operator: or,
+          operands: (recursive)[]
+        }
+      )[]
+    }
+  )[]
+} | {
+  operator: or,
+  operands: (
+    {
+      field: string,
+      operator: eq | neq,
+      value: string,
+      caseSensitive?: boolean
+    } | {
+      field: string,
+      operator: eq | neq,
+      value: number | boolean
+    } | {
+      field: string,
+      operator: gt | gte | lt | lte,
+      value: number
+    } | {
+      field: string,
+      operator: contains | notContains,
+      value: string,
+      caseSensitive?: boolean
+    } | {
+      field: string,
+      operator: arrayContains | arrayNotContains,
+      value: string
+    } | {
+      operator: and,
+      operands: (
+        {
+          field: string,
+          operator: eq | neq,
+          value: string,
+          caseSensitive?: boolean
+        } | {
+          field: string,
+          operator: eq | neq,
+          value: number | boolean
+        } | {
+          field: string,
+          operator: gt | gte | lt | lte,
+          value: number
+        } | {
+          field: string,
+          operator: contains | notContains,
+          value: string,
+          caseSensitive?: boolean
+        } | {
+          field: string,
+          operator: arrayContains | arrayNotContains,
+          value: string
+        } | {
+          operator: and,
+          operands: (recursive)[]
+        } | {
+          operator: or,
+          operands: (recursive)[]
+        }
+      )[]
+    } | {
+      operator: or,
+      operands: (recursive)[]
+    }
+  )[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profile` | `object \| null` | No | Continuously maintained understanding of the subject represented by this namespace |
+
+<AccordionGroup>
+<Accordion title="profile full type">
+
+```text
+{
+  static?: {
+    id?: string | null,
+    memory?: string | null
+  }[] | null,
+  dynamic?: {
+    id?: string | null,
+    memory?: string | null
+  }[] | null,
+  buckets?: Record<string, {
+    id?: string | null,
+    memory?: string | null
+  }[]> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

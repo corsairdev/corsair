@@ -1,0 +1,285 @@
+---
+title: "Phrase Strings API: Uploads"
+sidebarTitle: "Uploads"
+description: "Phrase Strings API reference for Uploads: 3 `phrase.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Phrase Strings API reference](/plugins/phrase/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`uploads.create`
+
+Upload a new language file. Creates necessary resources in your project. The upload is processed asynchronously: this endpoint returns `201 Created` once the file has been accepted and enqueued, not once processing has finished. Poll `GET /projects/{project_id}/uploads/{id}` and check the `state` field — `error` means processing failed (for example, an unparseable file or a `file_format` that doesn't match the file's actual content). Note: be aware of upload limits (https://support.phrase.com/hc/en-us/articles/8548271212188-Phrase-Strings-Limits#file-size-upload-limits-0-0).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.phrase.api.uploads.create({
+	project_id: '1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d',
+	file: { base64: 'eyJjaGVja291dCI6IHsidGl0bGUiOiAiS2Fzc2UifX0K', filename: 'de.json', contentType: 'application/json' },
+	file_format: 'nested_json',
+	locale_id: 'de',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Project ID |
+| `branch` | `string` | No | specify the branch to use |
+| `file` | `string \| object \| custom` | Yes | File to be imported |
+| `file_format` | `string` | Yes | File format of the uploaded file, given as a format's `api_name`. See our [Formats API Endpoint](/en/api/strings/formats/list-formats) for the full list of supported formats. Optional. When omitted, Phrase tries to auto-detect the format from the file's content. This is not always possible for JSON files, since several JSON-based formats (e.g. `json`, `simple_json`, `nested_json`) share the same structure. |
+| `locale_id` | `string` | Yes | Locale of the file's content. Can be the name or id of the locale. Preferred is id. |
+| `tags` | `string` | No | List of tags separated by comma to be associated with the new keys contained in the upload. |
+| `update_translations` | `boolean` | No | Indicates whether existing translations should be updated with the file content. |
+| `update_custom_metadata` | `boolean` | No | Determines whether to update custom metadata values when uploading a file. If set to true, existing metadata can be changed or removed. Passing an empty value deletes the corresponding metadata property. |
+| `update_translation_keys` | `boolean` | No | Pass `false` here to prevent new keys from being created and existing keys updated. |
+| `update_translations_on_source_match` | `boolean` | No | Update target translations only if the source translations of the uploaded multilingual file match the stored translations. |
+| `source_locale_id` | `string` | No | Specifies the source locale for multilingual files. Can be the name or id of the locale. Preferred is id. |
+| `update_descriptions` | `boolean` | No | Existing key descriptions will be updated with the file content. Empty descriptions overwrite existing descriptions. |
+| `convert_emoji` | `boolean` | No | This option is obsolete. Providing the option will cause a bad request error. |
+| `skip_upload_tags` | `boolean` | No | Indicates whether the upload should not create upload tags. |
+| `skip_unverification` | `boolean` | No | Indicates whether the upload should unverify updated translations. |
+| `file_encoding` | `string` | No | Enforces a specific encoding on the file contents. Valid options are "UTF-8", "UTF-16" and "ISO-8859-1". |
+| `locale_mapping` | `object` | No | Mapping between locale names and translation columns. Required in some formats like CSV or XLSX. |
+| `format_options` | `object` | No | Additional options available for specific formats. See our format guide for the [complete list](https://support.phrase.com/hc/en-us/articles/9652464547740-List-of-Supported-File-Types-Strings). |
+| `autotranslate` | `boolean` | No | If set, translations for the uploaded language will be fetched automatically. |
+| `verify_mentioned_translations` | `boolean` | No | Indicates whether all translations mentioned in the upload should be verified. |
+| `mark_reviewed` | `boolean` | No | Indicated whether the imported translations should be marked as reviewed. This setting is available if the review workflow is enabled for the project. |
+| `tag_only_affected_keys` | `boolean` | No | Indicates whether only keys affected (created or updated) by the upload should be tagged. The default is `false` |
+| `translation_key_prefix` | `string` | No | This prefix will be added to all uploaded translation key names to prevent collisions. Use a meaningful prefix related to your project or file to keep key names organized. |
+| `skip_automated_job_creation` | `boolean` | No | When `true`, the automation rules for the project will not fire for this upload, so no jobs are created as a side effect of importing this file. Defaults to `false`. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+
+<Accordion title="locale_mapping full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="format_options full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `filename` | `string \| null` | No | — |
+| `format` | `string \| null` | No | — |
+| `state` | `string \| null` | No | Processing state of the upload: `initialized`, `processing`, `success`, or `error`. `error` means processing failed — for example the file could not be parsed, or a provided `file_format` didn't match the file's actual content. Poll this field until it leaves `initialized`/`processing` to get the final outcome. |
+| `error_message` | `string \| null \| null` | No | A user-facing message explaining why the upload failed, or `null` if the upload did not fail. This message is intended for display only. Its wording may change at any time and it should not be parsed or relied upon programmatically. |
+| `tag` | `string \| null` | No | Unique tag of the upload |
+| `tags` | `string[] \| null` | No | List of tags that were assigned to the uploaded keys |
+| `url` | `string \| null` | No | The URL to the upload in Phrase Strings app. |
+| `user` | `object \| null` | No | — |
+| `summary` | `object \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  id?: string | null,
+  username?: string | null,
+  name?: string | null,
+  gravatar_uid?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="summary full type">
+
+```text
+{
+  locales_created?: number | null,
+  translation_keys_created?: number | null,
+  translation_keys_updated?: number | null,
+  translation_keys_unmentioned?: number | null,
+  translations_created?: number | null,
+  translations_updated?: number | null,
+  tags_created?: number | null,
+  translation_keys_ignored?: number | null,
+  processed_translations?: number | null,
+  upload_total_translations?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`uploads.get`
+
+View details and summary for a single upload. Use this endpoint to poll for the outcome of an upload created via `POST /projects/{project_id}/uploads` — check the `state` field.
+
+**Risk:** `read`
+
+```ts
+await corsair.phrase.api.uploads.get({ project_id: '1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d', id: '9f8e7d6c5b4a39281706f5e4d3c2b1a0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Project ID |
+| `id` | `string` | Yes | ID |
+| `branch` | `string` | No | specify the branch to use |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `filename` | `string \| null` | No | — |
+| `format` | `string \| null` | No | — |
+| `state` | `string \| null` | No | Processing state of the upload: `initialized`, `processing`, `success`, or `error`. `error` means processing failed — for example the file could not be parsed, or a provided `file_format` didn't match the file's actual content. Poll this field until it leaves `initialized`/`processing` to get the final outcome. |
+| `error_message` | `string \| null \| null` | No | A user-facing message explaining why the upload failed, or `null` if the upload did not fail. This message is intended for display only. Its wording may change at any time and it should not be parsed or relied upon programmatically. |
+| `tag` | `string \| null` | No | Unique tag of the upload |
+| `tags` | `string[] \| null` | No | List of tags that were assigned to the uploaded keys |
+| `url` | `string \| null` | No | The URL to the upload in Phrase Strings app. |
+| `user` | `object \| null` | No | — |
+| `summary` | `object \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  id?: string | null,
+  username?: string | null,
+  name?: string | null,
+  gravatar_uid?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="summary full type">
+
+```text
+{
+  locales_created?: number | null,
+  translation_keys_created?: number | null,
+  translation_keys_updated?: number | null,
+  translation_keys_unmentioned?: number | null,
+  translations_created?: number | null,
+  translations_updated?: number | null,
+  tags_created?: number | null,
+  translation_keys_ignored?: number | null,
+  processed_translations?: number | null,
+  upload_total_translations?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`uploads.list`
+
+List all uploads for the given project.
+
+**Risk:** `read`
+
+```ts
+await corsair.phrase.api.uploads.list({ project_id: '1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Project ID |
+| `page` | `number` | No | Page number |
+| `per_page` | `number` | No | Limit on the number of objects to be returned, between 1 and 100. 25 by default |
+| `branch` | `string` | No | specify the branch to use |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  filename?: string | null,
+  format?: string | null,
+  state?: string | null,
+  error_message?: string | null | null,
+  tag?: string | null,
+  tags?: string[] | null,
+  url?: string | null,
+  user?: {
+    id?: string | null,
+    username?: string | null,
+    name?: string | null,
+    gravatar_uid?: string | null
+  } | null,
+  summary?: {
+    locales_created?: number | null,
+    translation_keys_created?: number | null,
+    translation_keys_updated?: number | null,
+    translation_keys_unmentioned?: number | null,
+    translations_created?: number | null,
+    translations_updated?: number | null,
+    tags_created?: number | null,
+    translation_keys_ignored?: number | null,
+    processed_translations?: number | null,
+    upload_total_translations?: number | null
+  } | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

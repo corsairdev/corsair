@@ -1,0 +1,268 @@
+---
+title: "Zoho Projects API: Trash"
+sidebarTitle: "Trash"
+description: "Zoho Projects API reference for Trash: 5 `zohoprojects.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zoho Projects API reference](/plugins/zohoprojects/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## deleteRecords
+
+`trash.deleteRecords`
+
+Remove records from the recycle bin permanently.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohoprojects.api.trash.deleteRecords({ portal_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `body` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  module: string,
+  items?: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ZohoProjects accepted the call; it answered with no body. |
+
+
+
+---
+
+## emptyRecyleBin
+
+`trash.emptyRecyleBin`
+
+Delete all records from the recycle bin permanently.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohoprojects.api.trash.emptyRecyleBin({ portal_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+
+
+
+**Output:** `any`
+
+
+---
+
+## getTrashedRecords
+
+`trash.getTrashedRecords`
+
+Retrieve records that have been moved to the recycle bin.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohoprojects.api.trash.getTrashedRecords({ portal_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `page` | `number` | No | Enter the page number. |
+| `per_page` | `number` | No | Enter the number of entries to be displayed per page. |
+| `sort_by` | `string` | No | Enter the sort criteria. Accepted values: &lt;b&gt;trashed_time&lt;/b&gt; or &lt;b&gt;name&lt;/b&gt; |
+| `filter` | `object` | No | Enter the filter criteria. |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  criteria?: {
+    module?: string,
+    field_name?: string,
+    cfid?: string,
+    module_name?: string,
+    criteria_condition?: string,
+    value?: string[]
+  }[],
+  pattern?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_info` | `object \| null` | No | — |
+| `trash` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="page_info full type">
+
+```text
+{
+  per_page?: number | null,
+  has_next_page?: boolean | null,
+  count?: number | null,
+  page?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="trash full type">
+
+```text
+{
+  entity_type?: string | null,
+  module?: {
+    name?: string | null,
+    id?: string | null
+  } | null,
+  name?: string | null,
+  trashed_time?: string | null,
+  trashed_by?: {
+    zpuid?: string | null,
+    full_name?: string | null,
+    name?: string | null,
+    last_name?: string | null,
+    first_name?: string | null,
+    email?: string | null,
+    zuid?: number | null
+  } | null,
+  id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## moveRecordsToTrash
+
+`trash.moveRecordsToTrash`
+
+Move records to the recycle bin.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoprojects.api.trash.moveRecordsToTrash({ portal_id: '123456789', module: 'tasks' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `module` | `string` | Yes | Enter the module&lt;/br&gt; type. Accepted values: &lt;code&gt;phases&lt;/code&gt;,&lt;code&gt;tasklists&lt;/code&gt;,&lt;code&gt;tasks&lt;/code&gt;,&lt;code&gt;issues&lt;/code&gt; |
+| `items` | `string[]` | No | Enter the list of record IDs |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ZohoProjects accepted the call; it answered with no body. |
+
+
+
+---
+
+## restoreRecordsFromTrash
+
+`trash.restoreRecordsFromTrash`
+
+Restore records from the recycle bin.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoprojects.api.trash.restoreRecordsFromTrash({ portal_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `body` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  module: string,
+  items?: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  error?: {
+    status_code?: string | null,
+    method?: string | null,
+    error_type?: string | null,
+    details?: {
+      resources?: {
+        id?: string | null,
+        title?: string | null
+      }[] | null,
+      module_name?: string | null,
+      message?: string | null,
+      message_key?: string | null
+    }[] | null,
+    title?: string | null
+  }[] | null
+}[] | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

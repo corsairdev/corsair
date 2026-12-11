@@ -1,0 +1,3418 @@
+---
+title: "PingOne API: Device Authentication Policies"
+sidebarTitle: "Device Authentication Policies"
+description: "PingOne API reference for Device Authentication Policies: 6 `pingone.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [PingOne API reference](/plugins/pingone/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`deviceAuthenticationPolicies.create`
+
+Creates a new device authentication policy for the environment. Note: To create new MFA policies, you must have a license that includes MFA. Needs the PingOne permission `mfa:create:deviceAuthenticationPolicy`. The reference documents these request shapes: with remember me enabled.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pingone.api.deviceAuthenticationPolicies.create({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `environment` | `object` | No | — |
+| `name` | `string` | No | Device authentication policy's name. |
+| `newDeviceNotification` | `NONE \| EMAIL_THEN_SMS \| SMS_THEN_EMAIL` | No | Use `newDeviceNotification` to control whether a user should be notified if a new authentication method has been added to their account. Can take one of the following values: - `NONE` - don't notify the user when a new authentication method is added. - `EMAIL_THEN_SMS` - notify the user by email. If there is no email address in the user profile, notify the user by SMS. If there is no phone number either, don't notify the user. - `SMS_THEN_EMAIL` - notify the user by SMS. If there is no phone number in the user profile, notify the user by email. If there is no email address either, don't notify the user. If the parameter is not provided, the default value is `EMAIL_THEN_SMS`. |
+| `authentication` | `object` | No | An object that contains the device selection settings. |
+| `sms` | `object` | No | — |
+| `voice` | `object` | No | — |
+| `email` | `object` | No | — |
+| `fido2` | `object` | No | — |
+| `mobile` | `object` | No | Mobile device authentication policy settings. |
+| `totp` | `object` | No | TOTP device authentication policy settings. |
+| `default` | `boolean` | No | A boolean that specifies whether the policy is the default for the environment. |
+| `ignoreUserLock` | `boolean` | No | When applying an MFA policy, PingOne ordinarily checks if a user account is locked, and if so, prevents the user from authenticating. Set `ignoreUserLock` to `true` if you want PingOne to skip this account lock check. |
+| `blockDisabledUsers` | `boolean` | No | Set `blockDisabledUsers` to `true` if you want to add an additional security measure by ensuring that users whose accounts have been disabled cannot authenticate with MFA. |
+| `blockUsersWithDisabledMfa` | `boolean` | No | By default, if a user's MFA setting has been set to disabled, they are not able to authenticate. Set `blockUsersWithDisabledMfa` to `false` if you want to allow users to bypass MFA if their MFA setting has been disabled. |
+| `notificationsPolicy` | `object` | No | — |
+| `oathToken` | `object` | No | — |
+| `rememberMe` | `object` | No | Object used to specify that the MFA policy should include a "remember me" option so that users do not have to authenticate when accessing applications from a device they have used already. |
+| `whatsApp` | `object` | No | — |
+| `desktop` | `object` | No | — |
+| `yubikey` | `object` | No | — |
+| `migrationData` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="environment full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="authentication full type">
+
+```text
+{
+  deviceSelection: DEFAULT_TO_FIRST | PROMPT_TO_SELECT | ALWAYS_DISPLAY_DEVICES
+}
+```
+</Accordion>
+
+<Accordion title="sms full type">
+
+```text
+{
+  enabled: boolean,
+  pairingDisabled?: boolean,
+  otp: {
+    lifeTime: {
+      duration: number,
+      timeUnit: MINUTES | SECONDS
+    },
+    failure: {
+      count: number,
+      coolDown: {
+        duration: number,
+        timeUnit: MINUTES | SECONDS
+      }
+    },
+    otpLength?: number
+  },
+  promptForNicknameOnPairing?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="voice full type">
+
+```text
+{
+  enabled: boolean,
+  pairingDisabled?: boolean,
+  otp: {
+    lifeTime: {
+      duration: number,
+      timeUnit: MINUTES | SECONDS
+    },
+    failure: {
+      count: number,
+      coolDown: {
+        duration: number,
+        timeUnit: MINUTES | SECONDS
+      }
+    },
+    otpLength?: number
+  },
+  promptForNicknameOnPairing?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="email full type">
+
+```text
+{
+  enabled: boolean,
+  pairingDisabled?: boolean,
+  otp: {
+    lifeTime: {
+      duration: number,
+      timeUnit: MINUTES | SECONDS
+    },
+    failure: {
+      count: number,
+      coolDown: {
+        duration: number,
+        timeUnit: MINUTES | SECONDS
+      }
+    },
+    otpLength?: number
+  },
+  promptForNicknameOnPairing?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="fido2 full type">
+
+```text
+{
+  enabled: boolean,
+  failure?: {
+    count?: number,
+    coolDown?: {
+      duration?: number,
+      timeUnit?: MINUTES | SECONDS
+    }
+  },
+  pairingDisabled?: boolean,
+  fido2PolicyId?: string,
+  promptForNicknameOnPairing?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="mobile full type">
+
+```text
+{
+  enabled: boolean,
+  otp: {
+    failure: {
+      count: number,
+      coolDown: {
+        duration: number,
+        timeUnit: MINUTES | SECONDS
+      }
+    },
+    window?: {
+      stepSize: {
+        duration: number,
+        timeUnit: MINUTES | SECONDS
+      }
+    }
+  },
+  applications?: {
+    id: string,
+    type?: pingIdAppConfig,
+    push?: {
+      enabled: boolean,
+      numberMatching?: {
+        enabled: boolean
+      }
+    },
+    pushTimeout?: {
+      duration: number,
+      timeUnit: SECONDS
+    },
+    pairingKeyLifetime?: {
+      duration: number,
+      timeUnit: MINUTES | HOURS
+    },
+    pushLimit?: {
+      count?: number,
+      lockDuration?: {
+        duration: number,
+        timeUnit: MINUTES | SECONDS
+      },
+      timePeriod?: {
+        duration: number,
+        timeUnit: MINUTES | SECONDS
+      }
+    },
+    otp?: {
+      enabled: boolean
+    },
+    deviceAuthorization?: {
+      enabled: boolean,
+      extraVerification?: permissive | restrictive
+    },
+    autoEnrollment?: {
+      enabled: boolean
+    },
+    biometricsEnabled?: boolean,
+    pairingDisabled?: boolean,
+    integrityDetection?: permissive | restrictive,
+    ipPairingConfiguration?: {
+      anyIPAdress?: boolean,
+      onlyTheseIpAddresses?: string[]
+    },
+    newRequestDurationConfiguration?: {
+      deviceTimeout: {
+        duration: number,
+        timeUnit: SECONDS
+      },
+      totalTimeout: {
+        duration: number,
+        timeUnit: SECONDS
+      }
+    }
+  }[],
+  promptForNicknameOnPairing?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="totp full type">
+
+```text
+{
+  enabled: boolean,
+  pairingDisabled?: boolean,
+  otp: {
+    failure: {
+      count: number,
+      coolDown: {
+        duration: number,
+        timeUnit: MINUTES | SECONDS
+      }
+    }
+  },
+  passcodeGracePeriod?: number,
+  promptForNicknameOnPairing?: boolean,
+  uriParameters?: Record<string, string>
+}
+```
+</Accordion>
+
+<Accordion title="notificationsPolicy full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+
+<Accordion title="oathToken full type">
+
+```text
+{
+  enabled: boolean,
+  pairingDisabled?: boolean,
+  otp: {
+    failure: {
+      count: number,
+      coolDown: {
+        duration: number,
+        timeUnit: MINUTES | SECONDS
+      }
+    }
+  },
+  promptForNicknameOnPairing?: boolean,
+  pairingKeyLifetime?: {
+    duration: number,
+    timeUnit: MINUTES | SECONDS
+  }
+}
+```
+</Accordion>
+
+<Accordion title="rememberMe full type">
+
+```text
+{
+  web: {
+    enabled: boolean,
+    lifeTime: {
+      timeUnit?: MINUTES | HOURS | DAYS,
+      duration?: number
+    }
+  }
+}
+```
+</Accordion>
+
+<Accordion title="whatsApp full type">
+
+```text
+{
+  enabled: boolean,
+  pairingDisabled?: boolean,
+  otp: {
+    lifeTime: {
+      duration: number,
+      timeUnit: MINUTES | SECONDS
+    },
+    failure: {
+      count: number,
+      coolDown: {
+        duration: number,
+        timeUnit: MINUTES | SECONDS
+      }
+    },
+    otpLength?: number
+  },
+  promptForNicknameOnPairing?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="desktop full type">
+
+```text
+{
+  enabled: boolean,
+  pairingDisabled?: boolean,
+  otp: {
+    failure: {
+      count: number,
+      coolDown: {
+        duration: number,
+        timeUnit: MINUTES | SECONDS
+      }
+    }
+  },
+  promptForNicknameOnPairing?: boolean,
+  pairingKeyLifetime?: {
+    duration: number,
+    timeUnit: MINUTES | HOURS
+  }
+}
+```
+</Accordion>
+
+<Accordion title="yubikey full type">
+
+```text
+{
+  enabled: boolean,
+  pairingDisabled?: boolean,
+  otp: {
+    failure: {
+      count: number,
+      coolDown: {
+        duration: number,
+        timeUnit: MINUTES | SECONDS
+      }
+    }
+  },
+  promptForNicknameOnPairing?: boolean,
+  pairingKeyLifetime?: {
+    duration: number,
+    timeUnit: MINUTES | HOURS
+  }
+}
+```
+</Accordion>
+
+<Accordion title="migrationData full type">
+
+```text
+{
+  deviceAuthenticationPolicyId: string,
+  fido2PolicyId?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  _links?: {
+  } | null,
+  environment?: {
+    id?: string & string | null
+  } | null,
+  id?: string & string | null,
+  name?: string & string | null,
+  newDeviceNotification?: string & string | null,
+  authentication?: {
+    deviceSelection?: string & string | null
+  } | null,
+  sms?: {
+    enabled?: boolean & boolean | null,
+    pairingDisabled?: boolean & boolean | null,
+    otp?: {
+      lifeTime?: {
+        duration?: number & number | null,
+        timeUnit?: string & string | null
+      } | null,
+      failure?: {
+        count?: number & number | null,
+        coolDown?: {
+          duration?: number & number | null,
+          timeUnit?: string & string | null
+        } | null
+      } | null,
+      otpLength?: number & number | null
+    } | null,
+    promptForNicknameOnPairing?: boolean & boolean | null
+  } | null,
+  voice?: {
+    enabled?: boolean & boolean | null,
+    pairingDisabled?: boolean & boolean | null,
+    otp?: {
+      lifeTime?: {
+        duration?: number & number | null,
+        timeUnit?: string & string | null
+      } | null,
+      failure?: {
+        count?: number & number | null,
+        coolDown?: {
+          duration?: number & number | null,
+          timeUnit?: string & string | null
+        } | null
+      } | null,
+      otpLength?: number & number | null
+    } | null,
+    promptForNicknameOnPairing?: boolean & boolean | null
+  } | null,
+  email?: {
+    enabled?: boolean & boolean | null,
+    pairingDisabled?: boolean & boolean | null,
+    otp?: {
+      lifeTime?: {
+        duration?: number & number | null,
+        timeUnit?: string & string | null
+      } | null,
+      failure?: {
+        count?: number & number | null,
+        coolDown?: {
+          duration?: number & number | null,
+          timeUnit?: string & string | null
+        } | null
+      } | null,
+      otpLength?: number & number | null
+    } | null,
+    promptForNicknameOnPairing?: boolean & boolean | null
+  } | null,
+  fido2?: {
+    enabled?: boolean & boolean | null,
+    failure?: {
+      count?: number & number | null,
+      coolDown?: {
+        duration?: number & number | null,
+        timeUnit?: string & string | null
+      } | null
+    } | null,
+    pairingDisabled?: boolean & boolean | null,
+    fido2PolicyId?: string & string | null,
+    promptForNicknameOnPairing?: boolean & boolean | null
+  } | null,
+  mobile?: {
+    enabled?: boolean & boolean | null,
+    otp?: {
+      failure?: {
+        count?: number & number | null,
+        coolDown?: {
+          duration?: number & number | null,
+          timeUnit?: string & string | null
+        } | null
+      } | null,
+      window?: {
+        stepSize?: {
+          duration?: number & number | null,
+          timeUnit?: string & string | null
+        } | null
+      } | null
+    } | null,
+    applications?: {
+      id?: string | null,
+      type?: string | null,
+      push?: {
+        enabled?: boolean | null,
+        numberMatching?: {
+          enabled?: boolean | null
+        } | null
+      } | null,
+      pushTimeout?: {
+        duration?: number | null,
+        timeUnit?: string | null
+      } | null,
+      pairingKeyLifetime?: {
+        duration?: number | null,
+        timeUnit?: string | null
+      } | null,
+      pushLimit?: {
+        count?: number | null,
+        lockDuration?: {
+          duration?: number | null,
+          timeUnit?: string | null
+        } | null,
+        timePeriod?: {
+          duration?: number | null,
+          timeUnit?: string | null
+        } | null
+      } | null,
+      otp?: {
+        enabled?: boolean | null
+      } | null,
+      deviceAuthorization?: {
+        enabled?: boolean | null,
+        extraVerification?: string | null
+      } | null,
+      autoEnrollment?: {
+        enabled?: boolean | null
+      } | null,
+      biometricsEnabled?: boolean | null,
+      pairingDisabled?: boolean | null,
+      integrityDetection?: string | null,
+      ipPairingConfiguration?: {
+        anyIPAdress?: boolean | null,
+        onlyTheseIpAddresses?: string[] | null
+      } | null,
+      newRequestDurationConfiguration?: {
+        deviceTimeout?: {
+          duration?: number | null,
+          timeUnit?: string | null
+        } | null,
+        totalTimeout?: {
+          duration?: number | null,
+          timeUnit?: string | null
+        } | null
+      } | null
+    }[]& {
+      id?: string | null,
+      type?: string | null,
+      push?: {
+        enabled?: boolean | null,
+        numberMatching?: {
+          enabled?: boolean | null
+        } | null
+      } | null,
+      pushTimeout?: {
+        duration?: number | null,
+        timeUnit?: string | null
+      } | null,
+      pairingKeyLifetime?: {
+        duration?: number | null,
+        timeUnit?: string | null
+      } | null,
+      pushLimit?: {
+        count?: number | null,
+        lockDuration?: {
+          duration?: number | null,
+          timeUnit?: string | null
+        } | null,
+        timePeriod?: {
+          duration?: number | null,
+          timeUnit?: string | null
+        } | null
+      } | null,
+      otp?: {
+        enabled?: boolean | null
+      } | null,
+      deviceAuthorization?: {
+        enabled?: boolean | null,
+        extraVerification?: string | null
+      } | null,
+      autoEnrollment?: {
+        enabled?: boolean | null
+      } | null,
+      biometricsEnabled?: boolean | null,
+      pairingDisabled?: boolean | null,
+      integrityDetection?: string | null,
+      ipPairingConfiguration?: {
+        anyIPAdress?: boolean | null,
+        onlyTheseIpAddresses?: string[] | null
+      } | null,
+      newRequestDurationConfiguration?: {
+        deviceTimeout?: {
+          duration?: number | null,
+          timeUnit?: string | null
+        } | null,
+        totalTimeout?: {
+          duration?: number | null,
+          timeUnit?: string | null
+        } | null
+      } | null
+    }[] | null,
+    promptForNicknameOnPairing?: boolean & boolean | null
+  } | null,
+  totp?: {
+    enabled?: boolean & boolean | null,
+    pairingDisabled?: boolean & boolean | null,
+    otp?: {
+      failure?: {
+        count?: number & number | null,
+        coolDown?: {
+          duration?: number & number | null,
+          timeUnit?: string & string | null
+        } | null
+      } | null
+    } | null,
+    passcodeGracePeriod?: number & number | null,
+    promptForNicknameOnPairing?: boolean & boolean | null,
+    uriParameters?: {
+    } | null
+  } | null,
+  default?: boolean & boolean | null,
+  forSignOnPolicy?: boolean & boolean | null,
+  ignoreUserLock?: boolean & boolean | null,
+  blockDisabledUsers?: boolean & boolean | null,
+  blockUsersWithDisabledMfa?: boolean & boolean | null,
+  notificationsPolicy?: {
+    id?: string & string | null
+  } | null,
+  oathToken?: {
+    enabled?: boolean & boolean | null,
+    pairingDisabled?: boolean & boolean | null,
+    otp?: {
+      failure?: {
+        count?: number & number | null,
+        coolDown?: {
+          duration?: number & number | null,
+          timeUnit?: string & string | null
+        } | null
+      } | null
+    } | null,
+    promptForNicknameOnPairing?: boolean & boolean | null,
+    pairingKeyLifetime?: {
+      duration?: number & number | null,
+      timeUnit?: string & string | null
+    } | null
+  } | null,
+  rememberMe?: {
+    web?: {
+      enabled?: boolean & boolean | null,
+      lifeTime?: {
+        timeUnit?: string & string | null,
+        duration?: number & number | null
+      } | null
+    } | null
+  } | null,
+  updatedAt?: string & string | null,
+  whatsApp?: {
+    enabled?: boolean | null,
+    pairingDisabled?: boolean | null,
+    otp?: {
+      lifeTime?: {
+        duration?: number | null,
+        timeUnit?: string | null
+      } | null,
+      failure?: {
+        count?: number | null,
+        coolDown?: {
+          duration?: number | null,
+          timeUnit?: string | null
+        } | null
+      } | null,
+      otpLength?: number | null
+    } | null,
+    promptForNicknameOnPairing?: boolean | null
+  } | null,
+  desktop?: {
+    enabled?: boolean | null,
+    pairingDisabled?: boolean | null,
+    otp?: {
+      failure?: {
+        count?: number | null,
+        coolDown?: {
+          duration?: number | null,
+          timeUnit?: string | null
+        } | null
+      } | null
+    } | null,
+    promptForNicknameOnPairing?: boolean | null,
+    pairingKeyLifetime?: {
+      duration?: number | null,
+      timeUnit?: string | null
+    } | null
+  } | null,
+  yubikey?: {
+    enabled?: boolean | null,
+    pairingDisabled?: boolean | null,
+    otp?: {
+      failure?: {
+        count?: number | null,
+        coolDown?: {
+          duration?: number | null,
+          timeUnit?: string | null
+        } | null
+      } | null
+    } | null,
+    promptForNicknameOnPairing?: boolean | null,
+    pairingKeyLifetime?: {
+      duration?: number | null,
+      timeUnit?: string | null
+    } | null
+  } | null
+} | {
+  _links?: Record<string, {
+    href?: string | null
+  }> | null,
+  _embedded?: {
+    pushCredentials?: {
+      _links?: Record<string, {
+        href?: string | null
+      }> | null,
+      id?: string | null,
+      type?: string | null,
+      createdAt?: string | null,
+      updatedAt?: string | null
+    }[] | null,
+    deviceAuthenticationPolicies?: {
+      _links?: {
+      } | null,
+      environment?: {
+        id?: string & string | null
+      } | null,
+      id?: string & string | null,
+      name?: string & string | null,
+      newDeviceNotification?: string & string | null,
+      authentication?: {
+        deviceSelection?: string & string | null
+      } | null,
+      sms?: {
+        enabled?: boolean & boolean | null,
+        pairingDisabled?: boolean & boolean | null,
+        otp?: {
+          lifeTime?: {
+            duration?: number & number | null,
+            timeUnit?: string & string | null
+          } | null,
+          failure?: {
+            count?: number & number | null,
+            coolDown?: {
+              duration?: number & number | null,
+              timeUnit?: string & string | null
+            } | null
+          } | null,
+          otpLength?: number & number | null
+        } | null,
+        promptForNicknameOnPairing?: boolean & boolean | null
+      } | null,
+      voice?: {
+        enabled?: boolean & boolean | null,
+        pairingDisabled?: boolean & boolean | null,
+        otp?: {
+          lifeTime?: {
+            duration?: number & number | null,
+            timeUnit?: string & string | null
+          } | null,
+          failure?: {
+            count?: number & number | null,
+            coolDown?: {
+              duration?: number & number | null,
+              timeUnit?: string & string | null
+            } | null
+          } | null,
+          otpLength?: number & number | null
+        } | null,
+        promptForNicknameOnPairing?: boolean & boolean | null
+      } | null,
+      email?: {
+        enabled?: boolean & boolean | null,
+        pairingDisabled?: boolean & boolean | null,
+        otp?: {
+          lifeTime?: {
+            duration?: number & number | null,
+            timeUnit?: string & string | null
+          } | null,
+          failure?: {
+            count?: number & number | null,
+            coolDown?: {
+              duration?: number & number | null,
+              timeUnit?: string & string | null
+            } | null
+          } | null,
+          otpLength?: number & number | null
+        } | null,
+        promptForNicknameOnPairing?: boolean & boolean | null
+      } | null,
+      fido2?: {
+        enabled?: boolean & boolean | null,
+        failure?: {
+          count?: number & number | null,
+          coolDown?: {
+            duration?: number & number | null,
+            timeUnit?: string & string | null
+          } | null
+        } | null,
+        pairingDisabled?: boolean & boolean | null,
+        fido2PolicyId?: string & string | null,
+        promptForNicknameOnPairing?: boolean & boolean | null
+      } | null,
+      mobile?: {
+        enabled?: boolean & boolean | null,
+        otp?: {
+          failure?: {
+            count?: number & number | null,
+            coolDown?: {
+              duration?: number & number | null,
+              timeUnit?: string & string | null
+            } | null
+          } | null,
+          window?: {
+            stepSize?: {
+              duration?: number & number | null,
+              timeUnit?: string & string | null
+            } | null
+          } | null
+        } | null,
+        applications?: {
+          id?: string | null,
+          type?: string | null,
+          push?: {
+            enabled?: boolean | null,
+            numberMatching?: {
+              enabled?: boolean | null
+            } | null
+          } | null,
+          pushTimeout?: {
+            duration?: number | null,
+            timeUnit?: string | null
+          } | null,
+          pairingKeyLifetime?: {
+            duration?: number | null,
+            timeUnit?: string | null
+          } | null,
+          pushLimit?: {
+            count?: number | null,
+            lockDuration?: {
+              duration?: number | null,
+              timeUnit?: string | null
+            } | null,
+            timePeriod?: {
+              duration?: number | null,
+              timeUnit?: string | null
+            } | null
+          } | null,
+          otp?: {
+            enabled?: boolean | null
+          } | null,
+          deviceAuthorization?: {
+            enabled?: boolean | null,
+            extraVerification?: string | null
+          } | null,
+          autoEnrollment?: {
+            enabled?: boolean | null
+          } | null,
+          biometricsEnabled?: boolean | null,
+          pairingDisabled?: boolean | null,
+          integrityDetection?: string | null,
+          ipPairingConfiguration?: {
+            anyIPAdress?: boolean | null,
+            onlyTheseIpAddresses?: string[] | null
+          } | null,
+          newRequestDurationConfiguration?: {
+            deviceTimeout?: {
+              duration?: number | null,
+              timeUnit?: string | null
+            } | null,
+            totalTimeout?: {
+              duration?: number | null,
+              timeUnit?: string | null
+            } | null
+          } | null
+        }[]& {
+          id?: string | null,
+          type?: string | null,
+          push?: {
+            enabled?: boolean | null,
+            numberMatching?: {
+              enabled?: boolean | null
+            } | null
+          } | null,
+          pushTimeout?: {
+            duration?: number | null,
+            timeUnit?: string | null
+          } | null,
+          pairingKeyLifetime?: {
+            duration?: number | null,
+            timeUnit?: string | null
+          } | null,
+          pushLimit?: {
+            count?: number | null,
+            lockDuration?: {
+              duration?: number | null,
+              timeUnit?: string | null
+            } | null,
+            timePeriod?: {
+              duration?: number | null,
+              timeUnit?: string | null
+            } | null
+          } | null,
+          otp?: {
+            enabled?: boolean | null
+          } | null,
+          deviceAuthorization?: {
+            enabled?: boolean | null,
+            extraVerification?: string | null
+          } | null,
+          autoEnrollment?: {
+            enabled?: boolean | null
+          } | null,
+          biometricsEnabled?: boolean | null,
+          pairingDisabled?: boolean | null,
+          integrityDetection?: string | null,
+          ipPairingConfiguration?: {
+            anyIPAdress?: boolean | null,
+            onlyTheseIpAddresses?: string[] | null
+          } | null,
+          newRequestDurationConfiguration?: {
+            deviceTimeout?: {
+              duration?: number | null,
+              timeUnit?: string | null
+            } | null,
+            totalTimeout?: {
+              duration?: number | null,
+              timeUnit?: string | null
+            } | null
+          } | null
+        }[] | null,
+        promptForNicknameOnPairing?: boolean & boolean | null
+      } | null,
+      totp?: {
+        enabled?: boolean & boolean | null,
+        pairingDisabled?: boolean & boolean | null,
+        otp?: {
+          failure?: {
+            count?: number & number | null,
+            coolDown?: {
+              duration?: number & number | null,
+              timeUnit?: string & string | null
+            } | null
+          } | null
+        } | null,
+        passcodeGracePeriod?: number & number | null,
+        promptForNicknameOnPairing?: boolean & boolean | null,
+        uriParameters?: {
+        } | null
+      } | null,
+      default?: boolean & boolean | null,
+      forSignOnPolicy?: boolean & boolean | null,
+      ignoreUserLock?: boolean & boolean | null,
+      blockDisabledUsers?: boolean & boolean | null,
+      blockUsersWithDisabledMfa?: boolean & boolean | null,
+      notificationsPolicy?: {
+        id?: string & string | null
+      } | null,
+      oathToken?: {
+        enabled?: boolean & boolean | null,
+        pairingDisabled?: boolean & boolean | null,
+        otp?: {
+          failure?: {
+            count?: number & number | null,
+            coolDown?: {
+              duration?: number & number | null,
+              timeUnit?: string & string | null
+            } | null
+          } | null
+        } | null,
+        promptForNicknameOnPairing?: boolean & boolean | null,
+        pairingKeyLifetime?: {
+          duration?: number & number | null,
+          timeUnit?: string & string | null
+        } | null
+      } | null,
+      rememberMe?: {
+        web?: {
+          enabled?: boolean & boolean | null,
+          lifeTime?: {
+            timeUnit?: string & string | null,
+            duration?: number & number | null
+          } | null
+        } | null
+      } | null,
+      updatedAt?: string & string | null,
+      whatsApp?: {
+        enabled?: boolean | null,
+        pairingDisabled?: boolean | null,
+        otp?: {
+          lifeTime?: {
+            duration?: number | null,
+            timeUnit?: string | null
+          } | null,
+          failure?: {
+            count?: number | null,
+            coolDown?: {
+              duration?: number | null,
+              timeUnit?: string | null
+            } | null
+          } | null,
+          otpLength?: number | null
+        } | null,
+        promptForNicknameOnPairing?: boolean | null
+      } | null,
+      desktop?: {
+        enabled?: boolean | null,
+        pairingDisabled?: boolean | null,
+        otp?: {
+          failure?: {
+            count?: number | null,
+            coolDown?: {
+              duration?: number | null,
+              timeUnit?: string | null
+            } | null
+          } | null
+        } | null,
+        promptForNicknameOnPairing?: boolean | null,
+        pairingKeyLifetime?: {
+          duration?: number | null,
+          timeUnit?: string | null
+        } | null
+      } | null,
+      yubikey?: {
+        enabled?: boolean | null,
+        pairingDisabled?: boolean | null,
+        otp?: {
+          failure?: {
+            count?: number | null,
+            coolDown?: {
+              duration?: number | null,
+              timeUnit?: string | null
+            } | null
+          } | null
+        } | null,
+        promptForNicknameOnPairing?: boolean | null,
+        pairingKeyLifetime?: {
+          duration?: number | null,
+          timeUnit?: string | null
+        } | null
+      } | null
+    }[] | null,
+    fidoDevicesMetadata?: {
+    }[] | null,
+    fidoPolicies?: {
+      _links?: Record<string, {
+        href?: string | null
+      }> | null,
+      id?: string | null,
+      createdAt?: string | null,
+      updatedAt?: string | null,
+      _embedded?: {
+      } | null,
+      environment?: {
+        id?: string | null
+      } | null,
+      name?: string | null,
+      description?: string | null,
+      attestationRequirements?: string | null,
+      allowedAuthenticators?: {
+        id?: string | null
+      }[] | null,
+      enforceDuringAuthentication?: boolean | null,
+      default?: boolean | null,
+      residentKeyRequirement?: string | null
+    }[] | null,
+    fido2Policies?: {
+      _links?: Record<string, {
+        href?: string | null
+      }> | null,
+      id?: string | null,
+      environment?: {
+        id?: string | null
+      } | null,
+      createdAt?: string | null,
+      updatedAt?: string | null,
+      attestationRequirements?: string | null,
+      authenticatorAttachment?: string | null,
+      backupEligibility?: {
+        allow?: boolean | null,
+        enforceDuringAuthentication?: boolean | null
+      } | null,
+      default?: boolean | null,
+      description?: string | null,
+      deviceAuthenticationPolicies?: string[] | null,
+      deviceDisplayName?: string | null,
+      discoverableCredentials?: string | null,
+      mdsAuthenticatorsRequirements?: {
+        allowedAuthenticators?: {
+          id?: string | null
+        }[] | null,
+        enforceDuringAuthentication?: boolean | null,
+        option?: string | null
+      } | null,
+      name?: string | null,
+      publicKeyCredentialHints?: string[] | null,
+      relyingPartyId?: string | null,
+      userDisplayNameAttributes?: {
+        attributes?: {
+          name?: string | null,
+          subAttributes?: {
+            name?: string | null
+          }[] | null
+        }[] | null
+      } | null,
+      userPresenceTimeout?: {
+        duration?: number | null,
+        timeUnit?: string | null
+      } | null,
+      userVerification?: {
+        enforceDuringAuthentication?: boolean | null,
+        option?: string | null
+      } | null
+    }[] | null
+  } | null,
+  count?: number | null,
+  size?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`deviceAuthenticationPolicies.delete`
+
+Deletes the specified device authentication policy for the environment. Note: You cannot delete the default policy, or the sign on policy. When successful, the `DELETE` request returns a code `204 No Content` message. Needs the PingOne permission `mfa:delete:deviceAuthenticationPolicy`.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pingone.api.deviceAuthenticationPolicies.delete({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', deviceAuthenticationPolicyID: '09c49bc7-5aa3-5392-b1c4-4cba4c630d18' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `deviceAuthenticationPolicyID` | `string` | Yes | The ID of the device authentication policy. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | PingOne accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`deviceAuthenticationPolicies.get`
+
+Returns the specified device authentication policy for the environment. Needs the PingOne permission `mfa:read:deviceAuthenticationPolicy`.
+
+**Risk:** `read`
+
+```ts
+await corsair.pingone.api.deviceAuthenticationPolicies.get({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', deviceAuthenticationPolicyID: '09c49bc7-5aa3-5392-b1c4-4cba4c630d18' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `deviceAuthenticationPolicyID` | `string` | Yes | The ID of the device authentication policy. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `environment` | `object \| null` | No | — |
+| `id` | `string & string \| null` | No | — |
+| `name` | `string & string \| null` | No | — |
+| `newDeviceNotification` | `string & string \| null` | No | — |
+| `authentication` | `object \| null` | No | — |
+| `sms` | `object \| null` | No | — |
+| `voice` | `object \| null` | No | — |
+| `email` | `object \| null` | No | — |
+| `fido2` | `object \| null` | No | — |
+| `mobile` | `object \| null` | No | — |
+| `totp` | `object \| null` | No | — |
+| `default` | `boolean & boolean \| null` | No | — |
+| `forSignOnPolicy` | `boolean & boolean \| null` | No | — |
+| `ignoreUserLock` | `boolean & boolean \| null` | No | — |
+| `blockDisabledUsers` | `boolean & boolean \| null` | No | — |
+| `blockUsersWithDisabledMfa` | `boolean & boolean \| null` | No | — |
+| `notificationsPolicy` | `object \| null` | No | — |
+| `oathToken` | `object \| null` | No | — |
+| `rememberMe` | `object \| null` | No | — |
+| `updatedAt` | `string & string \| null` | No | — |
+| `whatsApp` | `object \| null` | No | — |
+| `desktop` | `object \| null` | No | — |
+| `yubikey` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="environment full type">
+
+```text
+{
+  id?: string & string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="authentication full type">
+
+```text
+{
+  deviceSelection?: string & string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sms full type">
+
+```text
+{
+  enabled?: boolean & boolean | null,
+  pairingDisabled?: boolean & boolean | null,
+  otp?: {
+    lifeTime?: {
+      duration?: number & number | null,
+      timeUnit?: string & string | null
+    } | null,
+    failure?: {
+      count?: number & number | null,
+      coolDown?: {
+        duration?: number & number | null,
+        timeUnit?: string & string | null
+      } | null
+    } | null,
+    otpLength?: number & number | null
+  } | null,
+  promptForNicknameOnPairing?: boolean & boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="voice full type">
+
+```text
+{
+  enabled?: boolean & boolean | null,
+  pairingDisabled?: boolean & boolean | null,
+  otp?: {
+    lifeTime?: {
+      duration?: number & number | null,
+      timeUnit?: string & string | null
+    } | null,
+    failure?: {
+      count?: number & number | null,
+      coolDown?: {
+        duration?: number & number | null,
+        timeUnit?: string & string | null
+      } | null
+    } | null,
+    otpLength?: number & number | null
+  } | null,
+  promptForNicknameOnPairing?: boolean & boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="email full type">
+
+```text
+{
+  enabled?: boolean & boolean | null,
+  pairingDisabled?: boolean & boolean | null,
+  otp?: {
+    lifeTime?: {
+      duration?: number & number | null,
+      timeUnit?: string & string | null
+    } | null,
+    failure?: {
+      count?: number & number | null,
+      coolDown?: {
+        duration?: number & number | null,
+        timeUnit?: string & string | null
+      } | null
+    } | null,
+    otpLength?: number & number | null
+  } | null,
+  promptForNicknameOnPairing?: boolean & boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="fido2 full type">
+
+```text
+{
+  enabled?: boolean & boolean | null,
+  failure?: {
+    count?: number & number | null,
+    coolDown?: {
+      duration?: number & number | null,
+      timeUnit?: string & string | null
+    } | null
+  } | null,
+  pairingDisabled?: boolean & boolean | null,
+  fido2PolicyId?: string & string | null,
+  promptForNicknameOnPairing?: boolean & boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="mobile full type">
+
+```text
+{
+  enabled?: boolean & boolean | null,
+  otp?: {
+    failure?: {
+      count?: number & number | null,
+      coolDown?: {
+        duration?: number & number | null,
+        timeUnit?: string & string | null
+      } | null
+    } | null,
+    window?: {
+      stepSize?: {
+        duration?: number & number | null,
+        timeUnit?: string & string | null
+      } | null
+    } | null
+  } | null,
+  applications?: {
+    id?: string | null,
+    type?: string | null,
+    push?: {
+      enabled?: boolean | null,
+      numberMatching?: {
+        enabled?: boolean | null
+      } | null
+    } | null,
+    pushTimeout?: {
+      duration?: number | null,
+      timeUnit?: string | null
+    } | null,
+    pairingKeyLifetime?: {
+      duration?: number | null,
+      timeUnit?: string | null
+    } | null,
+    pushLimit?: {
+      count?: number | null,
+      lockDuration?: {
+        duration?: number | null,
+        timeUnit?: string | null
+      } | null,
+      timePeriod?: {
+        duration?: number | null,
+        timeUnit?: string | null
+      } | null
+    } | null,
+    otp?: {
+      enabled?: boolean | null
+    } | null,
+    deviceAuthorization?: {
+      enabled?: boolean | null,
+      extraVerification?: string | null
+    } | null,
+    autoEnrollment?: {
+      enabled?: boolean | null
+    } | null,
+    biometricsEnabled?: boolean | null,
+    pairingDisabled?: boolean | null,
+    integrityDetection?: string | null,
+    ipPairingConfiguration?: {
+      anyIPAdress?: boolean | null,
+      onlyTheseIpAddresses?: string[] | null
+    } | null,
+    newRequestDurationConfiguration?: {
+      deviceTimeout?: {
+        duration?: number | null,
+        timeUnit?: string | null
+      } | null,
+      totalTimeout?: {
+        duration?: number | null,
+        timeUnit?: string | null
+      } | null
+    } | null
+  }[]& {
+    id?: string | null,
+    type?: string | null,
+    push?: {
+      enabled?: boolean | null,
+      numberMatching?: {
+        enabled?: boolean | null
+      } | null
+    } | null,
+    pushTimeout?: {
+      duration?: number | null,
+      timeUnit?: string | null
+    } | null,
+    pairingKeyLifetime?: {
+      duration?: number | null,
+      timeUnit?: string | null
+    } | null,
+    pushLimit?: {
+      count?: number | null,
+      lockDuration?: {
+        duration?: number | null,
+        timeUnit?: string | null
+      } | null,
+      timePeriod?: {
+        duration?: number | null,
+        timeUnit?: string | null
+      } | null
+    } | null,
+    otp?: {
+      enabled?: boolean | null
+    } | null,
+    deviceAuthorization?: {
+      enabled?: boolean | null,
+      extraVerification?: string | null
+    } | null,
+    autoEnrollment?: {
+      enabled?: boolean | null
+    } | null,
+    biometricsEnabled?: boolean | null,
+    pairingDisabled?: boolean | null,
+    integrityDetection?: string | null,
+    ipPairingConfiguration?: {
+      anyIPAdress?: boolean | null,
+      onlyTheseIpAddresses?: string[] | null
+    } | null,
+    newRequestDurationConfiguration?: {
+      deviceTimeout?: {
+        duration?: number | null,
+        timeUnit?: string | null
+      } | null,
+      totalTimeout?: {
+        duration?: number | null,
+        timeUnit?: string | null
+      } | null
+    } | null
+  }[] | null,
+  promptForNicknameOnPairing?: boolean & boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="totp full type">
+
+```text
+{
+  enabled?: boolean & boolean | null,
+  pairingDisabled?: boolean & boolean | null,
+  otp?: {
+    failure?: {
+      count?: number & number | null,
+      coolDown?: {
+        duration?: number & number | null,
+        timeUnit?: string & string | null
+      } | null
+    } | null
+  } | null,
+  passcodeGracePeriod?: number & number | null,
+  promptForNicknameOnPairing?: boolean & boolean | null,
+  uriParameters?: {
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="notificationsPolicy full type">
+
+```text
+{
+  id?: string & string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="oathToken full type">
+
+```text
+{
+  enabled?: boolean & boolean | null,
+  pairingDisabled?: boolean & boolean | null,
+  otp?: {
+    failure?: {
+      count?: number & number | null,
+      coolDown?: {
+        duration?: number & number | null,
+        timeUnit?: string & string | null
+      } | null
+    } | null
+  } | null,
+  promptForNicknameOnPairing?: boolean & boolean | null,
+  pairingKeyLifetime?: {
+    duration?: number & number | null,
+    timeUnit?: string & string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="rememberMe full type">
+
+```text
+{
+  web?: {
+    enabled?: boolean & boolean | null,
+    lifeTime?: {
+      timeUnit?: string & string | null,
+      duration?: number & number | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="whatsApp full type">
+
+```text
+{
+  enabled?: boolean | null,
+  pairingDisabled?: boolean | null,
+  otp?: {
+    lifeTime?: {
+      duration?: number | null,
+      timeUnit?: string | null
+    } | null,
+    failure?: {
+      count?: number | null,
+      coolDown?: {
+        duration?: number | null,
+        timeUnit?: string | null
+      } | null
+    } | null,
+    otpLength?: number | null
+  } | null,
+  promptForNicknameOnPairing?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="desktop full type">
+
+```text
+{
+  enabled?: boolean | null,
+  pairingDisabled?: boolean | null,
+  otp?: {
+    failure?: {
+      count?: number | null,
+      coolDown?: {
+        duration?: number | null,
+        timeUnit?: string | null
+      } | null
+    } | null
+  } | null,
+  promptForNicknameOnPairing?: boolean | null,
+  pairingKeyLifetime?: {
+    duration?: number | null,
+    timeUnit?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="yubikey full type">
+
+```text
+{
+  enabled?: boolean | null,
+  pairingDisabled?: boolean | null,
+  otp?: {
+    failure?: {
+      count?: number | null,
+      coolDown?: {
+        duration?: number | null,
+        timeUnit?: string | null
+      } | null
+    } | null
+  } | null,
+  promptForNicknameOnPairing?: boolean | null,
+  pairingKeyLifetime?: {
+    duration?: number | null,
+    timeUnit?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`deviceAuthenticationPolicies.list`
+
+Returns all the device authentication policies for the environment. Needs the PingOne permission `mfa:read:deviceAuthenticationPolicy`.
+
+**Risk:** `read`
+
+```ts
+await corsair.pingone.api.deviceAuthenticationPolicies.list({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `_embedded` | `object \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `size` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="_embedded full type">
+
+```text
+{
+  deviceAuthenticationPolicies?: {
+    _links?: {
+    } | null,
+    environment?: {
+      id?: string & string | null
+    } | null,
+    id?: string & string | null,
+    name?: string & string | null,
+    newDeviceNotification?: string & string | null,
+    authentication?: {
+      deviceSelection?: string & string | null
+    } | null,
+    sms?: {
+      enabled?: boolean & boolean | null,
+      pairingDisabled?: boolean & boolean | null,
+      otp?: {
+        lifeTime?: {
+          duration?: number & number | null,
+          timeUnit?: string & string | null
+        } | null,
+        failure?: {
+          count?: number & number | null,
+          coolDown?: {
+            duration?: number & number | null,
+            timeUnit?: string & string | null
+          } | null
+        } | null,
+        otpLength?: number & number | null
+      } | null,
+      promptForNicknameOnPairing?: boolean & boolean | null
+    } | null,
+    voice?: {
+      enabled?: boolean & boolean | null,
+      pairingDisabled?: boolean & boolean | null,
+      otp?: {
+        lifeTime?: {
+          duration?: number & number | null,
+          timeUnit?: string & string | null
+        } | null,
+        failure?: {
+          count?: number & number | null,
+          coolDown?: {
+            duration?: number & number | null,
+            timeUnit?: string & string | null
+          } | null
+        } | null,
+        otpLength?: number & number | null
+      } | null,
+      promptForNicknameOnPairing?: boolean & boolean | null
+    } | null,
+    email?: {
+      enabled?: boolean & boolean | null,
+      pairingDisabled?: boolean & boolean | null,
+      otp?: {
+        lifeTime?: {
+          duration?: number & number | null,
+          timeUnit?: string & string | null
+        } | null,
+        failure?: {
+          count?: number & number | null,
+          coolDown?: {
+            duration?: number & number | null,
+            timeUnit?: string & string | null
+          } | null
+        } | null,
+        otpLength?: number & number | null
+      } | null,
+      promptForNicknameOnPairing?: boolean & boolean | null
+    } | null,
+    fido2?: {
+      enabled?: boolean & boolean | null,
+      failure?: {
+        count?: number & number | null,
+        coolDown?: {
+          duration?: number & number | null,
+          timeUnit?: string & string | null
+        } | null
+      } | null,
+      pairingDisabled?: boolean & boolean | null,
+      fido2PolicyId?: string & string | null,
+      promptForNicknameOnPairing?: boolean & boolean | null
+    } | null,
+    mobile?: {
+      enabled?: boolean & boolean | null,
+      otp?: {
+        failure?: {
+          count?: number & number | null,
+          coolDown?: {
+            duration?: number & number | null,
+            timeUnit?: string & string | null
+          } | null
+        } | null,
+        window?: {
+          stepSize?: {
+            duration?: number & number | null,
+            timeUnit?: string & string | null
+          } | null
+        } | null
+      } | null,
+      applications?: {
+        id?: string | null,
+        type?: string | null,
+        push?: {
+          enabled?: boolean | null,
+          numberMatching?: {
+            enabled?: boolean | null
+          } | null
+        } | null,
+        pushTimeout?: {
+          duration?: number | null,
+          timeUnit?: string | null
+        } | null,
+        pairingKeyLifetime?: {
+          duration?: number | null,
+          timeUnit?: string | null
+        } | null,
+        pushLimit?: {
+          count?: number | null,
+          lockDuration?: {
+            duration?: number | null,
+            timeUnit?: string | null
+          } | null,
+          timePeriod?: {
+            duration?: number | null,
+            timeUnit?: string | null
+          } | null
+        } | null,
+        otp?: {
+          enabled?: boolean | null
+        } | null,
+        deviceAuthorization?: {
+          enabled?: boolean | null,
+          extraVerification?: string | null
+        } | null,
+        autoEnrollment?: {
+          enabled?: boolean | null
+        } | null,
+        biometricsEnabled?: boolean | null,
+        pairingDisabled?: boolean | null,
+        integrityDetection?: string | null,
+        ipPairingConfiguration?: {
+          anyIPAdress?: boolean | null,
+          onlyTheseIpAddresses?: string[] | null
+        } | null,
+        newRequestDurationConfiguration?: {
+          deviceTimeout?: {
+            duration?: number | null,
+            timeUnit?: string | null
+          } | null,
+          totalTimeout?: {
+            duration?: number | null,
+            timeUnit?: string | null
+          } | null
+        } | null
+      }[]& {
+        id?: string | null,
+        type?: string | null,
+        push?: {
+          enabled?: boolean | null,
+          numberMatching?: {
+            enabled?: boolean | null
+          } | null
+        } | null,
+        pushTimeout?: {
+          duration?: number | null,
+          timeUnit?: string | null
+        } | null,
+        pairingKeyLifetime?: {
+          duration?: number | null,
+          timeUnit?: string | null
+        } | null,
+        pushLimit?: {
+          count?: number | null,
+          lockDuration?: {
+            duration?: number | null,
+            timeUnit?: string | null
+          } | null,
+          timePeriod?: {
+            duration?: number | null,
+            timeUnit?: string | null
+          } | null
+        } | null,
+        otp?: {
+          enabled?: boolean | null
+        } | null,
+        deviceAuthorization?: {
+          enabled?: boolean | null,
+          extraVerification?: string | null
+        } | null,
+        autoEnrollment?: {
+          enabled?: boolean | null
+        } | null,
+        biometricsEnabled?: boolean | null,
+        pairingDisabled?: boolean | null,
+        integrityDetection?: string | null,
+        ipPairingConfiguration?: {
+          anyIPAdress?: boolean | null,
+          onlyTheseIpAddresses?: string[] | null
+        } | null,
+        newRequestDurationConfiguration?: {
+          deviceTimeout?: {
+            duration?: number | null,
+            timeUnit?: string | null
+          } | null,
+          totalTimeout?: {
+            duration?: number | null,
+            timeUnit?: string | null
+          } | null
+        } | null
+      }[] | null,
+      promptForNicknameOnPairing?: boolean & boolean | null
+    } | null,
+    totp?: {
+      enabled?: boolean & boolean | null,
+      pairingDisabled?: boolean & boolean | null,
+      otp?: {
+        failure?: {
+          count?: number & number | null,
+          coolDown?: {
+            duration?: number & number | null,
+            timeUnit?: string & string | null
+          } | null
+        } | null
+      } | null,
+      passcodeGracePeriod?: number & number | null,
+      promptForNicknameOnPairing?: boolean & boolean | null,
+      uriParameters?: {
+      } | null
+    } | null,
+    default?: boolean & boolean | null,
+    forSignOnPolicy?: boolean & boolean | null,
+    ignoreUserLock?: boolean & boolean | null,
+    blockDisabledUsers?: boolean & boolean | null,
+    blockUsersWithDisabledMfa?: boolean & boolean | null,
+    notificationsPolicy?: {
+      id?: string & string | null
+    } | null,
+    oathToken?: {
+      enabled?: boolean & boolean | null,
+      pairingDisabled?: boolean & boolean | null,
+      otp?: {
+        failure?: {
+          count?: number & number | null,
+          coolDown?: {
+            duration?: number & number | null,
+            timeUnit?: string & string | null
+          } | null
+        } | null
+      } | null,
+      promptForNicknameOnPairing?: boolean & boolean | null,
+      pairingKeyLifetime?: {
+        duration?: number & number | null,
+        timeUnit?: string & string | null
+      } | null
+    } | null,
+    rememberMe?: {
+      web?: {
+        enabled?: boolean & boolean | null,
+        lifeTime?: {
+          timeUnit?: string & string | null,
+          duration?: number & number | null
+        } | null
+      } | null
+    } | null,
+    updatedAt?: string & string | null,
+    whatsApp?: {
+      enabled?: boolean | null,
+      pairingDisabled?: boolean | null,
+      otp?: {
+        lifeTime?: {
+          duration?: number | null,
+          timeUnit?: string | null
+        } | null,
+        failure?: {
+          count?: number | null,
+          coolDown?: {
+            duration?: number | null,
+            timeUnit?: string | null
+          } | null
+        } | null,
+        otpLength?: number | null
+      } | null,
+      promptForNicknameOnPairing?: boolean | null
+    } | null,
+    desktop?: {
+      enabled?: boolean | null,
+      pairingDisabled?: boolean | null,
+      otp?: {
+        failure?: {
+          count?: number | null,
+          coolDown?: {
+            duration?: number | null,
+            timeUnit?: string | null
+          } | null
+        } | null
+      } | null,
+      promptForNicknameOnPairing?: boolean | null,
+      pairingKeyLifetime?: {
+        duration?: number | null,
+        timeUnit?: string | null
+      } | null
+    } | null,
+    yubikey?: {
+      enabled?: boolean | null,
+      pairingDisabled?: boolean | null,
+      otp?: {
+        failure?: {
+          count?: number | null,
+          coolDown?: {
+            duration?: number | null,
+            timeUnit?: string | null
+          } | null
+        } | null
+      } | null,
+      promptForNicknameOnPairing?: boolean | null,
+      pairingKeyLifetime?: {
+        duration?: number | null,
+        timeUnit?: string | null
+      } | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## migrateFido2
+
+`deviceAuthenticationPolicies.migrateFido2`
+
+Migrates, in one batch, the device authentication (MFA) policies that still use the previous FIDO policy format (FIDO Biometrics or Security Key enabled) to FIDO2 policies. Sent with the content type `application/vnd.pingidentity.deviceAuthenticationPolicy.fido2.migrate+json`; the response is the collection of updated device authentication policies. Every MFA policy that needs the update is migrated, even one the body leaves out: list only the policies that should use a specific FIDO2 policy, and the others get the default FIDO2 policy. Needs the PingOne permission `mfa:update:deviceAuthenticationPolicy`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pingone.api.deviceAuthenticationPolicies.migrateFido2({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `environment` | `object` | No | — |
+| `name` | `string` | No | Device authentication policy's name. |
+| `newDeviceNotification` | `NONE \| EMAIL_THEN_SMS \| SMS_THEN_EMAIL` | No | Use `newDeviceNotification` to control whether a user should be notified if a new authentication method has been added to their account. Can take one of the following values: - `NONE` - don't notify the user when a new authentication method is added. - `EMAIL_THEN_SMS` - notify the user by email. If there is no email address in the user profile, notify the user by SMS. If there is no phone number either, don't notify the user. - `SMS_THEN_EMAIL` - notify the user by SMS. If there is no phone number in the user profile, notify the user by email. If there is no email address either, don't notify the user. If the parameter is not provided, the default value is `EMAIL_THEN_SMS`. |
+| `authentication` | `object` | No | An object that contains the device selection settings. |
+| `sms` | `object` | No | — |
+| `voice` | `object` | No | — |
+| `email` | `object` | No | — |
+| `fido2` | `object` | No | — |
+| `mobile` | `object` | No | Mobile device authentication policy settings. |
+| `totp` | `object` | No | TOTP device authentication policy settings. |
+| `default` | `boolean` | No | A boolean that specifies whether the policy is the default for the environment. |
+| `ignoreUserLock` | `boolean` | No | When applying an MFA policy, PingOne ordinarily checks if a user account is locked, and if so, prevents the user from authenticating. Set `ignoreUserLock` to `true` if you want PingOne to skip this account lock check. |
+| `blockDisabledUsers` | `boolean` | No | Set `blockDisabledUsers` to `true` if you want to add an additional security measure by ensuring that users whose accounts have been disabled cannot authenticate with MFA. |
+| `blockUsersWithDisabledMfa` | `boolean` | No | By default, if a user's MFA setting has been set to disabled, they are not able to authenticate. Set `blockUsersWithDisabledMfa` to `false` if you want to allow users to bypass MFA if their MFA setting has been disabled. |
+| `notificationsPolicy` | `object` | No | — |
+| `oathToken` | `object` | No | — |
+| `rememberMe` | `object` | No | Object used to specify that the MFA policy should include a "remember me" option so that users do not have to authenticate when accessing applications from a device they have used already. |
+| `whatsApp` | `object` | No | — |
+| `desktop` | `object` | No | — |
+| `yubikey` | `object` | No | — |
+| `migrationData` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="environment full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="authentication full type">
+
+```text
+{
+  deviceSelection: DEFAULT_TO_FIRST | PROMPT_TO_SELECT | ALWAYS_DISPLAY_DEVICES
+}
+```
+</Accordion>
+
+<Accordion title="sms full type">
+
+```text
+{
+  enabled: boolean,
+  pairingDisabled?: boolean,
+  otp: {
+    lifeTime: {
+      duration: number,
+      timeUnit: MINUTES | SECONDS
+    },
+    failure: {
+      count: number,
+      coolDown: {
+        duration: number,
+        timeUnit: MINUTES | SECONDS
+      }
+    },
+    otpLength?: number
+  },
+  promptForNicknameOnPairing?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="voice full type">
+
+```text
+{
+  enabled: boolean,
+  pairingDisabled?: boolean,
+  otp: {
+    lifeTime: {
+      duration: number,
+      timeUnit: MINUTES | SECONDS
+    },
+    failure: {
+      count: number,
+      coolDown: {
+        duration: number,
+        timeUnit: MINUTES | SECONDS
+      }
+    },
+    otpLength?: number
+  },
+  promptForNicknameOnPairing?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="email full type">
+
+```text
+{
+  enabled: boolean,
+  pairingDisabled?: boolean,
+  otp: {
+    lifeTime: {
+      duration: number,
+      timeUnit: MINUTES | SECONDS
+    },
+    failure: {
+      count: number,
+      coolDown: {
+        duration: number,
+        timeUnit: MINUTES | SECONDS
+      }
+    },
+    otpLength?: number
+  },
+  promptForNicknameOnPairing?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="fido2 full type">
+
+```text
+{
+  enabled: boolean,
+  failure?: {
+    count?: number,
+    coolDown?: {
+      duration?: number,
+      timeUnit?: MINUTES | SECONDS
+    }
+  },
+  pairingDisabled?: boolean,
+  fido2PolicyId?: string,
+  promptForNicknameOnPairing?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="mobile full type">
+
+```text
+{
+  enabled: boolean,
+  otp: {
+    failure: {
+      count: number,
+      coolDown: {
+        duration: number,
+        timeUnit: MINUTES | SECONDS
+      }
+    },
+    window?: {
+      stepSize: {
+        duration: number,
+        timeUnit: MINUTES | SECONDS
+      }
+    }
+  },
+  applications?: {
+    id: string,
+    type?: pingIdAppConfig,
+    push?: {
+      enabled: boolean,
+      numberMatching?: {
+        enabled: boolean
+      }
+    },
+    pushTimeout?: {
+      duration: number,
+      timeUnit: SECONDS
+    },
+    pairingKeyLifetime?: {
+      duration: number,
+      timeUnit: MINUTES | HOURS
+    },
+    pushLimit?: {
+      count?: number,
+      lockDuration?: {
+        duration: number,
+        timeUnit: MINUTES | SECONDS
+      },
+      timePeriod?: {
+        duration: number,
+        timeUnit: MINUTES | SECONDS
+      }
+    },
+    otp?: {
+      enabled: boolean
+    },
+    deviceAuthorization?: {
+      enabled: boolean,
+      extraVerification?: permissive | restrictive
+    },
+    autoEnrollment?: {
+      enabled: boolean
+    },
+    biometricsEnabled?: boolean,
+    pairingDisabled?: boolean,
+    integrityDetection?: permissive | restrictive,
+    ipPairingConfiguration?: {
+      anyIPAdress?: boolean,
+      onlyTheseIpAddresses?: string[]
+    },
+    newRequestDurationConfiguration?: {
+      deviceTimeout: {
+        duration: number,
+        timeUnit: SECONDS
+      },
+      totalTimeout: {
+        duration: number,
+        timeUnit: SECONDS
+      }
+    }
+  }[],
+  promptForNicknameOnPairing?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="totp full type">
+
+```text
+{
+  enabled: boolean,
+  pairingDisabled?: boolean,
+  otp: {
+    failure: {
+      count: number,
+      coolDown: {
+        duration: number,
+        timeUnit: MINUTES | SECONDS
+      }
+    }
+  },
+  passcodeGracePeriod?: number,
+  promptForNicknameOnPairing?: boolean,
+  uriParameters?: Record<string, string>
+}
+```
+</Accordion>
+
+<Accordion title="notificationsPolicy full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+
+<Accordion title="oathToken full type">
+
+```text
+{
+  enabled: boolean,
+  pairingDisabled?: boolean,
+  otp: {
+    failure: {
+      count: number,
+      coolDown: {
+        duration: number,
+        timeUnit: MINUTES | SECONDS
+      }
+    }
+  },
+  promptForNicknameOnPairing?: boolean,
+  pairingKeyLifetime?: {
+    duration: number,
+    timeUnit: MINUTES | SECONDS
+  }
+}
+```
+</Accordion>
+
+<Accordion title="rememberMe full type">
+
+```text
+{
+  web: {
+    enabled: boolean,
+    lifeTime: {
+      timeUnit?: MINUTES | HOURS | DAYS,
+      duration?: number
+    }
+  }
+}
+```
+</Accordion>
+
+<Accordion title="whatsApp full type">
+
+```text
+{
+  enabled: boolean,
+  pairingDisabled?: boolean,
+  otp: {
+    lifeTime: {
+      duration: number,
+      timeUnit: MINUTES | SECONDS
+    },
+    failure: {
+      count: number,
+      coolDown: {
+        duration: number,
+        timeUnit: MINUTES | SECONDS
+      }
+    },
+    otpLength?: number
+  },
+  promptForNicknameOnPairing?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="desktop full type">
+
+```text
+{
+  enabled: boolean,
+  pairingDisabled?: boolean,
+  otp: {
+    failure: {
+      count: number,
+      coolDown: {
+        duration: number,
+        timeUnit: MINUTES | SECONDS
+      }
+    }
+  },
+  promptForNicknameOnPairing?: boolean,
+  pairingKeyLifetime?: {
+    duration: number,
+    timeUnit: MINUTES | HOURS
+  }
+}
+```
+</Accordion>
+
+<Accordion title="yubikey full type">
+
+```text
+{
+  enabled: boolean,
+  pairingDisabled?: boolean,
+  otp: {
+    failure: {
+      count: number,
+      coolDown: {
+        duration: number,
+        timeUnit: MINUTES | SECONDS
+      }
+    }
+  },
+  promptForNicknameOnPairing?: boolean,
+  pairingKeyLifetime?: {
+    duration: number,
+    timeUnit: MINUTES | HOURS
+  }
+}
+```
+</Accordion>
+
+<Accordion title="migrationData full type">
+
+```text
+{
+  deviceAuthenticationPolicyId: string,
+  fido2PolicyId?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `_embedded` | `object \| null` | No | — |
+| `size` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  environment?: {
+    href?: string | null
+  } | null,
+  self?: {
+    href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_embedded full type">
+
+```text
+{
+  deviceAuthenticationPolicies?: {
+    _links?: {
+      self?: {
+        href?: string | null
+      } | null
+    } | null,
+    id?: string | null,
+    environment?: {
+      id?: string | null
+    } | null,
+    name?: string | null,
+    authentication?: {
+      deviceSelection?: string | null
+    } | null,
+    sms?: {
+      enabled?: boolean | null,
+      pairingDisabled?: boolean | null,
+      otp?: {
+        failure?: {
+          count?: number | null,
+          coolDown?: {
+            duration?: number | null,
+            timeUnit?: string | null
+          } | null
+        } | null,
+        lifeTime?: {
+          duration?: number | null,
+          timeUnit?: string | null
+        } | null
+      } | null
+    } | null,
+    email?: {
+      enabled?: boolean | null,
+      pairingDisabled?: boolean | null,
+      otp?: {
+        failure?: {
+          count?: number | null,
+          coolDown?: {
+            duration?: number | null,
+            timeUnit?: string | null
+          } | null
+        } | null,
+        lifeTime?: {
+          duration?: number | null,
+          timeUnit?: string | null
+        } | null
+      } | null
+    } | null,
+    mobile?: {
+      enabled?: boolean | null,
+      otp?: {
+        failure?: {
+          count?: number | null,
+          coolDown?: {
+            duration?: number | null,
+            timeUnit?: string | null
+          } | null
+        } | null
+      } | null
+    } | null,
+    totp?: {
+      enabled?: boolean | null,
+      pairingDisabled?: boolean | null,
+      otp?: {
+        failure?: {
+          count?: number | null,
+          coolDown?: {
+            duration?: number | null,
+            timeUnit?: string | null
+          } | null
+        } | null
+      } | null
+    } | null,
+    voice?: {
+      enabled?: boolean | null,
+      pairingDisabled?: boolean | null,
+      otp?: {
+        failure?: {
+          count?: number | null,
+          coolDown?: {
+            duration?: number | null,
+            timeUnit?: string | null
+          } | null
+        } | null,
+        lifeTime?: {
+          duration?: number | null,
+          timeUnit?: string | null
+        } | null
+      } | null
+    } | null,
+    securityKey?: {
+      enabled?: boolean | null,
+      pairingDisabled?: boolean | null
+    } | null,
+    platform?: {
+      enabled?: boolean | null,
+      pairingDisabled?: boolean | null
+    } | null,
+    fido2?: {
+      enabled?: boolean | null,
+      pairingDisabled?: boolean | null,
+      fido2PolicyId?: string | null
+    } | null,
+    forSignOnPolicy?: boolean | null,
+    updatedAt?: string | null,
+    createdAt?: string | null,
+    default?: boolean | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`deviceAuthenticationPolicies.update`
+
+Updates the specified device authentication policy for the environment. Note that in the body of the request the `email` object contains `"pairingDisabled": true`. You can use the `pairingDisabled` option if you want to phase out an existing authentication method but want to allow users to continue using the method for authentication for existing devices. Needs the PingOne permission `mfa:update:deviceAuthenticationPolicy`. The reference documents these request shapes: env with PingID integration.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pingone.api.deviceAuthenticationPolicies.update({
+	environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04',
+	deviceAuthenticationPolicyID: '09c49bc7-5aa3-5392-b1c4-4cba4c630d18',
+	name: 'MFA policy - with specific notification policy',
+	sms: {
+		enabled: false,
+		otp: {
+			failure: {
+				count: 3,
+				coolDown: { duration: 0, timeUnit: 'MINUTES' },
+			},
+			lifeTime: { duration: 30, timeUnit: 'MINUTES' },
+		},
+	},
+	email: {
+		enabled: true,
+		pairingDisabled: true,
+		otp: {
+			failure: {
+				count: 3,
+				coolDown: { duration: 0, timeUnit: 'MINUTES' },
+			},
+			lifeTime: { duration: 30, timeUnit: 'MINUTES' },
+		},
+	},
+	mobile: {
+		enabled: true,
+		otp: {
+			failure: {
+				count: 3,
+				coolDown: { duration: 2, timeUnit: 'MINUTES' },
+			},
+		},
+		applications: [{
+			id: 'f5ff5402-f451-519a-b56a-5d02e25bd6d2',
+			push: { enabled: true },
+			otp: { enabled: true },
+			pushTimeout: { duration: 48, timeUnit: 'SECONDS' },
+			pushLimit: {
+				count: 4,
+				timePeriod: { duration: 10, timeUnit: 'MINUTES' },
+				lockDuration: { duration: 30, timeUnit: 'MINUTES' },
+			},
+			pairingKeyLifetime: { duration: 24, timeUnit: 'HOURS' },
+			deviceAuthorization: { enabled: true, extraVerification: 'permissive' },
+			autoEnrollment: { enabled: true },
+			integrityDetection: 'permissive',
+		}],
+	},
+	totp: {
+		enabled: true,
+		otp: {
+			failure: {
+				count: 3,
+				coolDown: { duration: 2, timeUnit: 'MINUTES' },
+			},
+		},
+	},
+	voice: {
+		enabled: true,
+		otp: {
+			failure: {
+				count: 3,
+				coolDown: { duration: 0, timeUnit: 'MINUTES' },
+			},
+			lifeTime: { duration: 30, timeUnit: 'MINUTES' },
+		},
+	},
+	notificationsPolicy: { id: '88b459b4-36c9-5706-af25-3ed0caa51629' },
+	fido2: { enabled: true, fidoPolicyId: '3588390b-7acd-5339-a379-795dd426b4a8' },
+	default: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `deviceAuthenticationPolicyID` | `string` | Yes | The ID of the device authentication policy. |
+| `environment` | `object` | No | — |
+| `name` | `string` | Yes | Device authentication policy's name. |
+| `newDeviceNotification` | `NONE \| EMAIL_THEN_SMS \| SMS_THEN_EMAIL` | No | Use `newDeviceNotification` to control whether a user should be notified if a new authentication method has been added to their account. Can take one of the following values: - `NONE` - don't notify the user when a new authentication method is added. - `EMAIL_THEN_SMS` - notify the user by email. If there is no email address in the user profile, notify the user by SMS. If there is no phone number either, don't notify the user. - `SMS_THEN_EMAIL` - notify the user by SMS. If there is no phone number in the user profile, notify the user by email. If there is no email address either, don't notify the user. If the parameter is not provided, the default value is `EMAIL_THEN_SMS`. |
+| `authentication` | `object` | No | An object that contains the device selection settings. |
+| `sms` | `object` | Yes | — |
+| `voice` | `object` | Yes | — |
+| `email` | `object` | Yes | — |
+| `fido2` | `object` | No | — |
+| `mobile` | `object` | Yes | Mobile device authentication policy settings. |
+| `totp` | `object` | Yes | TOTP device authentication policy settings. |
+| `default` | `boolean` | Yes | A boolean that specifies whether the policy is the default for the environment. |
+| `ignoreUserLock` | `boolean` | No | When applying an MFA policy, PingOne ordinarily checks if a user account is locked, and if so, prevents the user from authenticating. Set `ignoreUserLock` to `true` if you want PingOne to skip this account lock check. |
+| `blockDisabledUsers` | `boolean` | No | Set `blockDisabledUsers` to `true` if you want to add an additional security measure by ensuring that users whose accounts have been disabled cannot authenticate with MFA. |
+| `blockUsersWithDisabledMfa` | `boolean` | No | By default, if a user's MFA setting has been set to disabled, they are not able to authenticate. Set `blockUsersWithDisabledMfa` to `false` if you want to allow users to bypass MFA if their MFA setting has been disabled. |
+| `notificationsPolicy` | `object` | No | — |
+| `oathToken` | `object` | No | — |
+| `rememberMe` | `object` | No | Object used to specify that the MFA policy should include a "remember me" option so that users do not have to authenticate when accessing applications from a device they have used already. |
+| `whatsApp` | `object` | No | — |
+| `desktop` | `object` | No | — |
+| `yubikey` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="environment full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="authentication full type">
+
+```text
+{
+  deviceSelection: DEFAULT_TO_FIRST | PROMPT_TO_SELECT | ALWAYS_DISPLAY_DEVICES
+}
+```
+</Accordion>
+
+<Accordion title="sms full type">
+
+```text
+{
+  enabled: boolean,
+  pairingDisabled?: boolean,
+  otp: {
+    lifeTime: {
+      duration: number,
+      timeUnit: MINUTES | SECONDS
+    },
+    failure: {
+      count: number,
+      coolDown: {
+        duration: number,
+        timeUnit: MINUTES | SECONDS
+      }
+    },
+    otpLength?: number
+  },
+  promptForNicknameOnPairing?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="voice full type">
+
+```text
+{
+  enabled: boolean,
+  pairingDisabled?: boolean,
+  otp: {
+    lifeTime: {
+      duration: number,
+      timeUnit: MINUTES | SECONDS
+    },
+    failure: {
+      count: number,
+      coolDown: {
+        duration: number,
+        timeUnit: MINUTES | SECONDS
+      }
+    },
+    otpLength?: number
+  },
+  promptForNicknameOnPairing?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="email full type">
+
+```text
+{
+  enabled: boolean,
+  pairingDisabled?: boolean,
+  otp: {
+    lifeTime: {
+      duration: number,
+      timeUnit: MINUTES | SECONDS
+    },
+    failure: {
+      count: number,
+      coolDown: {
+        duration: number,
+        timeUnit: MINUTES | SECONDS
+      }
+    },
+    otpLength?: number
+  },
+  promptForNicknameOnPairing?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="fido2 full type">
+
+```text
+{
+  enabled: boolean,
+  failure?: {
+    count?: number,
+    coolDown?: {
+      duration?: number,
+      timeUnit?: MINUTES | SECONDS
+    }
+  },
+  pairingDisabled?: boolean,
+  fido2PolicyId?: string,
+  promptForNicknameOnPairing?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="mobile full type">
+
+```text
+{
+  enabled: boolean,
+  otp: {
+    failure: {
+      count: number,
+      coolDown: {
+        duration: number,
+        timeUnit: MINUTES | SECONDS
+      }
+    },
+    window?: {
+      stepSize: {
+        duration: number,
+        timeUnit: MINUTES | SECONDS
+      }
+    }
+  },
+  applications?: {
+    id: string,
+    type?: pingIdAppConfig,
+    push?: {
+      enabled: boolean,
+      numberMatching?: {
+        enabled: boolean
+      }
+    },
+    pushTimeout?: {
+      duration: number,
+      timeUnit: SECONDS
+    },
+    pairingKeyLifetime?: {
+      duration: number,
+      timeUnit: MINUTES | HOURS
+    },
+    pushLimit?: {
+      count?: number,
+      lockDuration?: {
+        duration: number,
+        timeUnit: MINUTES | SECONDS
+      },
+      timePeriod?: {
+        duration: number,
+        timeUnit: MINUTES | SECONDS
+      }
+    },
+    otp?: {
+      enabled: boolean
+    },
+    deviceAuthorization?: {
+      enabled: boolean,
+      extraVerification?: permissive | restrictive
+    },
+    autoEnrollment?: {
+      enabled: boolean
+    },
+    biometricsEnabled?: boolean,
+    pairingDisabled?: boolean,
+    integrityDetection?: permissive | restrictive,
+    ipPairingConfiguration?: {
+      anyIPAdress?: boolean,
+      onlyTheseIpAddresses?: string[]
+    },
+    newRequestDurationConfiguration?: {
+      deviceTimeout: {
+        duration: number,
+        timeUnit: SECONDS
+      },
+      totalTimeout: {
+        duration: number,
+        timeUnit: SECONDS
+      }
+    }
+  }[],
+  promptForNicknameOnPairing?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="totp full type">
+
+```text
+{
+  enabled: boolean,
+  pairingDisabled?: boolean,
+  otp: {
+    failure: {
+      count: number,
+      coolDown: {
+        duration: number,
+        timeUnit: MINUTES | SECONDS
+      }
+    }
+  },
+  passcodeGracePeriod?: number,
+  promptForNicknameOnPairing?: boolean,
+  uriParameters?: Record<string, string>
+}
+```
+</Accordion>
+
+<Accordion title="notificationsPolicy full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+
+<Accordion title="oathToken full type">
+
+```text
+{
+  enabled: boolean,
+  pairingDisabled?: boolean,
+  otp: {
+    failure: {
+      count: number,
+      coolDown: {
+        duration: number,
+        timeUnit: MINUTES | SECONDS
+      }
+    }
+  },
+  promptForNicknameOnPairing?: boolean,
+  pairingKeyLifetime?: {
+    duration: number,
+    timeUnit: MINUTES | SECONDS
+  }
+}
+```
+</Accordion>
+
+<Accordion title="rememberMe full type">
+
+```text
+{
+  web: {
+    enabled: boolean,
+    lifeTime: {
+      timeUnit?: MINUTES | HOURS | DAYS,
+      duration?: number
+    }
+  }
+}
+```
+</Accordion>
+
+<Accordion title="whatsApp full type">
+
+```text
+{
+  enabled: boolean,
+  pairingDisabled?: boolean,
+  otp: {
+    lifeTime: {
+      duration: number,
+      timeUnit: MINUTES | SECONDS
+    },
+    failure: {
+      count: number,
+      coolDown: {
+        duration: number,
+        timeUnit: MINUTES | SECONDS
+      }
+    },
+    otpLength?: number
+  },
+  promptForNicknameOnPairing?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="desktop full type">
+
+```text
+{
+  enabled: boolean,
+  pairingDisabled?: boolean,
+  otp: {
+    failure: {
+      count: number,
+      coolDown: {
+        duration: number,
+        timeUnit: MINUTES | SECONDS
+      }
+    }
+  },
+  promptForNicknameOnPairing?: boolean,
+  pairingKeyLifetime?: {
+    duration: number,
+    timeUnit: MINUTES | HOURS
+  }
+}
+```
+</Accordion>
+
+<Accordion title="yubikey full type">
+
+```text
+{
+  enabled: boolean,
+  pairingDisabled?: boolean,
+  otp: {
+    failure: {
+      count: number,
+      coolDown: {
+        duration: number,
+        timeUnit: MINUTES | SECONDS
+      }
+    }
+  },
+  promptForNicknameOnPairing?: boolean,
+  pairingKeyLifetime?: {
+    duration: number,
+    timeUnit: MINUTES | HOURS
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `environment` | `object \| null` | No | — |
+| `id` | `string & string \| null` | No | — |
+| `name` | `string & string \| null` | No | — |
+| `newDeviceNotification` | `string & string \| null` | No | — |
+| `authentication` | `object \| null` | No | — |
+| `sms` | `object \| null` | No | — |
+| `voice` | `object \| null` | No | — |
+| `email` | `object \| null` | No | — |
+| `fido2` | `object \| null` | No | — |
+| `mobile` | `object \| null` | No | — |
+| `totp` | `object \| null` | No | — |
+| `default` | `boolean & boolean \| null` | No | — |
+| `forSignOnPolicy` | `boolean & boolean \| null` | No | — |
+| `ignoreUserLock` | `boolean & boolean \| null` | No | — |
+| `blockDisabledUsers` | `boolean & boolean \| null` | No | — |
+| `blockUsersWithDisabledMfa` | `boolean & boolean \| null` | No | — |
+| `notificationsPolicy` | `object \| null` | No | — |
+| `oathToken` | `object \| null` | No | — |
+| `rememberMe` | `object \| null` | No | — |
+| `updatedAt` | `string & string \| null` | No | — |
+| `whatsApp` | `object \| null` | No | — |
+| `desktop` | `object \| null` | No | — |
+| `yubikey` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="environment full type">
+
+```text
+{
+  id?: string & string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="authentication full type">
+
+```text
+{
+  deviceSelection?: string & string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sms full type">
+
+```text
+{
+  enabled?: boolean & boolean | null,
+  pairingDisabled?: boolean & boolean | null,
+  otp?: {
+    lifeTime?: {
+      duration?: number & number | null,
+      timeUnit?: string & string | null
+    } | null,
+    failure?: {
+      count?: number & number | null,
+      coolDown?: {
+        duration?: number & number | null,
+        timeUnit?: string & string | null
+      } | null
+    } | null,
+    otpLength?: number & number | null
+  } | null,
+  promptForNicknameOnPairing?: boolean & boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="voice full type">
+
+```text
+{
+  enabled?: boolean & boolean | null,
+  pairingDisabled?: boolean & boolean | null,
+  otp?: {
+    lifeTime?: {
+      duration?: number & number | null,
+      timeUnit?: string & string | null
+    } | null,
+    failure?: {
+      count?: number & number | null,
+      coolDown?: {
+        duration?: number & number | null,
+        timeUnit?: string & string | null
+      } | null
+    } | null,
+    otpLength?: number & number | null
+  } | null,
+  promptForNicknameOnPairing?: boolean & boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="email full type">
+
+```text
+{
+  enabled?: boolean & boolean | null,
+  pairingDisabled?: boolean & boolean | null,
+  otp?: {
+    lifeTime?: {
+      duration?: number & number | null,
+      timeUnit?: string & string | null
+    } | null,
+    failure?: {
+      count?: number & number | null,
+      coolDown?: {
+        duration?: number & number | null,
+        timeUnit?: string & string | null
+      } | null
+    } | null,
+    otpLength?: number & number | null
+  } | null,
+  promptForNicknameOnPairing?: boolean & boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="fido2 full type">
+
+```text
+{
+  enabled?: boolean & boolean | null,
+  failure?: {
+    count?: number & number | null,
+    coolDown?: {
+      duration?: number & number | null,
+      timeUnit?: string & string | null
+    } | null
+  } | null,
+  pairingDisabled?: boolean & boolean | null,
+  fido2PolicyId?: string & string | null,
+  promptForNicknameOnPairing?: boolean & boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="mobile full type">
+
+```text
+{
+  enabled?: boolean & boolean | null,
+  otp?: {
+    failure?: {
+      count?: number & number | null,
+      coolDown?: {
+        duration?: number & number | null,
+        timeUnit?: string & string | null
+      } | null
+    } | null,
+    window?: {
+      stepSize?: {
+        duration?: number & number | null,
+        timeUnit?: string & string | null
+      } | null
+    } | null
+  } | null,
+  applications?: {
+    id?: string | null,
+    type?: string | null,
+    push?: {
+      enabled?: boolean | null,
+      numberMatching?: {
+        enabled?: boolean | null
+      } | null
+    } | null,
+    pushTimeout?: {
+      duration?: number | null,
+      timeUnit?: string | null
+    } | null,
+    pairingKeyLifetime?: {
+      duration?: number | null,
+      timeUnit?: string | null
+    } | null,
+    pushLimit?: {
+      count?: number | null,
+      lockDuration?: {
+        duration?: number | null,
+        timeUnit?: string | null
+      } | null,
+      timePeriod?: {
+        duration?: number | null,
+        timeUnit?: string | null
+      } | null
+    } | null,
+    otp?: {
+      enabled?: boolean | null
+    } | null,
+    deviceAuthorization?: {
+      enabled?: boolean | null,
+      extraVerification?: string | null
+    } | null,
+    autoEnrollment?: {
+      enabled?: boolean | null
+    } | null,
+    biometricsEnabled?: boolean | null,
+    pairingDisabled?: boolean | null,
+    integrityDetection?: string | null,
+    ipPairingConfiguration?: {
+      anyIPAdress?: boolean | null,
+      onlyTheseIpAddresses?: string[] | null
+    } | null,
+    newRequestDurationConfiguration?: {
+      deviceTimeout?: {
+        duration?: number | null,
+        timeUnit?: string | null
+      } | null,
+      totalTimeout?: {
+        duration?: number | null,
+        timeUnit?: string | null
+      } | null
+    } | null
+  }[]& {
+    id?: string | null,
+    type?: string | null,
+    push?: {
+      enabled?: boolean | null,
+      numberMatching?: {
+        enabled?: boolean | null
+      } | null
+    } | null,
+    pushTimeout?: {
+      duration?: number | null,
+      timeUnit?: string | null
+    } | null,
+    pairingKeyLifetime?: {
+      duration?: number | null,
+      timeUnit?: string | null
+    } | null,
+    pushLimit?: {
+      count?: number | null,
+      lockDuration?: {
+        duration?: number | null,
+        timeUnit?: string | null
+      } | null,
+      timePeriod?: {
+        duration?: number | null,
+        timeUnit?: string | null
+      } | null
+    } | null,
+    otp?: {
+      enabled?: boolean | null
+    } | null,
+    deviceAuthorization?: {
+      enabled?: boolean | null,
+      extraVerification?: string | null
+    } | null,
+    autoEnrollment?: {
+      enabled?: boolean | null
+    } | null,
+    biometricsEnabled?: boolean | null,
+    pairingDisabled?: boolean | null,
+    integrityDetection?: string | null,
+    ipPairingConfiguration?: {
+      anyIPAdress?: boolean | null,
+      onlyTheseIpAddresses?: string[] | null
+    } | null,
+    newRequestDurationConfiguration?: {
+      deviceTimeout?: {
+        duration?: number | null,
+        timeUnit?: string | null
+      } | null,
+      totalTimeout?: {
+        duration?: number | null,
+        timeUnit?: string | null
+      } | null
+    } | null
+  }[] | null,
+  promptForNicknameOnPairing?: boolean & boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="totp full type">
+
+```text
+{
+  enabled?: boolean & boolean | null,
+  pairingDisabled?: boolean & boolean | null,
+  otp?: {
+    failure?: {
+      count?: number & number | null,
+      coolDown?: {
+        duration?: number & number | null,
+        timeUnit?: string & string | null
+      } | null
+    } | null
+  } | null,
+  passcodeGracePeriod?: number & number | null,
+  promptForNicknameOnPairing?: boolean & boolean | null,
+  uriParameters?: {
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="notificationsPolicy full type">
+
+```text
+{
+  id?: string & string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="oathToken full type">
+
+```text
+{
+  enabled?: boolean & boolean | null,
+  pairingDisabled?: boolean & boolean | null,
+  otp?: {
+    failure?: {
+      count?: number & number | null,
+      coolDown?: {
+        duration?: number & number | null,
+        timeUnit?: string & string | null
+      } | null
+    } | null
+  } | null,
+  promptForNicknameOnPairing?: boolean & boolean | null,
+  pairingKeyLifetime?: {
+    duration?: number & number | null,
+    timeUnit?: string & string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="rememberMe full type">
+
+```text
+{
+  web?: {
+    enabled?: boolean & boolean | null,
+    lifeTime?: {
+      timeUnit?: string & string | null,
+      duration?: number & number | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="whatsApp full type">
+
+```text
+{
+  enabled?: boolean | null,
+  pairingDisabled?: boolean | null,
+  otp?: {
+    lifeTime?: {
+      duration?: number | null,
+      timeUnit?: string | null
+    } | null,
+    failure?: {
+      count?: number | null,
+      coolDown?: {
+        duration?: number | null,
+        timeUnit?: string | null
+      } | null
+    } | null,
+    otpLength?: number | null
+  } | null,
+  promptForNicknameOnPairing?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="desktop full type">
+
+```text
+{
+  enabled?: boolean | null,
+  pairingDisabled?: boolean | null,
+  otp?: {
+    failure?: {
+      count?: number | null,
+      coolDown?: {
+        duration?: number | null,
+        timeUnit?: string | null
+      } | null
+    } | null
+  } | null,
+  promptForNicknameOnPairing?: boolean | null,
+  pairingKeyLifetime?: {
+    duration?: number | null,
+    timeUnit?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="yubikey full type">
+
+```text
+{
+  enabled?: boolean | null,
+  pairingDisabled?: boolean | null,
+  otp?: {
+    failure?: {
+      count?: number | null,
+      coolDown?: {
+        duration?: number | null,
+        timeUnit?: string | null
+      } | null
+    } | null
+  } | null,
+  promptForNicknameOnPairing?: boolean | null,
+  pairingKeyLifetime?: {
+    duration?: number | null,
+    timeUnit?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

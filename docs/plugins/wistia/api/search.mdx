@@ -1,0 +1,186 @@
+---
+title: "Wistia API: Search"
+sidebarTitle: "Search"
+description: "Wistia API reference for Search: 1 `wistia.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Wistia API reference](/plugins/wistia/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## find
+
+`search.find`
+
+Searches media, folders, subfolders, channels, channel episodes, and webinars with filters, sorting, and paging, ranking every type in one list.
+
+**Risk:** `read`
+
+```ts
+await corsair.wistia.api.search.find({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | No | Free-text search over names, descriptions, and transcripts. Omit to match everything. |
+| `exact_match` | `boolean` | No | Match `query` as an exact phrase only, with no prefix or fuzzy expansion, so "power" doesn't match "powerful" (default false). Use it when the request quotes the words or asks for an exact phrase; otherwise leave it off so related word forms and close matches surface. |
+| `transcript_only` | `boolean` | No | Search only spoken words in transcripts. Results are media ranked by transcript relevance, each with timestamped transcript matches (default false). |
+| `include_highlights` | `boolean` | No | Attach transcript matches to each record: timestamped snippets of where the query matched spoken words (default false; implied by `transcript_only`). |
+| `content_types[]` | `(media \| folder \| subfolder \| channel \| channel_episode \| webinar)[]` | No | Record types to include. `folder` matches folders and subfolders together. For a generic request for media, files, or assets, use `media` to leave out folders and channels without assuming a media subtype. |
+| `media_types[]` | `(Video \| Audio \| Other)[]` | No | Media subtypes to include. Set this only when the request is limited to video, audio, or another media type; "recording", "media", "file", "asset", and what the user wants done with the results (such as editing them into a video) don't imply `Video`. |
+| `in_container` | `string` | No | Hashed ID of a folder, subfolder, or channel to search inside; you don't need to know which of the three it is. Cannot be combined with `containers`. A folder scope also matches that folder's subfolder records, so pair it with `media_types` or `content_types` of `media` when counting or listing media. A channel scope matches that channel's episodes, not media. |
+| `containers[]` | `string[]` | No | Folder or channel names to search within. Doesn't match subfolder names; use `in_container` for those. |
+| `tags[]` | `string[]` | No | Tag names; content with any of them matches. |
+| `custom_metadata` | `object` | No | Filter media by custom metadata field value, keyed by field key. Select and text fields take a value (`custom_metadata[region]=emea`) or an array of values matched as OR. Boolean fields take `true` or `false`. Number and time fields take an exact number or a range (`custom_metadata[budget][min]=100&custom_metadata[budget][max]=500`), and date fields a `YYYY-MM-DD` date or a range with `after` and `before`. Any field accepts `custom_metadata[region][exists]=false` to find media missing the field, or `true` for media with any value. Only media can match, so other content types are excluded. Only available on accounts with access to custom metadata. |
+| `duration_group[]` | `(0-59 \| 60-179 \| 180-299 \| 300-1799 \| 1800-3599 \| 3600+)[]` | No | Duration buckets, in seconds. Pass every bucket a range covers (for example, under 5 minutes is `0-59`, `60-179`, and `180-299`). |
+| `play_count_group[]` | `(0 \| 1-100 \| 101-1000 \| 1001-10000 \| 10001-50000 \| 50001-500000 \| 500001+)[]` | No | Play-count buckets. Pass every bucket a range covers (for example, more than 100 plays is `101-1000`, `1001-10000`, `10001-50000`, `50001-500000`, and `500001+`). |
+| `origin[]` | `(Editor \| Live \| Record)[]` | No | How the media was created. |
+| `share_link_visibility[]` | `(locked \| account \| unlocked \| domain_verified)[]` | No | Share-link visibility. |
+| `uploaded_by[]` | `string[]` | No | Hashed IDs of the contacts who uploaded the media. |
+| `assignees[]` | `string[]` | No | Assignees, as `contact_<hashed ID>` for a contact or `group_<hashed ID>` for a contact group. |
+| `workflow_status[]` | `string[]` | No | Workflow status values. |
+| `speaker_profile_ids[]` | `string[]` | No | Speaker profile IDs, from List Speakers. Pass every matching profile; this filters assigned speakers, not people mentioned by name. A list with no ID returns 400. |
+| `transcript_languages[]` | `string[]` | No | Language codes present in the transcript. |
+| `dubbed_languages[]` | `string[]` | No | Language codes the media is dubbed into. |
+| `not_transcript_languages[]` | `string[]` | No | Leave out media with a transcript in any of these language codes. Includes media with no published transcripts; leave `has_transcript` unset unless the request is limited to media with or without captions. |
+| `not_dubbed_languages[]` | `string[]` | No | Leave out media already dubbed into any of these language codes. |
+| `has_transcript` | `boolean` | No | Only media with at least one published transcript (true) or none (false), which restricts results to media; use false for "which videos are missing captions?". Pair it with `media_types` matching the request (videos: `Video`, audio: `Audio`, media: both), and leave out `Other`: images, documents, and logos never have captions. This checks whether a transcript exists, not whether captions are on in the player. |
+| `unresolved_comments` | `boolean` | No | Only content with unresolved comments. |
+| `archived` | `boolean` | No | Only archived (true) or only non-archived (false) content. |
+| `created_after` | `string` | No | Only content created at or after this time: ISO 8601 at any precision ("2026", "2026-08", "2026-08-01", or "2026-08-01T09:30:00Z") or epoch seconds. A truncated value starts at the beginning of its year, month, or day, in UTC. For a date a person names, pass ISO 8601 at the precision they gave rather than converting it to epoch seconds. |
+| `created_before` | `string` | No | Only content created at or before this time, in the same forms as `created_after`. A truncated value runs to the end of its year, month, or day, so `created_after=2026-08` with `created_before=2026-08` covers all of August 2026. Both bounds are inclusive, so "before 2026" is `created_before=2025`, and "before March 2026" is `created_before=2026-02`. |
+| `last_played_after` | `string` | No | Only media last played at or after this time, in the same forms as `created_after`. Excludes media that have never been played. Play data is current as of the last day or so. |
+| `last_played_before` | `string` | No | Only media last played at or before this time, in the same forms and end-of-period rules as `created_before`, so "not played since June 2026" is `last_played_before=2026-05`. Also matches media that have never been played; for those alone, use `play_count_group[]=0`. |
+| `embedded` | `boolean` | No | `true` for media with at least one tracked view outside the Wistia app, `false` for media with none. A view on the media's public Wistia share page counts, so this is not strictly "embedded on a website". |
+| `sort` | `newest \| oldest \| recently_updated \| name` | No | Ordering. Omit for relevance ranking, which is what you want alongside a `query`; set it for content by recency or name ("the latest video" is `sort=newest` with `per_page=1`, not `per_page=1` alone). |
+| `page` | `number` | No | The page of results to return (default 1). Pages reach only the first 10,000 matches, so `page` × `per_page` can't pass 10,000. To reach later records, change the filters or sort and start again at page 1. |
+| `per_page` | `number` | No | Records per page (default 10, maximum 100). Pass 0 to return only `total_count` and `counts_by_type`. |
+| `include` | `custom_metadata` | No | Pass `custom_metadata` to add each media result's `custom_metadata_field_values`, in the same shape as the Get Custom Metadata Field Values endpoint. Only available on accounts with access to custom metadata; other accounts receive a 403. |
+| `include_language_counts` | `boolean` | No | Attach `transcript_language_counts` and `dubbed_language_counts`: the 100 most common languages in the matched set, each with a label and media count (default false). |
+
+<AccordionGroup>
+<Accordion title="custom_metadata full type">
+
+```text
+Record<string, string | string[] | {
+  min?: string,
+  max?: string,
+  after?: string,
+  before?: string,
+  exists?: true | false
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content` | `object[] \| null` | No | Matching records, best match first unless `sort` was passed. Empty when `per_page` is 0. |
+| `returned_count` | `number \| null` | No | The number of records in `content`. |
+| `total_count` | `number \| null` | No | Every record matching the search, beyond this page. |
+| `counts_by_type` | `Record<string, number> \| null` | No | `total_count` split by content type, keyed by the `content_types` names. |
+| `requested_page` | `number \| null` | No | The page returned. |
+| `requested_per_page` | `number \| null` | No | The page size applied, after the default and the maximum of 100. |
+| `may_have_more` | `boolean \| null` | No | Whether more matching records follow this page. On the last page inside the first 10,000 matches this stays true when more matches exist, even though the next page returns a 400. |
+| `deeplink_url` | `string \| null` | No | The Wistia search page with these filters applied. Omitted with a negated language filter. |
+| `deeplink_exact` | `boolean \| null` | No | Whether `deeplink_url` shows exactly these results; false when the page can't express a filter or the sort. |
+| `hint` | `string \| null` | No | How to widen a search that found nothing. |
+| `transcript_language_counts` | `object \| null` | No | With `include_language_counts`, media per transcript language code. |
+| `dubbed_language_counts` | `object \| null` | No | With `include_language_counts`, media per dubbed language code. |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+  type?: string | null,
+  media_type?: string | null,
+  hashed_id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  url?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  archived?: boolean | null,
+  duration?: number | null,
+  play_count?: number | null,
+  last_played_at?: string | null,
+  origin?: string | null,
+  tags?: string[] | null,
+  speakers?: string[] | null,
+  thumbnail_urls?: string[] | null,
+  uploaded_by?: string | null,
+  container_name?: string | null,
+  container_hashed_id?: string | null,
+  folder_hashed_id?: string | null,
+  media_count?: number | null,
+  personal_library?: boolean | null,
+  lifecycle_status?: string | null,
+  scheduled_for?: string | null,
+  event_duration?: number | null,
+  media_hashed_id?: string | null,
+  episode_content_hashed_id?: string | null,
+  is_published?: boolean | null,
+  custom_metadata_field_values?: {
+    key?: string | null,
+    field_type?: string | null,
+    value?: string | number | boolean | (string | {
+      type?: string | null,
+      id?: string | null
+    })[] | {
+      type?: string | null,
+      id?: string | null
+    } | null | null,
+    updated_at?: string | null,
+    last_write?: {
+      at?: string | null,
+      source?: string | null,
+      actor?: {
+        type?: string | null,
+        id?: string | null,
+        name?: string | null
+      } | null | null
+    } | null | null
+  }[] | null,
+  mochine_edit_id?: string | null | null,
+  transcript_matches?: {
+    text?: string | null,
+    text_highlighted?: string | null,
+    start_time_seconds?: number | null,
+    start_time_formatted?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="transcript_language_counts full type">
+
+```text
+Record<string, {
+  label?: string | null,
+  count?: number | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="dubbed_language_counts full type">
+
+```text
+Record<string, {
+  label?: string | null,
+  count?: number | null
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

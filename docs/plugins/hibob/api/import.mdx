@@ -1,0 +1,65 @@
+---
+title: "HiBob API: Import"
+sidebarTitle: "Import"
+description: "HiBob API reference for Import: 1 `hibob.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [HiBob API reference](/plugins/hibob/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`import.create`
+
+&lt;p&gt;This endpoint allows you to import attendance punches (entries) for employees. &lt;p&gt;&lt;b&gt;Before using this endpoint&lt;/b&gt;:&lt;/p&gt; &lt;ul&gt; &lt;li&gt;Explore &lt;a href="https://help.hibob.com/hc/en-us/articles/8108619113745" target="_blank"&gt;Import attendance punches into Bob via Public API&lt;/a&gt; for detailed information about this endpoint. &lt;/li&gt; &lt;li&gt;It's important to fully understand how to use this endpoint correctly to avoid errors in the import process.&lt;/li&gt;
+
+**Risk:** `write`
+
+```ts
+await corsair.hibob.api.import.create({
+	importMethod: 'aggregate',
+	idType: 'bobId',
+	requests: [{ id: '1001' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `importMethod` | `aggregate \| immediate` | Yes | Indicates if the provided data should be processed via an aggregation engine or immediately. &lt;ul&gt;Aggregate - will add the logs to a temporary location, and an aggregation job will process the data asynchronously.&lt;/ul&gt;&lt;ul&gt;Immediate - will insert the records as-is.&lt;/ul&gt; |
+| `idType` | `string` | Yes | The ID type used to identify the employee. Can be one of: "bobId", "email", "idInCompany", or a custom field.&lt;br/&gt;For &lt;b&gt;custom fields&lt;/b&gt; a forward slash separator should be used.&lt;br/&gt;In order to use a specific custom field to identify an employee, for example a custom field called "Payroll integration ID":&lt;ul&gt;&lt;li&gt;Query the field name via the &lt;a href='https://apidocs.hibob.com/reference/get_company-people-fields'&gt;"Get all company fields"&lt;/a&gt;&lt;/li&gt;&lt;li&gt;In the response the name will look like &lt;b&gt;"identification.custom.Payroll Integration ID_1RNhIIf"&lt;/b&gt;&lt;/li&gt;&lt;li&gt;The value to use should be: &lt;b&gt;"/identification/custom/Payroll Integration ID_1RNhI"&lt;/b&gt;&lt;/li&gt;&lt;/ul&gt; |
+| `requests` | `object[]` | Yes | List of attendance events |
+| `dateTimeFormat` | `string` | No | Allows to set custom date format for the date-time values sent in the requests |
+
+<AccordionGroup>
+<Accordion title="requests full type">
+
+```text
+{
+  id: string,
+  clockIn?: string,
+  clockOut?: string,
+  entryType?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | Import status |
+| `total` | `number \| null` | No | Total number of clock-in and clock-out events received |
+| `imported` | `number \| null` | No | Number of clock-in/clock-out events imported |
+| `notImported` | `number \| null` | No | Number of clock-in/clock-out events which were not imported |
+| `errors` | `string[] \| null` | No | List of all errors received in the process |
+
+
+
+---
+

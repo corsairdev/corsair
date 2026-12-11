@@ -1,0 +1,208 @@
+---
+title: "Follow Up Boss API: Webhooks"
+sidebarTitle: "Webhooks"
+description: "Follow Up Boss API reference for Webhooks: 5 `followupboss.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Follow Up Boss API reference](/plugins/followupboss/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`webhooks.create`
+
+Subscribe a URL to one Follow Up Boss event
+
+**Risk:** `write`
+
+```ts
+await corsair.followupboss.api.webhooks.create({ event: 'peopleCreated', url: 'https://hooks.example.com/fub' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `peopleCreated \| peopleUpdated \| peopleDeleted \| peopleTagsCreated \| peopleStageUpdated \| peopleRelationshipCreated \| peopleRelationshipUpdated \| peopleRelationshipDeleted \| notesCreated \| notesUpdated \| notesDeleted \| emEventsOpened \| emEventsClicked \| emEventsUnsubscribed \| tasksCreated \| tasksUpdated \| tasksDeleted \| appointmentsCreated \| appointmentsUpdated \| appointmentsDeleted \| textMessagesCreated \| textMessagesUpdated \| textMessagesDeleted \| callsCreated \| callsUpdated \| callsDeleted \| dealsCreated \| dealsUpdated \| dealsDeleted \| emailsCreated \| emailsUpdated \| emailsDeleted \| eventsCreated \| stageCreated \| stageUpdated \| stageDeleted` | Yes | The event the webhook responds to. |
+| `url` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `event` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`webhooks.delete`
+
+Permanently delete a webhook subscription
+
+**Risk:** `destructive`
+
+```ts
+await corsair.followupboss.api.webhooks.delete({ id: 18 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The webhook ID to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `resource` | `Record<string, any> \| null` | No | — |
+
+
+
+---
+
+## get
+
+`webhooks.get`
+
+Get one webhook subscription by ID
+
+**Risk:** `read`
+
+```ts
+await corsair.followupboss.api.webhooks.get({ id: 18 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The webhook ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `event` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`webhooks.list`
+
+List the webhook subscriptions of the account
+
+**Risk:** `read`
+
+```ts
+await corsair.followupboss.api.webhooks.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `next` | `string` | No | Keyset cursor from the _metadata.next field; FUB enforces it for deep pagination. |
+| `limit` | `number` | No | Number of results to return, 1-100; FUB defaults to 10. |
+| `offset` | `number` | No | Number of rows to skip before returning results. |
+| `sort` | `string` | No | Sort order: `id`, `created`, `updated`, `status` or `event`; defaults to `created`. |
+| `event` | `string` | No | Search for webhooks by event, e.g. `peopleCreated`. |
+| `status` | `Active \| Disabled` | No | Search for webhooks by status, `Active` or `Disabled`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhooks` | `object[]` | Yes | — |
+| `_metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="webhooks full type">
+
+```text
+{
+  id?: number | null,
+  event?: string | null,
+  status?: string | null,
+  url?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="_metadata full type">
+
+```text
+{
+  collection?: string | null,
+  offset?: number | string | null,
+  limit?: number | string | null,
+  total?: number | string | null,
+  next?: string | null,
+  nextLink?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`webhooks.update`
+
+Update a webhook subscription's URL or event type
+
+**Risk:** `write`
+
+```ts
+await corsair.followupboss.api.webhooks.update({ id: 18, url: 'https://hooks.example.com/fub-v2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The webhook ID. |
+| `event` | `peopleCreated \| peopleUpdated \| peopleDeleted \| peopleTagsCreated \| peopleStageUpdated \| peopleRelationshipCreated \| peopleRelationshipUpdated \| peopleRelationshipDeleted \| notesCreated \| notesUpdated \| notesDeleted \| emEventsOpened \| emEventsClicked \| emEventsUnsubscribed \| tasksCreated \| tasksUpdated \| tasksDeleted \| appointmentsCreated \| appointmentsUpdated \| appointmentsDeleted \| textMessagesCreated \| textMessagesUpdated \| textMessagesDeleted \| callsCreated \| callsUpdated \| callsDeleted \| dealsCreated \| dealsUpdated \| dealsDeleted \| emailsCreated \| emailsUpdated \| emailsDeleted \| eventsCreated` | No | The event the webhook responds to. |
+| `url` | `string` | No | — |
+| `status` | `Active \| Disabled` | No | `Active` or `Disabled`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `event` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+
+
+
+---
+

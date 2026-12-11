@@ -1,0 +1,1278 @@
+---
+title: "Stripe API: Sources"
+sidebarTitle: "Sources"
+description: "Stripe API reference for Sources: 5 `stripe.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Stripe API reference](/plugins/stripe/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`sources.create`
+
+Create a new Stripe source
+
+**Risk:** `write`
+
+```ts
+await corsair.stripe.api.sources.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `string` | Yes | — |
+| `amount` | `number` | No | — |
+| `currency` | `string` | No | — |
+| `flow` | `string` | No | — |
+| `owner` | `Record<string, any>` | No | — |
+| `redirect` | `Record<string, any>` | No | — |
+| `metadata` | `Record<string, string>` | No | — |
+| `token` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `object` | `source` | Yes | — |
+| `type` | `string` | No | — |
+| `amount` | `number \| null` | No | — |
+| `currency` | `string \| null` | No | — |
+| `status` | `string` | No | — |
+| `created` | `number` | No | — |
+| `livemode` | `boolean` | No | — |
+| `metadata` | `Record<string, string>` | No | — |
+
+
+
+---
+
+## get
+
+`sources.get`
+
+Retrieve a Stripe source by ID
+
+**Risk:** `read`
+
+```ts
+await corsair.stripe.api.sources.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `object` | `source` | Yes | — |
+| `type` | `string` | No | — |
+| `amount` | `number \| null` | No | — |
+| `currency` | `string \| null` | No | — |
+| `status` | `string` | No | — |
+| `created` | `number` | No | — |
+| `livemode` | `boolean` | No | — |
+| `metadata` | `Record<string, string>` | No | — |
+
+
+
+---
+
+## sourceTransactions
+
+`sources.sourceTransactions`
+
+List source transactions for a given source.
+
+**Risk:** `read`
+
+```ts
+await corsair.stripe.api.sources.sourceTransactions({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ending_before` | `string` | No | A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, starting with `obj_bar`, your subsequent call can include `ending_before=obj_bar` in order to fetch the previous page of the list. |
+| `expand` | `string[]` | No | Specifies which fields in the response should be expanded. |
+| `limit` | `number` | No | A limit on the number of objects to be returned. Limit can range between 1 and 100, and the default is 10. |
+| `source` | `string` | Yes | — |
+| `starting_after` | `string` | No | A cursor for use in pagination. `starting_after` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, ending with `obj_foo`, your subsequent call can include `starting_after=obj_foo` in order to fetch the next page of the list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `has_more` | `boolean \| null` | No | True if this list has another page of items after this one that can be fetched. |
+| `object` | `list \| string \| null` | No | String representing the object's type. Objects of the same type share the same value. Always has the value `list`. |
+| `url` | `string \| null` | No | The URL where this list can be accessed. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    ach_credit_transfer?: {
+      customer_data?: string | null,
+      fingerprint?: string | null,
+      last4?: string | null,
+      routing_number?: string | null
+    } | null,
+    amount?: number | null,
+    chf_credit_transfer?: {
+      reference?: string | null,
+      sender_address_country?: string | null,
+      sender_address_line1?: string | null,
+      sender_iban?: string | null,
+      sender_name?: string | null
+    } | null,
+    created?: number | null,
+    currency?: string | null,
+    gbp_credit_transfer?: {
+      fingerprint?: string | null,
+      funding_method?: string | null,
+      last4?: string | null,
+      reference?: string | null,
+      sender_account_number?: string | null,
+      sender_name?: string | null,
+      sender_sort_code?: string | null
+    } | null,
+    id?: string | null,
+    livemode?: boolean | null,
+    object?: source_transaction | string | null,
+    paper_check?: {
+      available_at?: string | null,
+      invoices?: string | null
+    } | null,
+    sepa_credit_transfer?: {
+      reference?: string | null,
+      sender_iban?: string | null,
+      sender_name?: string | null
+    } | null,
+    source?: string | null,
+    status?: string | null,
+    type?: ach_credit_transfer | ach_debit | alipay | bancontact | card | card_present | eps | giropay | ideal | klarna | multibanco | p24 | sepa_debit | sofort | three_d_secure | wechat | string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`sources.update`
+
+Update a source. Updates the specified source by setting the values of the parameters passed. Any parameters not provided will be left unchanged.
+
+**Risk:** `write`
+
+```ts
+await corsair.stripe.api.sources.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source` | `string` | Yes | Unique identifier for the object. |
+| `amount` | `number` | No | Amount associated with the source. |
+| `expand` | `string[]` | No | Specifies which fields in the response should be expanded. |
+| `mandate` | `object` | No | Information about a mandate possibility attached to a source object (generally for bank debits) as well as its acceptance status. |
+| `metadata` | `object \| ""` | No | Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format. Individual keys can be unset by posting an empty value to them. All keys can be unset by posting an empty value to `metadata`. |
+| `owner` | `object` | No | Information about the owner of the payment instrument that may be used or required by particular source types. |
+| `source_order` | `object` | No | Information about the items and shipping associated with the source. Required for transactional credit (for example Klarna) sources before you can charge it. |
+
+<AccordionGroup>
+<Accordion title="mandate full type">
+
+```text
+{
+  acceptance?: {
+    date?: number,
+    ip?: string,
+    offline?: {
+      contact_email: string
+    },
+    online?: {
+      date?: number,
+      ip?: string,
+      user_agent?: string
+    },
+    status: accepted | pending | refused | revoked,
+    type?: offline | online,
+    user_agent?: string
+  },
+  amount?: number | "",
+  currency?: string,
+  interval?: one_time | scheduled | variable,
+  notification_method?: deprecated_none | email | manual | none | stripe_email
+}
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | ""
+```
+</Accordion>
+
+<Accordion title="owner full type">
+
+```text
+{
+  address?: {
+    city?: string,
+    country?: string,
+    line1?: string,
+    line2?: string,
+    postal_code?: string,
+    state?: string
+  },
+  email?: string,
+  name?: string,
+  phone?: string
+}
+```
+</Accordion>
+
+<Accordion title="source_order full type">
+
+```text
+{
+  items?: {
+    amount?: number,
+    currency?: string,
+    description?: string,
+    parent?: string,
+    quantity?: number,
+    type?: discount | shipping | sku | tax
+  }[],
+  shipping?: {
+    address: {
+      city?: string,
+      country?: string,
+      line1: string,
+      line2?: string,
+      postal_code?: string,
+      state?: string
+    },
+    carrier?: string,
+    name?: string,
+    phone?: string,
+    tracking_number?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ach_credit_transfer` | `object \| null` | No | — |
+| `ach_debit` | `object \| null` | No | — |
+| `acss_debit` | `object \| null` | No | — |
+| `alipay` | `object \| null` | No | — |
+| `allow_redisplay` | `always \| limited \| unspecified \| string \| null \| null` | No | This field indicates whether this payment method can be shown again to its customer in a checkout flow. Stripe products such as Checkout and Elements use this field to determine whether a payment method can be shown as a saved payment method in a checkout flow. The field defaults to “unspecified”. |
+| `amount` | `number \| null \| null` | No | A positive integer in the smallest currency unit (that is, 100 cents for $1.00, or 1 for ¥1, Japanese Yen being a zero-decimal currency) representing the total amount associated with the source. This is the amount for which the source will be chargeable once ready. Required for `single_use` sources. |
+| `au_becs_debit` | `object \| null` | No | — |
+| `bancontact` | `object \| null` | No | — |
+| `card` | `object \| null` | No | — |
+| `card_present` | `object \| null` | No | — |
+| `client_secret` | `string \| null` | No | The client secret of the source. Used for client-side retrieval using a publishable key. |
+| `code_verification` | `object \| null` | No | — |
+| `created` | `number \| null` | No | Time at which the object was created. Measured in seconds since the Unix epoch. |
+| `currency` | `string \| null \| null` | No | Three-letter [ISO code for the currency](https://stripe.com/docs/currencies) associated with the source. This is the currency for which the source will be chargeable once ready. Required for `single_use` sources. |
+| `customer` | `string \| null` | No | The ID of the customer to which this source is attached. This will not be present when the source has not been attached to a customer. |
+| `eps` | `object \| null` | No | — |
+| `flow` | `string \| null` | No | The authentication `flow` of the source. `flow` is one of `redirect`, `receiver`, `code_verification`, `none`. |
+| `giropay` | `object \| null` | No | — |
+| `id` | `string \| null` | No | Unique identifier for the object. |
+| `ideal` | `object \| null` | No | — |
+| `klarna` | `object \| null` | No | — |
+| `livemode` | `boolean \| null` | No | If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`. |
+| `metadata` | `object \| null` | No | Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format. |
+| `multibanco` | `object \| null` | No | — |
+| `object` | `source \| string \| null` | No | String representing the object's type. Objects of the same type share the same value. |
+| `owner` | `object \| null` | No | Information about the owner of the payment instrument that may be used or required by particular source types. |
+| `p24` | `object \| null` | No | — |
+| `receiver` | `object \| null` | No | — |
+| `redirect` | `object \| null` | No | — |
+| `sepa_credit_transfer` | `object \| null` | No | — |
+| `sepa_debit` | `object \| null` | No | — |
+| `sofort` | `object \| null` | No | — |
+| `source_order` | `object \| null` | No | — |
+| `statement_descriptor` | `string \| null \| null` | No | Extra information about a source. This will appear on your customer's statement every time you charge the source. |
+| `status` | `string \| null` | No | The status of the source, one of `canceled`, `chargeable`, `consumed`, `failed`, or `pending`. Only `chargeable` sources can be used to create a charge. |
+| `three_d_secure` | `object \| null` | No | — |
+| `type` | `ach_credit_transfer \| ach_debit \| acss_debit \| alipay \| au_becs_debit \| bancontact \| card \| card_present \| eps \| giropay \| ideal \| klarna \| multibanco \| p24 \| sepa_credit_transfer \| sepa_debit \| sofort \| three_d_secure \| wechat \| string \| null` | No | The `type` of the source. The `type` is a payment method, one of `ach_credit_transfer`, `ach_debit`, `alipay`, `bancontact`, `card`, `card_present`, `eps`, `giropay`, `ideal`, `multibanco`, `klarna`, `p24`, `sepa_debit`, `sofort`, `three_d_secure`, or `wechat`. An additional hash is included on the source with a name matching this value. It contains additional information specific to the [payment method](https://docs.stripe.com/sources) used. |
+| `usage` | `string \| null \| null` | No | Either `reusable` or `single_use`. Whether this source should be reusable or not. Some source types may or may not be reusable by construction, while others may leave the option at creation. If an incompatible value is passed, an error will be returned. |
+| `wechat` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="ach_credit_transfer full type">
+
+```text
+{
+  account_number?: string | null | null,
+  bank_name?: string | null | null,
+  fingerprint?: string | null | null,
+  refund_account_holder_name?: string | null | null,
+  refund_account_holder_type?: string | null | null,
+  refund_routing_number?: string | null | null,
+  routing_number?: string | null | null,
+  swift_code?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="ach_debit full type">
+
+```text
+{
+  bank_name?: string | null | null,
+  country?: string | null | null,
+  fingerprint?: string | null | null,
+  last4?: string | null | null,
+  routing_number?: string | null | null,
+  type?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="acss_debit full type">
+
+```text
+{
+  bank_address_city?: string | null | null,
+  bank_address_line_1?: string | null | null,
+  bank_address_line_2?: string | null | null,
+  bank_address_postal_code?: string | null | null,
+  bank_name?: string | null | null,
+  category?: string | null | null,
+  country?: string | null | null,
+  fingerprint?: string | null | null,
+  last4?: string | null | null,
+  routing_number?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="alipay full type">
+
+```text
+{
+  data_string?: string | null | null,
+  native_url?: string | null | null,
+  statement_descriptor?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="au_becs_debit full type">
+
+```text
+{
+  bsb_number?: string | null | null,
+  fingerprint?: string | null | null,
+  last4?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="bancontact full type">
+
+```text
+{
+  bank_code?: string | null | null,
+  bank_name?: string | null | null,
+  bic?: string | null | null,
+  iban_last4?: string | null | null,
+  preferred_language?: string | null | null,
+  statement_descriptor?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="card full type">
+
+```text
+{
+  address_line1_check?: string | null | null,
+  address_zip_check?: string | null | null,
+  brand?: string | null | null,
+  country?: string | null | null,
+  cvc_check?: string | null | null,
+  description?: string | null,
+  dynamic_last4?: string | null | null,
+  exp_month?: number | null | null,
+  exp_year?: number | null | null,
+  fingerprint?: string | null,
+  funding?: string | null | null,
+  iin?: string | null,
+  issuer?: string | null,
+  last4?: string | null | null,
+  name?: string | null | null,
+  three_d_secure?: string | null,
+  tokenization_method?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="card_present full type">
+
+```text
+{
+  application_cryptogram?: string | null,
+  application_preferred_name?: string | null,
+  authorization_code?: string | null | null,
+  authorization_response_code?: string | null,
+  brand?: string | null | null,
+  country?: string | null | null,
+  cvm_type?: string | null,
+  data_type?: string | null | null,
+  dedicated_file_name?: string | null,
+  description?: string | null,
+  emv_auth_data?: string | null,
+  evidence_customer_signature?: string | null | null,
+  evidence_transaction_certificate?: string | null | null,
+  exp_month?: number | null | null,
+  exp_year?: number | null | null,
+  fingerprint?: string | null,
+  funding?: string | null | null,
+  iin?: string | null,
+  issuer?: string | null,
+  last4?: string | null | null,
+  pos_device_id?: string | null | null,
+  pos_entry_mode?: string | null,
+  read_method?: string | null | null,
+  reader?: string | null | null,
+  terminal_verification_results?: string | null,
+  transaction_status_information?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="code_verification full type">
+
+```text
+{
+  attempts_remaining?: number | null,
+  status?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="eps full type">
+
+```text
+{
+  reference?: string | null | null,
+  statement_descriptor?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="giropay full type">
+
+```text
+{
+  bank_code?: string | null | null,
+  bank_name?: string | null | null,
+  bic?: string | null | null,
+  statement_descriptor?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="ideal full type">
+
+```text
+{
+  bank?: string | null | null,
+  bic?: string | null | null,
+  iban_last4?: string | null | null,
+  statement_descriptor?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="klarna full type">
+
+```text
+{
+  background_image_url?: string | null,
+  client_token?: string | null | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  locale?: string | null,
+  logo_url?: string | null,
+  page_title?: string | null,
+  pay_later_asset_urls_descriptive?: string | null,
+  pay_later_asset_urls_standard?: string | null,
+  pay_later_name?: string | null,
+  pay_later_redirect_url?: string | null,
+  pay_now_asset_urls_descriptive?: string | null,
+  pay_now_asset_urls_standard?: string | null,
+  pay_now_name?: string | null,
+  pay_now_redirect_url?: string | null,
+  pay_over_time_asset_urls_descriptive?: string | null,
+  pay_over_time_asset_urls_standard?: string | null,
+  pay_over_time_name?: string | null,
+  pay_over_time_redirect_url?: string | null,
+  payment_method_categories?: string | null,
+  purchase_country?: string | null,
+  purchase_type?: string | null,
+  redirect_url?: string | null,
+  shipping_delay?: number | null,
+  shipping_first_name?: string | null,
+  shipping_last_name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="multibanco full type">
+
+```text
+{
+  entity?: string | null | null,
+  reference?: string | null | null,
+  refund_account_holder_address_city?: string | null | null,
+  refund_account_holder_address_country?: string | null | null,
+  refund_account_holder_address_line1?: string | null | null,
+  refund_account_holder_address_line2?: string | null | null,
+  refund_account_holder_address_postal_code?: string | null | null,
+  refund_account_holder_address_state?: string | null | null,
+  refund_account_holder_name?: string | null | null,
+  refund_iban?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="owner full type">
+
+```text
+{
+  address?: {
+    city?: string | null | null,
+    country?: string | null | null,
+    line1?: string | null | null,
+    line2?: string | null | null,
+    postal_code?: string | null | null,
+    state?: string | null | null
+  } | null | null,
+  email?: string | null | null,
+  name?: string | null | null,
+  phone?: string | null | null,
+  verified_address?: {
+    city?: string | null | null,
+    country?: string | null | null,
+    line1?: string | null | null,
+    line2?: string | null | null,
+    postal_code?: string | null | null,
+    state?: string | null | null
+  } | null | null,
+  verified_email?: string | null | null,
+  verified_name?: string | null | null,
+  verified_phone?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="p24 full type">
+
+```text
+{
+  reference?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="receiver full type">
+
+```text
+{
+  address?: string | null | null,
+  amount_charged?: number | null,
+  amount_received?: number | null,
+  amount_returned?: number | null,
+  refund_attributes_method?: string | null,
+  refund_attributes_status?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="redirect full type">
+
+```text
+{
+  failure_reason?: string | null | null,
+  return_url?: string | null,
+  status?: string | null,
+  url?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sepa_credit_transfer full type">
+
+```text
+{
+  bank_name?: string | null | null,
+  bic?: string | null | null,
+  iban?: string | null | null,
+  refund_account_holder_address_city?: string | null | null,
+  refund_account_holder_address_country?: string | null | null,
+  refund_account_holder_address_line1?: string | null | null,
+  refund_account_holder_address_line2?: string | null | null,
+  refund_account_holder_address_postal_code?: string | null | null,
+  refund_account_holder_address_state?: string | null | null,
+  refund_account_holder_name?: string | null | null,
+  refund_iban?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sepa_debit full type">
+
+```text
+{
+  bank_code?: string | null | null,
+  branch_code?: string | null | null,
+  country?: string | null | null,
+  fingerprint?: string | null | null,
+  last4?: string | null | null,
+  mandate_reference?: string | null | null,
+  mandate_url?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sofort full type">
+
+```text
+{
+  bank_code?: string | null | null,
+  bank_name?: string | null | null,
+  bic?: string | null | null,
+  country?: string | null | null,
+  iban_last4?: string | null | null,
+  preferred_language?: string | null | null,
+  statement_descriptor?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="source_order full type">
+
+```text
+{
+  amount?: number | null,
+  currency?: string | null,
+  email?: string | null,
+  items?: (
+    {
+      amount?: number | null | null,
+      currency?: string | null | null,
+      description?: string | null | null,
+      parent?: string | null | null,
+      quantity?: number | null,
+      type?: string | null | null
+    } | null
+  )[] | null | null,
+  shipping?: {
+    address?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    carrier?: string | null | null,
+    name?: string | null,
+    phone?: string | null | null,
+    tracking_number?: string | null | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="three_d_secure full type">
+
+```text
+{
+  address_line1_check?: string | null | null,
+  address_zip_check?: string | null | null,
+  authenticated?: boolean | null | null,
+  brand?: string | null | null,
+  card?: string | null | null,
+  country?: string | null | null,
+  customer?: string | null | null,
+  cvc_check?: string | null | null,
+  description?: string | null,
+  dynamic_last4?: string | null | null,
+  exp_month?: number | null | null,
+  exp_year?: number | null | null,
+  fingerprint?: string | null,
+  funding?: string | null | null,
+  iin?: string | null,
+  issuer?: string | null,
+  last4?: string | null | null,
+  name?: string | null | null,
+  three_d_secure?: string | null,
+  tokenization_method?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="wechat full type">
+
+```text
+{
+  prepay_id?: string | null,
+  qr_code_url?: string | null | null,
+  statement_descriptor?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## verify
+
+`sources.verify`
+
+Verify a given source.
+
+**Risk:** `write`
+
+```ts
+await corsair.stripe.api.sources.verify({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source` | `string` | Yes | — |
+| `expand` | `string[]` | No | Specifies which fields in the response should be expanded. |
+| `values` | `string[]` | Yes | The values needed to verify the source. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ach_credit_transfer` | `object \| null` | No | — |
+| `ach_debit` | `object \| null` | No | — |
+| `acss_debit` | `object \| null` | No | — |
+| `alipay` | `object \| null` | No | — |
+| `allow_redisplay` | `always \| limited \| unspecified \| string \| null \| null` | No | This field indicates whether this payment method can be shown again to its customer in a checkout flow. Stripe products such as Checkout and Elements use this field to determine whether a payment method can be shown as a saved payment method in a checkout flow. The field defaults to “unspecified”. |
+| `amount` | `number \| null \| null` | No | A positive integer in the smallest currency unit (that is, 100 cents for $1.00, or 1 for ¥1, Japanese Yen being a zero-decimal currency) representing the total amount associated with the source. This is the amount for which the source will be chargeable once ready. Required for `single_use` sources. |
+| `au_becs_debit` | `object \| null` | No | — |
+| `bancontact` | `object \| null` | No | — |
+| `card` | `object \| null` | No | — |
+| `card_present` | `object \| null` | No | — |
+| `client_secret` | `string \| null` | No | The client secret of the source. Used for client-side retrieval using a publishable key. |
+| `code_verification` | `object \| null` | No | — |
+| `created` | `number \| null` | No | Time at which the object was created. Measured in seconds since the Unix epoch. |
+| `currency` | `string \| null \| null` | No | Three-letter [ISO code for the currency](https://stripe.com/docs/currencies) associated with the source. This is the currency for which the source will be chargeable once ready. Required for `single_use` sources. |
+| `customer` | `string \| null` | No | The ID of the customer to which this source is attached. This will not be present when the source has not been attached to a customer. |
+| `eps` | `object \| null` | No | — |
+| `flow` | `string \| null` | No | The authentication `flow` of the source. `flow` is one of `redirect`, `receiver`, `code_verification`, `none`. |
+| `giropay` | `object \| null` | No | — |
+| `id` | `string \| null` | No | Unique identifier for the object. |
+| `ideal` | `object \| null` | No | — |
+| `klarna` | `object \| null` | No | — |
+| `livemode` | `boolean \| null` | No | If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`. |
+| `metadata` | `object \| null` | No | Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format. |
+| `multibanco` | `object \| null` | No | — |
+| `object` | `source \| string \| null` | No | String representing the object's type. Objects of the same type share the same value. |
+| `owner` | `object \| null` | No | Information about the owner of the payment instrument that may be used or required by particular source types. |
+| `p24` | `object \| null` | No | — |
+| `receiver` | `object \| null` | No | — |
+| `redirect` | `object \| null` | No | — |
+| `sepa_credit_transfer` | `object \| null` | No | — |
+| `sepa_debit` | `object \| null` | No | — |
+| `sofort` | `object \| null` | No | — |
+| `source_order` | `object \| null` | No | — |
+| `statement_descriptor` | `string \| null \| null` | No | Extra information about a source. This will appear on your customer's statement every time you charge the source. |
+| `status` | `string \| null` | No | The status of the source, one of `canceled`, `chargeable`, `consumed`, `failed`, or `pending`. Only `chargeable` sources can be used to create a charge. |
+| `three_d_secure` | `object \| null` | No | — |
+| `type` | `ach_credit_transfer \| ach_debit \| acss_debit \| alipay \| au_becs_debit \| bancontact \| card \| card_present \| eps \| giropay \| ideal \| klarna \| multibanco \| p24 \| sepa_credit_transfer \| sepa_debit \| sofort \| three_d_secure \| wechat \| string \| null` | No | The `type` of the source. The `type` is a payment method, one of `ach_credit_transfer`, `ach_debit`, `alipay`, `bancontact`, `card`, `card_present`, `eps`, `giropay`, `ideal`, `multibanco`, `klarna`, `p24`, `sepa_debit`, `sofort`, `three_d_secure`, or `wechat`. An additional hash is included on the source with a name matching this value. It contains additional information specific to the [payment method](https://docs.stripe.com/sources) used. |
+| `usage` | `string \| null \| null` | No | Either `reusable` or `single_use`. Whether this source should be reusable or not. Some source types may or may not be reusable by construction, while others may leave the option at creation. If an incompatible value is passed, an error will be returned. |
+| `wechat` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="ach_credit_transfer full type">
+
+```text
+{
+  account_number?: string | null | null,
+  bank_name?: string | null | null,
+  fingerprint?: string | null | null,
+  refund_account_holder_name?: string | null | null,
+  refund_account_holder_type?: string | null | null,
+  refund_routing_number?: string | null | null,
+  routing_number?: string | null | null,
+  swift_code?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="ach_debit full type">
+
+```text
+{
+  bank_name?: string | null | null,
+  country?: string | null | null,
+  fingerprint?: string | null | null,
+  last4?: string | null | null,
+  routing_number?: string | null | null,
+  type?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="acss_debit full type">
+
+```text
+{
+  bank_address_city?: string | null | null,
+  bank_address_line_1?: string | null | null,
+  bank_address_line_2?: string | null | null,
+  bank_address_postal_code?: string | null | null,
+  bank_name?: string | null | null,
+  category?: string | null | null,
+  country?: string | null | null,
+  fingerprint?: string | null | null,
+  last4?: string | null | null,
+  routing_number?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="alipay full type">
+
+```text
+{
+  data_string?: string | null | null,
+  native_url?: string | null | null,
+  statement_descriptor?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="au_becs_debit full type">
+
+```text
+{
+  bsb_number?: string | null | null,
+  fingerprint?: string | null | null,
+  last4?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="bancontact full type">
+
+```text
+{
+  bank_code?: string | null | null,
+  bank_name?: string | null | null,
+  bic?: string | null | null,
+  iban_last4?: string | null | null,
+  preferred_language?: string | null | null,
+  statement_descriptor?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="card full type">
+
+```text
+{
+  address_line1_check?: string | null | null,
+  address_zip_check?: string | null | null,
+  brand?: string | null | null,
+  country?: string | null | null,
+  cvc_check?: string | null | null,
+  description?: string | null,
+  dynamic_last4?: string | null | null,
+  exp_month?: number | null | null,
+  exp_year?: number | null | null,
+  fingerprint?: string | null,
+  funding?: string | null | null,
+  iin?: string | null,
+  issuer?: string | null,
+  last4?: string | null | null,
+  name?: string | null | null,
+  three_d_secure?: string | null,
+  tokenization_method?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="card_present full type">
+
+```text
+{
+  application_cryptogram?: string | null,
+  application_preferred_name?: string | null,
+  authorization_code?: string | null | null,
+  authorization_response_code?: string | null,
+  brand?: string | null | null,
+  country?: string | null | null,
+  cvm_type?: string | null,
+  data_type?: string | null | null,
+  dedicated_file_name?: string | null,
+  description?: string | null,
+  emv_auth_data?: string | null,
+  evidence_customer_signature?: string | null | null,
+  evidence_transaction_certificate?: string | null | null,
+  exp_month?: number | null | null,
+  exp_year?: number | null | null,
+  fingerprint?: string | null,
+  funding?: string | null | null,
+  iin?: string | null,
+  issuer?: string | null,
+  last4?: string | null | null,
+  pos_device_id?: string | null | null,
+  pos_entry_mode?: string | null,
+  read_method?: string | null | null,
+  reader?: string | null | null,
+  terminal_verification_results?: string | null,
+  transaction_status_information?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="code_verification full type">
+
+```text
+{
+  attempts_remaining?: number | null,
+  status?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="eps full type">
+
+```text
+{
+  reference?: string | null | null,
+  statement_descriptor?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="giropay full type">
+
+```text
+{
+  bank_code?: string | null | null,
+  bank_name?: string | null | null,
+  bic?: string | null | null,
+  statement_descriptor?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="ideal full type">
+
+```text
+{
+  bank?: string | null | null,
+  bic?: string | null | null,
+  iban_last4?: string | null | null,
+  statement_descriptor?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="klarna full type">
+
+```text
+{
+  background_image_url?: string | null,
+  client_token?: string | null | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  locale?: string | null,
+  logo_url?: string | null,
+  page_title?: string | null,
+  pay_later_asset_urls_descriptive?: string | null,
+  pay_later_asset_urls_standard?: string | null,
+  pay_later_name?: string | null,
+  pay_later_redirect_url?: string | null,
+  pay_now_asset_urls_descriptive?: string | null,
+  pay_now_asset_urls_standard?: string | null,
+  pay_now_name?: string | null,
+  pay_now_redirect_url?: string | null,
+  pay_over_time_asset_urls_descriptive?: string | null,
+  pay_over_time_asset_urls_standard?: string | null,
+  pay_over_time_name?: string | null,
+  pay_over_time_redirect_url?: string | null,
+  payment_method_categories?: string | null,
+  purchase_country?: string | null,
+  purchase_type?: string | null,
+  redirect_url?: string | null,
+  shipping_delay?: number | null,
+  shipping_first_name?: string | null,
+  shipping_last_name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="multibanco full type">
+
+```text
+{
+  entity?: string | null | null,
+  reference?: string | null | null,
+  refund_account_holder_address_city?: string | null | null,
+  refund_account_holder_address_country?: string | null | null,
+  refund_account_holder_address_line1?: string | null | null,
+  refund_account_holder_address_line2?: string | null | null,
+  refund_account_holder_address_postal_code?: string | null | null,
+  refund_account_holder_address_state?: string | null | null,
+  refund_account_holder_name?: string | null | null,
+  refund_iban?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="owner full type">
+
+```text
+{
+  address?: {
+    city?: string | null | null,
+    country?: string | null | null,
+    line1?: string | null | null,
+    line2?: string | null | null,
+    postal_code?: string | null | null,
+    state?: string | null | null
+  } | null | null,
+  email?: string | null | null,
+  name?: string | null | null,
+  phone?: string | null | null,
+  verified_address?: {
+    city?: string | null | null,
+    country?: string | null | null,
+    line1?: string | null | null,
+    line2?: string | null | null,
+    postal_code?: string | null | null,
+    state?: string | null | null
+  } | null | null,
+  verified_email?: string | null | null,
+  verified_name?: string | null | null,
+  verified_phone?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="p24 full type">
+
+```text
+{
+  reference?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="receiver full type">
+
+```text
+{
+  address?: string | null | null,
+  amount_charged?: number | null,
+  amount_received?: number | null,
+  amount_returned?: number | null,
+  refund_attributes_method?: string | null,
+  refund_attributes_status?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="redirect full type">
+
+```text
+{
+  failure_reason?: string | null | null,
+  return_url?: string | null,
+  status?: string | null,
+  url?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sepa_credit_transfer full type">
+
+```text
+{
+  bank_name?: string | null | null,
+  bic?: string | null | null,
+  iban?: string | null | null,
+  refund_account_holder_address_city?: string | null | null,
+  refund_account_holder_address_country?: string | null | null,
+  refund_account_holder_address_line1?: string | null | null,
+  refund_account_holder_address_line2?: string | null | null,
+  refund_account_holder_address_postal_code?: string | null | null,
+  refund_account_holder_address_state?: string | null | null,
+  refund_account_holder_name?: string | null | null,
+  refund_iban?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sepa_debit full type">
+
+```text
+{
+  bank_code?: string | null | null,
+  branch_code?: string | null | null,
+  country?: string | null | null,
+  fingerprint?: string | null | null,
+  last4?: string | null | null,
+  mandate_reference?: string | null | null,
+  mandate_url?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sofort full type">
+
+```text
+{
+  bank_code?: string | null | null,
+  bank_name?: string | null | null,
+  bic?: string | null | null,
+  country?: string | null | null,
+  iban_last4?: string | null | null,
+  preferred_language?: string | null | null,
+  statement_descriptor?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="source_order full type">
+
+```text
+{
+  amount?: number | null,
+  currency?: string | null,
+  email?: string | null,
+  items?: (
+    {
+      amount?: number | null | null,
+      currency?: string | null | null,
+      description?: string | null | null,
+      parent?: string | null | null,
+      quantity?: number | null,
+      type?: string | null | null
+    } | null
+  )[] | null | null,
+  shipping?: {
+    address?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    carrier?: string | null | null,
+    name?: string | null,
+    phone?: string | null | null,
+    tracking_number?: string | null | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="three_d_secure full type">
+
+```text
+{
+  address_line1_check?: string | null | null,
+  address_zip_check?: string | null | null,
+  authenticated?: boolean | null | null,
+  brand?: string | null | null,
+  card?: string | null | null,
+  country?: string | null | null,
+  customer?: string | null | null,
+  cvc_check?: string | null | null,
+  description?: string | null,
+  dynamic_last4?: string | null | null,
+  exp_month?: number | null | null,
+  exp_year?: number | null | null,
+  fingerprint?: string | null,
+  funding?: string | null | null,
+  iin?: string | null,
+  issuer?: string | null,
+  last4?: string | null | null,
+  name?: string | null | null,
+  three_d_secure?: string | null,
+  tokenization_method?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="wechat full type">
+
+```text
+{
+  prepay_id?: string | null,
+  qr_code_url?: string | null | null,
+  statement_descriptor?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

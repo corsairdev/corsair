@@ -1,0 +1,158 @@
+---
+title: "Dub API: Tags"
+sidebarTitle: "Tags"
+description: "Dub API reference for Tags: 4 `dub.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Dub API reference](/plugins/dub/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`tags.create`
+
+Create a tag with an optional color
+
+**Risk:** `write`
+
+```ts
+await corsair.dub.api.tags.create({ name: 'Announcement', color: 'red' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `color` | `red \| yellow \| green \| blue \| purple \| brown \| gray \| pink` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `color` | `string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`tags.delete`
+
+Permanently delete a tag and remove it from every link
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.dub.api.tags.delete({ id: 'tag_1KAP4C9G2F' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the tag to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+---
+
+## list
+
+`tags.list`
+
+List tags with search, sorting and page paging
+
+**Risk:** `read`
+
+```ts
+await corsair.dub.api.tags.list({ search: 'ann', pageSize: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sortBy` | `name \| createdAt` | No | — |
+| `sortOrder` | `asc \| desc` | No | — |
+| `search` | `string` | No | — |
+| `ids` | `string[]` | No | — |
+| `page` | `number` | No | — |
+| `pageSize` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `page` | `number` | Yes | — |
+| `pageSize` | `number` | Yes | — |
+| `nextPage` | `number \| null` | Yes | The next page while this one came back full; null once it came back short. A full last page leads to one empty page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: string,
+  name?: string | null,
+  color?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`tags.update`
+
+Rename a tag or change its color
+
+**Risk:** `write`
+
+```ts
+await corsair.dub.api.tags.update({ id: 'tag_1KAP4C9G2F', name: 'Launch' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the tag to update. |
+| `name` | `string` | No | — |
+| `color` | `red \| yellow \| green \| blue \| purple \| brown \| gray \| pink` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `color` | `string \| null` | No | — |
+
+
+
+---
+

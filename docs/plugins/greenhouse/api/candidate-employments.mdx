@@ -1,0 +1,173 @@
+---
+title: "Greenhouse API: Candidate Employments"
+sidebarTitle: "Candidate Employments"
+description: "Greenhouse API reference for Candidate Employments: 3 `greenhouse.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Greenhouse API reference](/plugins/greenhouse/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`candidateEmployments.create`
+
+Adds a work history entry to a candidate's profile and returns it. It also recomputes which of the candidate's employments is `latest`. Requires harvest:candidate_employments:create.
+
+**Risk:** `write`
+
+```ts
+await corsair.greenhouse.api.candidateEmployments.create({
+	candidate_id: 1,
+	company_name: 'Northwind Labs',
+	title: 'Software Engineer',
+	start_date: '2024-04-15',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `candidate_id` | `number` | Yes | Id of the candidate (person) the employment entry belongs to. From `GET /v3/candidates`. |
+| `company_name` | `string` | Yes | Free-text name of the employer. |
+| `title` | `string` | Yes | Free-text job title held at this employer. |
+| `start_date` | `string` | Yes | Start date of this employment, as an ISO 8601 date (`YYYY-MM-DD`). Only the month and year are surfaced on the candidate profile. |
+| `end_date` | `string` | No | End date of this employment, as an ISO 8601 date (`YYYY-MM-DD`). Omit when the candidate currently holds this job — Greenhouse treats an entry with no `end_date` as the candidate's current employment. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `candidate_id` | `number \| null` | No | Id of the candidate (person) this employment entry belongs to. |
+| `company_name` | `string \| null` | No | Free-text name of the employer, as entered on the candidate's profile. |
+| `title` | `string \| null` | No | Free-text job title held at this employer. |
+| `start_date` | `string \| null` | No | Start date of this employment, as an ISO 8601 date. The Greenhouse UI displays only the month and year. |
+| `end_date` | `string \| null \| null` | No | End date of this employment, as an ISO 8601 date. `null` indicates the employment is current (ongoing). The Greenhouse UI displays only the month and year. |
+| `latest` | `boolean \| null \| null` | No | `true` when this is the candidate's most recent employment. Greenhouse maintains this flag automatically — the current job (`end_date: null`) wins, otherwise the entry with the latest `end_date` — and at most one employment per candidate has `latest: true`. Mirrors the `company` and `title` shown on the parent candidate record. |
+
+
+
+---
+
+## delete
+
+`candidateEmployments.delete`
+
+Deletes a work history entry from a candidate's profile and recomputes which remaining employment is `latest`. It cannot be undone. V3 has no update endpoint for employments, so correct an entry by deleting it and calling `POST /v3/candidate_employments`. Requires harvest:candidate_employments:destroy.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.greenhouse.api.candidateEmployments.delete({ id: '42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`candidateEmployments.list`
+
+Lists work history entries on candidate profiles, one row per employer and title. Pass nextCursor as cursor by itself to fetch the next page. Requires harvest:candidate_employments:list.
+
+**Risk:** `read`
+
+```ts
+await corsair.greenhouse.api.candidateEmployments.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Cursor link for pagination from previous page response header. Do not use any other parameters when using this. |
+| `per_page` | `number` | No | Number of results per page |
+| `ids` | `number[]` | No | Comma separated list |
+| `created_at` | `object` | No | — |
+| `updated_at` | `object` | No | — |
+| `candidate_ids` | `number[]` | No | Comma separated list |
+| `fields` | `(candidate_id \| company_name \| created_at \| end_date \| id \| latest \| start_date \| title \| updated_at)[]` | No | Comma separated list of fields to return |
+| `latest` | `boolean` | No | When `true`, return only each candidate's most recent employment entry; when `false`, exclude the most recent. Omit to include the full work history. |
+
+<AccordionGroup>
+<Accordion title="created_at full type">
+
+```text
+{
+  gte?: string,
+  lte?: string,
+  gt?: string,
+  lt?: string
+}
+```
+</Accordion>
+
+<Accordion title="updated_at full type">
+
+```text
+{
+  gte?: string,
+  lte?: string,
+  gt?: string,
+  lt?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `nextCursor` | `string \| null` | Yes | Pass as cursor to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  candidate_id?: number | null,
+  company_name?: string | null,
+  title?: string | null,
+  start_date?: string | null,
+  end_date?: string | null | null,
+  latest?: boolean | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

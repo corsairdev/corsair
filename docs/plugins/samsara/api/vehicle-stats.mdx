@@ -1,0 +1,2739 @@
+---
+title: "Samsara API: Vehicle Stats"
+sidebarTitle: "Vehicle Stats"
+description: "Samsara API reference for Vehicle Stats: 3 `samsara.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Samsara API reference](/plugins/samsara/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`vehicleStats.get`
+
+Stats snapshot. Returns the last known stats of all vehicles at the given `time`. If no `time` is specified, the current time is used. Related guide: Telematics (/docs/telematics). Token scope: Read Vehicle Statistics (Vehicles).
+
+**Risk:** `read`
+
+```ts
+await corsair.samsara.api.vehicleStats.get({
+	types: ['ambientAirTemperatureMilliC'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after` | `string` | No | If specified, this should be the endCursor value from the previous page of results. When present, this request will return the next page of results that occur immediately after the previous page of results. |
+| `time` | `string` | No | A filter on the data that returns the last known data points with timestamps less than or equal to this value. Defaults to now if not provided. Must be a string in RFC 3339 format. Millisecond precision and timezones are supported. (Example: `2020-01-27T07:06:25Z`). |
+| `parentTagIds` | `string[]` | No | A filter on the data based on this comma-separated list of parent tag IDs, for use by orgs with tag hierarchies. Specifying a parent tag will implicitly include all descendent tags of the parent tag. Example: `parentTagIds=345,678` |
+| `tagIds` | `string[]` | No | A filter on the data based on this comma-separated list of tag IDs. Example: `tagIds=1234,5678` |
+| `vehicleIds` | `string[]` | No | A filter on the data based on this comma-separated list of vehicle IDs. Example: `vehicleIds=1234,5678` |
+| `types` | `(ambientAirTemperatureMilliC \| auxInput1 \| auxInput2 \| auxInput3 \| auxInput4 \| auxInput5 \| auxInput6 \| auxInput7 \| auxInput8 \| auxInput9 \| auxInput10 \| auxInput11 \| auxInput12 \| auxInput13 \| barometricPressurePa \| batteryMilliVolts \| defLevelMilliPercent \| ecuSpeedMph \| engineCoolantTemperatureMilliC \| engineImmobilizer \| engineLoadPercent \| engineOilPressureKPa \| engineRpm \| engineStates \| faultCodes \| fuelPercents \| fuelConsumedMilliliters \| gps \| gpsDistanceMeters \| gpsOdometerMeters \| idlingDurationMilliseconds \| intakeManifoldTemperatureMilliC \| nfcCardScans \| obdEngineSeconds \| obdOdometerMeters \| syntheticEngineSeconds \| evStateOfChargeMilliPercent \| evChargingStatus \| evChargingEnergyMicroWh \| evChargingVoltageMilliVolt \| evChargingCurrentMilliAmp \| evConsumedEnergyMicroWh \| evRegeneratedEnergyMicroWh \| evBatteryVoltageMilliVolt \| evBatteryCurrentMilliAmp \| evBatteryStateOfHealthMilliPercent \| evAverageBatteryTemperatureMilliCelsius \| evDistanceDrivenMeters \| spreaderLiquidRate \| spreaderGranularRate \| spreaderPrewetRate \| spreaderAirTemp \| spreaderRoadTemp \| spreaderOnState \| spreaderActive \| spreaderBlastState \| spreaderGranularName \| spreaderPrewetName \| spreaderLiquidName \| spreaderPlowStatus \| seatbeltDriver \| tellTales \| ecuDoorStatus)[]` | Yes | The stat types you want this endpoint to return information on. See also the &lt;a href="/docs/telematics#query-parameters" target="_blank"&gt;Telematics&lt;/a&gt; guide for more details. You may list ***up to 3*** types using comma-separated format. For example: `types=gps,engineStates,obdOdometerMeters`. *Note:* `auxInput3`-`auxInput10` count as a single type against the limit of 3. For example, you could list `types=engineStates,obdOdometerMeters,auxInput3,auxInput4` because `auxInput3` and `auxInput4` count as a single stat type. `auxInput1` and `auxInput2` still count as their own individual types. - `ambientAirTemperatureMilliC`: The ambient air temperature reading in millidegree Celsius. - `auxInput1`-`auxInput13`: Stat events from the &lt;a href="https://kb.samsara.com/hc/en-us/articles/360043040512-Auxiliary-Inputs" target="_blank"&gt;auxiliary inputs&lt;/a&gt; for the vehicle. - `barometricPressurePa`: The barometric pressure reading in pascals. - `batteryMilliVolts`: The vehicle battery voltage reading. - `defLevelMilliPercent`: The Diesel Exhaust Fluid (DEF) level in milli percentage points (e.g. `99001`, `49999`, etc). - `ecuSpeedMph`: The speed of the engine in miles per hour according to the ECU. - `engineCoolantTemperatureMilliC`: The engine coolant temperature reading in millidegree Celsius. - `engineImmobilizer`: The state of the engine immobilizer - Valid values: `ignition_disabled`, `ignition_enabled`. This stat type will only return states of our first Engine Immobilizer Hardware (ACC-EI). Please use &lt;a href="https://developers.samsara.com/reference/getengineimmobilizerstates" target="_blank"&gt;Get engine immobilizer states&lt;/a&gt; to get states for both Engine Immobilizer Hardware versions (incl. HW-EI21). - `engineLoadPercent`: The engine load in percentage points (e.g. `99`, `50`, etc). - `engineOilPressureKPa`: The engine oil pressure reading in kilopascals. - `engineRpm`: The revolutions per minute of the engine. - `engineStates`: The state of the engine (`Off`, `On`, `Idle`). - `faultCodes`: The diagnostic fault codes for the vehicle. - `fuelPercents`: The engine fuel level in percentage points (e.g. `99`, `50`, etc). - `fuelConsumedMilliliters`: The cumulative fuel consumption in milliliters for vehicles. Cumulative values always increase. This includes all fuel consumption reported by vehicles without filtering of invalid data points. For filtered fuel consumption that matches the Fuel & Energy Report, please use &lt;a href="https://developers.samsara.com/reference/getfuelenergyvehiclereports" target="_blank"&gt;the Fuel and Energy API&lt;/a&gt;. - `gps`: GPS data including lat/long, heading, speed, address book entry (if exists), and a reverse geocoded address. - `gpsDistanceMeters`: The distance the vehicle has traveled since the gateway was installed based on GPS calculations. - `gpsOdometerMeters`: Odometer reading provided by GPS calculations when OBD odometer cannot be pulled automatically. You must provide a manual odometer reading before this value is updated. Manual odometer readings can be provided via the [PATCH /fleet/vehicles/&#123;id&#125;](ref:updatevehicle) endpoint or through the &lt;a href="https://kb.samsara.com/hc/en-us/articles/115005273667-Editing-Odometer-Reading" target="_blank"&gt;cloud dasbhoard&lt;/a&gt;. Odometer readings that are manually set will update as GPS trip data is gathered. Try combining with `obdOdometerMeters`. - `idlingDurationMilliseconds`: The cumulative idling duration in milliseconds. Cumulative values always increase. For filtering of idling duration please use [the Idling Events API](https://developers.samsara.com/reference/getvehicleidlingreports). - `intakeManifoldTemperatureMilliC`: The intake manifold temperature reading in millidegree Celsius. - `nfcCardScans`: ID card scans. - `obdEngineSeconds`: The cumulative number of seconds the engine has run according to onboard diagnostics. When onboard diagnostic data is unavailable, ignition-based engine data (for ELD vehicles) will be used as a proxy to accumulate engine hours. - `obdOdometerMeters`: The odometer reading according to onboard diagnostics. If Samsara does not have diagnostic coverage for a particular vehicle, the value for this stat type will be omitted. - `syntheticEngineSeconds`: The cumulative number of seconds the engine has run estimated based on when the engine is running. Please note that this method &lt;a href="https://kb.samsara.com/hc/en-us/articles/360043552511-Synthetic-Engine-Hours" target="_blank"&gt;requires the addition of a baseline&lt;/a&gt; to trigger accumulation. - `evStateOfChargeMilliPercent`: Milli percent State of Charge for electric and hybrid vehicles. Not all EV and HEVs may report this field. - `evChargingStatus`: Charging status for electric and hybrid vehicles. Not all EV and HEVs may report this field. Statuses: unknown - 0, not charging - 1, charging - 2. - `evChargingEnergyMicroWh`: Charging energy for electric and hybrid vehicles in microwatt hours. Not all EV and HEVs may report this field. - `evChargingVoltageMilliVolt`: Charging voltage for electric and hybrid vehicles in milli volts. Not all EV and HEVs may report this field. - `evChargingCurrentMilliAmp`: Charging current for electric and hybrid vehicles in milli amps. Not all EV and HEVs may report this field. - `evConsumedEnergyMicroWh`: Consumed energy (including regenerated) for electric and hybrid vehicles in microwatt hours. Not all EV and HEVs may report this field. - `evRegeneratedEnergyMicroWh`: Regenerated energy for electric and hybrid vehicles in microwatt hours. Not all EV and HEVs may report this field. - `evBatteryVoltageMilliVolt`: Battery voltage for electric and hybrid vehicles in milli volts. Not all EV and HEVs may report this field. - `evBatteryCurrentMilliAmp`: Battery current for electric and hybrid vehicles in milli amps. Not all EV and HEVs may report this field. - `evBatteryStateOfHealthMilliPercent`: Milli percent battery state of health for electric and hybrid vehicles. Not all EV and HEVs may report this field. - `evAverageBatteryTemperatureMilliCelsius`: Battery temperature for electric and hybrid vehicles in milli celsius. Not all EV and HEVs may report this field. - `evDistanceDrivenMeters`: Electric distance driven for electric and hybrid vehicles in meters. Not all EV and HEVs may report this field. - `spreaderLiquidRate`: Liquid spread rate reading in milliliters per meter, read from the material spreader. Unfiltered live stats are supplied as-read from the Material Spreader unit. Readings do not consider total spread rate(s) over time or distance. - `spreaderGranularRate`: Granular spread rate reading in milliliters per meter, read from the material spreader. Unfiltered live stats are supplied as-read from the Material Spreader unit. Readings do not consider total spread rate(s) over time or distance. - `spreaderPrewetRate`: Prewet spread rate reading in milliliters per meter, read from the material spreader. Unfiltered live stats are supplied as-read from the Material Spreader unit. Readings do not consider total spread rate(s) over time or distance. - `spreaderAirTemp`: Air (ambient) temperature in milli celsius reading from material spreader. - `spreaderRoadTemp`: Road temperature reading in milli celsius from material spreader. - `spreaderOnState`: Whether vehicle spreader is enabled. - `spreaderActive`: Whether vehicle is actively spreading any material. - `spreaderBlastState`: Whether vehicle is actively spreading material in ‘blast mode’. - `spreaderGranularName`: Name of most recent type of granular material spread, read from the material spreader. - `spreaderPrewetName`: Name of most recent type of prewet material spread, read from the material spreader. - `spreaderLiquidName`: Name of most recent type of liquid material spread, read from the material spreader. - `spreaderPlowStatus`: Snow plow status (`Up` or `Down`), as read from the material spreader. Note: this is separate from plow status defined via auxInput. - `seatbeltDriver`: Seatbelt Driver Status as read from the vehicle. `Buckled` or `Unbuckled`. (Beta only) - `tellTales`: Tell tales status as read from the vehicle. - `ecuDoorStatus`: Status of doors, sourced from ECU or from AUX port assigned to a Door label if diagnostic from ECU is not available. Either `Closed`, `Open` or `Unknown`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | List of vehicles and a snapshot of the request stats. |
+| `pagination` | `object \| null` | No | Pagination parameters. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  ambientAirTemperatureMilliC?: {
+    time?: string | number | null,
+    value?: number | string | null
+  } | null,
+  auxInput1?: {
+    name?: string | number | null,
+    time?: string | number | null,
+    value?: boolean | null
+  } | null,
+  auxInput10?: {
+    name?: string | number | null,
+    time?: string | number | null,
+    value?: boolean | null
+  } | null,
+  auxInput11?: {
+    name?: string | number | null,
+    time?: string | number | null,
+    value?: boolean | null
+  } | null,
+  auxInput12?: {
+    name?: string | number | null,
+    time?: string | number | null,
+    value?: boolean | null
+  } | null,
+  auxInput13?: {
+    name?: string | number | null,
+    time?: string | number | null,
+    value?: boolean | null
+  } | null,
+  auxInput2?: {
+    name?: string | number | null,
+    time?: string | number | null,
+    value?: boolean | null
+  } | null,
+  auxInput3?: {
+    name?: string | number | null,
+    time?: string | number | null,
+    value?: boolean | null
+  } | null,
+  auxInput4?: {
+    name?: string | number | null,
+    time?: string | number | null,
+    value?: boolean | null
+  } | null,
+  auxInput5?: {
+    name?: string | number | null,
+    time?: string | number | null,
+    value?: boolean | null
+  } | null,
+  auxInput6?: {
+    name?: string | number | null,
+    time?: string | number | null,
+    value?: boolean | null
+  } | null,
+  auxInput7?: {
+    name?: string | number | null,
+    time?: string | number | null,
+    value?: boolean | null
+  } | null,
+  auxInput8?: {
+    name?: string | number | null,
+    time?: string | number | null,
+    value?: boolean | null
+  } | null,
+  auxInput9?: {
+    name?: string | number | null,
+    time?: string | number | null,
+    value?: boolean | null
+  } | null,
+  barometricPressurePa?: {
+    time?: string | number | null,
+    value?: number | string | null
+  } | null,
+  batteryMilliVolts?: {
+    time?: string | number | null,
+    value?: number | string | null
+  } | null,
+  defLevelMilliPercent?: {
+    time?: string | number | null,
+    value?: number | string | null
+  } | null,
+  ecuDoorStatus?: {
+    time?: string | number | null,
+    value?: string | null
+  } | null,
+  ecuSpeedMph?: {
+    time?: string | number | null,
+    value?: number | string | null
+  } | null,
+  engineCoolantTemperatureMilliC?: {
+    time?: string | number | null,
+    value?: number | string | null
+  } | null,
+  engineImmobilizer?: {
+    connected?: boolean | null,
+    state?: string | null,
+    time?: string | number | null
+  } | null,
+  engineLoadPercent?: {
+    time?: string | number | null,
+    value?: number | string | null
+  } | null,
+  engineOilPressureKPa?: {
+    time?: string | number | null,
+    value?: number | string | null
+  } | null,
+  engineRpm?: {
+    time?: string | number | null,
+    value?: number | string | null
+  } | null,
+  engineState?: {
+    time?: string | number | null,
+    value?: string | null
+  } | null,
+  evAverageBatteryTemperatureMilliCelsius?: {
+    time?: string | number | null,
+    value?: number | string | null
+  } | null,
+  evBatteryCurrentMilliAmp?: {
+    time?: string | number | null,
+    value?: number | string | null
+  } | null,
+  evBatteryStateOfHealthMilliPercent?: {
+    time?: string | number | null,
+    value?: number | string | null
+  } | null,
+  evBatteryVoltageMilliVolt?: {
+    time?: string | number | null,
+    value?: number | string | null
+  } | null,
+  evChargingCurrentMilliAmp?: {
+    time?: string | number | null,
+    value?: number | string | null
+  } | null,
+  evChargingEnergyMicroWh?: {
+    time?: string | number | null,
+    value?: number | string | null
+  } | null,
+  evChargingStatus?: {
+    time?: string | number | null,
+    value?: number | null
+  } | null,
+  evChargingVoltageMilliVolt?: {
+    time?: string | number | null,
+    value?: number | string | null
+  } | null,
+  evConsumedEnergyMicroWh?: {
+    time?: string | number | null,
+    value?: number | string | null
+  } | null,
+  evDistanceDrivenMeters?: {
+    time?: string | number | null,
+    value?: number | string | null
+  } | null,
+  evRegeneratedEnergyMicroWh?: {
+    time?: string | number | null,
+    value?: number | string | null
+  } | null,
+  evStateOfChargeMilliPercent?: {
+    time?: string | number | null,
+    value?: number | string | null
+  } | null,
+  externalIds?: {
+  } | null,
+  faultCodes?: {
+    canBusType?: string | number | null,
+    j1939?: {
+      checkEngineLights?: {
+        emissionsIsOn?: boolean | null,
+        protectIsOn?: boolean | null,
+        stopIsOn?: boolean | null,
+        warningIsOn?: boolean | null
+      } | null,
+      diagnosticTroubleCodes?: {
+        fmiDescription?: string | number | null,
+        fmiId?: number | string | null,
+        milStatus?: number | string | null,
+        occurrenceCount?: number | string | null,
+        sourceAddressName?: string | number | null,
+        spnDescription?: string | number | null,
+        spnId?: number | string | null,
+        txId?: number | string | null,
+        vendorSpecificFields?: {
+          dtcDescription?: string | number | null,
+          repairInstructionsUrl?: string | number | null
+        } | null
+      }[] | null
+    } | null,
+    obdii?: {
+      checkEngineLightIsOn?: boolean | null,
+      diagnosticTroubleCodes?: {
+        confirmedDtcs?: {
+          dtcDescription?: string | number | null,
+          dtcId?: number | string | null,
+          dtcShortCode?: string | number | null
+        }[] | null,
+        ignitionType?: string | null,
+        milStatus?: boolean | null,
+        monitorStatus?: {
+          catalyst?: string | null,
+          comprehensive?: string | null,
+          egr?: string | null,
+          evapSystem?: string | null,
+          fuel?: string | null,
+          heatedCatalyst?: string | null,
+          heatedO2Sensor?: string | null,
+          isoSaeReserved?: string | null,
+          misfire?: string | null,
+          notReadyCount?: number | string | null,
+          o2Sensor?: string | null,
+          secondaryAir?: string | null
+        } | null,
+        pendingDtcs?: {
+          dtcDescription?: string | number | null,
+          dtcId?: number | string | null,
+          dtcShortCode?: string | number | null
+        }[] | null,
+        permanentDtcs?: {
+          dtcDescription?: string | number | null,
+          dtcId?: number | string | null,
+          dtcShortCode?: string | number | null
+        }[] | null,
+        txId?: number | string | null
+      }[] | null
+    } | null,
+    oem?: {
+      diagnosticTroubleCodes?: {
+        codeDescription?: string | number | null,
+        codeIdentifier?: string | number | null,
+        codeSeverity?: string | number | null,
+        codeSource?: string | number | null
+      }[] | null
+    } | null,
+    time?: string | number | null
+  } | null,
+  fuelConsumedMilliliters?: {
+    time?: string | number | null,
+    value?: number | string | null
+  } | null,
+  fuelPercent?: {
+    time?: string | number | null,
+    value?: number | string | null
+  } | null,
+  gps?: {
+    address?: {
+      id?: string | number | null,
+      name?: string | number | null
+    } | null,
+    headingDegrees?: number | string | null,
+    isEcuSpeed?: boolean | null,
+    latitude?: number | string | null,
+    longitude?: number | string | null,
+    reverseGeo?: {
+      formattedLocation?: string | number | null
+    } | null,
+    speedMilesPerHour?: number | string | null,
+    time?: string | number | null
+  } | null,
+  gpsDistanceMeters?: {
+    time?: string | number | null,
+    value?: number | string | null
+  } | null,
+  gpsOdometerMeters?: {
+    time?: string | number | null,
+    value?: number | string | null
+  } | null,
+  id?: string | number | null,
+  idlingDurationMilliseconds?: {
+    time?: string | number | null,
+    value?: number | string | null
+  } | null,
+  intakeManifoldTemperatureMilliC?: {
+    time?: string | number | null,
+    value?: number | string | null
+  } | null,
+  name?: string | number | null,
+  nfcCardScan?: {
+    card?: {
+      id?: string | number | null
+    } | null,
+    time?: string | number | null
+  } | null,
+  obdEngineSeconds?: {
+    time?: string | number | null,
+    value?: number | string | null
+  } | null,
+  obdOdometerMeters?: {
+    time?: string | number | null,
+    value?: number | string | null
+  } | null,
+  seatbeltDriver?: {
+    time?: string | number | null,
+    value?: string | null
+  } | null,
+  spreaderActive?: {
+    time?: string | number | null,
+    value?: string | null
+  } | null,
+  spreaderAirTemp?: {
+    time?: string | number | null,
+    value?: number | string | null
+  } | null,
+  spreaderBlastState?: {
+    time?: string | number | null,
+    value?: string | null
+  } | null,
+  spreaderGranularName?: {
+    time?: string | number | null,
+    value?: string | number | null
+  } | null,
+  spreaderGranularRate?: {
+    time?: string | number | null,
+    value?: number | string | null
+  } | null,
+  spreaderLiquidName?: {
+    time?: string | number | null,
+    value?: string | number | null
+  } | null,
+  spreaderLiquidRate?: {
+    time?: string | number | null,
+    value?: number | string | null
+  } | null,
+  spreaderOnState?: {
+    time?: string | number | null,
+    value?: string | null
+  } | null,
+  spreaderPlowStatus?: {
+    time?: string | number | null,
+    value?: string | null
+  } | null,
+  spreaderPrewetName?: {
+    time?: string | number | null,
+    value?: string | number | null
+  } | null,
+  spreaderPrewetRate?: {
+    time?: string | number | null,
+    value?: number | string | null
+  } | null,
+  spreaderRoadTemp?: {
+    time?: string | number | null,
+    value?: number | string | null
+  } | null,
+  syntheticEngineSeconds?: {
+    decorations?: {
+      ambientAirTemperatureMilliC?: {
+        value?: number | string | null
+      } | null,
+      auxInput1?: {
+        name?: string | number | null,
+        value?: boolean | null
+      } | null,
+      auxInput10?: {
+        name?: string | number | null,
+        value?: boolean | null
+      } | null,
+      auxInput11?: {
+        name?: string | number | null,
+        value?: boolean | null
+      } | null,
+      auxInput12?: {
+        name?: string | number | null,
+        value?: boolean | null
+      } | null,
+      auxInput13?: {
+        name?: string | number | null,
+        value?: boolean | null
+      } | null,
+      auxInput2?: {
+        name?: string | number | null,
+        value?: boolean | null
+      } | null,
+      auxInput3?: {
+        name?: string | number | null,
+        value?: boolean | null
+      } | null,
+      auxInput4?: {
+        name?: string | number | null,
+        value?: boolean | null
+      } | null,
+      auxInput5?: {
+        name?: string | number | null,
+        value?: boolean | null
+      } | null,
+      auxInput6?: {
+        name?: string | number | null,
+        value?: boolean | null
+      } | null,
+      auxInput7?: {
+        name?: string | number | null,
+        value?: boolean | null
+      } | null,
+      auxInput8?: {
+        name?: string | number | null,
+        value?: boolean | null
+      } | null,
+      auxInput9?: {
+        name?: string | number | null,
+        value?: boolean | null
+      } | null,
+      barometricPressurePa?: {
+        value?: number | string | null
+      } | null,
+      batteryMilliVolts?: {
+        value?: number | string | null
+      } | null,
+      defLevelMilliPercent?: {
+        value?: number | string | null
+      } | null,
+      ecuDoorStatus?: {
+        time?: string | number | null,
+        value?: string | null
+      } | null,
+      ecuSpeedMph?: {
+        value?: number | string | null
+      } | null,
+      engineCoolantTemperatureMilliC?: {
+        value?: number | string | null
+      } | null,
+      engineImmobilizer?: {
+        connected?: boolean | null,
+        state?: string | null,
+        time?: string | number | null
+      } | null,
+      engineLoadPercent?: {
+        value?: number | string | null
+      } | null,
+      engineOilPressureKPa?: {
+        value?: number | string | null
+      } | null,
+      engineRpm?: {
+        value?: number | string | null
+      } | null,
+      engineStates?: {
+        value?: string | null
+      } | null,
+      evAverageBatteryTemperatureMilliCelsius?: {
+        time?: string | number | null,
+        value?: number | string | null
+      } | null,
+      evBatteryCurrentMilliAmp?: {
+        time?: string | number | null,
+        value?: number | string | null
+      } | null,
+      evBatteryStateOfHealthMilliPercent?: {
+        time?: string | number | null,
+        value?: number | string | null
+      } | null,
+      evBatteryVoltageMilliVolt?: {
+        time?: string | number | null,
+        value?: number | string | null
+      } | null,
+      evChargingCurrentMilliAmp?: {
+        time?: string | number | null,
+        value?: number | string | null
+      } | null,
+      evChargingEnergyMicroWh?: {
+        time?: string | number | null,
+        value?: number | string | null
+      } | null,
+      evChargingStatus?: {
+        time?: string | number | null,
+        value?: number | null
+      } | null,
+      evChargingVoltageMilliVolt?: {
+        time?: string | number | null,
+        value?: number | string | null
+      } | null,
+      evConsumedEnergyMicroWh?: {
+        time?: string | number | null,
+        value?: number | string | null
+      } | null,
+      evDistanceDrivenMeters?: {
+        time?: string | number | null,
+        value?: number | string | null
+      } | null,
+      evRegeneratedEnergyMicroWh?: {
+        time?: string | number | null,
+        value?: number | string | null
+      } | null,
+      evStateOfChargeMilliPercent?: {
+        time?: string | number | null,
+        value?: number | string | null
+      } | null,
+      faultCodes?: {
+        canBusType?: string | number | null,
+        j1939?: {
+          checkEngineLights?: {
+            emissionsIsOn?: boolean | null,
+            protectIsOn?: boolean | null,
+            stopIsOn?: boolean | null,
+            warningIsOn?: boolean | null
+          } | null,
+          diagnosticTroubleCodes?: {
+            fmiDescription?: string | number | null,
+            fmiId?: number | string | null,
+            milStatus?: number | string | null,
+            occurrenceCount?: number | string | null,
+            sourceAddressName?: string | number | null,
+            spnDescription?: string | number | null,
+            spnId?: number | string | null,
+            txId?: number | string | null,
+            vendorSpecificFields?: {
+              dtcDescription?: string | number | null,
+              repairInstructionsUrl?: string | number | null
+            } | null
+          }[] | null
+        } | null,
+        obdii?: {
+          checkEngineLightIsOn?: boolean | null,
+          diagnosticTroubleCodes?: {
+            confirmedDtcs?: {
+              dtcDescription?: string | number | null,
+              dtcId?: number | string | null,
+              dtcShortCode?: string | number | null
+            }[] | null,
+            ignitionType?: string | null,
+            milStatus?: boolean | null,
+            monitorStatus?: {
+              catalyst?: string | null,
+              comprehensive?: string | null,
+              egr?: string | null,
+              evapSystem?: string | null,
+              fuel?: string | null,
+              heatedCatalyst?: string | null,
+              heatedO2Sensor?: string | null,
+              isoSaeReserved?: string | null,
+              misfire?: string | null,
+              notReadyCount?: number | string | null,
+              o2Sensor?: string | null,
+              secondaryAir?: string | null
+            } | null,
+            pendingDtcs?: {
+              dtcDescription?: string | number | null,
+              dtcId?: number | string | null,
+              dtcShortCode?: string | number | null
+            }[] | null,
+            permanentDtcs?: {
+              dtcDescription?: string | number | null,
+              dtcId?: number | string | null,
+              dtcShortCode?: string | number | null
+            }[] | null,
+            txId?: number | string | null
+          }[] | null
+        } | null,
+        oem?: {
+          diagnosticTroubleCodes?: {
+            codeDescription?: string | number | null,
+            codeIdentifier?: string | number | null,
+            codeSeverity?: string | number | null,
+            codeSource?: string | number | null
+          }[] | null
+        } | null
+      } | null,
+      fuelConsumedMilliliters?: {
+        value?: number | string | null
+      } | null,
+      fuelPercents?: {
+        value?: number | string | null
+      } | null,
+      gps?: {
+        address?: {
+          id?: string | number | null,
+          name?: string | number | null
+        } | null,
+        headingDegrees?: number | string | null,
+        isEcuSpeed?: boolean | null,
+        latitude?: number | string | null,
+        longitude?: number | string | null,
+        reverseGeo?: {
+          formattedLocation?: string | number | null
+        } | null,
+        speedMilesPerHour?: number | string | null
+      } | null,
+      gpsDistanceMeters?: {
+        value?: number | string | null
+      } | null,
+      gpsOdometerMeters?: {
+        value?: number | string | null
+      } | null,
+      idlingDurationMilliseconds?: {
+        value?: number | string | null
+      } | null,
+      intakeManifoldTemperatureMilliC?: {
+        value?: number | string | null
+      } | null,
+      obdEngineSeconds?: {
+        value?: number | string | null
+      } | null,
+      obdOdometerMeters?: {
+        value?: number | string | null
+      } | null,
+      seatbeltDriver?: {
+        time?: string | number | null,
+        value?: string | null
+      } | null,
+      spreaderActive?: {
+        time?: string | number | null,
+        value?: string | null
+      } | null,
+      spreaderAirTemp?: {
+        time?: string | number | null,
+        value?: number | string | null
+      } | null,
+      spreaderBlastState?: {
+        time?: string | number | null,
+        value?: string | null
+      } | null,
+      spreaderGranularName?: {
+        time?: string | number | null,
+        value?: string | number | null
+      } | null,
+      spreaderGranularRate?: {
+        time?: string | number | null,
+        value?: number | string | null
+      } | null,
+      spreaderLiquidName?: {
+        time?: string | number | null,
+        value?: string | number | null
+      } | null,
+      spreaderLiquidRate?: {
+        time?: string | number | null,
+        value?: number | string | null
+      } | null,
+      spreaderOnState?: {
+        time?: string | number | null,
+        value?: string | null
+      } | null,
+      spreaderPlowStatus?: {
+        time?: string | number | null,
+        value?: string | null
+      } | null,
+      spreaderPrewetName?: {
+        time?: string | number | null,
+        value?: string | number | null
+      } | null,
+      spreaderPrewetRate?: {
+        time?: string | number | null,
+        value?: number | string | null
+      } | null,
+      spreaderRoadTemp?: {
+        time?: string | number | null,
+        value?: number | string | null
+      } | null,
+      tirePressure?: {
+        backLeftTirePressureKPa?: number | string | null,
+        backRightTirePressureKPa?: number | string | null,
+        frontLeftTirePressureKPa?: number | string | null,
+        frontRightTirePressureKPa?: number | string | null
+      } | null
+    } | null,
+    time?: string | number | null,
+    value?: number | string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  endCursor?: string | number | null,
+  hasNextPage?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getFeed
+
+`vehicleStats.getFeed`
+
+Stats feed. Follow a feed of vehicle stats. Your first call to this endpoint will provide you with the most recent stats for each vehicle and an `endCursor`. You can the provide the `endCursor` value to the `after` query parameter to get all updates since the last call you made. If `hasNextPage` is `false`, no new data is immediately available. You should wait a minimum of 5 seconds making a subsequent request. Related guide: Telematics (/docs/telematics). Token scope: Read Vehicle Statistics (Vehicles).
+
+**Risk:** `read`
+
+```ts
+await corsair.samsara.api.vehicleStats.getFeed({
+	types: ['ambientAirTemperatureMilliC'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after` | `string` | No | If specified, this should be the endCursor value from the previous page of results. When present, this request will return the next page of results that occur immediately after the previous page of results. |
+| `parentTagIds` | `string[]` | No | A filter on the data based on this comma-separated list of parent tag IDs, for use by orgs with tag hierarchies. Specifying a parent tag will implicitly include all descendent tags of the parent tag. Example: `parentTagIds=345,678` |
+| `tagIds` | `string[]` | No | A filter on the data based on this comma-separated list of tag IDs. Example: `tagIds=1234,5678` |
+| `vehicleIds` | `string[]` | No | A filter on the data based on this comma-separated list of vehicle IDs. Example: `vehicleIds=1234,5678` |
+| `types` | `(ambientAirTemperatureMilliC \| auxInput1 \| auxInput2 \| auxInput3 \| auxInput4 \| auxInput5 \| auxInput6 \| auxInput7 \| auxInput8 \| auxInput9 \| auxInput10 \| auxInput11 \| auxInput12 \| auxInput13 \| barometricPressurePa \| batteryMilliVolts \| defLevelMilliPercent \| ecuSpeedMph \| engineCoolantTemperatureMilliC \| engineImmobilizer \| engineLoadPercent \| engineOilPressureKPa \| engineRpm \| engineStates \| faultCodes \| fuelPercents \| fuelConsumedMilliliters \| gps \| gpsDistanceMeters \| gpsOdometerMeters \| idlingDurationMilliseconds \| intakeManifoldTemperatureMilliC \| nfcCardScans \| obdEngineSeconds \| obdOdometerMeters \| syntheticEngineSeconds \| evStateOfChargeMilliPercent \| evChargingStatus \| evChargingEnergyMicroWh \| evChargingVoltageMilliVolt \| evChargingCurrentMilliAmp \| evConsumedEnergyMicroWh \| evRegeneratedEnergyMicroWh \| evBatteryVoltageMilliVolt \| evBatteryCurrentMilliAmp \| evBatteryStateOfHealthMilliPercent \| evAverageBatteryTemperatureMilliCelsius \| evDistanceDrivenMeters \| spreaderLiquidRate \| spreaderGranularRate \| spreaderPrewetRate \| spreaderAirTemp \| spreaderRoadTemp \| spreaderOnState \| spreaderActive \| spreaderBlastState \| spreaderGranularName \| spreaderPrewetName \| spreaderLiquidName \| spreaderPlowStatus \| seatbeltDriver \| tellTales \| ecuDoorStatus)[]` | Yes | The stat types you want this endpoint to return information on. See also the &lt;a href="/docs/telematics#query-parameters" target="_blank"&gt;Telematics&lt;/a&gt; guide for more details. You may list ***up to 3*** types using comma-separated format. For example: `types=gps,engineStates,obdOdometerMeters`. *Note:* `auxInput3`-`auxInput10` count as a single type against the limit of 3. For example, you could list `types=engineStates,obdOdometerMeters,auxInput3,auxInput4` because `auxInput3` and `auxInput4` count as a single stat type. `auxInput1` and `auxInput2` still count as their own individual types. - `ambientAirTemperatureMilliC`: The ambient air temperature reading in millidegree Celsius. - `auxInput1`-`auxInput13`: Stat events from the &lt;a href="https://kb.samsara.com/hc/en-us/articles/360043040512-Auxiliary-Inputs" target="_blank"&gt;auxiliary inputs&lt;/a&gt; for the vehicle. - `barometricPressurePa`: The barometric pressure reading in pascals. - `batteryMilliVolts`: The vehicle battery voltage reading. - `defLevelMilliPercent`: The Diesel Exhaust Fluid (DEF) level in milli percentage points (e.g. `99001`, `49999`, etc). - `ecuSpeedMph`: The speed of the engine in miles per hour according to the ECU. - `engineCoolantTemperatureMilliC`: The engine coolant temperature reading in millidegree Celsius. - `engineImmobilizer`: The state of the engine immobilizer - Valid values: `ignition_disabled`, `ignition_enabled`. This stat type will only return states of our first Engine Immobilizer Hardware (ACC-EI). Please use &lt;a href="https://developers.samsara.com/reference/getengineimmobilizerstates" target="_blank"&gt;Get engine immobilizer states&lt;/a&gt; to get states for both Engine Immobilizer Hardware versions (incl. HW-EI21). - `engineLoadPercent`: The engine load in percentage points (e.g. `99`, `50`, etc). - `engineOilPressureKPa`: The engine oil pressure reading in kilopascals. - `engineRpm`: The revolutions per minute of the engine. - `engineStates`: The state of the engine (`Off`, `On`, `Idle`). - `faultCodes`: The diagnostic fault codes for the vehicle. - `fuelPercents`: The engine fuel level in percentage points (e.g. `99`, `50`, etc). - `fuelConsumedMilliliters`: The cumulative fuel consumption in milliliters for vehicles. Cumulative values always increase. This includes all fuel consumption reported by vehicles without filtering of invalid data points. For filtered fuel consumption that matches the Fuel & Energy Report, please use &lt;a href="https://developers.samsara.com/reference/getfuelenergyvehiclereports" target="_blank"&gt;the Fuel and Energy API&lt;/a&gt;. - `gps`: GPS data including lat/long, heading, speed, address book entry (if exists), and a reverse geocoded address. - `gpsDistanceMeters`: The distance the vehicle has traveled since the gateway was installed based on GPS calculations. - `gpsOdometerMeters`: Odometer reading provided by GPS calculations when OBD odometer cannot be pulled automatically. You must provide a manual odometer reading before this value is updated. Manual odometer readings can be provided via the [PATCH /fleet/vehicles/&#123;id&#125;](ref:updatevehicle) endpoint or through the &lt;a href="https://kb.samsara.com/hc/en-us/articles/115005273667-Editing-Odometer-Reading" target="_blank"&gt;cloud dasbhoard&lt;/a&gt;. Odometer readings that are manually set will update as GPS trip data is gathered. Try combining with `obdOdometerMeters`. - `idlingDurationMilliseconds`: The cumulative idling duration in milliseconds. Cumulative values always increase. For filtering of idling duration please use [the Idling Events API](https://developers.samsara.com/reference/getvehicleidlingreports). - `intakeManifoldTemperatureMilliC`: The intake manifold temperature reading in millidegree Celsius. - `nfcCardScans`: ID card scans. - `obdEngineSeconds`: The cumulative number of seconds the engine has run according to onboard diagnostics. When onboard diagnostic data is unavailable, ignition-based engine data (for ELD vehicles) will be used as a proxy to accumulate engine hours. - `obdOdometerMeters`: The odometer reading according to onboard diagnostics. If Samsara does not have diagnostic coverage for a particular vehicle, the value for this stat type will be omitted. - `syntheticEngineSeconds`: The cumulative number of seconds the engine has run estimated based on when the engine is running. Please note that this method &lt;a href="https://kb.samsara.com/hc/en-us/articles/360043552511-Synthetic-Engine-Hours" target="_blank"&gt;requires the addition of a baseline&lt;/a&gt; to trigger accumulation. - `evStateOfChargeMilliPercent`: Milli percent State of Charge for electric and hybrid vehicles. Not all EV and HEVs may report this field. - `evChargingStatus`: Charging status for electric and hybrid vehicles. Not all EV and HEVs may report this field. Statuses: unknown - 0, not charging - 1, charging - 2. - `evChargingEnergyMicroWh`: Charging energy for electric and hybrid vehicles in microwatt hours. Not all EV and HEVs may report this field. - `evChargingVoltageMilliVolt`: Charging voltage for electric and hybrid vehicles in milli volts. Not all EV and HEVs may report this field. - `evChargingCurrentMilliAmp`: Charging current for electric and hybrid vehicles in milli amps. Not all EV and HEVs may report this field. - `evConsumedEnergyMicroWh`: Consumed energy (including regenerated) for electric and hybrid vehicles in microwatt hours. Not all EV and HEVs may report this field. - `evRegeneratedEnergyMicroWh`: Regenerated energy for electric and hybrid vehicles in microwatt hours. Not all EV and HEVs may report this field. - `evBatteryVoltageMilliVolt`: Battery voltage for electric and hybrid vehicles in milli volts. Not all EV and HEVs may report this field. - `evBatteryCurrentMilliAmp`: Battery current for electric and hybrid vehicles in milli amps. Not all EV and HEVs may report this field. - `evBatteryStateOfHealthMilliPercent`: Milli percent battery state of health for electric and hybrid vehicles. Not all EV and HEVs may report this field. - `evAverageBatteryTemperatureMilliCelsius`: Battery temperature for electric and hybrid vehicles in milli celsius. Not all EV and HEVs may report this field. - `evDistanceDrivenMeters`: Electric distance driven for electric and hybrid vehicles in meters. Not all EV and HEVs may report this field. - `spreaderLiquidRate`: Liquid spread rate reading in milliliters per meter, read from the material spreader. Unfiltered live stats are supplied as-read from the Material Spreader unit. Readings do not consider total spread rate(s) over time or distance. - `spreaderGranularRate`: Granular spread rate reading in milliliters per meter, read from the material spreader. Unfiltered live stats are supplied as-read from the Material Spreader unit. Readings do not consider total spread rate(s) over time or distance. - `spreaderPrewetRate`: Prewet spread rate reading in milliliters per meter, read from the material spreader. Unfiltered live stats are supplied as-read from the Material Spreader unit. Readings do not consider total spread rate(s) over time or distance. - `spreaderAirTemp`: Air (ambient) temperature in milli celsius reading from material spreader. - `spreaderRoadTemp`: Road temperature reading in milli celsius from material spreader. - `spreaderOnState`: Whether vehicle spreader is enabled. - `spreaderActive`: Whether vehicle is actively spreading any material. - `spreaderBlastState`: Whether vehicle is actively spreading material in ‘blast mode’. - `spreaderGranularName`: Name of most recent type of granular material spread, read from the material spreader. - `spreaderPrewetName`: Name of most recent type of prewet material spread, read from the material spreader. - `spreaderLiquidName`: Name of most recent type of liquid material spread, read from the material spreader. - `spreaderPlowStatus`: Snow plow status (`Up` or `Down`), as read from the material spreader. Note: this is separate from plow status defined via auxInput. - `seatbeltDriver`: Seatbelt Driver Status as read from the vehicle. `Buckled` or `Unbuckled`. (Beta only) - `tellTales`: Tell tales status as read from the vehicle. - `ecuDoorStatus`: Status of doors, sourced from ECU or from AUX port assigned to a Door label if diagnostic from ECU is not available. Either `Closed`, `Open` or `Unknown`. |
+| `decorations` | `(ambientAirTemperatureMilliC \| auxInput1 \| auxInput2 \| auxInput3 \| auxInput4 \| auxInput5 \| auxInput6 \| auxInput7 \| auxInput8 \| auxInput9 \| auxInput10 \| auxInput11 \| auxInput12 \| auxInput13 \| batteryMilliVolts \| barometricPressurePa \| defLevelMilliPercent \| ecuSpeedMph \| engineCoolantTemperatureMilliC \| engineImmobilizer \| engineLoadPercent \| engineOilPressureKPa \| engineRpm \| engineStates \| faultCodes \| fuelPercents \| fuelConsumedMilliliters \| gps \| gpsDistanceMeters \| idlingDurationMilliseconds \| intakeManifoldTemperatureMilliC \| nfcCardScans \| obdEngineSeconds \| obdOdometerMeters \| spreaderLiquidRate \| spreaderGranularRate \| spreaderPrewetRate \| spreaderAirTemp \| spreaderRoadTemp \| spreaderOnState \| spreaderActive \| spreaderBlastState \| spreaderGranularName \| spreaderPrewetName \| spreaderLiquidName \| spreaderPlowStatus \| seatbeltDriver \| tellTales \| ecuDoorStatus)[]` | No | Decorations to add to the primary stats listed in the `types` parameter. For example, if you wish to know the vehicle's location whenever the engine changes state, you may set `types=engineStates&decorations=gps`. You may list ***up to 2*** decorations using comma-separated format. If multiple stats are listed in the `types` parameter, the decorations will be added to each one. For example: `types=engineStates,obdOdometerMeters,faultCodes&decorations=gps,fuelPercents` will list GPS and fuel decorations for each engine state change, each odometer reading, and each fault code. See the &lt;a href="/docs/telematics#query-parameters" target="_blank"&gt;Telematics&lt;/a&gt; guide for more details. Note that decorations may significantly increase the response payload size. - `ambientAirTemperatureMilliC`: The ambient air temperature reading in millidegree Celsius. - `auxInput1`-`auxInput13`: Stat events from the &lt;a href="https://kb.samsara.com/hc/en-us/articles/360043040512-Auxiliary-Inputs" target="_blank"&gt;auxiliary inputs&lt;/a&gt; for the vehicle. - `batteryMilliVolts`: The vehicle battery voltage reading. - `barometricPressurePa`: The barometric pressure reading in pascals. - `ecuSpeedMph`: The speed of the engine in miles per hour according to the ECU. - `engineCoolantTemperatureMilliC`: The engine coolant temperature reading in millidegree Celsius. - `engineImmobilizer`: The state of the engine immobilizer - Valid values: `ignition_disabled`, `ignition_enabled`. This stat type will only return states of our first Engine Immobilizer Hardware (ACC-EI). Please use &lt;a href="https://developers.samsara.com/reference/getengineimmobilizerstates" target="_blank"&gt;Get engine immobilizer states&lt;/a&gt; to get states for both Engine Immobilizer Hardware versions (incl. HW-EI21). - `engineOilPressureKPa`: The engine oil pressure reading in kilopascals. - `engineLoadPercent`: The engine load in percentage points (e.g. `99`, `50`, etc). - `engineRpm`: The revolutions per minute of the engine. - `engineStates`: The state of the engine (`Off`, `On`, `Idle`). - `faultCodes`: The diagnostic fault codes for the vehicle. - `fuelPercents`: The engine fuel level in percentage points (e.g. `99`, `50`, etc). - `fuelConsumedMilliliters`: The cumulative fuel consumption in milliliters for vehicles. Cumulative values always increase. This includes all fuel consumption reported by vehicles without filtering of invalid data points. For filtered fuel consumption that matches the Fuel & Energy Report, please use &lt;a href="https://developers.samsara.com/reference/getfuelenergyvehiclereports" target="_blank"&gt;the Fuel and Energy API&lt;/a&gt;. - `gps`: GPS data including lat/long, heading, speed, address book entry (if exists), and a reverse geocoded address. - `gpsDistanceMeters`: The distance the vehicle has traveled since the gateway was installed based on GPS calculations. - `idlingDurationMilliseconds`: The cumulative idling duration in milliseconds. Cumulative values always increase. For filtering of idling duration please use &lt;a href="https://developers.samsara.com/reference/getvehicleidlingreports" target="_blank"&gt;the Idling Events API&lt;/a&gt;. - `intakeManifoldTemperatureMilliC`: The intake manifold temperature reading in millidegree Celsius. - `nfcCardScans`: ID card scans. - `obdEngineSeconds`: The cumulative number of seconds the engine has run according to onboard diagnostics. When onboard diagnostic data is unavailable, ignition-based engine data (for ELD vehicles) will be used as a proxy to accumulate engine hours. - `obdOdometerMeters`: The odometer reading according to onboard diagnostics. If Samsara does not have diagnostic coverage for a particular vehicle, the value for this stat type will be omitted. - `syntheticEngineSeconds`: The cumulative number of seconds the engine has run estimated based on when the engine is running. Please note that this method &lt;a href="https://kb.samsara.com/hc/en-us/articles/360043552511-Synthetic-Engine-Hours" target="_blank"&gt;requires the addition of a baseline&lt;/a&gt; to trigger accumulation. - `evStateOfChargeMilliPercent`: Milli percent State of Charge for electric and hybrid vehicles. Not all EV and HEVs may report this field. - `evChargingStatus`: Charging status for electric and hybrid vehicles. Not all EV and HEVs may report this field. Statuses: unknown - 0, not charging - 1, charging - 2. - `evChargingEnergyMicroWh`: Charging energy for electric and hybrid vehicles in microwatt hours. Not all EV and HEVs may report this field. - `evChargingVoltageMilliVolt`: Charging voltage for electric and hybrid vehicles in milli volts. Not all EV and HEVs may report this field. - `evChargingCurrentMilliAmp`: Charging current for electric and hybrid vehicles in milli amps. Not all EV and HEVs may report this field. - `evConsumedEnergyMicroWh`: Consumed energy (including regenerated) for electric and hybrid vehicles in microwatt hours. Not all EV and HEVs may report this field. - `evRegeneratedEnergyMicroWh`: Regenerated energy for electric and hybrid vehicles in microwatt hours. Not all EV and HEVs may report this field. - `evBatteryVoltageMilliVolt`: Battery voltage for electric and hybrid vehicles in milli volts. Not all EV and HEVs may report this field. - `evBatteryCurrentMilliAmp`: Battery current for electric and hybrid vehicles in milli amps. Not all EV and HEVs may report this field. - `evBatteryStateOfHealthMilliPercent`: Milli percent battery state of health for electric and hybrid vehicles. Not all EV and HEVs may report this field. - `evAverageBatteryTemperatureMilliCelsius`: Battery temperature for electric and hybrid vehicles in milli celsius. Not all EV and HEVs may report this field. - `evDistanceDrivenMeters`: Electric distance driven for electric and hybrid vehicles in meters. Not all EV and HEVs may report this field. - `spreaderLiquidRate`: Liquid spread rate reading in milliliters per meter, read from the material spreader. Unfiltered live stats are supplied as-read from the Material Spreader unit. Readings do not consider total spread rate(s) over time or distance. - `spreaderGranularRate`: Granular spread rate reading in milliliters per meter, read from the material spreader. Unfiltered live stats are supplied as-read from the Material Spreader unit. Readings do not consider total spread rate(s) over time or distance. - `spreaderPrewetRate`: Prewet spread rate reading in milliliters per meter, read from the material spreader. Unfiltered live stats are supplied as-read from the Material Spreader unit. Readings do not consider total spread rate(s) over time or distance. - `spreaderAirTemp`: Air (ambient) temperature in milli celsius reading from material spreader. - `spreaderRoadTemp`: Road temperature reading in milli celsius from material spreader. - `spreaderOnState`: Whether vehicle spreader is enabled. - `spreaderActive`: Whether vehicle is actively spreading any material. - `spreaderBlastState`: Whether vehicle is actively spreading material in 'blast mode'. - `spreaderGranularName`: Name of most recent type of granular material spread, read from the material spreader. - `spreaderPrewetName`: Name of most recent type of prewet material spread, read from the material spreader. - `spreaderLiquidName`: Name of most recent type of liquid material spread, read from the material spreader. - `spreaderPlowStatus`: Snow plow status (`Up` or `Down`), as read from the material spreader. Note: this is separate from plow status defined via auxInput. - `seatbeltDriver`: Seatbelt Driver Status as read from the vehicle. `Buckled` or `Unbuckled`. (Beta only) - `tellTales`: Tell tales status as read from the vehicle. - `ecuDoorStatus`: Status of doors, sourced from ECU or from AUX port assigned to a Door label if diagnostic from ECU is not available. Either `Closed`, `Open` or `Unknown`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | A list of vehicles and an array of stat events for each vehicle. |
+| `pagination` | `object \| null` | No | Pagination parameters. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  ambientAirTemperatureMilliC?: {
+    decorations?: {
+      ambientAirTemperatureMilliC?: {
+        value?: number | string | null
+      } | null,
+      auxInput1?: {
+        name?: string | number | null,
+        value?: boolean | null
+      } | null,
+      auxInput10?: {
+        name?: string | number | null,
+        value?: boolean | null
+      } | null,
+      auxInput11?: {
+        name?: string | number | null,
+        value?: boolean | null
+      } | null,
+      auxInput12?: {
+        name?: string | number | null,
+        value?: boolean | null
+      } | null,
+      auxInput13?: {
+        name?: string | number | null,
+        value?: boolean | null
+      } | null,
+      auxInput2?: {
+        name?: string | number | null,
+        value?: boolean | null
+      } | null,
+      auxInput3?: {
+        name?: string | number | null,
+        value?: boolean | null
+      } | null,
+      auxInput4?: {
+        name?: string | number | null,
+        value?: boolean | null
+      } | null,
+      auxInput5?: {
+        name?: string | number | null,
+        value?: boolean | null
+      } | null,
+      auxInput6?: {
+        name?: string | number | null,
+        value?: boolean | null
+      } | null,
+      auxInput7?: {
+        name?: string | number | null,
+        value?: boolean | null
+      } | null,
+      auxInput8?: {
+        name?: string | number | null,
+        value?: boolean | null
+      } | null,
+      auxInput9?: {
+        name?: string | number | null,
+        value?: boolean | null
+      } | null,
+      barometricPressurePa?: {
+        value?: number | string | null
+      } | null,
+      batteryMilliVolts?: {
+        value?: number | string | null
+      } | null,
+      defLevelMilliPercent?: {
+        value?: number | string | null
+      } | null,
+      ecuDoorStatus?: {
+        time?: string | number | null,
+        value?: string | null
+      } | null,
+      ecuSpeedMph?: {
+        value?: number | string | null
+      } | null,
+      engineCoolantTemperatureMilliC?: {
+        value?: number | string | null
+      } | null,
+      engineImmobilizer?: {
+        connected?: boolean | null,
+        state?: string | null,
+        time?: string | number | null
+      } | null,
+      engineLoadPercent?: {
+        value?: number | string | null
+      } | null,
+      engineOilPressureKPa?: {
+        value?: number | string | null
+      } | null,
+      engineRpm?: {
+        value?: number | string | null
+      } | null,
+      engineStates?: {
+        value?: string | null
+      } | null,
+      evAverageBatteryTemperatureMilliCelsius?: {
+        time?: string | number | null,
+        value?: number | string | null
+      } | null,
+      evBatteryCurrentMilliAmp?: {
+        time?: string | number | null,
+        value?: number | string | null
+      } | null,
+      evBatteryStateOfHealthMilliPercent?: {
+        time?: string | number | null,
+        value?: number | string | null
+      } | null,
+      evBatteryVoltageMilliVolt?: {
+        time?: string | number | null,
+        value?: number | string | null
+      } | null,
+      evChargingCurrentMilliAmp?: {
+        time?: string | number | null,
+        value?: number | string | null
+      } | null,
+      evChargingEnergyMicroWh?: {
+        time?: string | number | null,
+        value?: number | string | null
+      } | null,
+      evChargingStatus?: {
+        time?: string | number | null,
+        value?: number | null
+      } | null,
+      evChargingVoltageMilliVolt?: {
+        time?: string | number | null,
+        value?: number | string | null
+      } | null,
+      evConsumedEnergyMicroWh?: {
+        time?: string | number | null,
+        value?: number | string | null
+      } | null,
+      evDistanceDrivenMeters?: {
+        time?: string | number | null,
+        value?: number | string | null
+      } | null,
+      evRegeneratedEnergyMicroWh?: {
+        time?: string | number | null,
+        value?: number | string | null
+      } | null,
+      evStateOfChargeMilliPercent?: {
+        time?: string | number | null,
+        value?: number | string | null
+      } | null,
+      faultCodes?: {
+        canBusType?: string | number | null,
+        j1939?: {
+          checkEngineLights?: {
+            emissionsIsOn?: boolean | null,
+            protectIsOn?: boolean | null,
+            stopIsOn?: boolean | null,
+            warningIsOn?: boolean | null
+          } | null,
+          diagnosticTroubleCodes?: {
+            fmiDescription?: string | number | null,
+            fmiId?: number | string | null,
+            milStatus?: number | string | null,
+            occurrenceCount?: number | string | null,
+            sourceAddressName?: string | number | null,
+            spnDescription?: string | number | null,
+            spnId?: number | string | null,
+            txId?: number | string | null,
+            vendorSpecificFields?: {
+              dtcDescription?: string | number | null,
+              repairInstructionsUrl?: string | number | null
+            } | null
+          }[] | null
+        } | null,
+        obdii?: {
+          checkEngineLightIsOn?: boolean | null,
+          diagnosticTroubleCodes?: {
+            confirmedDtcs?: {
+              dtcDescription?: string | number | null,
+              dtcId?: number | string | null,
+              dtcShortCode?: string | number | null
+            }[] | null,
+            ignitionType?: string | null,
+            milStatus?: boolean | null,
+            monitorStatus?: {
+              catalyst?: string | null,
+              comprehensive?: string | null,
+              egr?: string | null,
+              evapSystem?: string | null,
+              fuel?: string | null,
+              heatedCatalyst?: string | null,
+              heatedO2Sensor?: string | null,
+              isoSaeReserved?: string | null,
+              misfire?: string | null,
+              notReadyCount?: number | string | null,
+              o2Sensor?: string | null,
+              secondaryAir?: string | null
+            } | null,
+            pendingDtcs?: {
+              dtcDescription?: string | number | null,
+              dtcId?: number | string | null,
+              dtcShortCode?: string | number | null
+            }[] | null,
+            permanentDtcs?: {
+              dtcDescription?: string | number | null,
+              dtcId?: number | string | null,
+              dtcShortCode?: string | number | null
+            }[] | null,
+            txId?: number | string | null
+          }[] | null
+        } | null,
+        oem?: {
+          diagnosticTroubleCodes?: {
+            codeDescription?: string | number | null,
+            codeIdentifier?: string | number | null,
+            codeSeverity?: string | number | null,
+            codeSource?: string | number | null
+          }[] | null
+        } | null
+      } | null,
+      fuelConsumedMilliliters?: {
+        value?: number | string | null
+      } | null,
+      fuelPercents?: {
+        value?: number | string | null
+      } | null,
+      gps?: {
+        address?: {
+          id?: string | number | null,
+          name?: string | number | null
+        } | null,
+        headingDegrees?: number | string | null,
+        isEcuSpeed?: boolean | null,
+        latitude?: number | string | null,
+        longitude?: number | string | null,
+        reverseGeo?: {
+          formattedLocation?: string | number | null
+        } | null,
+        speedMilesPerHour?: number | string | null
+      } | null,
+      gpsDistanceMeters?: {
+        value?: number | string | null
+      } | null,
+      gpsOdometerMeters?: {
+        value?: number | string | null
+      } | null,
+      idlingDurationMilliseconds?: {
+        value?: number | string | null
+      } | null,
+      intakeManifoldTemperatureMilliC?: {
+        value?: number | string | null
+      } | null,
+      obdEngineSeconds?: {
+        value?: number | string | null
+      } | null,
+      obdOdometerMeters?: {
+        value?: number | string | null
+      } | null,
+      seatbeltDriver?: {
+        time?: string | number | null,
+        value?: string | null
+      } | null,
+      spreaderActive?: {
+        time?: string | number | null,
+        value?: string | null
+      } | null,
+      spreaderAirTemp?: {
+        time?: string | number | null,
+        value?: number | string | null
+      } | null,
+      spreaderBlastState?: {
+        time?: string | number | null,
+        value?: string | null
+      } | null,
+      spreaderGranularName?: {
+        time?: string | number | null,
+        value?: string | number | null
+      } | null,
+      spreaderGranularRate?: {
+        time?: string | number | null,
+        value?: number | string | null
+      } | null,
+      spreaderLiquidName?: {
+        time?: string | number | null,
+        value?: string | number | null
+      } | null,
+      spreaderLiquidRate?: {
+        time?: string | number | null,
+        value?: number | string | null
+      } | null,
+      spreaderOnState?: {
+        time?: string | number | null,
+        value?: string | null
+      } | null,
+      spreaderPlowStatus?: {
+        time?: string | number | null,
+        value?: string | null
+      } | null,
+      spreaderPrewetName?: {
+        time?: string | number | null,
+        value?: string | number | null
+      } | null,
+      spreaderPrewetRate?: {
+        time?: string | number | null,
+        value?: number | string | null
+      } | null,
+      spreaderRoadTemp?: {
+        time?: string | number | null,
+        value?: number | string | null
+      } | null,
+      tirePressure?: {
+        backLeftTirePressureKPa?: number | string | null,
+        backRightTirePressureKPa?: number | string | null,
+        frontLeftTirePressureKPa?: number | string | null,
+        frontRightTirePressureKPa?: number | string | null
+      } | null
+    } | null,
+    time?: string | number | null,
+    value?: number | string | null
+  }[] | null,
+  auxInput1?: {
+    decorations?: {
+      ambientAirTemperatureMilliC?: {
+        value?: number | string | null
+      } | null,
+      auxInput1?: {
+        name?: string | number | null,
+        value?: boolean | null
+      } | null,
+      auxInput10?: {
+        name?: string | number | null,
+        value?: boolean | null
+      } | null,
+      auxInput11?: {
+        name?: string | number | null,
+        value?: boolean | null
+      } | null,
+      auxInput12?: {
+        name?: string | number | null,
+        value?: boolean | null
+      } | null,
+      auxInput13?: {
+        name?: string | number | null,
+        value?: boolean | null
+      } | null,
+      auxInput2?: {
+        name?: string | number | null,
+        value?: boolean | null
+      } | null,
+      auxInput3?: {
+        name?: string | number | null,
+        value?: boolean | null
+      } | null,
+      auxInput4?: {
+        name?: string | number | null,
+        value?: boolean | null
+      } | null,
+      auxInput5?: {
+        name?: string | number | null,
+        value?: boolean | null
+      } | null,
+      auxInput6?: {
+        name?: string | number | null,
+        value?: boolean | null
+      } | null,
+      auxInput7?: {
+        name?: string | number | null,
+        value?: boolean | null
+      } | null,
+      auxInput8?: {
+        name?: string | number | null,
+        value?: boolean | null
+      } | null,
+      auxInput9?: {
+        name?: string | number | null,
+        value?: boolean | null
+      } | null,
+      barometricPressurePa?: {
+        value?: number | string | null
+      } | null,
+      batteryMilliVolts?: {
+        value?: number | string | null
+      } | null,
+      defLevelMilliPercent?: {
+        value?: number | string | null
+      } | null,
+      ecuDoorStatus?: {
+        time?: string | number | null,
+        value?: string | null
+      } | null,
+      ecuSpeedMph?: {
+        value?: number | string | null
+      } | null,
+      engineCoolantTemperatureMilliC?: {
+        value?: number | string | null
+      } | null,
+      engineImmobilizer?: {
+        connected?: boolean | null,
+        state?: string | null,
+        time?: string | number | null
+      } | null,
+      engineLoadPercent?: {
+        value?: number | string | null
+      } | null,
+      engineOilPressureKPa?: {
+        value?: number | string | null
+      } | null,
+      engineRpm?: {
+        value?: number | string | null
+      } | null,
+      engineStates?: {
+        value?: string | null
+      } | null,
+      evAverageBatteryTemperatureMilliCelsius?: {
+        time?: string | number | null,
+        value?: number | string | null
+      } | null,
+      evBatteryCurrentMilliAmp?: {
+        time?: string | number | null,
+        value?: number | string | null
+      } | null,
+      evBatteryStateOfHealthMilliPercent?: {
+        time?: string | number | null,
+        value?: number | string | null
+      } | null,
+      evBatteryVoltageMilliVolt?: {
+        time?: string | number | null,
+        value?: number | string | null
+      } | null,
+      evChargingCurrentMilliAmp?: {
+        time?: string | number | null,
+        value?: number | string | null
+      } | null,
+      evChargingEnergyMicroWh?: {
+        time?: string | number | null,
+        value?: number | string | null
+      } | null,
+      evChargingStatus?: {
+        time?: string | number | null,
+        value?: number | null
+      } | null,
+      evChargingVoltageMilliVolt?: {
+        time?: string | number | null,
+        value?: number | string | null
+      } | null,
+      evConsumedEnergyMicroWh?: {
+        time?: string | number | null,
+        value?: number | string | null
+      } | null,
+      evDistanceDrivenMeters?: {
+        time?: string | number | null,
+        value?: number | string | null
+      } | null,
+      evRegeneratedEnergyMicroWh?: {
+        time?: string | number | null,
+        value?: number | string | null
+      } | null,
+      evStateOfChargeMilliPercent?: {
+        time?: string | number | null,
+        value?: number | string | null
+      } | null,
+      faultCodes?: {
+        canBusType?: string | number | null,
+        j1939?: {
+          checkEngineLights?: {
+            emissionsIsOn?: boolean | null,
+            protectIsOn?: boolean | null,
+            stopIsOn?: boolean | null,
+            warningIsOn?: boolean | null
+          } | null,
+          diagnosticTroubleCodes?: {
+            fmiDescription?: string | number | null,
+            fmiId?: number | string | null,
+            milStatus?: number | string | null,
+            occurrenceCount?: number | string | null,
+            sourceAddressName?: string | number | null,
+            spnDescription?: string | number | null,
+            spnId?: number | string | null,
+            txId?: number | string | null,
+            vendorSpecificFields?: {
+              dtcDescription?: string | number | null,
+              repairInstructionsUrl?: string | number | null
+            } | null
+          }[] | null
+        } | null,
+        obdii?: {
+          checkEngineLightIsOn?: boolean | null,
+          diagnosticTroubleCodes?: {
+            confirmedDtcs?: {
+              dtcDescription?: string | number | null,
+              dtcId?: number | string | null,
+              dtcShortCode?: string | number | null
+            }[] | null,
+            ignitionType?: string | null,
+            milStatus?: boolean | null,
+            monitorStatus?: {
+              catalyst?: string | null,
+              comprehensive?: string | null,
+              egr?: string | null,
+              evapSystem?: string | null,
+              fuel?: string | null,
+              heatedCatalyst?: string | null,
+              heatedO2Sensor?: string | null,
+              isoSaeReserved?: string | null,
+              misfire?: string | null,
+              notReadyCount?: number | string | null,
+              o2Sensor?: string | null,
+              secondaryAir?: string | null
+            } | null,
+            pendingDtcs?: {
+              dtcDescription?: string | number | null,
+              dtcId?: number | string | null,
+              dtcShortCode?: string | number | null
+            }[] | null,
+            permanentDtcs?: {
+              dtcDescription?: string | number | null,
+              dtcId?: number | string | null,
+              dtcShortCode?: string | number | null
+            }[] | null,
+            txId?: number | string | null
+          }[] | null
+        } | null,
+        oem?: {
+          diagnosticTroubleCodes?: {
+            codeDescription?: string | number | null,
+            codeIdentifier?: string | number | null,
+            codeSeverity?: string | number | null,
+            codeSource?: string | number | null
+          }[] | null
+        } | null
+      } | null,
+      fuelConsumedMilliliters?: {
+        value?: number | string | null
+      } | null,
+      fuelPercents?: {
+        value?: number | string | null
+      } | null,
+      gps?: {
+        address?: {
+          id?: string | number | null,
+          name?: string | number | null
+        } | null,
+        headingDegrees?: number | string | null,
+        isEcuSpeed?: boolean | null,
+        latitude?: number | string | null,
+        longitude?: number | string | null,
+        reverseGeo?: {
+          formattedLocation?: string | number | null
+        } | null,
+        speedMilesPerHour?: number | string | null
+      } | null,
+      gpsDistanceMeters?: {
+        value?: number | string | null
+      } | null,
+      gpsOdometerMeters?: {
+        value?: number | string | null
+      } | null,
+      idlingDurationMilliseconds?: {
+        value?: number | string | null
+      } | null,
+      intakeManifoldTemperatureMilliC?: {
+        value?: number | string | null
+      } | null,
+      obdEngineSeconds?: {
+        value?: number | string | null
+      } | null,
+      obdOdometerMeters?: {
+        value?: number | string | null
+      } | null,
+      seatbeltDriver?: {
+        time?: string | number | null,
+        value?: string | null
+      } | null,
+      spreaderActive?: {
+        time?: string | number | null,
+        value?: string | null
+      } | null,
+      spreaderAirTemp?: {
+        time?: string | number | null,
+        value?: number | string | null
+      } | null,
+      spreaderBlastState?: {
+        time?: string | number | null,
+        value?: string | null
+      } | null,
+      spreaderGranularName?: {
+        time?: string | number | null,
+        value?: string | number | null
+      } | null,
+      spreaderGranularRate?: {
+        time?: string | number | null,
+        value?: number | string | null
+      } | null,
+      spreaderLiquidName?: {
+        time?: string | number | null,
+        value?: string | number | null
+      } | null,
+      spreaderLiquidRate?: {
+        time?: string | number | null,
+        value?: number | string | null
+      } | null,
+      spreaderOnState?: {
+        time?: string | number | null,
+        value?: string | null
+      } | null,
+      spreaderPlowStatus?: {
+        time?: string | number | null,
+        value?: string | null
+      } | null,
+      spreaderPrewetName?: {
+        time?: string | number | null,
+        value?: string | number | null
+      } | null,
+      spreaderPrewetRate?: {
+        time?: string | number | null,
+        value?: number | string | null
+      } | null,
+      spreaderRoadTemp?: {
+        time?: string | number | null,
+        value?: number | string | null
+      } | null,
+      tirePressure?: {
+        backLeftTirePressureKPa?: number | string | null,
+        backRightTirePressureKPa?: number | string | null,
+        frontLeftTirePressureKPa?: number | string | null,
+        frontRightTirePressureKPa?: number | string | null
+      } | null
+    } | null,
+    name?: string | number | null,
+    time?: string | number | null,
+    value?: boolean | null
+  }[] | null,
+  auxInput10?: {
+    decorations?: {
+      ambientAirTemperatureMilliC?: {
+        value?: number | string | null
+      } | null,
+      auxInput1?: {
+        name?: string | number | null,
+        value?: boolean | null
+      } | null,
+      auxInput10?: {
+        name?: string | number | null,
+        value?: boolean | null
+      } | null,
+      auxInput11?: {
+        name?: string | number | null,
+        value?: boolean | null
+      } | null,
+      auxInput12?: {
+        name?: string | number | null,
+        value?: boolean | null
+      } | null,
+      auxInput13?: {
+        name?: string | number | null,
+        value?: boolean | null
+      } | null,
+      auxInput2?: {
+        name?: string | number | null,
+        value?: boolean | null
+      } | null,
+      auxInput3?: {
+        name?: string | number | null,
+        value?: boolean | null
+      } | null,
+      auxInput4?: {
+        name?: string | number | null,
+        value?: boolean | null
+      } | null,
+      auxInput5?: {
+        name?: string | number | null,
+        value?: boolean | null
+      } | null,
+      auxInput6?: {
+        name?: string | number | null,
+        value?: boolean | null
+      } | null,
+      auxInput7?: {
+        name?: string | number | null,
+        value?: boolean | null
+      } | null,
+      auxInput8?: {
+        name?: string | number | null,
+        value?: boolean | null
+      } | null,
+      auxInput9?: {
+        name?: string | number | null,
+        value?: boolean | null
+      } | null,
+      barometricPressurePa?: {
+        value?: number | string | null
+      } | null,
+      batteryMilliVolts?: {
+        value?: number | string | null
+      } | null,
+      defLevelMilliPercent?: {
+        value?: number | string | null
+      } | null,
+      ecuDoorStatus?: {
+        time?: string | number | null,
+        value?: string | null
+      } | null,
+      ecuSpeedMph?: {
+        value?: number | string | null
+      } | null,
+      engineCoolantTemperatureMilliC?: {
+        value?: number | string | null
+      } | null,
+      engineImmobilizer?: {
+        connected?: boolean | null,
+        state?: string | null,
+        time?: string | number | null
+      } | null,
+      engineLoadPercent?: {
+        value?: number | string | null
+      } | null,
+      engineOilPressureKPa?: {
+        value?: number | string | null
+      } | null,
+      engineRpm?: {
+        value?: number | string | null
+      } | null,
+      engineStates?: {
+        value?: string | null
+      } | null,
+      evAverageBatteryTemperatureMilliCelsius?: {
+        time?: string | number | null,
+        value?: number | string | null
+      } | null,
+      evBatteryCurrentMilliAmp?: {
+        time?: string | number | null,
+        value?: number | string | null
+      } | null,
+      evBatteryStateOfHealthMilliPercent?: {
+        time?: string | number | null,
+        value?: number | string | null
+      } | null,
+      evBatteryVoltageMilliVolt?: {
+        time?: string | number | null,
+        value?: number | string | null
+      } | null,
+      evChargingCurrentMilliAmp?: {
+        time?: string | number | null,
+        value?: number | string | null
+      } | null,
+      evChargingEnergyMicroWh?: {
+        time?: string | number | null,
+        value?: number | string | null
+      } | null,
+      evChargingStatus?: {
+        time?: string | number | null,
+        value?: number | null
+      } | null,
+      evChargingVoltageMilliVolt?: {
+        time?: string | number | null,
+        value?: number | string | null
+      } | null,
+      evConsumedEnergyMicroWh?: {
+        time?: string | number | null,
+        value?: number | string | null
+      } | null,
+      evDistanceDrivenMeters?: {
+        time?: string | number | null,
+        value?: number | string | null
+      } | null,
+      evRegeneratedEnergyMicroWh?: {
+        time?: string | number | null,
+        value?: number | string | null
+      } | null,
+      evStateOfChargeMilliPercent?: {
+        time?: string | number | null,
+        value?: number | string | null
+      } | null,
+      faultCodes?: {
+        canBusType?: string | number | null,
+        j1939?: {
+          checkEngineLights?: {
+            emissionsIsOn?: boolean | null,
+            protectIsOn?: boolean | null,
+            stopIsOn?: boolean | null,
+            warningIsOn?: boolean | null
+          } | null,
+          diagnosticTroubleCodes?: {
+            fmiDescription?: string | number | null,
+            fmiId?: number | string | null,
+            milStatus?: number | string | null,
+            occurrenceCount?: number | string | null,
+            sourceAddressName?: string | number | null,
+            spnDescription?: string | number | null,
+            spnId?: number | string | null,
+            txId?: number | string | null,
+            vendorSpecificFields?: {
+              dtcDescription?: string | number | null,
+              repairInstructionsUrl?: string | number | null
+            } | null
+          }[] | null
+        } | null,
+        obdii?: {
+          checkEngineLightIsOn?: boolean | null,
+          diagnosticTroubleCodes?: {
+            confirmedDtcs?: {
+              dtcDescription?: string | number | null,
+              dtcId?: number | string | null,
+              dtcShortCode?: string | number | null
+            }[] | null,
+            ignitionType?: string | null,
+            milStatus?: boolean | null,
+            monitorStatus?: {
+              catalyst?: string | null,
+              comprehensive?: string | null,
+              egr?: string | null,
+              evapSystem?: string | null,
+              fuel?: string | null,
+              heatedCatalyst?: string | null,
+              heatedO2Sensor?: string | null,
+              isoSaeReserved?: string | null,
+              misfire?: string | null,
+              notReadyCount?: number | string | null,
+              o2Sensor?: string | null,
+              secondaryAir?: string | null
+            } | null,
+            pendingDtcs?: {
+              dtcDescription?: string | number | null,
+              dtcId?: number | string | null,
+              dtcShortCode?: string | number | null
+            }[] | null,
+            permanentDtcs?: {
+              dtcDescription?: string | number | null,
+              dtcId?: number | string | null,
+              dtcShortCode?: string | number | null
+            }[] | null,
+            txId?: number | string | null
+          }[] | null
+        } | null,
+        oem?: {
+          diagnosticTroubleCodes?: {
+            codeDescription?: string | number | null,
+            codeIdentifier?: string | number | null,
+            codeSeverity?: string | number | null,
+            codeSource?: string | number | null
+          }[] | null
+        } | null
+      } | null,
+      fuelConsumedMilliliters?: {
+        value?: number | string | null
+      } | null,
+      fuelPercents?: {
+        value?: number | string | null
+      } | null,
+      gps?: {
+        address?: {
+          id?: string | number | null,
+          name?: string | number | null
+        } | null,
+        headingDegrees?: number | string | null,
+        isEcuSpeed?: boolean | null,
+        latitude?: number | string | null,
+        longitude?: number | string | null,
+        reverseGeo?: {
+          formattedLocation?: string | number | null
+        } | null,
+        speedMilesPerHour?: number | string | null
+      } | null,
+      gpsDistanceMeters?: {
+        value?: number | string | null
+      } | null,
+      gpsOdometerMeters?: {
+        value?: number | string | null
+      } | null,
+      idlingDurationMilliseconds?: {
+        value?: number | string | null
+      } | null,
+      intakeManifoldTemperatureMilliC?: {
+        value?: number | string | null
+      } | null,
+      obdEngineSeconds?: {
+        value?: number | string | null
+      } | null,
+      obdOdometerMeters?: {
+        value?: number | string | null
+      } | null,
+      seatbeltDriver?: {
+        time?: string | number | null,
+        value?: string | null
+      } | null,
+      spreaderActive?: {
+        time?: string | number | null,
+        value?: string | null
+      } | null,
+      spreaderAirTemp?: {
+        time?: string | number | null,
+        value?: number | string | null
+      } | null,
+      spreaderBlastState?: {
+        time?: string | number | null,
+        value?: string | null
+      } | null,
+      spreaderGranularName?: {
+        time?: string | number | null,
+        value?: string | number | null
+      } | null,
+      spreaderGranularRate?: {
+        time?: string | number | null,
+        value?: number | string | null
+      } | null,
+      spreaderLiquidName?: {
+        time?: string | number | null,
+        value?: string | number | null
+      } | null,
+      spreaderLiquidRate?: {
+        time?: string | number | null,
+        value?: number | string | null
+      } | null,
+      spreaderOnState?: {
+        time?: string | number | null,
+        value?: string | null
+      } | null,
+      spreaderPlowStatus?: {
+        time?: string | number | null,
+        value?: string | null
+      } | null,
+      spreaderPrewetName?: {
+        time?: string | number | null,
+        value?: string | number | null
+      } | null,
+      spreaderPrewetRate?: {
+        time?: string | number | null,
+        value?: number | string | null
+      } | null,
+      spreaderRoadTemp?: {
+        time?: string | number | null,
+        value?: number | string | null
+      } | null,
+      tirePressure?: {
+        backLeftTirePressureKPa?: number | string | null,
+        backRightTirePressureKPa?: number | string | null,
+        frontLeftTirePressureKPa?: number | string | null,
+        frontRightTirePressureKPa?: number | string | null
+      } | null
+    } | null,
+    name?: string | number | null,
+    time?: string | number | null,
+    value?: boolean | null
+  }[] | null,
+  auxInput11?: {
+    decorations?: {
+      ambientAirTemperatureMilliC?: {
+        value?: number | string | null
+      } | null,
+      auxInput1?: {
+        name?: string | number | null,
+        value?: boolean | null
+      } | null,
+      auxInput10?: {
+        name?: string | number | null,
+        value?: boolean | null
+      } | null,
+      auxInput11?: {
+… 10,450 more lines. The plugin package's TypeScript types have the full type.
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  endCursor?: string | number | null,
+  hasNextPage?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getHistory
+
+`vehicleStats.getHistory`
+
+Historical stats. Returns vehicle stats during the given time range for all vehicles. This can be optionally filtered by tags or specific vehicle IDs. Related guide: Telematics (/docs/telematics). Token scope: Read Vehicle Statistics (Vehicles).
+
+**Risk:** `read`
+
+```ts
+await corsair.samsara.api.vehicleStats.getHistory({
+	startTime: 'Vehicle stat startTime',
+	endTime: 'Vehicle stat endTime',
+	types: ['ambientAirTemperatureMilliC'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after` | `string` | No | If specified, this should be the endCursor value from the previous page of results. When present, this request will return the next page of results that occur immediately after the previous page of results. |
+| `startTime` | `string` | Yes | A start time in RFC 3339 format. Millisecond precision and timezones are supported. (Examples: 2019-06-13T19:08:25Z, 2019-06-13T19:08:25.455Z, OR 2015-09-15T14:00:12-04:00). |
+| `endTime` | `string` | Yes | An end time in RFC 3339 format. Millisecond precision and timezones are supported. (Examples: 2019-06-13T19:08:25Z, 2019-06-13T19:08:25.455Z, OR 2015-09-15T14:00:12-04:00). |
+| `parentTagIds` | `string[]` | No | A filter on the data based on this comma-separated list of parent tag IDs, for use by orgs with tag hierarchies. Specifying a parent tag will implicitly include all descendent tags of the parent tag. Example: `parentTagIds=345,678` |
+| `tagIds` | `string[]` | No | A filter on the data based on this comma-separated list of tag IDs. Example: `tagIds=1234,5678` |
+| `vehicleIds` | `string[]` | No | A filter on the data based on this comma-separated list of vehicle IDs. Example: `vehicleIds=1234,5678` |
+| `types` | `(ambientAirTemperatureMilliC \| auxInput1 \| auxInput2 \| auxInput3 \| auxInput4 \| auxInput5 \| auxInput6 \| auxInput7 \| auxInput8 \| auxInput9 \| auxInput10 \| auxInput11 \| auxInput12 \| auxInput13 \| barometricPressurePa \| batteryMilliVolts \| defLevelMilliPercent \| ecuSpeedMph \| engineCoolantTemperatureMilliC \| engineImmobilizer \| engineLoadPercent \| engineOilPressureKPa \| engineRpm \| engineStates \| faultCodes \| fuelPercents \| fuelConsumedMilliliters \| gps \| gpsDistanceMeters \| gpsOdometerMeters \| idlingDurationMilliseconds \| intakeManifoldTemperatureMilliC \| nfcCardScans \| obdEngineSeconds \| obdOdometerMeters \| syntheticEngineSeconds \| evStateOfChargeMilliPercent \| evChargingStatus \| evChargingEnergyMicroWh \| evChargingVoltageMilliVolt \| evChargingCurrentMilliAmp \| evConsumedEnergyMicroWh \| evRegeneratedEnergyMicroWh \| evBatteryVoltageMilliVolt \| evBatteryCurrentMilliAmp \| evBatteryStateOfHealthMilliPercent \| evAverageBatteryTemperatureMilliCelsius \| evDistanceDrivenMeters \| spreaderLiquidRate \| spreaderGranularRate \| spreaderPrewetRate \| spreaderAirTemp \| spreaderRoadTemp \| spreaderOnState \| spreaderActive \| spreaderBlastState \| spreaderGranularName \| spreaderPrewetName \| spreaderLiquidName \| spreaderPlowStatus \| seatbeltDriver \| tellTales \| ecuDoorStatus)[]` | Yes | The stat types you want this endpoint to return information on. See also the &lt;a href="/docs/telematics#query-parameters" target="_blank"&gt;Telematics&lt;/a&gt; guide for more details. You may list ***up to 3*** types using comma-separated format. For example: `types=gps,engineStates,obdOdometerMeters`. *Note:* `auxInput3`-`auxInput10` count as a single type against the limit of 3. For example, you could list `types=engineStates,obdOdometerMeters,auxInput3,auxInput4` because `auxInput3` and `auxInput4` count as a single stat type. `auxInput1` and `auxInput2` still count as their own individual types. - `ambientAirTemperatureMilliC`: The ambient air temperature reading in millidegree Celsius. - `auxInput1`-`auxInput13`: Stat events from the &lt;a href="https://kb.samsara.com/hc/en-us/articles/360043040512-Auxiliary-Inputs" target="_blank"&gt;auxiliary inputs&lt;/a&gt; for the vehicle. - `barometricPressurePa`: The barometric pressure reading in pascals. - `batteryMilliVolts`: The vehicle battery voltage reading. - `defLevelMilliPercent`: The Diesel Exhaust Fluid (DEF) level in milli percentage points (e.g. `99001`, `49999`, etc). - `ecuSpeedMph`: The speed of the engine in miles per hour according to the ECU. - `engineCoolantTemperatureMilliC`: The engine coolant temperature reading in millidegree Celsius. - `engineImmobilizer`: The state of the engine immobilizer - Valid values: `ignition_disabled`, `ignition_enabled`. This stat type will only return states of our first Engine Immobilizer Hardware (ACC-EI). Please use &lt;a href="https://developers.samsara.com/reference/getengineimmobilizerstates" target="_blank"&gt;Get engine immobilizer states&lt;/a&gt; to get states for both Engine Immobilizer Hardware versions (incl. HW-EI21). - `engineLoadPercent`: The engine load in percentage points (e.g. `99`, `50`, etc). - `engineOilPressureKPa`: The engine oil pressure reading in kilopascals. - `engineRpm`: The revolutions per minute of the engine. - `engineStates`: The state of the engine (`Off`, `On`, `Idle`). - `faultCodes`: The diagnostic fault codes for the vehicle. - `fuelPercents`: The engine fuel level in percentage points (e.g. `99`, `50`, etc). - `fuelConsumedMilliliters`: The cumulative fuel consumption in milliliters for vehicles. Cumulative values always increase. This includes all fuel consumption reported by vehicles without filtering of invalid data points. For filtered fuel consumption that matches the Fuel & Energy Report, please use &lt;a href="https://developers.samsara.com/reference/getfuelenergyvehiclereports" target="_blank"&gt;the Fuel and Energy API&lt;/a&gt;. - `gps`: GPS data including lat/long, heading, speed, address book entry (if exists), and a reverse geocoded address. - `gpsDistanceMeters`: The distance the vehicle has traveled since the gateway was installed based on GPS calculations. - `gpsOdometerMeters`: Odometer reading provided by GPS calculations when OBD odometer cannot be pulled automatically. You must provide a manual odometer reading before this value is updated. Manual odometer readings can be provided via the [PATCH /fleet/vehicles/&#123;id&#125;](ref:updatevehicle) endpoint or through the &lt;a href="https://kb.samsara.com/hc/en-us/articles/115005273667-Editing-Odometer-Reading" target="_blank"&gt;cloud dasbhoard&lt;/a&gt;. Odometer readings that are manually set will update as GPS trip data is gathered. Try combining with `obdOdometerMeters`. - `idlingDurationMilliseconds`: The cumulative idling duration in milliseconds. Cumulative values always increase. For filtering of idling duration please use [the Idling Events API](https://developers.samsara.com/reference/getvehicleidlingreports). - `intakeManifoldTemperatureMilliC`: The intake manifold temperature reading in millidegree Celsius. - `nfcCardScans`: ID card scans. - `obdEngineSeconds`: The cumulative number of seconds the engine has run according to onboard diagnostics. When onboard diagnostic data is unavailable, ignition-based engine data (for ELD vehicles) will be used as a proxy to accumulate engine hours. - `obdOdometerMeters`: The odometer reading according to onboard diagnostics. If Samsara does not have diagnostic coverage for a particular vehicle, the value for this stat type will be omitted. - `syntheticEngineSeconds`: The cumulative number of seconds the engine has run estimated based on when the engine is running. Please note that this method &lt;a href="https://kb.samsara.com/hc/en-us/articles/360043552511-Synthetic-Engine-Hours" target="_blank"&gt;requires the addition of a baseline&lt;/a&gt; to trigger accumulation. - `evStateOfChargeMilliPercent`: Milli percent State of Charge for electric and hybrid vehicles. Not all EV and HEVs may report this field. - `evChargingStatus`: Charging status for electric and hybrid vehicles. Not all EV and HEVs may report this field. Statuses: unknown - 0, not charging - 1, charging - 2. - `evChargingEnergyMicroWh`: Charging energy for electric and hybrid vehicles in microwatt hours. Not all EV and HEVs may report this field. - `evChargingVoltageMilliVolt`: Charging voltage for electric and hybrid vehicles in milli volts. Not all EV and HEVs may report this field. - `evChargingCurrentMilliAmp`: Charging current for electric and hybrid vehicles in milli amps. Not all EV and HEVs may report this field. - `evConsumedEnergyMicroWh`: Consumed energy (including regenerated) for electric and hybrid vehicles in microwatt hours. Not all EV and HEVs may report this field. - `evRegeneratedEnergyMicroWh`: Regenerated energy for electric and hybrid vehicles in microwatt hours. Not all EV and HEVs may report this field. - `evBatteryVoltageMilliVolt`: Battery voltage for electric and hybrid vehicles in milli volts. Not all EV and HEVs may report this field. - `evBatteryCurrentMilliAmp`: Battery current for electric and hybrid vehicles in milli amps. Not all EV and HEVs may report this field. - `evBatteryStateOfHealthMilliPercent`: Milli percent battery state of health for electric and hybrid vehicles. Not all EV and HEVs may report this field. - `evAverageBatteryTemperatureMilliCelsius`: Battery temperature for electric and hybrid vehicles in milli celsius. Not all EV and HEVs may report this field. - `evDistanceDrivenMeters`: Electric distance driven for electric and hybrid vehicles in meters. Not all EV and HEVs may report this field. - `spreaderLiquidRate`: Liquid spread rate reading in milliliters per meter, read from the material spreader. Unfiltered live stats are supplied as-read from the Material Spreader unit. Readings do not consider total spread rate(s) over time or distance. - `spreaderGranularRate`: Granular spread rate reading in milliliters per meter, read from the material spreader. Unfiltered live stats are supplied as-read from the Material Spreader unit. Readings do not consider total spread rate(s) over time or distance. - `spreaderPrewetRate`: Prewet spread rate reading in milliliters per meter, read from the material spreader. Unfiltered live stats are supplied as-read from the Material Spreader unit. Readings do not consider total spread rate(s) over time or distance. - `spreaderAirTemp`: Air (ambient) temperature in milli celsius reading from material spreader. - `spreaderRoadTemp`: Road temperature reading in milli celsius from material spreader. - `spreaderOnState`: Whether vehicle spreader is enabled. - `spreaderActive`: Whether vehicle is actively spreading any material. - `spreaderBlastState`: Whether vehicle is actively spreading material in ‘blast mode’. - `spreaderGranularName`: Name of most recent type of granular material spread, read from the material spreader. - `spreaderPrewetName`: Name of most recent type of prewet material spread, read from the material spreader. - `spreaderLiquidName`: Name of most recent type of liquid material spread, read from the material spreader. - `spreaderPlowStatus`: Snow plow status (`Up` or `Down`), as read from the material spreader. Note: this is separate from plow status defined via auxInput. - `seatbeltDriver`: Seatbelt Driver Status as read from the vehicle. `Buckled` or `Unbuckled`. (Beta only) - `tellTales`: Tell tales status as read from the vehicle. - `ecuDoorStatus`: Status of doors, sourced from ECU or from AUX port assigned to a Door label if diagnostic from ECU is not available. Either `Closed`, `Open` or `Unknown`. |
+| `decorations` | `(ambientAirTemperatureMilliC \| auxInput1 \| auxInput2 \| auxInput3 \| auxInput4 \| auxInput5 \| auxInput6 \| auxInput7 \| auxInput8 \| auxInput9 \| auxInput10 \| auxInput11 \| auxInput12 \| auxInput13 \| batteryMilliVolts \| barometricPressurePa \| defLevelMilliPercent \| ecuSpeedMph \| engineCoolantTemperatureMilliC \| engineImmobilizer \| engineLoadPercent \| engineOilPressureKPa \| engineRpm \| engineStates \| faultCodes \| fuelPercents \| fuelConsumedMilliliters \| gps \| gpsDistanceMeters \| idlingDurationMilliseconds \| intakeManifoldTemperatureMilliC \| nfcCardScans \| obdEngineSeconds \| obdOdometerMeters \| spreaderLiquidRate \| spreaderGranularRate \| spreaderPrewetRate \| spreaderAirTemp \| spreaderRoadTemp \| spreaderOnState \| spreaderActive \| spreaderBlastState \| spreaderGranularName \| spreaderPrewetName \| spreaderLiquidName \| spreaderPlowStatus \| seatbeltDriver \| tellTales \| ecuDoorStatus)[]` | No | Decorations to add to the primary stats listed in the `types` parameter. For example, if you wish to know the vehicle's location whenever the engine changes state, you may set `types=engineStates&decorations=gps`. You may list ***up to 2*** decorations using comma-separated format. If multiple stats are listed in the `types` parameter, the decorations will be added to each one. For example: `types=engineStates,obdOdometerMeters,faultCodes&decorations=gps,fuelPercents` will list GPS and fuel decorations for each engine state change, each odometer reading, and each fault code. See the &lt;a href="/docs/telematics#query-parameters" target="_blank"&gt;Telematics&lt;/a&gt; guide for more details. Note that decorations may significantly increase the response payload size. - `ambientAirTemperatureMilliC`: The ambient air temperature reading in millidegree Celsius. - `auxInput1`-`auxInput13`: Stat events from the &lt;a href="https://kb.samsara.com/hc/en-us/articles/360043040512-Auxiliary-Inputs" target="_blank"&gt;auxiliary inputs&lt;/a&gt; for the vehicle. - `batteryMilliVolts`: The vehicle battery voltage reading. - `barometricPressurePa`: The barometric pressure reading in pascals. - `ecuSpeedMph`: The speed of the engine in miles per hour according to the ECU. - `engineCoolantTemperatureMilliC`: The engine coolant temperature reading in millidegree Celsius. - `engineImmobilizer`: The state of the engine immobilizer - Valid values: `ignition_disabled`, `ignition_enabled`. This stat type will only return states of our first Engine Immobilizer Hardware (ACC-EI). Please use &lt;a href="https://developers.samsara.com/reference/getengineimmobilizerstates" target="_blank"&gt;Get engine immobilizer states&lt;/a&gt; to get states for both Engine Immobilizer Hardware versions (incl. HW-EI21). - `engineOilPressureKPa`: The engine oil pressure reading in kilopascals. - `engineLoadPercent`: The engine load in percentage points (e.g. `99`, `50`, etc). - `engineRpm`: The revolutions per minute of the engine. - `engineStates`: The state of the engine (`Off`, `On`, `Idle`). - `faultCodes`: The diagnostic fault codes for the vehicle. - `fuelPercents`: The engine fuel level in percentage points (e.g. `99`, `50`, etc). - `fuelConsumedMilliliters`: The cumulative fuel consumption in milliliters for vehicles. Cumulative values always increase. This includes all fuel consumption reported by vehicles without filtering of invalid data points. For filtered fuel consumption that matches the Fuel & Energy Report, please use &lt;a href="https://developers.samsara.com/reference/getfuelenergyvehiclereports" target="_blank"&gt;the Fuel and Energy API&lt;/a&gt;. - `gps`: GPS data including lat/long, heading, speed, address book entry (if exists), and a reverse geocoded address. - `gpsDistanceMeters`: The distance the vehicle has traveled since the gateway was installed based on GPS calculations. - `idlingDurationMilliseconds`: The cumulative idling duration in milliseconds. Cumulative values always increase. For filtering of idling duration please use &lt;a href="https://developers.samsara.com/reference/getvehicleidlingreports" target="_blank"&gt;the Idling Events API&lt;/a&gt;. - `intakeManifoldTemperatureMilliC`: The intake manifold temperature reading in millidegree Celsius. - `nfcCardScans`: ID card scans. - `obdEngineSeconds`: The cumulative number of seconds the engine has run according to onboard diagnostics. When onboard diagnostic data is unavailable, ignition-based engine data (for ELD vehicles) will be used as a proxy to accumulate engine hours. - `obdOdometerMeters`: The odometer reading according to onboard diagnostics. If Samsara does not have diagnostic coverage for a particular vehicle, the value for this stat type will be omitted. - `syntheticEngineSeconds`: The cumulative number of seconds the engine has run estimated based on when the engine is running. Please note that this method &lt;a href="https://kb.samsara.com/hc/en-us/articles/360043552511-Synthetic-Engine-Hours" target="_blank"&gt;requires the addition of a baseline&lt;/a&gt; to trigger accumulation. - `evStateOfChargeMilliPercent`: Milli percent State of Charge for electric and hybrid vehicles. Not all EV and HEVs may report this field. - `evChargingStatus`: Charging status for electric and hybrid vehicles. Not all EV and HEVs may report this field. Statuses: unknown - 0, not charging - 1, charging - 2. - `evChargingEnergyMicroWh`: Charging energy for electric and hybrid vehicles in microwatt hours. Not all EV and HEVs may report this field. - `evChargingVoltageMilliVolt`: Charging voltage for electric and hybrid vehicles in milli volts. Not all EV and HEVs may report this field. - `evChargingCurrentMilliAmp`: Charging current for electric and hybrid vehicles in milli amps. Not all EV and HEVs may report this field. - `evConsumedEnergyMicroWh`: Consumed energy (including regenerated) for electric and hybrid vehicles in microwatt hours. Not all EV and HEVs may report this field. - `evRegeneratedEnergyMicroWh`: Regenerated energy for electric and hybrid vehicles in microwatt hours. Not all EV and HEVs may report this field. - `evBatteryVoltageMilliVolt`: Battery voltage for electric and hybrid vehicles in milli volts. Not all EV and HEVs may report this field. - `evBatteryCurrentMilliAmp`: Battery current for electric and hybrid vehicles in milli amps. Not all EV and HEVs may report this field. - `evBatteryStateOfHealthMilliPercent`: Milli percent battery state of health for electric and hybrid vehicles. Not all EV and HEVs may report this field. - `evAverageBatteryTemperatureMilliCelsius`: Battery temperature for electric and hybrid vehicles in milli celsius. Not all EV and HEVs may report this field. - `evDistanceDrivenMeters`: Electric distance driven for electric and hybrid vehicles in meters. Not all EV and HEVs may report this field. - `spreaderLiquidRate`: Liquid spread rate reading in milliliters per meter, read from the material spreader. Unfiltered live stats are supplied as-read from the Material Spreader unit. Readings do not consider total spread rate(s) over time or distance. - `spreaderGranularRate`: Granular spread rate reading in milliliters per meter, read from the material spreader. Unfiltered live stats are supplied as-read from the Material Spreader unit. Readings do not consider total spread rate(s) over time or distance. - `spreaderPrewetRate`: Prewet spread rate reading in milliliters per meter, read from the material spreader. Unfiltered live stats are supplied as-read from the Material Spreader unit. Readings do not consider total spread rate(s) over time or distance. - `spreaderAirTemp`: Air (ambient) temperature in milli celsius reading from material spreader. - `spreaderRoadTemp`: Road temperature reading in milli celsius from material spreader. - `spreaderOnState`: Whether vehicle spreader is enabled. - `spreaderActive`: Whether vehicle is actively spreading any material. - `spreaderBlastState`: Whether vehicle is actively spreading material in 'blast mode'. - `spreaderGranularName`: Name of most recent type of granular material spread, read from the material spreader. - `spreaderPrewetName`: Name of most recent type of prewet material spread, read from the material spreader. - `spreaderLiquidName`: Name of most recent type of liquid material spread, read from the material spreader. - `spreaderPlowStatus`: Snow plow status (`Up` or `Down`), as read from the material spreader. Note: this is separate from plow status defined via auxInput. - `seatbeltDriver`: Seatbelt Driver Status as read from the vehicle. `Buckled` or `Unbuckled`. (Beta only) - `tellTales`: Tell tales status as read from the vehicle. - `ecuDoorStatus`: Status of doors, sourced from ECU or from AUX port assigned to a Door label if diagnostic from ECU is not available. Either `Closed`, `Open` or `Unknown`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | A list of vehicles and an array of stat events for each vehicle. |
+| `pagination` | `object \| null` | No | Pagination parameters. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  ambientAirTemperatureMilliC?: {
+    decorations?: {
+      ambientAirTemperatureMilliC?: {
+        value?: number | string | null
+      } | null,
+      auxInput1?: {
+        name?: string | number | null,
+        value?: boolean | null
+      } | null,
+      auxInput10?: {
+        name?: string | number | null,
+        value?: boolean | null
+      } | null,
+      auxInput11?: {
+        name?: string | number | null,
+        value?: boolean | null
+      } | null,
+      auxInput12?: {
+        name?: string | number | null,
+        value?: boolean | null
+      } | null,
+      auxInput13?: {
+        name?: string | number | null,
+        value?: boolean | null
+      } | null,
+      auxInput2?: {
+        name?: string | number | null,
+        value?: boolean | null
+      } | null,
+      auxInput3?: {
+        name?: string | number | null,
+        value?: boolean | null
+      } | null,
+      auxInput4?: {
+        name?: string | number | null,
+        value?: boolean | null
+      } | null,
+      auxInput5?: {
+        name?: string | number | null,
+        value?: boolean | null
+      } | null,
+      auxInput6?: {
+        name?: string | number | null,
+        value?: boolean | null
+      } | null,
+      auxInput7?: {
+        name?: string | number | null,
+        value?: boolean | null
+      } | null,
+      auxInput8?: {
+        name?: string | number | null,
+        value?: boolean | null
+      } | null,
+      auxInput9?: {
+        name?: string | number | null,
+        value?: boolean | null
+      } | null,
+      barometricPressurePa?: {
+        value?: number | string | null
+      } | null,
+      batteryMilliVolts?: {
+        value?: number | string | null
+      } | null,
+      defLevelMilliPercent?: {
+        value?: number | string | null
+      } | null,
+      ecuDoorStatus?: {
+        time?: string | number | null,
+        value?: string | null
+      } | null,
+      ecuSpeedMph?: {
+        value?: number | string | null
+      } | null,
+      engineCoolantTemperatureMilliC?: {
+        value?: number | string | null
+      } | null,
+      engineImmobilizer?: {
+        connected?: boolean | null,
+        state?: string | null,
+        time?: string | number | null
+      } | null,
+      engineLoadPercent?: {
+        value?: number | string | null
+      } | null,
+      engineOilPressureKPa?: {
+        value?: number | string | null
+      } | null,
+      engineRpm?: {
+        value?: number | string | null
+      } | null,
+      engineStates?: {
+        value?: string | null
+      } | null,
+      evAverageBatteryTemperatureMilliCelsius?: {
+        time?: string | number | null,
+        value?: number | string | null
+      } | null,
+      evBatteryCurrentMilliAmp?: {
+        time?: string | number | null,
+        value?: number | string | null
+      } | null,
+      evBatteryStateOfHealthMilliPercent?: {
+        time?: string | number | null,
+        value?: number | string | null
+      } | null,
+      evBatteryVoltageMilliVolt?: {
+        time?: string | number | null,
+        value?: number | string | null
+      } | null,
+      evChargingCurrentMilliAmp?: {
+        time?: string | number | null,
+        value?: number | string | null
+      } | null,
+      evChargingEnergyMicroWh?: {
+        time?: string | number | null,
+        value?: number | string | null
+      } | null,
+      evChargingStatus?: {
+        time?: string | number | null,
+        value?: number | null
+      } | null,
+      evChargingVoltageMilliVolt?: {
+        time?: string | number | null,
+        value?: number | string | null
+      } | null,
+      evConsumedEnergyMicroWh?: {
+        time?: string | number | null,
+        value?: number | string | null
+      } | null,
+      evDistanceDrivenMeters?: {
+        time?: string | number | null,
+        value?: number | string | null
+      } | null,
+      evRegeneratedEnergyMicroWh?: {
+        time?: string | number | null,
+        value?: number | string | null
+      } | null,
+      evStateOfChargeMilliPercent?: {
+        time?: string | number | null,
+        value?: number | string | null
+      } | null,
+      faultCodes?: {
+        canBusType?: string | number | null,
+        j1939?: {
+          checkEngineLights?: {
+            emissionsIsOn?: boolean | null,
+            protectIsOn?: boolean | null,
+            stopIsOn?: boolean | null,
+            warningIsOn?: boolean | null
+          } | null,
+          diagnosticTroubleCodes?: {
+            fmiDescription?: string | number | null,
+            fmiId?: number | string | null,
+            milStatus?: number | string | null,
+            occurrenceCount?: number | string | null,
+            sourceAddressName?: string | number | null,
+            spnDescription?: string | number | null,
+            spnId?: number | string | null,
+            txId?: number | string | null,
+            vendorSpecificFields?: {
+              dtcDescription?: string | number | null,
+              repairInstructionsUrl?: string | number | null
+            } | null
+          }[] | null
+        } | null,
+        obdii?: {
+          checkEngineLightIsOn?: boolean | null,
+          diagnosticTroubleCodes?: {
+            confirmedDtcs?: {
+              dtcDescription?: string | number | null,
+              dtcId?: number | string | null,
+              dtcShortCode?: string | number | null
+            }[] | null,
+            ignitionType?: string | null,
+            milStatus?: boolean | null,
+            monitorStatus?: {
+              catalyst?: string | null,
+              comprehensive?: string | null,
+              egr?: string | null,
+              evapSystem?: string | null,
+              fuel?: string | null,
+              heatedCatalyst?: string | null,
+              heatedO2Sensor?: string | null,
+              isoSaeReserved?: string | null,
+              misfire?: string | null,
+              notReadyCount?: number | string | null,
+              o2Sensor?: string | null,
+              secondaryAir?: string | null
+            } | null,
+            pendingDtcs?: {
+              dtcDescription?: string | number | null,
+              dtcId?: number | string | null,
+              dtcShortCode?: string | number | null
+            }[] | null,
+            permanentDtcs?: {
+              dtcDescription?: string | number | null,
+              dtcId?: number | string | null,
+              dtcShortCode?: string | number | null
+            }[] | null,
+            txId?: number | string | null
+          }[] | null
+        } | null,
+        oem?: {
+          diagnosticTroubleCodes?: {
+            codeDescription?: string | number | null,
+            codeIdentifier?: string | number | null,
+            codeSeverity?: string | number | null,
+            codeSource?: string | number | null
+          }[] | null
+        } | null
+      } | null,
+      fuelConsumedMilliliters?: {
+        value?: number | string | null
+      } | null,
+      fuelPercents?: {
+        value?: number | string | null
+      } | null,
+      gps?: {
+        address?: {
+          id?: string | number | null,
+          name?: string | number | null
+        } | null,
+        headingDegrees?: number | string | null,
+        isEcuSpeed?: boolean | null,
+        latitude?: number | string | null,
+        longitude?: number | string | null,
+        reverseGeo?: {
+          formattedLocation?: string | number | null
+        } | null,
+        speedMilesPerHour?: number | string | null
+      } | null,
+      gpsDistanceMeters?: {
+        value?: number | string | null
+      } | null,
+      gpsOdometerMeters?: {
+        value?: number | string | null
+      } | null,
+      idlingDurationMilliseconds?: {
+        value?: number | string | null
+      } | null,
+      intakeManifoldTemperatureMilliC?: {
+        value?: number | string | null
+      } | null,
+      obdEngineSeconds?: {
+        value?: number | string | null
+      } | null,
+      obdOdometerMeters?: {
+        value?: number | string | null
+      } | null,
+      seatbeltDriver?: {
+        time?: string | number | null,
+        value?: string | null
+      } | null,
+      spreaderActive?: {
+        time?: string | number | null,
+        value?: string | null
+      } | null,
+      spreaderAirTemp?: {
+        time?: string | number | null,
+        value?: number | string | null
+      } | null,
+      spreaderBlastState?: {
+        time?: string | number | null,
+        value?: string | null
+      } | null,
+      spreaderGranularName?: {
+        time?: string | number | null,
+        value?: string | number | null
+      } | null,
+      spreaderGranularRate?: {
+        time?: string | number | null,
+        value?: number | string | null
+      } | null,
+      spreaderLiquidName?: {
+        time?: string | number | null,
+        value?: string | number | null
+      } | null,
+      spreaderLiquidRate?: {
+        time?: string | number | null,
+        value?: number | string | null
+      } | null,
+      spreaderOnState?: {
+        time?: string | number | null,
+        value?: string | null
+      } | null,
+      spreaderPlowStatus?: {
+        time?: string | number | null,
+        value?: string | null
+      } | null,
+      spreaderPrewetName?: {
+        time?: string | number | null,
+        value?: string | number | null
+      } | null,
+      spreaderPrewetRate?: {
+        time?: string | number | null,
+        value?: number | string | null
+      } | null,
+      spreaderRoadTemp?: {
+        time?: string | number | null,
+        value?: number | string | null
+      } | null,
+      tirePressure?: {
+        backLeftTirePressureKPa?: number | string | null,
+        backRightTirePressureKPa?: number | string | null,
+        frontLeftTirePressureKPa?: number | string | null,
+        frontRightTirePressureKPa?: number | string | null
+      } | null
+    } | null,
+    time?: string | number | null,
+    value?: number | string | null
+  }[] | null,
+  auxInput1?: {
+    decorations?: {
+      ambientAirTemperatureMilliC?: {
+        value?: number | string | null
+      } | null,
+      auxInput1?: {
+        name?: string | number | null,
+        value?: boolean | null
+      } | null,
+      auxInput10?: {
+        name?: string | number | null,
+        value?: boolean | null
+      } | null,
+      auxInput11?: {
+        name?: string | number | null,
+        value?: boolean | null
+      } | null,
+      auxInput12?: {
+        name?: string | number | null,
+        value?: boolean | null
+      } | null,
+      auxInput13?: {
+        name?: string | number | null,
+        value?: boolean | null
+      } | null,
+      auxInput2?: {
+        name?: string | number | null,
+        value?: boolean | null
+      } | null,
+      auxInput3?: {
+        name?: string | number | null,
+        value?: boolean | null
+      } | null,
+      auxInput4?: {
+        name?: string | number | null,
+        value?: boolean | null
+      } | null,
+      auxInput5?: {
+        name?: string | number | null,
+        value?: boolean | null
+      } | null,
+      auxInput6?: {
+        name?: string | number | null,
+        value?: boolean | null
+      } | null,
+      auxInput7?: {
+        name?: string | number | null,
+        value?: boolean | null
+      } | null,
+      auxInput8?: {
+        name?: string | number | null,
+        value?: boolean | null
+      } | null,
+      auxInput9?: {
+        name?: string | number | null,
+        value?: boolean | null
+      } | null,
+      barometricPressurePa?: {
+        value?: number | string | null
+      } | null,
+      batteryMilliVolts?: {
+        value?: number | string | null
+      } | null,
+      defLevelMilliPercent?: {
+        value?: number | string | null
+      } | null,
+      ecuDoorStatus?: {
+        time?: string | number | null,
+        value?: string | null
+      } | null,
+      ecuSpeedMph?: {
+        value?: number | string | null
+      } | null,
+      engineCoolantTemperatureMilliC?: {
+        value?: number | string | null
+      } | null,
+      engineImmobilizer?: {
+        connected?: boolean | null,
+        state?: string | null,
+        time?: string | number | null
+      } | null,
+      engineLoadPercent?: {
+        value?: number | string | null
+      } | null,
+      engineOilPressureKPa?: {
+        value?: number | string | null
+      } | null,
+      engineRpm?: {
+        value?: number | string | null
+      } | null,
+      engineStates?: {
+        value?: string | null
+      } | null,
+      evAverageBatteryTemperatureMilliCelsius?: {
+        time?: string | number | null,
+        value?: number | string | null
+      } | null,
+      evBatteryCurrentMilliAmp?: {
+        time?: string | number | null,
+        value?: number | string | null
+      } | null,
+      evBatteryStateOfHealthMilliPercent?: {
+        time?: string | number | null,
+        value?: number | string | null
+      } | null,
+      evBatteryVoltageMilliVolt?: {
+        time?: string | number | null,
+        value?: number | string | null
+      } | null,
+      evChargingCurrentMilliAmp?: {
+        time?: string | number | null,
+        value?: number | string | null
+      } | null,
+      evChargingEnergyMicroWh?: {
+        time?: string | number | null,
+        value?: number | string | null
+      } | null,
+      evChargingStatus?: {
+        time?: string | number | null,
+        value?: number | null
+      } | null,
+      evChargingVoltageMilliVolt?: {
+        time?: string | number | null,
+        value?: number | string | null
+      } | null,
+      evConsumedEnergyMicroWh?: {
+        time?: string | number | null,
+        value?: number | string | null
+      } | null,
+      evDistanceDrivenMeters?: {
+        time?: string | number | null,
+        value?: number | string | null
+      } | null,
+      evRegeneratedEnergyMicroWh?: {
+        time?: string | number | null,
+        value?: number | string | null
+      } | null,
+      evStateOfChargeMilliPercent?: {
+        time?: string | number | null,
+        value?: number | string | null
+      } | null,
+      faultCodes?: {
+        canBusType?: string | number | null,
+        j1939?: {
+          checkEngineLights?: {
+            emissionsIsOn?: boolean | null,
+            protectIsOn?: boolean | null,
+            stopIsOn?: boolean | null,
+            warningIsOn?: boolean | null
+          } | null,
+          diagnosticTroubleCodes?: {
+            fmiDescription?: string | number | null,
+            fmiId?: number | string | null,
+            milStatus?: number | string | null,
+            occurrenceCount?: number | string | null,
+            sourceAddressName?: string | number | null,
+            spnDescription?: string | number | null,
+            spnId?: number | string | null,
+            txId?: number | string | null,
+            vendorSpecificFields?: {
+              dtcDescription?: string | number | null,
+              repairInstructionsUrl?: string | number | null
+            } | null
+          }[] | null
+        } | null,
+        obdii?: {
+          checkEngineLightIsOn?: boolean | null,
+          diagnosticTroubleCodes?: {
+            confirmedDtcs?: {
+              dtcDescription?: string | number | null,
+              dtcId?: number | string | null,
+              dtcShortCode?: string | number | null
+            }[] | null,
+            ignitionType?: string | null,
+            milStatus?: boolean | null,
+            monitorStatus?: {
+              catalyst?: string | null,
+              comprehensive?: string | null,
+              egr?: string | null,
+              evapSystem?: string | null,
+              fuel?: string | null,
+              heatedCatalyst?: string | null,
+              heatedO2Sensor?: string | null,
+              isoSaeReserved?: string | null,
+              misfire?: string | null,
+              notReadyCount?: number | string | null,
+              o2Sensor?: string | null,
+              secondaryAir?: string | null
+            } | null,
+            pendingDtcs?: {
+              dtcDescription?: string | number | null,
+              dtcId?: number | string | null,
+              dtcShortCode?: string | number | null
+            }[] | null,
+            permanentDtcs?: {
+              dtcDescription?: string | number | null,
+              dtcId?: number | string | null,
+              dtcShortCode?: string | number | null
+            }[] | null,
+            txId?: number | string | null
+          }[] | null
+        } | null,
+        oem?: {
+          diagnosticTroubleCodes?: {
+            codeDescription?: string | number | null,
+            codeIdentifier?: string | number | null,
+            codeSeverity?: string | number | null,
+            codeSource?: string | number | null
+          }[] | null
+        } | null
+      } | null,
+      fuelConsumedMilliliters?: {
+        value?: number | string | null
+      } | null,
+      fuelPercents?: {
+        value?: number | string | null
+      } | null,
+      gps?: {
+        address?: {
+          id?: string | number | null,
+          name?: string | number | null
+        } | null,
+        headingDegrees?: number | string | null,
+        isEcuSpeed?: boolean | null,
+        latitude?: number | string | null,
+        longitude?: number | string | null,
+        reverseGeo?: {
+          formattedLocation?: string | number | null
+        } | null,
+        speedMilesPerHour?: number | string | null
+      } | null,
+      gpsDistanceMeters?: {
+        value?: number | string | null
+      } | null,
+      gpsOdometerMeters?: {
+        value?: number | string | null
+      } | null,
+      idlingDurationMilliseconds?: {
+        value?: number | string | null
+      } | null,
+      intakeManifoldTemperatureMilliC?: {
+        value?: number | string | null
+      } | null,
+      obdEngineSeconds?: {
+        value?: number | string | null
+      } | null,
+      obdOdometerMeters?: {
+        value?: number | string | null
+      } | null,
+      seatbeltDriver?: {
+        time?: string | number | null,
+        value?: string | null
+      } | null,
+      spreaderActive?: {
+        time?: string | number | null,
+        value?: string | null
+      } | null,
+      spreaderAirTemp?: {
+        time?: string | number | null,
+        value?: number | string | null
+      } | null,
+      spreaderBlastState?: {
+        time?: string | number | null,
+        value?: string | null
+      } | null,
+      spreaderGranularName?: {
+        time?: string | number | null,
+        value?: string | number | null
+      } | null,
+      spreaderGranularRate?: {
+        time?: string | number | null,
+        value?: number | string | null
+      } | null,
+      spreaderLiquidName?: {
+        time?: string | number | null,
+        value?: string | number | null
+      } | null,
+      spreaderLiquidRate?: {
+        time?: string | number | null,
+        value?: number | string | null
+      } | null,
+      spreaderOnState?: {
+        time?: string | number | null,
+        value?: string | null
+      } | null,
+      spreaderPlowStatus?: {
+        time?: string | number | null,
+        value?: string | null
+      } | null,
+      spreaderPrewetName?: {
+        time?: string | number | null,
+        value?: string | number | null
+      } | null,
+      spreaderPrewetRate?: {
+        time?: string | number | null,
+        value?: number | string | null
+      } | null,
+      spreaderRoadTemp?: {
+        time?: string | number | null,
+        value?: number | string | null
+      } | null,
+      tirePressure?: {
+        backLeftTirePressureKPa?: number | string | null,
+        backRightTirePressureKPa?: number | string | null,
+        frontLeftTirePressureKPa?: number | string | null,
+        frontRightTirePressureKPa?: number | string | null
+      } | null
+    } | null,
+    name?: string | number | null,
+    time?: string | number | null,
+    value?: boolean | null
+  }[] | null,
+  auxInput10?: {
+    decorations?: {
+      ambientAirTemperatureMilliC?: {
+        value?: number | string | null
+      } | null,
+      auxInput1?: {
+        name?: string | number | null,
+        value?: boolean | null
+      } | null,
+      auxInput10?: {
+        name?: string | number | null,
+        value?: boolean | null
+      } | null,
+      auxInput11?: {
+        name?: string | number | null,
+        value?: boolean | null
+      } | null,
+      auxInput12?: {
+        name?: string | number | null,
+        value?: boolean | null
+      } | null,
+      auxInput13?: {
+        name?: string | number | null,
+        value?: boolean | null
+      } | null,
+      auxInput2?: {
+        name?: string | number | null,
+        value?: boolean | null
+      } | null,
+      auxInput3?: {
+        name?: string | number | null,
+        value?: boolean | null
+      } | null,
+      auxInput4?: {
+        name?: string | number | null,
+        value?: boolean | null
+      } | null,
+      auxInput5?: {
+        name?: string | number | null,
+        value?: boolean | null
+      } | null,
+      auxInput6?: {
+        name?: string | number | null,
+        value?: boolean | null
+      } | null,
+      auxInput7?: {
+        name?: string | number | null,
+        value?: boolean | null
+      } | null,
+      auxInput8?: {
+        name?: string | number | null,
+        value?: boolean | null
+      } | null,
+      auxInput9?: {
+        name?: string | number | null,
+        value?: boolean | null
+      } | null,
+      barometricPressurePa?: {
+        value?: number | string | null
+      } | null,
+      batteryMilliVolts?: {
+        value?: number | string | null
+      } | null,
+      defLevelMilliPercent?: {
+        value?: number | string | null
+      } | null,
+      ecuDoorStatus?: {
+        time?: string | number | null,
+        value?: string | null
+      } | null,
+      ecuSpeedMph?: {
+        value?: number | string | null
+      } | null,
+      engineCoolantTemperatureMilliC?: {
+        value?: number | string | null
+      } | null,
+      engineImmobilizer?: {
+        connected?: boolean | null,
+        state?: string | null,
+        time?: string | number | null
+      } | null,
+      engineLoadPercent?: {
+        value?: number | string | null
+      } | null,
+      engineOilPressureKPa?: {
+        value?: number | string | null
+      } | null,
+      engineRpm?: {
+        value?: number | string | null
+      } | null,
+      engineStates?: {
+        value?: string | null
+      } | null,
+      evAverageBatteryTemperatureMilliCelsius?: {
+        time?: string | number | null,
+        value?: number | string | null
+      } | null,
+      evBatteryCurrentMilliAmp?: {
+        time?: string | number | null,
+        value?: number | string | null
+      } | null,
+      evBatteryStateOfHealthMilliPercent?: {
+        time?: string | number | null,
+        value?: number | string | null
+      } | null,
+      evBatteryVoltageMilliVolt?: {
+        time?: string | number | null,
+        value?: number | string | null
+      } | null,
+      evChargingCurrentMilliAmp?: {
+        time?: string | number | null,
+        value?: number | string | null
+      } | null,
+      evChargingEnergyMicroWh?: {
+        time?: string | number | null,
+        value?: number | string | null
+      } | null,
+      evChargingStatus?: {
+        time?: string | number | null,
+        value?: number | null
+      } | null,
+      evChargingVoltageMilliVolt?: {
+        time?: string | number | null,
+        value?: number | string | null
+      } | null,
+      evConsumedEnergyMicroWh?: {
+        time?: string | number | null,
+        value?: number | string | null
+      } | null,
+      evDistanceDrivenMeters?: {
+        time?: string | number | null,
+        value?: number | string | null
+      } | null,
+      evRegeneratedEnergyMicroWh?: {
+        time?: string | number | null,
+        value?: number | string | null
+      } | null,
+      evStateOfChargeMilliPercent?: {
+        time?: string | number | null,
+        value?: number | string | null
+      } | null,
+      faultCodes?: {
+        canBusType?: string | number | null,
+        j1939?: {
+          checkEngineLights?: {
+            emissionsIsOn?: boolean | null,
+            protectIsOn?: boolean | null,
+            stopIsOn?: boolean | null,
+            warningIsOn?: boolean | null
+          } | null,
+          diagnosticTroubleCodes?: {
+            fmiDescription?: string | number | null,
+            fmiId?: number | string | null,
+            milStatus?: number | string | null,
+            occurrenceCount?: number | string | null,
+            sourceAddressName?: string | number | null,
+            spnDescription?: string | number | null,
+            spnId?: number | string | null,
+            txId?: number | string | null,
+            vendorSpecificFields?: {
+              dtcDescription?: string | number | null,
+              repairInstructionsUrl?: string | number | null
+            } | null
+          }[] | null
+        } | null,
+        obdii?: {
+          checkEngineLightIsOn?: boolean | null,
+          diagnosticTroubleCodes?: {
+            confirmedDtcs?: {
+              dtcDescription?: string | number | null,
+              dtcId?: number | string | null,
+              dtcShortCode?: string | number | null
+            }[] | null,
+            ignitionType?: string | null,
+            milStatus?: boolean | null,
+            monitorStatus?: {
+              catalyst?: string | null,
+              comprehensive?: string | null,
+              egr?: string | null,
+              evapSystem?: string | null,
+              fuel?: string | null,
+              heatedCatalyst?: string | null,
+              heatedO2Sensor?: string | null,
+              isoSaeReserved?: string | null,
+              misfire?: string | null,
+              notReadyCount?: number | string | null,
+              o2Sensor?: string | null,
+              secondaryAir?: string | null
+            } | null,
+            pendingDtcs?: {
+              dtcDescription?: string | number | null,
+              dtcId?: number | string | null,
+              dtcShortCode?: string | number | null
+            }[] | null,
+            permanentDtcs?: {
+              dtcDescription?: string | number | null,
+              dtcId?: number | string | null,
+              dtcShortCode?: string | number | null
+            }[] | null,
+            txId?: number | string | null
+          }[] | null
+        } | null,
+        oem?: {
+          diagnosticTroubleCodes?: {
+            codeDescription?: string | number | null,
+            codeIdentifier?: string | number | null,
+            codeSeverity?: string | number | null,
+            codeSource?: string | number | null
+          }[] | null
+        } | null
+      } | null,
+      fuelConsumedMilliliters?: {
+        value?: number | string | null
+      } | null,
+      fuelPercents?: {
+        value?: number | string | null
+      } | null,
+      gps?: {
+        address?: {
+          id?: string | number | null,
+          name?: string | number | null
+        } | null,
+        headingDegrees?: number | string | null,
+        isEcuSpeed?: boolean | null,
+        latitude?: number | string | null,
+        longitude?: number | string | null,
+        reverseGeo?: {
+          formattedLocation?: string | number | null
+        } | null,
+        speedMilesPerHour?: number | string | null
+      } | null,
+      gpsDistanceMeters?: {
+        value?: number | string | null
+      } | null,
+      gpsOdometerMeters?: {
+        value?: number | string | null
+      } | null,
+      idlingDurationMilliseconds?: {
+        value?: number | string | null
+      } | null,
+      intakeManifoldTemperatureMilliC?: {
+        value?: number | string | null
+      } | null,
+      obdEngineSeconds?: {
+        value?: number | string | null
+      } | null,
+      obdOdometerMeters?: {
+        value?: number | string | null
+      } | null,
+      seatbeltDriver?: {
+        time?: string | number | null,
+        value?: string | null
+      } | null,
+      spreaderActive?: {
+        time?: string | number | null,
+        value?: string | null
+      } | null,
+      spreaderAirTemp?: {
+        time?: string | number | null,
+        value?: number | string | null
+      } | null,
+      spreaderBlastState?: {
+        time?: string | number | null,
+        value?: string | null
+      } | null,
+      spreaderGranularName?: {
+        time?: string | number | null,
+        value?: string | number | null
+      } | null,
+      spreaderGranularRate?: {
+        time?: string | number | null,
+        value?: number | string | null
+      } | null,
+      spreaderLiquidName?: {
+        time?: string | number | null,
+        value?: string | number | null
+      } | null,
+      spreaderLiquidRate?: {
+        time?: string | number | null,
+        value?: number | string | null
+      } | null,
+      spreaderOnState?: {
+        time?: string | number | null,
+        value?: string | null
+      } | null,
+      spreaderPlowStatus?: {
+        time?: string | number | null,
+        value?: string | null
+      } | null,
+      spreaderPrewetName?: {
+        time?: string | number | null,
+        value?: string | number | null
+      } | null,
+      spreaderPrewetRate?: {
+        time?: string | number | null,
+        value?: number | string | null
+      } | null,
+      spreaderRoadTemp?: {
+        time?: string | number | null,
+        value?: number | string | null
+      } | null,
+      tirePressure?: {
+        backLeftTirePressureKPa?: number | string | null,
+        backRightTirePressureKPa?: number | string | null,
+        frontLeftTirePressureKPa?: number | string | null,
+        frontRightTirePressureKPa?: number | string | null
+      } | null
+    } | null,
+    name?: string | number | null,
+    time?: string | number | null,
+    value?: boolean | null
+  }[] | null,
+  auxInput11?: {
+    decorations?: {
+      ambientAirTemperatureMilliC?: {
+        value?: number | string | null
+      } | null,
+      auxInput1?: {
+        name?: string | number | null,
+        value?: boolean | null
+      } | null,
+      auxInput10?: {
+        name?: string | number | null,
+        value?: boolean | null
+      } | null,
+      auxInput11?: {
+… 10,450 more lines. The plugin package's TypeScript types have the full type.
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  endCursor?: string | number | null,
+  hasNextPage?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

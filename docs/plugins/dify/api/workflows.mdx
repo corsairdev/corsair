@@ -1,0 +1,376 @@
+---
+title: "Dify API: Workflows"
+sidebarTitle: "Workflows"
+description: "Dify API reference for Workflows: 5 `dify.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Dify API reference](/plugins/dify/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getRun
+
+`workflows.getRun`
+
+Get a single workflow run's status, inputs, outputs, and execution metrics. Available for Chatflow, Workflow apps. Takes a workflow app's key: a chat app's key gets 400 "Please check if your app mode matches the right API route".
+
+**Risk:** `read`
+
+```ts
+await corsair.dify.api.workflows.getRun({ workflow_run_id: 'fb47b2e6-0e1b-4b8c-a7d3-1f2e3d4c5b6a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflow_run_id` | `string` | Yes | Workflow run ID, from the response or streaming events of [Run Workflow](https://docs.dify.ai/en/api-reference/workflow-runs/run-workflow), or from message metadata in Chatflow apps. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_at` | `number \| null` | No | Unix timestamp of when the workflow run was created. |
+| `elapsed_time` | `number \| null \| null` | No | Total time elapsed in seconds, excluding time the run spent paused. |
+| `error` | `string \| null \| null` | No | Error message if the workflow failed. |
+| `finished_at` | `number \| null \| null` | No | Unix timestamp of when the workflow run finished. |
+| `id` | `string \| null` | No | Workflow run ID. |
+| `inputs` | `string \| null \| null` | No | Input variables of the workflow run, returned as a raw JSON string that clients must parse (e.g., `{"query": "..."}`). May be `null`. |
+| `outputs` | `object \| null` | No | Output data from the workflow. An empty object until outputs are available. |
+| `status` | `string \| null` | No | Workflow execution status. `running` for in-progress executions, `succeeded` when completed successfully, `failed` when execution encountered an error, `stopped` when manually halted, `partial-succeeded` when some nodes succeeded but others failed, `paused` when awaiting human input. |
+| `total_steps` | `number \| null` | No | Total number of workflow steps executed. |
+| `total_tokens` | `number \| null` | No | Total tokens consumed. |
+| `workflow_id` | `string \| null` | No | Workflow ID. |
+
+<AccordionGroup>
+<Accordion title="outputs full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listLogs
+
+`workflows.listLogs`
+
+List past workflow runs with optional filters. Each entry is a run-level summary (status, token usage, step count, and timing), not a node-by-node execution log. For one run's status and outputs, use workflows.getRun. Node-level events come only from Dify's streaming routes (a streaming run, or Stream Workflow Events), which send Server-Sent Events and are not in this plugin; a finished run's node-level logs aren't available through the Service API. Available for Chatflow, Workflow apps.
+
+**Risk:** `read`
+
+```ts
+await corsair.dify.api.workflows.listLogs({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `keyword` | `string` | No | Keyword to search in logs. |
+| `status` | `succeeded \| failed \| stopped` | No | Filter by execution status. |
+| `page` | `number` | No | Page number. |
+| `limit` | `number` | No | Number of items per page. |
+| `created_at__before` | `string` | No | Filter logs created before this ISO 8601 timestamp. |
+| `created_at__after` | `string` | No | Filter logs created after this ISO 8601 timestamp. |
+| `created_by_end_user_session_id` | `string` | No | Filter by end user session ID. |
+| `created_by_account` | `string` | No | Filter by the creator's account email (e.g., `name@example.com`). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | List of workflow log entries. |
+| `has_more` | `boolean \| null` | No | Whether more pages are available. |
+| `limit` | `number \| null` | No | Number of items per page. |
+| `page` | `number \| null` | No | Current page number. |
+| `total` | `number \| null` | No | Total number of log entries. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  created_at?: number | null,
+  created_by_account?: {
+    email?: string | null,
+    id?: string | null,
+    name?: string | null
+  } | null | null,
+  created_by_end_user?: {
+    id?: string | null,
+    is_anonymous?: boolean | null,
+    session_id?: string | null,
+    type?: string | null
+  } | null,
+  created_by_role?: string | null,
+  created_from?: string | null,
+  details?: {
+  } | null | null,
+  id?: string | null,
+  workflow_run?: {
+    created_at?: number | null,
+    elapsed_time?: number | null,
+    error?: string | null | null,
+    exceptions_count?: number | null,
+    finished_at?: number | null | null,
+    id?: string | null,
+    status?: string | null,
+    total_steps?: number | null,
+    total_tokens?: number | null,
+    triggered_from?: string | null,
+    version?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## run
+
+`workflows.run`
+
+Run the app's published workflow and return its outputs in one `blocking` response, the only mode here (Dify's `streaming` Server-Sent Events feed is not read by this plugin). Requires a published workflow. Available for Workflow apps.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dify.api.workflows.run({
+	inputs: {},
+	user: 'customer-10482',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `files` | `object[] \| null` | No | File list. Suitable when files need to be combined with text for input, available only when the model supports Vision capability. To attach a local file, first upload it via [Upload File](https://docs.dify.ai/en/api-reference/files/upload-file) and use the returned `id` as `upload_file_id` with `transfer_method: local_file`. |
+| `inputs` | `object` | Yes | Key-value pairs for workflow input variables. Discover the variable names and types your app expects from the `user_input_form` field of [Get App Parameters](https://docs.dify.ai/en/api-reference/applications/get-app-parameters). File-type variables take an array of file objects with `type`, `transfer_method`, and either `url` or `upload_file_id`. When a file or file-list input is omitted or `null`, the app uses the default configured for that input. |
+| `response_mode` | `blocking` | No | Response mode. Only `blocking` is available here: the call returns once generation finishes. On Dify Cloud a response that takes longer than about 100 seconds can be cut off by the edge proxy. |
+| `user` | `string` | Yes | End-user identifier, defined by your app and unique within it. Scopes data access: a workflow run and its files are only visible to later requests that carry the same `user`. See [End User Identity](https://docs.dify.ai/en/api-reference/guides/end-user-identity). |
+
+<AccordionGroup>
+<Accordion title="files full type">
+
+```text
+(
+  {
+    transfer_method: remote_url,
+    url: string,
+    type: image | document | audio | video | custom
+  } | {
+    transfer_method: local_file,
+    upload_file_id: string,
+    type: image | document | audio | video | custom
+  }
+)[] | null
+```
+</Accordion>
+
+<Accordion title="inputs full type">
+
+```text
+Record<string, string | number | boolean | {
+} | (
+  {
+    transfer_method: remote_url,
+    url: string,
+    type: image | document | audio | video | custom
+  } | {
+    transfer_method: local_file,
+    upload_file_id: string,
+    type: image | document | audio | video | custom
+  }
+)[] | null>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `task_id` | `string \| null` | No | Task ID for the in-progress execution. Use this with [Stop Workflow Task](https://docs.dify.ai/en/api-reference/workflow-runs/stop-workflow-task) to cancel a running workflow. Only valid during execution. |
+| `workflow_run_id` | `string \| null` | No | Persistent identifier for this workflow run record. Use this with [Get Workflow Run Detail](https://docs.dify.ai/en/api-reference/workflow-runs/get-workflow-run-detail) to retrieve results after execution. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  created_at?: number | null,
+  created_by?: {
+  } | null,
+  elapsed_time?: number | null,
+  error?: string | null | null,
+  exceptions_count?: number | null | null,
+  files?: {
+  }[] | null | null,
+  finished_at?: number | null | null,
+  id?: string | null,
+  outputs?: {
+  } | null | null,
+  status?: string | null,
+  total_steps?: number | null,
+  total_tokens?: number | null,
+  workflow_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## runVersion
+
+`workflows.runVersion`
+
+Run a specific published workflow version, identified by the `workflow_id` in the path. Request body and response match workflows.run, in `blocking` mode only; only the executed version differs. Available for Workflow apps.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dify.api.workflows.runVersion({
+	workflow_id: 'fa6e2d7b-3c41-4f8a-9b2e-0d5c6a7b8e91',
+	inputs: {},
+	user: 'customer-10482',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflow_id` | `string` | Yes | Published workflow version to run. Returned in the `workflow_id` field of [Run Workflow](https://docs.dify.ai/en/api-reference/workflow-runs/run-workflow) responses and [Get Workflow Run Detail](https://docs.dify.ai/en/api-reference/workflow-runs/get-workflow-run-detail). Must reference a published version; a draft version ID is rejected with `bad_request`. |
+| `files` | `object[] \| null` | No | File list. Suitable when files need to be combined with text for input, available only when the model supports Vision capability. To attach a local file, first upload it via [Upload File](https://docs.dify.ai/en/api-reference/files/upload-file) and use the returned `id` as `upload_file_id` with `transfer_method: local_file`. |
+| `inputs` | `object` | Yes | Key-value pairs for workflow input variables. Discover the variable names and types your app expects from the `user_input_form` field of [Get App Parameters](https://docs.dify.ai/en/api-reference/applications/get-app-parameters). File-type variables take an array of file objects with `type`, `transfer_method`, and either `url` or `upload_file_id`. When a file or file-list input is omitted or `null`, the app uses the default configured for that input. |
+| `response_mode` | `blocking` | No | Response mode. Only `blocking` is available here: the call returns once generation finishes. On Dify Cloud a response that takes longer than about 100 seconds can be cut off by the edge proxy. |
+| `user` | `string` | Yes | End-user identifier, defined by your app and unique within it. Scopes data access: a workflow run and its files are only visible to later requests that carry the same `user`. See [End User Identity](https://docs.dify.ai/en/api-reference/guides/end-user-identity). |
+
+<AccordionGroup>
+<Accordion title="files full type">
+
+```text
+(
+  {
+    transfer_method: remote_url,
+    url: string,
+    type: image | document | audio | video | custom
+  } | {
+    transfer_method: local_file,
+    upload_file_id: string,
+    type: image | document | audio | video | custom
+  }
+)[] | null
+```
+</Accordion>
+
+<Accordion title="inputs full type">
+
+```text
+Record<string, string | number | boolean | {
+} | (
+  {
+    transfer_method: remote_url,
+    url: string,
+    type: image | document | audio | video | custom
+  } | {
+    transfer_method: local_file,
+    upload_file_id: string,
+    type: image | document | audio | video | custom
+  }
+)[] | null>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `task_id` | `string \| null` | No | Task ID for the in-progress execution. Use this with [Stop Workflow Task](https://docs.dify.ai/en/api-reference/workflow-runs/stop-workflow-task) to cancel a running workflow. Only valid during execution. |
+| `workflow_run_id` | `string \| null` | No | Persistent identifier for this workflow run record. Use this with [Get Workflow Run Detail](https://docs.dify.ai/en/api-reference/workflow-runs/get-workflow-run-detail) to retrieve results after execution. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  created_at?: number | null,
+  created_by?: {
+  } | null,
+  elapsed_time?: number | null,
+  error?: string | null | null,
+  exceptions_count?: number | null | null,
+  files?: {
+  }[] | null | null,
+  finished_at?: number | null | null,
+  id?: string | null,
+  outputs?: {
+  } | null | null,
+  status?: string | null,
+  total_steps?: number | null,
+  total_tokens?: number | null,
+  workflow_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## stop
+
+`workflows.stop`
+
+Stop a running workflow task. Only supported in `streaming` mode, or after a `blocking` call returns with the run paused. This plugin's own calls are blocking, so here it stops a paused run or a task a streaming client started. Available for Workflow apps.
+
+**Risk:** `write`
+
+```ts
+await corsair.dify.api.workflows.stop({ task_id: 'c3800678-a077-43df-a102-53f23ed20b88', user: 'customer-10482' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_id` | `string` | Yes | Task ID, from the streaming events of [Run Workflow](https://docs.dify.ai/en/api-reference/workflow-runs/run-workflow), or from the `blocking` response of a run that paused. |
+| `user` | `string` | Yes | End-user identifier, defined by your app and unique within it. Need not match the `user` that started the run; the stop applies to the task regardless of `user`. See [End User Identity](https://docs.dify.ai/en/api-reference/guides/end-user-identity). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `string \| null` | No | Operation result. Always `success`. |
+
+
+
+---
+

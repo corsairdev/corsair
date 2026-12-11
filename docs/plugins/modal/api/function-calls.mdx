@@ -1,0 +1,120 @@
+---
+title: "Modal API: Function Calls"
+sidebarTitle: "Function Calls"
+description: "Modal API reference for Function Calls: 3 `modal.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Modal API reference](/plugins/modal/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`functionCalls.cancel`
+
+Cancel a spawned call. With terminateContainers the containers running it are stopped too.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.modal.api.functionCalls.cancel({ functionCallId: 'fc-1', terminateContainers: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `functionCallId` | `string` | Yes | Function call id (fc-...), from functions.spawn or a pending call. |
+| `terminateContainers` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | — |
+
+
+
+---
+
+## get
+
+`functionCalls.get`
+
+The result of a spawned call, waiting up to waitMs; status "pending" if it is still running.
+
+**Risk:** `read`
+
+```ts
+await corsair.modal.api.functionCalls.get({ functionCallId: 'fc-1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `functionCallId` | `string` | Yes | Function call id (fc-...), from functions.spawn or a pending call. |
+| `waitMs` | `number` | No | How long to wait for it to finish (0 = check once). Defaults to 0. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `functionCallId` | `string` | Yes | — |
+| `status` | `completed \| pending` | Yes | — |
+| `result` | `any` | No | Return value (bytes as &#123; $bytes: base64 &#125;). |
+
+
+
+---
+
+## logs
+
+`functionCalls.logs`
+
+The most recent log lines of one function call.
+
+**Risk:** `read`
+
+```ts
+await corsair.modal.api.functionCalls.logs({ functionCallId: 'fc-1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `functionCallId` | `string` | Yes | Function call id (fc-...), from functions.spawn or a pending call. |
+| `entries` | `number` | No | Defaults to 100. |
+| `source` | `system \| stdout \| stderr` | No | Only entries from this stream. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entries` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="entries full type">
+
+```text
+{
+  message: string,
+  source: string,
+  timestamp: string,
+  objectId?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

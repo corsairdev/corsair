@@ -1,0 +1,466 @@
+---
+title: "RingCentral API: Posts"
+sidebarTitle: "Posts"
+description: "RingCentral API reference for Posts: 5 `ringcentral.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [RingCentral API reference](/plugins/ringcentral/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`posts.create`
+
+Create Post. Creates a post in the chat specified in path. Any mention can be added within the `text` attribute of the request body in .md format - `!:Type`, where `type` is one of (Person, Team, File, Note, Task, Event, Link, Card) and `id` is a unique identifier of the mentioned object of the specified type. Attachments of the following types (File, Card, Event, Note) can also be added to a post by passing type and ID of attachment(s) in request body. The post appears in the chat for every member. App permission: TeamMessaging. Rate limit group: Medium.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ringcentral.api.posts.create({ chatId: '1586847746', text: 'Standup moved to 10:30 today.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chatId` | `string` | Yes | Internal identifier of a chat. |
+| `text` | `string` | No | Text of a post. Maximum length is 10000 symbols. Mentions can be added in .md format `![:Type](id)` |
+| `attachments` | `object[]` | No | Identifier(s) of attachments. Maximum number of attachments is 25 |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+{
+  id?: string,
+  type?: File | Note | Event | Card
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Internal identifier of a post |
+| `groupId` | `string \| null` | No | Internal identifier of a group a post belongs to |
+| `type` | `string \| null` | No | Type of post |
+| `text` | `string \| null` | No | For 'TextMessage' post type only. Text of a message |
+| `creatorId` | `string \| null` | No | Internal identifier of a user - author of a post |
+| `addedPersonIds` | `string[] \| null` | No | For 'PersonsAdded' post type only. Identifiers of persons added to a group |
+| `creationTime` | `string \| null` | No | Post creation datetime in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format |
+| `lastModifiedTime` | `string \| null` | No | Post last modification datetime in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format |
+| `attachments` | `object[] \| null` | No | List of posted attachments |
+| `mentions` | `object[] \| null` | No | — |
+| `activity` | `string \| null` | No | Label of activity type |
+| `title` | `string \| null` | No | Title of a message. (Can be set for bot's messages only) |
+| `iconUri` | `string \| null` | No | Link to an image used as an icon for this message |
+| `iconEmoji` | `string \| null` | No | Emoji used as an icon for this message |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  fallback?: string | null,
+  intro?: string | null,
+  author?: {
+    name?: string | null,
+    uri?: string | null,
+    iconUri?: string | null
+  } | null,
+  title?: string | null,
+  text?: string | null,
+  imageUri?: string | null,
+  thumbnailUri?: string | null,
+  fields?: {
+    title?: string | null,
+    value?: string | null,
+    style?: string | null
+  }[] | null,
+  footnote?: {
+    text?: string | null,
+    iconUri?: string | null,
+    time?: string | null
+  } | null,
+  creatorId?: string | null,
+  startTime?: string | null,
+  endTime?: string | null,
+  allDay?: boolean | null,
+  recurrence?: {
+    schedule?: string | null,
+    endingCondition?: string | null,
+    endingAfter?: number | null,
+    endingOn?: string | null
+  } | null,
+  color?: string | null,
+  location?: string | null,
+  description?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="mentions full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`posts.delete`
+
+Delete Post. Deletes the specified post from the chat. App permission: TeamMessaging. Rate limit group: Medium.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.ringcentral.api.posts.delete({ chatId: '1586847746', postId: '3270336516' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chatId` | `string` | Yes | Internal identifier of a chat |
+| `postId` | `string` | Yes | Internal identifier of a post to be deleted |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | RingCentral accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`posts.get`
+
+Get Post. Returns information about the specified post. App permission: TeamMessaging. Rate limit group: Light.
+
+**Risk:** `read`
+
+```ts
+await corsair.ringcentral.api.posts.get({ chatId: '1586847746', postId: '3270336516' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chatId` | `string` | Yes | Internal identifier of a chat |
+| `postId` | `string` | Yes | Internal identifier of a post |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Internal identifier of a post |
+| `groupId` | `string \| null` | No | Internal identifier of a group a post belongs to |
+| `type` | `string \| null` | No | Type of post |
+| `text` | `string \| null` | No | For 'TextMessage' post type only. Text of a message |
+| `creatorId` | `string \| null` | No | Internal identifier of a user - author of a post |
+| `addedPersonIds` | `string[] \| null` | No | For 'PersonsAdded' post type only. Identifiers of persons added to a group |
+| `creationTime` | `string \| null` | No | Post creation datetime in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format |
+| `lastModifiedTime` | `string \| null` | No | Post last modification datetime in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format |
+| `attachments` | `object[] \| null` | No | List of posted attachments |
+| `mentions` | `object[] \| null` | No | — |
+| `activity` | `string \| null` | No | Label of activity type |
+| `title` | `string \| null` | No | Title of a message. (Can be set for bot's messages only) |
+| `iconUri` | `string \| null` | No | Link to an image used as an icon for this message |
+| `iconEmoji` | `string \| null` | No | Emoji used as an icon for this message |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  fallback?: string | null,
+  intro?: string | null,
+  author?: {
+    name?: string | null,
+    uri?: string | null,
+    iconUri?: string | null
+  } | null,
+  title?: string | null,
+  text?: string | null,
+  imageUri?: string | null,
+  thumbnailUri?: string | null,
+  fields?: {
+    title?: string | null,
+    value?: string | null,
+    style?: string | null
+  }[] | null,
+  footnote?: {
+    text?: string | null,
+    iconUri?: string | null,
+    time?: string | null
+  } | null,
+  creatorId?: string | null,
+  startTime?: string | null,
+  endTime?: string | null,
+  allDay?: boolean | null,
+  recurrence?: {
+    schedule?: string | null,
+    endingCondition?: string | null,
+    endingAfter?: number | null,
+    endingOn?: string | null
+  } | null,
+  color?: string | null,
+  location?: string | null,
+  description?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="mentions full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`posts.list`
+
+List Posts. Returns a list of posts from the specified chat. App permission: TeamMessaging. Rate limit group: Medium.
+
+**Risk:** `read`
+
+```ts
+await corsair.ringcentral.api.posts.list({ chatId: '1586847746' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chatId` | `string` | Yes | Internal identifier of a chat |
+| `recordCount` | `number` | No | Max number of posts to be fetched by one request (not more than 250) |
+| `pageToken` | `string` | No | Pagination token. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `records` | `object[] \| null` | No | List of posts |
+| `navigation` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  id?: string | null,
+  groupId?: string | null,
+  type?: string | null,
+  text?: string | null,
+  creatorId?: string | null,
+  addedPersonIds?: string[] | null,
+  creationTime?: string | null,
+  lastModifiedTime?: string | null,
+  attachments?: {
+    id?: string | null,
+    type?: string | null,
+    fallback?: string | null,
+    intro?: string | null,
+    author?: {
+      name?: string | null,
+      uri?: string | null,
+      iconUri?: string | null
+    } | null,
+    title?: string | null,
+    text?: string | null,
+    imageUri?: string | null,
+    thumbnailUri?: string | null,
+    fields?: {
+      title?: string | null,
+      value?: string | null,
+      style?: string | null
+    }[] | null,
+    footnote?: {
+      text?: string | null,
+      iconUri?: string | null,
+      time?: string | null
+    } | null,
+    creatorId?: string | null,
+    startTime?: string | null,
+    endTime?: string | null,
+    allDay?: boolean | null,
+    recurrence?: {
+      schedule?: string | null,
+      endingCondition?: string | null,
+      endingAfter?: number | null,
+      endingOn?: string | null
+    } | null,
+    color?: string | null,
+    location?: string | null,
+    description?: string | null
+  }[] | null,
+  mentions?: {
+    id?: string | null,
+    type?: string | null,
+    name?: string | null
+  }[] | null,
+  activity?: string | null,
+  title?: string | null,
+  iconUri?: string | null,
+  iconEmoji?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="navigation full type">
+
+```text
+{
+  prevPageToken?: string | null,
+  nextPageToken?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`posts.update`
+
+Update Post. Updates a specific post within a chat. The edit is shown to every member of the chat. App permission: TeamMessaging. Rate limit group: Medium.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ringcentral.api.posts.update({ chatId: '1586847746', postId: '3270336516', text: 'Standup moved to 10:45 today.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chatId` | `string` | Yes | Internal identifier of a chat |
+| `postId` | `string` | Yes | Internal identifier of a post to be updated |
+| `text` | `string` | No | Post text. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Internal identifier of a post |
+| `groupId` | `string \| null` | No | Internal identifier of a group a post belongs to |
+| `type` | `string \| null` | No | Type of post |
+| `text` | `string \| null` | No | For 'TextMessage' post type only. Text of a message |
+| `creatorId` | `string \| null` | No | Internal identifier of a user - author of a post |
+| `addedPersonIds` | `string[] \| null` | No | For 'PersonsAdded' post type only. Identifiers of persons added to a group |
+| `creationTime` | `string \| null` | No | Post creation datetime in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format |
+| `lastModifiedTime` | `string \| null` | No | Post last modification datetime in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format |
+| `attachments` | `object[] \| null` | No | List of posted attachments |
+| `mentions` | `object[] \| null` | No | — |
+| `activity` | `string \| null` | No | Label of activity type |
+| `title` | `string \| null` | No | Title of a message. (Can be set for bot's messages only) |
+| `iconUri` | `string \| null` | No | Link to an image used as an icon for this message |
+| `iconEmoji` | `string \| null` | No | Emoji used as an icon for this message |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  fallback?: string | null,
+  intro?: string | null,
+  author?: {
+    name?: string | null,
+    uri?: string | null,
+    iconUri?: string | null
+  } | null,
+  title?: string | null,
+  text?: string | null,
+  imageUri?: string | null,
+  thumbnailUri?: string | null,
+  fields?: {
+    title?: string | null,
+    value?: string | null,
+    style?: string | null
+  }[] | null,
+  footnote?: {
+    text?: string | null,
+    iconUri?: string | null,
+    time?: string | null
+  } | null,
+  creatorId?: string | null,
+  startTime?: string | null,
+  endTime?: string | null,
+  allDay?: boolean | null,
+  recurrence?: {
+    schedule?: string | null,
+    endingCondition?: string | null,
+    endingAfter?: number | null,
+    endingOn?: string | null
+  } | null,
+  color?: string | null,
+  location?: string | null,
+  description?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="mentions full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

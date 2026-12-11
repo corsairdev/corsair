@@ -1,0 +1,263 @@
+---
+title: "Procore API: Tax Rates"
+sidebarTitle: "Tax Rates"
+description: "Procore API reference for Tax Rates: 5 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`taxRates.create`
+
+Create Tax Rate for a given tax code and a company Takes `company_id`, `tax_code_id`, `rate`; optional `effective_start_date`, `invoice_tax_application`.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.taxRates.create({ company_id: '8', tax_code_id: '57602', rate: '20.0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `tax_code_id` | `string` | Yes | Unique identifier for the tax code. |
+| `rate` | `string` | Yes | Tax Rate Value |
+| `effective_start_date` | `string` | No | Tax Rate effective start date, Is not supported now should not be included in body |
+| `invoice_tax_application` | `gross \| net` | No | Tax Code Invoice Tax Application. GROSS is accepted only when the company is on the new tax experience. Omit or send NET for the legacy experience. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `any \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`taxRates.delete`
+
+Delete Tax Rate. Delete a future Tax Rate for a given tax code and a company.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.taxRates.delete({ company_id: '8', tax_code_id: '57602', rate_id: '26301' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `tax_code_id` | `string` | Yes | Unique identifier for the tax code. |
+| `rate_id` | `string` | Yes | Unique identifier for the tax code rate. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Procore accepted the call; it answered with no body. |
+
+
+
+---
+
+## getStatusSummary
+
+`taxRates.getStatusSummary`
+
+Get Tax Rates Status Summary. Company-level: takes the company id.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.taxRates.getStatusSummary({
+	company_id: '8',
+	id: [1],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `id` | `number[]` | Yes | List of tax rates ids |
+| `effective_as_of` | `string` | No | ISO 8601 date string to return the rate status effective on this date. Defaults to the current date if omitted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  results?: {
+    id?: string | number | null,
+    status?: string | null,
+    rate?: string | number | null,
+    current_rate_id?: string | number | null
+  }[] | null,
+  included?: {
+    rates?: {
+      id?: string | number | null,
+      tax_code_id?: string | number | null,
+      rate?: string | number | null,
+      effective_start_date?: string | number | null,
+      effective_end_date?: string | number | null | null,
+      created_at?: string | number | null,
+      invoice_tax_application?: string | null,
+      created_by?: {
+        id?: string | number | null,
+        name?: string | number | null
+      } | null
+    }[] | null
+  } | null
+} | {
+  results?: {
+    id?: string | number | null,
+    status?: string | null,
+    rate?: string | number | null,
+    current_rate_id?: string | number | null
+  }[] | null,
+  included?: {
+    rates?: {
+      id?: string | number | null,
+      tax_code_id?: string | number | null,
+      rate?: string | number | null,
+      effective_start_date?: string | number | null,
+      effective_end_date?: string | number | null | null,
+      created_at?: string | number | null,
+      invoice_tax_application?: string | null,
+      created_by?: {
+        id?: string | number | null,
+        name?: string | number | null
+      } | null
+    }[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`taxRates.list`
+
+Get Tax Rates for a given tax code and a company Takes `company_id`, `tax_code_id`; optional `page`, `per_page`, `sort`.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.taxRates.list({ company_id: '8', tax_code_id: '57602' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `tax_code_id` | `string` | Yes | Unique identifier for the tax code. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+| `sort` | `start_date \| -start_date` | No | Direction (asc/desc) can be controlled by the presence or absence of '-' before the sort parameter. Rates are sorted by start date in ascending order by default. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    id?: string | number | null,
+    tax_code_id?: string | number | null,
+    rate?: string | number | null,
+    effective_start_date?: string | number | null,
+    effective_end_date?: string | number | null | null,
+    created_at?: string | number | null,
+    invoice_tax_application?: string | null,
+    created_by?: {
+      id?: string | number | null,
+      name?: string | number | null
+    } | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`taxRates.update`
+
+Update Tax Rate for a given tax code and a company Takes `company_id`, `tax_code_id`, `rate_id`; optional `rate`, `invoice_tax_application`.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.taxRates.update({
+	company_id: '8',
+	tax_code_id: '57602',
+	rate_id: '26301',
+	rate: '15.0',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `tax_code_id` | `string` | Yes | Unique identifier for the tax code. |
+| `rate_id` | `string` | Yes | Unique identifier for the tax code rate. |
+| `rate` | `string` | No | New tax rate percentage value. Updating the rate creates a new rate record; the existing rate is expired. |
+| `invoice_tax_application` | `gross \| net` | No | Tax Code Invoice Tax Application. GROSS is accepted only when the company is on the new tax experience. Omit or send NET for the legacy experience. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Procore accepted the call; it answered with no body. |
+
+
+
+---
+

@@ -1,0 +1,300 @@
+---
+title: "Shippo API: Customs Declarations"
+sidebarTitle: "Customs Declarations"
+description: "Shippo API reference for Customs Declarations: 3 `shippo.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Shippo API reference](/plugins/shippo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`customsDeclarations.create`
+
+Create a customs declaration for an international shipment, certifying its contents and naming what to do if it cannot be delivered
+
+**Risk:** `write`
+
+```ts
+await corsair.shippo.api.customsDeclarations.create({ contents_type: 'MERCHANDISE', non_delivery_option: 'RETURN', certify: true, certify_signer: 'Shawn Ippotle', items: ['d799c2679e644279b59fe661ac8fa488'] });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contents_type` | `DOCUMENTS \| GIFT \| SAMPLE \| PACKET \| PARCEL \| MERCHANDISE \| HUMANITARIAN_DONATION \| RETURN_MERCHANDISE \| OTHER` | Yes | — |
+| `contents_explanation` | `string` | No | Required by some carriers for `OTHER` contents. |
+| `non_delivery_option` | `ABANDON \| RETURN` | Yes | — |
+| `certify` | `true` | Yes | Must be true: the signer certifies the declaration is accurate. Shippo rejects false. |
+| `certify_signer` | `string` | Yes | — |
+| `items` | `object[]` | Yes | Items to declare, or the `object_id`s of existing customs items. |
+| `incoterm` | `DDP \| DDU \| FCA \| DAP \| eDAP` | No | `DDP` (duty paid) or `DDU` (duty unpaid); `FCA`, `DAP` and `eDAP` where the carrier supports them. |
+| `eel_pfc` | `NOEEI_30_37_a \| NOEEI_30_37_h \| NOEEI_30_37_f \| NOEEI_30_36 \| AES_ITN` | No | — |
+| `address_importer` | `object \| string` | No | The importer’s address, when it differs from the recipient. |
+| `metadata` | `string` | No | — |
+| `shippo_account_id` | `string` | No | Sent as `SHIPPO-ACCOUNT-ID`: the managed Shippo account to act on behalf of. Platform accounts only. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+(
+  {
+    description: string,
+    quantity: number,
+    net_weight: string,
+    mass_unit: g | kg | lb | oz,
+    value_amount: string,
+    value_currency: string,
+    origin_country: string,
+    tariff_number?: string,
+    hs_code?: string,
+    sku_code?: string,
+    eccn_ear99?: string,
+    manufacturer_code?: string,
+    manufacturer_standard_code?: string,
+    metadata?: string
+  } | string
+)[]
+```
+</Accordion>
+
+<Accordion title="address_importer full type">
+
+```text
+{
+  name?: string,
+  company?: string,
+  street1?: string,
+  street2?: string,
+  street3?: string,
+  street_no?: string,
+  city?: string,
+  state?: string,
+  zip?: string,
+  country?: string,
+  phone?: string,
+  email?: string,
+  is_residential?: boolean,
+  metadata?: string
+} | string
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object_id` | `string \| null` | No | — |
+| `object_owner` | `string \| null` | No | — |
+| `object_created` | `string \| null` | No | — |
+| `object_updated` | `string \| null` | No | — |
+| `object_state` | `string \| null` | No | — |
+| `contents_type` | `string \| null` | No | — |
+| `contents_explanation` | `string \| null` | No | — |
+| `non_delivery_option` | `string \| null` | No | — |
+| `certify` | `boolean \| null` | No | — |
+| `certify_signer` | `string \| null` | No | — |
+| `incoterm` | `string \| null` | No | — |
+| `eel_pfc` | `string \| null` | No | — |
+| `items` | `object[] \| null` | No | The customs items’ `object_id`s. Read one with `customsItems.get`. |
+| `address_importer` | `string \| null` | No | The importer address `object_id`. |
+| `metadata` | `string \| null` | No | — |
+| `test` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+(string | {
+  object_id?: string | null,
+  object_owner?: string | null,
+  object_created?: string | null,
+  object_updated?: string | null,
+  object_state?: string | null,
+  description?: string | null,
+  quantity?: number | null,
+  net_weight?: string | null,
+  mass_unit?: string | null,
+  value_amount?: string | null,
+  value_currency?: string | null,
+  origin_country?: string | null,
+  tariff_number?: string | null,
+  hs_code?: string | null,
+  sku_code?: string | null,
+  eccn_ear99?: string | null,
+  manufacturer_code?: string | null,
+  manufacturer_standard_code?: string | null,
+  metadata?: string | null,
+  test?: boolean | null
+})[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`customsDeclarations.get`
+
+Read one customs declaration
+
+**Risk:** `read`
+
+```ts
+await corsair.shippo.api.customsDeclarations.get({ customs_declaration_id: 'b3d1a2c4e5f647089a1b2c3d4e5f6071' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customs_declaration_id` | `string` | Yes | The customs declaration `object_id`. |
+| `shippo_account_id` | `string` | No | Sent as `SHIPPO-ACCOUNT-ID`: the managed Shippo account to act on behalf of. Platform accounts only. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object_id` | `string \| null` | No | — |
+| `object_owner` | `string \| null` | No | — |
+| `object_created` | `string \| null` | No | — |
+| `object_updated` | `string \| null` | No | — |
+| `object_state` | `string \| null` | No | — |
+| `contents_type` | `string \| null` | No | — |
+| `contents_explanation` | `string \| null` | No | — |
+| `non_delivery_option` | `string \| null` | No | — |
+| `certify` | `boolean \| null` | No | — |
+| `certify_signer` | `string \| null` | No | — |
+| `incoterm` | `string \| null` | No | — |
+| `eel_pfc` | `string \| null` | No | — |
+| `items` | `object[] \| null` | No | The customs items’ `object_id`s. Read one with `customsItems.get`. |
+| `address_importer` | `string \| null` | No | The importer address `object_id`. |
+| `metadata` | `string \| null` | No | — |
+| `test` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+(string | {
+  object_id?: string | null,
+  object_owner?: string | null,
+  object_created?: string | null,
+  object_updated?: string | null,
+  object_state?: string | null,
+  description?: string | null,
+  quantity?: number | null,
+  net_weight?: string | null,
+  mass_unit?: string | null,
+  value_amount?: string | null,
+  value_currency?: string | null,
+  origin_country?: string | null,
+  tariff_number?: string | null,
+  hs_code?: string | null,
+  sku_code?: string | null,
+  eccn_ear99?: string | null,
+  manufacturer_code?: string | null,
+  manufacturer_standard_code?: string | null,
+  metadata?: string | null,
+  test?: boolean | null
+})[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`customsDeclarations.list`
+
+List customs declarations
+
+**Risk:** `read`
+
+```ts
+await corsair.shippo.api.customsDeclarations.list({ results: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number, starting at 1. Defaults to 1. |
+| `results` | `number` | No | Results per page. Defaults to 25, except addresses which default to 5. Maximum 100. |
+| `shippo_account_id` | `string` | No | Sent as `SHIPPO-ACCOUNT-ID`: the managed Shippo account to act on behalf of. Platform accounts only. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `next` | `string \| null` | No | URL of the next page, or null. |
+| `previous` | `string \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  object_id?: string | null,
+  object_owner?: string | null,
+  object_created?: string | null,
+  object_updated?: string | null,
+  object_state?: string | null,
+  contents_type?: string | null,
+  contents_explanation?: string | null,
+  non_delivery_option?: string | null,
+  certify?: boolean | null,
+  certify_signer?: string | null,
+  incoterm?: string | null,
+  eel_pfc?: string | null,
+  items?: (string | {
+    object_id?: string | null,
+    object_owner?: string | null,
+    object_created?: string | null,
+    object_updated?: string | null,
+    object_state?: string | null,
+    description?: string | null,
+    quantity?: number | null,
+    net_weight?: string | null,
+    mass_unit?: string | null,
+    value_amount?: string | null,
+    value_currency?: string | null,
+    origin_country?: string | null,
+    tariff_number?: string | null,
+    hs_code?: string | null,
+    sku_code?: string | null,
+    eccn_ear99?: string | null,
+    manufacturer_code?: string | null,
+    manufacturer_standard_code?: string | null,
+    metadata?: string | null,
+    test?: boolean | null
+  })[] | null,
+  address_importer?: string | null,
+  metadata?: string | null,
+  test?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

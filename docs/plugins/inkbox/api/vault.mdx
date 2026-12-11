@@ -1,0 +1,565 @@
+---
+title: "Inkbox API: Vault"
+sidebarTitle: "Vault"
+description: "Inkbox API reference for Vault: 12 `inkbox.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Inkbox API reference](/plugins/inkbox/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getInfo
+
+`vault.getInfo`
+
+Returns metadata about the organization's vault: ID, key count, secret count and recovery key count. No secret material.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.vault.getInfo({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `organization_id` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `key_count` | `number \| null` | No | — |
+| `secret_count` | `number \| null` | No | — |
+| `recovery_key_count` | `number \| null` | No | — |
+
+
+
+---
+
+## getUnlockBundle
+
+`vault.getUnlockBundle`
+
+Returns the vault's wrapped encryption keys and all encrypted secrets for client-side decryption. Inkbox only stores ciphertext; decrypt locally with the SDK or CLI.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.vault.getUnlockBundle({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `auth_hash` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `wrapped_org_encryption_key` | `string \| null \| null` | No | — |
+| `wrapped_org_encryption_keys` | `object[] \| null` | No | — |
+| `encrypted_secrets` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="wrapped_org_encryption_keys full type">
+
+```text
+{
+  id?: string | null,
+  auth_hash?: string | null,
+  wrapped_org_encryption_key?: string | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="encrypted_secrets full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null | null,
+  secret_type?: string | null,
+  access?: {
+    id?: string | null,
+    vault_secret_id?: string | null,
+    identity_id?: string | null,
+    created_at?: string | null
+  }[] | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  encrypted_payload?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## initialize
+
+`vault.initialize`
+
+Creates the organization's zero-knowledge vault from client-generated key material (`vault_key`, exactly four `recovery_keys`). Use the SDK or CLI to generate it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.inkbox.api.vault.initialize({
+	vault_key: { id: '7c9e6679-7425-40de-944b-e07fc1f90ae7', wrapped_org_encryption_key: 'example', auth_hash: '0000000000000000000000000000000000000000000000000000000000000000' },
+	recovery_keys: [{ id: '7c9e6679-7425-40de-944b-e07fc1f90ae7', wrapped_org_encryption_key: 'example', auth_hash: '0000000000000000000000000000000000000000000000000000000000000000' }, { id: '7c9e6679-7425-40de-944b-e07fc1f90ae7', wrapped_org_encryption_key: 'example', auth_hash: '0000000000000000000000000000000000000000000000000000000000000000' }, { id: '7c9e6679-7425-40de-944b-e07fc1f90ae7', wrapped_org_encryption_key: 'example', auth_hash: '0000000000000000000000000000000000000000000000000000000000000000' }, { id: '7c9e6679-7425-40de-944b-e07fc1f90ae7', wrapped_org_encryption_key: 'example', auth_hash: '0000000000000000000000000000000000000000000000000000000000000000' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vault_key` | `object` | Yes | — |
+| `recovery_keys` | `object[]` | Yes | Exactly four recovery keys, each wrapping the same org encryption key with a different recovery-code-derived master key. |
+
+<AccordionGroup>
+<Accordion title="vault_key full type">
+
+```text
+{
+  id: string,
+  wrapped_org_encryption_key: string,
+  auth_hash: string,
+  key_type?: primary | recovery
+}
+```
+</Accordion>
+
+<Accordion title="recovery_keys full type">
+
+```text
+{
+  id: string,
+  wrapped_org_encryption_key: string,
+  auth_hash: string,
+  key_type?: primary | recovery
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vault_id` | `string \| null` | No | — |
+| `vault_key_id` | `string \| null` | No | — |
+| `recovery_key_count` | `number \| null` | No | — |
+
+
+
+---
+
+## keys.list
+
+`vault.keys.list`
+
+Lists the vault's keys (primary and recovery) as metadata only, optionally filtered by `type`. No wrapped key material.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.vault.keys.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `primary \| recovery \| null` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  key_type?: string | null,
+  created_by?: string | null | null,
+  invalidated_at?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## keys.updatePrimary
+
+`vault.keys.updatePrimary`
+
+Replaces the vault's primary key with a new wrapped key (`wrapped_org_encryption_key`, `auth_hash`), proven by the current key or a recovery code, which is then used up.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.inkbox.api.vault.keys.updatePrimary({ id: '7c9e6679-7425-40de-944b-e07fc1f90ae7', wrapped_org_encryption_key: 'example', auth_hash: '0000000000000000000000000000000000000000000000000000000000000000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `wrapped_org_encryption_key` | `string` | Yes | AES-256-GCM ciphertext wrapping the org encryption key (base64) |
+| `auth_hash` | `string` | Yes | SHA-256(newMasterKey) hex digest for the new primary key |
+| `current_auth_hash` | `string \| null` | No | Stored auth hash of the current primary vault key |
+| `recovery_auth_hash` | `string \| null` | No | Stored auth hash of a recovery code |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `key_type` | `string \| null` | No | — |
+| `created_by` | `string \| null \| null` | No | — |
+| `invalidated_at` | `string \| null \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+
+
+---
+
+## secrets.create
+
+`vault.secrets.create`
+
+Stores a new vault secret: plaintext `name`, `description` and `secret_type`, plus an `encrypted_payload` encrypted client-side. Inkbox cannot read the payload.
+
+**Risk:** `write`
+
+```ts
+await corsair.inkbox.api.vault.secrets.create({
+	id: '7c9e6679-7425-40de-944b-e07fc1f90ae7',
+	name: 'Support inbox',
+	secret_type: 'api_key',
+	encrypted_payload: 'example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | Plaintext display name for listing the secret, such as 'AWS Production'. |
+| `description` | `string \| null` | No | Optional freeform context describing when and how to use this credential. |
+| `secret_type` | `api_key \| key_pair \| login \| ssh_key \| other` | Yes | — |
+| `encrypted_payload` | `string` | Yes | AES-256-GCM ciphertext (base64), opaque to server |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null \| null` | No | — |
+| `secret_type` | `string \| null` | No | — |
+| `access` | `object[] \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="access full type">
+
+```text
+{
+  id?: string | null,
+  vault_secret_id?: string | null,
+  identity_id?: string | null,
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## secrets.get
+
+`vault.secrets.get`
+
+Returns one vault secret with its access rules and client-side encrypted `encrypted_payload` (ciphertext); decrypt it locally with the vault key.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.vault.secrets.get({ secret_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `secret_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null \| null` | No | — |
+| `secret_type` | `string \| null` | No | — |
+| `access` | `object[] \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `encrypted_payload` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="access full type">
+
+```text
+{
+  id?: string | null,
+  vault_secret_id?: string | null,
+  identity_id?: string | null,
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## secrets.grantAccess
+
+`vault.secrets.grantAccess`
+
+Grants an agent identity (`identity_id`) access to one vault secret. Requires an admin API key.
+
+**Risk:** `write`
+
+```ts
+await corsair.inkbox.api.vault.secrets.grantAccess({ secret_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7', identity_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `secret_id` | `string` | Yes | — |
+| `identity_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `vault_secret_id` | `string \| null` | No | — |
+| `identity_id` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+
+
+
+---
+
+## secrets.list
+
+`vault.secrets.list`
+
+Lists vault secrets (names, types, descriptions, access) without their encrypted payloads, optionally filtered by `secret_type`.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.vault.secrets.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `secret_type` | `api_key \| key_pair \| login \| ssh_key \| other \| null` | No | — |
+| `limit` | `number \| null` | No | — |
+| `offset` | `number` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null | null,
+  secret_type?: string | null,
+  access?: {
+    id?: string | null,
+    vault_secret_id?: string | null,
+    identity_id?: string | null,
+    created_at?: string | null
+  }[] | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## secrets.listAccess
+
+`vault.secrets.listAccess`
+
+Lists the agent identities that have access to one vault secret.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.vault.secrets.listAccess({ secret_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `secret_id` | `string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  vault_secret_id?: string | null,
+  identity_id?: string | null,
+  created_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## secrets.revokeAccess
+
+`vault.secrets.revokeAccess`
+
+Revokes an agent identity's access to one vault secret.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.inkbox.api.vault.secrets.revokeAccess({ secret_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7', identity_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `secret_id` | `string` | Yes | — |
+| `identity_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Inkbox accepted the call; it answers with no body. |
+
+
+
+---
+
+## secrets.update
+
+`vault.secrets.update`
+
+Updates a vault secret's `name`, `description` or `encrypted_payload` (new ciphertext encrypted client-side). Only supplied fields change.
+
+**Risk:** `write`
+
+```ts
+await corsair.inkbox.api.vault.secrets.update({ secret_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `secret_id` | `string` | Yes | — |
+| `name` | `string \| null` | No | Optional new plaintext display name for the secret. |
+| `description` | `string \| null` | No | Optional new freeform description for the secret. |
+| `encrypted_payload` | `string \| null` | No | Optional replacement AES-256-GCM ciphertext payload (base64). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null \| null` | No | — |
+| `secret_type` | `string \| null` | No | — |
+| `access` | `object[] \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="access full type">
+
+```text
+{
+  id?: string | null,
+  vault_secret_id?: string | null,
+  identity_id?: string | null,
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

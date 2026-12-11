@@ -1,0 +1,329 @@
+---
+title: "Zoho Projects API: Timers"
+sidebarTitle: "Timers"
+description: "Zoho Projects API reference for Timers: 9 `zohoprojects.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zoho Projects API reference](/plugins/zohoprojects/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`timers.delete`
+
+Remove a timer entry from the Zoho Projects portal.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohoprojects.api.timers.delete({ portal_id: '123456789', timer_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `timer_id` | `string` | Yes | Identifier of a timer. Obtained from the [Get Running Timers API](time_logs/timers#time_logs-timers-retrieve_running_timers_zoho_projects_portal) - the "id" field in the response corresponds to timer_id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ZohoProjects accepted the call; it answered with no body. |
+
+
+
+---
+
+## editNotesByLogId
+
+`timers.editNotesByLogId`
+
+Modify the notes for a timer associated with a specific time log entry in a project.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoprojects.api.timers.editNotesByLogId({
+	portal_id: '123456789',
+	project_id: '123456789',
+	timesheet_id: '123456789',
+	work_item_type: 'task',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `project_id` | `string` | Yes | Unique, immutable identifier of the project within the specified portal. You can obtain it from the [Get Projects API](projects#projects-get_all_projects) (the "id" field in the response). |
+| `timesheet_id` | `string` | Yes | Identifier of the timesheet (timelog group). |
+| `updated_notes` | `string` | No | Enter the timer information. |
+| `notes_pos` | `number` | No | Enter the position order of the notes. E.g. 1, 2, 3. |
+| `work_item_type` | `task \| issue` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ZohoProjects accepted the call; it answered with no body. |
+
+
+
+---
+
+## list
+
+`timers.list`
+
+Retrieve timer details for a specific time log entry in a project.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohoprojects.api.timers.list({
+	portal_id: '123456789',
+	project_id: '123456789',
+	timesheet_id: '123456789',
+	work_item_type: 'task',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `project_id` | `string` | Yes | Unique, immutable identifier of the project within the specified portal. You can obtain it from the [Get Projects API](projects#projects-get_all_projects) (the "id" field in the response). |
+| `timesheet_id` | `string` | Yes | Identifier of the timesheet (timelog group). |
+| `work_item_type` | `task \| issue` | Yes | — |
+
+
+
+**Output:** `any`
+
+
+---
+
+## pauseARunningTimerInTheZohoProjectsPortal
+
+`timers.pauseARunningTimerInTheZohoProjectsPortal`
+
+Pause a running timer in the Zoho Projects portal.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoprojects.api.timers.pauseARunningTimerInTheZohoProjectsPortal({ portal_id: '123456789', timer_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `timer_id` | `string` | Yes | Identifier of a timer. Obtained from the [Get Running Timers API](time_logs/timers#time_logs-timers-retrieve_running_timers_zoho_projects_portal) - the "id" field in the response corresponds to timer_id. |
+| `notes` | `string` | No | Enter the timer information. |
+| `type` | `task \| issue \| general` | No | Enter the module type. E.g., task,issue,general. |
+| `log_id` | `string` | No | Enter the log ID. You can obtain it from the [Get Time Logs API](time_logs/bulk_time_logs#time_logs-bulk_time_logs-get_all_time_logs) (the "id" field in the response). |
+| `entity_id` | `string` | No | Enter the entity ID |
+
+
+
+**Output:** `any`
+
+
+---
+
+## pushGenericTimersNotification
+
+`timers.pushGenericTimersNotification`
+
+Push generic timers notification.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoprojects.api.timers.pushGenericTimersNotification({ portal_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `notification_for` | `string` | No | — |
+| `notification_content` | `string` | No | — |
+| `notification_action` | `string` | No | — |
+
+
+
+**Output:** `any`
+
+
+---
+
+## resumeAPausedTimerInTheZohoProjectsPortal
+
+`timers.resumeAPausedTimerInTheZohoProjectsPortal`
+
+Resume a paused timer in the Zoho Projects portal.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoprojects.api.timers.resumeAPausedTimerInTheZohoProjectsPortal({ portal_id: '123456789', timer_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `timer_id` | `string` | Yes | Identifier of a timer. Obtained from the [Get Running Timers API](time_logs/timers#time_logs-timers-retrieve_running_timers_zoho_projects_portal) - the "id" field in the response corresponds to timer_id. |
+| `notes` | `string` | No | Enter the timer information. |
+| `type` | `task \| issue \| general` | No | Enter the module type. E.g., task,issue,general. |
+| `log_id` | `string` | No | Enter the log ID. You can obtain it from the [Get Time Logs API](time_logs/bulk_time_logs#time_logs-bulk_time_logs-get_all_time_logs) (the "id" field in the response). |
+| `entity_id` | `string` | No | Enter the entity ID |
+
+
+
+**Output:** `any`
+
+
+---
+
+## retrieveRunningTimersZohoProjectsPortal
+
+`timers.retrieveRunningTimersZohoProjectsPortal`
+
+Retrieve all running timers from the Zoho Projects portal.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohoprojects.api.timers.retrieveRunningTimersZohoProjectsPortal({ portal_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `type` | `all \| generic \| task \| issue \| empty` | No | Enter the timer type. Available timer types are all\|generic\|task\|issue\|empty |
+| `for_all` | `string` | No | Specify whether to retrieve timers of all users. Accepted values: true or false. |
+| `include_archived_projects` | `string` | No | Specify whether to retrieve timers of archived projects. Accepted values: true or false. |
+| `index` | `number` | No | Enter the index of the record. |
+| `range` | `number` | No | Enter the number of records to retrieve. |
+| `entity_id` | `number` | No | Enter the timer ID or entity ID to filter results. When provided, only the current user's timer for that ID is retrieved. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `timer` | `object[] \| null` | No | — |
+| `is_multi_timer_allowed` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="timer full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## startANewTimerForAModule
+
+`timers.startANewTimerForAModule`
+
+Start a new timer for a module.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoprojects.api.timers.startANewTimerForAModule({ portal_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `entity_id` | `string` | No | Enter the ID of the entity to start a timer for |
+| `project_id` | `string` | No | Enter the project ID You can obtain it from the [Get Projects API](projects#projects-get_all_projects) (the "id" field in the response). |
+| `module_id` | `string` | No | Specify the module ID You can obtain it from the [Get Modules API](module_meta/modules#module_meta-modules-get_modules) (the "id" field in the response). |
+| `check_existing_timers` | `true \| false` | No | Specify whether to check for existing timers. Accepted values: true or false. |
+| `module_name` | `tasks \| bugs` | No | Enter the module name of the entity. Accepted values: tasks, bugs. Not required if module_id is provided or for a generic timer. |
+
+
+
+**Output:** `any`
+
+
+---
+
+## stopARunningTimerInTheZohoProjectsPortal
+
+`timers.stopARunningTimerInTheZohoProjectsPortal`
+
+Stop a running timer in the Zoho Projects portal.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoprojects.api.timers.stopARunningTimerInTheZohoProjectsPortal({ portal_id: '123456789', timer_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `timer_id` | `string` | Yes | Identifier of a timer. Obtained from the [Get Running Timers API](time_logs/timers#time_logs-timers-retrieve_running_timers_zoho_projects_portal) - the "id" field in the response corresponds to timer_id. |
+| `item_id` | `string` | No | Enter the ID of the work item to be associated with the time log. |
+| `log_name` | `string` | No | Enter the log name |
+| `date` | `string` | No | Enter the date to add log. If not specified, the value is automatically set based on timer created time. |
+| `log_id` | `string` | No | Enter the log ID You can obtain it from the [Get Time Logs API](time_logs/bulk_time_logs#time_logs-bulk_time_logs-get_all_time_logs) (the "id" field in the response). |
+| `project_id` | `string` | No | Enter the project ID You can obtain it from the [Get Projects API](projects#projects-get_all_projects) (the "id" field in the response). |
+| `type` | `string` | No | Enter the log type. Accepted values: task, issue, and general. |
+| `hours` | `string` | No | Enter the log hours. If not specified, the value is automatically set based on total time spent. |
+| `start_time` | `string` | No | Enter the start time. If not specified, the value is automatically set based on timer created time. |
+| `end_time` | `string` | No | Enter the end time. If not specified, the value is automatically set based on stop api initiation time. |
+| `notes` | `string` | No | Enter the additional information for the log |
+| `bill_status` | `string` | No | Specify the billing status of the time log. Accepted values: Billable, Non Billable. If not specified, the value is automatically set based on the billing configuration of the associated project. |
+| `force_allow` | `object` | No | — |
+| `approver` | `number` | No | Enter the ZPUID of the approver.&lt;br&gt;If not specified, the value is automatically set based approval configuration. You can obtain it from the [Get Portal Users API](users#users-get_all_portal_users_client_users_and_contacts) (the "id" field in the response). |
+
+<AccordionGroup>
+<Accordion title="force_allow full type">
+
+```text
+{
+  overlap?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `any`
+
+
+---
+

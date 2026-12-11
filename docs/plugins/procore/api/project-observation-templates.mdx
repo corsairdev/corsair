@@ -1,0 +1,100 @@
+---
+title: "Procore API: Project Observation Templates"
+sidebarTitle: "Project Observation Templates"
+description: "Procore API reference for Project Observation Templates: 1 `procore.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## bulkUpdate
+
+`projectObservationTemplates.bulkUpdate`
+
+Bulk Update Project Observation Templates. Applies the same attribute changes to several Project Observation Templates in one request. The templates are validated first — if any fails, nothing is written and the response is a `422` listing the offending template IDs and their errors. Needs approval: Procore notifies the people it assigns.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.projectObservationTemplates.bulkUpdate({
+	project_id: 6778,
+	observation_template: { active: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `observation_template_ids` | `number[]` | No | IDs of all Project Observation Templates specified for bulk update |
+| `observation_template` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="observation_template full type">
+
+```text
+{
+  active?: boolean,
+  assignee_id?: number,
+  assignee_ids?: number[],
+  trade_id?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  active?: boolean | null,
+  assignee?: {
+    id?: number | string | null,
+    login?: string | number | null,
+    name?: string | number | null
+  } | null,
+  assignees?: {
+    id?: number | string | null,
+    login?: string | number | null,
+    name?: string | number | null
+  }[] | null,
+  updated_at?: string | number | null,
+  company_observation_template_id?: number | string | null | null,
+  observation_title?: string | number | null,
+  observation_type?: {
+    id?: number | string | null,
+    name?: string | number | null,
+    localized_name?: string | number | null,
+    category?: string | number | null,
+    category_key?: string | number | null,
+    category_id?: number | string | null,
+    company_active?: boolean | null,
+    active?: boolean | null,
+    kind?: string | null,
+    parent_inactive?: boolean | null,
+    in_use?: boolean | null,
+    name_translations?: Record<string, string | number> | null | null
+  } | null,
+  trade?: {
+    id?: number | string | null,
+    name?: string | number | null,
+    active?: boolean | null,
+    updated_at?: string | number | null
+  } | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

@@ -1,0 +1,371 @@
+---
+title: "MongoDB Atlas API: Ai Model Rate Limits"
+sidebarTitle: "Ai Model Rate Limits"
+description: "MongoDB Atlas API reference for Ai Model Rate Limits: 7 `mongodbatlas.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [MongoDB Atlas API reference](/plugins/mongodbatlas/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getGroupModelLimits
+
+`aiModelRateLimits.getGroupModelLimits`
+
+Return AI Model Rate Limits for One Group: retrieve AI model rate limits for the given group (paged with pageNum / itemsPerPage)
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.aiModelRateLimits.getGroupModelLimits({ groupId: '5f43e7f0a1b2c3d4e5f60718' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `itemsPerPage` | `number` | No | Number of items that the response returns per page. |
+| `pageNum` | `number` | No | Number of the page that displays the current set of the total objects that the response returns. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `object[] \| null` | No | List of one or more Uniform Resource Locators (URLs) that point to API sub-resources, related API resources, or both. RFC 5988 outlines these relationships. |
+| `results` | `object[] \| null` | No | List of returned documents that MongoDB Cloud provides when completing this request. |
+| `totalCount` | `number \| null` | No | Total number of documents available. When `includeCount` is set to `false`, MongoDB Cloud may omit this value or return it when the count is available without additional calculation. The total number is an estimate and may not be exact. |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="results full type">
+
+```text
+{
+  cloud?: string | null,
+  endpoint?: string | null,
+  geography?: string | null,
+  modelGroupName?: string | null,
+  modelNames?: string[] | null,
+  requestsPerMinuteLimit?: number | null,
+  tokensPerMinuteLimit?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getGroupRateLimits
+
+`aiModelRateLimits.getGroupRateLimits`
+
+Return Single AI Model Rate Limit for One Group: retrieve a single scoped AI model rate limit for the given group
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.aiModelRateLimits.getGroupRateLimits({
+	groupId: '5f43e7f0a1b2c3d4e5f60718',
+	cloud: 'ANY',
+	geography: 'ANY',
+	modelGroupName: 'example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `cloud` | `ANY` | Yes | Cloud provider scope. Must be "ANY". Additional values will be supported in future API versions. |
+| `geography` | `ANY` | Yes | Geography scope. Must be "ANY". Additional values will be supported in future API versions. |
+| `modelGroupName` | `string` | Yes | The name of the model group to be retrieved. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cloud` | `string \| null` | No | Cloud provider scope for this rate limit. Use "ANY" for cloud-agnostic scope. |
+| `endpoint` | `string \| null` | No | Server-computed endpoint hostname derived from `cloud` and `geography`. This field is read-only and must not be supplied in request bodies. |
+| `geography` | `string \| null` | No | Geography scope for this rate limit. Use "ANY" for geography-agnostic scope. |
+| `modelGroupName` | `string \| null` | No | Identifier used to reference this model group. |
+| `modelNames` | `string[] \| null` | No | List of embedding model names included in this model group. |
+| `requestsPerMinuteLimit` | `number \| null` | No | The number of requests per minute allowed for this model group. Must be a positive integer. Cannot be more than the organization level limit for this group model. |
+| `tokensPerMinuteLimit` | `number \| null` | No | The number of tokens per minute allowed for this model group. Must be a positive integer. Cannot be more than the organization level limit for this group model. |
+
+
+
+---
+
+## getOrgModelLimits
+
+`aiModelRateLimits.getOrgModelLimits`
+
+Return AI Model Rate Limits for One Organization: retrieve AI model rate limits for the given organization (paged with pageNum / itemsPerPage)
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.aiModelRateLimits.getOrgModelLimits({ orgId: '5f43e7f0a1b2c3d4e5f60718' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies the organization that contains your projects. Use the [`/orgs`](#tag/Organizations/operation/listOrganizations) endpoint to retrieve all organizations to which the authenticated user has access. |
+| `itemsPerPage` | `number` | No | Number of items that the response returns per page. |
+| `pageNum` | `number` | No | Number of the page that displays the current set of the total objects that the response returns. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `object[] \| null` | No | List of one or more Uniform Resource Locators (URLs) that point to API sub-resources, related API resources, or both. RFC 5988 outlines these relationships. |
+| `results` | `object[] \| null` | No | List of returned documents that MongoDB Cloud provides when completing this request. |
+| `totalCount` | `number \| null` | No | Total number of documents available. When `includeCount` is set to `false`, MongoDB Cloud may omit this value or return it when the count is available without additional calculation. The total number is an estimate and may not be exact. |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="results full type">
+
+```text
+{
+  cloud?: string | null,
+  endpoint?: string | null,
+  geography?: string | null,
+  modelGroupName?: string | null,
+  modelNames?: string[] | null,
+  requestsPerMinuteLimit?: number | null,
+  tokensPerMinuteLimit?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getOrgRateLimits
+
+`aiModelRateLimits.getOrgRateLimits`
+
+Return Single AI Model Rate Limit for One Organization: retrieve a single scoped AI model rate limit for the given organization
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.aiModelRateLimits.getOrgRateLimits({
+	orgId: '5f43e7f0a1b2c3d4e5f60718',
+	cloud: 'ANY',
+	geography: 'ANY',
+	modelGroupName: 'example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies the organization that contains your projects. Use the [`/orgs`](#tag/Organizations/operation/listOrganizations) endpoint to retrieve all organizations to which the authenticated user has access. |
+| `cloud` | `ANY` | Yes | Cloud provider scope. Must be "ANY". Additional values will be supported in future API versions. |
+| `geography` | `ANY` | Yes | Geography scope. Must be "ANY". Additional values will be supported in future API versions. |
+| `modelGroupName` | `string` | Yes | The name of the model group to be retrieved. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cloud` | `string \| null` | No | Cloud provider scope for this rate limit. Use "ANY" for cloud-agnostic scope. |
+| `endpoint` | `string \| null` | No | Server-computed endpoint hostname derived from `cloud` and `geography`. This field is read-only and must not be supplied in request bodies. |
+| `geography` | `string \| null` | No | Geography scope for this rate limit. Use "ANY" for geography-agnostic scope. |
+| `modelGroupName` | `string \| null` | No | Identifier used to reference this model group. |
+| `modelNames` | `string[] \| null` | No | List of embedding model names included in this model group. |
+| `requestsPerMinuteLimit` | `number \| null` | No | The number of requests per minute allowed for this model group. Must be a positive integer. Cannot be more than the organization level limit for this group model. |
+| `tokensPerMinuteLimit` | `number \| null` | No | The number of tokens per minute allowed for this model group. Must be a positive integer. Cannot be more than the organization level limit for this group model. |
+
+
+
+---
+
+## resetGroupModelLimits
+
+`aiModelRateLimits.resetGroupModelLimits`
+
+Reset AI Model Rate Limit for One Model Group: reset the scoped AI model rate limit for the given model group to default values
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mongodbatlas.api.aiModelRateLimits.resetGroupModelLimits({
+	groupId: '5f43e7f0a1b2c3d4e5f60718',
+	cloud: 'ANY',
+	geography: 'ANY',
+	modelGroupName: 'example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `cloud` | `ANY` | Yes | Cloud provider scope. Must be "ANY". Additional values will be supported in future API versions. |
+| `geography` | `ANY` | Yes | Geography scope. Must be "ANY". Additional values will be supported in future API versions. |
+| `modelGroupName` | `string` | Yes | The name of the model group to be reset to default rate limits. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cloud` | `string \| null` | No | Cloud provider scope for this rate limit. Use "ANY" for cloud-agnostic scope. |
+| `endpoint` | `string \| null` | No | Server-computed endpoint hostname derived from `cloud` and `geography`. This field is read-only and must not be supplied in request bodies. |
+| `geography` | `string \| null` | No | Geography scope for this rate limit. Use "ANY" for geography-agnostic scope. |
+| `modelGroupName` | `string \| null` | No | Identifier used to reference this model group. |
+| `modelNames` | `string[] \| null` | No | List of embedding model names included in this model group. |
+| `requestsPerMinuteLimit` | `number \| null` | No | The number of requests per minute allowed for this model group. Must be a positive integer. Cannot be more than the organization level limit for this group model. |
+| `tokensPerMinuteLimit` | `number \| null` | No | The number of tokens per minute allowed for this model group. Must be a positive integer. Cannot be more than the organization level limit for this group model. |
+
+
+
+---
+
+## resetGroupRateLimits
+
+`aiModelRateLimits.resetGroupRateLimits`
+
+Reset AI Model Rate Limits for Group: reset the AI Model rate limits for the given group to default values
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mongodbatlas.api.aiModelRateLimits.resetGroupRateLimits({ groupId: '5f43e7f0a1b2c3d4e5f60718' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `object[] \| null` | No | List of one or more Uniform Resource Locators (URLs) that point to API sub-resources, related API resources, or both. RFC 5988 outlines these relationships. |
+| `results` | `object[] \| null` | No | List of returned documents that MongoDB Cloud provides when completing this request. |
+| `totalCount` | `number \| null` | No | Total number of documents available. When `includeCount` is set to `false`, MongoDB Cloud may omit this value or return it when the count is available without additional calculation. The total number is an estimate and may not be exact. |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="results full type">
+
+```text
+{
+  cloud?: string | null,
+  endpoint?: string | null,
+  geography?: string | null,
+  modelGroupName?: string | null,
+  modelNames?: string[] | null,
+  requestsPerMinuteLimit?: number | null,
+  tokensPerMinuteLimit?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateGroupRateLimits
+
+`aiModelRateLimits.updateGroupRateLimits`
+
+Update AI Model Rate Limit: update a scoped AI model rate limit for the given model group
+
+**Risk:** `write`
+
+```ts
+await corsair.mongodbatlas.api.aiModelRateLimits.updateGroupRateLimits({
+	groupId: '5f43e7f0a1b2c3d4e5f60718',
+	cloud: 'ANY',
+	geography: 'ANY',
+	modelGroupName: 'example',
+	requestsPerMinuteLimit: 1,
+	tokensPerMinuteLimit: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `cloud` | `ANY` | Yes | Cloud provider scope. Must be "ANY". Additional values will be supported in future API versions. |
+| `geography` | `ANY` | Yes | Geography scope. Must be "ANY". Additional values will be supported in future API versions. |
+| `modelGroupName` | `string` | Yes | The name of the model group to be updated. |
+| `requestsPerMinuteLimit` | `number` | Yes | The number of requests per minute allowed for this model group. Must be a positive integer. Cannot be more than the organization level limit for this group model. |
+| `tokensPerMinuteLimit` | `number` | Yes | The number of tokens per minute allowed for this model group. Must be a positive integer. Cannot be more than the organization level limit for this group model. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cloud` | `string \| null` | No | Cloud provider scope for this rate limit. Use "ANY" for cloud-agnostic scope. |
+| `endpoint` | `string \| null` | No | Server-computed endpoint hostname derived from `cloud` and `geography`. This field is read-only and must not be supplied in request bodies. |
+| `geography` | `string \| null` | No | Geography scope for this rate limit. Use "ANY" for geography-agnostic scope. |
+| `modelGroupName` | `string \| null` | No | Identifier used to reference this model group. |
+| `modelNames` | `string[] \| null` | No | List of embedding model names included in this model group. |
+| `requestsPerMinuteLimit` | `number \| null` | No | The number of requests per minute allowed for this model group. Must be a positive integer. Cannot be more than the organization level limit for this group model. |
+| `tokensPerMinuteLimit` | `number \| null` | No | The number of tokens per minute allowed for this model group. Must be a positive integer. Cannot be more than the organization level limit for this group model. |
+
+
+
+---
+

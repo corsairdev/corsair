@@ -1,0 +1,365 @@
+---
+title: "ZeroBounce API: Inbox Tests"
+sidebarTitle: "Inbox Tests"
+description: "ZeroBounce API reference for Inbox Tests: 8 `zerobounce.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [ZeroBounce API reference](/plugins/zerobounce/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`inboxTests.create`
+
+Create an Inbox Placement Test and get the seed addresses to send your email to; ZeroBounce then reports whether each seed got it in the inbox, spam or elsewhere. Uses one inbox test credit. Type 3 (Auto Alias, the default) needs no extra fields; type 1 needs senderEmail.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zerobounce.api.inboxTests.create({
+	name: 'March campaign',
+	testType: 3,
+	providerIds: [1, 2],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | A name unique among your tests. |
+| `testType` | `1 \| 2 \| 3` | No | `1` Email (needs `senderEmail`), `2` Unique ID (put the identifier in the message), `3` Auto Alias (default). |
+| `senderEmail` | `string` | No | For test type 1: the From address you will send with. |
+| `providerIds` | `number[]` | No | Use every active seed of these providers. |
+| `seedIds` | `number[]` | No | — |
+| `providers` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="providers full type">
+
+```text
+{
+  id: number,
+  maxSeeds?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `identifier` | `string \| null` | No | — |
+| `testType` | `string \| number \| null` | No | — |
+| `emailAddressList` | `string[] \| null` | No | The seed addresses to send your message to. |
+
+
+
+---
+
+## delete
+
+`inboxTests.delete`
+
+Delete a finished Inbox Placement Test and its results. A running test cannot be deleted. This cannot be undone.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zerobounce.api.inboxTests.delete({ id: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The test `id` from the create answer. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`inboxTests.get`
+
+Get an Inbox Placement Test: status (running or finished), inbox, spam, other, not-delivered and pending counts, percentages, and per-seed results.
+
+**Risk:** `read`
+
+```ts
+await corsair.zerobounce.api.inboxTests.get({ id: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The test `id` from the create answer. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `testName` | `string \| null` | No | — |
+| `testType` | `string \| number \| null` | No | — |
+| `identifier` | `string \| null` | No | — |
+| `status` | `string \| null` | No | `running` or `finished`. |
+| `inboxCount` | `number \| null` | No | — |
+| `spamCount` | `number \| null` | No | — |
+| `otherCount` | `number \| null` | No | — |
+| `notDeliveredCount` | `number \| null` | No | — |
+| `pendingCount` | `number \| null` | No | — |
+| `percentages` | `any` | No | — |
+| `counts` | `any` | No | — |
+| `results` | `any` | No | — |
+| `seeds` | `any[] \| null` | No | — |
+
+
+
+---
+
+## getWebhook
+
+`inboxTests.getWebhook`
+
+Get the URL ZeroBounce posts finished Inbox Placement Tests to (unsigned JSON, one URL per API key); empty when none is set.
+
+**Risk:** `read`
+
+```ts
+await corsair.zerobounce.api.inboxTests.getWebhook({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookUrl` | `string \| null` | No | The URL finished tests are posted to; empty when none is set. |
+
+
+
+---
+
+## list
+
+`inboxTests.list`
+
+List Inbox Placement Tests, newest first, filtered by status or creation date. Pages with page and page_size (up to 100); next is set while more pages remain.
+
+**Risk:** `read`
+
+```ts
+await corsair.zerobounce.api.inboxTests.list({ status: 'finished', createdAfter: '2026-11-01', page_size: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `running \| finished` | No | — |
+| `createdAfter` | `string` | No | ISO 8601 date or date-time, such as `2026-11-01`. |
+| `createdBefore` | `string` | No | — |
+| `page` | `number` | No | Defaults to 1. |
+| `page_size` | `number` | No | Defaults to 25. |
+
+Pages with `page` and `page_size`; `next` is the URL of the next page while more remain.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | — |
+| `next` | `string \| null` | No | URL of the next page, if any. |
+| `previous` | `string \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id: string | number,
+  testName?: string | null,
+  testType?: string | number | null,
+  identifier?: string | null,
+  status?: string | null,
+  inboxCount?: number | null,
+  spamCount?: number | null,
+  otherCount?: number | null,
+  notDeliveredCount?: number | null,
+  pendingCount?: number | null,
+  percentages?: any,
+  counts?: any,
+  results?: any,
+  seeds?: any[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listProviders
+
+`inboxTests.listProviders`
+
+List the mailbox providers and gateways (such as Mimecast and Proofpoint) an Inbox Placement Test can use, with their seed ids.
+
+**Risk:** `read`
+
+```ts
+await corsair.zerobounce.api.inboxTests.listProviders({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `emailProviders` | `object \| null` | No | — |
+| `gatewayProviders` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="emailProviders full type">
+
+```text
+{
+  total?: number | null,
+  items?: {
+    id: number,
+    name?: string | null,
+    displayName?: string | null,
+    location?: string | null,
+    spamEngine?: string | null,
+    seedCount?: number | null,
+    seedIds?: number[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="gatewayProviders full type">
+
+```text
+{
+  total?: number | null,
+  items?: {
+    id: number,
+    name?: string | null,
+    displayName?: string | null,
+    location?: string | null,
+    spamEngine?: string | null,
+    seedCount?: number | null,
+    seedIds?: number[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTypes
+
+`inboxTests.listTypes`
+
+List the Inbox Placement Test types (1 Email, 2 Unique ID, 3 Auto Alias), which one is the default, the extra fields each needs and how to send for it.
+
+**Risk:** `read`
+
+```ts
+await corsair.zerobounce.api.inboxTests.listTypes({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `testTypes` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="testTypes full type">
+
+```text
+{
+  id: number,
+  key?: string | null,
+  name?: string | null,
+  default?: boolean | null,
+  createFields?: string[] | null,
+  identifier?: string | null,
+  howToSend?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setWebhook
+
+`inboxTests.setWebhook`
+
+Set the URL ZeroBounce posts each finished Inbox Placement Test to. It replaces the current one; the API cannot clear it.
+
+**Risk:** `write`
+
+```ts
+await corsair.zerobounce.api.inboxTests.setWebhook({ webhookUrl: 'https://example.com/zerobounce/inbox-tests' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookUrl` | `string` | Yes | The URL ZeroBounce posts each finished test to (unsigned JSON, one URL per API key). It can be replaced but not cleared through the API. |
+
+The API can replace the URL but not clear it.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `saved` | `boolean` | Yes | — |
+| `webhookUrl` | `string \| null` | No | — |
+
+
+
+---
+

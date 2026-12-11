@@ -1,0 +1,506 @@
+---
+title: "Podio API: Stream"
+sidebarTitle: "Stream"
+description: "Podio API reference for Stream: 16 `podio.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Podio API reference](/plugins/podio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## filterApp
+
+`stream.filterApp`
+
+Filter app stream. Returns the stream for the given app filtered using the item filters.
+
+**Risk:** `read`
+
+```ts
+await corsair.podio.api.stream.filterApp({ app_id: 26394110 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `number` | Yes | — |
+| `view_id` | `number` | No | The id of a view or name of a standard view. "default" can be used for the default view and 0 can be used for the last used view |
+| `filters` | `any` | No | The filters to apply, see the View area for all the options |
+| `offset` | `number` | No | The offset into the list |
+| `limit` | `number` | No | The limit of the returned list |
+
+
+
+**Output:** `any`
+
+
+---
+
+## getApp
+
+`stream.getApp`
+
+Get app stream. Returns the stream for the given app. This includes items from the app and tasks on the app.
+
+**Risk:** `read`
+
+```ts
+await corsair.podio.api.stream.getApp({ app_id: 26394110 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `number` | Yes | — |
+| `limit` | `number` | No | How many objects should be returned. |
+| `offset` | `number` | No | How far should the objects be offset |
+
+
+
+**Output:** `any`
+
+
+---
+
+## getAppV3
+
+`stream.getAppV3`
+
+Get application stream v3. Get stream for an application.
+
+**Risk:** `read`
+
+```ts
+await corsair.podio.api.stream.getAppV3({ app_id: 26394110 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `number` | Yes | — |
+| `groups_event_types` | `string` | No | The types of events to include in the returned activity groups. |
+| `groups_limit` | `number` | No | — |
+| `limit` | `number` | No | Maximum number of groups returned |
+| `offset` | `number` | No | Index of first returned group |
+
+
+
+**Output:** `any`
+
+
+---
+
+## getGlobal
+
+`stream.getGlobal`
+
+Get global stream. Returns the global stream. The types of objects in the stream can be either "item", "status", "task", "action", "file" or "item_transaction".
+
+**Risk:** `read`
+
+```ts
+await corsair.podio.api.stream.getGlobal({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | How many objects should be returned. |
+| `offset` | `number` | No | How far should the objects be offset |
+
+
+
+**Output:** `any[]`
+
+
+---
+
+## getGlobalV3
+
+`stream.getGlobalV3`
+
+Get global stream v3. Get global stream - version 3.
+
+**Risk:** `read`
+
+```ts
+await corsair.podio.api.stream.getGlobalV3({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groups_event_types` | `string` | No | The types of events to include in the returned activity groups. |
+| `groups_limit` | `number` | No | — |
+| `limit` | `number` | No | Maximum number of groups returned |
+| `offset` | `number` | No | Index of first returned group |
+
+
+
+**Output:** `any`
+
+
+---
+
+## getObject
+
+`stream.getObject`
+
+Get stream object. Returns an object of type "item", "status" or "task" as a stream object. This is useful when a new status has been posted and should be rendered directly in the stream without reloading the entire stream.
+
+**Risk:** `read`
+
+```ts
+await corsair.podio.api.stream.getObject({ ref_type: 'item', ref_id: 2148306524 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ref_type` | `string` | Yes | — |
+| `ref_id` | `number` | Yes | — |
+
+
+
+**Output:** `any`
+
+
+---
+
+## getObjectEventGroup
+
+`stream.getObjectEventGroup`
+
+Get object event group by event_id. Return group in which event with event_id is in Extra parameter in GET: - event_types - same as in https://podio.com/podio/api/apps/api-operations/items/701.
+
+**Risk:** `read`
+
+```ts
+await corsair.podio.api.stream.getObjectEventGroup({ ref_type: 'item', ref_id: 2148306524, event_id: 4318820 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ref_type` | `string` | Yes | — |
+| `ref_id` | `number` | Yes | — |
+| `event_id` | `number` | Yes | — |
+| `event_types` | `string` | No | Only return these groups/events. By default do not filter groups by type. Filtered groups has all attributes of non-filtered group (eg same group_id). If the group has no events with the given types, the group will not be returned at all. Possible values are: comment file rating creation update task answer rsvp grant reference |
+
+
+
+**Output:** `any \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+any | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getObjectEventGroupByReference
+
+`stream.getObjectEventGroupByReference`
+
+Get object event group by data reference. Return the activity group for the given ref and data ref.
+
+**Risk:** `read`
+
+```ts
+await corsair.podio.api.stream.getObjectEventGroupByReference({
+	ref_type: 'item',
+	ref_id: 2148306524,
+	data_ref_type: 'comment',
+	data_ref_id: 1528730415,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ref_type` | `string` | Yes | — |
+| `ref_id` | `number` | Yes | — |
+| `data_ref_type` | `string` | Yes | — |
+| `data_ref_id` | `number` | Yes | — |
+| `event_types` | `string` | No | Only return these groups/events. By default do not filter groups by type. Filtered groups has all attributes of non-filtered group (eg same group_id). If the group has no events with the given types, the group will not be returned at all. Possible values are: comment file rating creation update task answer rsvp grant reference |
+
+
+
+**Output:** `any \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+any | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getObjectV3
+
+`stream.getObjectV3`
+
+Get stream object v3. Get stream view of an object - version 3.
+
+**Risk:** `read`
+
+```ts
+await corsair.podio.api.stream.getObjectV3({ ref_type: 'item', ref_id: 2148306524 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ref_type` | `string` | Yes | — |
+| `ref_id` | `number` | Yes | — |
+| `groups_event_types` | `string` | No | The types of events to include in the returned activity groups. |
+| `groups_limit` | `number` | No | — |
+
+
+
+**Output:** `any \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+any | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getOrg
+
+`stream.getOrg`
+
+Get organization stream. Returns the activity stream for the given organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.podio.api.stream.getOrg({ org_id: 1873402 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `number` | Yes | — |
+| `limit` | `number` | No | How many objects should be returned. |
+| `offset` | `number` | No | How far should the objects be offset |
+
+
+
+**Output:** `any`
+
+
+---
+
+## getOrgV3
+
+`stream.getOrgV3`
+
+Get org stream v3. Get stream for an organization - version 3.
+
+**Risk:** `read`
+
+```ts
+await corsair.podio.api.stream.getOrgV3({ org_id: 1873402 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `number` | Yes | — |
+| `groups_event_types` | `string` | No | The types of events to include in the returned activity groups. |
+| `groups_limit` | `number` | No | — |
+| `limit` | `number` | No | Maximum number of groups returned |
+| `offset` | `number` | No | Index of first returned group |
+
+
+
+**Output:** `any`
+
+
+---
+
+## getSpace
+
+`stream.getSpace`
+
+Get space stream. Returns the activity stream for the space.
+
+**Risk:** `read`
+
+```ts
+await corsair.podio.api.stream.getSpace({ space_id: 7413206 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `space_id` | `number` | Yes | — |
+| `limit` | `number` | No | How many objects should be returned. |
+| `offset` | `number` | No | How far should the objects be offset |
+
+
+
+**Output:** `any`
+
+
+---
+
+## getSpaceV3
+
+`stream.getSpaceV3`
+
+Get space stream v3. Get stream for a space - version 3.
+
+**Risk:** `read`
+
+```ts
+await corsair.podio.api.stream.getSpaceV3({ space_id: 7413206 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `space_id` | `number` | Yes | — |
+| `groups_event_types` | `string` | No | The types of events to include in the returned activity groups. |
+| `groups_limit` | `number` | No | — |
+
+
+
+**Output:** `any`
+
+
+---
+
+## getUser
+
+`stream.getUser`
+
+Get user stream. Returns the stream for the given user. This returns all objects the active user has access to sorted by the given user last touched the object.
+
+**Risk:** `read`
+
+```ts
+await corsair.podio.api.stream.getUser({ user_id: 5129873 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `number` | Yes | — |
+| `limit` | `number` | No | How many objects should be returned. |
+| `offset` | `number` | No | How far should the objects be offset |
+
+
+
+**Output:** `any`
+
+
+---
+
+## getUserV3
+
+`stream.getUserV3`
+
+Get user stream v3. Get stream for an user - version 3.
+
+**Risk:** `read`
+
+```ts
+await corsair.podio.api.stream.getUserV3({ user_id: 5129873 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `number` | Yes | — |
+| `groups_event_types` | `string` | No | The types of events to include in the returned activity groups. |
+| `groups_limit` | `number` | No | — |
+| `limit` | `number` | No | Maximum number of groups returned |
+| `offset` | `number` | No | Index of first returned group |
+
+
+
+**Output:** `any`
+
+
+---
+
+## listObjectEventGroups
+
+`stream.listObjectEventGroups`
+
+Get object event groups. Get grouped events for the given reference. The groups are returned in descending order, with the most recent group in the top.
+
+**Risk:** `read`
+
+```ts
+await corsair.podio.api.stream.listObjectEventGroups({ ref_type: 'item', ref_id: 2148306524 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ref_type` | `string` | Yes | — |
+| `ref_id` | `number` | Yes | — |
+| `event_types` | `string` | No | Only return these groups/events. By default do not filter groups by type. Filtered groups has all attributes of non-filtered group (eg same group_id). If the group has no events with the given types, the group will not be returned at all. Possible values are: comment file rating creation update task answer rsvp grant reference |
+| `from_groupd_id` | `number` | No | The id of the first group to return |
+| `limit` | `number` | No | The maximum number of groups to return. |
+| `offset` | `number` | No | The offset into the groups to be returned |
+| `to_group_id` | `number` | No | The id of the last group to return |
+
+
+
+**Output:** `any \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+any | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

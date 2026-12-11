@@ -1,0 +1,1275 @@
+---
+title: "PingOne API: Keys"
+sidebarTitle: "Keys"
+description: "PingOne API reference for Keys: 13 `pingone.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [PingOne API reference](/plugins/pingone/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`keys.create`
+
+Creates a new environment key resource for the specified environment. For the `subjectDN` attribute, a valid DN must contain `commonName`, `organization`, `organizationUnit`, `city`, `state`, and `country` (CN=commonName, O=organization, OU=organizationUnit, C=country, ST=state, L=city). Instead of posting the key attributes in the request body, this operation also supports the `application/x-pkcs12-certificates` media type to upload a `pkcs12` file. Needs the PingOne permission `certmgt:create:key`. The reference documents these request shapes: with PKCS12 file.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pingone.api.keys.create({
+	environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04',
+	name: 'Doc test cert',
+	serialNumber: 1575483893597,
+	subjectDN: 'CN=Doc test cert, OU=Ping Identity, O=Ping Identity, L=, ST=, C=US',
+	algorithm: 'RSA',
+	keyLength: 2048,
+	validityPeriod: 365,
+	signatureAlgorithm: 'SHA256withRSA',
+	usageType: 'SIGNING',
+	default: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `algorithm` | `RSA \| EC \| UNKNOWN` | Yes | Specifies the key algorithm. Options are `RSA`, `EC`, and `UNKNOWN`. |
+| `default` | `boolean` | No | Specifies whether this is the default key for the specified environment. |
+| `environment` | `object` | No | — |
+| `issuerDN` | `string` | No | Specifies the distinguished name of the certificate issuer. |
+| `keyLength` | `number` | Yes | The key length. For RSA keys, options are `2048`, `3072`, `4096`, and `7680`. For elliptical curve (EC) keys, options are `224`, `256`, `384`, and `521`. |
+| `name` | `string` | No | Specifies the resource name. |
+| `organization` | `object` | No | — |
+| `serialNumber` | `number` | No | Specifies the serial number of the key or certificate. PingOne sends it as a JSON integer longer than JavaScript holds exactly, so its last digits can round. |
+| `signatureAlgorithm` | `SHA256withRSA \| SHA384withRSA \| SHA512withRSA \| SHA256withECDSA \| SHA384withECDSA \| SHA512withECDSA` | Yes | Specifies the signature algorithm of the key. For RSA keys, options are `SHA256withRSA`, `SHA384withRSA` and `SHA512withRSA`. For elliptical curve (EC) keys, options are `SHA256withECDSA`, `SHA384withECDSA`, and `SHA512withECDSA` |
+| `status` | `VALID \| EXPIRING \| EXPIRED \| NOT_YET_VALID \| REVOKED` | No | Specifies the status of the key. Options are `VALID`, `EXPIRING`, `EXPIRED`, `NOT_YET_VALID`, and `REVOKED`. |
+| `subjectDN` | `string` | Yes | Specifies the distinguished name of the subject being secured. |
+| `usageType` | `ENCRYPTION \| SIGNING \| SSL/TLS \| ISSUANCE \| OUTBOUND_MTLS` | Yes | Specifies how the certificate is used. Options are `ENCRYPTION`, `SIGNING`, `SSL/TLS`, `ISSUANCE`, `OUTBOUND_MTLS`. `ISSUANCE` keys are used as part of another key's trust chain, and are used to sign other keys. Certificate Revocation Lists (CRL) are published against these keys. `SSL/TLS` keys are used to protect internet protocol domains (such as, a [Custom Domain](https://apidocs.pingidentity.com/pingone/platform/v1/api/#custom-domains) you've configured in PingOne). `OUTBOUND_MTLS` keys are used to enable mutual TLS (mTLS) authentication with a subscription service. |
+| `validityPeriod` | `number` | Yes | Specifies the number of days the key is valid. |
+| `customCRL` | `string` | No | A URL string of a custom Certificate Revokation List endpoint. Used for certificates of type `ISSUANCE`. |
+
+<AccordionGroup>
+<Accordion title="environment full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="organization full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `algorithm` | `string \| null` | No | Specifies the key algorithm. Options are `RSA`, `EC`, and `UNKNOWN`. |
+| `createdAt` | `string \| null` | No | The time the resource was created. |
+| `default` | `boolean \| null` | No | Specifies whether this is the default key for the specified environment. |
+| `environment` | `object \| null` | No | — |
+| `expiresAt` | `string \| null` | No | The time the key resource expires. |
+| `id` | `string \| null` | No | Specifies the resource’s unique identifier. |
+| `issuerDN` | `string \| null` | No | Specifies the distinguished name of the certificate issuer. |
+| `keyLength` | `number \| null` | No | The key length. For RSA keys, options are `2048`, `3072`, `4096`, and `7680`. For elliptical curve (EC) keys, options are `224`, `256`, `384`, and `521`. |
+| `name` | `string \| null` | No | Specifies the resource name. |
+| `organization` | `object \| null` | No | — |
+| `serialNumber` | `number \| null` | No | Specifies the serial number of the key or certificate. PingOne sends it as a JSON integer longer than JavaScript holds exactly, so its last digits can round. |
+| `signatureAlgorithm` | `string \| null` | No | Specifies the signature algorithm of the key. For RSA keys, options are `SHA256withRSA`, `SHA384withRSA` and `SHA512withRSA`. For elliptical curve (EC) keys, options are `SHA256withECDSA`, `SHA384withECDSA`, and `SHA512withECDSA` |
+| `startsAt` | `string \| null` | No | The time the validity period starts. |
+| `status` | `string \| null` | No | Specifies the status of the key. Options are `VALID`, `EXPIRING`, `EXPIRED`, `NOT_YET_VALID`, and `REVOKED`. |
+| `subjectDN` | `string \| null` | No | Specifies the distinguished name of the subject being secured. |
+| `usageType` | `string \| null` | No | Specifies how the certificate is used. Options are `ENCRYPTION`, `SIGNING`, `SSL/TLS`, `ISSUANCE`, `OUTBOUND_MTLS`. `ISSUANCE` keys are used as part of another key's trust chain, and are used to sign other keys. Certificate Revocation Lists (CRL) are published against these keys. `SSL/TLS` keys are used to protect internet protocol domains (such as, a [Custom Domain](https://apidocs.pingidentity.com/pingone/platform/v1/api/#custom-domains) you've configured in PingOne). `OUTBOUND_MTLS` keys are used to enable mutual TLS (mTLS) authentication with a subscription service. |
+| `validityPeriod` | `number \| null` | No | Specifies the number of days the key is valid. |
+| `customCRL` | `string \| null` | No | A URL string of a custom Certificate Revokation List endpoint. Used for certificates of type `ISSUANCE`. |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="environment full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="organization full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`keys.delete`
+
+You can perform a `DELETE` operation on a key resource to remove it from the environment. However, the key must not be associated with any applications. If the key is used by an application, it cannot be deleted. To delete a key resource, use this call and specify the ID of the key to delete in the request URL. When successful, the `DELETE` request returns a `202 Accepted` message with the key in the response body. Needs the PingOne permission `certmgt:delete:key`.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pingone.api.keys.delete({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', keyID: '383c479b-cdb6-589f-b524-6756fcabb841' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `keyID` | `string` | Yes | The ID of the key. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | PingOne accepted the call; it answered with no body. |
+
+
+
+---
+
+## exportCsr
+
+`keys.exportCsr`
+
+To export a certificate signing request (CSR) for a specific key, this call returns the CSR associated with the key resource ID specified in the request URL. Needs the PingOne permission `certmgt:read:certificate`.
+
+**Risk:** `read`
+
+```ts
+await corsair.pingone.api.keys.exportCsr({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', keyID: '383c479b-cdb6-589f-b524-6756fcabb841' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `keyID` | `string` | Yes | The ID of the key. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## exportJwks
+
+`keys.exportJwks`
+
+Exports the public key of one encryption-decryption key pair as a JSON web key set (JWKS), asked for with `Accept: application/jwk-set+json` and returned as a file. Each entry of `keys` holds `kty` (the key type), `kid` (the key pair's ID) and, for an RSA key, `n` (the modulus) and `e` (the public exponent). Needs the PingOne permission `certmgt:read:certificate`.
+
+**Risk:** `read`
+
+```ts
+await corsair.pingone.api.keys.exportJwks({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', keyID: '383c479b-cdb6-589f-b524-6756fcabb841' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `keyID` | `string` | Yes | The ID of the key. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## exportPem
+
+`keys.exportPem`
+
+To export a certificate from a specified key pair, this call downloads a certificate file in the specified file format. This operation requires an `Accept` header in the request that specifies `application/x-x509-ca-cert`. The exported certificate file has a .crt file extension. Needs the PingOne permission `certmgt:read:key`.
+
+**Risk:** `read`
+
+```ts
+await corsair.pingone.api.keys.exportPem({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', keyID: '383c479b-cdb6-589f-b524-6756fcabb841' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `keyID` | `string` | Yes | The ID of the key. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## exportPkcs7
+
+`keys.exportPkcs7`
+
+To export a certificate from a specified key pair, this call downloads a certificate file in the specified file format. This operation requires an `Accept` header in the request that specifies `application/x-pkcs7-certificates`. The downloaded certificate file has a .p7b file extension. Needs the PingOne permission `certmgt:read:key`.
+
+**Risk:** `read`
+
+```ts
+await corsair.pingone.api.keys.exportPkcs7({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', keyID: '383c479b-cdb6-589f-b524-6756fcabb841' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `keyID` | `string` | Yes | The ID of the key. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## get
+
+`keys.get`
+
+Returns data for the specified key. Needs the PingOne permission `certmgt:read:key`.
+
+**Risk:** `read`
+
+```ts
+await corsair.pingone.api.keys.get({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', keyID: '383c479b-cdb6-589f-b524-6756fcabb841' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `keyID` | `string` | Yes | The ID of the key. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `algorithm` | `string \| null` | No | Specifies the key algorithm. Options are `RSA`, `EC`, and `UNKNOWN`. |
+| `createdAt` | `string \| null` | No | The time the resource was created. |
+| `default` | `boolean \| null` | No | Specifies whether this is the default key for the specified environment. |
+| `environment` | `object \| null` | No | — |
+| `expiresAt` | `string \| null` | No | The time the key resource expires. |
+| `id` | `string \| null` | No | Specifies the resource’s unique identifier. |
+| `issuerDN` | `string \| null` | No | Specifies the distinguished name of the certificate issuer. |
+| `keyLength` | `number \| null` | No | The key length. For RSA keys, options are `2048`, `3072`, `4096`, and `7680`. For elliptical curve (EC) keys, options are `224`, `256`, `384`, and `521`. |
+| `name` | `string \| null` | No | Specifies the resource name. |
+| `organization` | `object \| null` | No | — |
+| `serialNumber` | `number \| null` | No | Specifies the serial number of the key or certificate. PingOne sends it as a JSON integer longer than JavaScript holds exactly, so its last digits can round. |
+| `signatureAlgorithm` | `string \| null` | No | Specifies the signature algorithm of the key. For RSA keys, options are `SHA256withRSA`, `SHA384withRSA` and `SHA512withRSA`. For elliptical curve (EC) keys, options are `SHA256withECDSA`, `SHA384withECDSA`, and `SHA512withECDSA` |
+| `startsAt` | `string \| null` | No | The time the validity period starts. |
+| `status` | `string \| null` | No | Specifies the status of the key. Options are `VALID`, `EXPIRING`, `EXPIRED`, `NOT_YET_VALID`, and `REVOKED`. |
+| `subjectDN` | `string \| null` | No | Specifies the distinguished name of the subject being secured. |
+| `usageType` | `string \| null` | No | Specifies how the certificate is used. Options are `ENCRYPTION`, `SIGNING`, `SSL/TLS`, `ISSUANCE`, `OUTBOUND_MTLS`. `ISSUANCE` keys are used as part of another key's trust chain, and are used to sign other keys. Certificate Revocation Lists (CRL) are published against these keys. `SSL/TLS` keys are used to protect internet protocol domains (such as, a [Custom Domain](https://apidocs.pingidentity.com/pingone/platform/v1/api/#custom-domains) you've configured in PingOne). `OUTBOUND_MTLS` keys are used to enable mutual TLS (mTLS) authentication with a subscription service. |
+| `validityPeriod` | `number \| null` | No | Specifies the number of days the key is valid. |
+| `customCRL` | `string \| null` | No | A URL string of a custom Certificate Revokation List endpoint. Used for certificates of type `ISSUANCE`. |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="environment full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="organization full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## importCsrResponse
+
+`keys.importCsrResponse`
+
+Imports a Certificate Authority (CA) response to a CSR. Needs the PingOne permission `certmgt:create:certificate`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pingone.api.keys.importCsrResponse({
+	environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04',
+	keyID: '383c479b-cdb6-589f-b524-6756fcabb841',
+	file: { base64: 'SGVsbG8gZnJvbSBDb3JzYWly', filename: 'notes.txt', contentType: 'text/plain' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `keyID` | `string` | Yes | The ID of the key. |
+| `file` | `string \| object \| custom` | Yes | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `serialNumber` | `number \| null` | No | — |
+| `subjectDN` | `string \| null` | No | — |
+| `issuerDN` | `string \| null` | No | — |
+| `algorithm` | `string \| null` | No | — |
+| `keyLength` | `number \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `startsAt` | `string \| null` | No | — |
+| `expiresAt` | `string \| null` | No | — |
+| `validityPeriod` | `number \| null` | No | — |
+| `signatureAlgorithm` | `string \| null` | No | — |
+| `usageType` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `organization` | `object \| null` | No | — |
+| `environment` | `object \| null` | No | — |
+| `default` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="organization full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="environment full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`keys.list`
+
+Returns a list of all key resources for the specified environment. This operation allows SCIM filtering on the `algorithm` and `status` properties with the `eq` operator.
+
+**Risk:** `read`
+
+```ts
+await corsair.pingone.api.keys.list({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `filter` | `string` | No | `algorithm` (`eq`), `status` (`eq`) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `_embedded` | `object \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `size` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="_embedded full type">
+
+```text
+{
+  keys?: {
+    _links?: Record<string, {
+      href?: string | null
+    }> | null,
+    algorithm?: string | null,
+    createdAt?: string | null,
+    default?: boolean | null,
+    environment?: {
+      id?: string | null
+    } | null,
+    expiresAt?: string | null,
+    id?: string | null,
+    issuerDN?: string | null,
+    keyLength?: number | null,
+    name?: string | null,
+    organization?: {
+      id?: string | null
+    } | null,
+    serialNumber?: number | null,
+    signatureAlgorithm?: string | null,
+    startsAt?: string | null,
+    status?: string | null,
+    subjectDN?: string | null,
+    usageType?: string | null,
+    validityPeriod?: number | null,
+    customCRL?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listApplications
+
+`keys.listApplications`
+
+Returns the list of applications associated with the specified key. Needs the PingOne permission `certmgt:read:key`.
+
+**Risk:** `read`
+
+```ts
+await corsair.pingone.api.keys.listApplications({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', keyID: '383c479b-cdb6-589f-b524-6756fcabb841' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `keyID` | `string` | Yes | The ID of the key. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `_embedded` | `object \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `size` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="_embedded full type">
+
+```text
+{
+  applications?: (
+    {
+      _links?: Record<string, {
+        href?: string | null
+      }> | null,
+      accessControl?: {
+        role?: {
+          type?: string | null
+        } | null,
+        group?: {
+          type?: string | null,
+          groups?: {
+            id?: string | null
+          }[] | null
+        } | null
+      } | null,
+      createdAt?: string | null,
+      description?: string | null,
+      enabled?: boolean | null,
+      environment?: {
+        id?: string | null
+      } | null,
+      hiddenFromAppPortal?: boolean | null,
+      icon?: {
+        id?: string | null,
+        href?: string | null
+      } | null,
+      id?: string | null,
+      loginPageUrl?: string | null,
+      name?: string | null,
+      protocol?: string | null,
+      type?: string | null,
+      updatedAt?: string | null,
+      homePageUrl?: string | null,
+      acsUrls?: string[] | null,
+      assertionDuration?: number | null,
+      assertionSigned?: boolean | null,
+      corsSettings?: {
+        behavior?: string | null,
+        origins?: string[] | null
+      } | null,
+      defaultTargetUrl?: string | null,
+      enableRequestedAuthnContext?: boolean | null,
+      enableAlwaysAcceptAcsUrlInSignedAuthnRequest?: boolean | null,
+      idpSigning?: {
+        key?: {
+          id?: string | null
+        } | null,
+        algorithm?: string | null
+      } | null,
+      nameIdFormat?: string | null,
+      responseSigned?: boolean | null,
+      sessionNotOnOrAfterDuration?: number | null,
+      sloBinding?: string | null,
+      sloEndpoint?: string | null,
+      sloResponseEndpoint?: string | null,
+      sloWindow?: number | null,
+      spEncryption?: {
+        algorithm?: string | null,
+        certificate?: {
+          id?: string | null
+        } | null
+      } | null,
+      spEntityId?: string | null,
+      spVerification?: {
+        authnRequestSigned?: boolean | null,
+        certificates?: {
+          id?: string | null
+        }[] | null
+      } | null,
+      template?: {
+        configuration?: Record<string, string> | null,
+        integration?: {
+          id?: string | null
+        } | null,
+        version?: {
+          id?: string | null
+        } | null
+      } | null,
+      virtualServerIdSettings?: {
+        enabled?: boolean | null,
+        virtualServerIds?: {
+          vsId?: string | null,
+          default?: boolean | null
+        }[] | null
+      } | null
+    } | {
+      _links?: Record<string, {
+        href?: string | null
+      }> | null,
+      accessControl?: {
+        role?: {
+          type?: string | null
+        } | null,
+        group?: {
+          type?: string | null,
+          groups?: {
+            id?: string | null
+          }[] | null
+        } | null
+      } | null,
+      createdAt?: string | null,
+      description?: string | null,
+      enabled?: boolean | null,
+      environment?: {
+        id?: string | null
+      } | null,
+      hiddenFromAppPortal?: boolean | null,
+      icon?: {
+        id?: string | null,
+        href?: string | null
+      } | null,
+      id?: string | null,
+      loginPageUrl?: string | null,
+      name?: string | null,
+      protocol?: string | null,
+      type?: string | null,
+      updatedAt?: string | null,
+      additionalRefreshTokenReplayProtectionEnabled?: boolean | null,
+      allowWildcardInRedirectUris?: boolean | null,
+      assignActorRoles?: boolean | null,
+      clientId?: string | null,
+      clientSecret?: string | null,
+      corsSettings?: {
+        behavior?: string | null,
+        origins?: string[] | null
+      } | null,
+      devicePathId?: string | null,
+      deviceCustomVerificationUri?: string | null,
+      deviceTimeout?: number | null,
+      devicePollingInterval?: number | null,
+      idpSignoff?: boolean | null,
+      includeX5t?: boolean | null,
+      includeTyp?: boolean | null,
+      jwks?: string | null,
+      jwksUrl?: string | null,
+      mobile?: {
+        appleTeamId?: string | null,
+        bundleId?: string | null,
+        packageName?: string | null,
+        huaweiAppId?: string | null,
+        huaweiPackageName?: string | null,
+        passcodeGracePeriod?: number | null,
+        passcodeRefreshDuration?: {
+          duration?: number | null,
+          timeUnit?: string | null
+        } | null,
+        integrityDetection?: {
+          excludedPlatforms?: string[] | null,
+          mode?: string | null,
+          appleAppAttestSettings?: {
+            enabled?: boolean | null
+          } | null,
+          cacheDuration?: {
+            amount?: number | null,
+            units?: string | null
+          } | null,
+          googlePlay?: {
+            decryptionKey?: string | null,
+            serviceAccountCredentials?: string | null,
+            verificationKey?: string | null,
+            verificationType?: string | null
+          } | null
+        } | null,
+        push?: {
+          numberMatching?: {
+            type?: string | null
+          } | null
+        } | null,
+        uriPrefix?: string | null,
+        pingIDSettings?: boolean | null,
+        allowAuthenticationDeviceLocked?: {
+          enabled?: boolean | null
+        } | null,
+        allowUnPairAndChangeDeviceFromApp?: {
+          enabled?: boolean | null
+        } | null,
+        mobileAppSecurityPinRequire?: {
+          enabled?: boolean | null,
+          requireForAllDevices?: boolean | null,
+          securityPinDigit?: string | null
+        } | null,
+        mobileDeviceBiometricsSetting?: {
+          required?: boolean | null,
+          devicePasscodeFallbackEnabled?: boolean | null,
+          faceIdConsentEnabled?: boolean | null,
+          notificationActionsEnabled?: boolean | null
+        } | null,
+        notifyOptionalMobileVersionUpdates?: {
+          enabled?: boolean | null,
+          android?: string | null,
+          ios?: string | null
+        } | null,
+        notifyRequireMobileVersionUpdates?: {
+          enabled?: boolean | null,
+          android?: string | null,
+          ios?: string | null
+        } | null,
+        otpPushNotificationEnabled?: {
+          enabled?: boolean | null
+        } | null,
+        showAuthenticationInformation?: {
+          enabled?: boolean | null
+        } | null
+      } | null,
+      kerberos?: {
+        key?: {
+          id?: string | null
+        } | null
+      } | null,
+      grantTypes?: string[] | null,
+      homePageUrl?: string | null,
+      initiateLoginUri?: string | null,
+      opSessionCheckEnabled?: boolean | null,
+      parRequirement?: string | null,
+      parTimeout?: number | null,
+      pkceEnforcement?: string | null,
+      postLogoutRedirectUris?: string[] | null,
+      redirectUris?: string[] | null,
+      refreshTokenDuration?: number | null,
+      refreshTokenRollingDuration?: number | null,
+      refreshTokenRollingGracePeriodDuration?: number | null,
+      refreshTokenType?: string | null,
+      requestScopesForMultipleResourcesEnabled?: boolean | null,
+      requireSignedRequestObject?: boolean | null,
+      responseTypes?: string[] | null,
+      skipTokenSessionValidation?: boolean | null,
+      signing?: {
+        keyRotationPolicy?: {
+          id?: string | null
+        } | null
+      } | null,
+      supportUnsignedRequestObject?: boolean | null,
+      tags?: string[] | null,
+      targetLinkUri?: string | null,
+      template?: {
+        configuration?: Record<string, string> | null,
+        integration?: {
+          id?: string | null
+        } | null,
+        version?: {
+          id?: string | null
+        } | null
+      } | null,
+      tokenEndpointAuthMethod?: string | null
+    } | {
+      _links?: Record<string, {
+        href?: string | null
+      }> | null,
+      accessControl?: {
+        role?: {
+          type?: string | null
+        } | null,
+        group?: {
+          type?: string | null,
+          groups?: {
+            id?: string | null
+          }[] | null
+        } | null
+      } | null,
+      createdAt?: string | null,
+      description?: string | null,
+      enabled?: boolean | null,
+      environment?: {
+        id?: string | null
+      } | null,
+      hiddenFromAppPortal?: boolean | null,
+      icon?: {
+        id?: string | null,
+        href?: string | null
+      } | null,
+      id?: string | null,
+      loginPageUrl?: string | null,
+      name?: string | null,
+      protocol?: string | null,
+      type?: string | null,
+      updatedAt?: string | null,
+      assertionDuration?: number | null,
+      audienceRestriction?: string | null,
+      corsSettings?: {
+        behavior?: string | null,
+        origins?: string[] | null
+      } | null,
+      domainName?: string | null,
+      hybridJoinDeviceAttribute?: string | null,
+      stsTokenType?: string | null,
+      useMex13?: boolean | null,
+      userAttributeUsernameMatch?: string | null,
+      userAttributeX509Match?: string | null,
+      validIssuanceCertificates?: {
+        id?: string | null
+      }[] | null,
+      idpSigning?: {
+        algorithm?: string | null,
+        key?: {
+          id?: string | null
+        } | null
+      } | null,
+      kerberos?: {
+        gateways?: {
+          id?: string | null,
+          type?: string | null,
+          userType?: {
+            id?: string | null
+          } | null
+        }[] | null
+      } | null,
+      replyUrl?: string | null,
+      sloEndpoint?: string | null,
+      subjectNameIdentifierFormat?: string | null,
+      wsTrustVersion?: string | null
+    } | {
+      _links?: Record<string, {
+        href?: string | null
+      }> | null,
+      accessControl?: {
+        role?: {
+          type?: string | null
+        } | null,
+        group?: {
+          type?: string | null,
+          groups?: {
+            id?: string | null
+          }[] | null
+        } | null
+      } | null,
+      createdAt?: string | null,
+      description?: string | null,
+      enabled?: boolean | null,
+      environment?: {
+        id?: string | null
+      } | null,
+      hiddenFromAppPortal?: boolean | null,
+      icon?: {
+        id?: string | null,
+        href?: string | null
+      } | null,
+      id?: string | null,
+      loginPageUrl?: string | null,
+      name?: string | null,
+      protocol?: string | null,
+      type?: string | null,
+      updatedAt?: string | null,
+      homePageUrl?: string | null,
+      externalId?: string | null
+    } | {
+      _links?: Record<string, {
+        href?: string | null
+      }> | null,
+      accessControl?: {
+        role?: {
+          type?: string | null
+        } | null,
+        group?: {
+          type?: string | null,
+          groups?: {
+            id?: string | null
+          }[] | null
+        } | null
+      } | null,
+      createdAt?: string | null,
+      description?: string | null,
+      enabled?: boolean | null,
+      environment?: {
+        id?: string | null
+      } | null,
+      hiddenFromAppPortal?: boolean | null,
+      icon?: {
+        id?: string | null,
+        href?: string | null
+      } | null,
+      id?: string | null,
+      loginPageUrl?: string | null,
+      name?: string | null,
+      protocol?: string | null,
+      type?: string | null,
+      updatedAt?: string | null,
+      pkceEnforcement?: string | null,
+      tokenEndpointAuthMethod?: string | null,
+      applyDefaultTheme?: boolean | null,
+      logoutType?: string | null
+    } | {
+      _links?: Record<string, {
+        href?: string | null
+      }> | null,
+      accessControl?: {
+        role?: {
+          type?: string | null
+        } | null,
+        group?: {
+          type?: string | null,
+          groups?: {
+            id?: string | null
+          }[] | null
+        } | null
+      } | null,
+      createdAt?: string | null,
+      description?: string | null,
+      enabled?: boolean | null,
+      environment?: {
+        id?: string | null
+      } | null,
+      hiddenFromAppPortal?: boolean | null,
+      icon?: {
+        id?: string | null,
+        href?: string | null
+      } | null,
+      id?: string | null,
+      loginPageUrl?: string | null,
+      name?: string | null,
+      protocol?: string | null,
+      type?: string | null,
+      updatedAt?: string | null,
+      pkceEnforcement?: string | null,
+      tokenEndpointAuthMethod?: string | null,
+      enableDefaultThemeFooter?: boolean | null,
+      applyDefaultTheme?: boolean | null,
+      logoutType?: string | null,
+      manageDevicesViaMyAccountEnabled?: boolean | null
+    } | {
+      pkceEnforcement?: string | null,
+      tokenEndpointAuthMethod?: string | null
+    }
+  )[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listIdentityProviders
+
+`keys.listIdentityProviders`
+
+Returns the list of SAML identity providers associated with the specified key. To associate a key with a SAML identity provider, specify the key ID in the `spSigning.key.id` property when creating or updating the identity provider. Refer to Create identity provider (SAML) and Update identity provider. Needs the PingOne permission `certmgt:read:key`.
+
+**Risk:** `read`
+
+```ts
+await corsair.pingone.api.keys.listIdentityProviders({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', keyID: '383c479b-cdb6-589f-b524-6756fcabb841' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `keyID` | `string` | Yes | The ID of the key. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `_embedded` | `object \| null` | No | — |
+| `size` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  environment?: {
+    href?: string | null
+  } | null,
+  self?: {
+    href?: string | null
+  } | null,
+  key?: {
+    href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_embedded full type">
+
+```text
+{
+  idps?: {
+    _links?: {
+      self?: {
+        href?: string | null
+      } | null
+    } | null,
+    id?: string | null,
+    environment?: {
+      id?: string | null
+    } | null,
+    name?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSubscriptions
+
+`keys.listSubscriptions`
+
+Returns the list of subscriptions associated with the specified key. To associate a key with a subscription, specify the key ID in the `tlsClientAuthKeyPair.id` property when creating or updating a subscription. Refer to Create subscriptions and Update subscription. Needs the PingOne permission `certmgt:read:key`.
+
+**Risk:** `read`
+
+```ts
+await corsair.pingone.api.keys.listSubscriptions({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', keyID: '383c479b-cdb6-589f-b524-6756fcabb841' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `keyID` | `string` | Yes | The ID of the key. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `_embedded` | `object \| null` | No | — |
+| `size` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  environment?: {
+    href?: string | null
+  } | null,
+  self?: {
+    href?: string | null
+  } | null,
+  key?: {
+    href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_embedded full type">
+
+```text
+{
+  subscriptions?: {
+    _links?: {
+      self?: {
+        href?: string | null
+      } | null
+    } | null,
+    id?: string | null,
+    environment?: {
+      id?: string | null
+    } | null,
+    name?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`keys.update`
+
+Updates a property or properties for the current key. You'll get an error if you attempt to update a key having a `status` of EXPIRED. Needs the PingOne permission `certmgt:update:key`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pingone.api.keys.update({
+	environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04',
+	keyID: '383c479b-cdb6-589f-b524-6756fcabb841',
+	default: true,
+	usageType: 'SIGNING',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `keyID` | `string` | Yes | The ID of the key. |
+| `default` | `boolean` | Yes | Specifies whether this is the default key for the specified environment. |
+| `usageType` | `ENCRYPTION \| SIGNING \| SSL/TLS \| ISSUANCE \| OUTBOUND_MTLS` | Yes | Specifies how the certificate is used. Options are `ENCRYPTION`, `SIGNING`, `SSL/TLS`, `ISSUANCE`, `OUTBOUND_MTLS`. `ISSUANCE` keys are used as part of another key's trust chain, and are used to sign other keys. Certificate Revocation Lists (CRL) are published against these keys. `SSL/TLS` keys are used to protect internet protocol domains (such as, a [Custom Domain](https://apidocs.pingidentity.com/pingone/platform/v1/api/#custom-domains) you've configured in PingOne). `OUTBOUND_MTLS` keys are used to enable mutual TLS (mTLS) authentication with a subscription service. |
+| `issuerDN` | `string` | No | Specifies the distinguished name of the certificate issuer. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `algorithm` | `string \| null` | No | Specifies the key algorithm. Options are `RSA`, `EC`, and `UNKNOWN`. |
+| `createdAt` | `string \| null` | No | The time the resource was created. |
+| `default` | `boolean \| null` | No | Specifies whether this is the default key for the specified environment. |
+| `environment` | `object \| null` | No | — |
+| `expiresAt` | `string \| null` | No | The time the key resource expires. |
+| `id` | `string \| null` | No | Specifies the resource’s unique identifier. |
+| `issuerDN` | `string \| null` | No | Specifies the distinguished name of the certificate issuer. |
+| `keyLength` | `number \| null` | No | The key length. For RSA keys, options are `2048`, `3072`, `4096`, and `7680`. For elliptical curve (EC) keys, options are `224`, `256`, `384`, and `521`. |
+| `name` | `string \| null` | No | Specifies the resource name. |
+| `organization` | `object \| null` | No | — |
+| `serialNumber` | `number \| null` | No | Specifies the serial number of the key or certificate. PingOne sends it as a JSON integer longer than JavaScript holds exactly, so its last digits can round. |
+| `signatureAlgorithm` | `string \| null` | No | Specifies the signature algorithm of the key. For RSA keys, options are `SHA256withRSA`, `SHA384withRSA` and `SHA512withRSA`. For elliptical curve (EC) keys, options are `SHA256withECDSA`, `SHA384withECDSA`, and `SHA512withECDSA` |
+| `startsAt` | `string \| null` | No | The time the validity period starts. |
+| `status` | `string \| null` | No | Specifies the status of the key. Options are `VALID`, `EXPIRING`, `EXPIRED`, `NOT_YET_VALID`, and `REVOKED`. |
+| `subjectDN` | `string \| null` | No | Specifies the distinguished name of the subject being secured. |
+| `usageType` | `string \| null` | No | Specifies how the certificate is used. Options are `ENCRYPTION`, `SIGNING`, `SSL/TLS`, `ISSUANCE`, `OUTBOUND_MTLS`. `ISSUANCE` keys are used as part of another key's trust chain, and are used to sign other keys. Certificate Revocation Lists (CRL) are published against these keys. `SSL/TLS` keys are used to protect internet protocol domains (such as, a [Custom Domain](https://apidocs.pingidentity.com/pingone/platform/v1/api/#custom-domains) you've configured in PingOne). `OUTBOUND_MTLS` keys are used to enable mutual TLS (mTLS) authentication with a subscription service. |
+| `validityPeriod` | `number \| null` | No | Specifies the number of days the key is valid. |
+| `customCRL` | `string \| null` | No | A URL string of a custom Certificate Revokation List endpoint. Used for certificates of type `ISSUANCE`. |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="environment full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="organization full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

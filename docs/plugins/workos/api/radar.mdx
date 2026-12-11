@@ -1,0 +1,359 @@
+---
+title: "WorkOS API: Radar"
+sidebarTitle: "Radar"
+description: "WorkOS API reference for Radar: 5 `workos.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [WorkOS API reference](/plugins/workos/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## attempts.create
+
+`radar.attempts.create`
+
+Create an attempt (POST /radar/attempts).
+
+**Risk:** `write`
+
+```ts
+await corsair.workos.api.radar.attempts.create({
+	ip_address: '49.78.240.97',
+	user_agent: 'Mozilla/5.0',
+	email: 'ada@checkout.test',
+	auth_method: 'Password',
+	action: 'sign-up',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ip_address` | `string` | Yes | The IP address of the request to assess. |
+| `user_agent` | `string` | Yes | The user agent string of the request to assess. |
+| `email` | `string` | Yes | The email address of the user making the request. |
+| `auth_method` | `Password \| Passkey \| Authenticator \| SMS_OTP \| Email_OTP \| Social \| SSO \| Other` | Yes | The authentication method being used. |
+| `action` | `sign-up \| sign-in` | Yes | The action being performed. |
+| `signals_id` | `string` | No | An optional Radar signals ID for the request. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `verdict` | `string \| null` | No | The verdict of the risk assessment. |
+| `reason` | `string \| null` | No | A human-readable reason for the verdict. |
+| `attempt_id` | `string \| null` | No | Unique identifier of the authentication attempt. |
+| `control` | `string \| null` | No | The Radar control that triggered the verdict. Only present if the verdict is `block` or `challenge`. |
+| `blocklist_type` | `string \| null` | No | The type of blocklist entry that triggered the verdict. Only present if the control is `restriction`. |
+
+
+
+---
+
+## attempts.replace
+
+`radar.attempts.replace`
+
+Update a Radar attempt.
+
+**Risk:** `write`
+
+```ts
+await corsair.workos.api.radar.attempts.replace({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unique identifier of the Radar attempt to update. |
+| `challenge_status` | `success` | No | Set to `"success"` to mark the challenge as completed. |
+| `attempt_status` | `success` | No | Set to `"success"` to mark the authentication attempt as successful. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | WorkOS accepted the call; it answered with no body. |
+
+
+
+---
+
+## detections.get
+
+`radar.detections.get`
+
+Get a Radar detection.
+
+**Risk:** `read`
+
+```ts
+await corsair.workos.api.radar.detections.get({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unique ID of the Radar detection. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | Distinguishes the Radar detection object. |
+| `id` | `string \| null` | No | The unique ID of the detection. |
+| `attempt_id` | `string \| null` | No | The ID of the authentication attempt. |
+| `control` | `string \| null` | No | The Radar control that determined the verdict. |
+| `verdict` | `string \| null` | No | The verdict Radar reached for the attempt. |
+| `challenge_type` | `string \| null \| null` | No | The challenge Radar issued, if the verdict is `challenge`. |
+| `evidence` | `object \| null` | No | Why Radar fired. `null` for detections recorded before evidence was captured. |
+| `ip_address` | `string \| null` | No | The IP address of the attempt. |
+| `location` | `object \| null` | No | Where the IP address is located. |
+| `user_agent` | `string \| null` | No | The user agent of the attempt. |
+| `email` | `string \| null` | No | The email address used in the attempt. |
+| `user_id` | `string \| null \| null` | No | The ID of the user, if one exists. |
+| `action` | `string \| null \| null` | No | Whether the attempt was a sign-up or a sign-in, as on the `authentication.radar_risk_detected` event. `null` if unknown. |
+| `auth_method` | `string \| null \| null` | No | The authentication method used for the attempt. |
+| `created_at` | `string \| null` | No | An ISO 8601 timestamp. |
+| `updated_at` | `string \| null` | No | An ISO 8601 timestamp. |
+
+<AccordionGroup>
+<Accordion title="evidence full type">
+
+```text
+{
+  summary?: string | null,
+  allowed_by?: {
+    list_id?: string | null,
+    list?: {
+      type?: string | null,
+      action?: string | null | null,
+      name?: string | null | null,
+      workos_managed?: boolean | null
+    } | null | null,
+    entry?: string | null
+  } | null
+}& (
+  {
+    control?: string | null,
+    details?: {
+      signals?: {
+        signal?: string | null,
+        action?: string | null
+      }[] | null,
+      decided_by?: string | null,
+      ip_risk?: string[] | null,
+      email_pattern?: string[] | null,
+      browser_signals?: string[] | null,
+      ip_sign_ups?: {
+        count?: number | null,
+        window_minutes?: number | null
+      } | null,
+      domain_sign_ups?: {
+        root_domain?: string | null,
+        count?: number | null
+      } | null
+    } | null
+  } | {
+    control?: string | null,
+    details?: {
+      attempts?: number | null,
+      window_minutes?: number | null,
+      matched_on?: string | null
+    } | null
+  } | {
+    control?: string | null,
+    details?: {
+      list_id?: string | null,
+      list?: {
+        type?: string | null,
+        action?: string | null | null,
+        name?: string | null | null,
+        workos_managed?: boolean | null
+      } | null | null,
+      also_matched_list_ids?: string[] | null,
+      also_matched_lists?: (
+        {
+          type?: string | null,
+          action?: string | null | null,
+          name?: string | null | null,
+          workos_managed?: boolean | null
+        } | null
+      )[] | null,
+      matched_domain?: string | null
+    } | null
+  } | {
+    control?: string | null,
+    details?: {
+      previous?: {
+        attempt_id?: string | null,
+        ip_address?: string | null,
+        user_agent?: string | null | null,
+        location?: {
+          city?: string | null | null,
+          country?: string | null | null
+        } | null,
+        created_at?: string | null
+      } | null,
+      distance_km?: number | null,
+      speed_km_per_s?: number | null
+    } | null
+  } | {
+    control?: string | null,
+    details?: {
+    }& (
+      {
+        matched_on?: string | null,
+        prior_sign_ups?: number | null,
+        window_days?: number | null
+      } | {
+        matched_on?: string | null,
+        matched_user_id?: string | null
+      }
+    ) | null
+  } | {
+    control?: string | null,
+    details?: {
+      last_activity_at?: string | null | null
+    } | null
+  } | {
+    control?: string | null,
+    details?: {
+      previous_device?: {
+        attempt_id?: string | null,
+        ip_address?: string | null,
+        user_agent?: string | null | null,
+        location?: {
+          city?: string | null | null,
+          country?: string | null | null
+        } | null,
+        created_at?: string | null
+      } | null | null
+    } | null
+  } | {
+    control?: string | null,
+    details?: {
+    }& (
+      {
+        type?: string | null,
+        list_id?: string | null,
+        list?: {
+          type?: string | null,
+          action?: string | null | null,
+          name?: string | null | null,
+          workos_managed?: boolean | null
+        } | null | null,
+        entry?: string | null
+      } | {
+        type?: string | null
+      } | {
+        type?: string | null
+      } | {
+        type?: string | null,
+        trigger?: string | null,
+        phone_country?: string | null,
+        line_type?: string | null,
+        masked_phone_number?: string | null
+      }
+    ) | null
+  }
+) | null | null
+```
+</Accordion>
+
+<Accordion title="location full type">
+
+```text
+{
+  city?: string | null | null,
+  country?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## lists.create
+
+`radar.lists.create`
+
+Add an entry to a Radar list.
+
+**Risk:** `write`
+
+```ts
+await corsair.workos.api.radar.lists.create({ type: 'ip_address', action: 'block', entry: '198.51.100.42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `ip_address \| domain \| email \| device \| user_agent \| device_fingerprint \| country` | Yes | The type of the Radar list (e.g. ip_address, domain, email). |
+| `action` | `block \| allow` | Yes | The list action indicating whether to add the entry to the allow or block list. |
+| `entry` | `string` | Yes | The value to add to the list. Must match the format of the list type (e.g. a valid IP address for `ip_address`, a valid email for `email`). |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  message?: string | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## lists.delete
+
+`radar.lists.delete`
+
+Remove an entry from a Radar list.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.workos.api.radar.lists.delete({ type: 'ip_address', action: 'block', entry: '198.51.100.42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `ip_address \| domain \| email \| device \| user_agent \| device_fingerprint \| country` | Yes | The type of the Radar list (e.g. ip_address, domain, email). |
+| `action` | `block \| allow` | Yes | The list action indicating whether to remove the entry from the allow or block list. |
+| `entry` | `string` | Yes | The value to remove from the list. Must match an existing entry. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | WorkOS accepted the call; it answered with no body. |
+
+
+
+---
+

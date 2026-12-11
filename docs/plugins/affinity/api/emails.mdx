@@ -1,0 +1,111 @@
+---
+title: "Affinity API: Emails"
+sidebarTitle: "Emails"
+description: "Affinity API reference for Emails: 1 `affinity.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Affinity API reference](/plugins/affinity/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`emails.list`
+
+Paginate through all emails in Affinity. Returns basic information about the email interaction and its participants. Will only return emails or subject lines that the current authenticated user has permission to see. This endpoint returns only metadata such as the subject, participants, and timestamps. To get the body of an email, use `GET /v2/emails/{emailId}` with `includes=body`. If the authenticated user does not have permission to see an email's subject, the `subject` field is obfuscated and returned as `********` rather than the actual subject line.
+
+**Risk:** `read`
+
+```ts
+await corsair.affinity.api.emails.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Cursor for the next or previous page |
+| `limit` | `number` | No | Number of items to include in the page |
+| `filter` | `string` | No | Filter options |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | A page of Email results |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  sentAt?: string | null,
+  loggingType?: string | null,
+  direction?: string | null,
+  subject?: string | null | null,
+  createdAt?: string | null,
+  updatedAt?: string | null | null,
+  from?: {
+    emailAddress?: string | null | null,
+    person?: {
+      id?: number | null,
+      firstName?: string | null | null,
+      lastName?: string | null | null,
+      primaryEmailAddress?: string | null | null,
+      type?: string | null
+    } | null | null
+  } | null,
+  toParticipantsPreview?: {
+    data?: {
+      emailAddress?: string | null | null,
+      person?: {
+        id?: number | null,
+        firstName?: string | null | null,
+        lastName?: string | null | null,
+        primaryEmailAddress?: string | null | null,
+        type?: string | null
+      } | null | null
+    }[] | null,
+    totalCount?: number | null
+  } | null,
+  ccParticipantsPreview?: {
+    data?: {
+      emailAddress?: string | null | null,
+      person?: {
+        id?: number | null,
+        firstName?: string | null | null,
+        lastName?: string | null | null,
+        primaryEmailAddress?: string | null | null,
+        type?: string | null
+      } | null | null
+    }[] | null,
+    totalCount?: number | null
+  } | null,
+  body?: {
+    html?: string | null,
+    text?: string | null | null
+  } | null | null,
+  bodyUnavailableReason?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  prevUrl?: string | null | null,
+  nextUrl?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

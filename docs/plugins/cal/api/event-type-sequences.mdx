@@ -1,0 +1,471 @@
+---
+title: "Cal.com API: Event Type Sequences"
+sidebarTitle: "Event Type Sequences"
+description: "Cal.com API reference for Event Type Sequences: 3 `cal.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Cal.com API reference](/plugins/cal/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## book
+
+`eventTypeSequences.book`
+
+Book a sequence. Books every segment of the sequence back to back from `start`, all or nothing: either each segment gets its own booking with hosts free for its window, or nothing is written.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.cal.api.eventTypeSequences.book({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uid` | `string` | Yes | The sequence's `uid`. |
+| `idempotencyKey` | `string` | No | A stable key to replay the same sequence booking without creating another one. |
+| `start` | `string` | Yes | When the first segment starts, as an RFC 3339 date-time with an offset (`Z` or `±HH:MM`), as `GET /v2/event-type-sequences/{uid}/slots` returns it. A day that doesn't exist, such as February 31, is refused. The other segments follow back to back. |
+| `attendee` | `object` | Yes | — |
+| `bookingFieldsResponses` | `object` | No | Answers to the sequence's `bookingFields`, keyed by their `slug`. A `null` answer is read as an empty one, as on `/v2/bookings`. Each segment receives only the answers to its own event type's questions. Guests are added through a `guests` field when a segment asks for one; name and email come from `attendee`. |
+| `emailVerificationCode` | `string` | No | The code sent to the booker's email, required when any segment's event type asks the booker to verify their email. One code is checked for every such segment. |
+
+<AccordionGroup>
+<Accordion title="attendee full type">
+
+```text
+{
+  name: string,
+  email: string,
+  timeZone: string,
+  language?: ar | ca | de | es | eu | he | id | ja | lv | pl | ro | sr | th | vi | az | cs | el | es-419 | fi | hr | it | km | nl | pt | ru | sv | tr | zh-CN | bg | da | en | et | fr | hu | iw | ko | no | pt-BR | sk | sl | ta | uk | zh-TW | bn,
+  phoneNumber?: string
+}
+```
+</Accordion>
+
+<Accordion title="bookingFieldsResponses full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success \| string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  uid?: string | null,
+  start?: string | null,
+  end?: string | null,
+  segments?: (
+    {
+      position?: number | null,
+      bookingUid?: string | null,
+      title?: string | null,
+      status?: accepted | pending | cancelled | rejected | awaiting_host | string | null,
+      start?: string | null,
+      end?: string | null,
+      hosts?: (
+        {
+          name?: string | null | null
+        } | null
+      )[] | null
+    } | null
+  )[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`eventTypeSequences.get`
+
+Get a sequence's booking page. What a booker sees before booking the sequence: its segments in order, who each collective segment is with, and the questions asked once for the whole sequence. A sequence that can't be booked right now is not found.
+
+**Risk:** `read`
+
+```ts
+await corsair.cal.api.eventTypeSequences.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uid` | `string` | Yes | The sequence's `uid`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success \| string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  uid?: string | null,
+  title?: string | null,
+  description?: string | null | null,
+  totalLengthMinutes?: number | null,
+  segments?: (
+    {
+      position?: number | null,
+      title?: string | null,
+      lengthMinutes?: number | null,
+      schedulingType?: collective | roundRobin | string | null,
+      fixedHosts?: (
+        {
+          name?: string | null | null,
+          avatarUrl?: string | null | null
+        } | null
+      )[] | null
+    } | null
+  )[] | null,
+  bookingFields?: (
+    {
+      field?: string | null,
+      slug?: string | null,
+      variant?: fullName | string | null,
+      label?: string | null,
+      placeholder?: string | null,
+      disableOnPrefill?: boolean | null
+    } | {
+      field?: string | null,
+      slug?: string | null,
+      variant?: splitName | string | null,
+      firstNameLabel?: string | null,
+      firstNamePlaceholder?: string | null,
+      lastNameLabel?: string | null,
+      lastNamePlaceholder?: string | null,
+      lastNameRequired?: boolean | null,
+      disableOnPrefill?: boolean | null
+    } | {
+      required?: boolean | null,
+      hidden?: boolean | null,
+      label?: string | null,
+      placeholder?: string | null,
+      disableOnPrefill?: boolean | null,
+      field?: string | null,
+      slug?: string | null,
+      excludeEmails?: (string | null)[] | null,
+      requireEmails?: (string | null)[] | null
+    } | {
+      field?: string | null,
+      slug?: string | null,
+      label?: string | null
+    } | {
+      required?: boolean | null,
+      hidden?: boolean | null,
+      label?: string | null,
+      placeholder?: string | null,
+      disableOnPrefill?: boolean | null,
+      field?: string | null,
+      slug?: string | null
+    } | {
+      required?: boolean | null,
+      hidden?: boolean | null,
+      label?: string | null,
+      placeholder?: string | null,
+      disableOnPrefill?: boolean | null,
+      field?: string | null,
+      slug?: string | null
+    } | {
+      required?: boolean | null,
+      hidden?: boolean | null,
+      label?: string | null,
+      placeholder?: string | null,
+      disableOnPrefill?: boolean | null,
+      field?: string | null,
+      slug?: string | null
+    } | {
+      required?: boolean | null,
+      hidden?: boolean | null,
+      label?: string | null,
+      placeholder?: string | null,
+      disableOnPrefill?: boolean | null,
+      field?: string | null,
+      slug?: string | null
+    } | {
+      required?: boolean | null,
+      hidden?: boolean | null,
+      label?: string | null,
+      placeholder?: string | null,
+      disableOnPrefill?: boolean | null,
+      field?: string | null,
+      slug?: string | null
+    } | {
+      required?: boolean | null,
+      hidden?: boolean | null,
+      label?: string | null,
+      placeholder?: string | null,
+      disableOnPrefill?: boolean | null,
+      field?: string | null,
+      slug?: string | null
+    } | {
+      required?: boolean | null,
+      hidden?: boolean | null,
+      label?: string | null,
+      placeholder?: string | null,
+      disableOnPrefill?: boolean | null,
+      field?: string | null,
+      slug?: string | null
+    } | {
+      field?: string | null,
+      slug?: string | null,
+      label?: string | null,
+      required?: boolean | null,
+      hidden?: boolean | null,
+      placeholder?: string | null,
+      disableOnPrefill?: boolean | null,
+      showWhen?: {
+        fieldSlug?: string | null,
+        anyOf?: (string | null)[] | null
+      } | null,
+      type?: email | string | null,
+      excludeEmails?: (string | null)[] | null,
+      requireEmails?: (string | null)[] | null
+    } | {
+      field?: string | null,
+      slug?: string | null,
+      label?: string | null,
+      required?: boolean | null,
+      hidden?: boolean | null,
+      placeholder?: string | null,
+      disableOnPrefill?: boolean | null,
+      showWhen?: {
+        fieldSlug?: string | null,
+        anyOf?: (string | null)[] | null
+      } | null,
+      type?: phone | string | null
+    } | {
+      field?: string | null,
+      slug?: string | null,
+      label?: string | null,
+      required?: boolean | null,
+      hidden?: boolean | null,
+      placeholder?: string | null,
+      disableOnPrefill?: boolean | null,
+      showWhen?: {
+        fieldSlug?: string | null,
+        anyOf?: (string | null)[] | null
+      } | null,
+      type?: address | string | null
+    } | {
+      field?: string | null,
+      slug?: string | null,
+      label?: string | null,
+      required?: boolean | null,
+      hidden?: boolean | null,
+      placeholder?: string | null,
+      disableOnPrefill?: boolean | null,
+      showWhen?: {
+        fieldSlug?: string | null,
+        anyOf?: (string | null)[] | null
+      } | null,
+      type?: shortText | string | null
+    } | {
+      field?: string | null,
+      slug?: string | null,
+      label?: string | null,
+      required?: boolean | null,
+      hidden?: boolean | null,
+      placeholder?: string | null,
+      disableOnPrefill?: boolean | null,
+      showWhen?: {
+        fieldSlug?: string | null,
+        anyOf?: (string | null)[] | null
+      } | null,
+      type?: number | string | null
+    } | {
+      field?: string | null,
+      slug?: string | null,
+      label?: string | null,
+      required?: boolean | null,
+      hidden?: boolean | null,
+      placeholder?: string | null,
+      disableOnPrefill?: boolean | null,
+      showWhen?: {
+        fieldSlug?: string | null,
+        anyOf?: (string | null)[] | null
+      } | null,
+      type?: longText | string | null,
+      minLength?: number | null,
+      maxLength?: number | null
+    } | {
+      field?: string | null,
+      slug?: string | null,
+      label?: string | null,
+      required?: boolean | null,
+      hidden?: boolean | null,
+      placeholder?: string | null,
+      disableOnPrefill?: boolean | null,
+      showWhen?: {
+        fieldSlug?: string | null,
+        anyOf?: (string | null)[] | null
+      } | null,
+      options?: (string | null)[] | null,
+      type?: select | string | null
+    } | {
+      field?: string | null,
+      slug?: string | null,
+      label?: string | null,
+      required?: boolean | null,
+      hidden?: boolean | null,
+      placeholder?: string | null,
+      disableOnPrefill?: boolean | null,
+      showWhen?: {
+        fieldSlug?: string | null,
+        anyOf?: (string | null)[] | null
+      } | null,
+      options?: (string | null)[] | null,
+      type?: multiSelect | string | null
+    } | {
+      field?: string | null,
+      slug?: string | null,
+      label?: string | null,
+      required?: boolean | null,
+      hidden?: boolean | null,
+      placeholder?: string | null,
+      disableOnPrefill?: boolean | null,
+      showWhen?: {
+        fieldSlug?: string | null,
+        anyOf?: (string | null)[] | null
+      } | null,
+      type?: multiEmail | string | null
+    } | {
+      field?: string | null,
+      slug?: string | null,
+      label?: string | null,
+      required?: boolean | null,
+      hidden?: boolean | null,
+      placeholder?: string | null,
+      disableOnPrefill?: boolean | null,
+      showWhen?: {
+        fieldSlug?: string | null,
+        anyOf?: (string | null)[] | null
+      } | null,
+      options?: (string | null)[] | null,
+      type?: checkboxGroup | string | null
+    } | {
+      field?: string | null,
+      slug?: string | null,
+      label?: string | null,
+      required?: boolean | null,
+      hidden?: boolean | null,
+      placeholder?: string | null,
+      disableOnPrefill?: boolean | null,
+      showWhen?: {
+        fieldSlug?: string | null,
+        anyOf?: (string | null)[] | null
+      } | null,
+      options?: (string | null)[] | null,
+      type?: radioGroup | string | null
+    } | {
+      field?: string | null,
+      slug?: string | null,
+      label?: string | null,
+      required?: boolean | null,
+      hidden?: boolean | null,
+      placeholder?: string | null,
+      disableOnPrefill?: boolean | null,
+      showWhen?: {
+        fieldSlug?: string | null,
+        anyOf?: (string | null)[] | null
+      } | null,
+      type?: checkbox | string | null
+    } | {
+      field?: string | null,
+      slug?: string | null,
+      label?: string | null,
+      required?: boolean | null,
+      hidden?: boolean | null,
+      placeholder?: string | null,
+      disableOnPrefill?: boolean | null,
+      showWhen?: {
+        fieldSlug?: string | null,
+        anyOf?: (string | null)[] | null
+      } | null,
+      type?: url | string | null
+    } | {
+      field?: unknown | string | null,
+      slug?: unknown | string | null,
+      bookingField?: string | null
+    } | null
+  )[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSlots
+
+`eventTypeSequences.listSlots`
+
+Get a sequence's available start times. The times at which the whole sequence can be booked: every segment fits its own hosts, notice and booking window, back to back. Each start time is when the first segment begins.
+
+**Risk:** `read`
+
+```ts
+await corsair.cal.api.eventTypeSequences.listSlots({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uid` | `string` | Yes | The sequence's `uid`. |
+| `start` | `string` | Yes | Time starting from which available slots should be checked. Must be in UTC timezone as ISO 8601 datestring. You can pass date without hours which defaults to start of day or specify hours: 2024-08-13 (will have hours 00:00:00 aka at very beginning of the date) or you can specify hours manually like 2024-08-13T09:00:00Z |
+| `end` | `string` | Yes | Time until which available slots should be checked. Must be in UTC timezone as ISO 8601 datestring. You can pass date without hours which defaults to end of day or specify hours: 2024-08-20 (will have hours 23:59:59 aka at the very end of the date) or you can specify hours manually like 2024-08-20T18:00:00Z |
+| `timeZone` | `string` | No | Time zone in which the available slots should be returned. Defaults to UTC. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success \| string \| null` | No | — |
+| `data` | `object \| null` | No | Start times at which every segment fits back to back, grouped by day (`YYYY-MM-DD`) in the requested time zone. Each start is when the first segment begins. Empty for a sequence that can't be booked right now. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

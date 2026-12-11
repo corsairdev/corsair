@@ -1,0 +1,43 @@
+---
+title: "HiBob API: Schedule Cancellation"
+sidebarTitle: "Schedule Cancellation"
+description: "HiBob API reference for Schedule Cancellation: 1 `hibob.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [HiBob API reference](/plugins/hibob/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`scheduleCancellation.create`
+
+&lt;p&gt;Schedules the cancellation of one or more positions. This endpoint automatically unassigns any employees connected to the position openings before cancellation.&lt;/p&gt; &lt;p&gt;&lt;strong&gt;Note:&lt;/strong&gt;&lt;/p&gt; &lt;ul&gt; &lt;li&gt;Cancellation date is optional. If provided, Positions are scheduled to be cancelled at &lt;strong&gt;12:00 AM (midnight)&lt;/strong&gt; on the specified date. Otherwise, they are cancelled immediately.&lt;/li&gt; &lt;li&gt;If scheduled for a future date, the position and its openings will remain in status &lt;strong&gt;"Cancelled soon"&lt;/strong&gt; until cancelled.&lt;/li&gt; &lt;li&gt;After cancellation, the status will change to &lt;strong&gt;"Cancelled"&lt;/strong&gt;.&lt;/li&gt; &lt;li&gt;If a position is `filled`, the employees assigned to the openings will be automatically unassigned before cancellation.&lt;/li&gt; &lt;/ul&gt; &lt;p&gt;&lt;strong&gt;Limitations:&lt;/strong&gt;&lt;/p&gt; &lt;ul&gt; &lt;li&gt;Positions that are already canceled cannot be scheduled for cancellation again.&lt;/li&gt; &lt;/ul&gt;
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hibob.api.scheduleCancellation.create({
+	positionIds: [1],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `positionIds` | `number[]` | Yes | A list of position IDs to be cancelled. To retrieve position IDs, use the &lt;a href="/reference/post_objects-position-search"&gt;Position Search endpoint&lt;/a&gt;. |
+| `cancellationDate` | `string \| null` | No | The date on which the positions should be cancelled (optional). If provided, cancellation will occur at 12:00 AM (midnight) on the specified date. Otherwise, the date defaults to today and the cancellation occurs immediately. In this case, there is no "Cancelled Soon" status; the position goes straight to "Cancelled". |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | HiBob accepted the call; it answered with no body. |
+
+
+
+---
+

@@ -1,0 +1,310 @@
+---
+title: "EODHD API: Real Estate"
+sidebarTitle: "Real Estate"
+description: "EODHD API reference for Real Estate: 4 `eodhd.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [EODHD API reference](/plugins/eodhd/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getRealEstateCountries
+
+`realEstate.getRealEstateCountries`
+
+List covered real estate countries.
+
+**Risk:** `read`
+
+```ts
+await corsair.eodhd.api.realEstate.getRealEstateCountries({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sort` | `code \| -code \| name \| -name` | No | Sort order for the returned countries. |
+| `pageOffset` | `number` | No | Pagination offset (records to skip). |
+| `pageLimit` | `number` | No | Number of records per page. Default 50, maximum 500. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  total?: number | null,
+  offset?: number | null,
+  limit?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  code?: string | null,
+  name?: string | null,
+  has_spp?: boolean | null,
+  has_dpp?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  next?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getRealEstateDetailedPrices
+
+`realEstate.getRealEstateDetailedPrices`
+
+Get detailed real estate property prices.
+
+**Risk:** `read`
+
+```ts
+await corsair.eodhd.api.realEstate.getRealEstateDetailedPrices({ code: 'US' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `string` | Yes | Country code (ISO Alpha-2, case-insensitive), e.g. 'AE'. |
+| `filterArea` | `string` | No | BIS covered-area dimension code. |
+| `filterPropertyType` | `string` | No | Property type dimension code. |
+| `filterVintage` | `string` | No | Vintage (new / existing / all) dimension code. |
+| `filterFreq` | `Q \| A \| M \| H` | No | Series frequency. |
+| `filterFrom` | `string` | No | Start period; format follows the series frequency (e.g. '2020-01' or '2020-Q1'). |
+| `filterTo` | `string` | No | End period; format follows the series frequency (e.g. '2020-01' or '2020-Q1'). |
+| `sort` | `period \| -period \| value \| -value` | No | Sort order for the returned series. |
+| `pageOffset` | `number` | No | Pagination offset (records to skip). |
+| `pageLimit` | `number` | No | Number of records per page. Default 50, maximum 500. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  country_code?: string | null,
+  source?: string | null,
+  dataset?: string | null,
+  total?: number | null,
+  offset?: number | null,
+  limit?: number | null,
+  filters?: {
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  period?: string | null,
+  value?: number | null,
+  frequency?: string | null,
+  covered_area?: string | null,
+  covered_area_label?: string | null,
+  property_type?: string | null,
+  property_type_label?: string | null,
+  vintage?: string | null,
+  vintage_label?: string | null,
+  unit_measure?: string | null,
+  unit_measure_label?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  next?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getRealEstateDetailedSeries
+
+`realEstate.getRealEstateDetailedSeries`
+
+List available detailed real estate series.
+
+**Risk:** `read`
+
+```ts
+await corsair.eodhd.api.realEstate.getRealEstateDetailedSeries({ code: 'US' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `string` | Yes | Country code (ISO Alpha-2, case-insensitive), e.g. 'US'. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  country_code?: string | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  covered_area?: string | null,
+  covered_area_label?: string | null,
+  property_type?: string | null,
+  property_type_label?: string | null,
+  vintage?: string | null,
+  vintage_label?: string | null,
+  compiling_org?: string | null,
+  priced_unit?: string | null,
+  seasonal_adj?: string | null,
+  unit_measure?: string | null,
+  unit_measure_label?: string | null | null,
+  title?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getRealEstateSelectedPrices
+
+`realEstate.getRealEstateSelectedPrices`
+
+Get selected real estate property prices.
+
+**Risk:** `read`
+
+```ts
+await corsair.eodhd.api.realEstate.getRealEstateSelectedPrices({ code: 'US' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `string` | Yes | Country code (ISO Alpha-2, case-insensitive), e.g. 'US'. |
+| `filterType` | `nominal \| real` | No | Price basis. |
+| `filterMetric` | `index \| yoy` | No | Metric representation. |
+| `filterFrom` | `string` | No | Start period in 'YYYY-Qn' format (e.g. '2020-Q1'). |
+| `filterTo` | `string` | No | End period in 'YYYY-Qn' format (e.g. '2020-Q1'). |
+| `sort` | `period \| -period \| value \| -value` | No | Sort order for the returned series. |
+| `pageOffset` | `number` | No | Pagination offset (records to skip). |
+| `pageLimit` | `number` | No | Number of records per page. Default 50, maximum 500. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  country_code?: string | null,
+  country_name?: string | null,
+  type?: string | null,
+  metric?: string | null,
+  base_year?: string | null,
+  frequency?: string | null,
+  source?: string | null,
+  total?: number | null,
+  from?: string | null | null,
+  to?: string | null | null,
+  offset?: number | null,
+  limit?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  period?: string | null,
+  value?: number | null,
+  type?: string | null,
+  metric?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  next?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

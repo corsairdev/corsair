@@ -1,0 +1,317 @@
+---
+title: "CoinGecko API: Contracts"
+sidebarTitle: "Contracts"
+description: "CoinGecko API reference for Contracts: 3 `coingecko.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [CoinGecko API reference](/plugins/coingecko/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`contracts.get`
+
+Query all the metadata (image, websites, socials, description, contract address, etc.) and market data (price, ATH, exchange tickers, etc.) of a coin based on an asset platform and a particular token contract address.
+
+**Risk:** `read`
+
+```ts
+await corsair.coingecko.api.contracts.get({ id: 'ethereum', contract_address: '0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Asset platform ID. *refers to [`/asset_platforms`](/reference/asset-platforms-list). |
+| `contract_address` | `string` | Yes | The contract address of token. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Coin ID |
+| `symbol` | `string \| null` | No | Coin symbol |
+| `name` | `string \| null` | No | Coin name |
+| `web_slug` | `string \| null` | No | Coin web slug |
+| `asset_platform_id` | `string \| null \| null` | No | Coin asset platform ID |
+| `platforms` | `Record<string, string> \| null` | No | Coin asset platform and contract address |
+| `detail_platforms` | `object \| null` | No | Detailed coin asset platform and contract address |
+| `block_time_in_minutes` | `number \| null` | No | Blockchain block time in minutes |
+| `hashing_algorithm` | `string \| null \| null` | No | Blockchain hashing algorithm |
+| `categories` | `string[] \| null` | No | Coin categories |
+| `preview_listing` | `boolean \| null` | No | Preview listing coin |
+| `public_notice` | `string \| null \| null` | No | Public notice |
+| `additional_notices` | `string[] \| null` | No | Additional notices |
+| `has_supply_breakdown` | `boolean \| null` | No | Whether detailed supply breakdown data is available via /coins/supply_breakdown |
+| `localization` | `Record<string, string> \| null` | No | Coin name localization |
+| `description` | `Record<string, string> \| null` | No | Coin description |
+| `links` | `object \| null` | No | Links |
+| `image` | `object \| null` | No | Coin image URL |
+| `country_origin` | `string \| null` | No | Country of origin |
+| `genesis_date` | `string \| null \| null` | No | Genesis date |
+| `contract_address` | `string \| null` | No | Coin contract address |
+| `sentiment_votes_up_percentage` | `number \| null \| null` | No | Sentiment votes up percentage |
+| `sentiment_votes_down_percentage` | `number \| null \| null` | No | Sentiment votes down percentage |
+| `watchlist_portfolio_users` | `number \| null` | No | Number of users watching this coin in portfolio |
+| `market_cap_rank` | `number \| null \| null` | No | Market cap rank |
+| `market_cap_rank_with_rehypothecated` | `number \| null \| null` | No | Market cap rank including rehypothecated tokens |
+| `market_data` | `object \| null` | No | Market data |
+| `status_updates` | `object[] \| null` | No | Status updates |
+| `last_updated` | `string \| null` | No | Last updated timestamp |
+| `tickers` | `object[] \| null` | No | Tickers |
+
+<AccordionGroup>
+<Accordion title="detail_platforms full type">
+
+```text
+Record<string, {
+  decimal_place?: number | null | null,
+  contract_address?: string | null,
+  geckoterminal_url?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  homepage?: string[] | null,
+  whitepaper?: string | null,
+  blockchain_site?: string[] | null,
+  official_forum_url?: string[] | null,
+  chat_url?: string[] | null,
+  announcement_url?: string[] | null,
+  snapshot_url?: string | null | null,
+  twitter_screen_name?: string | null,
+  facebook_username?: string | null,
+  bitcointalk_thread_identifier?: number | null | null,
+  telegram_channel_identifier?: string | null,
+  subreddit_url?: string | null | null,
+  repos_url?: {
+    github?: string[] | null,
+    bitbucket?: string[] | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="image full type">
+
+```text
+{
+  thumb?: string | null,
+  small?: string | null,
+  large?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="market_data full type">
+
+```text
+{
+  current_price?: Record<string, number> | null,
+  total_value_locked?: number | null | null,
+  mcap_to_tvl_ratio?: number | null | null,
+  fdv_to_tvl_ratio?: number | null | null,
+  roi?: {
+    times?: number | null,
+    currency?: string | null,
+    percentage?: number | null
+  } | null | null,
+  ath?: Record<string, number> | null,
+  ath_change_percentage?: Record<string, number> | null,
+  ath_date?: Record<string, string> | null,
+  atl?: Record<string, number> | null,
+  atl_change_percentage?: Record<string, number> | null,
+  atl_date?: Record<string, string> | null,
+  market_cap?: Record<string, number> | null,
+  fully_diluted_valuation?: Record<string, number> | null,
+  market_cap_fdv_ratio?: number | null,
+  market_cap_rank?: number | null | null,
+  outstanding_token_value_usd?: number | null | null,
+  market_cap_rank_with_rehypothecated?: number | null | null,
+  total_volume?: Record<string, number> | null,
+  high_24h?: Record<string, number> | null,
+  low_24h?: Record<string, number> | null,
+  price_change_24h?: number | null,
+  price_change_percentage_24h?: number | null,
+  price_change_percentage_7d?: number | null,
+  price_change_percentage_14d?: number | null,
+  price_change_percentage_30d?: number | null,
+  price_change_percentage_60d?: number | null,
+  price_change_percentage_200d?: number | null,
+  price_change_percentage_1y?: number | null,
+  market_cap_change_24h?: number | null,
+  market_cap_change_percentage_24h?: number | null,
+  price_change_24h_in_currency?: Record<string, number> | null,
+  price_change_percentage_1h_in_currency?: Record<string, number> | null,
+  price_change_percentage_24h_in_currency?: Record<string, number> | null,
+  price_change_percentage_7d_in_currency?: Record<string, number> | null,
+  price_change_percentage_14d_in_currency?: Record<string, number> | null,
+  price_change_percentage_30d_in_currency?: Record<string, number> | null,
+  price_change_percentage_60d_in_currency?: Record<string, number> | null,
+  price_change_percentage_200d_in_currency?: Record<string, number> | null,
+  price_change_percentage_1y_in_currency?: Record<string, number> | null,
+  market_cap_change_24h_in_currency?: Record<string, number> | null,
+  market_cap_change_percentage_24h_in_currency?: Record<string, number> | null,
+  total_supply?: number | null,
+  max_supply?: number | null | null,
+  max_supply_infinite?: boolean | null,
+  circulating_supply?: number | null,
+  outstanding_supply?: number | null | null,
+  last_updated?: string | null,
+  sparkline_7d?: {
+    price?: number[] | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="status_updates full type">
+
+```text
+{
+  description?: string | null,
+  category?: string | null,
+  created_at?: string | null,
+  user?: string | null,
+  user_title?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="tickers full type">
+
+```text
+{
+  base?: string | null,
+  target?: string | null,
+  market?: {
+    name?: string | null,
+    identifier?: string | null,
+    has_trading_incentive?: boolean | null
+  } | null,
+  last?: number | null,
+  volume?: number | null,
+  converted_last?: {
+    btc?: number | null,
+    eth?: number | null,
+    usd?: number | null
+  } | null,
+  converted_volume?: {
+    btc?: number | null,
+    eth?: number | null,
+    usd?: number | null
+  } | null,
+  trust_score?: string | null | null,
+  bid_ask_spread_percentage?: number | null,
+  timestamp?: string | null,
+  last_traded_at?: string | null,
+  last_fetch_at?: string | null,
+  is_anomaly?: boolean | null,
+  is_stale?: boolean | null,
+  trade_url?: string | null,
+  token_info_url?: string | null | null,
+  coin_id?: string | null,
+  target_coin_id?: string | null,
+  coin_mcap_usd?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## marketChart
+
+`contracts.marketChart`
+
+Get the historical chart data including time in UNIX, price, market cap and 24hrs volume based on asset platform and particular token contract address.
+
+**Risk:** `read`
+
+```ts
+await corsair.coingecko.api.contracts.marketChart({
+	id: 'ethereum',
+	contract_address: '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48',
+	vs_currency: 'usd',
+	days: '1',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Asset platform ID. *refers to [`/asset_platforms`](/reference/asset-platforms-list). |
+| `contract_address` | `string` | Yes | The contract address of token. |
+| `vs_currency` | `string` | Yes | Target currency of market data. *refers to [`/simple/supported_vs_currencies`](/reference/simple-supported-currencies). |
+| `days` | `string` | Yes | Data up to number of days ago. You may use any integer or `max` for number of days. |
+| `interval` | `daily \| hourly` | No | Data interval, leave empty for auto granularity. |
+| `precision` | `0 \| 1 \| 2 \| 3 \| 4 \| 5 \| 6 \| 7 \| 8 \| 9 \| 10 \| 11 \| 12 \| 13 \| 14 \| 15 \| 16 \| 17 \| 18 \| full` | No | Decimal place for currency price value. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `prices` | `number[][] \| null` | No | Price data points as [timestamp, price] pairs |
+| `market_caps` | `number[][] \| null` | No | Market cap data points as [timestamp, market_cap] pairs |
+| `total_volumes` | `number[][] \| null` | No | Total volume data points as [timestamp, volume] pairs |
+
+
+
+---
+
+## marketChartRange
+
+`contracts.marketChartRange`
+
+Get the historical chart data within certain time range in UNIX along with price, market cap and 24hrs volume based on asset platform and particular token contract address.
+
+**Risk:** `read`
+
+```ts
+await corsair.coingecko.api.contracts.marketChartRange({
+	id: 'ethereum',
+	contract_address: '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48',
+	vs_currency: 'usd',
+	from: 1776787200,
+	to: 1777564800,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Asset platform ID. *refers to [`/asset_platforms`](/reference/asset-platforms-list). |
+| `contract_address` | `string` | Yes | The contract address of token. |
+| `vs_currency` | `string` | Yes | Target currency of market data. *refers to [`/simple/supported_vs_currencies`](/reference/simple-supported-currencies). |
+| `from` | `number` | Yes | Starting date in UNIX timestamp. |
+| `to` | `number` | Yes | Ending date in UNIX timestamp. |
+| `precision` | `0 \| 1 \| 2 \| 3 \| 4 \| 5 \| 6 \| 7 \| 8 \| 9 \| 10 \| 11 \| 12 \| 13 \| 14 \| 15 \| 16 \| 17 \| 18 \| full` | No | Decimal place for currency price value. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `prices` | `number[][] \| null` | No | Price data points as [timestamp, price] pairs |
+| `market_caps` | `number[][] \| null` | No | Market cap data points as [timestamp, market_cap] pairs |
+| `total_volumes` | `number[][] \| null` | No | Total volume data points as [timestamp, volume] pairs |
+
+
+
+---
+

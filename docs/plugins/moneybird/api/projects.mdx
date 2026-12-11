@@ -1,0 +1,221 @@
+---
+title: "Moneybird API: Projects"
+sidebarTitle: "Projects"
+description: "Moneybird API reference for Projects: 5 `moneybird.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Moneybird API reference](/plugins/moneybird/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`projects.create`
+
+Create a project; the name must be unique within the administration (scope: settings)
+
+**Risk:** `write`
+
+```ts
+await corsair.moneybird.api.projects.create({
+	project: { name: 'Website Relaunch' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `administration_id` | `string \| number` | No | A unique record identifier |
+| `project` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="project full type">
+
+```text
+{
+  name: string,
+  budget?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | A unique record identifier |
+| `name` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `budget` | `number \| null \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`projects.delete`
+
+Deletes a project (scope: settings)
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.moneybird.api.projects.delete({ id: '458026356994737217' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `administration_id` | `string \| number` | No | A unique record identifier |
+| `id` | `string \| number` | Yes | A unique record identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Moneybird accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`projects.get`
+
+Returns information about a project (scope: settings)
+
+**Risk:** `read`
+
+```ts
+await corsair.moneybird.api.projects.get({ id: '458026356994737217' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `administration_id` | `string \| number` | No | A unique record identifier |
+| `id` | `string \| number` | Yes | A unique record identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | A unique record identifier |
+| `name` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `budget` | `number \| null \| null` | No | — |
+
+
+
+---
+
+## list
+
+`projects.list`
+
+List all projects of an administration, one page at a time (scope: settings)
+
+**Risk:** `read`
+
+```ts
+await corsair.moneybird.api.projects.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `administration_id` | `string \| number` | No | A unique record identifier |
+| `filter` | `string` | No | Filters are `key:value` terms separated by commas (e.g. `state:active`). Any filter you pass replaces the defaults below entirely, so include every key you need. Available filters: \| **Filter** \| **Type** \| **Default** \| **Description** \| \| - \| - \| - \| - \| \| state \| `String` \| `active` \| `all`, `active` or `archived`. Combine values with a pipe, e.g. `state:active\|archived` \| |
+| `per_page` | `number \| string` | No | — |
+| `page` | `number \| string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | One page of results. |
+| `next_page` | `number \| null` | Yes | The page to ask for next: set while this page came back full (per_page; 100 when left out), null once it came back short. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  state?: string | null,
+  budget?: number | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`projects.update`
+
+Updates a project (scope: settings)
+
+**Risk:** `write`
+
+```ts
+await corsair.moneybird.api.projects.update({
+	id: '458026356994737217',
+	project: { name: 'Website Relaunch' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `administration_id` | `string \| number` | No | A unique record identifier |
+| `id` | `string \| number` | Yes | A unique record identifier |
+| `project` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="project full type">
+
+```text
+{
+  name: string,
+  budget?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | A unique record identifier |
+| `name` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `budget` | `number \| null \| null` | No | — |
+
+
+
+---
+

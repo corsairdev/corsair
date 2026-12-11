@@ -1,0 +1,287 @@
+---
+title: "Zoho Analytics API: Query Tables"
+sidebarTitle: "Query Tables"
+description: "Zoho Analytics API reference for Query Tables: 4 `zohoanalytics.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zoho Analytics API reference](/plugins/zohoanalytics/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`queryTables.create`
+
+Create Query Table in Zoho Analytics.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoanalytics.api.queryTables.create({
+	workspace_id: '35130000001055707',
+	CONFIG: { queryTableName: 'Zylker Orders', sqlQuery: 'Zylker Orders' },
+	organization_id: '55522777',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | Organization ID. It is shown in the Zoho Analytics UI under Settings &gt; Organisation. |
+| `workspace_id` | `string` | Yes | ID of the workspace. |
+| `CONFIG` | `object` | Yes | Configuration that defines the query table to be created. |
+
+<AccordionGroup>
+<Accordion title="CONFIG full type">
+
+```text
+{
+  queryTableName: string,
+  sqlQuery: string,
+  description?: string,
+  folderId?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | Status of the request. |
+| `summary` | `string \| null` | No | Summary of the action performed. |
+| `data` | `object \| null` | No | JSONObject that holds the identifier of the newly created query table. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  viewId?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDetails
+
+`queryTables.getDetails`
+
+Get Query Table Details.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohoanalytics.api.queryTables.getDetails({ workspace_id: '35130000001055707', querytable_id: '3888833000000114027', organization_id: '55522777' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | Organization ID. It is shown in the Zoho Analytics UI under Settings &gt; Organisation. |
+| `workspace_id` | `string` | Yes | ID of the workspace. |
+| `querytable_id` | `string` | Yes | ID of the query table. Obtained from the Get Query Tables API. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | Status of the request. |
+| `summary` | `string \| null` | No | Summary of the action performed. |
+| `data` | `object \| null` | No | JSONObject that holds the SQL definition, the source views and the derived column schema of the query table. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  viewId?: string | null,
+  viewName?: string | null,
+  viewDesc?: string | null,
+  sqlQuery?: string | null,
+  workspaceId?: string | null,
+  orgId?: string | null,
+  createdTime?: string | null,
+  createdBy?: string | null,
+  createdByName?: string | null,
+  createdByZuId?: string | null,
+  lastDesignModifiedTime?: string | null,
+  lastDesignModifiedBy?: string | null,
+  lastDesignModifiedByName?: string | null,
+  lastDesignModifiedByZuId?: string | null,
+  involvedViews?: {
+    viewId?: string | null,
+    viewName?: string | null,
+    viewType?: string | null
+  }[] | null,
+  columns?: {
+    columnId?: string | null,
+    columnName?: string | null,
+    dataType?: string | null,
+    dataTypeId?: number | null,
+    dataTypeName?: string | null,
+    columnIndex?: number | null,
+    columnDesc?: string | null,
+    columnMaxSize?: number | null,
+    isNullable?: boolean | null,
+    defaultValue?: string | null,
+    pkTableName?: string | null,
+    pkColumnName?: string | null,
+    formulaDisplayName?: string | null,
+    isHidden?: boolean | null,
+    sortedOrder?: number | null,
+    sortedIndex?: number | null,
+    dateFormat?: string | null,
+    durationFormat?: string | null,
+    timeFormat?: string | null,
+    currencyFormat?: string | null,
+    thousandSeparator?: string | null,
+    decimalSeparator?: string | null,
+    decimalPlaces?: number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`queryTables.list`
+
+Get Query Tables in Zoho Analytics.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohoanalytics.api.queryTables.list({ workspace_id: '35130000001055707', organization_id: '55522777' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | Organization ID. It is shown in the Zoho Analytics UI under Settings &gt; Organisation. |
+| `workspace_id` | `string` | Yes | ID of the workspace. |
+| `CONFIG` | `object` | No | Configuration that filters, paginates and sorts the list of query tables. Every key is optional - when the whole configuration is omitted, the full list is returned sorted by name in ascending order. |
+
+<AccordionGroup>
+<Accordion title="CONFIG full type">
+
+```text
+{
+  keyword?: string,
+  startIndex?: number,
+  noOfResult?: number,
+  sortedColumn?: 0 | 1 | 2,
+  sortedOrder?: 0 | 1,
+  criteriaZuid?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | Status of the request. |
+| `summary` | `string \| null` | No | Summary of the action performed. |
+| `data` | `object \| null` | No | JSONObject that holds the list of query tables. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  queryTables?: {
+    viewId?: string | null,
+    viewName?: string | null,
+    viewDesc?: string | null,
+    viewType?: string | null,
+    parentViewId?: string | null,
+    folderId?: string | null,
+    createdTime?: string | null,
+    createdBy?: string | null,
+    lastModifiedTime?: string | null,
+    lastModifiedBy?: string | null,
+    isFavorite?: boolean | null,
+    sharedBy?: string | null,
+    workspaceId?: string | null,
+    orgId?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`queryTables.update`
+
+Edit Query Table in Zoho Analytics.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoanalytics.api.queryTables.update({
+	workspace_id: '35130000001055707',
+	querytable_id: '3888833000000114027',
+	CONFIG: { sqlQuery: 'Zylker Orders' },
+	organization_id: '55522777',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | Organization ID. It is shown in the Zoho Analytics UI under Settings &gt; Organisation. |
+| `workspace_id` | `string` | Yes | ID of the workspace. |
+| `querytable_id` | `string` | Yes | ID of the query table. Obtained from the Get Query Tables API. |
+| `CONFIG` | `object` | Yes | Configuration that holds the new SQL definition and, optionally, the target folder of the query table. The display name and the description of a query table cannot be changed through this API. |
+
+<AccordionGroup>
+<Accordion title="CONFIG full type">
+
+```text
+{
+  sqlQuery: string,
+  folderId?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ZohoAnalytics accepted the call; it answered with no body. |
+
+
+
+---
+

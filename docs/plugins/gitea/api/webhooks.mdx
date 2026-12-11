@@ -1,0 +1,271 @@
+---
+title: "Gitea API: Webhooks"
+sidebarTitle: "Webhooks"
+description: "Gitea API reference for Webhooks: 6 `gitea.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Gitea API reference](/plugins/gitea/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`webhooks.create`
+
+Register a webhook on a repository: target URL, payload type, events and an optional signing secret. With type 'gitea' and a secret, the plugin's webhooks verify the deliveries
+
+**Risk:** `write`
+
+```ts
+await corsair.gitea.api.webhooks.create({
+	owner: 'ada',
+	repo: 'website',
+	type: 'gitea',
+	active: true,
+	events: ['push', 'issues', 'pull_request', 'release'],
+	config: { url: 'https://example.com/gitea/webhooks', content_type: 'json', secret: 'a-long-random-secret' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | owner of the repo |
+| `repo` | `string` | Yes | name of the repo |
+| `active` | `boolean` | No | Whether the webhook should be active upon creation |
+| `authorization_header` | `string` | No | Authorization header to include in webhook requests |
+| `branch_filter` | `string` | No | Branch filter pattern to determine which branches trigger the webhook |
+| `config` | `Record<string, string>` | Yes | CreateHookOptionConfig has all config options in it required are "content_type" and "url" Required |
+| `events` | `string[]` | No | List of events that will trigger this webhook |
+| `name` | `string` | No | Optional human-readable name for the webhook |
+| `type` | `dingtalk \| discord \| gitea \| gogs \| msteams \| slack \| telegram \| feishu \| wechatwork \| packagist` | Yes | The type of the webhook to create |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `active` | `boolean \| null` | No | Whether the webhook is active and will be triggered |
+| `authorization_header` | `string \| null` | No | Authorization header to include in webhook requests |
+| `branch_filter` | `string \| null` | No | Branch filter pattern to determine which branches trigger the webhook |
+| `config` | `Record<string, string> \| null` | No | Configuration settings for the webhook |
+| `created_at` | `string \| null` | No | The date and time when the webhook was created |
+| `events` | `string[] \| null` | No | List of events that trigger this webhook |
+| `id` | `number \| null` | No | The unique identifier of the webhook |
+| `name` | `string \| null` | No | Optional human-readable name for the webhook |
+| `type` | `string \| null` | No | The type of the webhook (e.g., gitea, slack, discord) |
+| `updated_at` | `string \| null` | No | The date and time when the webhook was last updated |
+
+
+
+---
+
+## delete
+
+`webhooks.delete`
+
+Permanently remove a webhook registration; deliveries stop immediately
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.gitea.api.webhooks.delete({ owner: 'ada', repo: 'website', id: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | owner of the repo |
+| `repo` | `string` | Yes | name of the repo |
+| `id` | `number` | Yes | id of the hook to delete |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Gitea accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`webhooks.get`
+
+Get a hook
+
+**Risk:** `read`
+
+```ts
+await corsair.gitea.api.webhooks.get({ owner: 'ada', repo: 'website', id: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | owner of the repo |
+| `repo` | `string` | Yes | name of the repo |
+| `id` | `number` | Yes | id of the hook to get |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `active` | `boolean \| null` | No | Whether the webhook is active and will be triggered |
+| `authorization_header` | `string \| null` | No | Authorization header to include in webhook requests |
+| `branch_filter` | `string \| null` | No | Branch filter pattern to determine which branches trigger the webhook |
+| `config` | `Record<string, string> \| null` | No | Configuration settings for the webhook |
+| `created_at` | `string \| null` | No | The date and time when the webhook was created |
+| `events` | `string[] \| null` | No | List of events that trigger this webhook |
+| `id` | `number \| null` | No | The unique identifier of the webhook |
+| `name` | `string \| null` | No | Optional human-readable name for the webhook |
+| `type` | `string \| null` | No | The type of the webhook (e.g., gitea, slack, discord) |
+| `updated_at` | `string \| null` | No | The date and time when the webhook was last updated |
+
+
+
+---
+
+## list
+
+`webhooks.list`
+
+List the webhooks registered on a repository, with their target URLs, events and active flag, one page at a time
+
+**Risk:** `read`
+
+```ts
+await corsair.gitea.api.webhooks.list({ owner: 'ada', repo: 'website' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | owner of the repo |
+| `repo` | `string` | Yes | name of the repo |
+| `page` | `number` | No | page number of results to return (1-based) |
+| `limit` | `number` | No | page size of results |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | One page of results. |
+| `next_page` | `number \| null` | Yes | The page to ask for next: set while a page has entries (a short page does not prove the end, since Gitea may cap pages below the limit asked), null once a page comes back empty. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  active?: boolean | null,
+  authorization_header?: string | null,
+  branch_filter?: string | null,
+  config?: Record<string, string> | null,
+  created_at?: string | null,
+  events?: string[] | null,
+  id?: number | null,
+  name?: string | null,
+  type?: string | null,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## test
+
+`webhooks.test`
+
+Test a push webhook
+
+**Risk:** `write`
+
+```ts
+await corsair.gitea.api.webhooks.test({ owner: 'ada', repo: 'website', id: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | owner of the repo |
+| `repo` | `string` | Yes | name of the repo |
+| `id` | `number` | Yes | id of the hook to test |
+| `ref` | `string` | No | The name of the commit/branch/tag, indicates which commit will be loaded to the webhook payload. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Gitea accepted the call; it answered with no body. |
+
+
+
+---
+
+## update
+
+`webhooks.update`
+
+Edit a hook in a repository
+
+**Risk:** `write`
+
+```ts
+await corsair.gitea.api.webhooks.update({ owner: 'ada', repo: 'website', id: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | owner of the repo |
+| `repo` | `string` | Yes | name of the repo |
+| `id` | `number` | Yes | index of the hook |
+| `active` | `boolean` | No | Whether the webhook is active and will be triggered |
+| `authorization_header` | `string` | No | Authorization header to include in webhook requests |
+| `branch_filter` | `string` | No | Branch filter pattern to determine which branches trigger the webhook |
+| `config` | `Record<string, string>` | No | Configuration settings for the webhook |
+| `events` | `string[]` | No | List of events that trigger this webhook |
+| `name` | `string` | No | Optional human-readable name |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `active` | `boolean \| null` | No | Whether the webhook is active and will be triggered |
+| `authorization_header` | `string \| null` | No | Authorization header to include in webhook requests |
+| `branch_filter` | `string \| null` | No | Branch filter pattern to determine which branches trigger the webhook |
+| `config` | `Record<string, string> \| null` | No | Configuration settings for the webhook |
+| `created_at` | `string \| null` | No | The date and time when the webhook was created |
+| `events` | `string[] \| null` | No | List of events that trigger this webhook |
+| `id` | `number \| null` | No | The unique identifier of the webhook |
+| `name` | `string \| null` | No | Optional human-readable name for the webhook |
+| `type` | `string \| null` | No | The type of the webhook (e.g., gitea, slack, discord) |
+| `updated_at` | `string \| null` | No | The date and time when the webhook was last updated |
+
+
+
+---
+

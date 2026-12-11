@@ -1,0 +1,225 @@
+---
+title: "SMTP2GO API: Sms"
+sidebarTitle: "Sms"
+description: "SMTP2GO API reference for Sms: 4 `smtp2go.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [SMTP2GO API reference](/plugins/smtp2go/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## listReceived
+
+`sms.listReceived`
+
+View received SMS: view received SMS messages.
+
+**Risk:** `read`
+
+```ts
+await corsair.smtp2go.api.sms.listReceived({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_date` | `string` | No | ISO-8601 formatted datetime which defaults to 7 days ago at midnight. The range will be inclusive of start_date and exclusive of end_date. Timezone is UTC. |
+| `end_date` | `string` | No | ISO-8601 formatted datetime which defaults to now. Timezone is UTC. |
+| `unix_start` | `number` | No | Deprecated: this is a legacy method of selecting the start of the search period as a unix timestamp. This can be left empty to use the start_date. |
+| `unix_end` | `number` | No | Deprecated: this is a legacy method of selecting the end of the search period as a unix timestamp. This can be left empty to use the end_date. |
+| `username` | `string` | No | If passed will filter the results based on the username information on the message |
+| `subaccount_id` | `string` | No | If you wish to make this API call on behalf of a subaccount then include its unique ID here. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  request_id?: string | null,
+  messages?: {
+    source_address?: string | null,
+    destination_address?: string | null,
+    timestamp?: string | null,
+    content?: string | null,
+    message_id?: string | null,
+    username?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSent
+
+`sms.listSent`
+
+View sent SMS: view sent SMS messages.
+
+**Risk:** `read`
+
+```ts
+await corsair.smtp2go.api.sms.listSent({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_date` | `string` | No | ISO-8601 formatted datetime which defaults to 7 days ago at midnight. The range will be inclusive of start_date and exclusive of end_date. Timezone is UTC. |
+| `end_date` | `string` | No | ISO-8601 formatted datetime which defaults to now. Timezone is UTC. |
+| `username` | `string` | No | If passed will filter the results based on the username information on the message |
+| `subaccount_id` | `string` | No | If you wish to make this API call on behalf of a subaccount then include its unique ID here. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  request_id?: string | null,
+  messages?: {
+    id?: string | null,
+    timestamp?: string | null,
+    username?: string | null,
+    sender?: string | null,
+    sender_email?: string | null,
+    destination_address?: string | null,
+    destination_address_county?: string | null,
+    format?: string | null,
+    status?: string | null,
+    content?: string | null,
+    units?: number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## send
+
+`sms.send`
+
+Send SMS: send an SMS message to one or more numbers, up to a maximum of 100 numbers. (sends text messages and spends SMS credit)
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.smtp2go.api.sms.send({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `destination` | `string[]` | Yes | An array of SMS numbers to send the message to (Maximum: 100 numbers). Numbers should include the country code of the recipient, and can optionally start with a plus symbol (+). |
+| `sender` | `string` | No | The message will be sent from this number or sender-id (numbers must be in e.164 format). If left empty or the source and destination are located in different countries, we will attempt to use one… |
+| `content` | `string` | Yes | The content of the SMS. If more than 160 characters, will be sent as multiple units. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `request_id` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  statuses?: {
+    queued?: number | null
+  } | null,
+  total_sent?: number | null,
+  messages?: {
+    destination?: string | null,
+    message_id?: string | null,
+    status?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## summary
+
+`sms.summary`
+
+SMS Summary: retrieve a summary of SMS messages within a certain time range.
+
+**Risk:** `read`
+
+```ts
+await corsair.smtp2go.api.sms.summary({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_date` | `string` | No | ISO-8601 formatted datetime which defaults to current date at midnight. The range will be inclusive of start_date and exclusive of end_date. Timezone is UTC. |
+| `end_date` | `string` | No | ISO-8601 formatted datetime which defaults to now. Timezone is UTC. |
+| `subaccount_id` | `string` | No | If you wish to make this API call on behalf of a subaccount then include its unique ID here. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `request_id` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  total_messages?: number | null,
+  total_units?: number | null,
+  total_cost?: number | null,
+  subaccounts?: {
+    subaccount_id?: string | null,
+    total_messages?: number | null,
+    total_units?: number | null,
+    total_cost?: number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

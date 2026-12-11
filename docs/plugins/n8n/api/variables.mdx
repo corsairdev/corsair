@@ -1,0 +1,172 @@
+---
+title: "n8n API: Variables"
+sidebarTitle: "Variables"
+description: "n8n API reference for Variables: 4 `n8n.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [n8n API reference](/plugins/n8n/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`variables.create`
+
+Create a variable. Create a variable in your instance. Requires the variable:create API key scope. Needs a licence with feat:variables (Business or Enterprise plans): without it n8n answers 403.
+
+**Risk:** `write`
+
+```ts
+await corsair.n8n.api.variables.create({ key: 'example', value: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | Safe retry key for this POST. Use 1 to 128 visible ASCII characters. The same key and the same request return the first successful response. A different request with this key returns 422. A retry while the first request is in progress returns 409. |
+| `key` | `string` | Yes | — |
+| `value` | `string` | Yes | — |
+| `projectId` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | n8n accepted the call; it answered with no body. |
+
+
+
+---
+
+## delete
+
+`variables.delete`
+
+Delete a variable. Delete a variable from your instance. Requires the variable:delete API key scope. Needs a licence with feat:variables (Business or Enterprise plans): without it n8n answers 403. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.n8n.api.variables.delete({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the variable. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | n8n accepted the call; it answered with no body. |
+
+
+
+---
+
+## list
+
+`variables.list`
+
+Retrieve variables. Retrieve variables from your instance. Requires the variable:list API key scope. Needs a licence with feat:variables (Business or Enterprise plans): without it n8n answers 403.
+
+**Risk:** `read`
+
+```ts
+await corsair.n8n.api.variables.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | The maximum number of items to return. |
+| `cursor` | `string` | No | Paginate by setting the cursor parameter to the nextCursor attribute returned by the previous request's response. Default value fetches the first "page" of the collection. See pagination for more detail. |
+| `projectId` | `string` | No | — |
+| `state` | `empty` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `nextCursor` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  key?: string | null,
+  value?: string | null,
+  type?: string | null,
+  project?: {
+    id?: string | null,
+    name?: string | null,
+    type?: string | null,
+    icon?: {
+      type?: string | null,
+      value?: string | null,
+      color?: string | null
+    } | null | null,
+    description?: string | null | null,
+    customTelemetryTags?: {
+      key?: string | null,
+      value?: string | null
+    }[] | null,
+    creatorId?: string | null | null,
+    createdAt?: string | null,
+    updatedAt?: string | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`variables.update`
+
+Update a variable. Update a variable from your instance. Requires the variable:update API key scope. Needs a licence with feat:variables (Business or Enterprise plans): without it n8n answers 403.
+
+**Risk:** `write`
+
+```ts
+await corsair.n8n.api.variables.update({ id: 'doc_8f2k1x9q', key: 'example', value: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the variable. |
+| `key` | `string` | Yes | — |
+| `value` | `string` | Yes | — |
+| `projectId` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | n8n accepted the call; it answered with no body. |
+
+
+
+---
+
