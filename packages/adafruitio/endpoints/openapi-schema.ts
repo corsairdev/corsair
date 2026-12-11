@@ -472,6 +472,17 @@ function buildInputSchema(operation: AdafruitIOOperationDefinition): z.ZodType {
 		: schema;
 }
 
+// The API reserves these path segments for feed routes, including queue operations.
+const reservedDatumRouteSegments = new Set([
+	'batch',
+	'chart',
+	'first',
+	'last',
+	'next',
+	'previous',
+	'retain',
+]);
+
 // `unknown` is necessary because each operation's input has its own fields.
 export function getAdafruitIOInputSchema(
 	id: string,
@@ -482,6 +493,17 @@ export function getAdafruitIOInputSchema(
 			// `unknown` because each cached request schema has its own fields.
 			Record<string, unknown>
 		>;
+		if (id === 'data.get') {
+			schema = schema.refine(
+				(input) =>
+					typeof input.id === 'string' &&
+					!reservedDatumRouteSegments.has(input.id.trim().toLowerCase()),
+				{
+					path: ['id'],
+					message: 'Expected a datum ID, not a reserved feed route',
+				},
+			);
+		}
 		inputSchemaCache.set(id, schema);
 	}
 	return schema;

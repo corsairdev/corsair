@@ -113,6 +113,17 @@ afterEach(() => {
 	jest.restoreAllMocks();
 });
 
+test.each(['first', 'last', 'next', 'previous'])(
+	'rejects the reserved %s route as a datum ID before sending a request',
+	async (id) => {
+		const fetcher = jest.spyOn(globalThis, 'fetch');
+		await expect(
+			adafruitioEndpointsNested.data.get(ctx(), { feed_key: 'weather', id }),
+		).rejects.toThrow(/reserved feed route/);
+		expect(fetcher).not.toHaveBeenCalled();
+	},
+);
+
 describe('every operation', () => {
 	it.each(adafruitioOperations.map((o) => [o.id, o] as const))(
 		'%s sends its documented method, route and auth',
