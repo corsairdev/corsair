@@ -107,7 +107,7 @@ function register(schema: z.ZodType<Event>, description: string) {
 			}
 			return {
 				success: true,
-				data: schema.parse(protectWalmartOutput(event, '')),
+				data: schema.parse(protectWalmartOutput(event, '', 0, true)),
 			};
 		},
 	};

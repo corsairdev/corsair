@@ -103,12 +103,13 @@ export const WALMART_RATE_LIMIT_CONFIG: RateLimitConfig = {
 export const MAX_RATE_LIMIT_WAIT_MS = 60_000;
 
 const secretOutputField =
-	/^(?:authDetails|headers|authorization|password|accessToken|access_token|refreshToken|refresh_token|clientSecret|client_secret|downloadUrl|sellerEmail|customerEmailId|phone|postalAddress|trackingURL)$/i;
+	/^(?:authDetails|headers|authorization|password|accessToken|access_token|refreshToken|refresh_token|clientSecret|client_secret|downloadUrl|sellerEmail|customerEmailId|phone|trackingURL)$/i;
 
 export function protectWalmartOutput(
 	body: unknown,
 	key: string,
 	depth = 0,
+	redactPostalAddress = false,
 ): unknown {
 	if (depth > 64) return REDACTED;
 	if (typeof body === 'string') {
@@ -120,13 +121,26 @@ export function protectWalmartOutput(
 		);
 	}
 	if (Array.isArray(body))
-		return body.map((value) => protectWalmartOutput(value, key, depth + 1));
+		return body.map((value) =>
+			protectWalmartOutput(value, key, depth + 1, redactPostalAddress),
+		);
 	if (body && typeof body === 'object') {
 		return Object.fromEntries(
 			Object.entries(body).flatMap(([name, value]) =>
-				secretOutputField.test(name)
+				secretOutputField.test(name) ||
+				(redactPostalAddress && name === 'postalAddress')
 					? []
-					: [[name, protectWalmartOutput(value, key, depth + 1)]],
+					: [
+							[
+								name,
+								protectWalmartOutput(
+									value,
+									key,
+									depth + 1,
+									redactPostalAddress,
+								),
+							],
+						],
 			),
 		);
 	}

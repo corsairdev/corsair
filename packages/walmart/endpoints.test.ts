@@ -229,3 +229,20 @@ it('requires one tracking form while validating shipment status fields', () => {
 	status.trackingInfo = undefined;
 	expect(schema.safeParse(edited).success).toBe(false);
 });
+
+it('retains the fulfillment address on an authenticated order read', async () => {
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		Response.json({
+			purchaseOrderId: 'mock-order-123',
+			shippingInfo: { postalAddress: { address1: 'Mock fulfillment address' } },
+		}),
+	);
+	const c = createCorsair({
+		plugins: [walmart({ accessToken: merchantToken })],
+	});
+	await expect(
+		c.walmart.api.orders.get({ purchaseOrderId: 'mock-order-123' }),
+	).resolves.toMatchObject({
+		shippingInfo: { postalAddress: { address1: 'Mock fulfillment address' } },
+	});
+});

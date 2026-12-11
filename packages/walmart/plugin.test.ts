@@ -1,4 +1,8 @@
-import { createCorsair } from 'corsair/core';
+import {
+	createCorsair,
+	createCorsair as createCredentialTestClient,
+} from 'corsair/core';
+import { createIntegrationAndAccount, createTestDatabase } from 'corsair/tests';
 import { walmart } from './index';
 
 describe('Walmart Marketplace authentication', () => {
@@ -57,4 +61,84 @@ describe('Walmart Marketplace authentication', () => {
 		expect(ids.has(null)).toBe(false);
 		expect(ids.size).toBe(3);
 	});
+});
+
+it('falls back to option credentials with a database and prefers stored credentials when present', async () => {
+	const db = createTestDatabase();
+	const optionKey = 'mock-option-credential';
+	const storedKey = 'mock-stored-credential';
+	const fetchMock = jest
+		.spyOn(globalThis, 'fetch')
+		.mockImplementation(async () => Response.json({ ItemResponse: [] }));
+	try {
+		await createIntegrationAndAccount(db.db, 'walmart');
+		const c = createCredentialTestClient({
+			plugins: [walmart({ accessToken: optionKey })],
+			database: db.db,
+			kek: '0123456789abcdef0123456789abcdef',
+		});
+		const { keys } = c.walmart;
+		await keys.issue_new_dek();
+		expect(await keys.get_access_token()).toBeNull();
+		await c.walmart.api.items.list({ limit: '1' });
+		await keys.set_access_token(storedKey);
+
+		await c.walmart.api.items.list({ limit: '1' });
+		expect(fetchMock).toHaveBeenCalledTimes(2);
+		for (const [i, key] of [optionKey, storedKey].entries()) {
+			const init = fetchMock.mock.calls[i]?.[1];
+			expect(new Headers(init?.headers).get('WM_SEC.ACCESS_TOKEN')).toEqual(
+				key,
+			);
+		}
+	} finally {
+		fetchMock.mockRestore();
+		db.cleanup();
+	}
+});
+
+it('uses the complete option credential pair when no stored pair exists', async () => {
+	const db = createTestDatabase();
+	const credentials: string[] = [];
+	const fetchMock = jest
+		.spyOn(globalThis, 'fetch')
+		.mockImplementation(async (url, init) => {
+			if (String(url).endsWith('/token')) {
+				const basic = new Headers(init?.headers).get('Authorization') ?? '';
+				credentials.push(
+					Buffer.from(basic.replace('Basic ', ''), 'base64').toString(),
+				);
+				return Response.json({
+					access_token: 'mock-exchanged-token',
+					expires_in: 300,
+				});
+			}
+			return Response.json({ ItemResponse: [] });
+		});
+	try {
+		await createIntegrationAndAccount(db.db, 'walmart');
+		const c = createCredentialTestClient({
+			plugins: [
+				walmart({
+					clientId: 'mock-option-app',
+					clientSecret: 'mock-option-secret',
+				}),
+			],
+			database: db.db,
+			kek: '0123456789abcdef0123456789abcdef',
+		});
+		const { keys } = c.walmart;
+		await keys.issue_new_dek();
+		await c.walmart.api.items.list({ limit: '1' });
+		await keys.set_client_id('mock-stored-app');
+		await keys.set_api_key('mock-stored-secret');
+		await c.walmart.api.items.list({ limit: '1' });
+		expect(credentials).toEqual([
+			'mock-option-app:mock-option-secret',
+			'mock-stored-app:mock-stored-secret',
+		]);
+	} finally {
+		fetchMock.mockRestore();
+		db.cleanup();
+	}
 });

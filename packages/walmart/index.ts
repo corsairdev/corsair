@@ -157,57 +157,59 @@ export function walmart<const T extends WalmartPluginOptions>(
 			};
 		})(),
 		keyBuilder: async (ctx: WalmartKeyBuilderContext, source) => {
-			const useOptions = ctx.tenantId === 'default';
+			const useOptions = (ctx.tenantId ?? 'default') === 'default';
 			if (source === 'webhook') {
 				const storedSecret = await tryGetStoredKey(() =>
 					ctx.keys?.get_webhook_signature(),
 				);
 				return (
-					storedSecret ?? (useOptions ? options.webhookSecret : undefined) ?? ''
+					storedSecret || (useOptions ? options.webhookSecret : undefined) || ''
 				);
-			}
-			if (useOptions) {
-				const { clientId, clientSecret, sandbox, channelType, accessToken } =
-					options;
-				if (accessToken)
-					return encodeCredential({ accessToken, sandbox, channelType });
-				if (clientId && clientSecret)
-					return encodeCredential({
-						accessToken: await getAccessToken(
-							ctx.tenantId,
-							clientId,
-							clientSecret,
-							sandbox,
-							channelType,
-						),
-						sandbox,
-						channelType,
-					});
 			}
 			const [clientId, clientSecret, token, sandboxFlag, channelType] =
 				await Promise.all([
-					tryGetStoredKey(() => ctx.keys.get_client_id()),
-					tryGetStoredKey(() => ctx.keys.get_api_key()),
-					tryGetStoredKey(() => ctx.keys.get_access_token()),
-					tryGetStoredKey(() => ctx.keys.get_sandbox()),
-					tryGetStoredKey(() => ctx.keys.get_channel_type()),
+					tryGetStoredKey(() => ctx.keys?.get_client_id?.()),
+					tryGetStoredKey(() => ctx.keys?.get_api_key?.()),
+					tryGetStoredKey(() => ctx.keys?.get_access_token?.()),
+					tryGetStoredKey(() => ctx.keys?.get_sandbox?.()),
+					tryGetStoredKey(() => ctx.keys?.get_channel_type?.()),
 				]);
-			const sandbox = sandboxFlag === 'true';
-			if (token)
-				return encodeCredential({ accessToken: token, sandbox, channelType });
-			if (!clientId || !clientSecret)
-				throw new AuthMissingError('walmart', 'api_key');
-			return encodeCredential({
-				accessToken: await getAccessToken(
+			const sandbox =
+				sandboxFlag === undefined
+					? useOptions
+						? options.sandbox
+						: undefined
+					: sandboxFlag === 'true';
+			const channel =
+				channelType || (useOptions ? options.channelType : undefined);
+			const credential = { sandbox, channelType: channel };
+			if (token) return encodeCredential({ accessToken: token, ...credential });
+			if (clientId && clientSecret) {
+				const accessToken = await getAccessToken(
 					ctx.tenantId,
 					clientId,
 					clientSecret,
 					sandbox,
-					channelType,
-				),
-				sandbox,
-				channelType,
-			});
+					channel,
+				);
+				return encodeCredential({ accessToken, ...credential });
+			}
+			if (useOptions && options.accessToken)
+				return encodeCredential({
+					accessToken: options.accessToken,
+					...credential,
+				});
+			if (useOptions && options.clientId && options.clientSecret) {
+				const accessToken = await getAccessToken(
+					ctx.tenantId,
+					options.clientId,
+					options.clientSecret,
+					sandbox,
+					channel,
+				);
+				return encodeCredential({ accessToken, ...credential });
+			}
+			throw new AuthMissingError('walmart', 'api_key');
 		},
 	} satisfies InternalWalmartPlugin;
 }
