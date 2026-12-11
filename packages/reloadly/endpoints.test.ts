@@ -211,3 +211,46 @@ it('preserves a provider error when contact and reference fields are empty or pu
 		}),
 	).rejects.toThrow(message);
 });
+
+it('invalidates a rejected token for the next call without replaying the request', async () => {
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(reply(token('expired')))
+		.mockResolvedValueOnce(reply(undefined, 401))
+		.mockResolvedValueOnce(reply(token('replacement')))
+		.mockResolvedValueOnce(reply(balance));
+	const { reloadly: c } = createCorsair({
+		plugins: [
+			reloadly({ clientId: 'mock-expired-id', key: 'mock-expired-secret' }),
+		],
+	});
+	await expect(c.api.airtime.getBalance({})).rejects.toMatchObject({
+		status: 401,
+	});
+	expect(fetch).toHaveBeenCalledTimes(2);
+	await expect(c.api.airtime.getBalance({})).resolves.toEqual(balance);
+	expect(String(fetch.mock.calls[2]?.[0])).toBe(auth);
+	expect(
+		new Headers(fetch.mock.calls[3]?.[1]?.headers).get('Authorization'),
+	).toBe('Bearer mock-replacement-access-token');
+});
+
+it('returns typed transaction pages while removing the PIN details', async () => {
+	const row = { transactionId: 42, recipientPhone: 2025550100 };
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(reply(token('transaction-page')))
+		.mockResolvedValueOnce(
+			reply({ content: [{ ...row, pinDetail: { serial: 123, code: 456 } }] }),
+		)
+		.mockResolvedValueOnce(reply({ content: [] }));
+	const { reloadly: c } = createCorsair({
+		plugins: [reloadly({ clientId: 'mock-page-id', key: 'mock-page-secret' })],
+	});
+	await expect(c.api.airtime.listTransactions({})).resolves.toEqual({
+		content: [row],
+	});
+	await expect(c.api.airtime.listTransactions({})).resolves.toEqual({
+		content: [],
+	});
+});

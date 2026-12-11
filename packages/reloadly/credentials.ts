@@ -62,11 +62,8 @@ async function mint(
 	};
 }
 
-export async function accessToken(
-	credentials: ReloadlyCredentials,
-	audience: string,
-) {
-	const key = createHash('sha256')
+function cacheKey(credentials: ReloadlyCredentials, audience: string): string {
+	return createHash('sha256')
 		.update(
 			JSON.stringify([
 				credentials.clientId,
@@ -75,6 +72,25 @@ export async function accessToken(
 			]),
 		)
 		.digest('hex');
+}
+
+export function invalidateAccessToken(
+	credentials: ReloadlyCredentials,
+	audience: string,
+	rejected: string,
+): void {
+	const key = cacheKey(credentials, audience);
+	const entry = cache.get(key);
+	if (entry?.token?.value !== rejected) return;
+	if (entry.inFlight) entry.token = undefined;
+	else cache.delete(key);
+}
+
+export async function accessToken(
+	credentials: ReloadlyCredentials,
+	audience: string,
+) {
+	const key = cacheKey(credentials, audience);
 	let entry = cache.get(key);
 	if (entry?.token && entry.token.expiresAt > Date.now())
 		return entry.token.value;

@@ -965,8 +965,16 @@
         "type": "object",
         "properties": {
           "transactionId": {
-            "type": "string",
             "description": "Indicates the identification number of the transaction to be retrieved.",
+            "anyOf": [
+              {
+                "type": "string",
+                "description": "Indicates the identification number of the transaction to be retrieved."
+              },
+              {
+                "type": "integer"
+              }
+            ],
             "x-corsair-in": "path"
           }
         },
@@ -1540,7 +1548,18 @@
         },
         "suggestedAmountsMap": {
           "description": "This indicates the suggested amounts that can be mapped through.",
-          "type": "array"
+          "anyOf": [
+            {
+              "description": "This indicates the suggested amounts that can be mapped through.",
+              "type": "array"
+            },
+            {
+              "type": "object",
+              "additionalProperties": {
+                "type": "number"
+              }
+            }
+          ]
         },
         "promotions": {
           "description": "This indicates the promotions currently offered by the operator.",
@@ -1643,7 +1662,15 @@
               },
               "updatedAt": {
                 "description": "This indicates the time the discount was first created by the operator.",
-                "type": "number"
+                "anyOf": [
+                  {
+                    "description": "This indicates the time the discount was first created by the operator.",
+                    "type": "number"
+                  },
+                  {
+                    "type": "string"
+                  }
+                ]
               }
             }
           }
@@ -1837,7 +1864,18 @@
               },
               "suggestedAmountsMap": {
                 "description": "This indicates the suggested amounts that can be mapped through.",
-                "type": "array"
+                "anyOf": [
+                  {
+                    "description": "This indicates the suggested amounts that can be mapped through.",
+                    "type": "array"
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "number"
+                    }
+                  }
+                ]
               },
               "promotions": {
                 "description": "This indicates the promotions currently offered by the operator.",
@@ -1923,123 +1961,117 @@
     "airtimeGetAllTransactionsResponse200": {
       "type": "object",
       "properties": {
-        "transactionId": {
-          "description": "This indicates the unique identification number of a top-up",
-          "type": "integer"
-        },
-        "status": {
-          "description": "This indicates the status of a transaction. See more info here - include link.",
-          "type": "string"
-        },
-        "operatorTransactionId": {
-          "description": "This indicates the transaction identification number assigned by the operator of the receiving mobile number.",
-          "type": "string"
-        },
-        "customIdentifier": {
-          "description": "This is the top-up's reference that is to be assigned by the sender.",
-          "type": "string"
-        },
-        "recipientPhone": {
-          "description": "This indicates the top-up receiver's mobile number.",
-          "type": "string"
-        },
-        "senderPhone": {
-          "description": "This indicates the sender's mobile number.",
-          "type": "string"
-        },
-        "countryCode": {
-          "description": "This indicates if the operator has any existing bundle discounts.",
-          "type": "string"
-        },
-        "operatorId": {
-          "description": "The identification number of the receiving mobile number's operator.",
-          "type": "integer"
-        },
-        "operatorName": {
-          "description": "The name of the receiving mobile number's operator.",
-          "type": "string"
-        },
-        "discount": {
-          "description": "This indicates if there was a discount on the top-up made and at what rate.",
-          "type": "number"
-        },
-        "discountCurrencyCode": {
-          "description": "This indicates the currency code of the receiving mobile number.",
-          "type": "string"
-        },
-        "requestedAmount": {
-          "description": "This indicates the top-up amount sent by the originating account.",
-          "type": "number"
-        },
-        "requestedAmountCurrencyCode": {
-          "description": "This indicates the currency code of the originating account.",
-          "type": "string"
-        },
-        "deliveredAmount": {
-          "description": "This indicates the top-up amount received by the receiving mobile number.",
-          "type": "number"
-        },
-        "deliveredAmountCurrencyCode": {
-          "description": "This indicates the currency in which the top-up was delivered.",
-          "type": "string"
-        },
-        "transactionDate": {
-          "description": "This indicates the date and time the top-up was made.",
-          "type": "string"
-        },
-        "pinDetail": {
-          "type": "object",
-          "description": "This contains information on how to process the PIN on the physical SIM. Note that this is only for operators that support PIN top-up.",
-          "properties": {
-            "serial": {
-              "description": "This indicates the serial code of the PIN top-up.",
-              "type": "string"
-            },
-            "info": {
-              "description": "This indicates information on how to utilize the top-up.",
-              "type": "string"
-            },
-            "value": {
-              "description": "This indicates additional information on the PIN.",
-              "type": "string"
-            },
-            "code": {
-              "description": "This indicates the code that is to be used to activate the top-up.",
-              "type": "string"
-            },
-            "ivr": {
-              "description": "This indicates the number to call for an interactive voice response.",
-              "type": "string"
-            },
-            "validity": {
-              "description": "This indicates the validity of the PIN.",
-              "type": "string"
-            }
-          }
-        },
-        "balanceInfo": {
-          "type": "object",
-          "description": "This contains information of the top-up sender's account balance.",
-          "properties": {
-            "oldBalance": {
-              "description": "This indicates the balance of your account before the top-up.",
-              "type": "number"
-            },
-            "newBalance": {
-              "description": "This indicates the balance of your account after the top-up.",
-              "type": "number"
-            },
-            "currencyCode": {
-              "description": "This indicates the currency symbol of your account.",
-              "type": "string"
-            },
-            "currencyName": {
-              "description": "This indicates the currency denomination of your account.",
-              "type": "string"
-            },
-            "updatedAt": {
-              "description": "This indicates the time the top-up was made.",
-              "type": "string"
+        "content": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "transactionId": {
+                "description": "This indicates the unique identification number of a top-up",
+                "type": "integer"
+              },
+              "status": {
+                "description": "This indicates the status of a transaction. See more info here - include link.",
+                "type": "string"
+              },
+              "operatorTransactionId": {
+                "description": "This indicates the transaction identification number assigned by the operator of the receiving mobile number.",
+                "type": "string"
+              },
+              "customIdentifier": {
+                "description": "This is the top-up's reference that is to be assigned by the sender.",
+                "type": "string"
+              },
+              "recipientPhone": {
+                "description": "This indicates the top-up receiver's mobile number.",
+                "anyOf": [
+                  {
+                    "description": "This indicates the top-up receiver's mobile number.",
+                    "type": "string"
+                  },
+                  {
+                    "type": "integer"
+                  }
+                ]
+              },
+              "senderPhone": {
+                "description": "This indicates the sender's mobile number.",
+                "anyOf": [
+                  {
+                    "description": "This indicates the sender's mobile number.",
+                    "type": "string"
+                  },
+                  {
+                    "type": "integer"
+                  }
+                ]
+              },
+              "countryCode": {
+                "description": "This indicates if the operator has any existing bundle discounts.",
+                "type": "string"
+              },
+              "operatorId": {
+                "description": "The identification number of the receiving mobile number's operator.",
+                "type": "integer"
+              },
+              "operatorName": {
+                "description": "The name of the receiving mobile number's operator.",
+                "type": "string"
+              },
+              "discount": {
+                "description": "This indicates if there was a discount on the top-up made and at what rate.",
+                "type": "number"
+              },
+              "discountCurrencyCode": {
+                "description": "This indicates the currency code of the receiving mobile number.",
+                "type": "string"
+              },
+              "requestedAmount": {
+                "description": "This indicates the top-up amount sent by the originating account.",
+                "type": "number"
+              },
+              "requestedAmountCurrencyCode": {
+                "description": "This indicates the currency code of the originating account.",
+                "type": "string"
+              },
+              "deliveredAmount": {
+                "description": "This indicates the top-up amount received by the receiving mobile number.",
+                "type": "number"
+              },
+              "deliveredAmountCurrencyCode": {
+                "description": "This indicates the currency in which the top-up was delivered.",
+                "type": "string"
+              },
+              "transactionDate": {
+                "description": "This indicates the date and time the top-up was made.",
+                "type": "string"
+              },
+              "balanceInfo": {
+                "type": "object",
+                "description": "This contains information of the top-up sender's account balance.",
+                "properties": {
+                  "oldBalance": {
+                    "description": "This indicates the balance of your account before the top-up.",
+                    "type": "number"
+                  },
+                  "newBalance": {
+                    "description": "This indicates the balance of your account after the top-up.",
+                    "type": "number"
+                  },
+                  "currencyCode": {
+                    "description": "This indicates the currency symbol of your account.",
+                    "type": "string"
+                  },
+                  "currencyName": {
+                    "description": "This indicates the currency denomination of your account.",
+                    "type": "string"
+                  },
+                  "updatedAt": {
+                    "description": "This indicates the time the top-up was made.",
+                    "type": "string"
+                  }
+                }
+              }
             }
           }
         }
@@ -2097,7 +2129,15 @@
               },
               "updatedAt": {
                 "description": "This indicates the time the discount was first created by the operator.",
-                "type": "number"
+                "anyOf": [
+                  {
+                    "description": "This indicates the time the discount was first created by the operator.",
+                    "type": "number"
+                  },
+                  {
+                    "type": "string"
+                  }
+                ]
               }
             }
           }
@@ -2282,7 +2322,18 @@
         },
         "suggestedAmountsMap": {
           "description": "This indicates the suggested amounts that can be mapped through.",
-          "type": "array"
+          "anyOf": [
+            {
+              "description": "This indicates the suggested amounts that can be mapped through.",
+              "type": "array"
+            },
+            {
+              "type": "object",
+              "additionalProperties": {
+                "type": "number"
+              }
+            }
+          ]
         },
         "promotions": {
           "description": "This indicates the promotions currently offered by the operator.",
@@ -2451,7 +2502,18 @@
         },
         "suggestedAmountsMap": {
           "description": "This indicates the suggested amounts that can be mapped through.",
-          "type": "array"
+          "anyOf": [
+            {
+              "description": "This indicates the suggested amounts that can be mapped through.",
+              "type": "array"
+            },
+            {
+              "type": "object",
+              "additionalProperties": {
+                "type": "number"
+              }
+            }
+          ]
         },
         "promotions": {
           "description": "This indicates the promotions currently offered by the operator.",
@@ -2485,49 +2547,95 @@
       "type": "object",
       "properties": {
         "content": {
-          "type": "array",
           "description": "An array containing details of every promotion accessible via Reloadly.",
-          "items": {
-            "type": "object",
-            "properties": {
-              "promotionId": {
-                "description": "This is a unique identifier for the ongoing promotion.",
-                "type": "integer"
-              },
-              "operatorId": {
-                "description": "This indicates the identification number of the operator offering the promotion.",
-                "type": "integer"
-              },
-              "title1": {
-                "description": "This indicates the duration of the promotion and the name of the operator offering it.",
-                "type": "string"
-              },
-              "title2": {
-                "description": "This indicates additional information on the promotion.",
-                "type": "string"
-              },
-              "description": {
-                "description": "This indicates a summary of what the promotion is about.",
-                "type": "string"
-              },
-              "startDate": {
-                "description": "The date the promotion begins.",
-                "type": "string"
-              },
-              "endDate": {
-                "description": "The date the promotion ends.",
-                "type": "string"
-              },
-              "denominations": {
-                "description": "This indicates the top-up amounts that are eligible for the promotion.",
-                "type": "string"
-              },
-              "localDenominations": {
-                "description": "This indicates the local top-up amounts in the destination's currency that are eligible for the promotion.",
-                "type": "string"
+          "anyOf": [
+            {
+              "type": "array",
+              "description": "An array containing details of every promotion accessible via Reloadly.",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "promotionId": {
+                    "description": "This is a unique identifier for the ongoing promotion.",
+                    "type": "integer"
+                  },
+                  "operatorId": {
+                    "description": "This indicates the identification number of the operator offering the promotion.",
+                    "type": "integer"
+                  },
+                  "title1": {
+                    "description": "This indicates the duration of the promotion and the name of the operator offering it.",
+                    "type": "string"
+                  },
+                  "title2": {
+                    "description": "This indicates additional information on the promotion.",
+                    "type": "string"
+                  },
+                  "description": {
+                    "description": "This indicates a summary of what the promotion is about.",
+                    "type": "string"
+                  },
+                  "startDate": {
+                    "description": "The date the promotion begins.",
+                    "type": "string"
+                  },
+                  "endDate": {
+                    "description": "The date the promotion ends.",
+                    "type": "string"
+                  },
+                  "denominations": {
+                    "description": "This indicates the top-up amounts that are eligible for the promotion.",
+                    "type": "string"
+                  },
+                  "localDenominations": {
+                    "description": "This indicates the local top-up amounts in the destination's currency that are eligible for the promotion.",
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            {
+              "type": "object",
+              "properties": {
+                "promotionId": {
+                  "description": "This is a unique identifier for the ongoing promotion.",
+                  "type": "integer"
+                },
+                "operatorId": {
+                  "description": "This indicates the identification number of the operator offering the promotion.",
+                  "type": "integer"
+                },
+                "title1": {
+                  "description": "This indicates the duration of the promotion and the name of the operator offering it.",
+                  "type": "string"
+                },
+                "title2": {
+                  "description": "This indicates additional information on the promotion.",
+                  "type": "string"
+                },
+                "description": {
+                  "description": "This indicates a summary of what the promotion is about.",
+                  "type": "string"
+                },
+                "startDate": {
+                  "description": "The date the promotion begins.",
+                  "type": "string"
+                },
+                "endDate": {
+                  "description": "The date the promotion ends.",
+                  "type": "string"
+                },
+                "denominations": {
+                  "description": "This indicates the top-up amounts that are eligible for the promotion.",
+                  "type": "string"
+                },
+                "localDenominations": {
+                  "description": "This indicates the local top-up amounts in the destination's currency that are eligible for the promotion.",
+                  "type": "string"
+                }
               }
             }
-          }
+          ]
         }
       }
     },
@@ -2652,11 +2760,27 @@
         },
         "recipientPhone": {
           "description": "This indicates the top-up receiver's mobile number.",
-          "type": "string"
+          "anyOf": [
+            {
+              "description": "This indicates the top-up receiver's mobile number.",
+              "type": "string"
+            },
+            {
+              "type": "integer"
+            }
+          ]
         },
         "senderPhone": {
           "description": "This indicates the sender's mobile number.",
-          "type": "string"
+          "anyOf": [
+            {
+              "description": "This indicates the sender's mobile number.",
+              "type": "string"
+            },
+            {
+              "type": "integer"
+            }
+          ]
         },
         "countryCode": {
           "description": "This indicates if the operator has any existing bundle discounts.",
@@ -2697,36 +2821,6 @@
         "transactionDate": {
           "description": "This indicates the date and time the top-up was made.",
           "type": "string"
-        },
-        "pinDetail": {
-          "type": "object",
-          "description": "This contains information on how to process the PIN on the physical SIM. Note that this is only for operators that support PIN top-up.",
-          "properties": {
-            "serial": {
-              "description": "This indicates the serial code of the PIN top-up.",
-              "type": "string"
-            },
-            "info": {
-              "description": "This indicates information on how to utilize the top-up.",
-              "type": "string"
-            },
-            "value": {
-              "description": "This indicates additional information on the PIN.",
-              "type": "string"
-            },
-            "code": {
-              "description": "This indicates the code that is to be used to activate the top-up.",
-              "type": "string"
-            },
-            "ivr": {
-              "description": "This indicates the number to call for an interactive voice response.",
-              "type": "string"
-            },
-            "validity": {
-              "description": "This indicates the validity of the PIN.",
-              "type": "string"
-            }
-          }
         },
         "balanceInfo": {
           "type": "object",
@@ -2895,7 +2989,18 @@
         },
         "suggestedAmountsMap": {
           "description": "This indicates the suggested amounts that can be mapped through.",
-          "type": "array"
+          "anyOf": [
+            {
+              "description": "This indicates the suggested amounts that can be mapped through.",
+              "type": "array"
+            },
+            {
+              "type": "object",
+              "additionalProperties": {
+                "type": "number"
+              }
+            }
+          ]
         },
         "promotions": {
           "description": "This indicates the promotions currently offered by the operator.",
@@ -3042,7 +3147,18 @@
         },
         "suggestedAmountsMap": {
           "description": "This indicates the suggested amounts that can be mapped through.",
-          "type": "array"
+          "anyOf": [
+            {
+              "description": "This indicates the suggested amounts that can be mapped through.",
+              "type": "array"
+            },
+            {
+              "type": "object",
+              "additionalProperties": {
+                "type": "number"
+              }
+            }
+          ]
         },
         "promotions": {
           "description": "This indicates the promotions currently offered by the operator.",
@@ -3221,11 +3337,27 @@
             },
             "recipientPhone": {
               "description": "This indicates the top-up receiver's mobile number.",
-              "type": "string"
+              "anyOf": [
+                {
+                  "description": "This indicates the top-up receiver's mobile number.",
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
             },
             "senderPhone": {
               "description": "This indicates the sender's mobile number.",
-              "type": "string"
+              "anyOf": [
+                {
+                  "description": "This indicates the sender's mobile number.",
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
             },
             "countryCode": {
               "description": "This indicates if the operator has any existing bundle discounts.",
@@ -3266,36 +3398,6 @@
             "transactionDate": {
               "description": "This indicates the date and time the top-up was made.",
               "type": "string"
-            },
-            "pinDetail": {
-              "type": "object",
-              "description": "This contains information on how to process the PIN on the physical SIM. Note that this is only for operators that support PIN top-up.",
-              "properties": {
-                "serial": {
-                  "description": "This indicates the serial code of the PIN top-up.",
-                  "type": "string"
-                },
-                "info": {
-                  "description": "This indicates information on how to utilize the top-up.",
-                  "type": "string"
-                },
-                "value": {
-                  "description": "This indicates additional information on the PIN.",
-                  "type": "string"
-                },
-                "code": {
-                  "description": "This indicates the code that is to be used to activate the top-up.",
-                  "type": "string"
-                },
-                "ivr": {
-                  "description": "This indicates the number to call for an interactive voice response.",
-                  "type": "string"
-                },
-                "validity": {
-                  "description": "This indicates the validity of the PIN.",
-                  "type": "string"
-                }
-              }
             },
             "balanceInfo": {
               "type": "object",
@@ -4578,7 +4680,7 @@
                     },
                     "amount": {
                       "description": "This indicates the amount to be paid.",
-                      "type": "interger"
+                      "type": "number"
                     },
                     "description": {
                       "description": "This indicates more details of the fixed amount.",
@@ -4599,7 +4701,7 @@
                     },
                     "amount": {
                       "description": "This indicates the amount to be paid.",
-                      "type": "interger"
+                      "type": "number"
                     },
                     "description": {
                       "description": "This indicates more details of the fixed amount.",

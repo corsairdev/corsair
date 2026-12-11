@@ -2,7 +2,12 @@ import { AuthMissingError } from 'corsair/core';
 import type { ApiRequestOptions, RateLimitConfig } from 'corsair/http';
 import { ApiError } from 'corsair/http';
 import type { ReloadlyCredentials, ReloadlyProduct } from './credentials';
-import { accessToken, audienceFor, products } from './credentials';
+import {
+	accessToken,
+	audienceFor,
+	invalidateAccessToken,
+	products,
+} from './credentials';
 import { reloadlyDefinitions, reloadlyOperations } from './endpoints/manifest';
 import type { ReloadlyContext } from './index';
 import { protectReloadlyOutput } from './privacy';
@@ -94,8 +99,6 @@ export async function makeReloadlyRequest(
 	const credential = JSON.parse(ctx.key) as ReloadlyCredentials;
 	const base = audienceFor(options.product, credential.sandbox);
 	const url = requestUrl(base, options);
-	const token = await accessToken(credential, base);
-	const authorization = `Bearer ${token}`;
 	const request: ApiRequestOptions = {
 		method: options.method,
 		url: options.path,
@@ -105,6 +108,7 @@ export async function makeReloadlyRequest(
 		body: options.body,
 	};
 	return withCappedRateLimitWaits(async () => {
+		const token = await accessToken(credential, base);
 		let response: Response;
 		try {
 			response = await fetch(url, {
@@ -114,7 +118,7 @@ export async function makeReloadlyRequest(
 				headers: {
 					Accept: `application/com.reloadly.${products[options.product]}-v1+json`,
 					...options.headers,
-					Authorization: authorization,
+					Authorization: `Bearer ${token}`,
 					...(options.body === undefined
 						? {}
 						: { 'Content-Type': 'application/json' }),
@@ -125,6 +129,7 @@ export async function makeReloadlyRequest(
 		} catch {
 			throw new Error('Reloadly request could not reach the API');
 		}
+		if (response.status === 401) invalidateAccessToken(credential, base, token);
 		let body: unknown;
 		try {
 			const text = await response.text();
@@ -136,7 +141,9 @@ export async function makeReloadlyRequest(
 				}
 			}
 		} catch {
-			// The status still tells us whether Reloadly accepted the request.
+			// An accepted write must stay distinguishable from a failed request.
+			if (response.ok && options.method === 'GET')
+				throw new Error('Could not read the Reloadly API response');
 		}
 		if (response.ok) return { status: response.status, body };
 		const error = new ApiError(

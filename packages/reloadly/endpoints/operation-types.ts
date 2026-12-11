@@ -137,7 +137,9 @@ export type ReloadlyAirtimeAutoDetectAnOperatorResponse200 = {
 	/** This indicates the suggested amounts that can be used to make a top-up with the operator. */
 	suggestedAmounts?: Array<ReloadlyJsonValue> | null;
 	/** This indicates the suggested amounts that can be mapped through. */
-	suggestedAmountsMap?: Array<ReloadlyJsonValue> | null;
+	suggestedAmountsMap?:
+		| (Array<ReloadlyJsonValue> | Record<string, number>)
+		| null;
 	/** This indicates the promotions currently offered by the operator. */
 	promotions?: Array<ReloadlyJsonValue> | null;
 	/** This describes the fees charged by the operator. */
@@ -188,7 +190,7 @@ export type ReloadlyAirtimeGetAllCommissionsResponse200 = {
 		/** This indicates the percentage discount for local top-ups. */
 		localPercentage?: number | null;
 		/** This indicates the time the discount was first created by the operator. */
-		updatedAt?: number | null;
+		updatedAt?: (number | string) | null;
 	}> | null;
 };
 
@@ -280,7 +282,9 @@ export type ReloadlyAirtimeGetAllOperatorsResponse200 = {
 		/** This indicates the suggested amounts that can be used to make a top-up with the operator. */
 		suggestedAmounts?: Array<ReloadlyJsonValue> | null;
 		/** This indicates the suggested amounts that can be mapped through. */
-		suggestedAmountsMap?: Array<ReloadlyJsonValue> | null;
+		suggestedAmountsMap?:
+			| (Array<ReloadlyJsonValue> | Record<string, number>)
+			| null;
 		/** This indicates the promotions currently offered by the operator. */
 		promotions?: Array<ReloadlyJsonValue> | null;
 		/** This describes the fees charged by the operator. */
@@ -322,66 +326,53 @@ export type ReloadlyAirtimeGetAllPromotionsResponse200 = {
 };
 
 export type ReloadlyAirtimeGetAllTransactionsResponse200 = {
-	/** This indicates the unique identification number of a top-up */
-	transactionId?: number | null;
-	/** This indicates the status of a transaction. See more info here - include link. */
-	status?: string | null;
-	/** This indicates the transaction identification number assigned by the operator of the receiving mobile number. */
-	operatorTransactionId?: string | null;
-	/** This is the top-up's reference that is to be assigned by the sender. */
-	customIdentifier?: string | null;
-	/** This indicates the top-up receiver's mobile number. */
-	recipientPhone?: string | null;
-	/** This indicates the sender's mobile number. */
-	senderPhone?: string | null;
-	/** This indicates if the operator has any existing bundle discounts. */
-	countryCode?: string | null;
-	/** The identification number of the receiving mobile number's operator. */
-	operatorId?: number | null;
-	/** The name of the receiving mobile number's operator. */
-	operatorName?: string | null;
-	/** This indicates if there was a discount on the top-up made and at what rate. */
-	discount?: number | null;
-	/** This indicates the currency code of the receiving mobile number. */
-	discountCurrencyCode?: string | null;
-	/** This indicates the top-up amount sent by the originating account. */
-	requestedAmount?: number | null;
-	/** This indicates the currency code of the originating account. */
-	requestedAmountCurrencyCode?: string | null;
-	/** This indicates the top-up amount received by the receiving mobile number. */
-	deliveredAmount?: number | null;
-	/** This indicates the currency in which the top-up was delivered. */
-	deliveredAmountCurrencyCode?: string | null;
-	/** This indicates the date and time the top-up was made. */
-	transactionDate?: string | null;
-	/** This contains information on how to process the PIN on the physical SIM. Note that this is only for operators that support PIN top-up. */
-	pinDetail?: {
-		/** This indicates the serial code of the PIN top-up. */
-		serial?: string | null;
-		/** This indicates information on how to utilize the top-up. */
-		info?: string | null;
-		/** This indicates additional information on the PIN. */
-		value?: string | null;
-		/** This indicates the code that is to be used to activate the top-up. */
-		code?: string | null;
-		/** This indicates the number to call for an interactive voice response. */
-		ivr?: string | null;
-		/** This indicates the validity of the PIN. */
-		validity?: string | null;
-	} | null;
-	/** This contains information of the top-up sender's account balance. */
-	balanceInfo?: {
-		/** This indicates the balance of your account before the top-up. */
-		oldBalance?: number | null;
-		/** This indicates the balance of your account after the top-up. */
-		newBalance?: number | null;
-		/** This indicates the currency symbol of your account. */
-		currencyCode?: string | null;
-		/** This indicates the currency denomination of your account. */
-		currencyName?: string | null;
-		/** This indicates the time the top-up was made. */
-		updatedAt?: string | null;
-	} | null;
+	content?: Array<{
+		/** This indicates the unique identification number of a top-up */
+		transactionId?: number | null;
+		/** This indicates the status of a transaction. See more info here - include link. */
+		status?: string | null;
+		/** This indicates the transaction identification number assigned by the operator of the receiving mobile number. */
+		operatorTransactionId?: string | null;
+		/** This is the top-up's reference that is to be assigned by the sender. */
+		customIdentifier?: string | null;
+		/** This indicates the top-up receiver's mobile number. */
+		recipientPhone?: (string | number) | null;
+		/** This indicates the sender's mobile number. */
+		senderPhone?: (string | number) | null;
+		/** This indicates if the operator has any existing bundle discounts. */
+		countryCode?: string | null;
+		/** The identification number of the receiving mobile number's operator. */
+		operatorId?: number | null;
+		/** The name of the receiving mobile number's operator. */
+		operatorName?: string | null;
+		/** This indicates if there was a discount on the top-up made and at what rate. */
+		discount?: number | null;
+		/** This indicates the currency code of the receiving mobile number. */
+		discountCurrencyCode?: string | null;
+		/** This indicates the top-up amount sent by the originating account. */
+		requestedAmount?: number | null;
+		/** This indicates the currency code of the originating account. */
+		requestedAmountCurrencyCode?: string | null;
+		/** This indicates the top-up amount received by the receiving mobile number. */
+		deliveredAmount?: number | null;
+		/** This indicates the currency in which the top-up was delivered. */
+		deliveredAmountCurrencyCode?: string | null;
+		/** This indicates the date and time the top-up was made. */
+		transactionDate?: string | null;
+		/** This contains information of the top-up sender's account balance. */
+		balanceInfo?: {
+			/** This indicates the balance of your account before the top-up. */
+			oldBalance?: number | null;
+			/** This indicates the balance of your account after the top-up. */
+			newBalance?: number | null;
+			/** This indicates the currency symbol of your account. */
+			currencyCode?: string | null;
+			/** This indicates the currency denomination of your account. */
+			currencyName?: string | null;
+			/** This indicates the time the top-up was made. */
+			updatedAt?: string | null;
+		} | null;
+	}> | null;
 };
 
 export type ReloadlyAirtimeGetCommissionByIdResponse200 = {
@@ -408,7 +399,7 @@ export type ReloadlyAirtimeGetCommissionByIdResponse200 = {
 		/** This indicates the percentage discount for local top-ups. */
 		localPercentage?: number | null;
 		/** This indicates the time the discount was first created by the operator. */
-		updatedAt?: number | null;
+		updatedAt?: (number | string) | null;
 	}> | null;
 };
 
@@ -498,7 +489,9 @@ export type ReloadlyAirtimeGetOperatorByIdResponse200 = {
 	/** This indicates the suggested amounts that can be used to make a top-up with the operator. */
 	suggestedAmounts?: Array<ReloadlyJsonValue> | null;
 	/** This indicates the suggested amounts that can be mapped through. */
-	suggestedAmountsMap?: Array<ReloadlyJsonValue> | null;
+	suggestedAmountsMap?:
+		| (Array<ReloadlyJsonValue> | Record<string, number>)
+		| null;
 	/** This indicates the promotions currently offered by the operator. */
 	promotions?: Array<ReloadlyJsonValue> | null;
 	/** This describes the fees charged by the operator. */
@@ -582,7 +575,9 @@ export type ReloadlyAirtimeGetOperatorByIsoResponse200 = {
 	/** This indicates the suggested amounts that can be used to make a top-up with the operator. */
 	suggestedAmounts?: Array<ReloadlyJsonValue> | null;
 	/** This indicates the suggested amounts that can be mapped through. */
-	suggestedAmountsMap?: Array<ReloadlyJsonValue> | null;
+	suggestedAmountsMap?:
+		| (Array<ReloadlyJsonValue> | Record<string, number>)
+		| null;
 	/** This indicates the promotions currently offered by the operator. */
 	promotions?: Array<ReloadlyJsonValue> | null;
 	/** This describes the fees charged by the operator. */
@@ -600,26 +595,50 @@ export type ReloadlyAirtimeGetOperatorByIsoResponse200 = {
 
 export type ReloadlyAirtimeGetPromotionByIdResponse200 = {
 	/** An array containing details of every promotion accessible via Reloadly. */
-	content?: Array<{
-		/** This is a unique identifier for the ongoing promotion. */
-		promotionId?: number | null;
-		/** This indicates the identification number of the operator offering the promotion. */
-		operatorId?: number | null;
-		/** This indicates the duration of the promotion and the name of the operator offering it. */
-		title1?: string | null;
-		/** This indicates additional information on the promotion. */
-		title2?: string | null;
-		/** This indicates a summary of what the promotion is about. */
-		description?: string | null;
-		/** The date the promotion begins. */
-		startDate?: string | null;
-		/** The date the promotion ends. */
-		endDate?: string | null;
-		/** This indicates the top-up amounts that are eligible for the promotion. */
-		denominations?: string | null;
-		/** This indicates the local top-up amounts in the destination's currency that are eligible for the promotion. */
-		localDenominations?: string | null;
-	}> | null;
+	content?:
+		| (
+				| Array<{
+						/** This is a unique identifier for the ongoing promotion. */
+						promotionId?: number | null;
+						/** This indicates the identification number of the operator offering the promotion. */
+						operatorId?: number | null;
+						/** This indicates the duration of the promotion and the name of the operator offering it. */
+						title1?: string | null;
+						/** This indicates additional information on the promotion. */
+						title2?: string | null;
+						/** This indicates a summary of what the promotion is about. */
+						description?: string | null;
+						/** The date the promotion begins. */
+						startDate?: string | null;
+						/** The date the promotion ends. */
+						endDate?: string | null;
+						/** This indicates the top-up amounts that are eligible for the promotion. */
+						denominations?: string | null;
+						/** This indicates the local top-up amounts in the destination's currency that are eligible for the promotion. */
+						localDenominations?: string | null;
+				  }>
+				| {
+						/** This is a unique identifier for the ongoing promotion. */
+						promotionId?: number | null;
+						/** This indicates the identification number of the operator offering the promotion. */
+						operatorId?: number | null;
+						/** This indicates the duration of the promotion and the name of the operator offering it. */
+						title1?: string | null;
+						/** This indicates additional information on the promotion. */
+						title2?: string | null;
+						/** This indicates a summary of what the promotion is about. */
+						description?: string | null;
+						/** The date the promotion begins. */
+						startDate?: string | null;
+						/** The date the promotion ends. */
+						endDate?: string | null;
+						/** This indicates the top-up amounts that are eligible for the promotion. */
+						denominations?: string | null;
+						/** This indicates the local top-up amounts in the destination's currency that are eligible for the promotion. */
+						localDenominations?: string | null;
+				  }
+		  )
+		| null;
 };
 
 export type ReloadlyAirtimeGetPromotionByIsoResponse200 = {
@@ -680,9 +699,9 @@ export type ReloadlyAirtimeGetTransactionByIdResponse200 = {
 	/** This is the top-up's reference that is to be assigned by the sender. */
 	customIdentifier?: string | null;
 	/** This indicates the top-up receiver's mobile number. */
-	recipientPhone?: string | null;
+	recipientPhone?: (string | number) | null;
 	/** This indicates the sender's mobile number. */
-	senderPhone?: string | null;
+	senderPhone?: (string | number) | null;
 	/** This indicates if the operator has any existing bundle discounts. */
 	countryCode?: string | null;
 	/** The identification number of the receiving mobile number's operator. */
@@ -703,21 +722,6 @@ export type ReloadlyAirtimeGetTransactionByIdResponse200 = {
 	deliveredAmountCurrencyCode?: string | null;
 	/** This indicates the date and time the top-up was made. */
 	transactionDate?: string | null;
-	/** This contains information on how to process the PIN on the physical SIM. Note that this is only for operators that support PIN top-up. */
-	pinDetail?: {
-		/** This indicates the serial code of the PIN top-up. */
-		serial?: string | null;
-		/** This indicates information on how to utilize the top-up. */
-		info?: string | null;
-		/** This indicates additional information on the PIN. */
-		value?: string | null;
-		/** This indicates the code that is to be used to activate the top-up. */
-		code?: string | null;
-		/** This indicates the number to call for an interactive voice response. */
-		ivr?: string | null;
-		/** This indicates the validity of the PIN. */
-		validity?: string | null;
-	} | null;
 	/** This contains information of the top-up sender's account balance. */
 	balanceInfo?: {
 		/** This indicates the balance of your account before the top-up. */
@@ -801,7 +805,9 @@ export type ReloadlyAirtimeNumberLookupGetResponse200 = {
 	/** This indicates the suggested amounts that can be used to make a top-up with the operator. */
 	suggestedAmounts?: Array<ReloadlyJsonValue> | null;
 	/** This indicates the suggested amounts that can be mapped through. */
-	suggestedAmountsMap?: Array<ReloadlyJsonValue> | null;
+	suggestedAmountsMap?:
+		| (Array<ReloadlyJsonValue> | Record<string, number>)
+		| null;
 	/** This indicates the promotions currently offered by the operator. */
 	promotions?: Array<ReloadlyJsonValue> | null;
 };
@@ -874,7 +880,9 @@ export type ReloadlyAirtimeNumberLookupPostResponse200 = {
 	/** This indicates the suggested amounts that can be used to make a top-up with the operator. */
 	suggestedAmounts?: Array<ReloadlyJsonValue> | null;
 	/** This indicates the suggested amounts that can be mapped through. */
-	suggestedAmountsMap?: Array<ReloadlyJsonValue> | null;
+	suggestedAmountsMap?:
+		| (Array<ReloadlyJsonValue> | Record<string, number>)
+		| null;
 	/** This indicates the promotions currently offered by the operator. */
 	promotions?: Array<ReloadlyJsonValue> | null;
 };
@@ -965,9 +973,9 @@ export type ReloadlyAirtimeTopUpsStatusResponse200 = {
 		/** This is the top-up's reference that is to be assigned by the sender. */
 		customIdentifier?: string | null;
 		/** This indicates the top-up receiver's mobile number. */
-		recipientPhone?: string | null;
+		recipientPhone?: (string | number) | null;
 		/** This indicates the sender's mobile number. */
-		senderPhone?: string | null;
+		senderPhone?: (string | number) | null;
 		/** This indicates if the operator has any existing bundle discounts. */
 		countryCode?: string | null;
 		/** The identification number of the receiving mobile number's operator. */
@@ -988,21 +996,6 @@ export type ReloadlyAirtimeTopUpsStatusResponse200 = {
 		deliveredAmountCurrencyCode?: string | null;
 		/** This indicates the date and time the top-up was made. */
 		transactionDate?: string | null;
-		/** This contains information on how to process the PIN on the physical SIM. Note that this is only for operators that support PIN top-up. */
-		pinDetail?: {
-			/** This indicates the serial code of the PIN top-up. */
-			serial?: string | null;
-			/** This indicates information on how to utilize the top-up. */
-			info?: string | null;
-			/** This indicates additional information on the PIN. */
-			value?: string | null;
-			/** This indicates the code that is to be used to activate the top-up. */
-			code?: string | null;
-			/** This indicates the number to call for an interactive voice response. */
-			ivr?: string | null;
-			/** This indicates the validity of the PIN. */
-			validity?: string | null;
-		} | null;
 		/** This contains information of the top-up sender's account balance. */
 		balanceInfo?: {
 			/** This indicates the balance of your account before the top-up. */
@@ -1631,7 +1624,7 @@ export type ReloadlyUtilitiesGetAllBillersResponse200 = {
 			/** This indicates the fixed amount's identification number. It is to be used as the amountId parameter when making a bill payment request for billers with FIXED denominationType. */
 			id?: number | null;
 			/** This indicates the amount to be paid. */
-			amount?: ReloadlyJsonValue | null;
+			amount?: number | null;
 			/** This indicates more details of the fixed amount. */
 			description?: string | null;
 		}> | null;
@@ -1640,7 +1633,7 @@ export type ReloadlyUtilitiesGetAllBillersResponse200 = {
 			/** This indicates the fixed amount's identification number. It is to be used as the amountId parameter when making a bill payment request for billers with FIXED denominationType. */
 			id?: number | null;
 			/** This indicates the amount to be paid. */
-			amount?: ReloadlyJsonValue | null;
+			amount?: number | null;
 			/** This indicates more details of the fixed amount. */
 			description?: string | null;
 		}> | null;
@@ -2100,7 +2093,7 @@ export type ReloadlyOperationInputs = {
 	};
 	'giftCards.getTransaction': {
 		/** Indicates the identification number of the transaction to be retrieved. */
-		transactionId: string;
+		transactionId: string | number;
 	};
 	'giftCards.listCategories': Record<string, never>;
 	'giftCards.listCountries': Record<string, never>;
