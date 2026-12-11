@@ -1,0 +1,119 @@
+---
+title: "Polar API: Event Types"
+sidebarTitle: "Event Types"
+description: "Polar API reference for Event Types: 2 `polar.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Polar API reference](/plugins/polar/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`eventTypes.list`
+
+List event types with aggregated statistics. Filters: organization_id, customer_id, external_customer_id, query, root_events, parent_id, source, sorting. Scope: events:read or events:write.
+
+**Risk:** `read`
+
+```ts
+await corsair.polar.api.eventTypes.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string \| string[] \| null` | No | Filter by organization ID. |
+| `customer_id` | `string \| string[] \| null` | No | Filter by customer ID. |
+| `external_customer_id` | `string \| string[] \| null` | No | Filter by external customer ID. |
+| `query` | `string \| null` | No | Query to filter event types by name or label. |
+| `root_events` | `boolean` | No | When true, only return event types with root events (parent_id IS NULL). |
+| `parent_id` | `string \| null` | No | Filter by specific parent event ID. |
+| `source` | `system \| user \| null` | No | Filter by event source (system or user). |
+| `page` | `number` | No | Page number, defaults to 1. |
+| `limit` | `number` | No | Size of a page, defaults to 10. Maximum is 100. |
+| `sorting` | `(name \| -name \| label \| -label \| occurrences \| -occurrences \| first_seen \| -first_seen \| last_seen \| -last_seen)[] \| null` | No | Sorting criterion. Several criteria can be used simultaneously and will be applied in order. Add a minus sign `-` before the criteria name to sort by descending order. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null | null,
+  created_at?: string | null | null,
+  modified_at?: string | null | null,
+  name?: string | null,
+  label?: string | null,
+  label_property_selector?: string | null | null,
+  organization_id?: string | null,
+  source?: string | null,
+  occurrences?: number | null,
+  first_seen?: string | null,
+  last_seen?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  total_count?: number | null,
+  max_page?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`eventTypes.update`
+
+Update an event type's label. Body: label (required), label_property_selector. Scope: events:write.
+
+**Risk:** `write`
+
+```ts
+await corsair.polar.api.eventTypes.update({ id: '8c7d6e5f-4a3b-4c2d-9e1f-0a9b8c7d6e99', label: 'AI usage' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The event type ID. |
+| `label` | `string` | Yes | The label for the event type. |
+| `label_property_selector` | `string \| null` | No | Property path to extract a dynamic label from event metadata (e.g., 'subject' or 'metadata.subject'). Set to `null` to clear it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_at` | `string \| null` | No | Creation timestamp of the object. |
+| `modified_at` | `string \| null \| null` | No | Last modification timestamp of the object. |
+| `id` | `string \| null` | No | The ID of the object. |
+| `name` | `string \| null` | No | The name of the event type. |
+| `label` | `string \| null` | No | The label for the event type. |
+| `label_property_selector` | `string \| null \| null` | No | Property path to extract dynamic label from event metadata. |
+| `organization_id` | `string \| null` | No | The ID of the organization owning the event type. |
+
+
+
+---
+

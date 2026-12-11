@@ -1,0 +1,361 @@
+---
+title: "RingCentral API: Webinar Recordings"
+sidebarTitle: "Webinar Recordings"
+description: "RingCentral API reference for Webinar Recordings: 5 `ringcentral.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [RingCentral API reference](/plugins/ringcentral/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`webinarRecordings.get`
+
+Get Webinar Recording. Returns the webinar recording by ID (Webinar host's interface). The recording's shared link (`recordingSharedUri`, which carries the webinar password) is left out of the answer. App permission: ReadWebinars. Rate limit group: Heavy.
+
+**Risk:** `read`
+
+```ts
+await corsair.ringcentral.api.webinarRecordings.get({ recordingId: '7637637682' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recordingId` | `string` | Yes | Identifier of the Webinar recording. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  creationTime?: string | null,
+  lastModifiedTime?: string | null,
+  status?: string | null,
+  failureReason?: {
+    errorCode?: string | null,
+    message?: string | null
+  } | null,
+  duration?: number | null,
+  shared?: boolean | null,
+  sharedUriExpirationTime?: string | null | null,
+  session?: {
+    id?: string | null,
+    startTime?: string | null,
+    endTime?: string | null,
+    duration?: number | null,
+    title?: string | null,
+    description?: string | null,
+    webinar?: {
+      id?: string | null,
+      title?: string | null,
+      description?: string | null,
+      host?: {
+        firstName?: string | null,
+        lastName?: string | null,
+        linkedUser?: {
+          userId?: string | null,
+          accountId?: string | null,
+          domain?: string | null
+        } | null
+      } | null
+    } | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getCompany
+
+`webinarRecordings.getCompany`
+
+Get Webinar Recording (Admin). Returns the webinar recording by ID (Administrator's interface). The user must have "WebinarSettings" permission granted otherwise the API returns HTTP 403. The recording's shared link (`recordingSharedUri`, which carries the webinar password) is left out of the answer. App permission: ReadWebinars. Rate limit group: Heavy.
+
+**Risk:** `read`
+
+```ts
+await corsair.ringcentral.api.webinarRecordings.getCompany({ recordingId: '7637637682' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recordingId` | `string` | Yes | Identifier of the Webinar recording. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  creationTime?: string | null,
+  lastModifiedTime?: string | null,
+  status?: string | null,
+  failureReason?: {
+    errorCode?: string | null,
+    message?: string | null
+  } | null,
+  duration?: number | null,
+  shared?: boolean | null,
+  sharedUriExpirationTime?: string | null | null,
+  session?: {
+    id?: string & string | null,
+    startTime?: string & string | null,
+    endTime?: string & string | null,
+    duration?: number & number | null,
+    title?: string & string | null,
+    description?: string & string | null,
+    webinar?: {
+      id?: string & string | null,
+      title?: string & string | null,
+      description?: string & string | null,
+      host?: {
+        firstName?: string & string | null,
+        lastName?: string & string | null,
+        linkedUser?: {
+          userId?: string & string | null,
+          accountId?: string & string | null,
+          domain?: string & string | null
+        } | null
+      } | null
+    } | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getDownloadLink
+
+`webinarRecordings.getDownloadLink`
+
+Get Webinar Recording Download Resource. Returns the webinar recording download link (both Webinar host's and admin interface). If called by a webinar host, the API returns error (403) if recording downloading is prohibited by company settings. The admin user who has "WebinarSettings" permission should be able to download recording regardless of current company settings. The result is a download link for the recording that works without signing in. App permission: ReadWebinars. Rate limit group: Heavy.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ringcentral.api.webinarRecordings.getDownloadLink({ recordingId: '7637637682' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recordingMediaType` | `Video \| Audio` | No | Recording file media type. 'Video' implies multiplexed audio and video. 'Audio' refers to audio only. |
+| `recordingId` | `string` | Yes | Identifier of the Webinar recording. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `downloadUri` | `string \| null` | No | Download URI (available only for webinar host or admin) |
+| `downloadContentType` | `string \| null` | No | MIME type of the file to download. |
+| `downloadSize` | `number \| null` | No | Download file size in bytes |
+
+
+
+---
+
+## list
+
+`webinarRecordings.list`
+
+List Webinar Recordings. Returns the list of webinar recordings for a given webinar host user. App permission: ReadWebinars. Rate limit group: Heavy.
+
+**Risk:** `read`
+
+```ts
+await corsair.ringcentral.api.webinarRecordings.list({ creationTimeFrom: '2026-11-01T00:00:00Z', creationTimeTo: '2026-11-30T23:59:59Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `creationTimeFrom` | `string` | Yes | The beginning of the time window by 'creationTime' . |
+| `creationTimeTo` | `string` | Yes | The end of the time window by 'creationTime' . |
+| `status` | `(Processing \| Available \| Failed \| Purged)[]` | No | The status of the recording. |
+| `perPage` | `number` | No | The number of items per page. If provided value in the request is greater than a maximum, the maximum value is applied |
+| `pageToken` | `string` | No | The token indicating the particular page of the result set to be retrieved. If omitted the first page will be returned. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `records` | `object[] \| null` | No | — |
+| `paging` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  id?: string | null,
+  creationTime?: string | null,
+  lastModifiedTime?: string | null,
+  status?: string | null,
+  failureReason?: {
+    errorCode?: string | null,
+    message?: string | null
+  } | null,
+  duration?: number | null,
+  shared?: boolean | null,
+  sharedUriExpirationTime?: string | null | null,
+  session?: {
+    id?: string | null,
+    startTime?: string | null,
+    endTime?: string | null,
+    duration?: number | null,
+    title?: string | null,
+    description?: string | null,
+    webinar?: {
+      id?: string | null,
+      title?: string | null,
+      description?: string | null,
+      host?: {
+        firstName?: string | null,
+        lastName?: string | null,
+        linkedUser?: {
+          userId?: string | null,
+          accountId?: string | null,
+          domain?: string | null
+        } | null
+      } | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  perPage?: number | null,
+  pageToken?: string | null,
+  nextPageToken?: string | null,
+  previousPageToken?: string & string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCompany
+
+`webinarRecordings.listCompany`
+
+List Webinar Recordings (Admin). Returns the list of webinar recordings (Administrator's interface). The user must have "WebinarSettings" permission granted otherwise the API returns HTTP 403. App permission: ReadWebinars. Rate limit group: Heavy.
+
+**Risk:** `read`
+
+```ts
+await corsair.ringcentral.api.webinarRecordings.listCompany({ creationTimeFrom: '2026-11-01T00:00:00Z', creationTimeTo: '2026-11-30T23:59:59Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nameFragment` | `string` | No | Filter to return only webinar recordings containing particular substring within their names |
+| `creationTimeFrom` | `string` | Yes | The beginning of the time window by 'creationTime' . |
+| `creationTimeTo` | `string` | Yes | The end of the time window by 'creationTime' . |
+| `status` | `(Processing \| Available \| Failed \| Purged)[]` | No | The status of the recording. |
+| `hostUserId` | `string[]` | No | Identifier of the user who hosts a webinar (if omitted, webinars hosted by all company users will be returned) |
+| `perPage` | `number` | No | The number of items per page. If provided value in the request is greater than a maximum, the maximum value is applied |
+| `pageToken` | `string` | No | The token indicating the particular page of the result set to be retrieved. If omitted the first page will be returned. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `records` | `object[] \| null` | No | — |
+| `paging` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  id?: string | null,
+  creationTime?: string | null,
+  lastModifiedTime?: string | null,
+  status?: string | null,
+  failureReason?: {
+    errorCode?: string | null,
+    message?: string | null
+  } | null,
+  duration?: number | null,
+  shared?: boolean | null,
+  sharedUriExpirationTime?: string | null | null,
+  session?: {
+    id?: string & string | null,
+    startTime?: string & string | null,
+    endTime?: string & string | null,
+    duration?: number & number | null,
+    title?: string & string | null,
+    description?: string & string | null,
+    webinar?: {
+      id?: string & string | null,
+      title?: string & string | null,
+      description?: string & string | null,
+      host?: {
+        firstName?: string & string | null,
+        lastName?: string & string | null,
+        linkedUser?: {
+          userId?: string & string | null,
+          accountId?: string & string | null,
+          domain?: string & string | null
+        } | null
+      } | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  perPage?: number | null,
+  pageToken?: string | null,
+  nextPageToken?: string | null,
+  previousPageToken?: string & string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

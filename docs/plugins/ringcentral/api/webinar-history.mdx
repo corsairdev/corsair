@@ -1,0 +1,670 @@
+---
+title: "RingCentral API: Webinar History"
+sidebarTitle: "Webinar History"
+description: "RingCentral API reference for Webinar History: 8 `ringcentral.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [RingCentral API reference](/plugins/ringcentral/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getInvitee
+
+`webinarHistory.getInvitee`
+
+Get Session Invitee. Returns a historical session invitee information by ID (host interface). App permission: ReadWebinars. Rate limit group: Heavy.
+
+**Risk:** `read`
+
+```ts
+await corsair.ringcentral.api.webinarHistory.getInvitee({ webinarId: '98989898', sessionId: '353535353', inviteeId: '77777777' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webinarId` | `string` | Yes | Identifier of the Webinar. |
+| `sessionId` | `string` | Yes | Identifier of the Session. |
+| `inviteeId` | `string` | Yes | Identifier of the Session Invitee. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  role?: string | null,
+  originalRole?: string | null,
+  linkedUser?: {
+    userId?: string | null,
+    accountId?: string | null,
+    domain?: string | null
+  } | null,
+  type?: string | null,
+  email?: string | null,
+  qnaBlocked?: boolean | null,
+  sendInvite?: boolean | null,
+  joined?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getOwnParticipation
+
+`webinarHistory.getOwnParticipation`
+
+Get Participant Information. Returns the participant information specific to a webinar session. Accessible by any authenticated participant. For a non-authenticated participant, API returns error. App permission: ReadWebinars. Rate limit group: Heavy.
+
+**Risk:** `read`
+
+```ts
+await corsair.ringcentral.api.webinarHistory.getOwnParticipation({ webinarId: '98989898', sessionId: '353535353' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webinarId` | `string` | Yes | Identifier of the Webinar. |
+| `sessionId` | `string` | Yes | Identifier of the Session. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  role?: string | null,
+  originalRole?: string | null,
+  linkedUser?: {
+    userId?: string | null,
+    accountId?: string | null,
+    domain?: string | null
+  } | null,
+  type?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getSession
+
+`webinarHistory.getSession`
+
+Get Historical Webinar Session. Returns a historical webinar Session by ID. Access allowed to participants with original role as Host or CoHost. The recording's shared link (`recordingSharedUri`, which carries the webinar password) is left out of the answer. App permission: ReadWebinars. Rate limit group: Heavy.
+
+**Risk:** `read`
+
+```ts
+await corsair.ringcentral.api.webinarHistory.getSession({ webinarId: '98989898', sessionId: '353535353' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webinarId` | `string` | Yes | Identifier of the Webinar. |
+| `sessionId` | `string` | Yes | Identifier of the Session. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Internal object ID |
+| `creationTime` | `string \| null` | No | Object creation time |
+| `lastModifiedTime` | `string \| null` | No | Object last modification time |
+| `startTime` | `string \| null` | No | Session start time. If a session hasn't been started this fields should be set to "scheduledStartTime" |
+| `endTime` | `string \| null` | No | Session end time. If a session hasn't been finished this fields should be set to ("startTime"+"scheduledDuration") |
+| `duration` | `number \| null` | No | Session duration in seconds rounded up (returned if 'startTime' and 'endTime' are not empty) |
+| `title` | `string \| null` | No | Session title. If blank - derived from webinar title. |
+| `description` | `string \| null` | No | User-friendly description of the Session. If blank - derived from webinar title. |
+| `scheduledStartTime` | `string \| null` | No | Session scheduled start time. |
+| `scheduledDuration` | `number \| null` | No | The scheduled duration of the Session in seconds. |
+| `timeZone` | `string \| null` | No | IANA-compatible time zone name (see https://www.iana.org/time-zones). |
+| `localeCode` | `string \| null` | No | Session locale code. Can't be blank or null. |
+| `panelJoinTimeOffset` | `number \| null` | No | The time offset (positive, in seconds) indicating how much in advance (comparing to "scheduledStartTime") panel members should join for the pre-webinar team sync |
+| `broadcastingStartTime` | `string \| null` | No | The time when broadcasting started. |
+| `broadcastingEndTime` | `string \| null` | No | The time when broadcasting ended. |
+| `status` | `string \| null` | No | Webinar session status |
+| `runtimeStatus` | `string \| null` | No | Session runtime status (for 'Active' Sessions only). It is omitted (or null) if the status is not Active |
+| `participantCount` | `number \| null` | No | The number of participants (of all roles) who joined the webinar |
+| `attendeeCount` | `number \| null` | No | The number of attendees who joined the webinar |
+| `uniqueParticipantCount` | `number \| null` | No | Unique number of participants (of all roles) who joined the webinar |
+| `uniqueAttendeeCount` | `number \| null` | No | Unique number of attendees who joined the webinar |
+| `videoBridgeId` | `string \| null` | No | The RCV bridge id |
+| `recording` | `object \| null` | No | — |
+| `livestreams` | `object[] \| null` | No | The list of livestreams configured for the session |
+
+<AccordionGroup>
+<Accordion title="recording full type">
+
+```text
+{
+  id?: string | null,
+  creationTime?: string | null,
+  lastModifiedTime?: string | null,
+  status?: string | null,
+  failureReason?: {
+    errorCode?: string | null,
+    message?: string | null
+  } | null,
+  duration?: number | null,
+  shared?: boolean | null,
+  sharedUriExpirationTime?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="livestreams full type">
+
+```text
+{
+  livestreamId?: string | null,
+  serviceProvider?: string | null,
+  livestreamStatus?: string | null,
+  previousLivestreamStatus?: string | null,
+  livestreamStartTime?: string | null,
+  error?: {
+    errorCode?: string | null,
+    message?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getWebinar
+
+`webinarHistory.getWebinar`
+
+Get Historical Webinar. Returns a historical webinar information by ID (host interface). App permission: ReadWebinars. Rate limit group: Heavy.
+
+**Risk:** `read`
+
+```ts
+await corsair.ringcentral.api.webinarHistory.getWebinar({ webinarId: '98989898' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webinarId` | `string` | Yes | Identifier of the Webinar. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Internal object ID |
+| `creationTime` | `string \| null` | No | Object creation time |
+| `lastModifiedTime` | `string \| null` | No | Object last modification time |
+| `title` | `string \| null` | No | Webinar title |
+| `description` | `string \| null` | No | User-friendly description of the Webinar |
+| `settings` | `object \| null` | No | Various settings which define behavior of this Webinar's Sessions |
+| `host` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="settings full type">
+
+```text
+{
+  recordingEnabled?: boolean | null,
+  autoRecord?: boolean | null,
+  recordingSharingEnabled?: boolean | null,
+  recordingDownloadEnabled?: boolean | null,
+  recordingDeletionEnabled?: boolean | null,
+  pastSessionDeletionEnabled?: boolean | null,
+  panelistWaitingRoom?: boolean | null,
+  panelistVideoEnabled?: boolean | null,
+  panelistScreenSharingEnabled?: boolean | null,
+  panelistMuteControlEnabled?: boolean | null,
+  panelistAuthentication?: string | null,
+  attendeeAuthentication?: string | null,
+  artifactsAccessAuthentication?: string | null,
+  pstnEnabled?: boolean | null,
+  qnaEnabled?: boolean | null,
+  qnaAnonymousEnabled?: boolean | null,
+  moderatedQnaEnabled?: boolean | null,
+  pollsEnabled?: boolean | null,
+  pollsAnonymousEnabled?: boolean | null,
+  registrationEnabled?: boolean | null,
+  postWebinarRedirectUri?: string | null,
+  externalLivestreamEnabled?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="host full type">
+
+```text
+{
+  firstName?: string | null,
+  lastName?: string | null,
+  linkedUser?: {
+    userId?: string | null,
+    accountId?: string | null,
+    domain?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCompanySessions
+
+`webinarHistory.listCompanySessions`
+
+List Historical Webinar Sessions across Multiple Webinars / Hosts. Returns the list of historical Webinar Sessions hosted by particular user(s) or all company users sorted by 'endTime' in the descending order. Depending on a session status 'endTime' can represent actual end time or scheduled end time. The user must have "WebinarSettings" permission granted otherwise the API returns HTTP 403. App permission: ReadWebinars. Rate limit group: Heavy.
+
+**Risk:** `read`
+
+```ts
+await corsair.ringcentral.api.webinarHistory.listCompanySessions({ endTimeFrom: '2026-11-01T00:00:00Z', endTimeTo: '2026-11-30T23:59:59Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hostUserId` | `string[]` | No | Identifier of the user who hosts a webinar (if omitted, webinars hosted by all company users will be returned) |
+| `status` | `(Scheduled \| Active \| Finished)[]` | No | Filter to return only webinar sessions in certain status. Multiple values are supported. |
+| `endTimeFrom` | `string` | Yes | The beginning of the time window by 'endTime' . |
+| `endTimeTo` | `string` | Yes | The end of the time window by 'endTime' . |
+| `perPage` | `number` | No | The number of items per page. If provided value in the request is greater than a maximum, the maximum value is applied |
+| `pageToken` | `string` | No | The token indicating the particular page of the result set to be retrieved. If omitted the first page will be returned. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `records` | `object[] \| null` | No | — |
+| `paging` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  id?: string | null,
+  creationTime?: string | null,
+  lastModifiedTime?: string | null,
+  webinar?: {
+    id?: string | null,
+    title?: string | null,
+    description?: string | null,
+    host?: {
+      firstName?: string | null,
+      lastName?: string | null,
+      linkedUser?: {
+        userId?: string | null,
+        accountId?: string | null,
+        domain?: string | null
+      } | null
+    } | null
+  } | null,
+  startTime?: string | null,
+  endTime?: string | null,
+  duration?: number | null,
+  title?: string | null,
+  description?: string | null,
+  scheduledStartTime?: string | null,
+  scheduledDuration?: number | null,
+  timeZone?: string | null,
+  localeCode?: string | null,
+  panelJoinTimeOffset?: number | null,
+  broadcastingStartTime?: string | null,
+  broadcastingEndTime?: string | null,
+  status?: string | null,
+  runtimeStatus?: string | null,
+  participantCount?: number | null,
+  attendeeCount?: number | null,
+  uniqueParticipantCount?: number | null,
+  uniqueAttendeeCount?: number | null,
+  videoBridgeId?: string | null,
+  recording?: {
+    id?: string | null,
+    creationTime?: string | null,
+    lastModifiedTime?: string | null,
+    status?: string | null,
+    failureReason?: {
+      errorCode?: string | null,
+      message?: string | null
+    } | null,
+    duration?: number | null,
+    shared?: boolean | null,
+    sharedUriExpirationTime?: string | null | null
+  } | null,
+  livestreams?: {
+    livestreamId?: string | null,
+    serviceProvider?: string | null,
+    livestreamStatus?: string | null,
+    previousLivestreamStatus?: string | null,
+    livestreamStartTime?: string | null,
+    error?: {
+      errorCode?: string | null,
+      message?: string | null
+    } | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  perPage?: number | null,
+  pageToken?: string | null,
+  nextPageToken?: string | null,
+  previousPageToken?: string & string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listInvitees
+
+`webinarHistory.listInvitees`
+
+List Session Invitees. Returns the list of Invitees (co-hosts and panelists) of a given Webinar Session (host interface). An implicit record created for a Webinar 'Host' is always returned. App permission: ReadWebinars. Rate limit group: Heavy.
+
+**Risk:** `read`
+
+```ts
+await corsair.ringcentral.api.webinarHistory.listInvitees({ webinarId: '98989898', sessionId: '353535353' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webinarId` | `string` | Yes | Identifier of the Webinar. |
+| `sessionId` | `string` | Yes | Identifier of the Session. |
+| `role` | `(Panelist \| CoHost \| Host \| Attendee)[]` | No | The role of the invitee/participant. |
+| `originalRole` | `(Panelist \| CoHost \| Host \| Attendee)[]` | No | The original role of the invitee/participant. |
+| `perPage` | `number` | No | The number of items per page. If provided value in the request is greater than a maximum, the maximum value is applied |
+| `pageToken` | `string` | No | The token indicating the particular page of the result set to be retrieved. If omitted the first page will be returned. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `records` | `object[] \| null` | No | — |
+| `paging` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  id?: string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  role?: string | null,
+  originalRole?: string | null,
+  linkedUser?: {
+    userId?: string | null,
+    accountId?: string | null,
+    domain?: string | null
+  } | null,
+  type?: string | null,
+  email?: string | null,
+  qnaBlocked?: boolean | null,
+  sendInvite?: boolean | null,
+  joined?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  perPage?: number | null,
+  pageToken?: string | null,
+  nextPageToken?: string | null,
+  previousPageToken?: string & string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listParticipants
+
+`webinarHistory.listParticipants`
+
+List Session Participants. Returns the list of participants of a given Webinar Session (host interface). App permission: ReadWebinars. Rate limit group: Heavy.
+
+**Risk:** `read`
+
+```ts
+await corsair.ringcentral.api.webinarHistory.listParticipants({ webinarId: '98989898', sessionId: '353535353' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webinarId` | `string` | Yes | Identifier of the Webinar. |
+| `sessionId` | `string` | Yes | Identifier of the Session. |
+| `role` | `(Panelist \| CoHost \| Host \| Attendee)[]` | No | The role of the invitee/participant. |
+| `originalRole` | `(Panelist \| CoHost \| Host \| Attendee)[]` | No | The original role of the invitee/participant. |
+| `perPage` | `number` | No | The number of items per page. If provided value in the request is greater than a maximum, the maximum value is applied |
+| `pageToken` | `string` | No | The token indicating the particular page of the result set to be retrieved. If omitted the first page will be returned. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `records` | `object[] \| null` | No | — |
+| `paging` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  id?: string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  role?: string | null,
+  originalRole?: string | null,
+  linkedUser?: {
+    userId?: string | null,
+    accountId?: string | null,
+    domain?: string | null
+  } | null,
+  type?: string | null,
+  email?: string | null,
+  qnaBlocked?: boolean | null,
+  joinTime?: string | null,
+  leaveTime?: string | null,
+  wasEjected?: boolean | null,
+  inviteeId?: string | null,
+  registrantId?: string | null,
+  uniqueUserHash?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  perPage?: number | null,
+  pageToken?: string | null,
+  nextPageToken?: string | null,
+  previousPageToken?: string & string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSessions
+
+`webinarHistory.listSessions`
+
+List Historical Webinar Sessions across Multiple Webinars. Returns the list of historical Webinar Sessions hosted by a current authorized user sorted by 'endTime' in the descending order. Depending on a session status 'endTime' can represent actual end time or scheduled end time. App permission: ReadWebinars. Rate limit group: Heavy.
+
+**Risk:** `read`
+
+```ts
+await corsair.ringcentral.api.webinarHistory.listSessions({ endTimeFrom: '2026-11-01T00:00:00Z', endTimeTo: '2026-11-30T23:59:59Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nameFragment` | `string` | No | Filter to return only webinar sessions containing particular substring within their names |
+| `status` | `(Scheduled \| Active \| Finished)[]` | No | Filter to return only webinar sessions in certain status. Multiple values are supported. |
+| `endTimeFrom` | `string` | Yes | The beginning of the time window by 'endTime' . |
+| `endTimeTo` | `string` | Yes | The end of the time window by 'endTime' . |
+| `perPage` | `number` | No | The number of items per page. If provided value in the request is greater than a maximum, the maximum value is applied |
+| `pageToken` | `string` | No | The token indicating the particular page of the result set to be retrieved. If omitted the first page will be returned. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `records` | `object[] \| null` | No | — |
+| `paging` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  id?: string | null,
+  creationTime?: string | null,
+  lastModifiedTime?: string | null,
+  webinar?: {
+    id?: string | null,
+    title?: string | null,
+    description?: string | null,
+    host?: {
+      firstName?: string | null,
+      lastName?: string | null,
+      linkedUser?: {
+        userId?: string | null,
+        accountId?: string | null,
+        domain?: string | null
+      } | null
+    } | null
+  } | null,
+  startTime?: string | null,
+  endTime?: string | null,
+  duration?: number | null,
+  title?: string | null,
+  description?: string | null,
+  scheduledStartTime?: string | null,
+  scheduledDuration?: number | null,
+  timeZone?: string | null,
+  localeCode?: string | null,
+  panelJoinTimeOffset?: number | null,
+  broadcastingStartTime?: string | null,
+  broadcastingEndTime?: string | null,
+  status?: string | null,
+  runtimeStatus?: string | null,
+  participantCount?: number | null,
+  attendeeCount?: number | null,
+  uniqueParticipantCount?: number | null,
+  uniqueAttendeeCount?: number | null,
+  videoBridgeId?: string | null,
+  recording?: {
+    id?: string | null,
+    creationTime?: string | null,
+    lastModifiedTime?: string | null,
+    status?: string | null,
+    failureReason?: {
+      errorCode?: string | null,
+      message?: string | null
+    } | null,
+    duration?: number | null,
+    shared?: boolean | null,
+    sharedUriExpirationTime?: string | null | null
+  } | null,
+  livestreams?: {
+    livestreamId?: string | null,
+    serviceProvider?: string | null,
+    livestreamStatus?: string | null,
+    previousLivestreamStatus?: string | null,
+    livestreamStartTime?: string | null,
+    error?: {
+      errorCode?: string | null,
+      message?: string | null
+    } | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  perPage?: number | null,
+  pageToken?: string | null,
+  nextPageToken?: string | null,
+  previousPageToken?: string & string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

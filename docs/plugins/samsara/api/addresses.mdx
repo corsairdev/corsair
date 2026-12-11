@@ -1,0 +1,442 @@
+---
+title: "Samsara API: Addresses"
+sidebarTitle: "Addresses"
+description: "Samsara API reference for Addresses: 5 `samsara.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Samsara API reference](/plugins/samsara/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`addresses.create`
+
+Create an address. Creates a new address in the organization. Token scope: Write Addresses (Addresses). Needs approval: it changes who can see or do what (tagIds).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.samsara.api.addresses.create({
+	formattedAddress: '350 Rhode Island St, San Francisco, CA',
+	geofence: {
+		circle: { radiusMeters: 25 },
+	},
+	name: 'Samsara HQ',
+	externalIds: { note: 'Address note' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `addressTypes` | `(yard \| shortHaul \| workforceSite \| riskZone \| industrialSite \| alertsOnly \| agricultureSource \| avoidanceZone \| knownGPSJammingZone \| authorizedZone \| unauthorizedZone \| vendor \| inventory \| customerSite)[]` | No | Reporting location type associated with the address (used for ELD reporting purposes). Valid values: `yard`, `shortHaul`, `workforceSite`, `riskZone`, `industrialSite`, `alertsOnly`, `agricultureSource`, `avoidanceZone`, `knownGPSJammingZone`, `authorizedZone`, `unauthorizedZone`, `vendor`, `inventory`. |
+| `contactIds` | `string[]` | No | An array of Contact IDs associated with this Address. |
+| `externalIds` | `Record<string, string>` | No | The [external IDs](https://developers.samsara.com/docs/external-ids) for the given object. |
+| `formattedAddress` | `string` | Yes | The full street address for this address/geofence, as it might be recognized by Google Maps. |
+| `geofence` | `object` | Yes | The geofence that defines this address and its bounds. This can either be a circle or a polygon, but not both. |
+| `latitude` | `number` | No | Latitude of the address. Will be geocoded from `formattedAddress` if not provided. |
+| `longitude` | `number` | No | Longitude of the address. Will be geocoded from `formattedAddress` if not provided. |
+| `name` | `string` | Yes | Name of the address. |
+| `notes` | `string` | No | Notes about the address. |
+| `tagIds` | `string[]` | No | An array of IDs of tags to associate with this address. |
+
+<AccordionGroup>
+<Accordion title="geofence full type">
+
+```text
+{
+  circle?: {
+    latitude?: number,
+    longitude?: number,
+    radiusMeters: number
+  },
+  polygon?: {
+    vertices: {
+      latitude: number,
+      longitude: number
+    }[]
+  },
+  settings?: {
+    showAddresses?: boolean
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | An Address object. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  addressTypes?: string[] | null,
+  contacts?: {
+    firstName?: string | number | null,
+    id?: string | number | null,
+    lastName?: string | number | null
+  }[] | null,
+  createdAtTime?: string | number | null,
+  externalIds?: {
+  } | null,
+  formattedAddress?: string | number | null,
+  geofence?: {
+    circle?: {
+      latitude?: number | string | null,
+      longitude?: number | string | null,
+      radiusMeters?: number | string | null
+    } | null,
+    polygon?: {
+      vertices?: {
+        latitude?: number | string | null,
+        longitude?: number | string | null
+      }[] | null
+    } | null,
+    settings?: {
+      showAddresses?: boolean | null
+    } | null
+  } | null,
+  id?: string | number | null,
+  latitude?: number | string | null,
+  longitude?: number | string | null,
+  name?: string | number | null,
+  notes?: string | number | null,
+  tags?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    parentTagId?: string | number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`addresses.delete`
+
+Delete an address. Delete a specific address. Token scope: Write Addresses (Addresses).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.samsara.api.addresses.delete({ id: '77972' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the Address. This can either be the Samsara-provided ID or an external ID. External IDs are customer-specified key-value pairs created in the POST or PATCH requests of this resource. To specify an external ID as part of a path parameter, use the following format: `key:value`. For example, `crmId:abc123` |
+
+
+
+**Output:** `string \| number \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+string | number | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`addresses.get`
+
+Retrieve an address. Returns a specific address. Token scope: Read Addresses (Addresses).
+
+**Risk:** `read`
+
+```ts
+await corsair.samsara.api.addresses.get({ id: '77972' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the Address. This can either be the Samsara-provided ID or an external ID. External IDs are customer-specified key-value pairs created in the POST or PATCH requests of this resource. To specify an external ID as part of a path parameter, use the following format: `key:value`. For example, `crmId:abc123` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | An Address object. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  addressTypes?: string[] | null,
+  contacts?: {
+    firstName?: string | number | null,
+    id?: string | number | null,
+    lastName?: string | number | null
+  }[] | null,
+  createdAtTime?: string | number | null,
+  externalIds?: {
+  } | null,
+  formattedAddress?: string | number | null,
+  geofence?: {
+    circle?: {
+      latitude?: number | string | null,
+      longitude?: number | string | null,
+      radiusMeters?: number | string | null
+    } | null,
+    polygon?: {
+      vertices?: {
+        latitude?: number | string | null,
+        longitude?: number | string | null
+      }[] | null
+    } | null,
+    settings?: {
+      showAddresses?: boolean | null
+    } | null
+  } | null,
+  id?: string | number | null,
+  latitude?: number | string | null,
+  longitude?: number | string | null,
+  name?: string | number | null,
+  notes?: string | number | null,
+  tags?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    parentTagId?: string | number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`addresses.list`
+
+List all addresses. Returns a list of all addresses in an organization. Token scope: Read Addresses (Addresses).
+
+**Risk:** `read`
+
+```ts
+await corsair.samsara.api.addresses.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | The limit for how many objects will be in the response. Default and max for this value is 512 objects. |
+| `after` | `string` | No | If specified, this should be the endCursor value from the previous page of results. When present, this request will return the next page of results that occur immediately after the previous page of results. |
+| `parentTagIds` | `string[]` | No | A filter on the data based on this comma-separated list of parent tag IDs, for use by orgs with tag hierarchies. Specifying a parent tag will implicitly include all descendent tags of the parent tag. Example: `parentTagIds=345,678` |
+| `tagIds` | `string[]` | No | A filter on the data based on this comma-separated list of tag IDs. Example: `tagIds=1234,5678` |
+| `createdAfterTime` | `string` | No | A filter on data to have a created at time after or equal to this specified time in RFC 3339 format. Millisecond precision and timezones are supported. (Examples: 2019-06-13T19:08:25Z, 2019-06-13T19:08:25.455Z, OR 2015-09-15T14:00:12-04:00). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | A list of Addresses. |
+| `pagination` | `object \| null` | No | Pagination parameters. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  addressTypes?: string[] | null,
+  contacts?: {
+    firstName?: string | number | null,
+    id?: string | number | null,
+    lastName?: string | number | null
+  }[] | null,
+  createdAtTime?: string | number | null,
+  externalIds?: {
+  } | null,
+  formattedAddress?: string | number | null,
+  geofence?: {
+    circle?: {
+      latitude?: number | string | null,
+      longitude?: number | string | null,
+      radiusMeters?: number | string | null
+    } | null,
+    polygon?: {
+      vertices?: {
+        latitude?: number | string | null,
+        longitude?: number | string | null
+      }[] | null
+    } | null,
+    settings?: {
+      showAddresses?: boolean | null
+    } | null
+  } | null,
+  id?: string | number | null,
+  latitude?: number | string | null,
+  longitude?: number | string | null,
+  name?: string | number | null,
+  notes?: string | number | null,
+  tags?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    parentTagId?: string | number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  endCursor?: string | number | null,
+  hasNextPage?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`addresses.update`
+
+Update an address. Update a specific address. Token scope: Write Addresses (Addresses). Needs approval: it changes who can see or do what (tagIds).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.samsara.api.addresses.update({
+	id: '77972',
+	externalIds: { note: 'Address note' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the Address. This can either be the Samsara-provided ID or an external ID. External IDs are customer-specified key-value pairs created in the POST or PATCH requests of this resource. To specify an external ID as part of a path parameter, use the following format: `key:value`. For example, `crmId:abc123` |
+| `addressTypes` | `(yard \| shortHaul \| workforceSite \| riskZone \| industrialSite \| alertsOnly \| agricultureSource \| avoidanceZone \| knownGPSJammingZone \| authorizedZone \| unauthorizedZone \| vendor \| inventory \| customerSite)[]` | No | Reporting location type associated with the address (used for ELD reporting purposes). Valid values: `yard`, `shortHaul`, `workforceSite`, `riskZone`, `industrialSite`, `alertsOnly`, `agricultureSource`, `avoidanceZone`, `knownGPSJammingZone`, `authorizedZone`, `unauthorizedZone`, `vendor`, `inventory`. |
+| `contactIds` | `string[]` | No | An array of Contact IDs associated with this Address. |
+| `externalIds` | `Record<string, string>` | No | The [external IDs](https://developers.samsara.com/docs/external-ids) for the given object. |
+| `formattedAddress` | `string` | No | The full street address for this address/geofence, as it might be recognized by Google Maps. |
+| `geofence` | `object` | No | The geofence that defines this address and its bounds. This can either be a circle or a polygon, but not both. |
+| `latitude` | `number` | No | Latitude of the address. Will be geocoded from `formattedAddress` if not provided. |
+| `longitude` | `number` | No | Longitude of the address. Will be geocoded from `formattedAddress` if not provided. |
+| `name` | `string` | No | Name of the address. |
+| `notes` | `string` | No | Notes about the address. |
+| `tagIds` | `string[]` | No | An array of IDs of tags to associate with this address. |
+
+<AccordionGroup>
+<Accordion title="geofence full type">
+
+```text
+{
+  circle?: {
+    latitude?: number,
+    longitude?: number,
+    radiusMeters: number
+  },
+  polygon?: {
+    vertices: {
+      latitude: number,
+      longitude: number
+    }[]
+  },
+  settings?: {
+    showAddresses?: boolean
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | An Address object. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  addressTypes?: string[] | null,
+  contacts?: {
+    firstName?: string | number | null,
+    id?: string | number | null,
+    lastName?: string | number | null
+  }[] | null,
+  createdAtTime?: string | number | null,
+  externalIds?: {
+  } | null,
+  formattedAddress?: string | number | null,
+  geofence?: {
+    circle?: {
+      latitude?: number | string | null,
+      longitude?: number | string | null,
+      radiusMeters?: number | string | null
+    } | null,
+    polygon?: {
+      vertices?: {
+        latitude?: number | string | null,
+        longitude?: number | string | null
+      }[] | null
+    } | null,
+    settings?: {
+      showAddresses?: boolean | null
+    } | null
+  } | null,
+  id?: string | number | null,
+  latitude?: number | string | null,
+  longitude?: number | string | null,
+  name?: string | number | null,
+  notes?: string | number | null,
+  tags?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    parentTagId?: string | number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

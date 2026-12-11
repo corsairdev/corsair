@@ -1,0 +1,1747 @@
+---
+title: "Fiber AI API: Contact Details"
+sidebarTitle: "Contact Details"
+description: "Fiber AI API reference for Contact Details: 12 `fiberai.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Fiber AI API reference](/plugins/fiberai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## basicWorkEmailReveal
+
+`contactDetails.basicWorkEmailReveal`
+
+Finds a work email from a person's name and company information without requiring a LinkedIn profile. Useful when the person is not on LinkedIn. 1 credit per lite email reveal.
+
+**Risk:** `read`
+
+```ts
+await corsair.fiberai.api.contactDetails.basicWorkEmailReveal({
+	name: { mode: 'fullName', fullName: 'Jane Doe' },
+	company: {
+		mode: 'identifier',
+		identifier: { identifier: 'linkedinUrl', value: 'https://www.linkedin.com/company/google' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `object` | Yes | Person name. Provide a full name, or first and last name separately. |
+| `company` | `object` | Yes | Company to search. Provide a domain, or a company identifier. |
+
+<AccordionGroup>
+<Accordion title="name full type">
+
+```text
+{
+  mode: fullName,
+  fullName: string
+} | {
+  mode: firstLast,
+  firstName: string,
+  lastName: string
+}
+```
+</Accordion>
+
+<Accordion title="company full type">
+
+```text
+{
+  mode: domain,
+  domain: string
+} | {
+  mode: identifier,
+  identifier: {
+    identifier: linkedinUrl,
+    value: string
+  } | {
+    identifier: linkedinSlug,
+    value: string
+  } | {
+    identifier: linkedinOrgId,
+    value: string
+  } | {
+    identifier: domain,
+    value: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `output` | `object \| null` | No | — |
+| `chargeInfo` | `object \| null` | No | — |
+| `warnings` | `object[] \| null` | No | Warnings about extraneous fields in request |
+| `advice` | `string[] \| null \| null` | No | Tips, recommendations, and suggestions for using this API effectively. |
+
+<AccordionGroup>
+<Accordion title="output full type">
+
+```text
+{
+  emails?: {
+    emailAddress?: string | null | null,
+    type?: string | null | null,
+    validationStatus?: string | null | null,
+    deliverabilityScore?: number | null | null,
+    isCatchAll?: boolean | null | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="chargeInfo full type">
+
+```text
+{
+  method?: string | null,
+  creditsCharged?: number | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsCharged?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsRefunded?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  field?: string | null,
+  message?: string | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## cancelBatchContactDetails
+
+`contactDetails.cancelBatchContactDetails`
+
+Cancels a batch contact details job that is in progress. Profiles not yet delivered — queued or in-flight — are cancelled and refunded immediately at the requested bundle price. Profiles already delivered before the cancel are charged for and remain available via the poll endpoint.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fiberai.api.contactDetails.cancelBatchContactDetails({ taskId: 'task_9f8c7b6a5d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taskId` | `string` | Yes | The task ID returned from the start endpoint. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `output` | `object \| null` | No | — |
+| `chargeInfo` | `object \| null` | No | — |
+| `warnings` | `object[] \| null` | No | Warnings about extraneous fields in request |
+| `advice` | `string[] \| null \| null` | No | Tips, recommendations, and suggestions for using this API effectively. |
+
+<AccordionGroup>
+<Accordion title="output full type">
+
+```text
+{
+  cancelledCount?: number | null,
+  creditsRefunded?: number | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="chargeInfo full type">
+
+```text
+{
+  method?: string | null,
+  creditsCharged?: number | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsCharged?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsRefunded?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  field?: string | null,
+  message?: string | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## instantContactReveal
+
+`contactDetails.instantContactReveal`
+
+Fast contact lookup that returns emails and phone numbers already on file for the person. Does not perform additional discovery or re-verify addresses at request time, so yield is lower than other contact-reveal endpoints and validationStatus may be unknown. Accepts a LinkedIn profile identifier or a name plus company domain. 1 credit per instant email reveal + 1 credit per instant phone reveal.
+
+**Risk:** `read`
+
+```ts
+await corsair.fiberai.api.contactDetails.instantContactReveal({
+	input: { mode: 'linkedin', linkedinIdentifier: 'https://www.linkedin.com/in/williamhgates' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | Person lookup parameters. Use mode 'linkedin' or 'name-domain'. |
+| `enrichmentType` | `object` | No | Which email and phone types to look for. |
+| `company` | `object \| null` | No | Optional current company of the person. When provided, work emails whose domain does not match this company are returned in unmatchedWorkEmails instead of emails. Set identifier to 'linkedinUrl', 'linkedinSlug', 'linkedinOrgId', or 'domain' and provide the corresponding value. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  mode: linkedin,
+  linkedinIdentifier: string,
+  fullName?: string | null
+} | {
+  mode: name-domain,
+  fullName: string,
+  companyDomain: string
+}
+```
+</Accordion>
+
+<Accordion title="enrichmentType full type">
+
+```text
+{
+  getWorkEmails: boolean,
+  getPersonalEmails: boolean,
+  getPhoneNumbers: boolean
+}
+```
+</Accordion>
+
+<Accordion title="company full type">
+
+```text
+{
+  identifier: linkedinUrl,
+  value: string
+} | {
+  identifier: linkedinSlug,
+  value: string
+} | {
+  identifier: linkedinOrgId,
+  value: string
+} | {
+  identifier: domain,
+  value: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `output` | `object \| null` | No | — |
+| `chargeInfo` | `object \| null` | No | — |
+| `warnings` | `object[] \| null` | No | Warnings about extraneous fields in request |
+| `advice` | `string[] \| null \| null` | No | Tips, recommendations, and suggestions for using this API effectively. |
+
+<AccordionGroup>
+<Accordion title="output full type">
+
+```text
+{
+  profile?: {
+    emails?: {
+      emailAddress?: string | null | null,
+      type?: string | null | null,
+      validationStatus?: string | null | null,
+      deliverabilityScore?: number | null | null,
+      isCatchAll?: boolean | null | null
+    }[] | null,
+    unmatchedWorkEmails?: {
+      emailAddress?: string | null | null,
+      type?: string | null | null,
+      validationStatus?: string | null | null,
+      deliverabilityScore?: number | null | null,
+      isCatchAll?: boolean | null | null
+    }[] | null,
+    phoneNumbers?: {
+      phoneNumber?: string | null | null,
+      type?: string | null | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="chargeInfo full type">
+
+```text
+{
+  method?: string | null,
+  creditsCharged?: number | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsCharged?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsRefunded?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  field?: string | null,
+  message?: string | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## liteContactReveal
+
+`contactDetails.liteContactReveal`
+
+Low-cost contact reveal path that searches for emails and phone numbers. Compared with other contact reveal endpoints, this endpoint is priced lower but has lower yield (it may miss contacts that other endpoints can find). 1 credit per lite email reveal + 2 credits per lite phone reveal.
+
+**Risk:** `read`
+
+```ts
+await corsair.fiberai.api.contactDetails.liteContactReveal({
+	input: { mode: 'linkedin', linkedinIdentifier: 'https://www.linkedin.com/in/williamhgates' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | Person lookup parameters. Use mode 'linkedin' or 'name-domain'. |
+| `enrichmentType` | `object` | No | Which email and phone types to look for. |
+| `company` | `object \| null` | No | Optional current company of the person. When provided, work emails whose domain does not match this company are returned in unmatchedWorkEmails instead of emails. Set identifier to 'linkedinUrl', 'linkedinSlug', 'linkedinOrgId', or 'domain' and provide the corresponding value. |
+| `patience` | `MINIMUM \| LOW \| MEDIUM \| HIGH \| EXTREME \| MAXIMUM \| null` | No | How long to wait for email deliverability validation after a contact is found. Higher patience increases average response time but improves deliverability accuracy. MINIMUM is the least thorough bounce-detection option. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  mode: linkedin,
+  linkedinIdentifier: string,
+  fullName?: string | null
+} | {
+  mode: name-domain,
+  fullName: string,
+  companyDomain: string
+}
+```
+</Accordion>
+
+<Accordion title="enrichmentType full type">
+
+```text
+{
+  getWorkEmails: boolean,
+  getPersonalEmails: boolean,
+  getPhoneNumbers: boolean
+}
+```
+</Accordion>
+
+<Accordion title="company full type">
+
+```text
+{
+  identifier: linkedinUrl,
+  value: string
+} | {
+  identifier: linkedinSlug,
+  value: string
+} | {
+  identifier: linkedinOrgId,
+  value: string
+} | {
+  identifier: domain,
+  value: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `output` | `object \| null` | No | — |
+| `chargeInfo` | `object \| null` | No | — |
+| `warnings` | `object[] \| null` | No | Warnings about extraneous fields in request |
+| `advice` | `string[] \| null \| null` | No | Tips, recommendations, and suggestions for using this API effectively. |
+
+<AccordionGroup>
+<Accordion title="output full type">
+
+```text
+{
+  profile?: {
+    emails?: {
+      emailAddress?: string | null | null,
+      type?: string | null | null,
+      validationStatus?: string | null | null,
+      deliverabilityScore?: number | null | null,
+      isCatchAll?: boolean | null | null
+    }[] | null,
+    unmatchedWorkEmails?: {
+      emailAddress?: string | null | null,
+      type?: string | null | null,
+      validationStatus?: string | null | null,
+      deliverabilityScore?: number | null | null,
+      isCatchAll?: boolean | null | null
+    }[] | null,
+    phoneNumbers?: {
+      phoneNumber?: string | null | null,
+      type?: string | null | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="chargeInfo full type">
+
+```text
+{
+  method?: string | null,
+  creditsCharged?: number | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsCharged?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsRefunded?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  field?: string | null,
+  message?: string | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## pollBatchContactDetails
+
+`contactDetails.pollBatchContactDetails`
+
+Polls a batch contact details task. Returns partial results as they complete. Call this endpoint repeatedly until the 'done' field is true. Use the task ID returned from the 'Start batch contact details' endpoint.
+
+**Risk:** `read`
+
+```ts
+await corsair.fiberai.api.contactDetails.pollBatchContactDetails({ taskId: 'task_9f8c7b6a5d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taskId` | `string` | Yes | The task ID from the start endpoint response. |
+| `cursor` | `string \| null` | No | The pagination cursor from the previous poll response. Omit for the first request. |
+| `take` | `number` | No | The number of people to return per page. Defaults to 100. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `output` | `object \| null` | No | — |
+| `chargeInfo` | `object \| null` | No | — |
+| `warnings` | `object[] \| null` | No | Warnings about extraneous fields in request |
+| `advice` | `string[] \| null \| null` | No | Tips, recommendations, and suggestions for using this API effectively. |
+
+<AccordionGroup>
+<Accordion title="output full type">
+
+```text
+{
+  overallStats?: {
+    totalPeopleToFetch?: number | null,
+    numCompleted?: number | null,
+    numFailed?: number | null,
+    numRemaining?: number | null,
+    numRejected?: number | null,
+    numDuplicates?: number | null
+  } | null,
+  done?: boolean | null,
+  failed?: boolean | null,
+  canceled?: boolean | null,
+  pageResults?: {
+    inputs?: {
+      linkedinUrl?: {
+        value?: string | null
+      } | null
+    } | null,
+    outputs?: {
+      emails?: {
+        email?: string | null,
+        type?: string | null,
+        status?: string | null
+      }[] | null,
+      phoneNumbers?: {
+        number?: string | null,
+        type?: string | null
+      }[] | null,
+      exhaustive?: boolean | null | null
+    } | null | null,
+    optedOut?: boolean | null
+  }[] | null,
+  nextCursor?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="chargeInfo full type">
+
+```text
+{
+  method?: string | null,
+  creditsCharged?: number | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsCharged?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsRefunded?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  field?: string | null,
+  message?: string | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## pollExhaustiveContactEnrichmentResult
+
+`contactDetails.pollExhaustiveContactEnrichmentResult`
+
+Polls the status of an exhaustive contact reveal task. Pass the task ID returned by /contact-details/exhaustive/start. Exhaustive reveal is our slowest, maximum-coverage endpoint — expect the full run to take roughly 2–3 minutes (most tasks finish sooner). Poll every 15–30 seconds until done is true. If you need fast results, use /contact-details/turbo/sync, /contact-details/single, or /contact-details/lite instead. Returns the current status and, once complete, the full set of discovered emails and phone numbers. Includes both high-quality emails and low-quality emails (risky/undeliverable). Low-quality emails failed our internal validation checks and should be filtered out before use, but are included for transparency.
+
+**Risk:** `read`
+
+```ts
+await corsair.fiberai.api.contactDetails.pollExhaustiveContactEnrichmentResult({ taskId: 'task_9f8c7b6a5d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taskId` | `string` | Yes | Task ID from the "start exhaustive contact enrichment" endpoint |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `output` | `object \| null` | No | — |
+| `chargeInfo` | `object \| null` | No | — |
+| `warnings` | `object[] \| null` | No | Warnings about extraneous fields in request |
+| `advice` | `string[] \| null \| null` | No | Tips, recommendations, and suggestions for using this API effectively. |
+
+<AccordionGroup>
+<Accordion title="output full type">
+
+```text
+{
+  profile?: {
+    emails?: {
+      email?: string | null,
+      type?: string | null,
+      status?: string | null
+    }[] | null,
+    phoneNumbers?: {
+      number?: string | null,
+      type?: string | null
+    }[] | null,
+    status?: string | null,
+    error?: string | null,
+    exhaustive?: boolean | null | null,
+    lowQualityEmails?: {
+      email?: string | null,
+      type?: string | null,
+      status?: string | null
+    }[] | null | null,
+    foundOtherTypes?: {
+      workEmails?: number | null,
+      personalEmails?: number | null,
+      phoneNumbers?: number | null
+    } | null | null
+  } | null,
+  done?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="chargeInfo full type">
+
+```text
+{
+  method?: string | null,
+  creditsCharged?: number | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsCharged?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsRefunded?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  field?: string | null,
+  message?: string | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## premiumPhoneReveal
+
+`contactDetails.premiumPhoneReveal`
+
+Find and verify phone numbers for a LinkedIn profile using multiple data sources. 5 credits per request.
+
+**Risk:** `read`
+
+```ts
+await corsair.fiberai.api.contactDetails.premiumPhoneReveal({ linkedinUrl: 'https://www.linkedin.com/in/williamhgates' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `linkedinUrl` | `string` | Yes | LinkedIn profile identifier. Accepts a full URL, a bare slug, or a LinkedIn entity URN. |
+| `patience` | `MINIMUM \| LOW \| MEDIUM \| HIGH \| EXTREME \| MAXIMUM \| null` | No | How long to wait for phone-number verification after a number is found: LOW waits up to 15 seconds, MEDIUM 30 seconds, HIGH 60 seconds, EXTREME 2 minutes, and MAXIMUM 10 minutes. Higher patience increases average response time but improves identity and reachability accuracy. MINIMUM is the least thorough verification option. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `output` | `object \| null` | No | — |
+| `chargeInfo` | `object \| null` | No | — |
+| `warnings` | `object[] \| null` | No | Warnings about extraneous fields in request |
+| `advice` | `string[] \| null \| null` | No | Tips, recommendations, and suggestions for using this API effectively. |
+
+<AccordionGroup>
+<Accordion title="output full type">
+
+```text
+{
+  linkedinUrl?: string | null,
+  phoneNumbers?: {
+    number?: string | null,
+    type?: string | null,
+    callerIdValidation?: {
+      category?: string | null,
+      reasoning?: string | null,
+      callerIdName?: string | null
+    } | null | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="chargeInfo full type">
+
+```text
+{
+  method?: string | null,
+  creditsCharged?: number | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsCharged?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsRefunded?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  field?: string | null,
+  message?: string | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## startBatchContactDetails
+
+`contactDetails.startBatchContactDetails`
+
+Starts fetching contact details for multiple people in batch. This is an asynchronous task; use the polling endpoint to check progress and get results. Pay only for the data you request:
+• 5 credits for all phone numbers AND all emails
+• 2 credits for work email only
+• 2 credits for personal email only
+• 3 credits for phone only. The plugin caps each call at 25 entries. Cost: up to 125 credits for 25 people using all contact types.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fiberai.api.contactDetails.startBatchContactDetails({
+	personDetails: [{
+		linkedinUrl: { value: 'https://www.linkedin.com/in/williamhgates' },
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `personDetails` | `object[]` | Yes | This plugin accepts at most 25 entries per call. |
+| `enrichmentTypes` | `object` | No | The types of contact information to request for each person. Credits are charged per selected type. |
+
+<AccordionGroup>
+<Accordion title="personDetails full type">
+
+```text
+{
+  linkedinUrl: {
+    value: string
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="enrichmentTypes full type">
+
+```text
+{
+  getWorkEmails: boolean,
+  getPersonalEmails: boolean,
+  getPhoneNumbers: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `output` | `object \| null` | No | — |
+| `chargeInfo` | `object \| null` | No | — |
+| `warnings` | `object[] \| null` | No | Warnings about extraneous fields in request |
+| `advice` | `string[] \| null \| null` | No | Tips, recommendations, and suggestions for using this API effectively. |
+
+<AccordionGroup>
+<Accordion title="output full type">
+
+```text
+{
+  taskId?: string | null,
+  numPeopleEnqueued?: number | null,
+  numDuplicatesSkipped?: number | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="chargeInfo full type">
+
+```text
+{
+  method?: string | null,
+  creditsCharged?: number | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsCharged?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsRefunded?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  field?: string | null,
+  message?: string | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## syncBudgetedContactReveal
+
+`contactDetails.syncBudgetedContactReveal`
+
+Return a person's work email, personal email, and/or phone number, guaranteed to finish within your specified time window. You can pick how deep in our 'waterfall' we go; higher depths increase yield but will cost more. This is a beta endpoint, but we recommend trying it over the other contact reveal endpoints. Only delivered items are billed — nothing delivered means nothing charged. Prices by depth:
+• instant — 1 credit(s) per email type, 1 if phone numbers are delivered.
+• quick — 1 credit(s) per email type, 2 if phone numbers are delivered.
+• medium — flat bundle: 5 credit(s) for emails + phone, 3 all emails, 2 work email only, 2 personal email only, 3 phone only, 5 work email + phone, 5 personal email + phone.
+• thorough — flat bundle: 7 credit(s) for emails + phone, 5 all emails, 3 work email only, 3 personal email only, 5 phone only, 8 work email + phone, 8 personal email + phone.
+• intensive — flat bundle: 12 credit(s) for emails + phone, 8 all emails, 5 work email only, 5 personal email only, 7 phone only, 12 work email + phone, 12 personal email + phone.
+• ultimate — flat bundle: 28 credit(s) for emails + phone, 12 all emails, 8 work email only, 8 personal email only, 20 phone only, 28 work email + phone, 28 personal email + phone.
+
+**Risk:** `read`
+
+```ts
+await corsair.fiberai.api.contactDetails.syncBudgetedContactReveal({ linkedinUrl: 'https://www.linkedin.com/in/williamhgates', depth: 'instant' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `linkedinUrl` | `string` | Yes | The person's LinkedIn identifier. Accepts a full LinkedIn profile URL (e.g. 'https://www.linkedin.com/in/williamhgates/'), a bare slug (e.g. 'williamhgates'), a Sales Navigator URN (e.g. 'ACwAAA-001MBbIvJon'), or a numeric LinkedIn user ID (e.g. '443105112'). |
+| `enrichmentType` | `object` | No | Which email and phone types to look for. |
+| `timeBudgetMs` | `number \| null` | No | How long this call may run, in milliseconds. Omit to use the default for the chosen depth. |
+| `company` | `object \| null` | No | Optional current company of the person. When provided, work emails whose domain does not match this company are returned in unmatchedWorkEmails instead of emails. Set identifier to 'linkedinUrl', 'linkedinSlug', 'linkedinOrgId', or 'domain' and provide the corresponding value. |
+| `depth` | `instant \| quick \| medium \| thorough \| intensive \| ultimate` | Yes | Stored contact details only — no deliverability check. Waits 10 seconds when timeBudgetMs is omitted. Priced by this choice and what is delivered, not by how long the lookup takes. |
+| `validateEmails` | `boolean` | No | Whether to check email addresses for deliverability before returning them. Defaults to true. |
+
+<AccordionGroup>
+<Accordion title="enrichmentType full type">
+
+```text
+{
+  getWorkEmails: boolean,
+  getPersonalEmails: boolean,
+  getPhoneNumbers: boolean
+}
+```
+</Accordion>
+
+<Accordion title="company full type">
+
+```text
+{
+  identifier: linkedinUrl,
+  value: string
+} | {
+  identifier: linkedinSlug,
+  value: string
+} | {
+  identifier: linkedinOrgId,
+  value: string
+} | {
+  identifier: domain,
+  value: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `output` | `object \| null` | No | — |
+| `chargeInfo` | `object \| null` | No | — |
+| `warnings` | `object[] \| null` | No | Warnings about extraneous fields in request |
+| `advice` | `string[] \| null \| null` | No | Tips, recommendations, and suggestions for using this API effectively. |
+
+<AccordionGroup>
+<Accordion title="output full type">
+
+```text
+{
+  profile?: {
+    name?: string | null | null,
+    emails?: {
+      email?: string | null,
+      type?: string | null,
+      status?: string | null
+    }[] | null,
+    unmatchedWorkEmails?: {
+      email?: string | null,
+      type?: string | null,
+      status?: string | null
+    }[] | null,
+    phoneNumbers?: {
+      number?: string | null,
+      type?: string | null
+    }[] | null,
+    linkedinUrl?: string | null | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="chargeInfo full type">
+
+```text
+{
+  method?: string | null,
+  creditsCharged?: number | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsCharged?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsRefunded?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  field?: string | null,
+  message?: string | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## syncQuickContactReveal
+
+`contactDetails.syncQuickContactReveal`
+
+Standard synchronous contact reveal — the best balance of speed, cost, and coverage. Accepts a LinkedIn profile URL, slug, Sales Navigator URN, or numeric LinkedIn user ID; profile details are resolved automatically. For faster results at a higher credit cost, use the /contact-details/turbo/sync endpoint. For maximum coverage (async, slower, higher cost), use the /contact-details/exhaustive/start endpoint. Pay only for the data you request:
+• 5 credits for all phone numbers AND all emails
+• 2 credits for work email only
+• 2 credits for personal email only
+• 3 credits for phone only
+• 3 credits for all emails.
+
+**Risk:** `read`
+
+```ts
+await corsair.fiberai.api.contactDetails.syncQuickContactReveal({ linkedinUrl: 'https://www.linkedin.com/in/williamhgates' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `linkedinUrl` | `string` | Yes | The person's LinkedIn identifier. Accepts a full LinkedIn profile URL (e.g. 'https://www.linkedin.com/in/williamhgates/'), a bare slug (e.g. 'williamhgates'), a Sales Navigator URN (e.g. 'ACwAAA-001MBbIvJon'), or a numeric LinkedIn user ID (e.g. '443105112'). |
+| `enrichmentType` | `object` | No | The enrichment types to request. Credits are charged per selected type. |
+| `patience` | `MINIMUM \| LOW \| MEDIUM \| HIGH \| EXTREME \| MAXIMUM \| null` | No | How long to wait for email deliverability validation after a contact is found. Higher patience increases average response time but improves deliverability accuracy. MINIMUM is the least thorough bounce-detection option. |
+| `validateEmails` | `boolean \| null` | No | Deprecated — use `patience` instead. When false, maps to patience: MINIMUM. Ignored if `patience` is also provided. |
+| `company` | `object \| null` | No | Optional current company of the person. When provided, work emails whose domain does not match this company are returned in unmatchedWorkEmails instead of emails. Set identifier to 'linkedinUrl', 'linkedinSlug', 'linkedinOrgId', or 'domain' and provide the corresponding value. |
+
+<AccordionGroup>
+<Accordion title="enrichmentType full type">
+
+```text
+{
+  getWorkEmails: boolean,
+  getPersonalEmails: boolean,
+  getPhoneNumbers: boolean
+}
+```
+</Accordion>
+
+<Accordion title="company full type">
+
+```text
+{
+  identifier: linkedinUrl,
+  value: string
+} | {
+  identifier: linkedinSlug,
+  value: string
+} | {
+  identifier: linkedinOrgId,
+  value: string
+} | {
+  identifier: domain,
+  value: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `output` | `object \| null` | No | — |
+| `chargeInfo` | `object \| null` | No | — |
+| `warnings` | `object[] \| null` | No | Warnings about extraneous fields in request |
+| `advice` | `string[] \| null \| null` | No | Tips, recommendations, and suggestions for using this API effectively. |
+
+<AccordionGroup>
+<Accordion title="output full type">
+
+```text
+{
+  profile?: {
+    name?: string | null | null,
+    status?: string | null,
+    emails?: {
+      email?: string | null,
+      type?: string | null,
+      status?: string | null | null
+    }[] | null,
+    unmatchedWorkEmails?: {
+      email?: string | null,
+      type?: string | null,
+      status?: string | null | null
+    }[] | null,
+    phoneNumbers?: {
+      number?: string | null,
+      type?: string | null
+    }[] | null,
+    success?: boolean | null,
+    task_id?: string | null,
+    linkedin_url?: string | null
+  } | null,
+  done?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="chargeInfo full type">
+
+```text
+{
+  method?: string | null,
+  creditsCharged?: number | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsCharged?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsRefunded?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  field?: string | null,
+  message?: string | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## syncTurboContactEnrichment
+
+`contactDetails.syncTurboContactEnrichment`
+
+Fastest synchronous contact reveal — optimized for speed at a higher credit cost. Uses a premium enrichment stack for the lowest possible latency. For a cheaper option with slightly longer response times, use the standard /contact-details/single endpoint. For maximum coverage (async, slower), use the /contact-details/exhaustive/start endpoint. Pay only for the data you request:
+• 7 credits for all phone numbers AND all emails
+• 3 credits for work email only
+• 3 credits for personal email only
+• 5 credits for phone only
+• 5 credits for all emails.
+
+**Risk:** `read`
+
+```ts
+await corsair.fiberai.api.contactDetails.syncTurboContactEnrichment({ linkedinUrl: 'https://www.linkedin.com/in/williamhgates' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `linkedinUrl` | `string` | Yes | The person's LinkedIn identifier. Accepts a full LinkedIn profile URL (e.g. 'https://www.linkedin.com/in/williamhgates/'), a bare slug (e.g. 'williamhgates'), a Sales Navigator URN (e.g. 'ACwAAA-001MBbIvJon'), or a numeric LinkedIn user ID (e.g. '443105112'). |
+| `enrichmentType` | `object` | No | The enrichment types to request. Credits are charged per selected type. |
+| `patience` | `MINIMUM \| LOW \| MEDIUM \| HIGH \| EXTREME \| MAXIMUM \| null` | No | How long to wait for email deliverability validation after a contact is found. Higher patience increases average response time but improves deliverability accuracy. MINIMUM is the least thorough bounce-detection option. |
+| `company` | `object \| null` | No | Optional current company of the person. When provided, work emails whose domain does not match this company are returned in unmatchedWorkEmails instead of emails. Set identifier to 'linkedinUrl', 'linkedinSlug', 'linkedinOrgId', or 'domain' and provide the corresponding value. |
+
+<AccordionGroup>
+<Accordion title="enrichmentType full type">
+
+```text
+{
+  getWorkEmails: boolean,
+  getPersonalEmails: boolean,
+  getPhoneNumbers: boolean
+}
+```
+</Accordion>
+
+<Accordion title="company full type">
+
+```text
+{
+  identifier: linkedinUrl,
+  value: string
+} | {
+  identifier: linkedinSlug,
+  value: string
+} | {
+  identifier: linkedinOrgId,
+  value: string
+} | {
+  identifier: domain,
+  value: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `output` | `object \| null` | No | — |
+| `chargeInfo` | `object \| null` | No | — |
+| `warnings` | `object[] \| null` | No | Warnings about extraneous fields in request |
+| `advice` | `string[] \| null \| null` | No | Tips, recommendations, and suggestions for using this API effectively. |
+
+<AccordionGroup>
+<Accordion title="output full type">
+
+```text
+{
+  profile?: {
+    name?: string | null | null,
+    status?: string | null,
+    emails?: {
+      email?: string | null,
+      type?: string | null,
+      status?: string | null | null
+    }[] | null,
+    unmatchedWorkEmails?: {
+      email?: string | null,
+      type?: string | null,
+      status?: string | null | null
+    }[] | null,
+    phoneNumbers?: {
+      number?: string | null,
+      type?: string | null
+    }[] | null,
+    success?: boolean | null,
+    task_id?: string | null,
+    linkedin_url?: string | null
+  } | null,
+  done?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="chargeInfo full type">
+
+```text
+{
+  method?: string | null,
+  creditsCharged?: number | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsCharged?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsRefunded?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  field?: string | null,
+  message?: string | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## triggerExhaustiveContactEnrichment
+
+`contactDetails.triggerExhaustiveContactEnrichment`
+
+Maximum-coverage contact reveal — runs multiple enrichment sources in parallel for the highest yield. This is our SLOWEST endpoint by design: expect to wait roughly 2–3 minutes for results. This is an asynchronous operation — call it to start the task, then poll /contact-details/exhaustive/poll with the returned task ID every 15–30 seconds. Do NOT use this endpoint in time-sensitive flows. If speed matters, use /contact-details/turbo/sync (fastest), /contact-details/single (balanced), or /contact-details/lite (cheapest) instead — exhaustive is for when maximum coverage is worth the wait. Pay only for the data you request (exhaustive mode):
+• 12 credits for all phone numbers AND all emails
+• 5 credits for work email only
+• 5 credits for personal email only
+• 4 credits for phone only
+• 9 credits for all emails.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fiberai.api.contactDetails.triggerExhaustiveContactEnrichment({ linkedinUrl: 'https://www.linkedin.com/in/williamhgates' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `linkedinUrl` | `string` | Yes | The person's LinkedIn identifier. Accepts a full LinkedIn profile URL (e.g. 'https://www.linkedin.com/in/williamhgates/'), a bare slug (e.g. 'williamhgates'), a Sales Navigator URN (e.g. 'ACwAAA-001MBbIvJon'), or a numeric LinkedIn user ID (e.g. '443105112'). |
+| `enrichmentType` | `object` | No | Enrichment types to be requested. Include the ones you want to look for. For example, &#123; getWorkEmails: true, getPersonalEmails: true, getPhoneNumbers: true &#125; |
+
+<AccordionGroup>
+<Accordion title="enrichmentType full type">
+
+```text
+{
+  getWorkEmails: boolean,
+  getPersonalEmails: boolean,
+  getPhoneNumbers: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `output` | `object \| null` | No | — |
+| `chargeInfo` | `object \| null` | No | — |
+| `warnings` | `object[] \| null` | No | Warnings about extraneous fields in request |
+| `advice` | `string[] \| null \| null` | No | Tips, recommendations, and suggestions for using this API effectively. |
+
+<AccordionGroup>
+<Accordion title="output full type">
+
+```text
+{
+  taskId?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="chargeInfo full type">
+
+```text
+{
+  method?: string | null,
+  creditsCharged?: number | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsCharged?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsRefunded?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  field?: string | null,
+  message?: string | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,542 @@
+---
+title: "Keap API: Emails"
+sidebarTitle: "Emails"
+description: "Keap API reference for Emails: 10 `keap.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Keap API reference](/plugins/keap/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## batchCreate
+
+`emails.batchCreate`
+
+Creates a set of Records of Emails sent to Contacts, maximum 1000 per transaction. It records emails sent outside Keap; nothing is sent.
+
+**Risk:** `write`
+
+```ts
+await corsair.keap.api.emails.batchCreate({
+	emails: [{ sent_to_address: 'john@acme.com' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `emails` | `object[]` | Yes | Collection of email records to create, maximum 1000 |
+
+<AccordionGroup>
+<Accordion title="emails full type">
+
+```text
+{
+  subject?: string,
+  headers?: string,
+  contact_id?: string,
+  sent_to_address: string,
+  sent_to_cc_address_list?: string[],
+  sent_to_bcc_address_list?: string[],
+  sent_from_address?: string,
+  sent_from_reply_address?: string,
+  sent_time?: string,
+  received_time?: string,
+  opened_time?: string,
+  clicked_time?: string,
+  plain_content?: string,
+  html_content?: string,
+  original_provider?: UNKNOWN | INFUSIONSOFT | MICROSOFT | GOOGLE,
+  original_provider_id?: string,
+  provider_source_id?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `emails` | `object[] \| null` | No | Successfully created email records |
+| `errors` | `object[] \| null` | No | Errors that occurred during creation |
+
+<AccordionGroup>
+<Accordion title="emails full type">
+
+```text
+{
+  id?: string | null,
+  subject?: string | null,
+  headers?: string | null,
+  contact_id?: string | null,
+  sent_to_address?: string | null,
+  sent_to_cc_address_list?: string[] | null,
+  sent_to_bcc_address_list?: string[] | null,
+  sent_from_address?: string | null,
+  sent_from_reply_address?: string | null,
+  sent_time?: string | null,
+  received_time?: string | null,
+  opened_time?: string | null,
+  clicked_time?: string | null,
+  original_provider_id?: string | null,
+  original_provider?: string | null,
+  provider_source_id?: string | null,
+  plain_content?: string | null,
+  html_content?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  error_message?: string | null,
+  email?: {
+    subject?: string | null,
+    headers?: string | null,
+    contact_id?: string | null,
+    sent_to_address?: string | null,
+    sent_to_cc_address_list?: string[] | null,
+    sent_to_bcc_address_list?: string[] | null,
+    sent_from_address?: string | null,
+    sent_from_reply_address?: string | null,
+    sent_time?: string | null,
+    received_time?: string | null,
+    opened_time?: string | null,
+    clicked_time?: string | null,
+    plain_content?: string | null,
+    html_content?: string | null,
+    original_provider?: string | null,
+    original_provider_id?: string | null,
+    provider_source_id?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## batchDelete
+
+`emails.batchDelete`
+
+Removes a set of Email Records. Deletes the email records.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.keap.api.emails.batchDelete({
+	email_ids: ['123', '456', '789'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email_ids` | `string[]` | Yes | List of email IDs to delete |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `Record<string, string> \| null` | No | Map of email ID to deletion result (SUCCESS, NO_PERMISSION, EMAIL_ID_NOT_FOUND) |
+
+
+
+---
+
+## create
+
+`emails.create`
+
+Creates a Record of an Email sent to a Contact. It records an email sent outside Keap; nothing is sent.
+
+**Risk:** `write`
+
+```ts
+await corsair.keap.api.emails.create({ sent_to_address: 'john@acme.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subject` | `string` | No | The subject of the email |
+| `headers` | `string` | No | Email headers |
+| `contact_id` | `string` | No | The contact ID who received the email |
+| `sent_to_address` | `string` | Yes | The email address the email was sent to |
+| `sent_to_cc_address_list` | `string[]` | No | List of CC email addresses |
+| `sent_to_bcc_address_list` | `string[]` | No | List of BCC email addresses |
+| `sent_from_address` | `string` | No | The sender's email address |
+| `sent_from_reply_address` | `string` | No | The reply-to email address |
+| `sent_time` | `string` | No | When the email was sent, in ISO-8601 format. If omitted, the stored sent_time will be null. |
+| `received_time` | `string` | No | When the email was received, in ISO-8601 format |
+| `opened_time` | `string` | No | When the email was opened, in ISO-8601 format |
+| `clicked_time` | `string` | No | When a link in the email was clicked, in ISO-8601 format |
+| `plain_content` | `string` | No | Base64 encoded text |
+| `html_content` | `string` | No | Base64 encoded HTML |
+| `original_provider` | `UNKNOWN \| INFUSIONSOFT \| MICROSOFT \| GOOGLE` | No | Provider that sent the email, defaults to UNKNOWN |
+| `original_provider_id` | `string` | No | Provider id that sent the email, must be unique when combined with provider. If omitted a UUID without dashes is autogenerated for the record. |
+| `provider_source_id` | `string` | No | The email address of the synced email account that generated this message. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The unique identifier of the email |
+| `subject` | `string \| null` | No | The subject of the email |
+| `headers` | `string \| null` | No | Email headers |
+| `contact_id` | `string \| null` | No | The contact ID who received the email |
+| `sent_to_address` | `string \| null` | No | The email address the email was sent to |
+| `sent_to_cc_address_list` | `string[] \| null` | No | List of CC email addresses |
+| `sent_to_bcc_address_list` | `string[] \| null` | No | List of BCC email addresses |
+| `sent_from_address` | `string \| null` | No | The sender's email address |
+| `sent_from_reply_address` | `string \| null` | No | The reply-to email address |
+| `sent_time` | `string \| null` | No | When the email was sent, in ISO-8601 format |
+| `received_time` | `string \| null` | No | When the email was received, in ISO-8601 format |
+| `opened_time` | `string \| null` | No | When the email was opened, in ISO-8601 format |
+| `clicked_time` | `string \| null` | No | When a link in the email was clicked, in ISO-8601 format |
+| `original_provider_id` | `string \| null` | No | The original provider's message ID |
+| `original_provider` | `string \| null` | No | The email provider that sent the email |
+| `provider_source_id` | `string \| null` | No | The synced email account that generated this message |
+| `plain_content` | `string \| null` | No | Base64 encoded plain text content |
+| `html_content` | `string \| null` | No | Base64 encoded HTML content |
+
+
+
+---
+
+## delete
+
+`emails.delete`
+
+Deletes a specific Email Record.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.keap.api.emails.delete({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Keap accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`emails.get`
+
+Retrieves a single Email that has been sent.
+
+**Risk:** `read`
+
+```ts
+await corsair.keap.api.emails.get({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The unique identifier of the email |
+| `subject` | `string \| null` | No | The subject of the email |
+| `headers` | `string \| null` | No | Email headers |
+| `contact_id` | `string \| null` | No | The contact ID who received the email |
+| `sent_to_address` | `string \| null` | No | The email address the email was sent to |
+| `sent_to_cc_address_list` | `string[] \| null` | No | List of CC email addresses |
+| `sent_to_bcc_address_list` | `string[] \| null` | No | List of BCC email addresses |
+| `sent_from_address` | `string \| null` | No | The sender's email address |
+| `sent_from_reply_address` | `string \| null` | No | The reply-to email address |
+| `sent_time` | `string \| null` | No | When the email was sent, in ISO-8601 format |
+| `received_time` | `string \| null` | No | When the email was received, in ISO-8601 format |
+| `opened_time` | `string \| null` | No | When the email was opened, in ISO-8601 format |
+| `clicked_time` | `string \| null` | No | When a link in the email was clicked, in ISO-8601 format |
+| `original_provider_id` | `string \| null` | No | The original provider's message ID |
+| `original_provider` | `string \| null` | No | The email provider that sent the email |
+| `provider_source_id` | `string \| null` | No | The synced email account that generated this message |
+| `plain_content` | `string \| null` | No | Base64 encoded plain text content |
+| `html_content` | `string \| null` | No | Base64 encoded HTML content |
+
+
+
+---
+
+## getTemplate
+
+`emails.getTemplate`
+
+Retrieve an email template.
+
+**Risk:** `read`
+
+```ts
+await corsair.keap.api.emails.getTemplate({ email_template_id: 'jane.doe@acme.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email_template_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The id of the template |
+| `piece_title` | `string \| null` | No | The title of the template |
+| `categories` | `string[] \| null` | No | The categories associated with the email |
+| `from_address` | `string \| null` | No | The from address of the email |
+| `to_address` | `string \| null` | No | The to address of the email |
+| `cc_address` | `string \| null` | No | The cc address of the email |
+| `bcc_address` | `string \| null` | No | The bcc address of the email |
+| `subject` | `string \| null` | No | The subject of the email |
+| `text_body` | `string \| null` | No | The text body of the email |
+| `html_body` | `string \| null` | No | The HTML body of the email |
+| `content_type` | `string \| null` | No | The content type of the email |
+| `merge_context` | `string \| null` | No | The merge context of the email |
+
+
+
+---
+
+## list
+
+`emails.list`
+
+Retrieves a list of emails that have been sent.
+
+**Risk:** `read`
+
+```ts
+await corsair.keap.api.emails.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string` | No | Filter to apply, allowed fields are: - (String) contact_id - (String) email - (String) start_created_time - (String) end_created_time The plugin refuses a term on any other field. |
+| `order_by` | `created_time \| created_time asc \| created_time desc` | No | Attribute and direction to order items. One of the following fields: - `created_time` One of the following directions: - `asc` - `desc` |
+| `page_size` | `number` | No | Total number of items to return per page |
+| `page_token` | `string` | No | Page token |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `emails` | `object[] \| null` | No | List of sent emails |
+| `next_page_token` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="emails full type">
+
+```text
+{
+  id?: string | null,
+  subject?: string | null,
+  headers?: string | null,
+  contact_id?: string | null,
+  sent_to_address?: string | null,
+  sent_to_cc_address_list?: string[] | null,
+  sent_to_bcc_address_list?: string[] | null,
+  sent_from_address?: string | null,
+  sent_from_reply_address?: string | null,
+  sent_time?: string | null,
+  received_time?: string | null,
+  opened_time?: string | null,
+  clicked_time?: string | null,
+  original_provider_id?: string | null,
+  original_provider?: string | null,
+  provider_source_id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTemplates
+
+`emails.listTemplates`
+
+Retrieves a paginated list of email templates.
+
+**Risk:** `read`
+
+```ts
+await corsair.keap.api.emails.listTemplates({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string` | No | Search filter to apply to results |
+| `page_token` | `string` | No | Page token |
+| `order_by` | `id \| id asc \| id desc` | No | Attribute and direction to order items. One of the following fields: - `id` One of the following directions: - `asc` - `desc` |
+| `page_size` | `number` | No | Total number of items to return per page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email_templates` | `object[] \| null` | No | — |
+| `next_page_token` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="email_templates full type">
+
+```text
+{
+  id?: number | null,
+  piece_title?: string | null,
+  categories?: string[] | null,
+  from_address?: string | null,
+  to_address?: string | null,
+  cc_address?: string | null,
+  bcc_address?: string | null,
+  subject?: string | null,
+  content_type?: string | null,
+  merge_context?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## send
+
+`emails.send`
+
+Sends an Email to a list of Contacts. Sends the email to every listed contact.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.keap.api.emails.send({
+	contacts: ['1', '2', '3'],
+	subject: 'Welcome to our newsletter',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contacts` | `string[]` | Yes | An array of Contact Ids to receive the email |
+| `subject` | `string` | Yes | The subject line of the email |
+| `attachments` | `object[]` | No | Attachments to be sent with each copy of the email, maximum of 10 with size of 1MB each |
+| `user_id` | `string` | No | The user ID to send the email on behalf of. Exactly one of user_id or from_address is required. |
+| `from_address` | `string` | No | The authenticated sender email address to send from. Exactly one of user_id or from_address is required. |
+| `html_content` | `string` | No | The HTML-formatted content of the email, encoded in Base64 |
+| `plain_content` | `string` | No | The plain-text content of the email, encoded in Base64 |
+| `address_field` | `string` | No | Email field of each Contact record to address the email to, such as 'Email', 'EmailAddress2', 'EmailAddress3' or '_CustomFieldName', defaulting to the contact's primary email. Values are case-sensitive. |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+{
+  file_name: string,
+  file_data: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Keap accepted the call; it answered with no body. |
+
+
+
+---
+
+## sendTemplate
+
+`emails.sendTemplate`
+
+Send an email based on a template. Sends the template's email to every listed contact.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.keap.api.emails.sendTemplate({
+	contact_ids: ['1', '2'],
+	template_id: '123',
+	user_id: '7',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template_id` | `string` | Yes | Template ID |
+| `contact_ids` | `string[]` | Yes | List of contact IDs to send the email to |
+| `user_id` | `string` | Yes | The user ID to send the email on behalf of |
+| `address_field` | `string` | No | Email field of each Contact record to address the email to, such as 'Email', 'EmailAddress2', 'EmailAddress3' or '_CustomFieldName', defaulting to the contact's primary email. Values are case-sensitive. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Keap accepted the call; it answered with no body. |
+
+
+
+---
+

@@ -1,0 +1,2902 @@
+# Display copy for the generated docs and the catalog, plus one call
+# example per operation. Generated with the plugin from Commerce Layer's OpenAPI spec;
+# docs-examples.test.ts parses every example with its input schema.
+displayName: Commerce Layer
+domain: commercelayer.io
+category: commerce
+description: "Run a Commerce Layer organization: orders, customers, SKUs, prices, promotions, inventory, shipments, payments, returns, imports, exports and webhooks (1433 operations)."
+recommendedAuth: api_key
+overviewNote: |
+  Commerce Layer authenticates with **integration API credentials** (Settings > API credentials > Integration, role Admin or Read-only): the client secret is the key and each account stores the integration's `client_id` (the default tenant can pass `key` and `clientId` as plugin options instead). The plugin trades them for an access token at `https://auth.commercelayer.io/oauth/token` (client credentials grant), keeps it until 15 minutes before it expires (integration tokens last 2 hours by default), and sends it as a Bearer token. The token endpoint allows 30 requests a minute, so one token is cached per integration. A 401 on a token more than a minute old gets one new token and the call is sent once more; a 401 on a newer token is about access and reaches the caller. Test and live are separate credentials: the account's credentials decide which data the plugin sees.
+
+  **Organization.** Each organization has its own host, `https://<slug>.commercelayer.io`. The plugin reads the slug from the access token (as Commerce Layer's js-auth `getCoreApiBaseEndpoint` does), so an account needs no host.
+
+  **API version.** Every call goes to version `2026-05`, the latest. Resources the docs mark deprecated on it (the legacy payment flow: payment methods, payment sources such as `stripePayments`, customer payment sources) keep working, and the answer's `meta.deprecations` names them.
+
+  **JSON:API.** Writes take `attributes` and `relationships` (`{"customer": {"data": {"type": "customers", "id": "..."}}}`; a has-many relationship takes a list, which replaces the current one, and `[]` clears it); the plugin adds the `{data: {type, id, ...}}` envelope and the `application/vnd.api+json` media type. Actions are attributes sent as `true` on an update (`orders.update` with `_place`, `captures.update` with `_refund`). Lists and has-many relationship routes take `filter` (sent as `filter[q][<predicate>]`: `{"email_eq": "..."}`, `{"created_at_gt": "2026-11-01"}`; matchers eq, not_eq, cont, i_cont, start, end, matches, lt, lteq, gt, gteq, in, not_in, null, not_null, present, blank and jcont, with _any, _all and _or_null forms, and attributes joined by _or_), `sort` (`-created_at`), `include` (relationships returned in `included`), `fields` (sparse fieldsets) and `pageNumber`/`pageSize` (up to 25 a page); answers carry `meta.record_count`, `meta.page_count` and `links.next`.
+
+  **Rate limits.** Reads of cacheable resources (SKUs, prices, price lists, promotions, stock items and locations, markets, bundles, imports) allow 1,000 requests a minute live (500 in test); every other read and every write allows 200 a minute live (100 in test), with burst limits of a quarter of that per 10 seconds. A 429 is retried up to three times, after 1, 2 and 4 seconds: Commerce Layer sends no `Retry-After` (its windows slide), so a 429 that outlasts those waits reaches the caller.
+
+  **Webhooks.** Each resource type with webhook topics has one webhook here (`orders.event`, `customers.event`, ...): Commerce Layer signs every delivery with the webhook's shared secret (base64 HMAC-SHA256 of the raw body in `X-CommerceLayer-Signature`), which the tenant stores as its webhook secret. The topic (`orders.place`) arrives in the `X-CommerceLayer-Topic` header and is returned as `topic`; Hub retries drop headers, so routing uses the body's resource type. Deliveries name their organization (`data.meta.organization_id`): an account that stores `organization_id` receives its organization's deliveries without `?tenantId=`. Several secrets (one per webhook, or while one is replaced) can be stored, separated by commas or new lines. A delivery with a bad signature gets 401: Commerce Layer retries a failed delivery up to 10 times and stops calling the URL after 30 failures in a row, so a wrong stored secret disables the webhook until it is reset.
+
+  **Left out of answers.** Signing secrets (webhook and external-service `shared_secret`, gateway webhook secrets), the EasyPost carrier login, the customer password reset token, browser-side payment secrets (Stripe `client_secret`, Braintree and Klarna client tokens, Klarna `auth_token`, the Checkout.com payment session) and the Satispay activation code are removed from every answer and webhook payload. Export and import files sit behind 5-minute storage links: `exports.download` and `imports.download` fetch the file on the server instead (up to 5 MB uncompressed).
+
+  **Cleanups.** `cleanups.create` deletes every record of its type that its filters match, and Commerce Layer ignores a filter it doesn't know: the plugin refuses a cleanup without filters, and any filter that is not a predicate on the type's attributes or relationships, before anything is sent.
+
+  Payment gateways and settings, payment methods and stores, tax accounts, calculators, rules and categories, promotions, promotion rules, coupons and discount engines, prices, price lists and tiers, bundles, shipping methods and tiers, carrier accounts and geocoders, markets, webhooks, gift cards, adjustments, payment links, links, order subscriptions and subscription models need approval to create or change; so do updates that run actions on orders, authorizations, captures, refunds, voids, returns, shipments and pickups, customer email and password changes, event re-triggers, cleanups, imports, order copies, payment captures, refunds and voids, and every delete. Every route in Commerce Layer's spec is here (1,431 routes).
+examples:
+  read:
+    path: orders.list
+    title: Find placed orders
+    args: {"filter": {"status_eq": "placed"}, "sort": "-placed_at", "pageSize": 25}
+  write:
+    path: customers.create
+    title: Create a customer
+    args: {"attributes": {"email": "dana.reyes@trailhead-outfitters.com"}}
+apiExamples:
+  addresses.create:
+    args: {"attributes": {"line_1": "2883 Geraldine Lane", "city": "New York", "country_code": "US", "phone": "(212) 646-338-1228"}, "relationships": {"geocoder": {"data": {"type": "geocoders", "id": "jRKZUaIogH"}}}}
+  addresses.delete:
+    args: {"addressId": "iHHJulYqle"}
+  addresses.get:
+    args: {"addressId": "iHHJulYqle"}
+  addresses.getGeocoder:
+    args: {"addressId": "iHHJulYqle"}
+  addresses.list:
+    args: {}
+  addresses.listEventStores:
+    args: {"addressId": "iHHJulYqle"}
+  addresses.listEvents:
+    args: {"addressId": "iHHJulYqle"}
+  addresses.listTags:
+    args: {"addressId": "iHHJulYqle"}
+  addresses.update:
+    args: {"addressId": "iHHJulYqle", "attributes": {"email": "dana.reyes@trailhead-outfitters.com"}}
+  adjustments.create:
+    args: {"attributes": {"name": "Additional service", "currency_code": "EUR", "amount_cents": 1500}}
+  adjustments.delete:
+    args: {"adjustmentId": "csxFCSrXcJ"}
+  adjustments.get:
+    args: {"adjustmentId": "csxFCSrXcJ"}
+  adjustments.list:
+    args: {}
+  adjustments.listEventStores:
+    args: {"adjustmentId": "csxFCSrXcJ"}
+  adjustments.update:
+    args: {"adjustmentId": "csxFCSrXcJ", "attributes": {"name": "Additional service"}}
+  adyenGateways.create:
+    args: {"attributes": {"name": "US payment gateway", "merchant_account": "xxxx-yyyy-zzzz", "api_key": "xxxx-yyyy-zzzz"}}
+  adyenGateways.delete:
+    args: {"adyenGatewayId": "PEvYnuZNeC"}
+  adyenGateways.get:
+    args: {"adyenGatewayId": "PEvYnuZNeC"}
+  adyenGateways.list:
+    args: {}
+  adyenGateways.listEventStores:
+    args: {"adyenGatewayId": "PEvYnuZNeC"}
+  adyenGateways.update:
+    args: {"adyenGatewayId": "PEvYnuZNeC", "attributes": {"name": "US payment gateway"}}
+  adyenPayments.create:
+    args: {"attributes": {"metadata": {"source": "corsair"}}, "relationships": {"order": {"data": {"type": "orders", "id": "cWiLACIUvr"}}}}
+  adyenPayments.delete:
+    args: {"adyenPaymentId": "EaeDbxpfiG"}
+  adyenPayments.get:
+    args: {"adyenPaymentId": "EaeDbxpfiG"}
+  adyenPayments.getOrder:
+    args: {"adyenPaymentId": "EaeDbxpfiG"}
+  adyenPayments.list:
+    args: {}
+  adyenPayments.listEventStores:
+    args: {"adyenPaymentId": "EaeDbxpfiG"}
+  adyenPayments.update:
+    args: {"adyenPaymentId": "EaeDbxpfiG", "attributes": {"metadata": {"source": "corsair"}}}
+  application.get:
+    args: {}
+  attachments.create:
+    args: {"attributes": {"name": "DDT transport document"}, "relationships": {"attachable": {"data": {"type": "markets", "id": "EBUHnYNTrk"}}}}
+  attachments.delete:
+    args: {"attachmentId": "cmUUgSKGGv"}
+  attachments.get:
+    args: {"attachmentId": "cmUUgSKGGv"}
+  attachments.list:
+    args: {}
+  attachments.listEventStores:
+    args: {"attachmentId": "cmUUgSKGGv"}
+  attachments.update:
+    args: {"attachmentId": "cmUUgSKGGv", "attributes": {"name": "DDT transport document"}}
+  authorizations.get:
+    args: {"authorizationId": "BEDVTwXzKj"}
+  authorizations.getOrder:
+    args: {"authorizationId": "BEDVTwXzKj"}
+  authorizations.list:
+    args: {}
+  authorizations.listAttachments:
+    args: {"authorizationId": "BEDVTwXzKj"}
+  authorizations.listEventStores:
+    args: {"authorizationId": "BEDVTwXzKj"}
+  authorizations.listEvents:
+    args: {"authorizationId": "BEDVTwXzKj"}
+  authorizations.update:
+    args: {"authorizationId": "BEDVTwXzKj", "attributes": {"succeeded": false}}
+  avalaraAccounts.create:
+    args: {"attributes": {"name": "Personal tax calculator", "username": "user@mydomain.com", "password": "secret", "company_code": "MYCOMPANY"}}
+  avalaraAccounts.delete:
+    args: {"avalaraAccountId": "mQhcfAMlRm"}
+  avalaraAccounts.get:
+    args: {"avalaraAccountId": "mQhcfAMlRm"}
+  avalaraAccounts.list:
+    args: {}
+  avalaraAccounts.listAttachments:
+    args: {"avalaraAccountId": "mQhcfAMlRm"}
+  avalaraAccounts.listEventStores:
+    args: {"avalaraAccountId": "mQhcfAMlRm"}
+  avalaraAccounts.listEvents:
+    args: {"avalaraAccountId": "mQhcfAMlRm"}
+  avalaraAccounts.listMarkets:
+    args: {"avalaraAccountId": "mQhcfAMlRm"}
+  avalaraAccounts.listTaxCategories:
+    args: {"avalaraAccountId": "mQhcfAMlRm"}
+  avalaraAccounts.update:
+    args: {"avalaraAccountId": "mQhcfAMlRm", "attributes": {"name": "Personal tax calculator"}}
+  axerveGateways.create:
+    args: {"attributes": {"name": "US payment gateway", "login": "xxxx-yyyy-zzzz", "api_key": "xxxx-yyyy-zzzz"}}
+  axerveGateways.delete:
+    args: {"axerveGatewayId": "bFUjXHBizm"}
+  axerveGateways.get:
+    args: {"axerveGatewayId": "bFUjXHBizm"}
+  axerveGateways.list:
+    args: {}
+  axerveGateways.listEventStores:
+    args: {"axerveGatewayId": "bFUjXHBizm"}
+  axerveGateways.update:
+    args: {"axerveGatewayId": "bFUjXHBizm", "attributes": {"name": "US payment gateway"}}
+  axervePayments.create:
+    args: {"attributes": {"return_url": "https://yourdomain.com/thankyou"}, "relationships": {"order": {"data": {"type": "orders", "id": "cWiLACIUvr"}}}}
+  axervePayments.delete:
+    args: {"axervePaymentId": "GLeNfdbfkh"}
+  axervePayments.get:
+    args: {"axervePaymentId": "GLeNfdbfkh"}
+  axervePayments.getOrder:
+    args: {"axervePaymentId": "GLeNfdbfkh"}
+  axervePayments.list:
+    args: {}
+  axervePayments.listEventStores:
+    args: {"axervePaymentId": "GLeNfdbfkh"}
+  axervePayments.update:
+    args: {"axervePaymentId": "GLeNfdbfkh", "attributes": {"metadata": {"source": "corsair"}}}
+  billingInfoValidationRules.create:
+    args: {"attributes": {"metadata": {"source": "corsair"}}, "relationships": {"market": {"data": {"type": "markets", "id": "EBUHnYNTrk"}}}}
+  billingInfoValidationRules.delete:
+    args: {"billingInfoValidationRuleId": "XuuRqvOjUi"}
+  billingInfoValidationRules.get:
+    args: {"billingInfoValidationRuleId": "XuuRqvOjUi"}
+  billingInfoValidationRules.getMarket:
+    args: {"billingInfoValidationRuleId": "XuuRqvOjUi"}
+  billingInfoValidationRules.list:
+    args: {}
+  billingInfoValidationRules.listAttachments:
+    args: {"billingInfoValidationRuleId": "XuuRqvOjUi"}
+  billingInfoValidationRules.listEventStores:
+    args: {"billingInfoValidationRuleId": "XuuRqvOjUi"}
+  billingInfoValidationRules.update:
+    args: {"billingInfoValidationRuleId": "XuuRqvOjUi", "attributes": {"metadata": {"source": "corsair"}}}
+  bingGeocoders.create:
+    args: {"attributes": {"name": "Default geocoder", "key": "xxxx-yyyy-zzzz"}}
+  bingGeocoders.delete:
+    args: {"bingGeocoderId": "fycihJhNyS"}
+  bingGeocoders.get:
+    args: {"bingGeocoderId": "fycihJhNyS"}
+  bingGeocoders.list:
+    args: {}
+  bingGeocoders.listAddresses:
+    args: {"bingGeocoderId": "fycihJhNyS"}
+  bingGeocoders.listAttachments:
+    args: {"bingGeocoderId": "fycihJhNyS"}
+  bingGeocoders.listEventStores:
+    args: {"bingGeocoderId": "fycihJhNyS"}
+  bingGeocoders.listMarkets:
+    args: {"bingGeocoderId": "fycihJhNyS"}
+  bingGeocoders.update:
+    args: {"bingGeocoderId": "fycihJhNyS", "attributes": {"name": "Default geocoder"}}
+  braintreeGateways.create:
+    args: {"attributes": {"name": "US payment gateway", "merchant_account_id": "xxxx-yyyy-zzzz", "merchant_id": "xxxx-yyyy-zzzz", "public_key": "xxxx-yyyy-zzzz", "private_key": "xxxx-yyyy-zzzz"}}
+  braintreeGateways.delete:
+    args: {"braintreeGatewayId": "epTvenXovd"}
+  braintreeGateways.get:
+    args: {"braintreeGatewayId": "epTvenXovd"}
+  braintreeGateways.list:
+    args: {}
+  braintreeGateways.listEventStores:
+    args: {"braintreeGatewayId": "epTvenXovd"}
+  braintreeGateways.update:
+    args: {"braintreeGatewayId": "epTvenXovd", "attributes": {"name": "US payment gateway"}}
+  braintreePayments.create:
+    args: {"attributes": {"local": true}, "relationships": {"order": {"data": {"type": "orders", "id": "cWiLACIUvr"}}}}
+  braintreePayments.delete:
+    args: {"braintreePaymentId": "MTuYwuZktu"}
+  braintreePayments.get:
+    args: {"braintreePaymentId": "MTuYwuZktu"}
+  braintreePayments.getOrder:
+    args: {"braintreePaymentId": "MTuYwuZktu"}
+  braintreePayments.list:
+    args: {}
+  braintreePayments.listEventStores:
+    args: {"braintreePaymentId": "MTuYwuZktu"}
+  braintreePayments.update:
+    args: {"braintreePaymentId": "MTuYwuZktu", "attributes": {"local": true}}
+  bundles.create:
+    args: {"attributes": {"code": "BUNDMM000000FFFFFFXLXX", "name": "Men's Black T-shirt (XL) with Black Cap and Socks, all with White Logo"}, "relationships": {"market": {"data": {"type": "markets", "id": "EBUHnYNTrk"}}, "sku_list": {"data": {"type": "sku_lists", "id": "oJXfjZTWsN"}}}}
+  bundles.delete:
+    args: {"bundleId": "mdfZFxaFKA"}
+  bundles.get:
+    args: {"bundleId": "mdfZFxaFKA"}
+  bundles.getMarket:
+    args: {"bundleId": "mdfZFxaFKA"}
+  bundles.getSkuList:
+    args: {"bundleId": "mdfZFxaFKA"}
+  bundles.list:
+    args: {}
+  bundles.listAttachments:
+    args: {"bundleId": "mdfZFxaFKA"}
+  bundles.listEventStores:
+    args: {"bundleId": "mdfZFxaFKA"}
+  bundles.listEvents:
+    args: {"bundleId": "mdfZFxaFKA"}
+  bundles.listSkus:
+    args: {"bundleId": "mdfZFxaFKA"}
+  bundles.listTags:
+    args: {"bundleId": "mdfZFxaFKA"}
+  bundles.update:
+    args: {"bundleId": "mdfZFxaFKA", "attributes": {"name": "Men's Black T-shirt (XL) with Black Cap and Socks, all with White Logo"}}
+  buyXPayYPromotions.create:
+    args: {"attributes": {"name": "Personal promotion", "starts_at": "2018-01-01T12:00:00.000Z", "expires_at": "2018-01-02T12:00:00.000Z", "x": 3, "y": 2}, "relationships": {"market": {"data": {"type": "markets", "id": "EBUHnYNTrk"}}, "sku_list": {"data": {"type": "sku_lists", "id": "oJXfjZTWsN"}}}}
+  buyXPayYPromotions.delete:
+    args: {"buyXPayYPromotionId": "FgSgGEFeZo"}
+  buyXPayYPromotions.get:
+    args: {"buyXPayYPromotionId": "FgSgGEFeZo"}
+  buyXPayYPromotions.getCouponCodesPromotionRule:
+    args: {"buyXPayYPromotionId": "FgSgGEFeZo"}
+  buyXPayYPromotions.getCustomPromotionRule:
+    args: {"buyXPayYPromotionId": "FgSgGEFeZo"}
+  buyXPayYPromotions.getMarket:
+    args: {"buyXPayYPromotionId": "FgSgGEFeZo"}
+  buyXPayYPromotions.getOrderAmountPromotionRule:
+    args: {"buyXPayYPromotionId": "FgSgGEFeZo"}
+  buyXPayYPromotions.getSkuList:
+    args: {"buyXPayYPromotionId": "FgSgGEFeZo"}
+  buyXPayYPromotions.getSkuListPromotionRule:
+    args: {"buyXPayYPromotionId": "FgSgGEFeZo"}
+  buyXPayYPromotions.list:
+    args: {}
+  buyXPayYPromotions.listAttachments:
+    args: {"buyXPayYPromotionId": "FgSgGEFeZo"}
+  buyXPayYPromotions.listCoupons:
+    args: {"buyXPayYPromotionId": "FgSgGEFeZo"}
+  buyXPayYPromotions.listEventStores:
+    args: {"buyXPayYPromotionId": "FgSgGEFeZo"}
+  buyXPayYPromotions.listEvents:
+    args: {"buyXPayYPromotionId": "FgSgGEFeZo"}
+  buyXPayYPromotions.listSkus:
+    args: {"buyXPayYPromotionId": "FgSgGEFeZo"}
+  buyXPayYPromotions.listTags:
+    args: {"buyXPayYPromotionId": "FgSgGEFeZo"}
+  buyXPayYPromotions.update:
+    args: {"buyXPayYPromotionId": "FgSgGEFeZo", "attributes": {"name": "Personal promotion"}}
+  captures.get:
+    args: {"captureId": "umMQsRFHUu"}
+  captures.getOrder:
+    args: {"captureId": "umMQsRFHUu"}
+  captures.getReferenceAuthorization:
+    args: {"captureId": "umMQsRFHUu"}
+  captures.getReturn:
+    args: {"captureId": "umMQsRFHUu"}
+  captures.list:
+    args: {}
+  captures.listAttachments:
+    args: {"captureId": "umMQsRFHUu"}
+  captures.listEventStores:
+    args: {"captureId": "umMQsRFHUu"}
+  captures.listEvents:
+    args: {"captureId": "umMQsRFHUu"}
+  captures.update:
+    args: {"captureId": "umMQsRFHUu", "attributes": {"_refund": true, "_refund_amount_cents": 2500}}
+  carrierAccounts.create:
+    args: {"attributes": {"name": "Accurate", "easypost_type": "AccurateAccount", "credentials": {"username": "xxxx", "password": "secret"}}, "relationships": {"market": {"data": {"type": "markets", "id": "EBUHnYNTrk"}}}}
+  carrierAccounts.delete:
+    args: {"carrierAccountId": "FuEovVUSvh"}
+  carrierAccounts.get:
+    args: {"carrierAccountId": "FuEovVUSvh"}
+  carrierAccounts.getMarket:
+    args: {"carrierAccountId": "FuEovVUSvh"}
+  carrierAccounts.list:
+    args: {}
+  carrierAccounts.listAttachments:
+    args: {"carrierAccountId": "FuEovVUSvh"}
+  carrierAccounts.listEventStores:
+    args: {"carrierAccountId": "FuEovVUSvh"}
+  carrierAccounts.update:
+    args: {"carrierAccountId": "FuEovVUSvh", "attributes": {"name": "Accurate"}}
+  checkoutComGateways.create:
+    args: {"attributes": {"name": "US payment gateway", "secret_key": "sk_test_xxxx-yyyy-zzzz", "public_key": "pk_test_xxxx-yyyy-zzzz"}}
+  checkoutComGateways.delete:
+    args: {"checkoutComGatewayId": "dPYNQHGKKv"}
+  checkoutComGateways.get:
+    args: {"checkoutComGatewayId": "dPYNQHGKKv"}
+  checkoutComGateways.list:
+    args: {}
+  checkoutComGateways.listEventStores:
+    args: {"checkoutComGatewayId": "dPYNQHGKKv"}
+  checkoutComGateways.update:
+    args: {"checkoutComGatewayId": "dPYNQHGKKv", "attributes": {"name": "US payment gateway"}}
+  checkoutComPayments.create:
+    args: {"attributes": {"token": "tok_4gzeau5o2uqubbk6fufs3m7p54", "success_url": "http://commercelayer.dev/checkout_com/success", "failure_url": "http://commercelayer.dev/checkout_com/failure"}, "relationships": {"order": {"data": {"type": "orders", "id": "cWiLACIUvr"}}}}
+  checkoutComPayments.delete:
+    args: {"checkoutComPaymentId": "LMQzeGtUkT"}
+  checkoutComPayments.get:
+    args: {"checkoutComPaymentId": "LMQzeGtUkT"}
+  checkoutComPayments.getOrder:
+    args: {"checkoutComPaymentId": "LMQzeGtUkT"}
+  checkoutComPayments.list:
+    args: {}
+  checkoutComPayments.listEventStores:
+    args: {"checkoutComPaymentId": "LMQzeGtUkT"}
+  checkoutComPayments.update:
+    args: {"checkoutComPaymentId": "LMQzeGtUkT", "attributes": {"token": "tok_4gzeau5o2uqubbk6fufs3m7p54"}}
+  cleanups.create:
+    args: {"attributes": {"resource_type": "skus", "filters": {"code_start": "TRAIL-TENT"}, "dry_run": true}}
+  cleanups.delete:
+    args: {"cleanupId": "nfNcIzMvLG"}
+  cleanups.get:
+    args: {"cleanupId": "nfNcIzMvLG"}
+  cleanups.list:
+    args: {}
+  cleanups.listEventStores:
+    args: {"cleanupId": "nfNcIzMvLG"}
+  cleanups.listEvents:
+    args: {"cleanupId": "nfNcIzMvLG"}
+  cleanups.update:
+    args: {"cleanupId": "nfNcIzMvLG", "attributes": {"metadata": {"source": "corsair"}}}
+  couponCodesPromotionRules.create:
+    args: {"attributes": {"metadata": {"source": "corsair"}}, "relationships": {"promotion": {"data": {"type": "percentage_discount_promotions", "id": "kccNcKbXqy"}}}}
+  couponCodesPromotionRules.delete:
+    args: {"couponCodesPromotionRuleId": "iDWaZCPLPy"}
+  couponCodesPromotionRules.get:
+    args: {"couponCodesPromotionRuleId": "iDWaZCPLPy"}
+  couponCodesPromotionRules.list:
+    args: {}
+  couponCodesPromotionRules.listCoupons:
+    args: {"couponCodesPromotionRuleId": "iDWaZCPLPy"}
+  couponCodesPromotionRules.listEventStores:
+    args: {"couponCodesPromotionRuleId": "iDWaZCPLPy"}
+  couponCodesPromotionRules.update:
+    args: {"couponCodesPromotionRuleId": "iDWaZCPLPy", "attributes": {"metadata": {"source": "corsair"}}}
+  couponRecipients.create:
+    args: {"attributes": {"email": "john@acme.com"}, "relationships": {"customer": {"data": {"type": "customers", "id": "hbhfNUbxzK"}}}}
+  couponRecipients.delete:
+    args: {"couponRecipientId": "tLfaostcqc"}
+  couponRecipients.get:
+    args: {"couponRecipientId": "tLfaostcqc"}
+  couponRecipients.getCustomer:
+    args: {"couponRecipientId": "tLfaostcqc"}
+  couponRecipients.list:
+    args: {}
+  couponRecipients.listAttachments:
+    args: {"couponRecipientId": "tLfaostcqc"}
+  couponRecipients.listEventStores:
+    args: {"couponRecipientId": "tLfaostcqc"}
+  couponRecipients.update:
+    args: {"couponRecipientId": "tLfaostcqc", "attributes": {"email": "dana.reyes@trailhead-outfitters.com"}}
+  coupons.create:
+    args: {"attributes": {"code": "04371af2-70b3-48d7-8f4e-316b374224c3"}, "relationships": {"promotion_rule": {"data": {"type": "coupon_codes_promotion_rules", "id": "DnrjdGsxdS"}}}}
+  coupons.delete:
+    args: {"couponId": "ngzXPFQxWp"}
+  coupons.get:
+    args: {"couponId": "ngzXPFQxWp"}
+  coupons.getCouponRecipient:
+    args: {"couponId": "ngzXPFQxWp"}
+  coupons.getPromotionRule:
+    args: {"couponId": "ngzXPFQxWp"}
+  coupons.list:
+    args: {}
+  coupons.listEventStores:
+    args: {"couponId": "ngzXPFQxWp"}
+  coupons.listEvents:
+    args: {"couponId": "ngzXPFQxWp"}
+  coupons.listTags:
+    args: {"couponId": "ngzXPFQxWp"}
+  coupons.update:
+    args: {"couponId": "ngzXPFQxWp", "attributes": {"code": "04371af2-70b3-48d7-8f4e-316b374224c3"}}
+  customPromotionRules.create:
+    args: {"attributes": {"filters": {"status_eq": "pending", "line_items_sku_code_eq": "AAA"}}, "relationships": {"promotion": {"data": {"type": "percentage_discount_promotions", "id": "kccNcKbXqy"}}}}
+  customPromotionRules.delete:
+    args: {"customPromotionRuleId": "EjpPDWFqsV"}
+  customPromotionRules.get:
+    args: {"customPromotionRuleId": "EjpPDWFqsV"}
+  customPromotionRules.list:
+    args: {}
+  customPromotionRules.listEventStores:
+    args: {"customPromotionRuleId": "EjpPDWFqsV"}
+  customPromotionRules.update:
+    args: {"customPromotionRuleId": "EjpPDWFqsV", "attributes": {"filters": {"status_eq": "pending", "line_items_sku_code_eq": "AAA"}}}
+  customerAddresses.create:
+    args: {"attributes": {"customer_email": "john@acme.com"}, "relationships": {"customer": {"data": {"type": "customers", "id": "hbhfNUbxzK"}}, "address": {"data": {"type": "addresses", "id": "oJXfjZTWsN"}}}}
+  customerAddresses.delete:
+    args: {"customerAddressId": "KjdFoQokel"}
+  customerAddresses.get:
+    args: {"customerAddressId": "KjdFoQokel"}
+  customerAddresses.getAddress:
+    args: {"customerAddressId": "KjdFoQokel"}
+  customerAddresses.getCustomer:
+    args: {"customerAddressId": "KjdFoQokel"}
+  customerAddresses.list:
+    args: {}
+  customerAddresses.listEventStores:
+    args: {"customerAddressId": "KjdFoQokel"}
+  customerAddresses.listEvents:
+    args: {"customerAddressId": "KjdFoQokel"}
+  customerAddresses.update:
+    args: {"customerAddressId": "KjdFoQokel", "attributes": {"metadata": {"source": "corsair"}}}
+  customerGroups.create:
+    args: {"attributes": {"name": "VIP"}}
+  customerGroups.delete:
+    args: {"customerGroupId": "OTZkeGxZZV"}
+  customerGroups.get:
+    args: {"customerGroupId": "OTZkeGxZZV"}
+  customerGroups.list:
+    args: {}
+  customerGroups.listAttachments:
+    args: {"customerGroupId": "OTZkeGxZZV"}
+  customerGroups.listCustomers:
+    args: {"customerGroupId": "OTZkeGxZZV"}
+  customerGroups.listEventStores:
+    args: {"customerGroupId": "OTZkeGxZZV"}
+  customerGroups.listMarkets:
+    args: {"customerGroupId": "OTZkeGxZZV"}
+  customerGroups.update:
+    args: {"customerGroupId": "OTZkeGxZZV", "attributes": {"name": "VIP"}}
+  customerPasswordResets.create:
+    args: {"attributes": {"customer_email": "john@acme.com"}}
+  customerPasswordResets.delete:
+    args: {"customerPasswordResetId": "lksAEStARf"}
+  customerPasswordResets.get:
+    args: {"customerPasswordResetId": "lksAEStARf"}
+  customerPasswordResets.getCustomer:
+    args: {"customerPasswordResetId": "lksAEStARf"}
+  customerPasswordResets.list:
+    args: {}
+  customerPasswordResets.listEventStores:
+    args: {"customerPasswordResetId": "lksAEStARf"}
+  customerPasswordResets.listEvents:
+    args: {"customerPasswordResetId": "lksAEStARf"}
+  customerPasswordResets.update:
+    args: {"customerPasswordResetId": "lksAEStARf", "attributes": {"metadata": {"source": "corsair"}}}
+  customerPaymentSources.create:
+    args: {"attributes": {"customer_token": "cus_xxxyyyzzz"}, "relationships": {"customer": {"data": {"type": "customers", "id": "hbhfNUbxzK"}}}}
+  customerPaymentSources.delete:
+    args: {"customerPaymentSourceId": "vupmiABiIN"}
+  customerPaymentSources.get:
+    args: {"customerPaymentSourceId": "vupmiABiIN"}
+  customerPaymentSources.getCustomer:
+    args: {"customerPaymentSourceId": "vupmiABiIN"}
+  customerPaymentSources.list:
+    args: {}
+  customerPaymentSources.listEventStores:
+    args: {"customerPaymentSourceId": "vupmiABiIN"}
+  customerPaymentSources.update:
+    args: {"customerPaymentSourceId": "vupmiABiIN", "attributes": {"customer_token": "cus_xxxyyyzzz"}}
+  customerSubscriptions.create:
+    args: {"attributes": {"customer_email": "john@acme.com", "reference": "ANY-EXTERNAL-REFEFERNCE"}}
+  customerSubscriptions.delete:
+    args: {"customerSubscriptionId": "OgjytckBqt"}
+  customerSubscriptions.get:
+    args: {"customerSubscriptionId": "OgjytckBqt"}
+  customerSubscriptions.getCustomer:
+    args: {"customerSubscriptionId": "OgjytckBqt"}
+  customerSubscriptions.list:
+    args: {}
+  customerSubscriptions.listEventStores:
+    args: {"customerSubscriptionId": "OgjytckBqt"}
+  customerSubscriptions.listEvents:
+    args: {"customerSubscriptionId": "OgjytckBqt"}
+  customerSubscriptions.update:
+    args: {"customerSubscriptionId": "OgjytckBqt", "attributes": {"metadata": {"source": "corsair"}}}
+  customers.create:
+    args: {"attributes": {"email": "dana.reyes@trailhead-outfitters.com", "metadata": {"loyalty_tier": "gold"}}}
+  customers.delete:
+    args: {"customerId": "AvKlbqGxpY"}
+  customers.get:
+    args: {"customerId": "AvKlbqGxpY"}
+  customers.getCustomerGroup:
+    args: {"customerId": "AvKlbqGxpY"}
+  customers.getJwtCustomer:
+    args: {"customerId": "AvKlbqGxpY"}
+  customers.list:
+    args: {"filter": {"email_cont": "trailhead", "created_at_gt": "2026-11-01"}, "sort": "-created_at", "pageSize": 25}
+  customers.listAttachments:
+    args: {"customerId": "AvKlbqGxpY"}
+  customers.listCustomerAddresses:
+    args: {"customerId": "AvKlbqGxpY"}
+  customers.listCustomerSubscriptions:
+    args: {"customerId": "AvKlbqGxpY"}
+  customers.listEventStores:
+    args: {"customerId": "AvKlbqGxpY"}
+  customers.listEvents:
+    args: {"customerId": "AvKlbqGxpY"}
+  customers.listJwtMarkets:
+    args: {"customerId": "AvKlbqGxpY"}
+  customers.listJwtStockLocations:
+    args: {"customerId": "AvKlbqGxpY"}
+  customers.listOrderSubscriptions:
+    args: {"customerId": "AvKlbqGxpY"}
+  customers.listOrders:
+    args: {"customerId": "AvKlbqGxpY"}
+  customers.listPaymentSessions:
+    args: {"customerId": "AvKlbqGxpY"}
+  customers.listPaymentWallets:
+    args: {"customerId": "AvKlbqGxpY"}
+  customers.listSkuLists:
+    args: {"customerId": "AvKlbqGxpY"}
+  customers.listTags:
+    args: {"customerId": "AvKlbqGxpY"}
+  customers.update:
+    args: {"customerId": "AvKlbqGxpY", "attributes": {"email": "dana.reyes@trailhead-outfitters.com"}}
+  deliveryLeadTimes.create:
+    args: {"attributes": {"min_hours": 48, "max_hours": 72}, "relationships": {"stock_location": {"data": {"type": "stock_locations", "id": "ucPpudksIx"}}, "shipping_method": {"data": {"type": "shipping_methods", "id": "oJXfjZTWsN"}}}}
+  deliveryLeadTimes.delete:
+    args: {"deliveryLeadTimeId": "THDvRaDXxA"}
+  deliveryLeadTimes.get:
+    args: {"deliveryLeadTimeId": "THDvRaDXxA"}
+  deliveryLeadTimes.getShippingMethod:
+    args: {"deliveryLeadTimeId": "THDvRaDXxA"}
+  deliveryLeadTimes.getStockLocation:
+    args: {"deliveryLeadTimeId": "THDvRaDXxA"}
+  deliveryLeadTimes.list:
+    args: {}
+  deliveryLeadTimes.listAttachments:
+    args: {"deliveryLeadTimeId": "THDvRaDXxA"}
+  deliveryLeadTimes.listEventStores:
+    args: {"deliveryLeadTimeId": "THDvRaDXxA"}
+  deliveryLeadTimes.update:
+    args: {"deliveryLeadTimeId": "THDvRaDXxA", "attributes": {"min_hours": 48}}
+  discountEngineItems.get:
+    args: {"discountEngineItemId": "awLTkFPHmE"}
+  discountEngineItems.getDiscountEngine:
+    args: {"discountEngineItemId": "awLTkFPHmE"}
+  discountEngineItems.getOrder:
+    args: {"discountEngineItemId": "awLTkFPHmE"}
+  discountEngineItems.list:
+    args: {}
+  discountEngineItems.listEventStores:
+    args: {"discountEngineItemId": "awLTkFPHmE"}
+  discountEngines.get:
+    args: {"discountEngineId": "GoQhIVGUra"}
+  discountEngines.list:
+    args: {}
+  discountEngines.listAttachments:
+    args: {"discountEngineId": "GoQhIVGUra"}
+  discountEngines.listDiscountEngineItems:
+    args: {"discountEngineId": "GoQhIVGUra"}
+  discountEngines.listEventStores:
+    args: {"discountEngineId": "GoQhIVGUra"}
+  discountEngines.listMarkets:
+    args: {"discountEngineId": "GoQhIVGUra"}
+  easypostPickups.create:
+    args: {"attributes": {"min_datetime": "2018-01-01T12:00:00.000Z", "max_datetime": "2018-01-01T12:00:00.000Z"}, "relationships": {"shipment": {"data": {"type": "shipments", "id": "ENZYPGIlaN"}}}}
+  easypostPickups.delete:
+    args: {"easypostPickupId": "uOrXRkdwem"}
+  easypostPickups.get:
+    args: {"easypostPickupId": "uOrXRkdwem"}
+  easypostPickups.getShipment:
+    args: {"easypostPickupId": "uOrXRkdwem"}
+  easypostPickups.list:
+    args: {}
+  easypostPickups.listEventStores:
+    args: {"easypostPickupId": "uOrXRkdwem"}
+  easypostPickups.listEvents:
+    args: {"easypostPickupId": "uOrXRkdwem"}
+  easypostPickups.listParcels:
+    args: {"easypostPickupId": "uOrXRkdwem"}
+  easypostPickups.update:
+    args: {"easypostPickupId": "uOrXRkdwem", "attributes": {"selected_rate_id": "pickuprate_a6cd2647a898410aa5d33febde44e1b2"}}
+  eventCallbacks.get:
+    args: {"eventCallbackId": "VWKkBkeulY"}
+  eventCallbacks.getWebhook:
+    args: {"eventCallbackId": "VWKkBkeulY"}
+  eventCallbacks.list:
+    args: {}
+  eventCallbacks.listEventStores:
+    args: {"eventCallbackId": "VWKkBkeulY"}
+  eventStores.get:
+    args: {"eventStoreId": "KEzVeAWGWx"}
+  events.get:
+    args: {"eventId": "qOvYSMYRlx"}
+  events.list:
+    args: {}
+  events.listEventStores:
+    args: {"eventId": "qOvYSMYRlx"}
+  events.listLastEventCallbacks:
+    args: {"eventId": "qOvYSMYRlx"}
+  events.listWebhooks:
+    args: {"eventId": "qOvYSMYRlx"}
+  events.update:
+    args: {"eventId": "qOvYSMYRlx", "attributes": {"metadata": {"source": "corsair"}}}
+  exports.create:
+    args: {"attributes": {"resource_type": "orders", "format": "json", "filters": {"status_eq": "placed"}, "includes": ["line_items"]}}
+  exports.delete:
+    args: {"exportId": "JpJYOwGgWb"}
+  exports.download:
+    args: {"exportId": "JpJYOwGgWb"}
+  exports.get:
+    args: {"exportId": "JpJYOwGgWb"}
+  exports.list:
+    args: {}
+  exports.listEventStores:
+    args: {"exportId": "JpJYOwGgWb"}
+  exports.listEvents:
+    args: {"exportId": "JpJYOwGgWb"}
+  exports.update:
+    args: {"exportId": "JpJYOwGgWb", "attributes": {"metadata": {"source": "corsair"}}}
+  externalGateways.create:
+    args: {"attributes": {"name": "US payment gateway"}}
+  externalGateways.delete:
+    args: {"externalGatewayId": "haqPNJzsjm"}
+  externalGateways.get:
+    args: {"externalGatewayId": "haqPNJzsjm"}
+  externalGateways.list:
+    args: {}
+  externalGateways.listEventStores:
+    args: {"externalGatewayId": "haqPNJzsjm"}
+  externalGateways.update:
+    args: {"externalGatewayId": "haqPNJzsjm", "attributes": {"name": "US payment gateway"}}
+  externalPayments.create:
+    args: {"attributes": {"payment_source_token": "xxxx.yyyy.zzzz"}, "relationships": {"order": {"data": {"type": "orders", "id": "cWiLACIUvr"}}}}
+  externalPayments.delete:
+    args: {"externalPaymentId": "BFkyvcjTUO"}
+  externalPayments.get:
+    args: {"externalPaymentId": "BFkyvcjTUO"}
+  externalPayments.getOrder:
+    args: {"externalPaymentId": "BFkyvcjTUO"}
+  externalPayments.getWallet:
+    args: {"externalPaymentId": "BFkyvcjTUO"}
+  externalPayments.list:
+    args: {}
+  externalPayments.listEventStores:
+    args: {"externalPaymentId": "BFkyvcjTUO"}
+  externalPayments.update:
+    args: {"externalPaymentId": "BFkyvcjTUO", "attributes": {"metadata": {"source": "corsair"}}}
+  externalPromotions.create:
+    args: {"attributes": {"name": "Personal promotion", "starts_at": "2018-01-01T12:00:00.000Z", "expires_at": "2018-01-02T12:00:00.000Z", "promotion_url": "https://external_promotion.yourbrand.com"}, "relationships": {"market": {"data": {"type": "markets", "id": "EBUHnYNTrk"}}}}
+  externalPromotions.delete:
+    args: {"externalPromotionId": "oqlcxMpkXS"}
+  externalPromotions.get:
+    args: {"externalPromotionId": "oqlcxMpkXS"}
+  externalPromotions.getCouponCodesPromotionRule:
+    args: {"externalPromotionId": "oqlcxMpkXS"}
+  externalPromotions.getCustomPromotionRule:
+    args: {"externalPromotionId": "oqlcxMpkXS"}
+  externalPromotions.getMarket:
+    args: {"externalPromotionId": "oqlcxMpkXS"}
+  externalPromotions.getOrderAmountPromotionRule:
+    args: {"externalPromotionId": "oqlcxMpkXS"}
+  externalPromotions.getSkuList:
+    args: {"externalPromotionId": "oqlcxMpkXS"}
+  externalPromotions.getSkuListPromotionRule:
+    args: {"externalPromotionId": "oqlcxMpkXS"}
+  externalPromotions.list:
+    args: {}
+  externalPromotions.listAttachments:
+    args: {"externalPromotionId": "oqlcxMpkXS"}
+  externalPromotions.listCoupons:
+    args: {"externalPromotionId": "oqlcxMpkXS"}
+  externalPromotions.listEventStores:
+    args: {"externalPromotionId": "oqlcxMpkXS"}
+  externalPromotions.listEvents:
+    args: {"externalPromotionId": "oqlcxMpkXS"}
+  externalPromotions.listSkus:
+    args: {"externalPromotionId": "oqlcxMpkXS"}
+  externalPromotions.listTags:
+    args: {"externalPromotionId": "oqlcxMpkXS"}
+  externalPromotions.update:
+    args: {"externalPromotionId": "oqlcxMpkXS", "attributes": {"name": "Personal promotion"}}
+  externalTaxCalculators.create:
+    args: {"attributes": {"name": "Personal tax calculator", "tax_calculator_url": "https://external_calculator.yourbrand.com"}}
+  externalTaxCalculators.delete:
+    args: {"externalTaxCalculatorId": "AigOoauquD"}
+  externalTaxCalculators.get:
+    args: {"externalTaxCalculatorId": "AigOoauquD"}
+  externalTaxCalculators.list:
+    args: {}
+  externalTaxCalculators.listAttachments:
+    args: {"externalTaxCalculatorId": "AigOoauquD"}
+  externalTaxCalculators.listEventStores:
+    args: {"externalTaxCalculatorId": "AigOoauquD"}
+  externalTaxCalculators.listEvents:
+    args: {"externalTaxCalculatorId": "AigOoauquD"}
+  externalTaxCalculators.listMarkets:
+    args: {"externalTaxCalculatorId": "AigOoauquD"}
+  externalTaxCalculators.update:
+    args: {"externalTaxCalculatorId": "AigOoauquD", "attributes": {"name": "Personal tax calculator"}}
+  fixedAmountPromotions.create:
+    args: {"attributes": {"name": "Personal promotion", "starts_at": "2018-01-01T12:00:00.000Z", "expires_at": "2018-01-02T12:00:00.000Z", "fixed_amount_cents": 1000}, "relationships": {"market": {"data": {"type": "markets", "id": "EBUHnYNTrk"}}}}
+  fixedAmountPromotions.delete:
+    args: {"fixedAmountPromotionId": "BNTdewGvfe"}
+  fixedAmountPromotions.get:
+    args: {"fixedAmountPromotionId": "BNTdewGvfe"}
+  fixedAmountPromotions.getCouponCodesPromotionRule:
+    args: {"fixedAmountPromotionId": "BNTdewGvfe"}
+  fixedAmountPromotions.getCustomPromotionRule:
+    args: {"fixedAmountPromotionId": "BNTdewGvfe"}
+  fixedAmountPromotions.getMarket:
+    args: {"fixedAmountPromotionId": "BNTdewGvfe"}
+  fixedAmountPromotions.getOrderAmountPromotionRule:
+    args: {"fixedAmountPromotionId": "BNTdewGvfe"}
+  fixedAmountPromotions.getSkuList:
+    args: {"fixedAmountPromotionId": "BNTdewGvfe"}
+  fixedAmountPromotions.getSkuListPromotionRule:
+    args: {"fixedAmountPromotionId": "BNTdewGvfe"}
+  fixedAmountPromotions.list:
+    args: {}
+  fixedAmountPromotions.listAttachments:
+    args: {"fixedAmountPromotionId": "BNTdewGvfe"}
+  fixedAmountPromotions.listCoupons:
+    args: {"fixedAmountPromotionId": "BNTdewGvfe"}
+  fixedAmountPromotions.listEventStores:
+    args: {"fixedAmountPromotionId": "BNTdewGvfe"}
+  fixedAmountPromotions.listEvents:
+    args: {"fixedAmountPromotionId": "BNTdewGvfe"}
+  fixedAmountPromotions.listSkus:
+    args: {"fixedAmountPromotionId": "BNTdewGvfe"}
+  fixedAmountPromotions.listTags:
+    args: {"fixedAmountPromotionId": "BNTdewGvfe"}
+  fixedAmountPromotions.update:
+    args: {"fixedAmountPromotionId": "BNTdewGvfe", "attributes": {"name": "Personal promotion"}}
+  fixedPricePromotions.create:
+    args: {"attributes": {"name": "Personal promotion", "starts_at": "2018-01-01T12:00:00.000Z", "expires_at": "2018-01-02T12:00:00.000Z", "fixed_amount_cents": 1000}, "relationships": {"market": {"data": {"type": "markets", "id": "EBUHnYNTrk"}}, "sku_list": {"data": {"type": "sku_lists", "id": "oJXfjZTWsN"}}}}
+  fixedPricePromotions.delete:
+    args: {"fixedPricePromotionId": "jgQTeNpZnD"}
+  fixedPricePromotions.get:
+    args: {"fixedPricePromotionId": "jgQTeNpZnD"}
+  fixedPricePromotions.getCouponCodesPromotionRule:
+    args: {"fixedPricePromotionId": "jgQTeNpZnD"}
+  fixedPricePromotions.getCustomPromotionRule:
+    args: {"fixedPricePromotionId": "jgQTeNpZnD"}
+  fixedPricePromotions.getMarket:
+    args: {"fixedPricePromotionId": "jgQTeNpZnD"}
+  fixedPricePromotions.getOrderAmountPromotionRule:
+    args: {"fixedPricePromotionId": "jgQTeNpZnD"}
+  fixedPricePromotions.getSkuList:
+    args: {"fixedPricePromotionId": "jgQTeNpZnD"}
+  fixedPricePromotions.getSkuListPromotionRule:
+    args: {"fixedPricePromotionId": "jgQTeNpZnD"}
+  fixedPricePromotions.list:
+    args: {}
+  fixedPricePromotions.listAttachments:
+    args: {"fixedPricePromotionId": "jgQTeNpZnD"}
+  fixedPricePromotions.listCoupons:
+    args: {"fixedPricePromotionId": "jgQTeNpZnD"}
+  fixedPricePromotions.listEventStores:
+    args: {"fixedPricePromotionId": "jgQTeNpZnD"}
+  fixedPricePromotions.listEvents:
+    args: {"fixedPricePromotionId": "jgQTeNpZnD"}
+  fixedPricePromotions.listSkus:
+    args: {"fixedPricePromotionId": "jgQTeNpZnD"}
+  fixedPricePromotions.listTags:
+    args: {"fixedPricePromotionId": "jgQTeNpZnD"}
+  fixedPricePromotions.update:
+    args: {"fixedPricePromotionId": "jgQTeNpZnD", "attributes": {"name": "Personal promotion"}}
+  flexPromotions.create:
+    args: {"attributes": {"name": "20% off T-shirts", "starts_at": "2026-12-01T00:00:00.000Z", "expires_at": "2027-01-01T00:00:00.000Z", "rules": {"rules": [{"name": "20% off T-shirts", "conditions": [{"field": "order.line_items.sku.code", "matcher": "start_with", "value": "TSHIRT", "group": "tshirts"}], "actions": [{"type": "percentage", "selector": "order.line_items.sku", "groups": ["tshirts"], "value": 0.2}]}]}}}
+  flexPromotions.delete:
+    args: {"flexPromotionId": "NBuqwageyW"}
+  flexPromotions.get:
+    args: {"flexPromotionId": "NBuqwageyW"}
+  flexPromotions.getCouponCodesPromotionRule:
+    args: {"flexPromotionId": "NBuqwageyW"}
+  flexPromotions.list:
+    args: {}
+  flexPromotions.listAttachments:
+    args: {"flexPromotionId": "NBuqwageyW"}
+  flexPromotions.listCoupons:
+    args: {"flexPromotionId": "NBuqwageyW"}
+  flexPromotions.listEventStores:
+    args: {"flexPromotionId": "NBuqwageyW"}
+  flexPromotions.listEvents:
+    args: {"flexPromotionId": "NBuqwageyW"}
+  flexPromotions.listTags:
+    args: {"flexPromotionId": "NBuqwageyW"}
+  flexPromotions.update:
+    args: {"flexPromotionId": "NBuqwageyW", "attributes": {"name": "Personal promotion"}}
+  freeGiftPromotions.create:
+    args: {"attributes": {"name": "Personal promotion", "starts_at": "2018-01-01T12:00:00.000Z", "expires_at": "2018-01-02T12:00:00.000Z"}, "relationships": {"market": {"data": {"type": "markets", "id": "EBUHnYNTrk"}}, "sku_list": {"data": {"type": "sku_lists", "id": "oJXfjZTWsN"}}}}
+  freeGiftPromotions.delete:
+    args: {"freeGiftPromotionId": "rFejvNorkW"}
+  freeGiftPromotions.get:
+    args: {"freeGiftPromotionId": "rFejvNorkW"}
+  freeGiftPromotions.getCouponCodesPromotionRule:
+    args: {"freeGiftPromotionId": "rFejvNorkW"}
+  freeGiftPromotions.getCustomPromotionRule:
+    args: {"freeGiftPromotionId": "rFejvNorkW"}
+  freeGiftPromotions.getMarket:
+    args: {"freeGiftPromotionId": "rFejvNorkW"}
+  freeGiftPromotions.getOrderAmountPromotionRule:
+    args: {"freeGiftPromotionId": "rFejvNorkW"}
+  freeGiftPromotions.getSkuList:
+    args: {"freeGiftPromotionId": "rFejvNorkW"}
+  freeGiftPromotions.getSkuListPromotionRule:
+    args: {"freeGiftPromotionId": "rFejvNorkW"}
+  freeGiftPromotions.list:
+    args: {}
+  freeGiftPromotions.listAttachments:
+    args: {"freeGiftPromotionId": "rFejvNorkW"}
+  freeGiftPromotions.listCoupons:
+    args: {"freeGiftPromotionId": "rFejvNorkW"}
+  freeGiftPromotions.listEventStores:
+    args: {"freeGiftPromotionId": "rFejvNorkW"}
+  freeGiftPromotions.listEvents:
+    args: {"freeGiftPromotionId": "rFejvNorkW"}
+  freeGiftPromotions.listSkus:
+    args: {"freeGiftPromotionId": "rFejvNorkW"}
+  freeGiftPromotions.listTags:
+    args: {"freeGiftPromotionId": "rFejvNorkW"}
+  freeGiftPromotions.update:
+    args: {"freeGiftPromotionId": "rFejvNorkW", "attributes": {"name": "Personal promotion"}}
+  freeShippingPromotions.create:
+    args: {"attributes": {"name": "Personal promotion", "starts_at": "2018-01-01T12:00:00.000Z", "expires_at": "2018-01-02T12:00:00.000Z"}, "relationships": {"market": {"data": {"type": "markets", "id": "EBUHnYNTrk"}}}}
+  freeShippingPromotions.delete:
+    args: {"freeShippingPromotionId": "oPaKDXkNvE"}
+  freeShippingPromotions.get:
+    args: {"freeShippingPromotionId": "oPaKDXkNvE"}
+  freeShippingPromotions.getCouponCodesPromotionRule:
+    args: {"freeShippingPromotionId": "oPaKDXkNvE"}
+  freeShippingPromotions.getCustomPromotionRule:
+    args: {"freeShippingPromotionId": "oPaKDXkNvE"}
+  freeShippingPromotions.getMarket:
+    args: {"freeShippingPromotionId": "oPaKDXkNvE"}
+  freeShippingPromotions.getOrderAmountPromotionRule:
+    args: {"freeShippingPromotionId": "oPaKDXkNvE"}
+  freeShippingPromotions.getSkuList:
+    args: {"freeShippingPromotionId": "oPaKDXkNvE"}
+  freeShippingPromotions.getSkuListPromotionRule:
+    args: {"freeShippingPromotionId": "oPaKDXkNvE"}
+  freeShippingPromotions.list:
+    args: {}
+  freeShippingPromotions.listAttachments:
+    args: {"freeShippingPromotionId": "oPaKDXkNvE"}
+  freeShippingPromotions.listCoupons:
+    args: {"freeShippingPromotionId": "oPaKDXkNvE"}
+  freeShippingPromotions.listEventStores:
+    args: {"freeShippingPromotionId": "oPaKDXkNvE"}
+  freeShippingPromotions.listEvents:
+    args: {"freeShippingPromotionId": "oPaKDXkNvE"}
+  freeShippingPromotions.listTags:
+    args: {"freeShippingPromotionId": "oPaKDXkNvE"}
+  freeShippingPromotions.update:
+    args: {"freeShippingPromotionId": "oPaKDXkNvE", "attributes": {"name": "Personal promotion"}}
+  geocoders.get:
+    args: {"geocoderId": "kYSaAEIIQW"}
+  geocoders.list:
+    args: {}
+  geocoders.listAddresses:
+    args: {"geocoderId": "kYSaAEIIQW"}
+  geocoders.listAttachments:
+    args: {"geocoderId": "kYSaAEIIQW"}
+  geocoders.listEventStores:
+    args: {"geocoderId": "kYSaAEIIQW"}
+  geocoders.listMarkets:
+    args: {"geocoderId": "kYSaAEIIQW"}
+  giftCardRecipients.create:
+    args: {"attributes": {"email": "john@acme.com"}, "relationships": {"customer": {"data": {"type": "customers", "id": "hbhfNUbxzK"}}}}
+  giftCardRecipients.delete:
+    args: {"giftCardRecipientId": "ROWZJXEQcs"}
+  giftCardRecipients.get:
+    args: {"giftCardRecipientId": "ROWZJXEQcs"}
+  giftCardRecipients.getCustomer:
+    args: {"giftCardRecipientId": "ROWZJXEQcs"}
+  giftCardRecipients.list:
+    args: {}
+  giftCardRecipients.listAttachments:
+    args: {"giftCardRecipientId": "ROWZJXEQcs"}
+  giftCardRecipients.listEventStores:
+    args: {"giftCardRecipientId": "ROWZJXEQcs"}
+  giftCardRecipients.update:
+    args: {"giftCardRecipientId": "ROWZJXEQcs", "attributes": {"email": "dana.reyes@trailhead-outfitters.com"}}
+  giftCards.create:
+    args: {"attributes": {"balance_cents": 15000}, "relationships": {"market": {"data": {"type": "markets", "id": "EBUHnYNTrk"}}}}
+  giftCards.delete:
+    args: {"giftCardId": "kjXPfemEHd"}
+  giftCards.get:
+    args: {"giftCardId": "kjXPfemEHd"}
+  giftCards.getGiftCardRecipient:
+    args: {"giftCardId": "kjXPfemEHd"}
+  giftCards.getMarket:
+    args: {"giftCardId": "kjXPfemEHd"}
+  giftCards.list:
+    args: {}
+  giftCards.listAttachments:
+    args: {"giftCardId": "kjXPfemEHd"}
+  giftCards.listEventStores:
+    args: {"giftCardId": "kjXPfemEHd"}
+  giftCards.listEvents:
+    args: {"giftCardId": "kjXPfemEHd"}
+  giftCards.listTags:
+    args: {"giftCardId": "kjXPfemEHd"}
+  giftCards.update:
+    args: {"giftCardId": "kjXPfemEHd", "attributes": {"currency_code": "EUR"}}
+  googleGeocoders.create:
+    args: {"attributes": {"name": "Default geocoder", "api_key": "xxxx-yyyy-zzzz"}}
+  googleGeocoders.delete:
+    args: {"googleGeocoderId": "wyQPyvlFkA"}
+  googleGeocoders.get:
+    args: {"googleGeocoderId": "wyQPyvlFkA"}
+  googleGeocoders.list:
+    args: {}
+  googleGeocoders.listAddresses:
+    args: {"googleGeocoderId": "wyQPyvlFkA"}
+  googleGeocoders.listAttachments:
+    args: {"googleGeocoderId": "wyQPyvlFkA"}
+  googleGeocoders.listEventStores:
+    args: {"googleGeocoderId": "wyQPyvlFkA"}
+  googleGeocoders.listMarkets:
+    args: {"googleGeocoderId": "wyQPyvlFkA"}
+  googleGeocoders.update:
+    args: {"googleGeocoderId": "wyQPyvlFkA", "attributes": {"name": "Default geocoder"}}
+  imports.create:
+    args: {"attributes": {"resource_type": "skus", "format": "json", "inputs": [{"code": "TRAIL-TENT-2P", "name": "Trailhead 2P Tent", "shipping_category_id": "OArAubqRBU"}, {"code": "TRAIL-TENT-3P", "name": "Trailhead 3P Tent", "shipping_category_id": "OArAubqRBU"}]}}
+  imports.delete:
+    args: {"importId": "bMsEbIobvy"}
+  imports.download:
+    args: {"importId": "bMsEbIobvy"}
+  imports.get:
+    args: {"importId": "bMsEbIobvy"}
+  imports.list:
+    args: {}
+  imports.listEventStores:
+    args: {"importId": "bMsEbIobvy"}
+  imports.listEvents:
+    args: {"importId": "bMsEbIobvy"}
+  imports.update:
+    args: {"importId": "bMsEbIobvy", "attributes": {"metadata": {"source": "corsair"}}}
+  inStockSubscriptions.create:
+    args: {"attributes": {"customer_email": "dana.reyes@trailhead-outfitters.com"}, "relationships": {"market": {"data": {"type": "markets", "id": "EBUHnYNTrk"}}, "customer": {"data": {"type": "customers", "id": "oJXfjZTWsN"}}, "sku": {"data": {"type": "skus", "id": "oJXfjZTWsN"}}}}
+  inStockSubscriptions.delete:
+    args: {"inStockSubscriptionId": "bKiRTBFrtq"}
+  inStockSubscriptions.get:
+    args: {"inStockSubscriptionId": "bKiRTBFrtq"}
+  inStockSubscriptions.getCustomer:
+    args: {"inStockSubscriptionId": "bKiRTBFrtq"}
+  inStockSubscriptions.getMarket:
+    args: {"inStockSubscriptionId": "bKiRTBFrtq"}
+  inStockSubscriptions.getSku:
+    args: {"inStockSubscriptionId": "bKiRTBFrtq"}
+  inStockSubscriptions.list:
+    args: {}
+  inStockSubscriptions.listEventStores:
+    args: {"inStockSubscriptionId": "bKiRTBFrtq"}
+  inStockSubscriptions.listEvents:
+    args: {"inStockSubscriptionId": "bKiRTBFrtq"}
+  inStockSubscriptions.update:
+    args: {"inStockSubscriptionId": "bKiRTBFrtq", "attributes": {"sku_code": "TSHIRTMM000000FFFFFFXLXX"}}
+  inventoryModels.create:
+    args: {"attributes": {"name": "EU Inventory Model"}}
+  inventoryModels.delete:
+    args: {"inventoryModelId": "pdWQDJxEYb"}
+  inventoryModels.get:
+    args: {"inventoryModelId": "pdWQDJxEYb"}
+  inventoryModels.list:
+    args: {}
+  inventoryModels.listAttachments:
+    args: {"inventoryModelId": "pdWQDJxEYb"}
+  inventoryModels.listEventStores:
+    args: {"inventoryModelId": "pdWQDJxEYb"}
+  inventoryModels.listInventoryReturnLocations:
+    args: {"inventoryModelId": "pdWQDJxEYb"}
+  inventoryModels.listInventoryStockLocations:
+    args: {"inventoryModelId": "pdWQDJxEYb"}
+  inventoryModels.update:
+    args: {"inventoryModelId": "pdWQDJxEYb", "attributes": {"name": "EU Inventory Model"}}
+  inventoryReturnLocations.create:
+    args: {"attributes": {"priority": 1}, "relationships": {"stock_location": {"data": {"type": "stock_locations", "id": "ucPpudksIx"}}, "inventory_model": {"data": {"type": "inventory_models", "id": "oJXfjZTWsN"}}}}
+  inventoryReturnLocations.delete:
+    args: {"inventoryReturnLocationId": "KdUoFqAcgm"}
+  inventoryReturnLocations.get:
+    args: {"inventoryReturnLocationId": "KdUoFqAcgm"}
+  inventoryReturnLocations.getInventoryModel:
+    args: {"inventoryReturnLocationId": "KdUoFqAcgm"}
+  inventoryReturnLocations.getStockLocation:
+    args: {"inventoryReturnLocationId": "KdUoFqAcgm"}
+  inventoryReturnLocations.list:
+    args: {}
+  inventoryReturnLocations.listEventStores:
+    args: {"inventoryReturnLocationId": "KdUoFqAcgm"}
+  inventoryReturnLocations.update:
+    args: {"inventoryReturnLocationId": "KdUoFqAcgm", "attributes": {"priority": 1}}
+  inventoryStockLocations.create:
+    args: {"attributes": {"priority": 1}, "relationships": {"stock_location": {"data": {"type": "stock_locations", "id": "ucPpudksIx"}}, "inventory_model": {"data": {"type": "inventory_models", "id": "oJXfjZTWsN"}}}}
+  inventoryStockLocations.delete:
+    args: {"inventoryStockLocationId": "oDvuNqRUro"}
+  inventoryStockLocations.get:
+    args: {"inventoryStockLocationId": "oDvuNqRUro"}
+  inventoryStockLocations.getInventoryModel:
+    args: {"inventoryStockLocationId": "oDvuNqRUro"}
+  inventoryStockLocations.getStockLocation:
+    args: {"inventoryStockLocationId": "oDvuNqRUro"}
+  inventoryStockLocations.list:
+    args: {}
+  inventoryStockLocations.listEventStores:
+    args: {"inventoryStockLocationId": "oDvuNqRUro"}
+  inventoryStockLocations.update:
+    args: {"inventoryStockLocationId": "oDvuNqRUro", "attributes": {"priority": 1}}
+  klarnaGateways.create:
+    args: {"attributes": {"name": "US payment gateway", "country_code": "EU", "api_key": "xxxx-yyyy-zzzz", "api_secret": "xxxx-yyyy-zzzz"}}
+  klarnaGateways.delete:
+    args: {"klarnaGatewayId": "LlLWHnVCDS"}
+  klarnaGateways.get:
+    args: {"klarnaGatewayId": "LlLWHnVCDS"}
+  klarnaGateways.list:
+    args: {}
+  klarnaGateways.listEventStores:
+    args: {"klarnaGatewayId": "LlLWHnVCDS"}
+  klarnaGateways.update:
+    args: {"klarnaGatewayId": "LlLWHnVCDS", "attributes": {"name": "US payment gateway"}}
+  klarnaPayments.create:
+    args: {"attributes": {"metadata": {"source": "corsair"}}, "relationships": {"order": {"data": {"type": "orders", "id": "cWiLACIUvr"}}}}
+  klarnaPayments.delete:
+    args: {"klarnaPaymentId": "RClGnGRinW"}
+  klarnaPayments.get:
+    args: {"klarnaPaymentId": "RClGnGRinW"}
+  klarnaPayments.getOrder:
+    args: {"klarnaPaymentId": "RClGnGRinW"}
+  klarnaPayments.list:
+    args: {}
+  klarnaPayments.listEventStores:
+    args: {"klarnaPaymentId": "RClGnGRinW"}
+  klarnaPayments.update:
+    args: {"klarnaPaymentId": "RClGnGRinW", "attributes": {"metadata": {"source": "corsair"}}}
+  lineItemOptions.create:
+    args: {"attributes": {"quantity": 2, "options": {"embossing_text": "Happy Birthday!"}}, "relationships": {"line_item": {"data": {"type": "line_items", "id": "mDKSExHxZM"}}, "sku_option": {"data": {"type": "sku_options", "id": "oJXfjZTWsN"}}}}
+  lineItemOptions.delete:
+    args: {"lineItemOptionId": "xDbtgATqGR"}
+  lineItemOptions.get:
+    args: {"lineItemOptionId": "xDbtgATqGR"}
+  lineItemOptions.getLineItem:
+    args: {"lineItemOptionId": "xDbtgATqGR"}
+  lineItemOptions.getSkuOption:
+    args: {"lineItemOptionId": "xDbtgATqGR"}
+  lineItemOptions.list:
+    args: {}
+  lineItemOptions.listEventStores:
+    args: {"lineItemOptionId": "xDbtgATqGR"}
+  lineItemOptions.listEvents:
+    args: {"lineItemOptionId": "xDbtgATqGR"}
+  lineItemOptions.listTags:
+    args: {"lineItemOptionId": "xDbtgATqGR"}
+  lineItemOptions.update:
+    args: {"lineItemOptionId": "xDbtgATqGR", "attributes": {"name": "Embossing"}}
+  lineItems.create:
+    args: {"attributes": {"quantity": 4}, "relationships": {"order": {"data": {"type": "orders", "id": "cWiLACIUvr"}}}}
+  lineItems.delete:
+    args: {"lineItemId": "eJJotsKfhq"}
+  lineItems.get:
+    args: {"lineItemId": "eJJotsKfhq"}
+  lineItems.getOrder:
+    args: {"lineItemId": "eJJotsKfhq"}
+  lineItems.list:
+    args: {}
+  lineItems.listAttachments:
+    args: {"lineItemId": "eJJotsKfhq"}
+  lineItems.listEventStores:
+    args: {"lineItemId": "eJJotsKfhq"}
+  lineItems.listEvents:
+    args: {"lineItemId": "eJJotsKfhq"}
+  lineItems.listLineItemOptions:
+    args: {"lineItemId": "eJJotsKfhq"}
+  lineItems.listNotifications:
+    args: {"lineItemId": "eJJotsKfhq"}
+  lineItems.listStockLineItems:
+    args: {"lineItemId": "eJJotsKfhq"}
+  lineItems.listStockReservations:
+    args: {"lineItemId": "eJJotsKfhq"}
+  lineItems.listStockTransfers:
+    args: {"lineItemId": "eJJotsKfhq"}
+  lineItems.listTags:
+    args: {"lineItemId": "eJJotsKfhq"}
+  lineItems.update:
+    args: {"lineItemId": "eJJotsKfhq", "attributes": {"name": "Men's Black T-shirt with White Logo (XL)"}}
+  links.create:
+    args: {"attributes": {"name": "FW SALE 2023", "client_id": "xxxx-yyyy-zzzz", "scope": "market:id:GhvCxsElAQ,market:id:kJhgVcxZDr"}, "relationships": {"item": {"data": {"type": "orders", "id": "cWiLACIUvr"}}}}
+  links.delete:
+    args: {"linkId": "fJyomJZzdu"}
+  links.get:
+    args: {"linkId": "fJyomJZzdu"}
+  links.list:
+    args: {}
+  links.listEventStores:
+    args: {"linkId": "fJyomJZzdu"}
+  links.listEvents:
+    args: {"linkId": "fJyomJZzdu"}
+  links.update:
+    args: {"linkId": "fJyomJZzdu", "attributes": {"name": "FW SALE 2023"}}
+  manualGateways.create:
+    args: {"attributes": {"name": "US payment gateway"}}
+  manualGateways.delete:
+    args: {"manualGatewayId": "eJFdxuHgvn"}
+  manualGateways.get:
+    args: {"manualGatewayId": "eJFdxuHgvn"}
+  manualGateways.list:
+    args: {}
+  manualGateways.listEventStores:
+    args: {"manualGatewayId": "eJFdxuHgvn"}
+  manualGateways.update:
+    args: {"manualGatewayId": "eJFdxuHgvn", "attributes": {"name": "US payment gateway"}}
+  manualTaxCalculators.create:
+    args: {"attributes": {"name": "Personal tax calculator"}}
+  manualTaxCalculators.delete:
+    args: {"manualTaxCalculatorId": "mhmLdNuOog"}
+  manualTaxCalculators.get:
+    args: {"manualTaxCalculatorId": "mhmLdNuOog"}
+  manualTaxCalculators.list:
+    args: {}
+  manualTaxCalculators.listAttachments:
+    args: {"manualTaxCalculatorId": "mhmLdNuOog"}
+  manualTaxCalculators.listEventStores:
+    args: {"manualTaxCalculatorId": "mhmLdNuOog"}
+  manualTaxCalculators.listEvents:
+    args: {"manualTaxCalculatorId": "mhmLdNuOog"}
+  manualTaxCalculators.listMarkets:
+    args: {"manualTaxCalculatorId": "mhmLdNuOog"}
+  manualTaxCalculators.listTaxRules:
+    args: {"manualTaxCalculatorId": "mhmLdNuOog"}
+  manualTaxCalculators.update:
+    args: {"manualTaxCalculatorId": "mhmLdNuOog", "attributes": {"name": "Personal tax calculator"}}
+  markets.create:
+    args: {"attributes": {"name": "EU Market"}, "relationships": {"merchant": {"data": {"type": "merchants", "id": "aANHEtUThv"}}, "price_list": {"data": {"type": "price_lists", "id": "oJXfjZTWsN"}}, "inventory_model": {"data": {"type": "inventory_models", "id": "oJXfjZTWsN"}}}}
+  markets.delete:
+    args: {"marketId": "ihPBZQesVb"}
+  markets.get:
+    args: {"marketId": "ihPBZQesVb"}
+  markets.getBasePriceList:
+    args: {"marketId": "ihPBZQesVb"}
+  markets.getCustomerGroup:
+    args: {"marketId": "ihPBZQesVb"}
+  markets.getDefaultShippingMethod:
+    args: {"marketId": "ihPBZQesVb"}
+  markets.getDiscountEngine:
+    args: {"marketId": "ihPBZQesVb"}
+  markets.getGeocoder:
+    args: {"marketId": "ihPBZQesVb"}
+  markets.getInventoryModel:
+    args: {"marketId": "ihPBZQesVb"}
+  markets.getMerchant:
+    args: {"marketId": "ihPBZQesVb"}
+  markets.getPriceList:
+    args: {"marketId": "ihPBZQesVb"}
+  markets.list:
+    args: {}
+  markets.listAttachments:
+    args: {"marketId": "ihPBZQesVb"}
+  markets.listEventStores:
+    args: {"marketId": "ihPBZQesVb"}
+  markets.listPaymentRules:
+    args: {"marketId": "ihPBZQesVb"}
+  markets.listPriceListSchedulers:
+    args: {"marketId": "ihPBZQesVb"}
+  markets.listStores:
+    args: {"marketId": "ihPBZQesVb"}
+  markets.update:
+    args: {"marketId": "ihPBZQesVb", "attributes": {"name": "EU Market"}}
+  merchants.create:
+    args: {"attributes": {"name": "The Brand Inc."}, "relationships": {"address": {"data": {"type": "addresses", "id": "uRHEnlsfMQ"}}}}
+  merchants.delete:
+    args: {"merchantId": "LTFuYLbfod"}
+  merchants.get:
+    args: {"merchantId": "LTFuYLbfod"}
+  merchants.getAddress:
+    args: {"merchantId": "LTFuYLbfod"}
+  merchants.list:
+    args: {}
+  merchants.listAttachments:
+    args: {"merchantId": "LTFuYLbfod"}
+  merchants.listEventStores:
+    args: {"merchantId": "LTFuYLbfod"}
+  merchants.update:
+    args: {"merchantId": "LTFuYLbfod", "attributes": {"name": "The Brand Inc."}}
+  notifications.create:
+    args: {"attributes": {"name": "DDT transport document"}, "relationships": {"notifiable": {"data": {"type": "line_items", "id": "mDKSExHxZM"}}}}
+  notifications.delete:
+    args: {"notificationId": "tblmWsRMSU"}
+  notifications.get:
+    args: {"notificationId": "tblmWsRMSU"}
+  notifications.list:
+    args: {}
+  notifications.listEventStores:
+    args: {"notificationId": "tblmWsRMSU"}
+  notifications.update:
+    args: {"notificationId": "tblmWsRMSU", "attributes": {"name": "DDT transport document"}}
+  orderAmountPromotionRules.create:
+    args: {"attributes": {"order_amount_cents": 1000}, "relationships": {"promotion": {"data": {"type": "percentage_discount_promotions", "id": "kccNcKbXqy"}}}}
+  orderAmountPromotionRules.delete:
+    args: {"orderAmountPromotionRuleId": "FpRuQZZGjE"}
+  orderAmountPromotionRules.get:
+    args: {"orderAmountPromotionRuleId": "FpRuQZZGjE"}
+  orderAmountPromotionRules.list:
+    args: {}
+  orderAmountPromotionRules.listEventStores:
+    args: {"orderAmountPromotionRuleId": "FpRuQZZGjE"}
+  orderAmountPromotionRules.update:
+    args: {"orderAmountPromotionRuleId": "FpRuQZZGjE", "attributes": {"order_amount_cents": 1000}}
+  orderCopies.create:
+    args: {"attributes": {"place_target_order": true}, "relationships": {"source_order": {"data": {"type": "orders", "id": "cWiLACIUvr"}}}}
+  orderCopies.delete:
+    args: {"orderCopyId": "psmfxPJmjQ"}
+  orderCopies.get:
+    args: {"orderCopyId": "psmfxPJmjQ"}
+  orderCopies.getSourceOrder:
+    args: {"orderCopyId": "psmfxPJmjQ"}
+  orderCopies.getTargetOrder:
+    args: {"orderCopyId": "psmfxPJmjQ"}
+  orderCopies.list:
+    args: {}
+  orderCopies.listEventStores:
+    args: {"orderCopyId": "psmfxPJmjQ"}
+  orderCopies.listEvents:
+    args: {"orderCopyId": "psmfxPJmjQ"}
+  orderCopies.update:
+    args: {"orderCopyId": "psmfxPJmjQ", "attributes": {"metadata": {"source": "corsair"}}}
+  orderFactories.get:
+    args: {"orderFactoryId": "EokFejYjDW"}
+  orderFactories.getSourceOrder:
+    args: {"orderFactoryId": "EokFejYjDW"}
+  orderFactories.getTargetOrder:
+    args: {"orderFactoryId": "EokFejYjDW"}
+  orderFactories.list:
+    args: {}
+  orderFactories.listEventStores:
+    args: {"orderFactoryId": "EokFejYjDW"}
+  orderFactories.listEvents:
+    args: {"orderFactoryId": "EokFejYjDW"}
+  orderSubscriptionItems.create:
+    args: {"attributes": {"quantity": 4}, "relationships": {"order_subscription": {"data": {"type": "order_subscriptions", "id": "EtdbFjADBl"}}, "item": {"data": {"type": "skus", "id": "oJXfjZTWsN"}}}}
+  orderSubscriptionItems.delete:
+    args: {"orderSubscriptionItemId": "iDyForClUm"}
+  orderSubscriptionItems.get:
+    args: {"orderSubscriptionItemId": "iDyForClUm"}
+  orderSubscriptionItems.getOrderSubscription:
+    args: {"orderSubscriptionItemId": "iDyForClUm"}
+  orderSubscriptionItems.getSourceLineItem:
+    args: {"orderSubscriptionItemId": "iDyForClUm"}
+  orderSubscriptionItems.list:
+    args: {}
+  orderSubscriptionItems.listEventStores:
+    args: {"orderSubscriptionItemId": "iDyForClUm"}
+  orderSubscriptionItems.update:
+    args: {"orderSubscriptionItemId": "iDyForClUm", "attributes": {"sku_code": "TSHIRTMM000000FFFFFFXLXX"}}
+  orderSubscriptions.create:
+    args: {"attributes": {"frequency": "monthly"}, "relationships": {"market": {"data": {"type": "markets", "id": "EBUHnYNTrk"}}, "source_order": {"data": {"type": "orders", "id": "oJXfjZTWsN"}}}}
+  orderSubscriptions.delete:
+    args: {"orderSubscriptionId": "ssPIqJJZQY"}
+  orderSubscriptions.get:
+    args: {"orderSubscriptionId": "ssPIqJJZQY"}
+  orderSubscriptions.getCustomer:
+    args: {"orderSubscriptionId": "ssPIqJJZQY"}
+  orderSubscriptions.getMarket:
+    args: {"orderSubscriptionId": "ssPIqJJZQY"}
+  orderSubscriptions.getPaymentSetting:
+    args: {"orderSubscriptionId": "ssPIqJJZQY"}
+  orderSubscriptions.getPaymentWallet:
+    args: {"orderSubscriptionId": "ssPIqJJZQY"}
+  orderSubscriptions.getSourceOrder:
+    args: {"orderSubscriptionId": "ssPIqJJZQY"}
+  orderSubscriptions.getSubscriptionModel:
+    args: {"orderSubscriptionId": "ssPIqJJZQY"}
+  orderSubscriptions.list:
+    args: {}
+  orderSubscriptions.listEventStores:
+    args: {"orderSubscriptionId": "ssPIqJJZQY"}
+  orderSubscriptions.listEvents:
+    args: {"orderSubscriptionId": "ssPIqJJZQY"}
+  orderSubscriptions.listOrderCopies:
+    args: {"orderSubscriptionId": "ssPIqJJZQY"}
+  orderSubscriptions.listOrderFactories:
+    args: {"orderSubscriptionId": "ssPIqJJZQY"}
+  orderSubscriptions.listOrderSubscriptionItems:
+    args: {"orderSubscriptionId": "ssPIqJJZQY"}
+  orderSubscriptions.listOrders:
+    args: {"orderSubscriptionId": "ssPIqJJZQY"}
+  orderSubscriptions.listRecurringOrderCopies:
+    args: {"orderSubscriptionId": "ssPIqJJZQY"}
+  orderSubscriptions.listResourceErrors:
+    args: {"orderSubscriptionId": "ssPIqJJZQY"}
+  orderSubscriptions.listTags:
+    args: {"orderSubscriptionId": "ssPIqJJZQY"}
+  orderSubscriptions.update:
+    args: {"orderSubscriptionId": "ssPIqJJZQY", "attributes": {"frequency": "monthly"}}
+  orderValidationRules.get:
+    args: {"orderValidationRuleId": "okUdcvvRLh"}
+  orderValidationRules.getMarket:
+    args: {"orderValidationRuleId": "okUdcvvRLh"}
+  orderValidationRules.list:
+    args: {}
+  orderValidationRules.listAttachments:
+    args: {"orderValidationRuleId": "okUdcvvRLh"}
+  orderValidationRules.listEventStores:
+    args: {"orderValidationRuleId": "okUdcvvRLh"}
+  orders.create:
+    args: {"attributes": {"customer_email": "dana.reyes@trailhead-outfitters.com"}, "relationships": {"market": {"data": {"type": "markets", "id": "EBUHnYNTrk"}}}}
+  orders.delete:
+    args: {"orderId": "SFlvaOijkd"}
+  orders.get:
+    args: {"orderId": "SFlvaOijkd"}
+  orders.getBillingAddress:
+    args: {"orderId": "SFlvaOijkd"}
+  orders.getCustomer:
+    args: {"orderId": "SFlvaOijkd"}
+  orders.getDefaultShippingMethod:
+    args: {"orderId": "SFlvaOijkd"}
+  orders.getDiscountEngineItem:
+    args: {"orderId": "SFlvaOijkd"}
+  orders.getMarket:
+    args: {"orderId": "SFlvaOijkd"}
+  orders.getOrderSubscription:
+    args: {"orderId": "SFlvaOijkd"}
+  orders.getShippingAddress:
+    args: {"orderId": "SFlvaOijkd"}
+  orders.getStore:
+    args: {"orderId": "SFlvaOijkd"}
+  orders.list:
+    args: {"filter": {"status_eq": "placed", "market_code_eq": "us"}, "include": "customer,line_items", "sort": "-placed_at", "pageSize": 25}
+  orders.listAttachments:
+    args: {"orderId": "SFlvaOijkd"}
+  orders.listAvailableFreeBundles:
+    args: {"orderId": "SFlvaOijkd"}
+  orders.listAvailableFreeSkus:
+    args: {"orderId": "SFlvaOijkd"}
+  orders.listEventStores:
+    args: {"orderId": "SFlvaOijkd"}
+  orders.listEvents:
+    args: {"orderId": "SFlvaOijkd"}
+  orders.listLineItemOptions:
+    args: {"orderId": "SFlvaOijkd"}
+  orders.listLineItems:
+    args: {"orderId": "SFlvaOijkd"}
+  orders.listLinks:
+    args: {"orderId": "SFlvaOijkd"}
+  orders.listNotifications:
+    args: {"orderId": "SFlvaOijkd"}
+  orders.listOrderCopies:
+    args: {"orderId": "SFlvaOijkd"}
+  orders.listOrderFactories:
+    args: {"orderId": "SFlvaOijkd"}
+  orders.listOrderSubscriptions:
+    args: {"orderId": "SFlvaOijkd"}
+  orders.listPaymentAuthorizations:
+    args: {"orderId": "SFlvaOijkd"}
+  orders.listPaymentCaptures:
+    args: {"orderId": "SFlvaOijkd"}
+  orders.listPaymentRefunds:
+    args: {"orderId": "SFlvaOijkd"}
+  orders.listPaymentSessions:
+    args: {"orderId": "SFlvaOijkd"}
+  orders.listPaymentVoids:
+    args: {"orderId": "SFlvaOijkd"}
+  orders.listRecurringOrderCopies:
+    args: {"orderId": "SFlvaOijkd"}
+  orders.listResourceErrors:
+    args: {"orderId": "SFlvaOijkd"}
+  orders.listShipments:
+    args: {"orderId": "SFlvaOijkd"}
+  orders.listStockLineItems:
+    args: {"orderId": "SFlvaOijkd"}
+  orders.listStockReservations:
+    args: {"orderId": "SFlvaOijkd"}
+  orders.listStockTransfers:
+    args: {"orderId": "SFlvaOijkd"}
+  orders.listTags:
+    args: {"orderId": "SFlvaOijkd"}
+  orders.update:
+    args: {"orderId": "SFlvaOijkd", "attributes": {"_approve": true}}
+  organization.get:
+    args: {}
+  organization.listEventStores:
+    args: {"organizationId": "yeBbIBHkFF"}
+  packages.create:
+    args: {"attributes": {"name": "Large (60x40x30)", "length": 40.0, "width": 40.0, "height": 25.0, "unit_of_length": "cm"}, "relationships": {"stock_location": {"data": {"type": "stock_locations", "id": "ucPpudksIx"}}}}
+  packages.delete:
+    args: {"packageId": "FopvglApYA"}
+  packages.get:
+    args: {"packageId": "FopvglApYA"}
+  packages.getStockLocation:
+    args: {"packageId": "FopvglApYA"}
+  packages.list:
+    args: {}
+  packages.listAttachments:
+    args: {"packageId": "FopvglApYA"}
+  packages.listEventStores:
+    args: {"packageId": "FopvglApYA"}
+  packages.listParcels:
+    args: {"packageId": "FopvglApYA"}
+  packages.update:
+    args: {"packageId": "FopvglApYA", "attributes": {"name": "Large (60x40x30)"}}
+  parcelLineItems.create:
+    args: {"attributes": {"quantity": 4}, "relationships": {"parcel": {"data": {"type": "parcels", "id": "CLdTrmUdmd"}}, "stock_line_item": {"data": {"type": "stock_line_items", "id": "oJXfjZTWsN"}}}}
+  parcelLineItems.delete:
+    args: {"parcelLineItemId": "juFzVIOpfD"}
+  parcelLineItems.get:
+    args: {"parcelLineItemId": "juFzVIOpfD"}
+  parcelLineItems.getParcel:
+    args: {"parcelLineItemId": "juFzVIOpfD"}
+  parcelLineItems.getStockLineItem:
+    args: {"parcelLineItemId": "juFzVIOpfD"}
+  parcelLineItems.list:
+    args: {}
+  parcelLineItems.listEventStores:
+    args: {"parcelLineItemId": "juFzVIOpfD"}
+  parcelLineItems.update:
+    args: {"parcelLineItemId": "juFzVIOpfD", "attributes": {"metadata": {"source": "corsair"}}}
+  parcels.create:
+    args: {"attributes": {"weight": 1000.0, "unit_of_weight": "gr"}, "relationships": {"shipment": {"data": {"type": "shipments", "id": "ENZYPGIlaN"}}, "package": {"data": {"type": "packages", "id": "oJXfjZTWsN"}}}}
+  parcels.delete:
+    args: {"parcelId": "cClNbChAqr"}
+  parcels.get:
+    args: {"parcelId": "cClNbChAqr"}
+  parcels.getPackage:
+    args: {"parcelId": "cClNbChAqr"}
+  parcels.getShipment:
+    args: {"parcelId": "cClNbChAqr"}
+  parcels.list:
+    args: {}
+  parcels.listAttachments:
+    args: {"parcelId": "cClNbChAqr"}
+  parcels.listEventStores:
+    args: {"parcelId": "cClNbChAqr"}
+  parcels.listEvents:
+    args: {"parcelId": "cClNbChAqr"}
+  parcels.listParcelLineItems:
+    args: {"parcelId": "cClNbChAqr"}
+  parcels.update:
+    args: {"parcelId": "cClNbChAqr", "attributes": {"weight": 1000.0}}
+  paymentAuthorizations.create:
+    args: {"attributes": {"options": {"cancellation_reason": "fraudulent"}}, "relationships": {"payment_session": {"data": {"type": "payment_sessions", "id": "DKmqPdOJac"}}}}
+  paymentAuthorizations.delete:
+    args: {"paymentAuthorizationId": "pTVoHstTJf"}
+  paymentAuthorizations.get:
+    args: {"paymentAuthorizationId": "pTVoHstTJf"}
+  paymentAuthorizations.getOrder:
+    args: {"paymentAuthorizationId": "pTVoHstTJf"}
+  paymentAuthorizations.getPaymentSession:
+    args: {"paymentAuthorizationId": "pTVoHstTJf"}
+  paymentAuthorizations.getPaymentVoid:
+    args: {"paymentAuthorizationId": "pTVoHstTJf"}
+  paymentAuthorizations.list:
+    args: {}
+  paymentAuthorizations.listAttachments:
+    args: {"paymentAuthorizationId": "pTVoHstTJf"}
+  paymentAuthorizations.listEventStores:
+    args: {"paymentAuthorizationId": "pTVoHstTJf"}
+  paymentAuthorizations.listEvents:
+    args: {"paymentAuthorizationId": "pTVoHstTJf"}
+  paymentAuthorizations.listPaymentCaptures:
+    args: {"paymentAuthorizationId": "pTVoHstTJf"}
+  paymentAuthorizations.update:
+    args: {"paymentAuthorizationId": "pTVoHstTJf", "attributes": {"metadata": {"source": "corsair"}}}
+  paymentCaptures.create:
+    args: {"attributes": {"amount_cents": 1000}, "relationships": {"payment_session": {"data": {"type": "payment_sessions", "id": "DKmqPdOJac"}}, "payment_authorization": {"data": {"type": "payment_authorizations", "id": "oJXfjZTWsN"}}}}
+  paymentCaptures.delete:
+    args: {"paymentCaptureId": "YPTghpYXqA"}
+  paymentCaptures.get:
+    args: {"paymentCaptureId": "YPTghpYXqA"}
+  paymentCaptures.getOrder:
+    args: {"paymentCaptureId": "YPTghpYXqA"}
+  paymentCaptures.getPaymentAuthorization:
+    args: {"paymentCaptureId": "YPTghpYXqA"}
+  paymentCaptures.getPaymentSession:
+    args: {"paymentCaptureId": "YPTghpYXqA"}
+  paymentCaptures.list:
+    args: {}
+  paymentCaptures.listAttachments:
+    args: {"paymentCaptureId": "YPTghpYXqA"}
+  paymentCaptures.listEventStores:
+    args: {"paymentCaptureId": "YPTghpYXqA"}
+  paymentCaptures.listEvents:
+    args: {"paymentCaptureId": "YPTghpYXqA"}
+  paymentCaptures.listPaymentRefunds:
+    args: {"paymentCaptureId": "YPTghpYXqA"}
+  paymentCaptures.update:
+    args: {"paymentCaptureId": "YPTghpYXqA", "attributes": {"metadata": {"source": "corsair"}}}
+  paymentGateways.get:
+    args: {"paymentGatewayId": "joaMoOIykS"}
+  paymentGateways.list:
+    args: {}
+  paymentGateways.listEventStores:
+    args: {"paymentGatewayId": "joaMoOIykS"}
+  paymentLinks.create:
+    args: {"attributes": {"name": "Invoice #1234 balance due"}, "relationships": {"order": {"data": {"type": "orders", "id": "cWiLACIUvr"}}, "payment_setting": {"data": {"type": "payment_settings", "id": "oJXfjZTWsN"}}}}
+  paymentLinks.delete:
+    args: {"paymentLinkId": "mdmrzyMazl"}
+  paymentLinks.get:
+    args: {"paymentLinkId": "mdmrzyMazl"}
+  paymentLinks.getBillingAddress:
+    args: {"paymentLinkId": "mdmrzyMazl"}
+  paymentLinks.getOrder:
+    args: {"paymentLinkId": "mdmrzyMazl"}
+  paymentLinks.getPaymentSession:
+    args: {"paymentLinkId": "mdmrzyMazl"}
+  paymentLinks.getPaymentSetting:
+    args: {"paymentLinkId": "mdmrzyMazl"}
+  paymentLinks.list:
+    args: {}
+  paymentLinks.listAttachments:
+    args: {"paymentLinkId": "mdmrzyMazl"}
+  paymentLinks.listEventStores:
+    args: {"paymentLinkId": "mdmrzyMazl"}
+  paymentLinks.listEvents:
+    args: {"paymentLinkId": "mdmrzyMazl"}
+  paymentLinks.update:
+    args: {"paymentLinkId": "mdmrzyMazl", "attributes": {"return_url": "http://commercelayer.dev/payment_link/process"}}
+  paymentMethods.create:
+    args: {"attributes": {"payment_source_type": "stripe_payments", "price_amount_cents": 0}, "relationships": {"market": {"data": {"type": "markets", "id": "EBUHnYNTrk"}}}}
+  paymentMethods.delete:
+    args: {"paymentMethodId": "sgaKbfaGYH"}
+  paymentMethods.get:
+    args: {"paymentMethodId": "sgaKbfaGYH"}
+  paymentMethods.getMarket:
+    args: {"paymentMethodId": "sgaKbfaGYH"}
+  paymentMethods.getStore:
+    args: {"paymentMethodId": "sgaKbfaGYH"}
+  paymentMethods.list:
+    args: {}
+  paymentMethods.listAttachments:
+    args: {"paymentMethodId": "sgaKbfaGYH"}
+  paymentMethods.listEventStores:
+    args: {"paymentMethodId": "sgaKbfaGYH"}
+  paymentMethods.update:
+    args: {"paymentMethodId": "sgaKbfaGYH", "attributes": {"name": "Stripe Payment"}}
+  paymentOptions.create:
+    args: {"attributes": {"payment_source_type": "stripe_payments", "data": {"application_fee_amount": 1000, "on_behalf_of": "pm_xxx"}}, "relationships": {"order": {"data": {"type": "orders", "id": "cWiLACIUvr"}}}}
+  paymentOptions.delete:
+    args: {"paymentOptionId": "OWBlJnpzcX"}
+  paymentOptions.get:
+    args: {"paymentOptionId": "OWBlJnpzcX"}
+  paymentOptions.getOrder:
+    args: {"paymentOptionId": "OWBlJnpzcX"}
+  paymentOptions.list:
+    args: {}
+  paymentOptions.listAttachments:
+    args: {"paymentOptionId": "OWBlJnpzcX"}
+  paymentOptions.listEventStores:
+    args: {"paymentOptionId": "OWBlJnpzcX"}
+  paymentOptions.update:
+    args: {"paymentOptionId": "OWBlJnpzcX", "attributes": {"name": "Stripe Payment Option"}}
+  paymentRefunds.create:
+    args: {"attributes": {"amount_cents": 1000}, "relationships": {"payment_session": {"data": {"type": "payment_sessions", "id": "DKmqPdOJac"}}, "payment_capture": {"data": {"type": "payment_captures", "id": "oJXfjZTWsN"}}}}
+  paymentRefunds.delete:
+    args: {"paymentRefundId": "SUYIypoxvx"}
+  paymentRefunds.get:
+    args: {"paymentRefundId": "SUYIypoxvx"}
+  paymentRefunds.getOrder:
+    args: {"paymentRefundId": "SUYIypoxvx"}
+  paymentRefunds.getPaymentCapture:
+    args: {"paymentRefundId": "SUYIypoxvx"}
+  paymentRefunds.getPaymentSession:
+    args: {"paymentRefundId": "SUYIypoxvx"}
+  paymentRefunds.getReturn:
+    args: {"paymentRefundId": "SUYIypoxvx"}
+  paymentRefunds.list:
+    args: {}
+  paymentRefunds.listAttachments:
+    args: {"paymentRefundId": "SUYIypoxvx"}
+  paymentRefunds.listEventStores:
+    args: {"paymentRefundId": "SUYIypoxvx"}
+  paymentRefunds.listEvents:
+    args: {"paymentRefundId": "SUYIypoxvx"}
+  paymentRefunds.update:
+    args: {"paymentRefundId": "SUYIypoxvx", "attributes": {"metadata": {"source": "corsair"}}}
+  paymentRules.create:
+    args: {"attributes": {"template_id": "351af371-4090-43cf-af58-762244e19f9c", "template_settings": {}}, "relationships": {"ruleable": {"data": {"type": "markets", "id": "EBUHnYNTrk"}}}}
+  paymentRules.delete:
+    args: {"paymentRuleId": "pCZegIqQsZ"}
+  paymentRules.get:
+    args: {"paymentRuleId": "pCZegIqQsZ"}
+  paymentRules.list:
+    args: {}
+  paymentRules.listEventStores:
+    args: {"paymentRuleId": "pCZegIqQsZ"}
+  paymentRules.update:
+    args: {"paymentRuleId": "pCZegIqQsZ", "attributes": {"expires_at": "2018-01-02T12:00:00.000Z"}}
+  paymentSessions.create:
+    args: {"attributes": {"amount_cents": 1000}, "relationships": {"order": {"data": {"type": "orders", "id": "cWiLACIUvr"}}, "payment_setting": {"data": {"type": "payment_settings", "id": "oJXfjZTWsN"}}}}
+  paymentSessions.delete:
+    args: {"paymentSessionId": "LjikSfthvd"}
+  paymentSessions.get:
+    args: {"paymentSessionId": "LjikSfthvd"}
+  paymentSessions.getOrder:
+    args: {"paymentSessionId": "LjikSfthvd"}
+  paymentSessions.getPaymentAuthorization:
+    args: {"paymentSessionId": "LjikSfthvd"}
+  paymentSessions.getPaymentVoid:
+    args: {"paymentSessionId": "LjikSfthvd"}
+  paymentSessions.getPaymentWallet:
+    args: {"paymentSessionId": "LjikSfthvd"}
+  paymentSessions.list:
+    args: {}
+  paymentSessions.listAttachments:
+    args: {"paymentSessionId": "LjikSfthvd"}
+  paymentSessions.listEventStores:
+    args: {"paymentSessionId": "LjikSfthvd"}
+  paymentSessions.listEvents:
+    args: {"paymentSessionId": "LjikSfthvd"}
+  paymentSessions.listPaymentCaptures:
+    args: {"paymentSessionId": "LjikSfthvd"}
+  paymentSessions.listPaymentRefunds:
+    args: {"paymentSessionId": "LjikSfthvd"}
+  paymentSessions.listPaymentTransactions:
+    args: {"paymentSessionId": "LjikSfthvd"}
+  paymentSessions.update:
+    args: {"paymentSessionId": "LjikSfthvd", "attributes": {"expires_at": "2018-01-01T12:00:00.000Z"}}
+  paymentSettingAdyens.create:
+    args: {"attributes": {"merchant_account": "xxxx-yyyy-zzzz", "api_key": "xxxx-yyyy-zzzz"}}
+  paymentSettingAdyens.delete:
+    args: {"paymentSettingAdyenId": "OZnAnuTcew"}
+  paymentSettingAdyens.get:
+    args: {"paymentSettingAdyenId": "OZnAnuTcew"}
+  paymentSettingAdyens.list:
+    args: {}
+  paymentSettingAdyens.listEventStores:
+    args: {"paymentSettingAdyenId": "OZnAnuTcew"}
+  paymentSettingAdyens.listEvents:
+    args: {"paymentSettingAdyenId": "OZnAnuTcew"}
+  paymentSettingAdyens.listOrderSubscriptions:
+    args: {"paymentSettingAdyenId": "OZnAnuTcew"}
+  paymentSettingAdyens.listPaymentLinks:
+    args: {"paymentSettingAdyenId": "OZnAnuTcew"}
+  paymentSettingAdyens.listPaymentSessions:
+    args: {"paymentSettingAdyenId": "OZnAnuTcew"}
+  paymentSettingAdyens.listPaymentTransactions:
+    args: {"paymentSettingAdyenId": "OZnAnuTcew"}
+  paymentSettingAdyens.listPaymentWallets:
+    args: {"paymentSettingAdyenId": "OZnAnuTcew"}
+  paymentSettingAdyens.update:
+    args: {"paymentSettingAdyenId": "OZnAnuTcew", "attributes": {"name": "Stripe"}}
+  paymentSettingBraintrees.create:
+    args: {"attributes": {"merchant_id": "xxxx-yyyy-zzzz", "public_key": "xxxx-yyyy-zzzz", "private_key": "xxxx-yyyy-zzzz", "merchant_account_id": "xxxx-yyyy-zzzz"}}
+  paymentSettingBraintrees.delete:
+    args: {"paymentSettingBraintreeId": "pfPAoIpSrU"}
+  paymentSettingBraintrees.get:
+    args: {"paymentSettingBraintreeId": "pfPAoIpSrU"}
+  paymentSettingBraintrees.list:
+    args: {}
+  paymentSettingBraintrees.listEventStores:
+    args: {"paymentSettingBraintreeId": "pfPAoIpSrU"}
+  paymentSettingBraintrees.listEvents:
+    args: {"paymentSettingBraintreeId": "pfPAoIpSrU"}
+  paymentSettingBraintrees.listOrderSubscriptions:
+    args: {"paymentSettingBraintreeId": "pfPAoIpSrU"}
+  paymentSettingBraintrees.listPaymentLinks:
+    args: {"paymentSettingBraintreeId": "pfPAoIpSrU"}
+  paymentSettingBraintrees.listPaymentSessions:
+    args: {"paymentSettingBraintreeId": "pfPAoIpSrU"}
+  paymentSettingBraintrees.listPaymentTransactions:
+    args: {"paymentSettingBraintreeId": "pfPAoIpSrU"}
+  paymentSettingBraintrees.listPaymentWallets:
+    args: {"paymentSettingBraintreeId": "pfPAoIpSrU"}
+  paymentSettingBraintrees.update:
+    args: {"paymentSettingBraintreeId": "pfPAoIpSrU", "attributes": {"name": "Stripe"}}
+  paymentSettingCheckoutComs.create:
+    args: {"attributes": {"secret_key": "sk_xxxxxxxx", "public_key": "pk_xxxxxxxx"}}
+  paymentSettingCheckoutComs.delete:
+    args: {"paymentSettingCheckoutComId": "LJJkgGLMcG"}
+  paymentSettingCheckoutComs.get:
+    args: {"paymentSettingCheckoutComId": "LJJkgGLMcG"}
+  paymentSettingCheckoutComs.list:
+    args: {}
+  paymentSettingCheckoutComs.listEventStores:
+    args: {"paymentSettingCheckoutComId": "LJJkgGLMcG"}
+  paymentSettingCheckoutComs.listEvents:
+    args: {"paymentSettingCheckoutComId": "LJJkgGLMcG"}
+  paymentSettingCheckoutComs.listOrderSubscriptions:
+    args: {"paymentSettingCheckoutComId": "LJJkgGLMcG"}
+  paymentSettingCheckoutComs.listPaymentLinks:
+    args: {"paymentSettingCheckoutComId": "LJJkgGLMcG"}
+  paymentSettingCheckoutComs.listPaymentSessions:
+    args: {"paymentSettingCheckoutComId": "LJJkgGLMcG"}
+  paymentSettingCheckoutComs.listPaymentTransactions:
+    args: {"paymentSettingCheckoutComId": "LJJkgGLMcG"}
+  paymentSettingCheckoutComs.listPaymentWallets:
+    args: {"paymentSettingCheckoutComId": "LJJkgGLMcG"}
+  paymentSettingCheckoutComs.update:
+    args: {"paymentSettingCheckoutComId": "LJJkgGLMcG", "attributes": {"name": "Stripe"}}
+  paymentSettingExternals.create:
+    args: {"attributes": {"authorization_url": "https://external_gateway.com/authorization", "capture_url": "https://external_gateway.com/capture", "void_url": "https://external_gateway.com/void", "refund_url": "https://external_gateway.com/refund"}}
+  paymentSettingExternals.delete:
+    args: {"paymentSettingExternalId": "SwiDDFvLqS"}
+  paymentSettingExternals.get:
+    args: {"paymentSettingExternalId": "SwiDDFvLqS"}
+  paymentSettingExternals.list:
+    args: {}
+  paymentSettingExternals.listEventStores:
+    args: {"paymentSettingExternalId": "SwiDDFvLqS"}
+  paymentSettingExternals.listEvents:
+    args: {"paymentSettingExternalId": "SwiDDFvLqS"}
+  paymentSettingExternals.listOrderSubscriptions:
+    args: {"paymentSettingExternalId": "SwiDDFvLqS"}
+  paymentSettingExternals.listPaymentLinks:
+    args: {"paymentSettingExternalId": "SwiDDFvLqS"}
+  paymentSettingExternals.listPaymentSessions:
+    args: {"paymentSettingExternalId": "SwiDDFvLqS"}
+  paymentSettingExternals.listPaymentTransactions:
+    args: {"paymentSettingExternalId": "SwiDDFvLqS"}
+  paymentSettingExternals.listPaymentWallets:
+    args: {"paymentSettingExternalId": "SwiDDFvLqS"}
+  paymentSettingExternals.update:
+    args: {"paymentSettingExternalId": "SwiDDFvLqS", "attributes": {"name": "Stripe"}}
+  paymentSettingGiftCards.create:
+    args: {"attributes": {"name": "Stripe"}}
+  paymentSettingGiftCards.delete:
+    args: {"paymentSettingGiftCardId": "odFpkFTGWN"}
+  paymentSettingGiftCards.get:
+    args: {"paymentSettingGiftCardId": "odFpkFTGWN"}
+  paymentSettingGiftCards.list:
+    args: {}
+  paymentSettingGiftCards.listEventStores:
+    args: {"paymentSettingGiftCardId": "odFpkFTGWN"}
+  paymentSettingGiftCards.listEvents:
+    args: {"paymentSettingGiftCardId": "odFpkFTGWN"}
+  paymentSettingGiftCards.listOrderSubscriptions:
+    args: {"paymentSettingGiftCardId": "odFpkFTGWN"}
+  paymentSettingGiftCards.listPaymentLinks:
+    args: {"paymentSettingGiftCardId": "odFpkFTGWN"}
+  paymentSettingGiftCards.listPaymentSessions:
+    args: {"paymentSettingGiftCardId": "odFpkFTGWN"}
+  paymentSettingGiftCards.listPaymentTransactions:
+    args: {"paymentSettingGiftCardId": "odFpkFTGWN"}
+  paymentSettingGiftCards.listPaymentWallets:
+    args: {"paymentSettingGiftCardId": "odFpkFTGWN"}
+  paymentSettingGiftCards.update:
+    args: {"paymentSettingGiftCardId": "odFpkFTGWN", "attributes": {"name": "Stripe"}}
+  paymentSettingManuals.create:
+    args: {"attributes": {"name": "Stripe"}}
+  paymentSettingManuals.delete:
+    args: {"paymentSettingManualId": "UYjvmSWeMk"}
+  paymentSettingManuals.get:
+    args: {"paymentSettingManualId": "UYjvmSWeMk"}
+  paymentSettingManuals.list:
+    args: {}
+  paymentSettingManuals.listEventStores:
+    args: {"paymentSettingManualId": "UYjvmSWeMk"}
+  paymentSettingManuals.listEvents:
+    args: {"paymentSettingManualId": "UYjvmSWeMk"}
+  paymentSettingManuals.listOrderSubscriptions:
+    args: {"paymentSettingManualId": "UYjvmSWeMk"}
+  paymentSettingManuals.listPaymentLinks:
+    args: {"paymentSettingManualId": "UYjvmSWeMk"}
+  paymentSettingManuals.listPaymentSessions:
+    args: {"paymentSettingManualId": "UYjvmSWeMk"}
+  paymentSettingManuals.listPaymentTransactions:
+    args: {"paymentSettingManualId": "UYjvmSWeMk"}
+  paymentSettingManuals.listPaymentWallets:
+    args: {"paymentSettingManualId": "UYjvmSWeMk"}
+  paymentSettingManuals.update:
+    args: {"paymentSettingManualId": "UYjvmSWeMk", "attributes": {"name": "Stripe"}}
+  paymentSettingPaypals.create:
+    args: {"attributes": {"client_id": "xxxx-yyyy-zzzz", "client_secret": "xxxx-yyyy-zzzz"}}
+  paymentSettingPaypals.delete:
+    args: {"paymentSettingPaypalId": "YJNJaDTisb"}
+  paymentSettingPaypals.get:
+    args: {"paymentSettingPaypalId": "YJNJaDTisb"}
+  paymentSettingPaypals.list:
+    args: {}
+  paymentSettingPaypals.listEventStores:
+    args: {"paymentSettingPaypalId": "YJNJaDTisb"}
+  paymentSettingPaypals.listEvents:
+    args: {"paymentSettingPaypalId": "YJNJaDTisb"}
+  paymentSettingPaypals.listOrderSubscriptions:
+    args: {"paymentSettingPaypalId": "YJNJaDTisb"}
+  paymentSettingPaypals.listPaymentLinks:
+    args: {"paymentSettingPaypalId": "YJNJaDTisb"}
+  paymentSettingPaypals.listPaymentSessions:
+    args: {"paymentSettingPaypalId": "YJNJaDTisb"}
+  paymentSettingPaypals.listPaymentTransactions:
+    args: {"paymentSettingPaypalId": "YJNJaDTisb"}
+  paymentSettingPaypals.listPaymentWallets:
+    args: {"paymentSettingPaypalId": "YJNJaDTisb"}
+  paymentSettingPaypals.update:
+    args: {"paymentSettingPaypalId": "YJNJaDTisb", "attributes": {"name": "Stripe"}}
+  paymentSettingStripes.create:
+    args: {"attributes": {"api_key": "sk_live_xxxx-yyyy-zzzz"}}
+  paymentSettingStripes.delete:
+    args: {"paymentSettingStripeId": "KOrrShniLR"}
+  paymentSettingStripes.get:
+    args: {"paymentSettingStripeId": "KOrrShniLR"}
+  paymentSettingStripes.list:
+    args: {}
+  paymentSettingStripes.listEventStores:
+    args: {"paymentSettingStripeId": "KOrrShniLR"}
+  paymentSettingStripes.listEvents:
+    args: {"paymentSettingStripeId": "KOrrShniLR"}
+  paymentSettingStripes.listOrderSubscriptions:
+    args: {"paymentSettingStripeId": "KOrrShniLR"}
+  paymentSettingStripes.listPaymentLinks:
+    args: {"paymentSettingStripeId": "KOrrShniLR"}
+  paymentSettingStripes.listPaymentSessions:
+    args: {"paymentSettingStripeId": "KOrrShniLR"}
+  paymentSettingStripes.listPaymentTransactions:
+    args: {"paymentSettingStripeId": "KOrrShniLR"}
+  paymentSettingStripes.listPaymentWallets:
+    args: {"paymentSettingStripeId": "KOrrShniLR"}
+  paymentSettingStripes.update:
+    args: {"paymentSettingStripeId": "KOrrShniLR", "attributes": {"name": "Stripe"}}
+  paymentSettings.get:
+    args: {"paymentSettingId": "ouQJsIGTZM"}
+  paymentSettings.list:
+    args: {}
+  paymentSettings.listEventStores:
+    args: {"paymentSettingId": "ouQJsIGTZM"}
+  paymentSettings.listEvents:
+    args: {"paymentSettingId": "ouQJsIGTZM"}
+  paymentSettings.listOrderSubscriptions:
+    args: {"paymentSettingId": "ouQJsIGTZM"}
+  paymentSettings.listPaymentLinks:
+    args: {"paymentSettingId": "ouQJsIGTZM"}
+  paymentSettings.listPaymentSessions:
+    args: {"paymentSettingId": "ouQJsIGTZM"}
+  paymentSettings.listPaymentTransactions:
+    args: {"paymentSettingId": "ouQJsIGTZM"}
+  paymentSettings.listPaymentWallets:
+    args: {"paymentSettingId": "ouQJsIGTZM"}
+  paymentTransactions.get:
+    args: {"paymentTransactionId": "tNZesAxAZm"}
+  paymentTransactions.getOrder:
+    args: {"paymentTransactionId": "tNZesAxAZm"}
+  paymentTransactions.getPaymentSession:
+    args: {"paymentTransactionId": "tNZesAxAZm"}
+  paymentTransactions.list:
+    args: {}
+  paymentTransactions.listAttachments:
+    args: {"paymentTransactionId": "tNZesAxAZm"}
+  paymentTransactions.listEventStores:
+    args: {"paymentTransactionId": "tNZesAxAZm"}
+  paymentTransactions.listEvents:
+    args: {"paymentTransactionId": "tNZesAxAZm"}
+  paymentVoids.create:
+    args: {"attributes": {"options": {"cancellation_reason": "fraudulent"}}, "relationships": {"payment_session": {"data": {"type": "payment_sessions", "id": "DKmqPdOJac"}}, "payment_authorization": {"data": {"type": "payment_authorizations", "id": "oJXfjZTWsN"}}}}
+  paymentVoids.delete:
+    args: {"paymentVoidId": "bZydGvFcqm"}
+  paymentVoids.get:
+    args: {"paymentVoidId": "bZydGvFcqm"}
+  paymentVoids.getOrder:
+    args: {"paymentVoidId": "bZydGvFcqm"}
+  paymentVoids.getPaymentAuthorization:
+    args: {"paymentVoidId": "bZydGvFcqm"}
+  paymentVoids.getPaymentSession:
+    args: {"paymentVoidId": "bZydGvFcqm"}
+  paymentVoids.list:
+    args: {}
+  paymentVoids.listAttachments:
+    args: {"paymentVoidId": "bZydGvFcqm"}
+  paymentVoids.listEventStores:
+    args: {"paymentVoidId": "bZydGvFcqm"}
+  paymentVoids.listEvents:
+    args: {"paymentVoidId": "bZydGvFcqm"}
+  paymentVoids.update:
+    args: {"paymentVoidId": "bZydGvFcqm", "attributes": {"metadata": {"source": "corsair"}}}
+  paymentWallets.create:
+    args: {"attributes": {"customer_token": "cus_xxxyyyzzz"}, "relationships": {"customer": {"data": {"type": "customers", "id": "hbhfNUbxzK"}}, "payment_setting": {"data": {"type": "payment_settings", "id": "oJXfjZTWsN"}}}}
+  paymentWallets.delete:
+    args: {"paymentWalletId": "lLPmGNkPRX"}
+  paymentWallets.get:
+    args: {"paymentWalletId": "lLPmGNkPRX"}
+  paymentWallets.getCustomer:
+    args: {"paymentWalletId": "lLPmGNkPRX"}
+  paymentWallets.getPaymentSetting:
+    args: {"paymentWalletId": "lLPmGNkPRX"}
+  paymentWallets.list:
+    args: {}
+  paymentWallets.listAttachments:
+    args: {"paymentWalletId": "lLPmGNkPRX"}
+  paymentWallets.listEventStores:
+    args: {"paymentWalletId": "lLPmGNkPRX"}
+  paymentWallets.listEvents:
+    args: {"paymentWalletId": "lLPmGNkPRX"}
+  paymentWallets.listOrderSubscriptions:
+    args: {"paymentWalletId": "lLPmGNkPRX"}
+  paymentWallets.listPaymentSessions:
+    args: {"paymentWalletId": "lLPmGNkPRX"}
+  paymentWallets.update:
+    args: {"paymentWalletId": "lLPmGNkPRX", "attributes": {"payment_token": "pm_xxxyyyzzz"}}
+  paypalGateways.create:
+    args: {"attributes": {"name": "US payment gateway", "client_id": "xxxx-yyyy-zzzz", "client_secret": "xxxx-yyyy-zzzz"}}
+  paypalGateways.delete:
+    args: {"paypalGatewayId": "IInjKAjSUH"}
+  paypalGateways.get:
+    args: {"paypalGatewayId": "IInjKAjSUH"}
+  paypalGateways.list:
+    args: {}
+  paypalGateways.listEventStores:
+    args: {"paypalGatewayId": "IInjKAjSUH"}
+  paypalGateways.update:
+    args: {"paypalGatewayId": "IInjKAjSUH", "attributes": {"name": "US payment gateway"}}
+  paypalPayments.create:
+    args: {"attributes": {"return_url": "https://yourdomain.com/thankyou", "cancel_url": "https://yourdomain.com/checkout/payment"}, "relationships": {"order": {"data": {"type": "orders", "id": "cWiLACIUvr"}}}}
+  paypalPayments.delete:
+    args: {"paypalPaymentId": "rPhldytlIc"}
+  paypalPayments.get:
+    args: {"paypalPaymentId": "rPhldytlIc"}
+  paypalPayments.getOrder:
+    args: {"paypalPaymentId": "rPhldytlIc"}
+  paypalPayments.list:
+    args: {}
+  paypalPayments.listEventStores:
+    args: {"paypalPaymentId": "rPhldytlIc"}
+  paypalPayments.update:
+    args: {"paypalPaymentId": "rPhldytlIc", "attributes": {"paypal_payer_id": "ABCDEFGHG123456"}}
+  percentageDiscountPromotions.create:
+    args: {"attributes": {"name": "Personal promotion", "starts_at": "2018-01-01T12:00:00.000Z", "expires_at": "2018-01-02T12:00:00.000Z", "percentage": 10}, "relationships": {"market": {"data": {"type": "markets", "id": "EBUHnYNTrk"}}}}
+  percentageDiscountPromotions.delete:
+    args: {"percentageDiscountPromotionId": "uhAKebQzhJ"}
+  percentageDiscountPromotions.get:
+    args: {"percentageDiscountPromotionId": "uhAKebQzhJ"}
+  percentageDiscountPromotions.getCouponCodesPromotionRule:
+    args: {"percentageDiscountPromotionId": "uhAKebQzhJ"}
+  percentageDiscountPromotions.getCustomPromotionRule:
+    args: {"percentageDiscountPromotionId": "uhAKebQzhJ"}
+  percentageDiscountPromotions.getMarket:
+    args: {"percentageDiscountPromotionId": "uhAKebQzhJ"}
+  percentageDiscountPromotions.getOrderAmountPromotionRule:
+    args: {"percentageDiscountPromotionId": "uhAKebQzhJ"}
+  percentageDiscountPromotions.getSkuList:
+    args: {"percentageDiscountPromotionId": "uhAKebQzhJ"}
+  percentageDiscountPromotions.getSkuListPromotionRule:
+    args: {"percentageDiscountPromotionId": "uhAKebQzhJ"}
+  percentageDiscountPromotions.list:
+    args: {}
+  percentageDiscountPromotions.listAttachments:
+    args: {"percentageDiscountPromotionId": "uhAKebQzhJ"}
+  percentageDiscountPromotions.listCoupons:
+    args: {"percentageDiscountPromotionId": "uhAKebQzhJ"}
+  percentageDiscountPromotions.listEventStores:
+    args: {"percentageDiscountPromotionId": "uhAKebQzhJ"}
+  percentageDiscountPromotions.listEvents:
+    args: {"percentageDiscountPromotionId": "uhAKebQzhJ"}
+  percentageDiscountPromotions.listSkus:
+    args: {"percentageDiscountPromotionId": "uhAKebQzhJ"}
+  percentageDiscountPromotions.listTags:
+    args: {"percentageDiscountPromotionId": "uhAKebQzhJ"}
+  percentageDiscountPromotions.update:
+    args: {"percentageDiscountPromotionId": "uhAKebQzhJ", "attributes": {"name": "Personal promotion"}}
+  pickups.get:
+    args: {"pickupId": "jxtUKpEeKn"}
+  pickups.getShipment:
+    args: {"pickupId": "jxtUKpEeKn"}
+  pickups.list:
+    args: {}
+  pickups.listEventStores:
+    args: {"pickupId": "jxtUKpEeKn"}
+  pickups.listEvents:
+    args: {"pickupId": "jxtUKpEeKn"}
+  pickups.listParcels:
+    args: {"pickupId": "jxtUKpEeKn"}
+  priceFrequencyTiers.create:
+    args: {"attributes": {"name": "six pack", "price_amount_cents": 1000}, "relationships": {"price": {"data": {"type": "prices", "id": "uZpFPuJsKI"}}}}
+  priceFrequencyTiers.delete:
+    args: {"priceFrequencyTierId": "iNirzaOimc"}
+  priceFrequencyTiers.get:
+    args: {"priceFrequencyTierId": "iNirzaOimc"}
+  priceFrequencyTiers.getPrice:
+    args: {"priceFrequencyTierId": "iNirzaOimc"}
+  priceFrequencyTiers.list:
+    args: {}
+  priceFrequencyTiers.listAttachments:
+    args: {"priceFrequencyTierId": "iNirzaOimc"}
+  priceFrequencyTiers.listEventStores:
+    args: {"priceFrequencyTierId": "iNirzaOimc"}
+  priceFrequencyTiers.listEvents:
+    args: {"priceFrequencyTierId": "iNirzaOimc"}
+  priceFrequencyTiers.update:
+    args: {"priceFrequencyTierId": "iNirzaOimc", "attributes": {"name": "six pack"}}
+  priceListSchedulers.create:
+    args: {"attributes": {"name": "FW SALE 2023", "starts_at": "2018-01-01T12:00:00.000Z", "expires_at": "2018-01-02T12:00:00.000Z"}, "relationships": {"market": {"data": {"type": "markets", "id": "EBUHnYNTrk"}}, "price_list": {"data": {"type": "price_lists", "id": "oJXfjZTWsN"}}}}
+  priceListSchedulers.delete:
+    args: {"priceListSchedulerId": "BYeVqNAClf"}
+  priceListSchedulers.get:
+    args: {"priceListSchedulerId": "BYeVqNAClf"}
+  priceListSchedulers.getMarket:
+    args: {"priceListSchedulerId": "BYeVqNAClf"}
+  priceListSchedulers.getPriceList:
+    args: {"priceListSchedulerId": "BYeVqNAClf"}
+  priceListSchedulers.list:
+    args: {}
+  priceListSchedulers.listEventStores:
+    args: {"priceListSchedulerId": "BYeVqNAClf"}
+  priceListSchedulers.listEvents:
+    args: {"priceListSchedulerId": "BYeVqNAClf"}
+  priceListSchedulers.update:
+    args: {"priceListSchedulerId": "BYeVqNAClf", "attributes": {"name": "FW SALE 2023"}}
+  priceLists.create:
+    args: {"attributes": {"name": "EU Price list", "currency_code": "EUR"}}
+  priceLists.delete:
+    args: {"priceListId": "jAMMzhKdrJ"}
+  priceLists.get:
+    args: {"priceListId": "jAMMzhKdrJ"}
+  priceLists.list:
+    args: {}
+  priceLists.listAttachments:
+    args: {"priceListId": "jAMMzhKdrJ"}
+  priceLists.listEventStores:
+    args: {"priceListId": "jAMMzhKdrJ"}
+  priceLists.listPriceListSchedulers:
+    args: {"priceListId": "jAMMzhKdrJ"}
+  priceLists.listPrices:
+    args: {"priceListId": "jAMMzhKdrJ"}
+  priceLists.update:
+    args: {"priceListId": "jAMMzhKdrJ", "attributes": {"name": "EU Price list"}}
+  priceTiers.get:
+    args: {"priceTierId": "ubVXIoRpKr"}
+  priceTiers.getPrice:
+    args: {"priceTierId": "ubVXIoRpKr"}
+  priceTiers.list:
+    args: {}
+  priceTiers.listAttachments:
+    args: {"priceTierId": "ubVXIoRpKr"}
+  priceTiers.listEventStores:
+    args: {"priceTierId": "ubVXIoRpKr"}
+  priceVolumeTiers.create:
+    args: {"attributes": {"name": "six pack", "price_amount_cents": 1000}, "relationships": {"price": {"data": {"type": "prices", "id": "uZpFPuJsKI"}}}}
+  priceVolumeTiers.delete:
+    args: {"priceVolumeTierId": "UTjnFnTOfC"}
+  priceVolumeTiers.get:
+    args: {"priceVolumeTierId": "UTjnFnTOfC"}
+  priceVolumeTiers.getPrice:
+    args: {"priceVolumeTierId": "UTjnFnTOfC"}
+  priceVolumeTiers.list:
+    args: {}
+  priceVolumeTiers.listAttachments:
+    args: {"priceVolumeTierId": "UTjnFnTOfC"}
+  priceVolumeTiers.listEventStores:
+    args: {"priceVolumeTierId": "UTjnFnTOfC"}
+  priceVolumeTiers.listEvents:
+    args: {"priceVolumeTierId": "UTjnFnTOfC"}
+  priceVolumeTiers.update:
+    args: {"priceVolumeTierId": "UTjnFnTOfC", "attributes": {"name": "six pack"}}
+  prices.create:
+    args: {"attributes": {"amount_cents": 10000}, "relationships": {"price_list": {"data": {"type": "price_lists", "id": "dtkmHarVSY"}}, "sku": {"data": {"type": "skus", "id": "oJXfjZTWsN"}}}}
+  prices.delete:
+    args: {"priceId": "YbAcylIOiK"}
+  prices.get:
+    args: {"priceId": "YbAcylIOiK"}
+  prices.getJwtCustomer:
+    args: {"priceId": "YbAcylIOiK"}
+  prices.getPriceList:
+    args: {"priceId": "YbAcylIOiK"}
+  prices.getSku:
+    args: {"priceId": "YbAcylIOiK"}
+  prices.list:
+    args: {}
+  prices.listAttachments:
+    args: {"priceId": "YbAcylIOiK"}
+  prices.listEventStores:
+    args: {"priceId": "YbAcylIOiK"}
+  prices.listJwtMarkets:
+    args: {"priceId": "YbAcylIOiK"}
+  prices.listJwtStockLocations:
+    args: {"priceId": "YbAcylIOiK"}
+  prices.listPriceFrequencyTiers:
+    args: {"priceId": "YbAcylIOiK"}
+  prices.listPriceTiers:
+    args: {"priceId": "YbAcylIOiK"}
+  prices.listPriceVolumeTiers:
+    args: {"priceId": "YbAcylIOiK"}
+  prices.update:
+    args: {"priceId": "YbAcylIOiK", "attributes": {"sku_code": "TSHIRTMM000000FFFFFFXLXX"}}
+  promotionRules.get:
+    args: {"promotionRuleId": "PcQJZVoizO"}
+  promotionRules.list:
+    args: {}
+  promotionRules.listEventStores:
+    args: {"promotionRuleId": "PcQJZVoizO"}
+  promotions.get:
+    args: {"promotionId": "PBbwiIVHIo"}
+  promotions.getCouponCodesPromotionRule:
+    args: {"promotionId": "PBbwiIVHIo"}
+  promotions.getCustomPromotionRule:
+    args: {"promotionId": "PBbwiIVHIo"}
+  promotions.getMarket:
+    args: {"promotionId": "PBbwiIVHIo"}
+  promotions.getOrderAmountPromotionRule:
+    args: {"promotionId": "PBbwiIVHIo"}
+  promotions.getSkuList:
+    args: {"promotionId": "PBbwiIVHIo"}
+  promotions.getSkuListPromotionRule:
+    args: {"promotionId": "PBbwiIVHIo"}
+  promotions.list:
+    args: {}
+  promotions.listAttachments:
+    args: {"promotionId": "PBbwiIVHIo"}
+  promotions.listCoupons:
+    args: {"promotionId": "PBbwiIVHIo"}
+  promotions.listEventStores:
+    args: {"promotionId": "PBbwiIVHIo"}
+  promotions.listEvents:
+    args: {"promotionId": "PBbwiIVHIo"}
+  promotions.listTags:
+    args: {"promotionId": "PBbwiIVHIo"}
+  recurringOrderCopies.create:
+    args: {"attributes": {"place_target_order": true}, "relationships": {"source_order": {"data": {"type": "orders", "id": "cWiLACIUvr"}}, "order_subscription": {"data": {"type": "order_subscriptions", "id": "oJXfjZTWsN"}}}}
+  recurringOrderCopies.delete:
+    args: {"recurringOrderCopyId": "zPuQDxYqfH"}
+  recurringOrderCopies.get:
+    args: {"recurringOrderCopyId": "zPuQDxYqfH"}
+  recurringOrderCopies.getOrderSubscription:
+    args: {"recurringOrderCopyId": "zPuQDxYqfH"}
+  recurringOrderCopies.getSourceOrder:
+    args: {"recurringOrderCopyId": "zPuQDxYqfH"}
+  recurringOrderCopies.getTargetOrder:
+    args: {"recurringOrderCopyId": "zPuQDxYqfH"}
+  recurringOrderCopies.list:
+    args: {}
+  recurringOrderCopies.listEventStores:
+    args: {"recurringOrderCopyId": "zPuQDxYqfH"}
+  recurringOrderCopies.listEvents:
+    args: {"recurringOrderCopyId": "zPuQDxYqfH"}
+  recurringOrderCopies.update:
+    args: {"recurringOrderCopyId": "zPuQDxYqfH", "attributes": {"metadata": {"source": "corsair"}}}
+  refunds.get:
+    args: {"refundId": "STLXXzAdFj"}
+  refunds.getOrder:
+    args: {"refundId": "STLXXzAdFj"}
+  refunds.getReferenceCapture:
+    args: {"refundId": "STLXXzAdFj"}
+  refunds.getReturn:
+    args: {"refundId": "STLXXzAdFj"}
+  refunds.list:
+    args: {}
+  refunds.listAttachments:
+    args: {"refundId": "STLXXzAdFj"}
+  refunds.listEventStores:
+    args: {"refundId": "STLXXzAdFj"}
+  refunds.listEvents:
+    args: {"refundId": "STLXXzAdFj"}
+  refunds.update:
+    args: {"refundId": "STLXXzAdFj", "attributes": {"succeeded": false}}
+  reservedStocks.get:
+    args: {"reservedStockId": "dThudRYbNW"}
+  reservedStocks.getSku:
+    args: {"reservedStockId": "dThudRYbNW"}
+  reservedStocks.getStockItem:
+    args: {"reservedStockId": "dThudRYbNW"}
+  reservedStocks.list:
+    args: {}
+  reservedStocks.listEventStores:
+    args: {"reservedStockId": "dThudRYbNW"}
+  reservedStocks.listStockReservations:
+    args: {"reservedStockId": "dThudRYbNW"}
+  resourceErrors.get:
+    args: {"resourceErrorId": "MgkKnFjQMu"}
+  resourceErrors.list:
+    args: {}
+  resourceErrors.listEventStores:
+    args: {"resourceErrorId": "MgkKnFjQMu"}
+  returnLineItems.create:
+    args: {"attributes": {"quantity": 4}, "relationships": {"return": {"data": {"type": "returns", "id": "VHqEvWrrvm"}}, "line_item": {"data": {"type": "line_items", "id": "oJXfjZTWsN"}}}}
+  returnLineItems.delete:
+    args: {"returnLineItemId": "dtaEYucYOS"}
+  returnLineItems.get:
+    args: {"returnLineItemId": "dtaEYucYOS"}
+  returnLineItems.getLineItem:
+    args: {"returnLineItemId": "dtaEYucYOS"}
+  returnLineItems.getReturn:
+    args: {"returnLineItemId": "dtaEYucYOS"}
+  returnLineItems.list:
+    args: {}
+  returnLineItems.listEventStores:
+    args: {"returnLineItemId": "dtaEYucYOS"}
+  returnLineItems.update:
+    args: {"returnLineItemId": "dtaEYucYOS", "attributes": {"quantity": 4}}
+  returns.create:
+    args: {"attributes": {"metadata": {"source": "corsair"}}, "relationships": {"order": {"data": {"type": "orders", "id": "cWiLACIUvr"}}}}
+  returns.delete:
+    args: {"returnId": "euYPKQYkJP"}
+  returns.get:
+    args: {"returnId": "euYPKQYkJP"}
+  returns.getCustomer:
+    args: {"returnId": "euYPKQYkJP"}
+  returns.getDestinationAddress:
+    args: {"returnId": "euYPKQYkJP"}
+  returns.getOrder:
+    args: {"returnId": "euYPKQYkJP"}
+  returns.getOriginAddress:
+    args: {"returnId": "euYPKQYkJP"}
+  returns.getStockLocation:
+    args: {"returnId": "euYPKQYkJP"}
+  returns.list:
+    args: {}
+  returns.listAttachments:
+    args: {"returnId": "euYPKQYkJP"}
+  returns.listEventStores:
+    args: {"returnId": "euYPKQYkJP"}
+  returns.listEvents:
+    args: {"returnId": "euYPKQYkJP"}
+  returns.listPaymentRefunds:
+    args: {"returnId": "euYPKQYkJP"}
+  returns.listResourceErrors:
+    args: {"returnId": "euYPKQYkJP"}
+  returns.listReturnLineItems:
+    args: {"returnId": "euYPKQYkJP"}
+  returns.listTags:
+    args: {"returnId": "euYPKQYkJP"}
+  returns.update:
+    args: {"returnId": "euYPKQYkJP", "attributes": {"metadata": {"source": "corsair"}}}
+  satispayGateways.create:
+    args: {"attributes": {"name": "US payment gateway", "token": "623ECX"}}
+  satispayGateways.delete:
+    args: {"satispayGatewayId": "FupnttOKnV"}
+  satispayGateways.get:
+    args: {"satispayGatewayId": "FupnttOKnV"}
+  satispayGateways.list:
+    args: {}
+  satispayGateways.listEventStores:
+    args: {"satispayGatewayId": "FupnttOKnV"}
+  satispayGateways.update:
+    args: {"satispayGatewayId": "FupnttOKnV", "attributes": {"name": "US payment gateway"}}
+  satispayPayments.create:
+    args: {"attributes": {"flow": "MATCH_CODE"}, "relationships": {"order": {"data": {"type": "orders", "id": "cWiLACIUvr"}}}}
+  satispayPayments.delete:
+    args: {"satispayPaymentId": "ErMLjDthXO"}
+  satispayPayments.get:
+    args: {"satispayPaymentId": "ErMLjDthXO"}
+  satispayPayments.getOrder:
+    args: {"satispayPaymentId": "ErMLjDthXO"}
+  satispayPayments.list:
+    args: {}
+  satispayPayments.listEventStores:
+    args: {"satispayPaymentId": "ErMLjDthXO"}
+  satispayPayments.update:
+    args: {"satispayPaymentId": "ErMLjDthXO", "attributes": {"redirect_url": "http://commercelayer.dev/satispay/redirect"}}
+  shipmentLineItems.get:
+    args: {"shipmentLineItemId": "IpCNYsmDuZ"}
+  shipmentLineItems.getLineItem:
+    args: {"shipmentLineItemId": "IpCNYsmDuZ"}
+  shipmentLineItems.getShipment:
+    args: {"shipmentLineItemId": "IpCNYsmDuZ"}
+  shipmentLineItems.getSku:
+    args: {"shipmentLineItemId": "IpCNYsmDuZ"}
+  shipmentLineItems.getStockItem:
+    args: {"shipmentLineItemId": "IpCNYsmDuZ"}
+  shipmentLineItems.getStockReservation:
+    args: {"shipmentLineItemId": "IpCNYsmDuZ"}
+  shipmentLineItems.list:
+    args: {}
+  shipmentLineItems.listEventStores:
+    args: {"shipmentLineItemId": "IpCNYsmDuZ"}
+  shipments.create:
+    args: {"attributes": {"metadata": {"source": "corsair"}}, "relationships": {"order": {"data": {"type": "orders", "id": "cWiLACIUvr"}}, "inventory_stock_location": {"data": {"type": "inventory_stock_locations", "id": "oJXfjZTWsN"}}}}
+  shipments.delete:
+    args: {"shipmentId": "YIaMikRfWx"}
+  shipments.get:
+    args: {"shipmentId": "YIaMikRfWx"}
+  shipments.getDeliveryLeadTime:
+    args: {"shipmentId": "YIaMikRfWx"}
+  shipments.getInventoryStockLocation:
+    args: {"shipmentId": "YIaMikRfWx"}
+  shipments.getOrder:
+    args: {"shipmentId": "YIaMikRfWx"}
+  shipments.getOriginAddress:
+    args: {"shipmentId": "YIaMikRfWx"}
+  shipments.getPickup:
+    args: {"shipmentId": "YIaMikRfWx"}
+  shipments.getShippingAddress:
+    args: {"shipmentId": "YIaMikRfWx"}
+  shipments.getShippingCategory:
+    args: {"shipmentId": "YIaMikRfWx"}
+  shipments.getShippingMethod:
+    args: {"shipmentId": "YIaMikRfWx"}
+  shipments.getStockLocation:
+    args: {"shipmentId": "YIaMikRfWx"}
+  shipments.list:
+    args: {}
+  shipments.listAttachments:
+    args: {"shipmentId": "YIaMikRfWx"}
+  shipments.listAvailableShippingMethods:
+    args: {"shipmentId": "YIaMikRfWx"}
+  shipments.listCarrierAccounts:
+    args: {"shipmentId": "YIaMikRfWx"}
+  shipments.listEventStores:
+    args: {"shipmentId": "YIaMikRfWx"}
+  shipments.listEvents:
+    args: {"shipmentId": "YIaMikRfWx"}
+  shipments.listLineItems:
+    args: {"shipmentId": "YIaMikRfWx"}
+  shipments.listParcels:
+    args: {"shipmentId": "YIaMikRfWx"}
+  shipments.listStockLineItems:
+    args: {"shipmentId": "YIaMikRfWx"}
+  shipments.listStockTransfers:
+    args: {"shipmentId": "YIaMikRfWx"}
+  shipments.listTags:
+    args: {"shipmentId": "YIaMikRfWx"}
+  shipments.update:
+    args: {"shipmentId": "YIaMikRfWx", "attributes": {"number": "#1234/S/001"}}
+  shippingCategories.create:
+    args: {"attributes": {"name": "Merchandise"}}
+  shippingCategories.delete:
+    args: {"shippingCategoryId": "OFNBMvBaXW"}
+  shippingCategories.get:
+    args: {"shippingCategoryId": "OFNBMvBaXW"}
+  shippingCategories.list:
+    args: {}
+  shippingCategories.listAttachments:
+    args: {"shippingCategoryId": "OFNBMvBaXW"}
+  shippingCategories.listEventStores:
+    args: {"shippingCategoryId": "OFNBMvBaXW"}
+  shippingCategories.listSkus:
+    args: {"shippingCategoryId": "OFNBMvBaXW"}
+  shippingCategories.update:
+    args: {"shippingCategoryId": "OFNBMvBaXW", "attributes": {"name": "Merchandise"}}
+  shippingMethodTiers.get:
+    args: {"shippingMethodTierId": "wcWFAsAIsF"}
+  shippingMethodTiers.getShippingMethod:
+    args: {"shippingMethodTierId": "wcWFAsAIsF"}
+  shippingMethodTiers.list:
+    args: {}
+  shippingMethodTiers.listAttachments:
+    args: {"shippingMethodTierId": "wcWFAsAIsF"}
+  shippingMethodTiers.listEventStores:
+    args: {"shippingMethodTierId": "wcWFAsAIsF"}
+  shippingMethods.create:
+    args: {"attributes": {"name": "Standard shipping", "price_amount_cents": 1000}, "relationships": {"market": {"data": {"type": "markets", "id": "EBUHnYNTrk"}}}}
+  shippingMethods.delete:
+    args: {"shippingMethodId": "iQloKplAsW"}
+  shippingMethods.get:
+    args: {"shippingMethodId": "iQloKplAsW"}
+  shippingMethods.getDeliveryLeadTimeForShipment:
+    args: {"shippingMethodId": "iQloKplAsW"}
+  shippingMethods.getMarket:
+    args: {"shippingMethodId": "iQloKplAsW"}
+  shippingMethods.getShippingCategory:
+    args: {"shippingMethodId": "iQloKplAsW"}
+  shippingMethods.getShippingZone:
+    args: {"shippingMethodId": "iQloKplAsW"}
+  shippingMethods.getStockLocation:
+    args: {"shippingMethodId": "iQloKplAsW"}
+  shippingMethods.list:
+    args: {}
+  shippingMethods.listAttachments:
+    args: {"shippingMethodId": "iQloKplAsW"}
+  shippingMethods.listEventStores:
+    args: {"shippingMethodId": "iQloKplAsW"}
+  shippingMethods.listEvents:
+    args: {"shippingMethodId": "iQloKplAsW"}
+  shippingMethods.listNotifications:
+    args: {"shippingMethodId": "iQloKplAsW"}
+  shippingMethods.listShippingMethodTiers:
+    args: {"shippingMethodId": "iQloKplAsW"}
+  shippingMethods.listShippingWeightTiers:
+    args: {"shippingMethodId": "iQloKplAsW"}
+  shippingMethods.listTags:
+    args: {"shippingMethodId": "iQloKplAsW"}
+  shippingMethods.update:
+    args: {"shippingMethodId": "iQloKplAsW", "attributes": {"name": "Standard shipping"}}
+  shippingWeightTiers.create:
+    args: {"attributes": {"name": "Light shipping under 3kg", "price_amount_cents": 1000}, "relationships": {"shipping_method": {"data": {"type": "shipping_methods", "id": "wjSkpupQNW"}}}}
+  shippingWeightTiers.delete:
+    args: {"shippingWeightTierId": "AoXtJxKtcF"}
+  shippingWeightTiers.get:
+    args: {"shippingWeightTierId": "AoXtJxKtcF"}
+  shippingWeightTiers.getShippingMethod:
+    args: {"shippingWeightTierId": "AoXtJxKtcF"}
+  shippingWeightTiers.list:
+    args: {}
+  shippingWeightTiers.listAttachments:
+    args: {"shippingWeightTierId": "AoXtJxKtcF"}
+  shippingWeightTiers.listEventStores:
+    args: {"shippingWeightTierId": "AoXtJxKtcF"}
+  shippingWeightTiers.listEvents:
+    args: {"shippingWeightTierId": "AoXtJxKtcF"}
+  shippingWeightTiers.update:
+    args: {"shippingWeightTierId": "AoXtJxKtcF", "attributes": {"name": "Light shipping under 3kg"}}
+  shippingZones.create:
+    args: {"attributes": {"name": "Europe (main countries)"}}
+  shippingZones.delete:
+    args: {"shippingZoneId": "LSRDpqnSwt"}
+  shippingZones.get:
+    args: {"shippingZoneId": "LSRDpqnSwt"}
+  shippingZones.list:
+    args: {}
+  shippingZones.listAttachments:
+    args: {"shippingZoneId": "LSRDpqnSwt"}
+  shippingZones.listEventStores:
+    args: {"shippingZoneId": "LSRDpqnSwt"}
+  shippingZones.update:
+    args: {"shippingZoneId": "LSRDpqnSwt", "attributes": {"name": "Europe (main countries)"}}
+  skuListItems.create:
+    args: {"attributes": {"sku_code": "TSHIRTMM000000FFFFFFXLXX"}, "relationships": {"sku_list": {"data": {"type": "sku_lists", "id": "WVIFEwgLZd"}}, "sku": {"data": {"type": "skus", "id": "oJXfjZTWsN"}}}}
+  skuListItems.delete:
+    args: {"skuListItemId": "OfTvsLtuWx"}
+  skuListItems.get:
+    args: {"skuListItemId": "OfTvsLtuWx"}
+  skuListItems.getSku:
+    args: {"skuListItemId": "OfTvsLtuWx"}
+  skuListItems.getSkuList:
+    args: {"skuListItemId": "OfTvsLtuWx"}
+  skuListItems.list:
+    args: {}
+  skuListItems.listEventStores:
+    args: {"skuListItemId": "OfTvsLtuWx"}
+  skuListItems.update:
+    args: {"skuListItemId": "OfTvsLtuWx", "attributes": {"sku_code": "TSHIRTMM000000FFFFFFXLXX"}}
+  skuListPromotionRules.create:
+    args: {"attributes": {"all_skus": true}, "relationships": {"promotion": {"data": {"type": "percentage_discount_promotions", "id": "kccNcKbXqy"}}}}
+  skuListPromotionRules.delete:
+    args: {"skuListPromotionRuleId": "HIdKGbcVmT"}
+  skuListPromotionRules.get:
+    args: {"skuListPromotionRuleId": "HIdKGbcVmT"}
+  skuListPromotionRules.getSkuList:
+    args: {"skuListPromotionRuleId": "HIdKGbcVmT"}
+  skuListPromotionRules.list:
+    args: {}
+  skuListPromotionRules.listEventStores:
+    args: {"skuListPromotionRuleId": "HIdKGbcVmT"}
+  skuListPromotionRules.listSkus:
+    args: {"skuListPromotionRuleId": "HIdKGbcVmT"}
+  skuListPromotionRules.update:
+    args: {"skuListPromotionRuleId": "HIdKGbcVmT", "attributes": {"all_skus": true}}
+  skuLists.create:
+    args: {"attributes": {"name": "Personal list"}, "relationships": {"customer": {"data": {"type": "customers", "id": "hbhfNUbxzK"}}}}
+  skuLists.delete:
+    args: {"skuListId": "yRKgWqcRUw"}
+  skuLists.get:
+    args: {"skuListId": "yRKgWqcRUw"}
+  skuLists.getCustomer:
+    args: {"skuListId": "yRKgWqcRUw"}
+  skuLists.list:
+    args: {}
+  skuLists.listAttachments:
+    args: {"skuListId": "yRKgWqcRUw"}
+  skuLists.listBundles:
+    args: {"skuListId": "yRKgWqcRUw"}
+  skuLists.listEventStores:
+    args: {"skuListId": "yRKgWqcRUw"}
+  skuLists.listLinks:
+    args: {"skuListId": "yRKgWqcRUw"}
+  skuLists.listSkuListItems:
+    args: {"skuListId": "yRKgWqcRUw"}
+  skuLists.listSkus:
+    args: {"skuListId": "yRKgWqcRUw"}
+  skuLists.update:
+    args: {"skuListId": "yRKgWqcRUw", "attributes": {"name": "Personal list"}}
+  skuOptions.create:
+    args: {"attributes": {"name": "Embossing"}, "relationships": {"market": {"data": {"type": "markets", "id": "EBUHnYNTrk"}}}}
+  skuOptions.delete:
+    args: {"skuOptionId": "oKbxeIPRSe"}
+  skuOptions.get:
+    args: {"skuOptionId": "oKbxeIPRSe"}
+  skuOptions.getMarket:
+    args: {"skuOptionId": "oKbxeIPRSe"}
+  skuOptions.list:
+    args: {}
+  skuOptions.listAttachments:
+    args: {"skuOptionId": "oKbxeIPRSe"}
+  skuOptions.listEventStores:
+    args: {"skuOptionId": "oKbxeIPRSe"}
+  skuOptions.listEvents:
+    args: {"skuOptionId": "oKbxeIPRSe"}
+  skuOptions.listTags:
+    args: {"skuOptionId": "oKbxeIPRSe"}
+  skuOptions.update:
+    args: {"skuOptionId": "oKbxeIPRSe", "attributes": {"name": "Embossing"}}
+  skus.create:
+    args: {"attributes": {"code": "TRAIL-TENT-2P", "name": "Trailhead 2P Tent"}, "relationships": {"shipping_category": {"data": {"type": "shipping_categories", "id": "OArAubqRBU"}}}}
+  skus.delete:
+    args: {"skuId": "OgwSlKOgnf"}
+  skus.get:
+    args: {"skuId": "OgwSlKOgnf"}
+  skus.getJwtCustomer:
+    args: {"skuId": "OgwSlKOgnf"}
+  skus.getShippingCategory:
+    args: {"skuId": "OgwSlKOgnf"}
+  skus.list:
+    args: {}
+  skus.listAttachments:
+    args: {"skuId": "OgwSlKOgnf"}
+  skus.listDeliveryLeadTimes:
+    args: {"skuId": "OgwSlKOgnf"}
+  skus.listEventStores:
+    args: {"skuId": "OgwSlKOgnf"}
+  skus.listEvents:
+    args: {"skuId": "OgwSlKOgnf"}
+  skus.listJwtMarkets:
+    args: {"skuId": "OgwSlKOgnf"}
+  skus.listJwtStockLocations:
+    args: {"skuId": "OgwSlKOgnf"}
+  skus.listLinks:
+    args: {"skuId": "OgwSlKOgnf"}
+  skus.listPrices:
+    args: {"skuId": "OgwSlKOgnf"}
+  skus.listSkuListItems:
+    args: {"skuId": "OgwSlKOgnf"}
+  skus.listSkuLists:
+    args: {"skuId": "OgwSlKOgnf"}
+  skus.listSkuOptions:
+    args: {"skuId": "OgwSlKOgnf"}
+  skus.listStockItems:
+    args: {"skuId": "OgwSlKOgnf"}
+  skus.listStockReservations:
+    args: {"skuId": "OgwSlKOgnf"}
+  skus.listTags:
+    args: {"skuId": "OgwSlKOgnf"}
+  skus.update:
+    args: {"skuId": "OgwSlKOgnf", "attributes": {"name": "Men's Black T-shirt with White Logo (XL)"}}
+  stockItems.create:
+    args: {"attributes": {"quantity": 100}, "relationships": {"stock_location": {"data": {"type": "stock_locations", "id": "ucPpudksIx"}}}}
+  stockItems.delete:
+    args: {"stockItemId": "hzMwOKvWnL"}
+  stockItems.get:
+    args: {"stockItemId": "hzMwOKvWnL"}
+  stockItems.getReservedStock:
+    args: {"stockItemId": "hzMwOKvWnL"}
+  stockItems.getSku:
+    args: {"stockItemId": "hzMwOKvWnL"}
+  stockItems.getStockLocation:
+    args: {"stockItemId": "hzMwOKvWnL"}
+  stockItems.list:
+    args: {}
+  stockItems.listAttachments:
+    args: {"stockItemId": "hzMwOKvWnL"}
+  stockItems.listEventStores:
+    args: {"stockItemId": "hzMwOKvWnL"}
+  stockItems.listStockReservations:
+    args: {"stockItemId": "hzMwOKvWnL"}
+  stockItems.update:
+    args: {"stockItemId": "hzMwOKvWnL", "attributes": {"sku_code": "TSHIRTMM000000FFFFFFXLXX"}}
+  stockLineItems.create:
+    args: {"attributes": {"quantity": 4}, "relationships": {"shipment": {"data": {"type": "shipments", "id": "ENZYPGIlaN"}}}}
+  stockLineItems.delete:
+    args: {"stockLineItemId": "UchDupVBJd"}
+  stockLineItems.get:
+    args: {"stockLineItemId": "UchDupVBJd"}
+  stockLineItems.getLineItem:
+    args: {"stockLineItemId": "UchDupVBJd"}
+  stockLineItems.getShipment:
+    args: {"stockLineItemId": "UchDupVBJd"}
+  stockLineItems.getSku:
+    args: {"stockLineItemId": "UchDupVBJd"}
+  stockLineItems.getStockItem:
+    args: {"stockLineItemId": "UchDupVBJd"}
+  stockLineItems.getStockReservation:
+    args: {"stockLineItemId": "UchDupVBJd"}
+  stockLineItems.list:
+    args: {}
+  stockLineItems.listEventStores:
+    args: {"stockLineItemId": "UchDupVBJd"}
+  stockLineItems.update:
+    args: {"stockLineItemId": "UchDupVBJd", "attributes": {"sku_code": "TSHIRTMM000000FFFFFFXLXX"}}
+  stockLocations.create:
+    args: {"attributes": {"name": "Primary warehouse"}, "relationships": {"address": {"data": {"type": "addresses", "id": "uRHEnlsfMQ"}}}}
+  stockLocations.delete:
+    args: {"stockLocationId": "neDEPKWvre"}
+  stockLocations.get:
+    args: {"stockLocationId": "neDEPKWvre"}
+  stockLocations.getAddress:
+    args: {"stockLocationId": "neDEPKWvre"}
+  stockLocations.list:
+    args: {}
+  stockLocations.listAttachments:
+    args: {"stockLocationId": "neDEPKWvre"}
+  stockLocations.listEventStores:
+    args: {"stockLocationId": "neDEPKWvre"}
+  stockLocations.listInventoryReturnLocations:
+    args: {"stockLocationId": "neDEPKWvre"}
+  stockLocations.listInventoryStockLocations:
+    args: {"stockLocationId": "neDEPKWvre"}
+  stockLocations.listStockItems:
+    args: {"stockLocationId": "neDEPKWvre"}
+  stockLocations.listStockTransfers:
+    args: {"stockLocationId": "neDEPKWvre"}
+  stockLocations.listStores:
+    args: {"stockLocationId": "neDEPKWvre"}
+  stockLocations.update:
+    args: {"stockLocationId": "neDEPKWvre", "attributes": {"name": "Primary warehouse"}}
+  stockReservations.create:
+    args: {"attributes": {"quantity": 4}, "relationships": {"stock_item": {"data": {"type": "stock_items", "id": "xhzJGCQEcT"}}}}
+  stockReservations.delete:
+    args: {"stockReservationId": "gWpdrqimZa"}
+  stockReservations.get:
+    args: {"stockReservationId": "gWpdrqimZa"}
+  stockReservations.getLineItem:
+    args: {"stockReservationId": "gWpdrqimZa"}
+  stockReservations.getOrder:
+    args: {"stockReservationId": "gWpdrqimZa"}
+  stockReservations.getReservedStock:
+    args: {"stockReservationId": "gWpdrqimZa"}
+  stockReservations.getSku:
+    args: {"stockReservationId": "gWpdrqimZa"}
+  stockReservations.getStockItem:
+    args: {"stockReservationId": "gWpdrqimZa"}
+  stockReservations.getStockLineItem:
+    args: {"stockReservationId": "gWpdrqimZa"}
+  stockReservations.getStockTransfer:
+    args: {"stockReservationId": "gWpdrqimZa"}
+  stockReservations.list:
+    args: {}
+  stockReservations.listEventStores:
+    args: {"stockReservationId": "gWpdrqimZa"}
+  stockReservations.update:
+    args: {"stockReservationId": "gWpdrqimZa", "attributes": {"quantity": 4}}
+  stockTransfers.create:
+    args: {"attributes": {"quantity": 2}, "relationships": {"sku": {"data": {"type": "skus", "id": "cjivDupxHk"}}, "origin_stock_location": {"data": {"type": "stock_locations", "id": "oJXfjZTWsN"}}, "destination_stock_location": {"data": {"type": "stock_locations", "id": "oJXfjZTWsN"}}}}
+  stockTransfers.delete:
+    args: {"stockTransferId": "rLNWBKmtQC"}
+  stockTransfers.get:
+    args: {"stockTransferId": "rLNWBKmtQC"}
+  stockTransfers.getDestinationStockLocation:
+    args: {"stockTransferId": "rLNWBKmtQC"}
+  stockTransfers.getLineItem:
+    args: {"stockTransferId": "rLNWBKmtQC"}
+  stockTransfers.getOriginStockLocation:
+    args: {"stockTransferId": "rLNWBKmtQC"}
+  stockTransfers.getShipment:
+    args: {"stockTransferId": "rLNWBKmtQC"}
+  stockTransfers.getSku:
+    args: {"stockTransferId": "rLNWBKmtQC"}
+  stockTransfers.getStockReservation:
+    args: {"stockTransferId": "rLNWBKmtQC"}
+  stockTransfers.list:
+    args: {}
+  stockTransfers.listAttachments:
+    args: {"stockTransferId": "rLNWBKmtQC"}
+  stockTransfers.listEventStores:
+    args: {"stockTransferId": "rLNWBKmtQC"}
+  stockTransfers.listEvents:
+    args: {"stockTransferId": "rLNWBKmtQC"}
+  stockTransfers.update:
+    args: {"stockTransferId": "rLNWBKmtQC", "attributes": {"sku_code": "TSHIRTMM000000FFFFFFXLXX"}}
+  stores.create:
+    args: {"attributes": {"name": "Rome Shop"}, "relationships": {"market": {"data": {"type": "markets", "id": "EBUHnYNTrk"}}}}
+  stores.delete:
+    args: {"storeId": "sPdqrcDrzr"}
+  stores.get:
+    args: {"storeId": "sPdqrcDrzr"}
+  stores.getMarket:
+    args: {"storeId": "sPdqrcDrzr"}
+  stores.getMerchant:
+    args: {"storeId": "sPdqrcDrzr"}
+  stores.getStockLocation:
+    args: {"storeId": "sPdqrcDrzr"}
+  stores.list:
+    args: {}
+  stores.listEventStores:
+    args: {"storeId": "sPdqrcDrzr"}
+  stores.listEvents:
+    args: {"storeId": "sPdqrcDrzr"}
+  stores.listOrders:
+    args: {"storeId": "sPdqrcDrzr"}
+  stores.update:
+    args: {"storeId": "sPdqrcDrzr", "attributes": {"name": "Rome Shop"}}
+  stripeGateways.create:
+    args: {"attributes": {"name": "US payment gateway", "login": "sk_live_xxxx-yyyy-zzzz"}}
+  stripeGateways.delete:
+    args: {"stripeGatewayId": "FFAgEPmFtU"}
+  stripeGateways.get:
+    args: {"stripeGatewayId": "FFAgEPmFtU"}
+  stripeGateways.list:
+    args: {}
+  stripeGateways.listEventStores:
+    args: {"stripeGatewayId": "FFAgEPmFtU"}
+  stripeGateways.update:
+    args: {"stripeGatewayId": "FFAgEPmFtU", "attributes": {"name": "US payment gateway"}}
+  stripePayments.create:
+    args: {"attributes": {"stripe_id": "pi_1234XXX"}, "relationships": {"order": {"data": {"type": "orders", "id": "cWiLACIUvr"}}}}
+  stripePayments.delete:
+    args: {"stripePaymentId": "uxMcGvzsQq"}
+  stripePayments.get:
+    args: {"stripePaymentId": "uxMcGvzsQq"}
+  stripePayments.getOrder:
+    args: {"stripePaymentId": "uxMcGvzsQq"}
+  stripePayments.list:
+    args: {}
+  stripePayments.listEventStores:
+    args: {"stripePaymentId": "uxMcGvzsQq"}
+  stripePayments.update:
+    args: {"stripePaymentId": "uxMcGvzsQq", "attributes": {"options": {"customer": "cus_xxx", "payment_method": "pm_xxx"}}}
+  stripeTaxAccounts.create:
+    args: {"attributes": {"name": "Personal tax calculator", "api_key": "STRIPE_API_KEY"}}
+  stripeTaxAccounts.delete:
+    args: {"stripeTaxAccountId": "jpCRfFEmKk"}
+  stripeTaxAccounts.get:
+    args: {"stripeTaxAccountId": "jpCRfFEmKk"}
+  stripeTaxAccounts.list:
+    args: {}
+  stripeTaxAccounts.listAttachments:
+    args: {"stripeTaxAccountId": "jpCRfFEmKk"}
+  stripeTaxAccounts.listEventStores:
+    args: {"stripeTaxAccountId": "jpCRfFEmKk"}
+  stripeTaxAccounts.listEvents:
+    args: {"stripeTaxAccountId": "jpCRfFEmKk"}
+  stripeTaxAccounts.listMarkets:
+    args: {"stripeTaxAccountId": "jpCRfFEmKk"}
+  stripeTaxAccounts.listTaxCategories:
+    args: {"stripeTaxAccountId": "jpCRfFEmKk"}
+  stripeTaxAccounts.update:
+    args: {"stripeTaxAccountId": "jpCRfFEmKk", "attributes": {"name": "Personal tax calculator"}}
+  subscriptionModels.create:
+    args: {"attributes": {"name": "EU Subscription Model", "frequencies": ["hourly", "10 * * * *", "weekly", "monthly", "two-month"]}}
+  subscriptionModels.delete:
+    args: {"subscriptionModelId": "MbQaDNtkBg"}
+  subscriptionModels.get:
+    args: {"subscriptionModelId": "MbQaDNtkBg"}
+  subscriptionModels.list:
+    args: {}
+  subscriptionModels.listAttachments:
+    args: {"subscriptionModelId": "MbQaDNtkBg"}
+  subscriptionModels.listEventStores:
+    args: {"subscriptionModelId": "MbQaDNtkBg"}
+  subscriptionModels.listMarkets:
+    args: {"subscriptionModelId": "MbQaDNtkBg"}
+  subscriptionModels.listOrderSubscriptions:
+    args: {"subscriptionModelId": "MbQaDNtkBg"}
+  subscriptionModels.update:
+    args: {"subscriptionModelId": "MbQaDNtkBg", "attributes": {"name": "EU Subscription Model"}}
+  tags.create:
+    args: {"attributes": {"name": "new_campaign"}}
+  tags.delete:
+    args: {"tagId": "TGfKVYaflM"}
+  tags.get:
+    args: {"tagId": "TGfKVYaflM"}
+  tags.list:
+    args: {}
+  tags.listEventStores:
+    args: {"tagId": "TGfKVYaflM"}
+  tags.update:
+    args: {"tagId": "TGfKVYaflM", "attributes": {"name": "new_campaign"}}
+  talonOneAccounts.create:
+    args: {"attributes": {"name": "Personal discount engine", "api_key": "TALON_ONE_API_KEY", "baseurl": "yourbaseurl"}}
+  talonOneAccounts.delete:
+    args: {"talonOneAccountId": "zGlVZXtqLL"}
+  talonOneAccounts.get:
+    args: {"talonOneAccountId": "zGlVZXtqLL"}
+  talonOneAccounts.list:
+    args: {}
+  talonOneAccounts.listAttachments:
+    args: {"talonOneAccountId": "zGlVZXtqLL"}
+  talonOneAccounts.listDiscountEngineItems:
+    args: {"talonOneAccountId": "zGlVZXtqLL"}
+  talonOneAccounts.listEventStores:
+    args: {"talonOneAccountId": "zGlVZXtqLL"}
+  talonOneAccounts.listMarkets:
+    args: {"talonOneAccountId": "zGlVZXtqLL"}
+  talonOneAccounts.update:
+    args: {"talonOneAccountId": "zGlVZXtqLL", "attributes": {"name": "Personal discount engine"}}
+  taxCalculators.get:
+    args: {"taxCalculatorId": "onqzbiPHNz"}
+  taxCalculators.list:
+    args: {}
+  taxCalculators.listAttachments:
+    args: {"taxCalculatorId": "onqzbiPHNz"}
+  taxCalculators.listEventStores:
+    args: {"taxCalculatorId": "onqzbiPHNz"}
+  taxCalculators.listEvents:
+    args: {"taxCalculatorId": "onqzbiPHNz"}
+  taxCalculators.listMarkets:
+    args: {"taxCalculatorId": "onqzbiPHNz"}
+  taxCategories.create:
+    args: {"attributes": {"code": "31000"}, "relationships": {"sku": {"data": {"type": "skus", "id": "cjivDupxHk"}}, "tax_calculator": {"data": {"type": "avalara_accounts", "id": "oJXfjZTWsN"}}}}
+  taxCategories.delete:
+    args: {"taxCategoryId": "lokogfSCSU"}
+  taxCategories.get:
+    args: {"taxCategoryId": "lokogfSCSU"}
+  taxCategories.getSku:
+    args: {"taxCategoryId": "lokogfSCSU"}
+  taxCategories.list:
+    args: {}
+  taxCategories.listAttachments:
+    args: {"taxCategoryId": "lokogfSCSU"}
+  taxCategories.listEventStores:
+    args: {"taxCategoryId": "lokogfSCSU"}
+  taxCategories.update:
+    args: {"taxCategoryId": "lokogfSCSU", "attributes": {"code": "31000"}}
+  taxRules.create:
+    args: {"attributes": {"name": "Fixed 22%"}, "relationships": {"manual_tax_calculator": {"data": {"type": "manual_tax_calculators", "id": "csElfoSlse"}}}}
+  taxRules.delete:
+    args: {"taxRuleId": "TVMHBpGiNP"}
+  taxRules.get:
+    args: {"taxRuleId": "TVMHBpGiNP"}
+  taxRules.getManualTaxCalculator:
+    args: {"taxRuleId": "TVMHBpGiNP"}
+  taxRules.list:
+    args: {}
+  taxRules.listEventStores:
+    args: {"taxRuleId": "TVMHBpGiNP"}
+  taxRules.update:
+    args: {"taxRuleId": "TVMHBpGiNP", "attributes": {"name": "Fixed 22%"}}
+  taxjarAccounts.create:
+    args: {"attributes": {"name": "Personal tax calculator", "api_key": "TAXJAR_API_KEY"}}
+  taxjarAccounts.delete:
+    args: {"taxjarAccountId": "vqGXvoXCOX"}
+  taxjarAccounts.get:
+    args: {"taxjarAccountId": "vqGXvoXCOX"}
+  taxjarAccounts.list:
+    args: {}
+  taxjarAccounts.listAttachments:
+    args: {"taxjarAccountId": "vqGXvoXCOX"}
+  taxjarAccounts.listEventStores:
+    args: {"taxjarAccountId": "vqGXvoXCOX"}
+  taxjarAccounts.listEvents:
+    args: {"taxjarAccountId": "vqGXvoXCOX"}
+  taxjarAccounts.listMarkets:
+    args: {"taxjarAccountId": "vqGXvoXCOX"}
+  taxjarAccounts.listTaxCategories:
+    args: {"taxjarAccountId": "vqGXvoXCOX"}
+  taxjarAccounts.update:
+    args: {"taxjarAccountId": "vqGXvoXCOX", "attributes": {"name": "Personal tax calculator"}}
+  transactions.get:
+    args: {"transactionId": "kWBUECvktj"}
+  transactions.getOrder:
+    args: {"transactionId": "kWBUECvktj"}
+  transactions.list:
+    args: {}
+  transactions.listAttachments:
+    args: {"transactionId": "kWBUECvktj"}
+  transactions.listEventStores:
+    args: {"transactionId": "kWBUECvktj"}
+  transactions.listEvents:
+    args: {"transactionId": "kWBUECvktj"}
+  vertexAccounts.create:
+    args: {"attributes": {"name": "Personal tax calculator", "client_id": "xxx-yyy-zzz", "client_secret": "xxx-yyy-zzz"}}
+  vertexAccounts.delete:
+    args: {"vertexAccountId": "jCOcNsishd"}
+  vertexAccounts.get:
+    args: {"vertexAccountId": "jCOcNsishd"}
+  vertexAccounts.list:
+    args: {}
+  vertexAccounts.listAttachments:
+    args: {"vertexAccountId": "jCOcNsishd"}
+  vertexAccounts.listEventStores:
+    args: {"vertexAccountId": "jCOcNsishd"}
+  vertexAccounts.listEvents:
+    args: {"vertexAccountId": "jCOcNsishd"}
+  vertexAccounts.listMarkets:
+    args: {"vertexAccountId": "jCOcNsishd"}
+  vertexAccounts.update:
+    args: {"vertexAccountId": "jCOcNsishd", "attributes": {"name": "Personal tax calculator"}}
+  voids.get:
+    args: {"voidId": "YnsDfeFRZG"}
+  voids.getOrder:
+    args: {"voidId": "YnsDfeFRZG"}
+  voids.getReferenceAuthorization:
+    args: {"voidId": "YnsDfeFRZG"}
+  voids.list:
+    args: {}
+  voids.listAttachments:
+    args: {"voidId": "YnsDfeFRZG"}
+  voids.listEventStores:
+    args: {"voidId": "YnsDfeFRZG"}
+  voids.listEvents:
+    args: {"voidId": "YnsDfeFRZG"}
+  voids.update:
+    args: {"voidId": "YnsDfeFRZG", "attributes": {"succeeded": false}}
+  webhooks.create:
+    args: {"attributes": {"topic": "orders.place", "callback_url": "https://hooks.trailhead-outfitters.com/commercelayer", "include_resources": ["customer", "line_items"]}}
+  webhooks.delete:
+    args: {"webhookId": "yztJsbWhgh"}
+  webhooks.get:
+    args: {"webhookId": "yztJsbWhgh"}
+  webhooks.list:
+    args: {}
+  webhooks.listEventStores:
+    args: {"webhookId": "yztJsbWhgh"}
+  webhooks.listLastEventCallbacks:
+    args: {"webhookId": "yztJsbWhgh"}
+  webhooks.update:
+    args: {"webhookId": "yztJsbWhgh", "attributes": {"name": "myorg-orders.place"}}
+  wireTransfers.create:
+    args: {"attributes": {"metadata": {"source": "corsair"}}, "relationships": {"order": {"data": {"type": "orders", "id": "cWiLACIUvr"}}}}
+  wireTransfers.delete:
+    args: {"wireTransferId": "yDVwmpiMlF"}
+  wireTransfers.get:
+    args: {"wireTransferId": "yDVwmpiMlF"}
+  wireTransfers.getOrder:
+    args: {"wireTransferId": "yDVwmpiMlF"}
+  wireTransfers.list:
+    args: {}
+  wireTransfers.listEventStores:
+    args: {"wireTransferId": "yDVwmpiMlF"}
+  wireTransfers.update:
+    args: {"wireTransferId": "yDVwmpiMlF", "attributes": {"metadata": {"source": "corsair"}}}

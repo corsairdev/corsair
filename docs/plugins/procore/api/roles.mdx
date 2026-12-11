@@ -1,0 +1,278 @@
+---
+title: "Procore API: Roles"
+sidebarTitle: "Roles"
+description: "Procore API reference for Roles: 5 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createForCompany
+
+`roles.createForCompany`
+
+POST Company Role. Creates a project role for the specified company. Needs approval: it changes who can see or do what (project_role).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.roles.createForCompany({
+	company_id: '8',
+	project_role: { archetype: 'owner' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `project_role` | `object` | Yes | Attributes for creating or updating a company project role. |
+
+<AccordionGroup>
+<Accordion title="project_role full type">
+
+```text
+{
+  add_to_project_team?: boolean,
+  archetype?: construction_managers | design_team | general_contractors | miscellaneous | owner | specialty_contractors | subcontractors,
+  display_on_company_home?: boolean,
+  name?: string,
+  type?: contact | vendor
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  add_to_project_team?: boolean | null,
+  archetype?: string | null,
+  deletable?: boolean | null,
+  display_on_company_home?: boolean | null,
+  name?: string | number | null,
+  type?: string | null,
+  position?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteForCompany
+
+`roles.deleteForCompany`
+
+DELETE Company Role. Deletes a project role for the specified company.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.roles.deleteForCompany({ company_id: '8', id: '53763' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `id` | `string` | Yes | Unique identifier for the resource. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Procore accepted the call; it answered with no body. |
+
+
+
+---
+
+## listForCompany
+
+`roles.listForCompany`
+
+List Company Roles. Returns project roles for the specified company.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.roles.listForCompany({ company_id: '8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `page` | `number` | No | Page number for pagination. |
+| `per_page` | `number` | No | Number of roles to return per page. |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  users_only?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    id?: string | number | null,
+    add_to_project_team?: boolean | null,
+    archetype?: string | null,
+    deletable?: boolean | null,
+    display_on_company_home?: boolean | null,
+    name?: string | number | null,
+    type?: string | null,
+    position?: number | string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reorderForCompany
+
+`roles.reorderForCompany`
+
+Reorder Company Role. Sets the display order of project roles for the company. Needs approval: its action (role) notifies people, moves money, changes access or removes data.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.roles.reorderForCompany({
+	company_id: '8',
+	order: ['0', '1', '2'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `order` | `string[]` | Yes | Ordered list of role IDs defining the new position sequence. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Procore accepted the call; it answered with no body. |
+
+
+
+---
+
+## updateForCompany
+
+`roles.updateForCompany`
+
+PATCH Company Role. Updates a project role for the specified company. Needs approval: it changes who can see or do what (project_role).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.roles.updateForCompany({
+	company_id: '8',
+	id: '53763',
+	project_role: { archetype: 'owner' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `id` | `string` | Yes | Unique identifier for the resource. |
+| `project_role` | `object` | Yes | Attributes for creating or updating a company project role. |
+
+<AccordionGroup>
+<Accordion title="project_role full type">
+
+```text
+{
+  add_to_project_team?: boolean,
+  archetype?: construction_managers | design_team | general_contractors | miscellaneous | owner | specialty_contractors | subcontractors,
+  display_on_company_home?: boolean,
+  name?: string,
+  type?: contact | vendor
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  add_to_project_team?: boolean | null,
+  archetype?: string | null,
+  deletable?: boolean | null,
+  display_on_company_home?: boolean | null,
+  name?: string | number | null,
+  type?: string | null,
+  position?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

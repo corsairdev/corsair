@@ -1,0 +1,306 @@
+---
+title: "Amazon Selling Partner API: Finances Invoices"
+sidebarTitle: "Finances Invoices"
+description: "Amazon Selling Partner API reference for Finances Invoices: 2 `amazonsellingpartner.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Amazon Selling Partner API reference](/plugins/amazonsellingpartner/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getInvoice
+
+`financesInvoices.getInvoice`
+
+Returns invoice details, including header and line items, for the specified invoice. Query: marketplaceId (required), nextTokenForLineItems.
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.financesInvoices.getInvoice({ marketplaceId: 'ATVPDKIKX0DER', invoiceIdentifier: 'INV-202505001~ABCDEF' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `marketplaceId` | `string` | Yes | The marketplace ID of the marketplace of the invoice. The marketplace ID is a globally unique identifier used to specify an Amazon marketplace. For more information, refer to Marketplace IDs. |
+| `invoiceIdentifier` | `string` | Yes | The unique identifier for an invoice. This field is also returned as part of the `InvoiceHeader` element in the response. For AP-Inventory invoices the identifier is formatted as `InvoiceNumber~PayeeCode`. |
+| `nextTokenForLineItems` | `string` | No | The response includes `nextTokenForLineItems` when the number of line items exceeds the default page size (600). To get the next page of line items, call the operation with this token, including the same request parameters as the call that generated the token. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoiceHeader` | `object \| null` | No | Represents the header-level information for an invoice, including parties involved (payer/payee), financial amounts, status, dates, and related business identifiers. |
+| `invoiceItems` | `object[] \| null` | No | A list of invoice line items. |
+| `nextTokenForLineItems` | `string \| null` | No | A token you can use to retrieve the next page of line items. |
+
+<AccordionGroup>
+<Accordion title="invoiceHeader full type">
+
+```text
+{
+  invoiceNumber?: string | null,
+  invoiceStatus?: string | null,
+  invoiceType?: string | null,
+  billingPeriod?: {
+    startDate?: string | null,
+    endDate?: string | null
+  } | null,
+  payer?: {
+    partnerId?: string | null,
+    partnerType?: string | null,
+    partnerEntities?: string[] | null,
+    partnerName?: string | null,
+    partnerAddress?: string | null,
+    taxRegistrationNumber?: string | null
+  } | null,
+  payee?: {
+    partnerId?: string | null,
+    partnerType?: string | null,
+    partnerEntities?: string[] | null,
+    partnerName?: string | null,
+    partnerAddress?: string | null,
+    taxRegistrationNumber?: string | null
+  } | null,
+  invoiceIdentifier?: string | null,
+  issueDate?: string | null,
+  dueDate?: string | null,
+  paymentTerms?: string | null,
+  invoiceAmount?: {
+    currencyCode?: string | null,
+    currencyAmount?: number | null
+  } | null,
+  invoiceAmountBreakdowns?: {
+    breakdownType?: string | null,
+    breakdownAmount?: {
+      currencyCode?: string | null,
+      currencyAmount?: number | null
+    } | null,
+    breakdowns?: {
+      breakdownType?: string | null,
+      breakdownAmount?: {
+        currencyCode?: string | null,
+        currencyAmount?: number | null
+      } | null,
+      breakdowns?: (recursive)[] | null
+    }[] | null
+  }[] | null,
+  invoiceSettlementBreakdowns?: {
+    breakdownType?: string | null,
+    breakdownAmount?: {
+      currencyCode?: string | null,
+      currencyAmount?: number | null
+    } | null,
+    breakdowns?: {
+      breakdownType?: string | null,
+      breakdownAmount?: {
+        currencyCode?: string | null,
+        currencyAmount?: number | null
+      } | null,
+      breakdowns?: (recursive)[] | null
+    }[] | null
+  }[] | null,
+  relatedIdentifiers?: {
+    relatedIdentifierName?: string | null,
+    relatedIdentifierValue?: string[] | null
+  }[] | null,
+  creationDate?: string | null,
+  lastUpdatedDate?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="invoiceItems full type">
+
+```text
+{
+  lineItemId?: string | null,
+  unitCost?: {
+    currencyCode?: string | null,
+    currencyAmount?: number | null
+  } | null,
+  quantity?: number | null,
+  taxRateCodes?: string[] | null,
+  totalAmount?: {
+    currencyCode?: string | null,
+    currencyAmount?: number | null
+  } | null,
+  totalAmountBreakdown?: {
+    breakdownType?: string | null,
+    breakdownAmount?: {
+      currencyCode?: string | null,
+      currencyAmount?: number | null
+    } | null,
+    breakdowns?: {
+      breakdownType?: string | null,
+      breakdownAmount?: {
+        currencyCode?: string | null,
+        currencyAmount?: number | null
+      } | null,
+      breakdowns?: (recursive)[] | null
+    }[] | null
+  }[] | null,
+  lineItemContext?: {
+    lineItemType?: string | null,
+    itemIdentifiers?: {
+      itemIdentifierName?: string | null,
+      itemIdentifierValue?: string | null
+    }[] | null,
+    itemDescription?: string | null,
+    serviceChargeType?: string | null,
+    serviceChargePeriod?: {
+      startDate?: string | null,
+      endDate?: string | null
+    } | null,
+    matchingContext?: {
+      matchedQuantity?: number | null,
+      matchedAmount?: {
+        currencyCode?: string | null,
+        currencyAmount?: number | null
+      } | null,
+      quantityVariance?: number | null,
+      priceVariance?: {
+        currencyCode?: string | null,
+        currencyAmount?: number | null
+      } | null,
+      paidQuantity?: number | null,
+      paidAmount?: {
+        currencyCode?: string | null,
+        currencyAmount?: number | null
+      } | null,
+      varianceReasons?: {
+        varianceType?: string | null,
+        defectTypes?: string[] | null
+      }[] | null
+    } | null
+  } | null,
+  relatedItemIdentifiers?: {
+    relatedIdentifierName?: string | null,
+    relatedIdentifierValue?: string[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getInvoiceHeaders
+
+`financesInvoices.getInvoiceHeaders`
+
+Returns invoice headers for all invoices matching filters that you specify. Query: nextToken, marketplaceId (required), fromIssueDate, toIssueDate, invoicesModifiedAfter.
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.financesInvoices.getInvoiceHeaders({ marketplaceId: 'ATVPDKIKX0DER' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextToken` | `string` | No | The response includes `nextToken` when the number of invoices exceeds the default page size value (100). To get the next page of results, call the operation with this token and include the same arguments as the call that produced the token. To get a complete list, call this operation until `nextToken` is `null`. Note that this operation can return empty pages. |
+| `marketplaceId` | `string` | Yes | The marketplace ID of the marketplace from which you want to retrieve invoice headers. The marketplace ID is a globally unique identifier used to specify which Amazon marketplace a request is targeting. For more information, refer to Marketplace IDs. |
+| `fromIssueDate` | `string` | No | Retrieve invoice headers issued after this date. The range between `fromIssueDate` and `toIssueDate` must not exceed 90 days. Either provide both dates or leave both empty. If you do not provide these dates, `fromIssueDate` defaults to 90 days before the date of the request. In ISO 8601 date-time format. |
+| `toIssueDate` | `string` | No | Retrieve invoice headers issued before this date. The range between `fromIssueDate` and `toIssueDate` must not exceed 90 days. Either provide both dates or leave both empty. If you do not provide these dates, `toIssueDate` defaults to the date of the request. In ISO 8601 date-time format. |
+| `invoicesModifiedAfter` | `string` | No | Retrieve invoices that were modified after this date-time. In ISO 8601 date-time format. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoices` | `object[] \| null` | No | A list of invoices with header-level details. |
+| `numOfRecords` | `number \| null` | No | The number of records returned. |
+| `nextToken` | `string \| null` | No | The response includes `nextToken` when the number of invoices exceeds the default page size value. To get the next page of results, call the operation with this token and include the same arguments as the call that produced the token. To get a complete list, call this operation until `nextToken` is `null`. Note that this operation can return empty pages. |
+
+<AccordionGroup>
+<Accordion title="invoices full type">
+
+```text
+{
+  invoiceNumber?: string | null,
+  invoiceStatus?: string | null,
+  invoiceType?: string | null,
+  billingPeriod?: {
+    startDate?: string | null,
+    endDate?: string | null
+  } | null,
+  payer?: {
+    partnerId?: string | null,
+    partnerType?: string | null,
+    partnerEntities?: string[] | null,
+    partnerName?: string | null,
+    partnerAddress?: string | null,
+    taxRegistrationNumber?: string | null
+  } | null,
+  payee?: {
+    partnerId?: string | null,
+    partnerType?: string | null,
+    partnerEntities?: string[] | null,
+    partnerName?: string | null,
+    partnerAddress?: string | null,
+    taxRegistrationNumber?: string | null
+  } | null,
+  invoiceIdentifier?: string | null,
+  issueDate?: string | null,
+  dueDate?: string | null,
+  paymentTerms?: string | null,
+  invoiceAmount?: {
+    currencyCode?: string | null,
+    currencyAmount?: number | null
+  } | null,
+  invoiceAmountBreakdowns?: {
+    breakdownType?: string | null,
+    breakdownAmount?: {
+      currencyCode?: string | null,
+      currencyAmount?: number | null
+    } | null,
+    breakdowns?: {
+      breakdownType?: string | null,
+      breakdownAmount?: {
+        currencyCode?: string | null,
+        currencyAmount?: number | null
+      } | null,
+      breakdowns?: (recursive)[] | null
+    }[] | null
+  }[] | null,
+  invoiceSettlementBreakdowns?: {
+    breakdownType?: string | null,
+    breakdownAmount?: {
+      currencyCode?: string | null,
+      currencyAmount?: number | null
+    } | null,
+    breakdowns?: {
+      breakdownType?: string | null,
+      breakdownAmount?: {
+        currencyCode?: string | null,
+        currencyAmount?: number | null
+      } | null,
+      breakdowns?: (recursive)[] | null
+    }[] | null
+  }[] | null,
+  relatedIdentifiers?: {
+    relatedIdentifierName?: string | null,
+    relatedIdentifierValue?: string[] | null
+  }[] | null,
+  creationDate?: string | null,
+  lastUpdatedDate?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

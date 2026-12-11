@@ -1,0 +1,477 @@
+---
+title: "Procore API: Bim Levels"
+sidebarTitle: "Bim Levels"
+description: "Procore API reference for Bim Levels: 5 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`bimLevels.create`
+
+Create BIM Level. Create a BIM Level in a Project Takes `project_id`, `bim_level`; optional `view`.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.bimLevels.create({
+	project_id: 126,
+	bim_level: { elevation: 10.25, bim_file_id: 16, location_id: 16 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `view` | `compact \| normal \| extended` | No | Specify response schema view |
+| `bim_level` | `object` | Yes | Attributes of the BIM Level to create. |
+
+<AccordionGroup>
+<Accordion title="bim_level full type">
+
+```text
+{
+  elevation: number,
+  bim_file_id: number,
+  location_id: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  elevation?: number | string | null,
+  name?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  bim_file_id?: number | string | null,
+  location_id?: number | string | null | null,
+  created_by_id?: number | string | null
+} | {
+  id?: number | string | null,
+  elevation?: number | string | null,
+  name?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  bim_file?: {
+    id?: number | string | null,
+    name?: string | number | null,
+    uuid?: string | number | null
+  } | null,
+  location?: {
+    id?: number | string | null,
+    name?: string | number | null,
+    node_name?: string | number | null,
+    parent_id?: number | string | null | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    code?: string | number | null | null,
+    location_drawing_metadata?: {
+      drawing_revision_id?: number | string | null,
+      extracted_location_hierarchy_id?: number | string | null | null,
+      x?: number | string | null | null,
+      y?: number | string | null | null,
+      w?: number | string | null | null,
+      h?: number | string | null | null,
+      ml_generated_node_id?: number | string | null | null,
+      created_at?: string | number | null,
+      updated_at?: string | number | null,
+      overridden?: boolean | null,
+      boundary_coordinates?: {
+        x?: number | string | null,
+        y?: number | string | null
+      }[] | null,
+      zoom_x?: number | string | null | null,
+      zoom_y?: number | string | null | null,
+      dpi?: number | string | null | null,
+      drawing_png_file_id?: string | number | null | null,
+      drawing_png_url?: string | number | null | null
+    } | null | null
+  } | null | null,
+  created_by?: {
+    id?: number | string | null,
+    name?: string | number | null,
+    login?: string | number | null,
+    company_name?: string | number | null | null,
+    locale?: string | number | null | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`bimLevels.delete`
+
+Delete BIM Level. Delete a BIM Level. Returns 400 if the Level has plans associated with published models.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.bimLevels.delete({ id: 371138, project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `id` | `number` | Yes | ID of the BIM Level. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Procore accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`bimLevels.get`
+
+Show BIM Level. Return a single BIM Level item. Takes `id`, `project_id`; optional `view`.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.bimLevels.get({ id: 371138, project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `id` | `number` | Yes | ID of the BIM Level. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `view` | `compact \| normal \| extended` | No | The compact view contains only ids. The extended view contains the response shown below. The normal view contains 'bim_file_id', 'location_id', and 'created_by_id' instead of embedded objects. The default view is normal. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  elevation?: number | string | null,
+  name?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  bim_file_id?: number | string | null,
+  location_id?: number | string | null | null,
+  created_by_id?: number | string | null
+} | {
+  id?: number | string | null,
+  elevation?: number | string | null,
+  name?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  bim_file?: {
+    id?: number | string | null,
+    name?: string | number | null,
+    uuid?: string | number | null
+  } | null,
+  location?: {
+    id?: number | string | null,
+    name?: string | number | null,
+    node_name?: string | number | null,
+    parent_id?: number | string | null | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    code?: string | number | null | null,
+    location_drawing_metadata?: {
+      drawing_revision_id?: number | string | null,
+      extracted_location_hierarchy_id?: number | string | null | null,
+      x?: number | string | null | null,
+      y?: number | string | null | null,
+      w?: number | string | null | null,
+      h?: number | string | null | null,
+      ml_generated_node_id?: number | string | null | null,
+      created_at?: string | number | null,
+      updated_at?: string | number | null,
+      overridden?: boolean | null,
+      boundary_coordinates?: {
+        x?: number | string | null,
+        y?: number | string | null
+      }[] | null,
+      zoom_x?: number | string | null | null,
+      zoom_y?: number | string | null | null,
+      dpi?: number | string | null | null,
+      drawing_png_file_id?: string | number | null | null,
+      drawing_png_url?: string | number | null | null
+    } | null | null
+  } | null | null,
+  created_by?: {
+    id?: number | string | null,
+    name?: string | number | null,
+    login?: string | number | null,
+    company_name?: string | number | null | null,
+    locale?: string | number | null | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`bimLevels.list`
+
+List BIM Levels. Lists BIM Levels associated with the specified Project.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.bimLevels.list({ project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+| `view` | `compact \| normal \| extended` | No | The compact view contains only ids. The extended view contains the response shown below. The normal view contains 'bim_file_id', 'location_id', and 'created_by_id' instead of embedded objects. The default view is normal. |
+| `sort` | `elevation \| location` | No | Sort item(s) by an attribute. The default sort is ascending. To sort in descending order, prepend the sort value with a hyphen character '-' |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  id?: number[],
+  bim_file_id?: number,
+  location_id?: number[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    id?: number | string | null,
+    elevation?: number | string | null,
+    name?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    bim_file_id?: number | string | null,
+    location_id?: number | string | null | null,
+    created_by_id?: number | string | null
+  } | {
+    id?: number | string | null,
+    elevation?: number | string | null,
+    name?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    bim_file?: {
+      id?: number | string | null,
+      name?: string | number | null,
+      uuid?: string | number | null
+    } | null,
+    location?: {
+      id?: number | string | null,
+      name?: string | number | null,
+      node_name?: string | number | null,
+      parent_id?: number | string | null | null,
+      created_at?: string | number | null,
+      updated_at?: string | number | null,
+      code?: string | number | null | null,
+      location_drawing_metadata?: {
+        drawing_revision_id?: number | string | null,
+        extracted_location_hierarchy_id?: number | string | null | null,
+        x?: number | string | null | null,
+        y?: number | string | null | null,
+        w?: number | string | null | null,
+        h?: number | string | null | null,
+        ml_generated_node_id?: number | string | null | null,
+        created_at?: string | number | null,
+        updated_at?: string | number | null,
+        overridden?: boolean | null,
+        boundary_coordinates?: {
+          x?: number | string | null,
+          y?: number | string | null
+        }[] | null,
+        zoom_x?: number | string | null | null,
+        zoom_y?: number | string | null | null,
+        dpi?: number | string | null | null,
+        drawing_png_file_id?: string | number | null | null,
+        drawing_png_url?: string | number | null | null
+      } | null | null
+    } | null | null,
+    created_by?: {
+      id?: number | string | null,
+      name?: string | number | null,
+      login?: string | number | null,
+      company_name?: string | number | null | null,
+      locale?: string | number | null | null
+    } | null
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`bimLevels.update`
+
+Update BIM Level. Update a BIM Level item Takes `id`, `project_id`, `bim_level`; optional `view`.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.bimLevels.update({
+	id: 371138,
+	project_id: 126,
+	bim_level: { elevation: 10.25 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `id` | `number` | Yes | ID of the BIM Level. |
+| `view` | `compact \| normal \| extended` | No | The compact view contains only ids. The extended view contains the response shown below. The normal view contains 'bim_file_id', 'location_id', and 'created_by_id' instead of embedded objects. The default view is normal. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `bim_level` | `object` | Yes | Attributes of the BIM Level to update. |
+
+<AccordionGroup>
+<Accordion title="bim_level full type">
+
+```text
+{
+  elevation?: number,
+  location_id?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  elevation?: number | string | null,
+  name?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  bim_file_id?: number | string | null,
+  location_id?: number | string | null | null,
+  created_by_id?: number | string | null
+} | {
+  id?: number | string | null,
+  elevation?: number | string | null,
+  name?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  bim_file?: {
+    id?: number | string | null,
+    name?: string | number | null,
+    uuid?: string | number | null
+  } | null,
+  location?: {
+    id?: number | string | null,
+    name?: string | number | null,
+    node_name?: string | number | null,
+    parent_id?: number | string | null | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    code?: string | number | null | null,
+    location_drawing_metadata?: {
+      drawing_revision_id?: number | string | null,
+      extracted_location_hierarchy_id?: number | string | null | null,
+      x?: number | string | null | null,
+      y?: number | string | null | null,
+      w?: number | string | null | null,
+      h?: number | string | null | null,
+      ml_generated_node_id?: number | string | null | null,
+      created_at?: string | number | null,
+      updated_at?: string | number | null,
+      overridden?: boolean | null,
+      boundary_coordinates?: {
+        x?: number | string | null,
+        y?: number | string | null
+      }[] | null,
+      zoom_x?: number | string | null | null,
+      zoom_y?: number | string | null | null,
+      dpi?: number | string | null | null,
+      drawing_png_file_id?: string | number | null | null,
+      drawing_png_url?: string | number | null | null
+    } | null | null
+  } | null | null,
+  created_by?: {
+    id?: number | string | null,
+    name?: string | number | null,
+    login?: string | number | null,
+    company_name?: string | number | null | null,
+    locale?: string | number | null | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

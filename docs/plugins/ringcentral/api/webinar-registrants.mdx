@@ -1,0 +1,268 @@
+---
+title: "RingCentral API: Webinar Registrants"
+sidebarTitle: "Webinar Registrants"
+description: "RingCentral API reference for Webinar Registrants: 4 `ringcentral.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [RingCentral API reference](/plugins/ringcentral/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`webinarRegistrants.create`
+
+Create Registrant. Creates a new Registrant for a given session. Registration MUST be open for the session for this call to succeed (otherwise it should return HTTP 403). A caller must be an authorized user: either a host of the webinar or an IT Admin: a user from host's account with "WebinarSettings" permission. RingCentral registers the person and emails them the join details. Each registrant's personal join and cancel links are left out of the answer. App permission: EditWebinars. Rate limit group: Heavy.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ringcentral.api.webinarRegistrants.create({
+	sessionId: '353535353',
+	firstName: 'John',
+	lastName: 'Doe',
+	email: 'john.doe@acme.com',
+	questionnaire: [{ questionId: '123456789', answerText: 'Office manager' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sessionId` | `string` | Yes | Identifier of the Session. |
+| `firstName` | `string` | Yes | First (given) name |
+| `lastName` | `string` | Yes | Last (family) name |
+| `email` | `string` | Yes | User's contact email |
+| `visitorId` | `string` | No | Visitor ID passed from registration page |
+| `externalId` | `string` | No | ID of a registrant passed from external system |
+| `ipAddress` | `string` | No | IP address of the registrant's user agent |
+| `source` | `string` | No | Registration channel source (coming from registration URI) |
+| `participantId` | `string` | No | ID of session participant (from Runtime Service - if this registrant attended the webinar) |
+| `questionnaire` | `object[]` | No | Answers on custom registration questions |
+
+<AccordionGroup>
+<Accordion title="questionnaire full type">
+
+```text
+(
+  {
+    questionId: string,
+    answerIds: string[]
+  } | {
+    questionId: string,
+    answerText: string
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  creationTime?: string | null,
+  lastModifiedTime?: string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  email?: string | null,
+  registeredPostWebinar?: boolean | null | null,
+  visitorId?: string | null,
+  externalId?: string | null,
+  registrationTime?: string | null,
+  ipAddress?: string | null,
+  source?: string | null,
+  participantId?: string | null,
+  questionnaire?: (
+    {
+      questionId?: string | null,
+      answerIds?: string[] | null
+    } | {
+      questionId?: string | null,
+      answerText?: string | null
+    }
+  )[] | null,
+  icalendarSequence?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`webinarRegistrants.delete`
+
+Delete Registrant. Deletes a Registrant by ID. Session must not be in finished state (otherwise it should return HTTP 403). A caller must be an authorized user: either a host of the webinar or an IT Admin: a user from host's account with "WebinarSettings" permission. App permission: EditWebinars. Rate limit group: Heavy.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ringcentral.api.webinarRegistrants.delete({ sessionId: '353535353', registrantId: '77777777' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sessionId` | `string` | Yes | Identifier of the Session. |
+| `registrantId` | `string` | Yes | Identifier of the Session Registrant |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | RingCentral accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`webinarRegistrants.get`
+
+Get Registrant. Returns a Registrant by ID. A caller must be an authorized user: either a host of the webinar or an IT Admin: a user from host's account with "WebinarSettings" permission. Each registrant's personal join and cancel links are left out of the answer. App permission: ReadWebinars. Rate limit group: Heavy.
+
+**Risk:** `read`
+
+```ts
+await corsair.ringcentral.api.webinarRegistrants.get({ sessionId: '353535353', registrantId: '77777777' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sessionId` | `string` | Yes | Identifier of the Session. |
+| `registrantId` | `string` | Yes | Identifier of the Session Registrant |
+| `includeQuestionnaire` | `boolean` | No | Indicates if registrant's "questionnaire" should be returned |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  creationTime?: string | null,
+  lastModifiedTime?: string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  email?: string | null,
+  registeredPostWebinar?: boolean | null | null,
+  visitorId?: string | null,
+  externalId?: string | null,
+  registrationTime?: string | null,
+  ipAddress?: string | null,
+  source?: string | null,
+  participantId?: string | null,
+  questionnaire?: (
+    {
+      questionId?: string | null,
+      answerIds?: string[] | null
+    } | {
+      questionId?: string | null,
+      answerText?: string | null
+    }
+  )[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`webinarRegistrants.list`
+
+List Session Registrants. Returns the list of Registrants ordered by "id" ascending. A caller must be an authorized user: either a host of the webinar or an IT Admin: a user from host's account with "WebinarSettings" permission. Each registrant's personal join and cancel links are left out of the answer. App permission: ReadWebinars. Rate limit group: Heavy.
+
+**Risk:** `read`
+
+```ts
+await corsair.ringcentral.api.webinarRegistrants.list({ sessionId: '353535353' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sessionId` | `string` | Yes | Identifier of the Session. |
+| `perPage` | `number` | No | The number of items per page. If provided value in the request is greater than a maximum, the maximum value is applied |
+| `pageToken` | `string` | No | The token indicating the particular page of the result set to be retrieved. If omitted the first page will be returned. |
+| `includeQuestionnaire` | `boolean` | No | Indicates if registrant's "questionnaire" should be returned |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `records` | `object[] \| null` | No | — |
+| `paging` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  id?: string | null,
+  creationTime?: string | null,
+  lastModifiedTime?: string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  email?: string | null,
+  registeredPostWebinar?: boolean | null | null,
+  visitorId?: string | null,
+  externalId?: string | null,
+  registrationTime?: string | null,
+  ipAddress?: string | null,
+  source?: string | null,
+  participantId?: string | null,
+  questionnaire?: (
+    {
+      questionId?: string | null,
+      answerIds?: string[] | null
+    } | {
+      questionId?: string | null,
+      answerText?: string | null
+    }
+  )[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  perPage?: number | null,
+  pageToken?: string | null,
+  nextPageToken?: string | null,
+  previousPageToken?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
