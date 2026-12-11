@@ -1,4 +1,4 @@
-import { createHash } from 'node:crypto';
+import { createHmac, randomBytes } from 'node:crypto';
 import { ApiError } from 'corsair/http';
 import { z } from 'zod';
 
@@ -77,9 +77,11 @@ async function exchange(credentials: Credentials, url: URL) {
 export function createTokenProvider() {
 	const cache = new Map<string, Awaited<ReturnType<typeof exchange>>>();
 	const pending = new Map<string, ReturnType<typeof exchange>>();
+	// This ephemeral key prevents a cache address from exposing an unkeyed credential digest.
+	const cacheKeySecret = randomBytes(32);
 	return async (tenant: string, credentials: Credentials) => {
 		const url = tokenUrl(credentials.tokenEndpoint);
-		const key = createHash('sha256')
+		const key = createHmac('sha256', cacheKeySecret)
 			.update(
 				JSON.stringify([
 					tenant,
