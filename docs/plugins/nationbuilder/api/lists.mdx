@@ -1,0 +1,864 @@
+---
+title: "NationBuilder API: Lists"
+sidebarTitle: "Lists"
+description: "NationBuilder API reference for Lists: 10 `nationbuilder.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [NationBuilder API reference](/plugins/nationbuilder/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addSignups
+
+`lists.addSignups`
+
+Add Signup IDs to list via an asynchronous process. Returns the token of an asynchronous process that can be queried using another endpoint. Accepts up to 10,000 signup IDs in a single payload.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nationbuilder.api.lists.addSignups({
+	id: '1',
+	data: {
+		id: '1',
+		type: 'lists',
+		signup_ids: ['1', '2'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | id |
+| `data` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  type: lists,
+  signup_ids: any[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `token` | `string \| null` | No | — |
+
+
+
+---
+
+## create
+
+`lists.create`
+
+Creates a list from given data.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nationbuilder.api.lists.create({
+	data: {
+		type: 'lists',
+		attributes: { description: 'All supporters that have been contacted by us', name: 'Contacted Supporters' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `include` | `(author \| lists \| mailings \| parent \| signup)[]` | No | Comma-delimited list of sideloaded resources to include as part of the list index response. See guidance [here](https://support.nationbuilder.com/en/articles/9899245-api-v2-walkthrough#h_2d5333adab) about sideloading large numbers of resources and pagination. |
+| `fields[lists]` | `(author_id \| created_at \| description \| is_sharing_writable \| name \| parent_id \| signup_id \| signups_count \| slug \| updated_at)[]` | No | Comma-delimited list of list attributes to only return in the response |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  type: lists,
+  attributes?: {
+    author_id?: string | null,
+    description?: string | null,
+    is_sharing_writable?: boolean | null,
+    name?: string | null,
+    parent_id?: string | null,
+    signup_id?: string | null,
+    slug?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | A JSON:API resource identifier object, the type/id pair that uniquely identifies a single resource. |
+| `included` | `object[] \| null` | No | Sideloaded resources requested via the include query parameter. Each entry is a full resource object whose shape is documented under its own resource type. |
+| `meta` | `object \| null` | No | Non-standard information about the document. Empty unless the endpoint has metadata to convey. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  attributes?: {
+    author_id?: string | null | null,
+    description?: string | null | null,
+    is_sharing_writable?: boolean | null | null,
+    name?: string | null | null,
+    parent_id?: string | null | null,
+    signup_id?: string | null | null,
+    slug?: string | null | null,
+    created_at?: string | null | null,
+    signups_count?: number | null | null,
+    updated_at?: string | null | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  attributes?: {
+  } | null,
+  relationships?: {
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`lists.delete`
+
+Permanently removes the list that matches the given ID.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nationbuilder.api.lists.delete({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | id |
+| `include` | `(author \| lists \| mailings \| parent \| signup)[]` | No | Comma-delimited list of sideloaded resources to include as part of the list response. See guidance [here](https://support.nationbuilder.com/en/articles/9899245-api-v2-walkthrough#h_2d5333adab) about sideloading large numbers of resources and pagination. |
+| `fields[lists]` | `(author_id \| created_at \| description \| is_sharing_writable \| name \| parent_id \| signup_id \| signups_count \| slug \| updated_at)[]` | No | Comma-delimited list of list attributes to only return in the response |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`lists.get`
+
+Returns the list that matches the given ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.nationbuilder.api.lists.get({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | id |
+| `include` | `(author \| lists \| mailings \| parent \| signup)[]` | No | Comma-delimited list of sideloaded resources to include as part of the list response. See guidance [here](https://support.nationbuilder.com/en/articles/9899245-api-v2-walkthrough#h_2d5333adab) about sideloading large numbers of resources and pagination. |
+| `fields[lists]` | `(author_id \| created_at \| description \| is_sharing_writable \| name \| parent_id \| signup_id \| signups_count \| slug \| updated_at)[]` | No | Comma-delimited list of list attributes to only return in the response |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | A JSON:API resource identifier object, the type/id pair that uniquely identifies a single resource. |
+| `included` | `object[] \| null` | No | Sideloaded resources requested via the include query parameter. Each entry is a full resource object whose shape is documented under its own resource type. |
+| `meta` | `object \| null` | No | Non-standard information about the document. Empty unless the endpoint has metadata to convey. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  attributes?: {
+    author_id?: string | null | null,
+    description?: string | null | null,
+    is_sharing_writable?: boolean | null | null,
+    name?: string | null | null,
+    parent_id?: string | null | null,
+    signup_id?: string | null | null,
+    slug?: string | null | null,
+    created_at?: string | null | null,
+    signups_count?: number | null | null,
+    updated_at?: string | null | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  attributes?: {
+  } | null,
+  relationships?: {
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`lists.list`
+
+List lists in the connected NationBuilder nation.
+
+**Risk:** `read`
+
+```ts
+await corsair.nationbuilder.api.lists.list({ 'page[number]': '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `include` | `(author \| lists \| mailings \| parent \| signup)[]` | No | Comma-delimited list of sideloaded resources to include as part of the list index response. See guidance [here](https://support.nationbuilder.com/en/articles/9899245-api-v2-walkthrough#h_2d5333adab) about sideloading large numbers of resources and pagination. |
+| `fields[lists]` | `(author_id \| created_at \| description \| is_sharing_writable \| name \| parent_id \| signup_id \| signups_count \| slug \| updated_at)[]` | No | Comma-delimited list of list attributes to only return in the response |
+| `page[number]` | `string` | No | Page number to list (starting at 1) |
+| `page[size]` | `string` | No | Number of results to display per page (default: 20, max: 100, min: 1) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | The page of resource objects for this collection; each resource binds its concrete item schema here via allOf composition. |
+| `links` | `object \| null` | No | JSON:API pagination links for the pages of a collection. A key whose page is unavailable, or that the server's pagination strategy does not provide, is omitted or null. |
+| `included` | `object[] \| null` | No | Sideloaded resources requested via the include query parameter. Each entry is a full resource object whose shape is documented under its own resource type. |
+| `meta` | `object \| null` | No | Non-standard information about the document, such as requested statistics. Empty unless the endpoint has metadata to convey. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  attributes?: {
+    author_id?: string | null | null,
+    description?: string | null | null,
+    is_sharing_writable?: boolean | null | null,
+    name?: string | null | null,
+    parent_id?: string | null | null,
+    signup_id?: string | null | null,
+    slug?: string | null | null,
+    created_at?: string | null | null,
+    signups_count?: number | null | null,
+    updated_at?: string | null | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  self?: string | null,
+  first?: string | null | null,
+  last?: string | null | null,
+  prev?: string | null | null,
+  next?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  attributes?: {
+  } | null,
+  relationships?: {
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSignups
+
+`lists.listSignups`
+
+Lists all signups for a given list.
+
+**Risk:** `read`
+
+```ts
+await corsair.nationbuilder.api.lists.listSignups({ id: '1', 'page[number]': '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | List id |
+| `include` | `(author \| last_contacted_by \| memberships \| page \| parent \| path_journeys \| petition_signatures \| precinct \| recruiter \| signup_profile \| signup_tags \| taggings \| voter)[]` | No | Comma-delimited list of sideloaded resources to include as part of the response. See guidance [here](https://support.nationbuilder.com/en/articles/9899245-api-v2-walkthrough#h_2d5333adab) about sideloading large numbers of resources and pagination. |
+| `fields[signups]` | `(author_id \| availability \| banned_at \| born_at \| capital_amount_in_cents \| church \| city_district \| city_sub_district \| civicrm_id \| contact_status \| could_vote_status \| county_district \| county_file_id \| created_at \| custom_values \| datatrust_id \| demo \| do_not_call \| do_not_contact \| donations_amount_in_cents \| donations_amount_this_cycle_in_cents \| donations_count \| donations_count_this_cycle \| donations_pledged_amount_in_cents \| donations_raised_amount_in_cents \| donations_raised_amount_this_cycle_in_cents \| donations_raised_count \| donations_raised_count_this_cycle \| donations_to_raise_amount_in_cents \| dw_id \| email \| email1 \| email1_is_bad \| email1_is_bouncing \| email2 \| email2_is_bad \| email2_is_bouncing \| email3 \| email3_is_bad \| email3_is_bouncing \| email4 \| email4_is_bad \| email4_is_bouncing \| email_opt_in \| employer \| ethnicity \| external_id \| fax_number \| federal_district \| federal_donotcall \| fire_district \| first_donated_at \| first_fundraised_at \| first_name \| first_prospect_at \| first_recruited_at \| first_supporter_at \| first_volunteer_at \| full_name \| import_id \| inferred_party \| inferred_support_level \| is_cpu \| is_deceased \| is_donor \| is_fundraiser \| is_ignore_donation_limits \| is_leaderboardable \| is_mobile_bad \| is_possible_duplicate \| is_profile_private \| is_profile_searchable \| is_prospect \| is_supporter \| is_survey_question_private \| is_volunteer \| judicial_district \| labour_region \| language \| last_call_id \| last_contacted_at \| last_contacted_by_id \| last_donated_at \| last_fundraised_at \| last_name \| last_rule_violation_at \| legal_name \| locale \| marital_status \| middle_name \| mobile_number \| mobile_opt_in \| ngp_id \| note \| note_updated_at \| occupation \| parent_id \| party \| party_member \| pf_strat_id \| phone_number \| phone_time \| precinct_id \| prefix \| previous_party \| primary_email_id \| priority_level \| priority_level_changed_at \| profile_content \| profile_content_html \| profile_headline \| received_capital_amount_in_cents \| recruiter_id \| registered_at \| religion \| rnc_id \| rnc_regid \| rule_violations_count \| salesforce_id \| school_district \| school_sub_district \| sex \| signup_type \| spent_capital_amount_in_cents \| state_file_id \| state_lower_district \| state_upper_district \| submitted_address \| suffix \| support_level \| support_level_changed_at \| supranational_district \| township \| unsubscribed_at \| updated_at \| username \| van_id \| village_district \| ward \| warnings_count \| work_phone_number)[]` | No | Comma-delimited list of signup attributes to only return in the response |
+| `page[number]` | `string` | No | Page number to list (starting at 1) |
+| `page[size]` | `string` | No | Number of results to display per page (default: 20, max: 100, min: 1) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | The page of resource objects for this collection; each resource binds its concrete item schema here via allOf composition. |
+| `links` | `object \| null` | No | JSON:API pagination links for the pages of a collection. A key whose page is unavailable, or that the server's pagination strategy does not provide, is omitted or null. |
+| `included` | `object[] \| null` | No | Sideloaded resources requested via the include query parameter. Each entry is a full resource object whose shape is documented under its own resource type. |
+| `meta` | `object \| null` | No | Non-standard information about the document, such as requested statistics. Empty unless the endpoint has metadata to convey. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  attributes?: {
+    author_id?: string | null | null,
+    availability?: string | null | null,
+    banned_at?: string | null | null,
+    born_at?: string | null | null,
+    capital_amount_in_cents?: number | null | null,
+    church?: string | null | null,
+    city_district?: string | null | null,
+    city_sub_district?: string | null | null,
+    civicrm_id?: string | null | null,
+    contact_status?: string | null | null,
+    could_vote_status?: number | null | null,
+    county_district?: string | null | null,
+    county_file_id?: string | null | null,
+    custom_values?: {
+    } | null | null,
+    datatrust_id?: string | null | null,
+    demo?: string | null | null,
+    do_not_call?: boolean | null | null,
+    do_not_contact?: boolean | null | null,
+    donations_amount_in_cents?: number | null | null,
+    donations_amount_this_cycle_in_cents?: number | null | null,
+    donations_count?: number | null | null,
+    donations_count_this_cycle?: number | null | null,
+    donations_pledged_amount_in_cents?: number | null | null,
+    donations_raised_amount_in_cents?: number | null | null,
+    donations_raised_amount_this_cycle_in_cents?: number | null | null,
+    donations_raised_count?: number | null | null,
+    donations_raised_count_this_cycle?: number | null | null,
+    donations_to_raise_amount_in_cents?: number | null | null,
+    dw_id?: string | null | null,
+    email?: string | null | null,
+    email1?: string | null | null,
+    email1_is_bad?: boolean | null | null,
+    email2?: string | null | null,
+    email2_is_bad?: boolean | null | null,
+    email3?: string | null | null,
+    email3_is_bad?: boolean | null | null,
+    email4?: string | null | null,
+    email4_is_bad?: boolean | null | null,
+    email_opt_in?: boolean | null | null,
+    employer?: string | null | null,
+    ethnicity?: string | null | null,
+    external_id?: string | null | null,
+    fax_number?: string | null | null,
+    federal_district?: string | null | null,
+    federal_donotcall?: boolean | null | null,
+    fire_district?: string | null | null,
+    first_donated_at?: string | null | null,
+    first_fundraised_at?: string | null | null,
+    first_name?: string | null | null,
+    first_prospect_at?: string | null | null,
+    first_recruited_at?: string | null | null,
+    first_supporter_at?: string | null | null,
+    first_volunteer_at?: string | null | null,
+    import_id?: string | null | null,
+    inferred_party?: string | null | null,
+    inferred_support_level?: number | null | null,
+    is_deceased?: boolean | null | null,
+    is_fundraiser?: boolean | null | null,
+    is_ignore_donation_limits?: boolean | null | null,
+    is_leaderboardable?: boolean | null | null,
+    is_mobile_bad?: boolean | null | null,
+    is_possible_duplicate?: boolean | null | null,
+    is_profile_private?: boolean | null | null,
+    is_profile_searchable?: boolean | null | null,
+    is_prospect?: boolean | null | null,
+    is_supporter?: boolean | null | null,
+    is_survey_question_private?: boolean | null | null,
+    is_volunteer?: boolean | null | null,
+    judicial_district?: string | null | null,
+    labour_region?: string | null | null,
+    language?: string | null | null,
+    last_call_id?: string | null | null,
+    last_contacted_at?: string | null | null,
+    last_contacted_by_id?: string | null | null,
+    last_donated_at?: string | null | null,
+    last_fundraised_at?: string | null | null,
+    last_name?: string | null | null,
+    last_rule_violation_at?: string | null | null,
+    legal_name?: string | null | null,
+    locale?: string | null | null,
+    marital_status?: string | null | null,
+    middle_name?: string | null | null,
+    mobile_number?: string | null | null,
+    mobile_opt_in?: boolean | null | null,
+    ngp_id?: string | null | null,
+    note?: string | null | null,
+    occupation?: string | null | null,
+    parent_id?: string | null | null,
+    party?: string | null | null,
+    party_member?: boolean | null | null,
+    pf_strat_id?: string | null | null,
+    phone_number?: string | null | null,
+    phone_time?: string | null | null,
+    precinct_id?: string | null | null,
+    prefix?: string | null | null,
+    previous_party?: string | null | null,
+    primary_email_id?: number | null | null,
+    priority_level?: number | null | null,
+    profile_content?: string | null | null,
+    profile_headline?: string | null | null,
+    received_capital_amount_in_cents?: number | null | null,
+    recruiter_id?: string | null | null,
+    registered_at?: string | null | null,
+    religion?: string | null | null,
+    rnc_id?: string | null | null,
+    rnc_regid?: string | null | null,
+    rule_violations_count?: number | null | null,
+    salesforce_id?: string | null | null,
+    school_district?: string | null | null,
+    school_sub_district?: string | null | null,
+    sex?: string | null | null,
+    signup_type?: number | null,
+    spent_capital_amount_in_cents?: number | null | null,
+    state_file_id?: string | null | null,
+    state_lower_district?: string | null | null,
+    state_upper_district?: string | null | null,
+    submitted_address?: string | null | null,
+    suffix?: string | null | null,
+    support_level?: number | null | null,
+    supranational_district?: string | null | null,
+    township?: string | null | null,
+    unsubscribed_at?: string | null | null,
+    username?: string | null | null,
+    van_id?: string | null | null,
+    village_district?: string | null | null,
+    ward?: string | null | null,
+    warnings_count?: number | null | null,
+    work_phone_number?: string | null | null,
+    created_at?: string | null | null,
+    email1_is_bouncing?: boolean | null | null,
+    email2_is_bouncing?: boolean | null | null,
+    email3_is_bouncing?: boolean | null | null,
+    email4_is_bouncing?: boolean | null | null,
+    full_name?: string | null | null,
+    is_cpu?: boolean | null | null,
+    is_donor?: boolean | null | null,
+    note_updated_at?: string | null | null,
+    priority_level_changed_at?: string | null | null,
+    profile_content_html?: string | null | null,
+    support_level_changed_at?: string | null | null,
+    updated_at?: string | null | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  self?: string | null,
+  first?: string | null | null,
+  last?: string | null | null,
+  prev?: string | null | null,
+  next?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  attributes?: {
+  } | null,
+  relationships?: {
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeSignups
+
+`lists.removeSignups`
+
+Remove Signup IDs from a list via an asynchronous process. Returns the token of an asynchronous process that can be queried using another endpoint. Accepts up to 10,000 signup IDs in a single payload.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nationbuilder.api.lists.removeSignups({
+	id: '1',
+	data: {
+		id: '1',
+		type: 'lists',
+		signup_ids: ['1', '2'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | id |
+| `data` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  type: lists,
+  signup_ids: any[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `token` | `string \| null` | No | — |
+
+
+
+---
+
+## tag
+
+`lists.tag`
+
+Tag signups in list via an asynchronous process. If the tag does not exist it is created. Returns the token of an asyncrhronously process that can be queried using another endpoint.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nationbuilder.api.lists.tag({
+	id: '1',
+	data: { id: '1', type: 'lists', tag: 'supporter' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | id |
+| `data` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  type: lists,
+  tag: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `token` | `string \| null` | No | — |
+
+
+
+---
+
+## untag
+
+`lists.untag`
+
+Remove tag from signups in list via an asynchronous process. Returns the token of an asyncrhronously process that can be queried using another endpoint.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nationbuilder.api.lists.untag({
+	id: '1',
+	data: { id: '1', type: 'lists', tag: 'supporter' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | id |
+| `data` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  type: lists,
+  tag: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `token` | `string \| null` | No | — |
+
+
+
+---
+
+## update
+
+`lists.update`
+
+Updates an existing list.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nationbuilder.api.lists.update({
+	id: '1',
+	data: {
+		id: '1',
+		type: 'lists',
+		attributes: { description: 'All supporters that have been contacted by us', name: 'Contacted Supporters' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | id |
+| `include` | `(author \| lists \| mailings \| parent \| signup)[]` | No | Comma-delimited list of sideloaded resources to include as part of the list response. See guidance [here](https://support.nationbuilder.com/en/articles/9899245-api-v2-walkthrough#h_2d5333adab) about sideloading large numbers of resources and pagination. |
+| `fields[lists]` | `(author_id \| created_at \| description \| is_sharing_writable \| name \| parent_id \| signup_id \| signups_count \| slug \| updated_at)[]` | No | Comma-delimited list of list attributes to only return in the response |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  type: lists,
+  attributes?: {
+    author_id?: string | null,
+    description?: string | null,
+    is_sharing_writable?: boolean | null,
+    name?: string | null,
+    parent_id?: string | null,
+    signup_id?: string | null,
+    slug?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | A JSON:API resource identifier object, the type/id pair that uniquely identifies a single resource. |
+| `included` | `object[] \| null` | No | Sideloaded resources requested via the include query parameter. Each entry is a full resource object whose shape is documented under its own resource type. |
+| `meta` | `object \| null` | No | Non-standard information about the document. Empty unless the endpoint has metadata to convey. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  attributes?: {
+    author_id?: string | null | null,
+    description?: string | null | null,
+    is_sharing_writable?: boolean | null | null,
+    name?: string | null | null,
+    parent_id?: string | null | null,
+    signup_id?: string | null | null,
+    slug?: string | null | null,
+    created_at?: string | null | null,
+    signups_count?: number | null | null,
+    updated_at?: string | null | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  attributes?: {
+  } | null,
+  relationships?: {
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
