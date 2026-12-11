@@ -898,7 +898,7 @@ export const employmentheroEndpointMeta = {
 		description: 'Delete asset.',
 	},
 	'asset.dispose': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Dispose.',
 	},
 	'asset.get': {
@@ -1576,7 +1576,7 @@ export const employmentheroEndpointMeta = {
 		description: 'Share.',
 	},
 	'inductionContent.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Update induction content.',
 	},
 	'kioskMember.list': {

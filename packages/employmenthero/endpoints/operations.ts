@@ -71,14 +71,14 @@ export function createEmploymentheroOperation<
 				if (Array.isArray(value)) {
 					if (typeof join === 'string') query.append(wire, value.join(join));
 					else for (const entry of value) query.append(wire, String(entry));
+				} else if (value && typeof value === 'object') {
+					for (const [key, item] of Object.entries(value))
+						if (item !== undefined && item !== null)
+							query.append(`${wire}[${key}]`, String(item));
 				} else if (value !== null) query.append(wire, String(value));
 			} else body[wire] = value;
 		}
-		if (operation.request === 'json' && Object.keys(body).length === 0) {
-			throw new Error(
-				`Invalid Employment Hero input for ${id}: provide at least one request body field`,
-			);
-		}
+
 		const url = new URL(path, base);
 		url.search = query.toString();
 		const response = await send(
@@ -97,7 +97,9 @@ export function createEmploymentheroOperation<
 			operation.method === 'GET',
 		);
 
-		const raw = await readBody(response).catch(() => undefined);
+		const raw = response.ok
+			? await readBody(response)
+			: await readBody(response).catch(() => undefined);
 		if (!response.ok)
 			throw providerError(
 				operation.method,

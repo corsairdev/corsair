@@ -146,6 +146,7 @@ describe('Employment Hero HR response contracts', () => {
 				access_token: TOKEN,
 				tax_file_number: '000000001',
 				abn: '000000002',
+				unique_taxpayer_reference: '000000003',
 			}),
 		);
 		const data = await client().employmenthero.api.employees.get({
@@ -153,7 +154,7 @@ describe('Employment Hero HR response contracts', () => {
 			id: ORGANISATION,
 		});
 		expect(JSON.stringify(data)).not.toMatch(
-			/mock-employmenthero-access-token|000000001|000000002/,
+			/mock-employmenthero-access-token|000000001|000000002|000000003/,
 		);
 	});
 
@@ -232,3 +233,49 @@ it.each(['', ' '])(
 		);
 	},
 );
+
+it('sends an optional-body clock-in and encodes the disciplinary name filter', async () => {
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(new Response(null, { status: 204 }))
+		.mockResolvedValueOnce(new Response(null, { status: 204 }));
+	const api = client().employmenthero.api;
+	await api.clockEvent.clockIn({
+		organisation_id: ORGANISATION,
+		employee_id: ORGANISATION,
+	});
+	expect(fetch.mock.calls[0]?.[1]?.body).toBe('{}');
+	await api.disciplinarySummary.getSummary({
+		organisation_id: ORGANISATION,
+		start_date: '2026-04-01',
+		end_date: '2026-04-15',
+		name_filters: { manager: 'Lee', team: 'Support' },
+	});
+	const params = new URL(String(fetch.mock.calls[1]?.[0])).searchParams;
+	expect(params.get('name_filters[manager]')).toBe('Lee');
+	expect(params.get('name_filters[team]')).toBe('Support');
+});
+
+it('parses free-text employee custom-field records and propagates stream failures', async () => {
+	const stream = new ReadableStream({
+		start(controller) {
+			controller.error(new Error('Mock body read failure'));
+		},
+	});
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			Response.json({ data: { items: [{ value: 'Optional text' }] } }),
+		)
+		.mockResolvedValueOnce(new Response(stream));
+	const api = client().employmenthero.api;
+	await expect(
+		api.employeeCustomField.list({
+			organisation_id: ORGANISATION,
+			employee_id: ORGANISATION,
+		}),
+	).resolves.toMatchObject({ data: { items: [{ value: 'Optional text' }] } });
+	await expect(
+		api.employees.list({ organisation_id: ORGANISATION }),
+	).rejects.toThrow('Mock body read failure');
+});

@@ -97,3 +97,34 @@ it('checks the raw payload against the secret of the explicitly named tenant', a
 		db.cleanup();
 	}
 });
+
+it('keeps resource IDs and removes personal fields from verified hook data', async () => {
+	const after = jest.fn();
+	const corsair = createCorsair({
+		plugins: [
+			employmenthero({ webhookHooks: { events: { received: { after } } } }),
+		],
+	});
+	await processWebhook(
+		corsair,
+		{},
+		{
+			event: 'employee_created',
+			data: {
+				id: 'example-employee',
+				first_name: 'Example First',
+				last_name: 'Example Last',
+				personal_mobile_number: '000000000',
+				unique_taxpayer_reference: 'mock-private-utr',
+			},
+		},
+		undefined,
+		{ plugin: 'employmenthero', hubVerified: true },
+	);
+	expect(after.mock.calls[0]?.[1]).toMatchObject({
+		data: { event: 'employee_created', data: { id: 'example-employee' } },
+	});
+	expect(JSON.stringify(after.mock.calls[0]?.[1])).not.toMatch(
+		/Example First|Example Last|000000000|mock-private-utr/,
+	);
+});

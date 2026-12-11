@@ -1740,7 +1740,7 @@ export type EmploymentheroOperationInputs = {
 		/** Pay schedule ID. Required for Canada. Optional for United Kingdom. */
 		pay_schedule_id?: string;
 		/** KiwiSaver attributes (New Zealand only). */
-		kiwi_saver_attributes: {
+		kiwi_saver_attributes?: {
 			/** Employer enrollment status */
 			employer_enrollment_status:
 				| 'automatically_enroll'
@@ -1753,7 +1753,7 @@ export type EmploymentheroOperationInputs = {
 			employer_contribution: number;
 		};
 		/** Malaysian NRIC details (Malaysia only) */
-		my_nric_details: {
+		my_nric_details?: {
 			/** Residence type */
 			residence_type:
 				| 'malaysian'
@@ -1809,7 +1809,7 @@ export type EmploymentheroOperationInputs = {
 				| 'member_before_august_1998';
 		};
 		/** NRIC (National Registration Identity Card) details (Singapore only). Required for Singapore. */
-		nric_details: {
+		nric_details?: {
 			/** Legal status of the employee */
 			legal_status:
 				| 'citizen'
@@ -6129,12 +6129,15 @@ export type EmploymentheroOperationOutputs = {
 						/** The id of the custom field */
 						id?: string | null;
 						/** The value of the custom field filled in by your employee, it is a `string` when type is `free_text` and an `array` when type is `single_select` or `multi_select` */
-						value?: Array<{
-							/** The id of the custom field option */
-							id?: string | null;
-							/** The value of the custom field option */
-							value?: string | null;
-						}> | null;
+						value?:
+							| string
+							| Array<{
+									/** The id of the custom field option */
+									id?: string | null;
+									/** The value of the custom field option */
+									value?: string | null;
+							  }>
+							| null;
 						/** The name of the custom field */
 						name?: string | null;
 						/** The description of the custom field */
