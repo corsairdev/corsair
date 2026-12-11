@@ -490,7 +490,7 @@ function buildOutputSchema(
 	return schema;
 }
 
-export function getMotherDuckOutputSchema(id: string): z.ZodType {
+export function getMotherDuckDocumentedOutputSchema(id: string): z.ZodType {
 	let schema = outputSchemaCache.get(id);
 	if (!schema) {
 		schema = buildOutputSchema(motherduckOperationFor(id));
@@ -512,6 +512,22 @@ export function motherduckSchemaEntry(id: string): {
 			return getMotherDuckOutputSchema(id);
 		},
 	};
+}
+
+const acknowledgement = z.object({
+	ok: z.literal(true),
+	status: z.number().int(),
+	response: z.json().optional(),
+});
+const acknowledgementSchemas = new Map<string, z.ZodType>();
+export function getMotherDuckOutputSchema(id: string): z.ZodType {
+	const documented = getMotherDuckDocumentedOutputSchema(id);
+	let output = acknowledgementSchemas.get(id);
+	if (!output) {
+		output = z.union([acknowledgement, documented]);
+		acknowledgementSchemas.set(id, output);
+	}
+	return output;
 }
 
 function lazyRecord(

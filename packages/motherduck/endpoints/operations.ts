@@ -1,12 +1,12 @@
 import type { CorsairEndpoint } from 'corsair/core';
 import { logEventFromContext } from 'corsair/core';
 import type { MotherDuckRequest } from '../client';
-import { makeMotherDuckRequest } from '../client';
+import { makeMotherDuckRequest, scrubContacts } from '../client';
 import type { MotherDuckContext } from '../index';
 import { filterMotherDuckOutput } from '../privacy';
 import {
+	getMotherDuckDocumentedOutputSchema,
 	getMotherDuckInputSchema,
-	getMotherDuckOutputSchema,
 	MASKED_KEY,
 	maskedIssuePath,
 	motherduckInputFields,
@@ -94,6 +94,51 @@ export function queryValue(value: unknown, join?: string): unknown {
  * each named field goes to the path, query string or a header as the spec
  * says, and everything else is the request body.
  */
+function validateContext(value: unknown): void {
+	if (typeof value !== 'object' || value === null) return;
+	const entries = Object.entries(value);
+	if (entries.length > 64)
+		throw new Error('MotherDuck context allows up to 64 keys');
+	let bytes = 0;
+	const normalizedKeys = new Set<string>();
+	for (const [key, value] of entries) {
+		if (!/^[A-Za-z0-9_.]+$/.test(key) || typeof value !== 'string') {
+			throw new Error(
+				'MotherDuck context keys use letters, digits, underscores or dots, and values must be strings',
+			);
+		}
+		const normalized = key.toLowerCase();
+		if (normalizedKeys.has(normalized))
+			throw new Error(
+				'MotherDuck context keys must be unique after lowercasing',
+			);
+		normalizedKeys.add(normalized);
+		bytes += Buffer.byteLength(key) + Buffer.byteLength(value);
+		if (
+			normalized === 'name' &&
+			!/^[a-zA-Z0-9][a-zA-Z0-9._-]{0,63}$/.test(value)
+		) {
+			throw new Error(
+				'MotherDuck context name must be 1 to 64 characters and start with a letter or digit',
+			);
+		}
+	}
+	if (bytes > 4096) throw new Error('MotherDuck context exceeds 4096 bytes');
+}
+
+function containsIssuedCredential(id: string, value: unknown): boolean {
+	const field =
+		id === 'dives.createEmbedSession'
+			? 'session'
+			: id === 'tokens.create' || id === 'tokens.createShortLived'
+				? 'token'
+				: undefined;
+	if (!field) return true;
+	if (!value || typeof value !== 'object') return false;
+	const credential: unknown = Reflect.get(value, field);
+	return typeof credential === 'string' && credential.trim().length > 0;
+}
+
 export function createMotherDuckOperation<Id extends MotherDuckOperationId>(
 	id: Id,
 ): MotherDuckOperationEndpoint<Id> {
@@ -157,26 +202,39 @@ export function createMotherDuckOperation<Id extends MotherDuckOperationId>(
 		for (const [name, value] of Object.entries(valid)) {
 			if (value !== undefined) body[wire(name)] = value;
 		}
+		if (body.context !== undefined) validateContext(body.context);
 		if (operation.request === 'json') {
 			request.body = operation.bodyField ? rawBody : body;
 		}
 
 		const result = await makeMotherDuckRequest(ctx, request);
-		if (result === undefined)
-			return { success: true } as MotherDuckOperationOutputs[Id];
-
-		// The output schema is built from the documented response; a body that
-		// doesn't match it is an error, never replaced with a default.
-		const parsedOutput = getMotherDuckOutputSchema(id).safeParse(
-			filterMotherDuckOutput(result, id),
-		);
-		if (!parsedOutput.success) {
-			if (operation.method !== 'GET')
-				return { success: true } as MotherDuckOperationOutputs[Id];
+		const response = filterMotherDuckOutput(result.data, id);
+		const missingCredential =
+			response !== undefined && !containsIssuedCredential(id, response);
+		const parsedOutput =
+			getMotherDuckDocumentedOutputSchema(id).safeParse(response);
+		const acknowledge =
+			response === undefined ||
+			((missingCredential || !parsedOutput.success) &&
+				operation.method !== 'GET');
+		if (!parsedOutput.success && !acknowledge) {
 			throw new Error(
 				`MotherDuck ${id} response did not match its documented schema: ${describeIssues(id, parsedOutput.error.issues, 'output', 3)}`,
 			);
 		}
+		const output = acknowledge
+			? {
+					ok: true,
+					status: result.status,
+					...(response === undefined
+						? {}
+						: {
+								response: scrubContacts(
+									filterMotherDuckOutput(response, 'users.list'),
+								),
+							}),
+				}
+			: parsedOutput.data;
 
 		// Inputs and results hold organization user, Duckling and token metadata: log only which operation ran.
 		await logEventFromContext(
@@ -185,6 +243,6 @@ export function createMotherDuckOperation<Id extends MotherDuckOperationId>(
 			{ operationId: id },
 			'completed',
 		);
-		return parsedOutput.data as MotherDuckOperationOutputs[Id];
+		return output as MotherDuckOperationOutputs[Id];
 	};
 }

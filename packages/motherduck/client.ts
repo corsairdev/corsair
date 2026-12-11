@@ -1,10 +1,6 @@
 import { AuthMissingError } from 'corsair/core';
-import type {
-	ApiRequestOptions,
-	OpenAPIConfig,
-	RateLimitConfig,
-} from 'corsair/http';
-import { ApiError, request } from 'corsair/http';
+import type { ApiRequestOptions, RateLimitConfig } from 'corsair/http';
+import { ApiError } from 'corsair/http';
 import {
 	motherduckDefinitions,
 	motherduckOperations,
@@ -73,21 +69,6 @@ export type MotherDuckRequest = {
 	timeoutMs?: number;
 };
 
-function configFor(base: string, key: string, timeoutMs?: number) {
-	return {
-		BASE: base,
-		VERSION: '1',
-		WITH_CREDENTIALS: false,
-		CREDENTIALS: 'omit',
-		ENCODE_PATH: encodeMotherDuckPathValue,
-		TIMEOUT: Math.ceil(timeoutMs ?? MOTHERDUCK_DEFAULT_TIMEOUT_MS),
-		HEADERS: {
-			Accept: 'application/json',
-			Authorization: `Bearer ${key}`,
-		},
-	} satisfies OpenAPIConfig;
-}
-
 /**
  * A 429 is retried three times by withCappedRateLimitWaits: after `Retry-After` in seconds when it is a minute or less, with a backoff of 1, 2 and 4 seconds when the header is missing; a longer `Retry-After` fails at once.
  */
@@ -99,49 +80,97 @@ export const MOTHERDUCK_RATE_LIMIT_CONFIG: RateLimitConfig = {
 	headerNames: { retryAfter: 'Retry-After' },
 };
 
-function mediaTypeFor(options: MotherDuckRequest): string | undefined {
-	const body = options.body;
-	if (body === undefined) return undefined;
-	return 'application/json';
+function retryAfter(response: Response): number | undefined {
+	const value = response.headers.get('retry-after');
+	if (!value) return undefined;
+	const wait = /^\d+$/.test(value)
+		? Number(value) * 1000
+		: Date.parse(value) - Date.now();
+	return Number.isFinite(wait) ? Math.max(0, wait) : undefined;
 }
 
-/**
- * Sends one MotherDuck call through core's transport (a 429 is retried by
- * withCappedRateLimitWaits) and raises `ApiError` with the status.
- */
+/** Send credentials only to the configured MotherDuck HTTPS host. */
 export async function makeMotherDuckRequest(
 	ctx: MotherDuckCallContext,
 	options: MotherDuckRequest,
-): Promise<unknown> {
-	if (!ctx.key) {
-		throw new AuthMissingError('motherduck', 'api_key');
+) {
+	if (!ctx.key) throw new AuthMissingError('motherduck', 'api_key');
+	const key = ctx.key;
+	const path = options.path.replace(/\{(\w+)\}/g, (_, name: string) =>
+		encodeMotherDuckPathValue(options.pathParameters?.[name] ?? ''),
+	);
+	const url = new URL(MOTHERDUCK_API_BASE + path);
+	for (const [name, value] of Object.entries(options.query ?? {})) {
+		for (const item of Array.isArray(value) ? value : [value])
+			url.searchParams.append(name, String(item));
 	}
-	const base = MOTHERDUCK_API_BASE;
-	const config = configFor(base, ctx.key, options.timeoutMs);
+	const headers = new Headers(options.headers);
+	headers.set('Accept', 'application/json');
+	headers.set('Authorization', `Bearer ${key}`);
+	const body =
+		options.body === undefined ? undefined : JSON.stringify(options.body);
+	if (body !== undefined) headers.set('Content-Type', 'application/json');
 	const requestOptions: ApiRequestOptions = {
 		method: options.method,
 		url: options.path,
 		path: options.pathParameters,
 		query: options.query,
-		headers: options.headers,
 		body: options.body,
-		mediaType: mediaTypeFor(options),
 	};
-	try {
-		const rateLimit = MOTHERDUCK_RATE_LIMIT_CONFIG;
-		return await withCappedRateLimitWaits(
-			() =>
-				request<unknown>(config, requestOptions, {
-					rateLimitConfig: { ...rateLimit, maxRetries: 0 },
-				}),
-			rateLimit,
-		);
-	} catch (error) {
-		if (error instanceof ApiError) {
-			throw withoutRequestData(error, ctx.key, base);
-		}
-		throw error;
-	}
+	return withCappedRateLimitWaits(
+		async () => {
+			const result = await fetch(url.toString(), {
+				method: options.method,
+				headers,
+				body,
+				redirect: 'error',
+				credentials: 'omit',
+				signal: AbortSignal.timeout(
+					options.timeoutMs ?? MOTHERDUCK_DEFAULT_TIMEOUT_MS,
+				),
+			});
+			// Headers already report the write as accepted even if the connection
+			// fails while streaming the response body.
+			const raw = await result.text().catch(() => undefined);
+			if (raw === undefined && result.ok && options.method === 'GET') {
+				throw new Error('MotherDuck response body could not be read');
+			}
+			let data: unknown = raw;
+			if (raw?.trim()) {
+				try {
+					data = JSON.parse(raw);
+				} catch {
+					/* Some routes return plain text. */
+				}
+			} else {
+				data = undefined;
+			}
+			if (!result.ok) {
+				const error = new ApiError(
+					requestOptions,
+					{
+						url: MOTHERDUCK_API_BASE + options.path,
+						status: result.status,
+						statusText: result.statusText,
+						ok: false,
+						body: data,
+					},
+					'MotherDuck request failed',
+					{ retryAfter: retryAfter(result) },
+				);
+				throw withoutRequestData(error, key);
+			}
+			return {
+				data,
+				status: result.status,
+			};
+		},
+		{
+			...MOTHERDUCK_RATE_LIMIT_CONFIG,
+			maxRetries:
+				options.method === 'GET' ? MOTHERDUCK_RATE_LIMIT_CONFIG.maxRetries : 0,
+		},
+	);
 }
 
 /** The longest Retry-After this client waits out; a longer one fails at once. */
@@ -346,11 +375,22 @@ function textOf(value: unknown): string | undefined {
 				const entry = item as Record<string, unknown>;
 				const text = textOf(entry.msg) ?? textOf(entry.message);
 				const where = Array.isArray(entry.loc)
-					? entry.loc.filter((part) => part !== 'body').join('.')
+					? entry.loc
+							.filter(
+								(part) =>
+									(typeof part === 'string' || typeof part === 'number') &&
+									part !== 'body',
+							)
+							.join('.')
 					: typeof entry.path === 'string'
 						? entry.path
 						: Array.isArray(entry.path)
-							? entry.path.join('.')
+							? entry.path
+									.filter(
+										(part) =>
+											typeof part === 'string' || typeof part === 'number',
+									)
+									.join('.')
 							: undefined;
 				return text && where ? `${where}: ${text}` : text;
 			})
@@ -520,7 +560,17 @@ function sentStrings(request: ApiError['request']): SentString[] {
 					recordOf(node.properties)?.[key] ?? node.additionalProperties,
 				),
 			);
-			visit(inner, child, depth + 1, secret || SECRET_KEY.test(key));
+			if (key === 'context') {
+				const context = recordOf(inner);
+				if (context)
+					for (const name of Object.keys(context)) add(name, true, true);
+			}
+			visit(
+				inner,
+				child,
+				depth + 1,
+				secret || key === 'context' || SECRET_KEY.test(key),
+			);
 		}
 	};
 
@@ -570,12 +620,15 @@ function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
 		return value.map((item) => scrubSent(item, sent, depth + 1));
 	}
 	if (typeof value === 'object' && value !== null) {
-		return Object.fromEntries(
-			Object.entries(value).map(([field, child]) => [
-				field,
-				field === 'loc' ? child : scrubSent(child, sent, depth + 1),
-			]),
-		);
+		let index = 0;
+		const result: Record<string, unknown> = Object.create(null);
+		for (const [field, child] of Object.entries(value)) {
+			const clean = scrubSent(field, sent, depth + 1);
+			const key =
+				clean === field ? field : replacementKey(result, value, () => ++index);
+			result[key] = scrubSent(child, sent, depth + 1);
+		}
+		return result;
 	}
 	return value;
 }

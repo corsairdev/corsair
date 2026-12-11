@@ -112,7 +112,7 @@ export type MotherDuckOperationInputs = {
 	};
 };
 
-export type MotherDuckOperationOutputs = {
+type DocumentedOutputs = {
 	'accounts.listActive': {
 		accounts?: Array<{
 			username?: string | null;
@@ -198,9 +198,6 @@ export type MotherDuckOperationOutputs = {
 		users?: Array<{
 			id?: string | null;
 			username?: string | null;
-			email?: string | null;
-			first_name?: string | null;
-			last_name?: string | null;
 			is_service_account?: boolean | null;
 			is_deprovisioned?: boolean | null;
 			roles?: Array<string> | null;
@@ -208,4 +205,16 @@ export type MotherDuckOperationOutputs = {
 		total_count?: number | null;
 		next_page_token?: string | null;
 	};
+};
+
+export type MotherDuckAcknowledgement = {
+	ok: true;
+	status: number;
+	response?: MotherDuckJsonValue;
+};
+
+export type MotherDuckOperationOutputs = {
+	[Id in MotherDuckOperationId]: DocumentedOutputs[Id] extends { success: true }
+		? DocumentedOutputs[Id]
+		: DocumentedOutputs[Id] | MotherDuckAcknowledgement;
 };

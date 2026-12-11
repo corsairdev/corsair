@@ -12,6 +12,6 @@ if (!key)
 	it('returns documented data', async () => {
 		const corsair = createCorsair({ plugins: [motherduck({ key })] });
 		const result = await corsair.motherduck.api.users.list({ limit: 1 });
-		expect(result.users).toBeDefined();
+		expect(result).toHaveProperty('users');
 	});
 });

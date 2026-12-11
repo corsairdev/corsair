@@ -48,7 +48,10 @@ test('lists service accounts and uses the returned cursor for another page', asy
 		api.users.list(context, {
 			limit: 1,
 			is_service_account: true,
-			page_token: first.next_page_token ?? undefined,
+			page_token:
+				'next_page_token' in first
+					? (first.next_page_token ?? undefined)
+					: undefined,
 		}),
 	).resolves.toMatchObject({
 		users: [{ username: 'analytics_builder' }],
@@ -166,4 +169,43 @@ test('preserves a minted token only on a mint operation', async () => {
 	expect(
 		motherduck().endpointMeta?.['dives.createEmbedSession']?.riskLevel,
 	).toBe('destructive');
+});
+
+test('omits context field names when the provider quotes them', async () => {
+	reply(
+		{
+			detail: [
+				{
+					loc: ['body', 'context', 'custom_acme'],
+					msg: 'custom_acme is invalid',
+				},
+			],
+		},
+		400,
+	);
+	const err = await api.tokens
+		.createShortLived(context, {
+			token_type: 'read_scaling',
+			context: { custom_acme: 'sample' },
+		})
+		.catch((error: unknown) => error);
+	expect(err).toMatchObject({
+		status: 400,
+		message: expect.not.stringContaining('custom_acme'),
+	});
+	expect(JSON.stringify(err)).not.toContain('custom_acme');
+});
+
+test('validates session context before sending and acknowledges a mint missing its credential', async () => {
+	const fetcher = reply({ token: 42, secret: 'hide-me' });
+	await expect(
+		api.tokens.createShortLived(context, {
+			token_type: 'read_scaling',
+			context: { name: '-sales' },
+		}),
+	).rejects.toThrow(/context name/);
+	expect(fetcher).not.toHaveBeenCalled();
+	await expect(
+		api.tokens.createShortLived(context, { token_type: 'read_scaling' }),
+	).resolves.toEqual({ ok: true, status: 200, response: {} });
 });
