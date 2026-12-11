@@ -33,10 +33,10 @@ export const metadata: Metadata = {
 const URL_EXAMPLE = 'https://yourname.lug.dev/work';
 
 const DEFINITION =
-	'An MCP gateway is one server that sits between AI agents and the apps they use. Your agent connects to a single URL, and the gateway signs in to each app, passes requests on and enforces your rules. Corsair is a hosted MCP gateway: connect 1,000+ apps once, then paste one URL into Claude, ChatGPT, Cursor or Codex.';
+	'An MCP gateway is one server that sits between AI agents and the apps they use. Your agent connects to a single URL, and the gateway signs in to each app, passes requests on and enforces your rules. Corsair is a hosted MCP gateway: connect 1,000+ apps once, then paste one URL into Claude, ChatGPT, Cursor / Grok Build or Codex.';
 
 const SUBLINE =
-	'Connect your apps once, paste one URL into Claude, ChatGPT, Cursor or Codex, and choose what each agent may do.';
+	'Connect your apps once, paste one URL into Claude, ChatGPT, Cursor / Grok Build or Codex, and choose what each agent may do.';
 
 const APPS = [
 	{ id: 'gmail', name: 'Gmail' },
@@ -71,7 +71,7 @@ const CLIENTS = [
 	},
 	{
 		id: 'cursor',
-		name: 'Cursor',
+		name: 'Cursor / Grok Build',
 		steps: ['Add this to ~/.cursor/mcp.json, then enable the server.'],
 		code: `{\n  "mcpServers": {\n    "corsair": {\n      "url": "${URL_EXAMPLE}"\n    }\n  }\n}`,
 	},
@@ -137,7 +137,7 @@ const FAQ: FaqItem[] = [
 	},
 	{
 		q: 'How do I connect Claude to many apps with one MCP URL?',
-		a: 'Claim a URL, connect your apps in Corsair, then add the URL to Claude as a custom connector. Claude sends you to Corsair to sign in, and every app you connected is available in chat. The same URL works in ChatGPT, Cursor and Codex.',
+		a: 'Claim a URL, connect your apps in Corsair, then add the URL to Claude as a custom connector. Claude sends you to Corsair to sign in, and every app you connected is available in chat. The same URL works in ChatGPT, Cursor / Grok Build and Codex.',
 	},
 	{
 		q: 'Can I control what the agent is allowed to do?',
@@ -145,7 +145,7 @@ const FAQ: FaqItem[] = [
 	},
 	{
 		q: 'Which clients support a remote MCP URL?',
-		a: 'Claude, ChatGPT, Cursor, Codex and Claude Code all take a remote MCP URL, and each signs in to Corsair with OAuth. ChatGPT needs a Business, Enterprise or Edu workspace for custom servers, on the web. Other clients are covered in the setup guide.',
+		a: 'Claude, ChatGPT, Cursor / Grok Build, Codex and Claude Code all take a remote MCP URL, and each signs in to Corsair with OAuth. ChatGPT needs a Business, Enterprise or Edu workspace for custom servers, on the web. Other clients are covered in the setup guide.',
 	},
 	{
 		q: 'Is it safe to connect Gmail and Slack?',
@@ -208,7 +208,7 @@ export default function McpGatewayPage() {
 		<>
 			<JsonLd data={pageData()} />
 			<SiteHeader />
-			<main>
+			<main className="mg-page">
 				<section className="hero">
 					<div className="wrap">
 						<div className="mg-bar">
@@ -249,7 +249,7 @@ export default function McpGatewayPage() {
 									<li className="mg-more-apps">+ 1,000 more</li>
 								</ul>
 								<p className="mg-works">
-									Works in Claude · ChatGPT · Cursor · Codex
+									Works in Claude · ChatGPT · Cursor / Grok Build · Codex
 								</p>
 							</div>
 						</div>
