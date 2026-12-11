@@ -203,3 +203,28 @@ it('rejects a stale signed delivery on the direct webhook path', async () => {
 		),
 	).resolves.toMatchObject({ response: { success: false, statusCode: 401 } });
 });
+
+it('refuses a different organization before the default organization hook runs', async () => {
+	const signingKey = 'mock-webhook-signing-key';
+	const after = jest.fn();
+	const corsair = createCorsair({
+		plugins: [
+			zettle({
+				webhookSecret: signingKey,
+				webhookOrganizationId: organizationA,
+				webhookHooks: { products: { updated: { after } } },
+			}),
+		],
+	});
+	const delivery = event(organizationB);
+	await expect(
+		processWebhook(
+			corsair,
+			sign(delivery, signingKey),
+			JSON.stringify(delivery),
+		),
+	).resolves.toMatchObject({
+		response: { success: false, statusCode: 403 },
+	});
+	expect(after).not.toHaveBeenCalled();
+});

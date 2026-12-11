@@ -112,7 +112,11 @@ function register(eventName: string) {
 						? ctx.options.webhookOrganizationId
 						: undefined);
 				if (configuredOrganization !== payload.organizationUuid)
-					return { success: true };
+					return {
+						success: false,
+						statusCode: 403,
+						error: 'Webhook does not match this account',
+					};
 			}
 			return {
 				success: true,
