@@ -1,0 +1,104 @@
+import { createHmac } from 'node:crypto';
+import { processWebhook } from 'corsair';
+import { createCorsair } from 'corsair/core';
+import { createIntegrationAndAccount, createTestDatabase } from 'corsair/tests';
+import { loyaltylion } from './index';
+import payloads from './webhook-cases.json';
+import { topics } from './webhooks/topics';
+
+const secret = 'test-secret with spaces';
+const route = 'example-site';
+const headers = (body: string, signing = secret) => ({
+	'X-LoyaltyLion-Hmac-Sha256': createHmac('sha256', signing)
+		.update(body)
+		.digest('base64'),
+});
+const query = (externalId = route) => ({ loyaltylion_route: externalId });
+it.each(Object.entries(topics))(
+	'verifies and dispatches %s',
+	async (action, topic) => {
+		const raw = JSON.stringify(payloads[topic], null, 2);
+		const instance = createCorsair({
+			plugins: [loyaltylion({ webhookRoute: route, webhookSecret: secret })],
+		});
+		await expect(
+			processWebhook(instance, headers(raw), raw, query()),
+		).resolves.toMatchObject({
+			action,
+			response: { success: true },
+		});
+	},
+);
+it('checks the whole secret against the original body and strips customer contacts', async () => {
+	const raw = JSON.stringify(
+		{
+			id: 'message-1',
+			topic: 'customers/update',
+			created_at: '2026-01-01T00:00:00Z',
+			customer: { id: 77, email: 'test@example.com' },
+		},
+		null,
+		2,
+	);
+	const instance = createCorsair({
+		plugins: [loyaltylion({ webhookRoute: route, webhookSecret: secret })],
+	});
+	await expect(
+		instance.loyaltylion.webhooks.customers.updated.handler({
+			payload: JSON.parse(raw),
+			rawBody: raw,
+			headers: headers(raw),
+			query: query(),
+		}),
+	).resolves.toMatchObject({ success: true, data: { customer: { id: 77 } } });
+	const changed = raw.replace('77', '78');
+	await expect(
+		processWebhook(instance, headers(raw), changed, query()),
+	).resolves.toMatchObject({ response: { success: false, statusCode: 401 } });
+	await expect(
+		processWebhook(instance, headers(raw), raw, query('unmapped')),
+	).resolves.toMatchObject({ response: { success: false } });
+});
+it('routes tenant keys without falling back to a different site secret', async () => {
+	const testDb = createTestDatabase();
+	try {
+		await createIntegrationAndAccount(testDb.db, 'loyaltylion', 'north');
+		const date = new Date();
+		await testDb.db
+			.insertInto('corsair_accounts')
+			.values({
+				id: 'loyaltylion-account-south',
+				created_at: date,
+				updated_at: date,
+				tenant_id: 'south',
+				integration_id: 'loyaltylion-integration',
+				config: {},
+				dek: undefined,
+			} as never)
+			.execute();
+		const instance = createCorsair({
+			plugins: [loyaltylion()],
+			database: testDb.db,
+			kek: '0123456789abcdef0123456789abcdef',
+			multiTenancy: true,
+		});
+		for (const site of ['north', 'south']) {
+			const { keys } = instance.withTenant(site).loyaltylion;
+			await keys.issue_new_dek();
+			await keys.set_loyaltylion_route(site);
+			await keys.set_loyaltylion_site_secret(`key-${site}`);
+		}
+		const raw = JSON.stringify(payloads['customers/update']);
+		await expect(
+			processWebhook(instance, headers(raw, 'key-north'), raw, query('north')),
+		).resolves.toMatchObject({ response: { success: true } });
+		await expect(
+			processWebhook(instance, headers(raw, 'key-north'), raw, query('south')),
+		).resolves.toMatchObject({ response: { statusCode: 401 } });
+		await expect(
+			processWebhook(instance, headers(raw, 'key-south'), raw, query('south')),
+		).resolves.toMatchObject({ response: { success: true } });
+	} finally {
+		await testDb.cleanup();
+	}
+});
