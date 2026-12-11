@@ -1,0 +1,543 @@
+---
+title: "Sellsy API: Proposals"
+sidebarTitle: "Proposals"
+description: "Sellsy API reference for Proposals: 8 `sellsy.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Sellsy API reference](/plugins/sellsy/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancelEsignProposalDocument
+
+`proposals.cancelEsignProposalDocument`
+
+Cancel electronic signature for proposal document This route is available in open beta. Please note that its specifications are potentially subject to significant and breaking changes in the coming weeks.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sellsy.api.proposals.cancelEsignProposalDocument({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Proposal document ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Sellsy accepted the call; it answered with no body. |
+
+
+
+---
+
+## createSignatureDocuments
+
+`proposals.createSignatureDocuments`
+
+Create electronic signature for proposal document You need to add a signature block on document This route is available in open beta. Please note that its specifications are potentially subject to significant and breaking changes in the coming weeks.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sellsy.api.proposals.createSignatureDocuments({
+	id: 1,
+	related: [{ type: 'company', id: 1 }],
+	auth_mode: 'sms',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Proposal document ID |
+| `auth_mode` | `sms \| email` | Yes | When your customers sign your documents, a verification code is sent to them to validate the signature.&lt;br&gt; You can choose how you want to receive this validation code. |
+| `related` | `object[]` | Yes | List of people who will receive requests for signatures |
+
+<AccordionGroup>
+<Accordion title="related full type">
+
+```text
+{
+  type: company | individual | contact | staff,
+  id: number,
+  last_name?: string,
+  first_name?: string,
+  email?: string,
+  phone_number?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Esign id |
+| `auth_mode` | `string \| null` | No | When your customers sign your documents, a verification code is sent to them to validate the signature.&lt;br&gt; You can choose how you want to receive this validation code. |
+| `status` | `string \| null` | No | Esign status. An estimate signature stays `pending` until its PDF is generated. |
+| `cosigners` | `object[] \| null` | No | List of people who will receive requests for signatures |
+
+<AccordionGroup>
+<Accordion title="cosigners full type">
+
+```text
+{
+  id?: number | null,
+  last_name?: string | null,
+  first_name?: string | null,
+  email?: string | null,
+  phone_number?: string | null,
+  status?: string | null,
+  signature_url?: string | null | null,
+  public_link?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## generateModelsGenerateDocument
+
+`proposals.generateModelsGenerateDocument`
+
+Generate a proposal document from a proposal model This route is available in open beta. Please note that its specifications are potentially subject to significant and breaking changes in the coming weeks.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sellsy.api.proposals.generateModelsGenerateDocument({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Proposal document id |
+| `field` | `string[]` | No | Filters the fields returned in the response &lt;br /&gt;&lt;br /&gt; Example:&lt;br /&gt; - `field[]=id`: Return the `id` field&lt;br /&gt; - `field[]=address.id`: Return the `id` field of the `address` object&lt;br /&gt; - `field[]=addresses[].id`: Return the `id` field of the `address` objects&lt;br /&gt; &lt;br&gt; On endpoints that implement the `embed` query parameter, if you specified embeds in your call, you will need to request the `_embed` field as well.&lt;br&gt; Example:&lt;br&gt; - `field[]=_embed`: Return all fields from all requested embeds&lt;br&gt; - `field[]=_embed.address`: Return all fields from the `address` embed&lt;br&gt; - `field[]=_embed.company.name`: Return the `name` field from the `company` embed&lt;br&gt; |
+| `number` | `string \| null` | No | Proposal document number &lt;br/&gt; If null, the document number will be generated automatically |
+| `related` | `object[]` | No | If the template defines a required `related` type (for example, `company`, `ticket`, etc.), this `related` type is required and cannot be changed when the document is created.&lt;br&gt; Conversely, if the template does not define a `required` type (i.e. the type is not imposed in the template's `related` array), the `related` property is optional and you are free to supply a `related` or not. |
+
+<AccordionGroup>
+<Accordion title="related full type">
+
+```text
+{
+  id?: number,
+  type?: company | individual | opportunity | document | item | rental | ticket
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `owner` | `object \| null` | No | — |
+| `name` | `string \| null` | No | Proposal model's name |
+| `is_archived` | `boolean \| null` | No | Status archived or not |
+| `pdf_link` | `string \| null` | No | Proposal document link |
+| `number` | `string \| null` | No | Proposal document number |
+| `status` | `string \| null` | No | Proposal document status |
+| `related` | `object[] \| null` | No | Proposal model's related |
+| `file_id` | `number \| null` | No | Sellsy file ID |
+| `_embed` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="owner full type">
+
+```text
+{
+  id?: number | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="related full type">
+
+```text
+{
+  id?: number | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="_embed full type">
+
+```text
+{
+  file?: {
+    id?: number | null,
+    type?: string | null,
+    name?: string | null,
+    created?: string | null,
+    size?: number | null,
+    extension?: string | null,
+    public_link?: string | null,
+    related?: {
+      type?: string | null,
+      id?: number | null
+    }[] | null,
+    breadcrumbs?: {
+      type?: string | null,
+      id?: number | null,
+      name?: string | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDocuments
+
+`proposals.getDocuments`
+
+Get a proposal document This route is available in open beta. Please note that its specifications are potentially subject to significant and breaking changes in the coming weeks.
+
+**Risk:** `read`
+
+```ts
+await corsair.sellsy.api.proposals.getDocuments({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Proposal document id |
+| `field` | `string[]` | No | Filters the fields returned in the response &lt;br /&gt;&lt;br /&gt; Example:&lt;br /&gt; - `field[]=id`: Return the `id` field&lt;br /&gt; - `field[]=address.id`: Return the `id` field of the `address` object&lt;br /&gt; - `field[]=addresses[].id`: Return the `id` field of the `address` objects&lt;br /&gt; &lt;br&gt; On endpoints that implement the `embed` query parameter, if you specified embeds in your call, you will need to request the `_embed` field as well.&lt;br&gt; Example:&lt;br&gt; - `field[]=_embed`: Return all fields from all requested embeds&lt;br&gt; - `field[]=_embed.address`: Return all fields from the `address` embed&lt;br&gt; - `field[]=_embed.company.name`: Return the `name` field from the `company` embed&lt;br&gt; |
+| `embed` | `file[]` | No | Additional object included in the result |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `owner` | `object \| null` | No | — |
+| `name` | `string \| null` | No | Proposal model's name |
+| `is_archived` | `boolean \| null` | No | Status archived or not |
+| `pdf_link` | `string \| null` | No | Proposal document link |
+| `number` | `string \| null` | No | Proposal document number |
+| `status` | `string \| null` | No | Proposal document status |
+| `related` | `object[] \| null` | No | Proposal model's related |
+| `file_id` | `number \| null` | No | Sellsy file ID |
+| `_embed` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="owner full type">
+
+```text
+{
+  id?: number | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="related full type">
+
+```text
+{
+  id?: number | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="_embed full type">
+
+```text
+{
+  file?: {
+    id?: number | null,
+    type?: string | null,
+    name?: string | null,
+    created?: string | null,
+    size?: number | null,
+    extension?: string | null,
+    public_link?: string | null,
+    related?: {
+      type?: string | null,
+      id?: number | null
+    }[] | null,
+    breadcrumbs?: {
+      type?: string | null,
+      id?: number | null,
+      name?: string | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getEsignProposalDocument
+
+`proposals.getEsignProposalDocument`
+
+Get electronic signature for proposal document This route is available in open beta. Please note that its specifications are potentially subject to significant and breaking changes in the coming weeks.
+
+**Risk:** `read`
+
+```ts
+await corsair.sellsy.api.proposals.getEsignProposalDocument({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Proposal document ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Esign id |
+| `auth_mode` | `string \| null` | No | When your customers sign your documents, a verification code is sent to them to validate the signature.&lt;br&gt; You can choose how you want to receive this validation code. |
+| `status` | `string \| null` | No | Esign status. An estimate signature stays `pending` until its PDF is generated. |
+| `cosigners` | `object[] \| null` | No | List of people who will receive requests for signatures |
+
+<AccordionGroup>
+<Accordion title="cosigners full type">
+
+```text
+{
+  id?: number | null,
+  last_name?: string | null,
+  first_name?: string | null,
+  email?: string | null,
+  phone_number?: string | null,
+  status?: string | null,
+  signature_url?: string | null | null,
+  public_link?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getModels
+
+`proposals.getModels`
+
+List all proposal models This route is available in open beta. Please note that its specifications are potentially subject to significant and breaking changes in the coming weeks.
+
+**Risk:** `read`
+
+```ts
+await corsair.sellsy.api.proposals.getModels({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | The pagination limit |
+| `offset` | `number \| string` | No | The pagination offset |
+| `field` | `string[]` | No | Filters the fields returned in the response &lt;br /&gt;&lt;br /&gt; Example:&lt;br /&gt; - `field[]=id`: Return the `id` field&lt;br /&gt; - `field[]=address.id`: Return the `id` field of the `address` object&lt;br /&gt; - `field[]=addresses[].id`: Return the `id` field of the `address` objects&lt;br /&gt; &lt;br&gt; On endpoints that implement the `embed` query parameter, if you specified embeds in your call, you will need to request the `_embed` field as well.&lt;br&gt; Example:&lt;br&gt; - `field[]=_embed`: Return all fields from all requested embeds&lt;br&gt; - `field[]=_embed.address`: Return all fields from the `address` embed&lt;br&gt; - `field[]=_embed.company.name`: Return the `name` field from the `company` embed&lt;br&gt; |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pagination` | `object \| null` | No | The pagination |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  limit?: number | null,
+  total?: number | null,
+  count?: number | null,
+  offset?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  owner?: {
+    id?: number | null,
+    type?: string | null
+  } | null,
+  name?: string | null,
+  is_archived?: boolean | null,
+  related?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getProposalModel
+
+`proposals.getProposalModel`
+
+Get a proposal model This route is available in open beta. Please note that its specifications are potentially subject to significant and breaking changes in the coming weeks.
+
+**Risk:** `read`
+
+```ts
+await corsair.sellsy.api.proposals.getProposalModel({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Proposal model id |
+| `field` | `string[]` | No | Filters the fields returned in the response &lt;br /&gt;&lt;br /&gt; Example:&lt;br /&gt; - `field[]=id`: Return the `id` field&lt;br /&gt; - `field[]=address.id`: Return the `id` field of the `address` object&lt;br /&gt; - `field[]=addresses[].id`: Return the `id` field of the `address` objects&lt;br /&gt; &lt;br&gt; On endpoints that implement the `embed` query parameter, if you specified embeds in your call, you will need to request the `_embed` field as well.&lt;br&gt; Example:&lt;br&gt; - `field[]=_embed`: Return all fields from all requested embeds&lt;br&gt; - `field[]=_embed.address`: Return all fields from the `address` embed&lt;br&gt; - `field[]=_embed.company.name`: Return the `name` field from the `company` embed&lt;br&gt; |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `owner` | `object \| null` | No | — |
+| `name` | `string \| null` | No | Proposal model's name |
+| `is_archived` | `boolean \| null` | No | Status archived or not |
+| `related` | `string[] \| null` | No | Proposal model's related |
+
+<AccordionGroup>
+<Accordion title="owner full type">
+
+```text
+{
+  id?: number | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## searchModels
+
+`proposals.searchModels`
+
+Search proposal models This route is available in open beta. Please note that its specifications are potentially subject to significant and breaking changes in the coming weeks.
+
+**Risk:** `read`
+
+```ts
+await corsair.sellsy.api.proposals.searchModels({
+	filters: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | The pagination limit |
+| `offset` | `number \| string` | No | The pagination offset |
+| `field` | `string[]` | No | Filters the fields returned in the response &lt;br /&gt;&lt;br /&gt; Example:&lt;br /&gt; - `field[]=id`: Return the `id` field&lt;br /&gt; - `field[]=address.id`: Return the `id` field of the `address` object&lt;br /&gt; - `field[]=addresses[].id`: Return the `id` field of the `address` objects&lt;br /&gt; &lt;br&gt; On endpoints that implement the `embed` query parameter, if you specified embeds in your call, you will need to request the `_embed` field as well.&lt;br&gt; Example:&lt;br&gt; - `field[]=_embed`: Return all fields from all requested embeds&lt;br&gt; - `field[]=_embed.address`: Return all fields from the `address` embed&lt;br&gt; - `field[]=_embed.company.name`: Return the `name` field from the `company` embed&lt;br&gt; |
+| `filters` | `object` | Yes | Proposal model filters |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  name?: string,
+  type?: (opportunity | document | item | ticket | null)[],
+  is_archived?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pagination` | `object \| null` | No | The pagination |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  limit?: number | null,
+  total?: number | null,
+  count?: number | null,
+  offset?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  owner?: {
+    id?: number | null,
+    type?: string | null
+  } | null,
+  name?: string | null,
+  is_archived?: boolean | null,
+  related?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

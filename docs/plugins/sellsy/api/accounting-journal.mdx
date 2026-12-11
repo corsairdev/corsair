@@ -1,0 +1,404 @@
+---
+title: "Sellsy API: Accounting Journal"
+sidebarTitle: "Accounting Journal"
+description: "Sellsy API reference for Accounting Journal: 4 `sellsy.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Sellsy API reference](/plugins/sellsy/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`accountingJournal.create`
+
+Search in list of accounting journal.
+
+**Risk:** `read`
+
+```ts
+await corsair.sellsy.api.accountingJournal.create({
+	type: 'sells',
+	filters: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `sells \| purchases \| bank \| cashtill \| misc` | Yes | Type of accounting journal to fetch |
+| `direction` | `asc \| desc` | No | The order direction |
+| `limit` | `number` | No | The pagination limit |
+| `offset` | `number \| string` | No | The pagination offset |
+| `embed` | `(aggregations \| aggregations.credit_debit)[]` | No | Additional object included in the result. &lt;br/&gt; &lt;strong&gt;Aggregations by date only works with due_date filter : &lt;/strong&gt; &lt;br/&gt; - For aggregations.by_day_and_event, maximum interval of due_date is 90 days &lt;br/&gt; - For aggregations.by_month_and_event, maximum interval of due_date is 365 days |
+| `filters` | `object` | Yes | Accounting code filters |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  date?: {
+    start?: string,
+    end?: string
+  },
+  accounting_codes?: string[],
+  currency?: string,
+  include_exported_entries?: boolean,
+  bank_accounts?: number[],
+  simplified_view_by_client?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pagination` | `object \| null` | No | The pagination |
+| `data` | `object[] \| null` | No | — |
+| `aggregations` | `object \| null` | No | The accounting aggregations |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  limit?: number | null,
+  total?: number | null,
+  count?: number | null,
+  offset?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  related?: {
+    type?: string | null,
+    id?: number | null
+  }[] | null,
+  analytic_code?: string | null | null,
+  amount?: {
+    direction?: string | null,
+    value?: string | null
+  } | null,
+  code?: {
+    label?: string | null,
+    value?: string | null
+  } | null,
+  type?: string | null,
+  date?: string | null,
+  label?: string | null,
+  recorded?: boolean | null,
+  accounting_type?: number | null,
+  analytic_plan?: number | null,
+  auxiliary_code?: string | null | null,
+  document?: {
+    type?: string | null,
+    id?: number | null,
+    number?: string | null,
+    due_date?: string | null,
+    subject?: string | null,
+    public_link?: string | null | null,
+    service_start_date?: string | null | null,
+    service_end_date?: string | null | null,
+    currency?: string | null,
+    external_reference?: string | null | null
+  } | null,
+  documents?: {
+    type?: string | null,
+    id?: number | null,
+    number?: string | null,
+    due_date?: string | null,
+    subject?: string | null,
+    public_link?: string | null | null,
+    service_start_date?: string | null | null,
+    service_end_date?: string | null | null,
+    currency?: string | null,
+    external_reference?: string | null | null
+  }[] | null | null,
+  companies?: {
+    id?: number | null,
+    name?: string | null,
+    reference?: string | null
+  }[] | null | null,
+  individuals?: {
+    id?: number | null,
+    name?: string | null,
+    reference?: string | null
+  }[] | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="aggregations full type">
+
+```text
+{
+  credit_debit?: {
+    debit?: string | null,
+    credit?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## exportAccountingJournal
+
+`accountingJournal.exportAccountingJournal`
+
+Export list of accounting journal.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sellsy.api.accountingJournal.exportAccountingJournal({
+	type: 'sells',
+	output_format: 'csv',
+	charset: 'UTF-8',
+	filters: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `sells \| purchases \| bank \| cashtill \| misc` | Yes | Type of accounting journal to fetch |
+| `output_format` | `csv \| fec \| parquet \| ndjson` | Yes | Output format of file |
+| `charset` | `UTF-8 \| ISO-8859-1` | Yes | Output charset for export |
+| `columns` | `(type \| document.public_link \| company-individual.reference \| document.service_end_date \| document.service_start_date \| document.currency \| date \| document.subject \| company-individual.name \| documents.linked \| code.label \| document.external_reference \| debit \| credit \| analytic_code \| analytic_plan \| code.value \| document.due_date \| auxiliary_code \| document.number \| label \| amount.direction \| amount.value \| accounting_type)[] \| null` | No | List of specifics columns to export. |
+| `filters` | `object` | Yes | Accounting code filters |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  date?: {
+    start?: string,
+    end?: string
+  },
+  accounting_codes?: string[],
+  currency?: string,
+  include_exported_entries?: boolean,
+  bank_accounts?: number[],
+  simplified_view_by_client?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Sellsy accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`accountingJournal.get`
+
+Get list of accounting journal.
+
+**Risk:** `read`
+
+```ts
+await corsair.sellsy.api.accountingJournal.get({ type: 'sells' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `sells \| purchases \| bank \| cashtill \| misc` | Yes | Type of accounting journal to fetch |
+| `direction` | `asc \| desc` | No | The order direction |
+| `limit` | `number` | No | The pagination limit |
+| `offset` | `number \| string` | No | The pagination offset |
+| `embed` | `(aggregations \| aggregations.credit_debit)[]` | No | Additional object included in the result. &lt;br/&gt; &lt;strong&gt;Aggregations by date only works with due_date filter : &lt;/strong&gt; &lt;br/&gt; - For aggregations.by_day_and_event, maximum interval of due_date is 90 days &lt;br/&gt; - For aggregations.by_month_and_event, maximum interval of due_date is 365 days |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pagination` | `object \| null` | No | The pagination |
+| `data` | `object[] \| null` | No | — |
+| `aggregations` | `object \| null` | No | The accounting aggregations |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  limit?: number | null,
+  total?: number | null,
+  count?: number | null,
+  offset?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  related?: {
+    type?: string | null,
+    id?: number | null
+  }[] | null,
+  analytic_code?: string | null | null,
+  amount?: {
+    direction?: string | null,
+    value?: string | null
+  } | null,
+  code?: {
+    label?: string | null,
+    value?: string | null
+  } | null,
+  type?: string | null,
+  date?: string | null,
+  label?: string | null,
+  recorded?: boolean | null,
+  accounting_type?: number | null,
+  analytic_plan?: number | null,
+  auxiliary_code?: string | null | null,
+  document?: {
+    type?: string | null,
+    id?: number | null,
+    number?: string | null,
+    due_date?: string | null,
+    subject?: string | null,
+    public_link?: string | null | null,
+    service_start_date?: string | null | null,
+    service_end_date?: string | null | null,
+    currency?: string | null,
+    external_reference?: string | null | null
+  } | null,
+  documents?: {
+    type?: string | null,
+    id?: number | null,
+    number?: string | null,
+    due_date?: string | null,
+    subject?: string | null,
+    public_link?: string | null | null,
+    service_start_date?: string | null | null,
+    service_end_date?: string | null | null,
+    currency?: string | null,
+    external_reference?: string | null | null
+  }[] | null | null,
+  companies?: {
+    id?: number | null,
+    name?: string | null,
+    reference?: string | null
+  }[] | null | null,
+  individuals?: {
+    id?: number | null,
+    name?: string | null,
+    reference?: string | null
+  }[] | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="aggregations full type">
+
+```text
+{
+  credit_debit?: {
+    debit?: string | null,
+    credit?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`accountingJournal.list`
+
+Get meta informations for accounting journal in the connected Sellsy account.
+
+**Risk:** `read`
+
+```ts
+await corsair.sellsy.api.accountingJournal.list({ type: 'sells' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `sells \| purchases \| bank \| cashtill \| misc` | Yes | Type of accounting journal to fetch |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `permissions` | `object \| null` | No | The permissions |
+| `codes` | `object[] \| null` | No | List of codes |
+| `currencies` | `object[] \| null` | No | List of currencies |
+
+<AccordionGroup>
+<Accordion title="permissions full type">
+
+```text
+{
+  favorite?: boolean | null,
+  export?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="codes full type">
+
+```text
+{
+  label?: string | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="currencies full type">
+
+```text
+{
+  label?: string | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

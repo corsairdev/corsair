@@ -1,0 +1,386 @@
+---
+title: "Sellsy API: Listings"
+sidebarTitle: "Listings"
+description: "Sellsy API reference for Listings: 6 `sellsy.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Sellsy API reference](/plugins/sellsy/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## exportExports
+
+`listings.exportExports`
+
+Export the exports for the current user, ordered by creation date. Warning: Highly sensitive route. This endpoint will return a list of all exports created, regardless of the data domain (invoicing, CRM, accounting, etc.). Granting access to this scope may expose confidential or broad business data. Please authorize with extreme caution and ensure you fully understand the associated risks. This route is available in open beta. Please note that its specifications are potentially subject to significant and breaking changes in the coming weeks.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sellsy.api.listings.exportExports({ output_format: 'csv', charset: 'UTF-8', columns: 'api' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `direction` | `asc \| desc` | No | The order direction |
+| `order` | `created_at` | No | Sort order by created_at |
+| `output_format` | `csv \| pdf \| parquet \| ndjson` | Yes | Export output format |
+| `charset` | `UTF-8 \| ISO-8859-1` | Yes | Character encoding for the export |
+| `custom_name` | `string \| null` | No | Custom name for the export |
+| `send_email` | `boolean` | No | Whether to send an email notification when the export is complete |
+| `columns` | `api \| string[] \| null` | Yes | Specifies the format and content of the exported rows. This field determines which columns are included in the export, independent of the final file format (csv, pdf). For standard API output, just fill "api". A null value is an alias for "all columns" as you can find them in the web application interface. |
+| `filters` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  created_at?: {
+    start?: string,
+    end?: string
+  },
+  owner_id?: number,
+  listing_name?: string[],
+  custom_name?: string,
+  export_api?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier for the export |
+| `status` | `string \| null` | No | Export status |
+| `progress` | `number \| null` | No | Export progress in percentage |
+| `listing_name` | `string \| null` | No | Name of the listing being exported |
+| `custom_name` | `string \| null \| null` | No | Custom name given to the export |
+| `created_at` | `string \| null` | No | Export start time |
+| `started_at` | `string \| null \| null` | No | Export start time |
+| `ended_at` | `string \| null \| null` | No | Export end time (available only on failed & succeed status) |
+| `total_rows` | `number \| null \| null` | No | Total number of rows to export (might be not available at first, or null, while it's processing) |
+| `owner_id` | `number \| null` | No | ID of the export owner |
+| `send_email` | `boolean \| null` | No | Whether an email notification will be sent when the export is complete |
+| `metadata` | `object \| null` | No | Additional metadata used to build the export |
+| `public_url` | `string \| null \| null` | No | Download URL for the exported file. Also sent by email once the export completes. Available for 48 hours after completion |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getExports
+
+`listings.getExports`
+
+Get the current status of the export by its Identifier. This route is available in open beta. Please note that its specifications are potentially subject to significant and breaking changes in the coming weeks.
+
+**Risk:** `read`
+
+```ts
+await corsair.sellsy.api.listings.getExports({ id: '42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Export unique identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier for the export |
+| `status` | `string \| null` | No | Export status |
+| `progress` | `number \| null` | No | Export progress in percentage |
+| `listing_name` | `string \| null` | No | Name of the listing being exported |
+| `custom_name` | `string \| null \| null` | No | Custom name given to the export |
+| `created_at` | `string \| null` | No | Export start time |
+| `started_at` | `string \| null \| null` | No | Export start time |
+| `ended_at` | `string \| null \| null` | No | Export end time (available only on failed & succeed status) |
+| `total_rows` | `number \| null \| null` | No | Total number of rows to export (might be not available at first, or null, while it's processing) |
+| `owner_id` | `number \| null` | No | ID of the export owner |
+| `send_email` | `boolean \| null` | No | Whether an email notification will be sent when the export is complete |
+| `metadata` | `object \| null` | No | Additional metadata used to build the export |
+| `public_url` | `string \| null \| null` | No | Download URL for the exported file. Also sent by email once the export completes. Available for 48 hours after completion |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listExports
+
+`listings.listExports`
+
+List all exports for the current user, ordered by creation date. Warning: Highly sensitive route. This endpoint will return a list of all exports created, regardless of the data domain (invoicing, CRM, accounting, etc.). Granting access to this scope may expose confidential or broad business data. Please authorize with extreme caution and ensure you fully understand the associated risks. This route is available in open beta. Please note that its specifications are potentially subject to significant and breaking changes in the coming weeks.
+
+**Risk:** `read`
+
+```ts
+await corsair.sellsy.api.listings.listExports({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `direction` | `asc \| desc` | No | The order direction |
+| `limit` | `number` | No | The pagination limit |
+| `offset` | `number \| string` | No | The pagination offset |
+| `order` | `created_at` | No | Sort order by created_at |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number \| null` | No | — |
+| `total` | `number \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `offset` | `number \| string \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  status?: string | null,
+  progress?: number | null,
+  listing_name?: string | null,
+  custom_name?: string | null | null,
+  created_at?: string | null,
+  started_at?: string | null | null,
+  ended_at?: string | null | null,
+  total_rows?: number | null | null,
+  owner_id?: number | null,
+  send_email?: boolean | null,
+  metadata?: {
+  } | null | null,
+  public_url?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## rescheduleExports
+
+`listings.rescheduleExports`
+
+Reschedule a previously failed or completed export. This creates a new export with the same configuration and triggers it. This route is available in open beta. Please note that its specifications are potentially subject to significant and breaking changes in the coming weeks.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sellsy.api.listings.rescheduleExports({ id: '42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Export unique identifier |
+| `custom_name` | `string` | No | Custom name for the export |
+| `send_email` | `boolean` | No | Whether to send an email notification when the export is complete |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier for the export |
+| `status` | `string \| null` | No | Export status |
+| `progress` | `number \| null` | No | Export progress in percentage |
+| `listing_name` | `string \| null` | No | Name of the listing being exported |
+| `custom_name` | `string \| null \| null` | No | Custom name given to the export |
+| `created_at` | `string \| null` | No | Export start time |
+| `started_at` | `string \| null \| null` | No | Export start time |
+| `ended_at` | `string \| null \| null` | No | Export end time (available only on failed & succeed status) |
+| `total_rows` | `number \| null \| null` | No | Total number of rows to export (might be not available at first, or null, while it's processing) |
+| `owner_id` | `number \| null` | No | ID of the export owner |
+| `send_email` | `boolean \| null` | No | Whether an email notification will be sent when the export is complete |
+| `metadata` | `object \| null` | No | Additional metadata used to build the export |
+| `public_url` | `string \| null \| null` | No | Download URL for the exported file. Also sent by email once the export completes. Available for 48 hours after completion |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## searchExports
+
+`listings.searchExports`
+
+Search exports for the current user, ordered by creation date. Warning: Highly sensitive route. This endpoint will return a list of all exports created, regardless of the data domain (invoicing, CRM, accounting, etc.). Granting access to this scope may expose confidential or broad business data. Please authorize with extreme caution and ensure you fully understand the associated risks. This route is available in open beta. Please note that its specifications are potentially subject to significant and breaking changes in the coming weeks.
+
+**Risk:** `read`
+
+```ts
+await corsair.sellsy.api.listings.searchExports({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `direction` | `asc \| desc` | No | The order direction |
+| `limit` | `number` | No | The pagination limit |
+| `offset` | `number \| string` | No | The pagination offset |
+| `order` | `created_at` | No | Sort order by created_at |
+| `filters` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  created_at?: {
+    start?: string,
+    end?: string
+  },
+  owner_id?: number,
+  listing_name?: string[],
+  custom_name?: string,
+  export_api?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number \| null` | No | — |
+| `total` | `number \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `offset` | `number \| string \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  status?: string | null,
+  progress?: number | null,
+  listing_name?: string | null,
+  custom_name?: string | null | null,
+  created_at?: string | null,
+  started_at?: string | null | null,
+  ended_at?: string | null | null,
+  total_rows?: number | null | null,
+  owner_id?: number | null,
+  send_email?: boolean | null,
+  metadata?: {
+  } | null | null,
+  public_url?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateExports
+
+`listings.updateExports`
+
+Update the export This route is available in open beta. Please note that its specifications are potentially subject to significant and breaking changes in the coming weeks.
+
+**Risk:** `write`
+
+```ts
+await corsair.sellsy.api.listings.updateExports({ id: '42', custom_name: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Export unique identifier |
+| `custom_name` | `string \| null` | Yes | Custom name for the export |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier for the export |
+| `status` | `string \| null` | No | Export status |
+| `progress` | `number \| null` | No | Export progress in percentage |
+| `listing_name` | `string \| null` | No | Name of the listing being exported |
+| `custom_name` | `string \| null \| null` | No | Custom name given to the export |
+| `created_at` | `string \| null` | No | Export start time |
+| `started_at` | `string \| null \| null` | No | Export start time |
+| `ended_at` | `string \| null \| null` | No | Export end time (available only on failed & succeed status) |
+| `total_rows` | `number \| null \| null` | No | Total number of rows to export (might be not available at first, or null, while it's processing) |
+| `owner_id` | `number \| null` | No | ID of the export owner |
+| `send_email` | `boolean \| null` | No | Whether an email notification will be sent when the export is complete |
+| `metadata` | `object \| null` | No | Additional metadata used to build the export |
+| `public_url` | `string \| null \| null` | No | Download URL for the exported file. Also sent by email once the export completes. Available for 48 hours after completion |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

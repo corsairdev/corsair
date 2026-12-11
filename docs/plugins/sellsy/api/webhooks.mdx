@@ -1,0 +1,543 @@
+---
+title: "Sellsy API: Webhooks"
+sidebarTitle: "Webhooks"
+description: "Sellsy API reference for Webhooks: 7 `sellsy.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Sellsy API reference](/plugins/sellsy/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`webhooks.create`
+
+Create Webhook in the connected Sellsy account.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sellsy.api.webhooks.create({
+	type: 'http',
+	name: 'CRM changes',
+	endpoint: 'https://example.com/sellsy/webhook',
+	json_content_type: true,
+	object_in_payload: false,
+	configuration: [{ id: 'task.created', is_enabled: true }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `field` | `string[]` | No | Filters the fields returned in the response &lt;br /&gt;&lt;br /&gt; Example:&lt;br /&gt; - `field[]=id`: Return the `id` field&lt;br /&gt; - `field[]=address.id`: Return the `id` field of the `address` object&lt;br /&gt; - `field[]=addresses[].id`: Return the `id` field of the `address` objects&lt;br /&gt; &lt;br&gt; On endpoints that implement the `embed` query parameter, if you specified embeds in your call, you will need to request the `_embed` field as well.&lt;br&gt; Example:&lt;br&gt; - `field[]=_embed`: Return all fields from all requested embeds&lt;br&gt; - `field[]=_embed.address`: Return all fields from the `address` embed&lt;br&gt; - `field[]=_embed.company.name`: Return the `name` field from the `company` embed&lt;br&gt; |
+| `is_enabled` | `boolean` | No | Webhook status |
+| `name` | `string \| null` | No | Webhook name |
+| `endpoint` | `string` | Yes | Webhook endpoint (either url for http type, either slack url for slack type) |
+| `default_channel` | `string \| null` | No | required for slack type webhook |
+| `type` | `slack \| http` | Yes | Webhook type |
+| `configuration` | `object[]` | No | — |
+| `object_in_payload` | `boolean` | No | Returns the complete object in the webhook payload |
+| `json_content_type` | `boolean` | No | Use content type `application/json` instead of `application/x-www-form-urlencoded` |
+| `sign_key` | `string` | No | Key used for signing webhooks |
+
+<AccordionGroup>
+<Accordion title="configuration full type">
+
+```text
+{
+  id?: string,
+  is_enabled?: boolean,
+  channel?: string | null
+}[] | {
+  id?: string,
+  is_enabled?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  is_enabled?: boolean | null,
+  endpoint?: string | null,
+  id?: number | null,
+  name?: string | null | null,
+  type?: string | null,
+  created?: string | null,
+  updated?: string | null | null,
+  last_succeeded?: string | null | null,
+  last_failed?: string | null | null,
+  nb_failures?: number | null,
+  default_channel?: string | null | null,
+  configuration?: {
+    id?: string | null,
+    is_enabled?: boolean | null,
+    channel?: string | null | null
+  }[] | null
+} | {
+  is_enabled?: boolean | null,
+  endpoint?: string | null,
+  id?: number | null,
+  name?: string | null | null,
+  type?: string | null,
+  created?: string | null,
+  updated?: string | null | null,
+  last_succeeded?: string | null | null,
+  last_failed?: string | null | null,
+  nb_failures?: number | null,
+  object_in_payload?: boolean | null,
+  json_content_type?: boolean | null,
+  sign_key?: string | null,
+  configuration?: {
+    id?: string | null,
+    is_enabled?: boolean | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`webhooks.delete`
+
+Delete Webhook in the connected Sellsy account.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sellsy.api.webhooks.delete({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | ID of webhook |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Sellsy accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`webhooks.get`
+
+Get Webhook in the connected Sellsy account.
+
+**Risk:** `read`
+
+```ts
+await corsair.sellsy.api.webhooks.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | ID of webhook |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  is_enabled?: boolean | null,
+  endpoint?: string | null,
+  id?: number | null,
+  name?: string | null | null,
+  type?: string | null,
+  created?: string | null,
+  updated?: string | null | null,
+  last_succeeded?: string | null | null,
+  last_failed?: string | null | null,
+  nb_failures?: number | null,
+  default_channel?: string | null | null,
+  configuration?: {
+    id?: string | null,
+    is_enabled?: boolean | null,
+    channel?: string | null | null
+  }[] | null
+} | {
+  is_enabled?: boolean | null,
+  endpoint?: string | null,
+  id?: number | null,
+  name?: string | null | null,
+  type?: string | null,
+  created?: string | null,
+  updated?: string | null | null,
+  last_succeeded?: string | null | null,
+  last_failed?: string | null | null,
+  nb_failures?: number | null,
+  object_in_payload?: boolean | null,
+  json_content_type?: boolean | null,
+  sign_key?: string | null,
+  configuration?: {
+    id?: string | null,
+    is_enabled?: boolean | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getEvents
+
+`webhooks.getEvents`
+
+List all events' name available for a webhook.
+
+**Risk:** `read`
+
+```ts
+await corsair.sellsy.api.webhooks.getEvents({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+(
+  {
+    id?: string | null,
+    description?: string | null,
+    events?: Record<string, string> | null
+  } | {
+    id?: string | null,
+    description?: string | null,
+    events?: Record<string, string> | null,
+    parent?: string | null | null
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`webhooks.list`
+
+Get Webhooks in the connected Sellsy account.
+
+**Risk:** `read`
+
+```ts
+await corsair.sellsy.api.webhooks.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `direction` | `asc \| desc` | No | The order direction |
+| `limit` | `number` | No | The pagination limit |
+| `offset` | `number \| string` | No | The pagination offset |
+| `field` | `string[]` | No | Filters the fields returned in the response &lt;br /&gt;&lt;br /&gt; Example:&lt;br /&gt; - `field[]=id`: Return the `id` field&lt;br /&gt; - `field[]=address.id`: Return the `id` field of the `address` object&lt;br /&gt; - `field[]=addresses[].id`: Return the `id` field of the `address` objects&lt;br /&gt; &lt;br&gt; On endpoints that implement the `embed` query parameter, if you specified embeds in your call, you will need to request the `_embed` field as well.&lt;br&gt; Example:&lt;br&gt; - `field[]=_embed`: Return all fields from all requested embeds&lt;br&gt; - `field[]=_embed.address`: Return all fields from the `address` embed&lt;br&gt; - `field[]=_embed.company.name`: Return the `name` field from the `company` embed&lt;br&gt; |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pagination` | `object \| null` | No | The pagination |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  limit?: number | null,
+  total?: number | null,
+  count?: number | null,
+  offset?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+(
+  {
+    is_enabled?: boolean | null,
+    endpoint?: string | null,
+    id?: number | null,
+    name?: string | null | null,
+    type?: string | null,
+    created?: string | null,
+    updated?: string | null | null,
+    last_succeeded?: string | null | null,
+    last_failed?: string | null | null,
+    nb_failures?: number | null,
+    default_channel?: string | null | null,
+    configuration?: {
+      id?: string | null,
+      is_enabled?: boolean | null,
+      channel?: string | null | null
+    }[] | null
+  } | {
+    is_enabled?: boolean | null,
+    endpoint?: string | null,
+    id?: number | null,
+    name?: string | null | null,
+    type?: string | null,
+    created?: string | null,
+    updated?: string | null | null,
+    last_succeeded?: string | null | null,
+    last_failed?: string | null | null,
+    nb_failures?: number | null,
+    object_in_payload?: boolean | null,
+    json_content_type?: boolean | null,
+    sign_key?: string | null,
+    configuration?: {
+      id?: string | null,
+      is_enabled?: boolean | null
+    }[] | null
+  }
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## searchWebhooks
+
+`webhooks.searchWebhooks`
+
+Search Webhooks in the connected Sellsy account.
+
+**Risk:** `read`
+
+```ts
+await corsair.sellsy.api.webhooks.searchWebhooks({
+	filters: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `direction` | `asc \| desc` | No | The order direction |
+| `limit` | `number` | No | The pagination limit |
+| `offset` | `number \| string` | No | The pagination offset |
+| `field` | `string[]` | No | Filters the fields returned in the response &lt;br /&gt;&lt;br /&gt; Example:&lt;br /&gt; - `field[]=id`: Return the `id` field&lt;br /&gt; - `field[]=address.id`: Return the `id` field of the `address` object&lt;br /&gt; - `field[]=addresses[].id`: Return the `id` field of the `address` objects&lt;br /&gt; &lt;br&gt; On endpoints that implement the `embed` query parameter, if you specified embeds in your call, you will need to request the `_embed` field as well.&lt;br&gt; Example:&lt;br&gt; - `field[]=_embed`: Return all fields from all requested embeds&lt;br&gt; - `field[]=_embed.address`: Return all fields from the `address` embed&lt;br&gt; - `field[]=_embed.company.name`: Return the `name` field from the `company` embed&lt;br&gt; |
+| `filters` | `object` | Yes | Opportunity filters |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  type?: http | slack,
+  is_enabled?: boolean,
+  endpoint?: string,
+  name?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pagination` | `object \| null` | No | The pagination |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  limit?: number | null,
+  total?: number | null,
+  count?: number | null,
+  offset?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+(
+  {
+    is_enabled?: boolean | null,
+    endpoint?: string | null,
+    id?: number | null,
+    name?: string | null | null,
+    type?: string | null,
+    created?: string | null,
+    updated?: string | null | null,
+    last_succeeded?: string | null | null,
+    last_failed?: string | null | null,
+    nb_failures?: number | null,
+    default_channel?: string | null | null,
+    configuration?: {
+      id?: string | null,
+      is_enabled?: boolean | null,
+      channel?: string | null | null
+    }[] | null
+  } | {
+    is_enabled?: boolean | null,
+    endpoint?: string | null,
+    id?: number | null,
+    name?: string | null | null,
+    type?: string | null,
+    created?: string | null,
+    updated?: string | null | null,
+    last_succeeded?: string | null | null,
+    last_failed?: string | null | null,
+    nb_failures?: number | null,
+    object_in_payload?: boolean | null,
+    json_content_type?: boolean | null,
+    sign_key?: string | null,
+    configuration?: {
+      id?: string | null,
+      is_enabled?: boolean | null
+    }[] | null
+  }
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`webhooks.update`
+
+Update Webhook informations.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sellsy.api.webhooks.update({ id: 42, name: 'CRM changes', is_enabled: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | ID of webhook |
+| `is_enabled` | `boolean` | No | Webhook status |
+| `name` | `string \| null` | No | Webhook name |
+| `endpoint` | `string` | No | Webhook endpoint (either url for http type, either slack url for slack type) |
+| `default_channel` | `string \| null` | No | required for slack type webhook |
+| `configuration` | `object[]` | No | — |
+| `object_in_payload` | `boolean` | No | Returns the complete object in the webhook payload |
+| `json_content_type` | `boolean` | No | Use content type `application/json` instead of `application/x-www-form-urlencoded` |
+| `sign_key` | `string` | No | Key used for signing webhooks |
+
+<AccordionGroup>
+<Accordion title="configuration full type">
+
+```text
+{
+  id?: string,
+  is_enabled?: boolean,
+  channel?: string | null
+}[] | {
+  id?: string,
+  is_enabled?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  is_enabled?: boolean | null,
+  endpoint?: string | null,
+  id?: number | null,
+  name?: string | null | null,
+  type?: string | null,
+  created?: string | null,
+  updated?: string | null | null,
+  last_succeeded?: string | null | null,
+  last_failed?: string | null | null,
+  nb_failures?: number | null,
+  default_channel?: string | null | null,
+  configuration?: {
+    id?: string | null,
+    is_enabled?: boolean | null,
+    channel?: string | null | null
+  }[] | null
+} | {
+  is_enabled?: boolean | null,
+  endpoint?: string | null,
+  id?: number | null,
+  name?: string | null | null,
+  type?: string | null,
+  created?: string | null,
+  updated?: string | null | null,
+  last_succeeded?: string | null | null,
+  last_failed?: string | null | null,
+  nb_failures?: number | null,
+  object_in_payload?: boolean | null,
+  json_content_type?: boolean | null,
+  sign_key?: string | null,
+  configuration?: {
+    id?: string | null,
+    is_enabled?: boolean | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

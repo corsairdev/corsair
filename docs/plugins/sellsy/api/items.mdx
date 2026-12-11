@@ -1,0 +1,3357 @@
+---
+title: "Sellsy API: Items"
+sidebarTitle: "Items"
+description: "Sellsy API reference for Items: 25 `sellsy.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Sellsy API reference](/plugins/sellsy/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`items.create`
+
+Create an item in the connected Sellsy account.
+
+**Risk:** `write`
+
+```ts
+await corsair.sellsy.api.items.create({ type: 'product', reference: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `product \| service` | Yes | — |
+| `name` | `string` | No | Item name |
+| `reference` | `string` | Yes | Item reference |
+| `reference_price` | `string` | No | Item reference price |
+| `purchase_amount` | `string` | No | Item's purchase price excluding taxes |
+| `is_reference_price_taxes_free` | `boolean` | No | Price expressed without tax |
+| `tax_id` | `number` | No | Tax id |
+| `unit_id` | `number` | No | Unit id |
+| `category_id` | `number` | No | Category id (only for product and service types) |
+| `standard_quantity` | `string` | No | Standard quantity |
+| `description` | `string` | No | Description of item |
+| `is_name_included_in_description` | `boolean` | No | To add the name of item in description |
+| `accounting_code_id` | `number` | No | Accounting code id |
+| `accounting_purchase_code_id` | `number` | No | Accounting purchase code id |
+| `accounting_analytic_code` | `string` | No | Accounting analytic code |
+| `is_archived` | `boolean` | No | Is item archived |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Item id |
+| `type` | `string \| null` | No | Item type |
+| `name` | `string \| null \| null` | No | Item name |
+| `reference` | `string \| null` | No | Item reference |
+| `reference_price` | `string \| null` | No | Item reference price &lt;br/&gt;&gt;This field is deprecated, refer to `is_reference_price_taxes_free` to use either `reference_price_taxes_inc` or `reference_price_taxes_exc` instead |
+| `reference_price_taxes_exc` | `string \| null` | No | Item's reference price excluding taxes |
+| `purchase_amount` | `string \| null` | No | Item's purchase price excluding taxes |
+| `reference_price_taxes_inc` | `string \| null` | No | Item's reference price including taxes |
+| `is_reference_price_taxes_free` | `boolean \| null` | No | Item is reference price has taxes free |
+| `tax_id` | `number \| null \| null` | No | Tax id |
+| `unit_id` | `number \| null \| null` | No | Unit id |
+| `category_id` | `number \| null` | No | Category id (only for product and service types) |
+| `price_excl_tax` | `string \| null` | No | Item's price excluding taxes &lt;br/&gt;&gt;This field is deprecated, base on `is_reference_price_taxes_free` to use either `reference_price_taxes_inc` or `reference_price_taxes_exc` instead |
+| `currency` | `string \| null \| null` | No | Currency code |
+| `standard_quantity` | `string \| null` | No | Standard quantity |
+| `description` | `string \| null \| null` | No | Description of item |
+| `is_name_included_in_description` | `boolean \| null` | No | To add the name of item in description |
+| `accounting_code_id` | `number \| null \| null` | No | Accounting code id |
+| `accounting_purchase_code_id` | `number \| null \| null` | No | Accounting purchase code id |
+| `accounting_analytic_code` | `string \| null \| null` | No | Accounting analytic code |
+| `is_archived` | `boolean \| null` | No | Status archived or not |
+| `is_declined` | `boolean \| null` | No | Item declined or not |
+| `is_einvoicing_compliant` | `boolean \| null` | No | Item is e-invoicing compliant or not |
+| `image` | `string \| null \| null` | No | URL of the default image of the item, null when the item has no image |
+
+
+
+---
+
+## createDeclinationsPriceExceptions
+
+`items.createDeclinationsPriceExceptions`
+
+Grant a price exception to a company or an individual on an item declination. A company or an individual can only be granted one exception per declination.
+
+**Risk:** `write`
+
+```ts
+await corsair.sellsy.api.items.createDeclinationsPriceExceptions({
+	id: 1,
+	declinationId: 1,
+	related: { type: 'company', id: 1 },
+	amount: 'example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Item id |
+| `declinationId` | `number` | Yes | Declination id |
+| `related` | `object` | Yes | Company or individual the exception is granted to. Only one exception can be granted to a given company or individual on an item, or on a declination |
+| `amount` | `string` | Yes | Exception unit amount, excluding taxes. The amount is converted when the rate category of the document includes taxes |
+
+<AccordionGroup>
+<Accordion title="related full type">
+
+```text
+{
+  type: company | individual,
+  id: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Unique ID |
+| `item_id` | `number \| null` | No | Item the exception applies to |
+| `declination_id` | `number \| null \| null` | No | Declination the exception applies to, null when it applies to the item itself |
+| `related` | `object \| null` | No | Company or individual the exception is granted to |
+| `amount` | `string \| null` | No | Exception unit amount, excluding taxes |
+
+<AccordionGroup>
+<Accordion title="related full type">
+
+```text
+{
+  type?: string | null,
+  id?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createPriceExceptions
+
+`items.createPriceExceptions`
+
+Grant a price exception to a company or an individual on an item itself, even when the item is declined. A company or an individual can only be granted one exception on the item.
+
+**Risk:** `write`
+
+```ts
+await corsair.sellsy.api.items.createPriceExceptions({
+	id: 1,
+	related: { type: 'company', id: 1 },
+	amount: 'example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Item id |
+| `related` | `object` | Yes | Company or individual the exception is granted to. Only one exception can be granted to a given company or individual on an item, or on a declination |
+| `amount` | `string` | Yes | Exception unit amount, excluding taxes. The amount is converted when the rate category of the document includes taxes |
+
+<AccordionGroup>
+<Accordion title="related full type">
+
+```text
+{
+  type: company | individual,
+  id: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Unique ID |
+| `item_id` | `number \| null` | No | Item the exception applies to |
+| `declination_id` | `number \| null \| null` | No | Declination the exception applies to, null when it applies to the item itself |
+| `related` | `object \| null` | No | Company or individual the exception is granted to |
+| `amount` | `string \| null` | No | Exception unit amount, excluding taxes |
+
+<AccordionGroup>
+<Accordion title="related full type">
+
+```text
+{
+  type?: string | null,
+  id?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`items.delete`
+
+Delete item in the connected Sellsy account.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sellsy.api.items.delete({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | ID of item |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Sellsy accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteDeclinationsPriceExceptions
+
+`items.deleteDeclinationsPriceExceptions`
+
+Revoke a price exception granted to a company or an individual on an item declination.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sellsy.api.items.deleteDeclinationsPriceExceptions({ id: 1, declinationId: 1, exceptionId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Item id |
+| `declinationId` | `number` | Yes | Declination id |
+| `exceptionId` | `number` | Yes | Price exception id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Sellsy accepted the call; it answered with no body. |
+
+
+
+---
+
+## deletePriceExceptions
+
+`items.deletePriceExceptions`
+
+Revoke a price exception granted to a company or an individual on an item itself.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sellsy.api.items.deletePriceExceptions({ id: 1, exceptionId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Item id |
+| `exceptionId` | `number` | Yes | Price exception id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Sellsy accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`items.get`
+
+Get an item in the connected Sellsy account.
+
+**Risk:** `read`
+
+```ts
+await corsair.sellsy.api.items.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | ID of item |
+| `embed` | `(proposals \| proposals_ids \| string)[]` | No | Example : `embed[]=proposals&embed[]=cf.1542` &lt;br /&gt; Additional object included in the result.&lt;br /&gt;&lt;br /&gt; Each embed object may require different oauth2 scopes than the main endpoint:&lt;br /&gt; - proposals, proposals_ids: `proposals.read`&lt;br /&gt; - cf.&#123;custom_field_id&#125; : `custom-fields.read` &lt;br /&gt; Custom fields are only available on `product` and `service` items.&lt;br /&gt; |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Item id |
+| `type` | `string \| null` | No | Item type |
+| `name` | `string \| null \| null` | No | Item name |
+| `reference` | `string \| null` | No | Item reference |
+| `reference_price` | `string \| null` | No | Item reference price &lt;br/&gt;&gt;This field is deprecated, refer to `is_reference_price_taxes_free` to use either `reference_price_taxes_inc` or `reference_price_taxes_exc` instead |
+| `reference_price_taxes_exc` | `string \| null` | No | Item's reference price excluding taxes |
+| `purchase_amount` | `string \| null` | No | Item's purchase price excluding taxes |
+| `reference_price_taxes_inc` | `string \| null` | No | Item's reference price including taxes |
+| `is_reference_price_taxes_free` | `boolean \| null` | No | Item is reference price has taxes free |
+| `tax_id` | `number \| null \| null` | No | Tax id |
+| `unit_id` | `number \| null \| null` | No | Unit id |
+| `category_id` | `number \| null` | No | Category id (only for product and service types) |
+| `price_excl_tax` | `string \| null` | No | Item's price excluding taxes &lt;br/&gt;&gt;This field is deprecated, base on `is_reference_price_taxes_free` to use either `reference_price_taxes_inc` or `reference_price_taxes_exc` instead |
+| `currency` | `string \| null \| null` | No | Currency code |
+| `standard_quantity` | `string \| null` | No | Standard quantity |
+| `description` | `string \| null \| null` | No | Description of item |
+| `is_name_included_in_description` | `boolean \| null` | No | To add the name of item in description |
+| `accounting_code_id` | `number \| null \| null` | No | Accounting code id |
+| `accounting_purchase_code_id` | `number \| null \| null` | No | Accounting purchase code id |
+| `accounting_analytic_code` | `string \| null \| null` | No | Accounting analytic code |
+| `is_archived` | `boolean \| null` | No | Status archived or not |
+| `is_declined` | `boolean \| null` | No | Item declined or not |
+| `is_einvoicing_compliant` | `boolean \| null` | No | Item is e-invoicing compliant or not |
+| `image` | `string \| null \| null` | No | URL of the default image of the item, null when the item has no image |
+| `_embed` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_embed full type">
+
+```text
+{
+  proposals?: number | null | null,
+  proposals_ids?: number[] | null | null,
+  custom_fields?: (
+    {
+      id?: number | null,
+      name?: string | null,
+      code?: string | null,
+      description?: string | null,
+      mandatory?: boolean | null,
+      rank?: number | null,
+      related_object?: string[] | null,
+      customfield_group?: {
+        id?: number | null,
+        name?: string | null,
+        code?: string | null,
+        open_by_default?: boolean | null
+      } | null,
+      show_on_pdf?: boolean | null,
+      type?: string | null,
+      parameters?: {
+        default_value?: string | null | null,
+        char_min?: number | null | null,
+        char_max?: number | null | null
+      } | null,
+      value?: string | null | null
+    } | {
+      id?: number | null,
+      name?: string | null,
+      code?: string | null,
+      description?: string | null,
+      mandatory?: boolean | null,
+      rank?: number | null,
+      related_object?: string[] | null,
+      customfield_group?: {
+        id?: number | null,
+        name?: string | null,
+        code?: string | null,
+        open_by_default?: boolean | null
+      } | null,
+      show_on_pdf?: boolean | null,
+      type?: string | null,
+      parameters?: {
+        default_value?: string | null | null,
+        char_min?: number | null | null,
+        char_max?: number | null | null
+      } | null,
+      value?: string | null | null
+    } | {
+      id?: number | null,
+      name?: string | null,
+      code?: string | null,
+      description?: string | null,
+      mandatory?: boolean | null,
+      rank?: number | null,
+      related_object?: string[] | null,
+      customfield_group?: {
+        id?: number | null,
+        name?: string | null,
+        code?: string | null,
+        open_by_default?: boolean | null
+      } | null,
+      show_on_pdf?: boolean | null,
+      type?: string | null,
+      parameters?: {
+        default_value?: string | null | null
+      } | null,
+      value?: string | null | null
+    } | {
+      id?: number | null,
+      name?: string | null,
+      code?: string | null,
+      description?: string | null,
+      mandatory?: boolean | null,
+      rank?: number | null,
+      related_object?: string[] | null,
+      customfield_group?: {
+        id?: number | null,
+        name?: string | null,
+        code?: string | null,
+        open_by_default?: boolean | null
+      } | null,
+      show_on_pdf?: boolean | null,
+      type?: string | null,
+      parameters?: {
+        default_value?: string | null | null
+      } | null,
+      value?: string | null | null
+    } | {
+      id?: number | null,
+      name?: string | null,
+      code?: string | null,
+      description?: string | null,
+      mandatory?: boolean | null,
+      rank?: number | null,
+      related_object?: string[] | null,
+      customfield_group?: {
+        id?: number | null,
+        name?: string | null,
+        code?: string | null,
+        open_by_default?: boolean | null
+      } | null,
+      show_on_pdf?: boolean | null,
+      type?: string | null,
+      parameters?: {
+        default_value?: string | null | null,
+        min_value?: string | null | null,
+        max_value?: string | null | null
+      } | null,
+      value?: string | null | null
+    } | {
+      id?: number | null,
+      name?: string | null,
+      code?: string | null,
+      description?: string | null,
+      mandatory?: boolean | null,
+      rank?: number | null,
+      related_object?: string[] | null,
+      customfield_group?: {
+        id?: number | null,
+        name?: string | null,
+        code?: string | null,
+        open_by_default?: boolean | null
+      } | null,
+      show_on_pdf?: boolean | null,
+      type?: string | null,
+      parameters?: {
+        min_date?: string | null | null,
+        max_date?: string | null | null
+      } | null,
+      value?: string | null | null
+    } | {
+      id?: number | null,
+      name?: string | null,
+      code?: string | null,
+      description?: string | null,
+      mandatory?: boolean | null,
+      rank?: number | null,
+      related_object?: string[] | null,
+      customfield_group?: {
+        id?: number | null,
+        name?: string | null,
+        code?: string | null,
+        open_by_default?: boolean | null
+      } | null,
+      show_on_pdf?: boolean | null,
+      type?: string | null,
+      parameters?: {
+        min_hour?: string | null | null,
+        max_hour?: string | null | null
+      } | null,
+      value?: string | null | null
+    } | {
+      id?: number | null,
+      name?: string | null,
+      code?: string | null,
+      description?: string | null,
+      mandatory?: boolean | null,
+      rank?: number | null,
+      related_object?: string[] | null,
+      customfield_group?: {
+        id?: number | null,
+        name?: string | null,
+        code?: string | null,
+        open_by_default?: boolean | null
+      } | null,
+      show_on_pdf?: boolean | null,
+      type?: string | null,
+      parameters?: {
+        default_value?: string | null | null,
+        min_value?: string | null | null,
+        max_value?: string | null | null,
+        currency?: string | null | null
+      } | null,
+      value?: {
+        amount?: string | null | null,
+        currency?: string | null | null
+      } | null
+    } | {
+      id?: number | null,
+      name?: string | null,
+      code?: string | null,
+      description?: string | null,
+      mandatory?: boolean | null,
+      rank?: number | null,
+      related_object?: string[] | null,
+      customfield_group?: {
+        id?: number | null,
+        name?: string | null,
+        code?: string | null,
+        open_by_default?: boolean | null
+      } | null,
+      show_on_pdf?: boolean | null,
+      type?: string | null,
+      parameters?: {
+        default_value?: string | null | null,
+        min_value?: string | null | null,
+        max_value?: string | null | null,
+        unit?: string | null | null
+      } | null,
+      value?: {
+        number?: string | null | null,
+        unit_id?: number | null | null
+      } | null
+    } | {
+      id?: number | null,
+      name?: string | null,
+      code?: string | null,
+      description?: string | null,
+      mandatory?: boolean | null,
+      rank?: number | null,
+      related_object?: string[] | null,
+      customfield_group?: {
+        id?: number | null,
+        name?: string | null,
+        code?: string | null,
+        open_by_default?: boolean | null
+      } | null,
+      show_on_pdf?: boolean | null,
+      type?: string | null,
+      parameters?: {
+        items?: {
+          id?: number | null,
+          label?: string | null,
+          checked?: boolean | null,
+          rank?: number | null
+        }[] | null
+      } | null,
+      value?: number | null | null
+    } | {
+      id?: number | null,
+      name?: string | null,
+      code?: string | null,
+      description?: string | null,
+      mandatory?: boolean | null,
+      rank?: number | null,
+      related_object?: string[] | null,
+      customfield_group?: {
+        id?: number | null,
+        name?: string | null,
+        code?: string | null,
+        open_by_default?: boolean | null
+      } | null,
+      show_on_pdf?: boolean | null,
+      type?: string | null,
+      parameters?: {
+        items?: {
+          id?: number | null,
+          label?: string | null,
+          checked?: boolean | null,
+          rank?: number | null
+        }[] | null
+      } | null,
+      value?: number | null | null
+    } | {
+      id?: number | null,
+      name?: string | null,
+      code?: string | null,
+      description?: string | null,
+      mandatory?: boolean | null,
+      rank?: number | null,
+      related_object?: string[] | null,
+      customfield_group?: {
+        id?: number | null,
+        name?: string | null,
+        code?: string | null,
+        open_by_default?: boolean | null
+      } | null,
+      show_on_pdf?: boolean | null,
+      type?: string | null,
+      parameters?: {
+        min?: number | null | null,
+        max?: number | null | null,
+        items?: {
+          id?: number | null,
+          label?: string | null,
+          checked?: boolean | null,
+          rank?: number | null
+        }[] | null
+      } | null,
+      value?: number[] | null | null
+    } | {
+      id?: number | null,
+      name?: string | null,
+      code?: string | null,
+      description?: string | null,
+      mandatory?: boolean | null,
+      rank?: number | null,
+      related_object?: string[] | null,
+      customfield_group?: {
+        id?: number | null,
+        name?: string | null,
+        code?: string | null,
+        open_by_default?: boolean | null
+      } | null,
+      show_on_pdf?: boolean | null,
+      type?: string | null,
+      parameters?: {
+        default_value?: boolean | null | null
+      } | null,
+      value?: boolean | null | null
+    } | {
+      id?: number | null,
+      name?: string | null,
+      code?: string | null,
+      description?: string | null,
+      mandatory?: boolean | null,
+      rank?: number | null,
+      related_object?: string[] | null,
+      customfield_group?: {
+        id?: number | null,
+        name?: string | null,
+        code?: string | null,
+        open_by_default?: boolean | null
+      } | null,
+      show_on_pdf?: boolean | null,
+      type?: string | null,
+      parameters?: {
+        number_of_values?: number | null,
+        client?: boolean | null,
+        prospect?: boolean | null,
+        supplier?: boolean | null,
+        address_on_pdf?: boolean | null,
+        email_on_pdf?: boolean | null,
+        phone_on_pdf?: boolean | null,
+        mobile_on_pdf?: boolean | null
+      } | null,
+      value?: {
+        type?: string | null,
+        id?: number | null
+      }[] | null | null,
+      _embed?: {
+        value_details?: (
+          {
+            id?: number | null,
+            name?: string | null,
+            type?: string | null
+          } | {
+            id?: number | null,
+            first_name?: string | null,
+            last_name?: string | null,
+            type?: string | null
+          }
+        )[] | null
+      } | null
+    } | {
+      id?: number | null,
+      name?: string | null,
+      code?: string | null,
+      description?: string | null,
+      mandatory?: boolean | null,
+      rank?: number | null,
+      related_object?: string[] | null,
+      customfield_group?: {
+        id?: number | null,
+        name?: string | null,
+        code?: string | null,
+        open_by_default?: boolean | null
+      } | null,
+      show_on_pdf?: boolean | null,
+      type?: string | null,
+      parameters?: {
+        number_of_values?: number | null,
+        address_on_pdf?: boolean | null,
+        email_on_pdf?: boolean | null,
+        phone_on_pdf?: boolean | null,
+        mobile_on_pdf?: boolean | null
+      } | null,
+      value?: number[] | null | null,
+      _embed?: {
+        value_details?: {
+          id?: number | null,
+          first_name?: string | null,
+          last_name?: string | null
+        }[] | null
+      } | null
+    } | {
+      id?: number | null,
+      name?: string | null,
+      code?: string | null,
+      description?: string | null,
+      mandatory?: boolean | null,
+      rank?: number | null,
+      related_object?: string[] | null,
+      customfield_group?: {
+        id?: number | null,
+        name?: string | null,
+        code?: string | null,
+        open_by_default?: boolean | null
+      } | null,
+      show_on_pdf?: boolean | null,
+      type?: string | null,
+      parameters?: {
+        number_of_values?: number | null,
+        email_on_pdf?: boolean | null,
+        phone_on_pdf?: boolean | null,
+        mobile_on_pdf?: boolean | null
+      } | null,
+      value?: number[] | null | null,
+      _embed?: {
+        value_details?: {
+          id?: number | null,
+          first_name?: string | null,
+          last_name?: string | null
+        }[] | null
+      } | null
+    } | {
+      id?: number | null,
+      name?: string | null,
+      code?: string | null,
+      description?: string | null,
+      mandatory?: boolean | null,
+      rank?: number | null,
+      related_object?: string[] | null,
+      customfield_group?: {
+        id?: number | null,
+        name?: string | null,
+        code?: string | null,
+        open_by_default?: boolean | null
+      } | null,
+      show_on_pdf?: boolean | null,
+      type?: string | null,
+      parameters?: {
+        number_of_values?: number | null,
+        product?: boolean | null,
+        service?: boolean | null
+      } | null,
+      value?: number[] | null | null,
+      _embed?: {
+        value_details?: {
+          id?: number | null,
+          number?: string | null,
+          name?: string | null | null
+        }[] | null
+      } | null
+    }
+  )[] | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCustomFields
+
+`items.getCustomFields`
+
+Get list of custom fields for an item. Only `product` and `service` items can hold custom fields, the endpoint answers a 404 for `packaging` and `shipping` items.
+
+**Risk:** `read`
+
+```ts
+await corsair.sellsy.api.items.getCustomFields({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | ID of item |
+| `order` | `id` | No | The order field |
+| `direction` | `asc \| desc` | No | The order direction |
+| `limit` | `number` | No | The pagination limit |
+| `offset` | `number \| string` | No | The pagination offset |
+| `field` | `string[]` | No | Filters the fields returned in the response &lt;br /&gt;&lt;br /&gt; Example:&lt;br /&gt; - `field[]=id`: Return the `id` field&lt;br /&gt; - `field[]=address.id`: Return the `id` field of the `address` object&lt;br /&gt; - `field[]=addresses[].id`: Return the `id` field of the `address` objects&lt;br /&gt; &lt;br&gt; On endpoints that implement the `embed` query parameter, if you specified embeds in your call, you will need to request the `_embed` field as well.&lt;br&gt; Example:&lt;br&gt; - `field[]=_embed`: Return all fields from all requested embeds&lt;br&gt; - `field[]=_embed.address`: Return all fields from the `address` embed&lt;br&gt; - `field[]=_embed.company.name`: Return the `name` field from the `company` embed&lt;br&gt; |
+| `embed` | `value_details[]` | No | Additional object included in the result.&lt;br /&gt;&lt;br /&gt; Each embed object may require different oauth2 scopes than the main endpoint.&lt;br /&gt; value_details will add extra data for custom field of the following types:&lt;br /&gt; - Client/Prospect/Supplier (scope `companies.read`, `individuals.read`)&lt;br /&gt; - Contact (scope `contacts.read`)&lt;br /&gt; - Staff member (scope `staffs.read`)&lt;br /&gt; - Products/services (scope `items.read`)&lt;br /&gt; |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pagination` | `object \| null` | No | The pagination |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  limit?: number | null,
+  total?: number | null,
+  count?: number | null,
+  offset?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+(
+  {
+    id?: number | null,
+    name?: string | null,
+    code?: string | null,
+    description?: string | null,
+    mandatory?: boolean | null,
+    rank?: number | null,
+    related_object?: string[] | null,
+    customfield_group?: {
+      id?: number | null,
+      name?: string | null,
+      code?: string | null,
+      open_by_default?: boolean | null
+    } | null,
+    show_on_pdf?: boolean | null,
+    type?: string | null,
+    parameters?: {
+      default_value?: string | null | null,
+      char_min?: number | null | null,
+      char_max?: number | null | null
+    } | null,
+    value?: string | null | null
+  } | {
+    id?: number | null,
+    name?: string | null,
+    code?: string | null,
+    description?: string | null,
+    mandatory?: boolean | null,
+    rank?: number | null,
+    related_object?: string[] | null,
+    customfield_group?: {
+      id?: number | null,
+      name?: string | null,
+      code?: string | null,
+      open_by_default?: boolean | null
+    } | null,
+    show_on_pdf?: boolean | null,
+    type?: string | null,
+    parameters?: {
+      default_value?: string | null | null,
+      char_min?: number | null | null,
+      char_max?: number | null | null
+    } | null,
+    value?: string | null | null
+  } | {
+    id?: number | null,
+    name?: string | null,
+    code?: string | null,
+    description?: string | null,
+    mandatory?: boolean | null,
+    rank?: number | null,
+    related_object?: string[] | null,
+    customfield_group?: {
+      id?: number | null,
+      name?: string | null,
+      code?: string | null,
+      open_by_default?: boolean | null
+    } | null,
+    show_on_pdf?: boolean | null,
+    type?: string | null,
+    parameters?: {
+      default_value?: string | null | null
+    } | null,
+    value?: string | null | null
+  } | {
+    id?: number | null,
+    name?: string | null,
+    code?: string | null,
+    description?: string | null,
+    mandatory?: boolean | null,
+    rank?: number | null,
+    related_object?: string[] | null,
+    customfield_group?: {
+      id?: number | null,
+      name?: string | null,
+      code?: string | null,
+      open_by_default?: boolean | null
+    } | null,
+    show_on_pdf?: boolean | null,
+    type?: string | null,
+    parameters?: {
+      default_value?: string | null | null
+    } | null,
+    value?: string | null | null
+  } | {
+    id?: number | null,
+    name?: string | null,
+    code?: string | null,
+    description?: string | null,
+    mandatory?: boolean | null,
+    rank?: number | null,
+    related_object?: string[] | null,
+    customfield_group?: {
+      id?: number | null,
+      name?: string | null,
+      code?: string | null,
+      open_by_default?: boolean | null
+    } | null,
+    show_on_pdf?: boolean | null,
+    type?: string | null,
+    parameters?: {
+      default_value?: string | null | null,
+      min_value?: string | null | null,
+      max_value?: string | null | null
+    } | null,
+    value?: string | null | null
+  } | {
+    id?: number | null,
+    name?: string | null,
+    code?: string | null,
+    description?: string | null,
+    mandatory?: boolean | null,
+    rank?: number | null,
+    related_object?: string[] | null,
+    customfield_group?: {
+      id?: number | null,
+      name?: string | null,
+      code?: string | null,
+      open_by_default?: boolean | null
+    } | null,
+    show_on_pdf?: boolean | null,
+    type?: string | null,
+    parameters?: {
+      min_date?: string | null | null,
+      max_date?: string | null | null
+    } | null,
+    value?: string | null | null
+  } | {
+    id?: number | null,
+    name?: string | null,
+    code?: string | null,
+    description?: string | null,
+    mandatory?: boolean | null,
+    rank?: number | null,
+    related_object?: string[] | null,
+    customfield_group?: {
+      id?: number | null,
+      name?: string | null,
+      code?: string | null,
+      open_by_default?: boolean | null
+    } | null,
+    show_on_pdf?: boolean | null,
+    type?: string | null,
+    parameters?: {
+      min_hour?: string | null | null,
+      max_hour?: string | null | null
+    } | null,
+    value?: string | null | null
+  } | {
+    id?: number | null,
+    name?: string | null,
+    code?: string | null,
+    description?: string | null,
+    mandatory?: boolean | null,
+    rank?: number | null,
+    related_object?: string[] | null,
+    customfield_group?: {
+      id?: number | null,
+      name?: string | null,
+      code?: string | null,
+      open_by_default?: boolean | null
+    } | null,
+    show_on_pdf?: boolean | null,
+    type?: string | null,
+    parameters?: {
+      default_value?: string | null | null,
+      min_value?: string | null | null,
+      max_value?: string | null | null,
+      currency?: string | null | null
+    } | null,
+    value?: {
+      amount?: string | null | null,
+      currency?: string | null | null
+    } | null
+  } | {
+    id?: number | null,
+    name?: string | null,
+    code?: string | null,
+    description?: string | null,
+    mandatory?: boolean | null,
+    rank?: number | null,
+    related_object?: string[] | null,
+    customfield_group?: {
+      id?: number | null,
+      name?: string | null,
+      code?: string | null,
+      open_by_default?: boolean | null
+    } | null,
+    show_on_pdf?: boolean | null,
+    type?: string | null,
+    parameters?: {
+      default_value?: string | null | null,
+      min_value?: string | null | null,
+      max_value?: string | null | null,
+      unit?: string | null | null
+    } | null,
+    value?: {
+      number?: string | null | null,
+      unit_id?: number | null | null
+    } | null
+  } | {
+    id?: number | null,
+    name?: string | null,
+    code?: string | null,
+    description?: string | null,
+    mandatory?: boolean | null,
+    rank?: number | null,
+    related_object?: string[] | null,
+    customfield_group?: {
+      id?: number | null,
+      name?: string | null,
+      code?: string | null,
+      open_by_default?: boolean | null
+    } | null,
+    show_on_pdf?: boolean | null,
+    type?: string | null,
+    parameters?: {
+      items?: {
+        id?: number | null,
+        label?: string | null,
+        checked?: boolean | null,
+        rank?: number | null
+      }[] | null
+    } | null,
+    value?: number | null | null
+  } | {
+    id?: number | null,
+    name?: string | null,
+    code?: string | null,
+    description?: string | null,
+    mandatory?: boolean | null,
+    rank?: number | null,
+    related_object?: string[] | null,
+    customfield_group?: {
+      id?: number | null,
+      name?: string | null,
+      code?: string | null,
+      open_by_default?: boolean | null
+    } | null,
+    show_on_pdf?: boolean | null,
+    type?: string | null,
+    parameters?: {
+      items?: {
+        id?: number | null,
+        label?: string | null,
+        checked?: boolean | null,
+        rank?: number | null
+      }[] | null
+    } | null,
+    value?: number | null | null
+  } | {
+    id?: number | null,
+    name?: string | null,
+    code?: string | null,
+    description?: string | null,
+    mandatory?: boolean | null,
+    rank?: number | null,
+    related_object?: string[] | null,
+    customfield_group?: {
+      id?: number | null,
+      name?: string | null,
+      code?: string | null,
+      open_by_default?: boolean | null
+    } | null,
+    show_on_pdf?: boolean | null,
+    type?: string | null,
+    parameters?: {
+      min?: number | null | null,
+      max?: number | null | null,
+      items?: {
+        id?: number | null,
+        label?: string | null,
+        checked?: boolean | null,
+        rank?: number | null
+      }[] | null
+    } | null,
+    value?: number[] | null | null
+  } | {
+    id?: number | null,
+    name?: string | null,
+    code?: string | null,
+    description?: string | null,
+    mandatory?: boolean | null,
+    rank?: number | null,
+    related_object?: string[] | null,
+    customfield_group?: {
+      id?: number | null,
+      name?: string | null,
+      code?: string | null,
+      open_by_default?: boolean | null
+    } | null,
+    show_on_pdf?: boolean | null,
+    type?: string | null,
+    parameters?: {
+      default_value?: boolean | null | null
+    } | null,
+    value?: boolean | null | null
+  } | {
+    id?: number | null,
+    name?: string | null,
+    code?: string | null,
+    description?: string | null,
+    mandatory?: boolean | null,
+    rank?: number | null,
+    related_object?: string[] | null,
+    customfield_group?: {
+      id?: number | null,
+      name?: string | null,
+      code?: string | null,
+      open_by_default?: boolean | null
+    } | null,
+    show_on_pdf?: boolean | null,
+    type?: string | null,
+    parameters?: {
+      number_of_values?: number | null,
+      client?: boolean | null,
+      prospect?: boolean | null,
+      supplier?: boolean | null,
+      address_on_pdf?: boolean | null,
+      email_on_pdf?: boolean | null,
+      phone_on_pdf?: boolean | null,
+      mobile_on_pdf?: boolean | null
+    } | null,
+    value?: {
+      type?: string | null,
+      id?: number | null
+    }[] | null | null,
+    _embed?: {
+      value_details?: (
+        {
+          id?: number | null,
+          name?: string | null,
+          type?: string | null
+        } | {
+          id?: number | null,
+          first_name?: string | null,
+          last_name?: string | null,
+          type?: string | null
+        }
+      )[] | null
+    } | null
+  } | {
+    id?: number | null,
+    name?: string | null,
+    code?: string | null,
+    description?: string | null,
+    mandatory?: boolean | null,
+    rank?: number | null,
+    related_object?: string[] | null,
+    customfield_group?: {
+      id?: number | null,
+      name?: string | null,
+      code?: string | null,
+      open_by_default?: boolean | null
+    } | null,
+    show_on_pdf?: boolean | null,
+    type?: string | null,
+    parameters?: {
+      number_of_values?: number | null,
+      address_on_pdf?: boolean | null,
+      email_on_pdf?: boolean | null,
+      phone_on_pdf?: boolean | null,
+      mobile_on_pdf?: boolean | null
+    } | null,
+    value?: number[] | null | null,
+    _embed?: {
+      value_details?: {
+        id?: number | null,
+        first_name?: string | null,
+        last_name?: string | null
+      }[] | null
+    } | null
+  } | {
+    id?: number | null,
+    name?: string | null,
+    code?: string | null,
+    description?: string | null,
+    mandatory?: boolean | null,
+    rank?: number | null,
+    related_object?: string[] | null,
+    customfield_group?: {
+      id?: number | null,
+      name?: string | null,
+      code?: string | null,
+      open_by_default?: boolean | null
+    } | null,
+    show_on_pdf?: boolean | null,
+    type?: string | null,
+    parameters?: {
+      number_of_values?: number | null,
+      email_on_pdf?: boolean | null,
+      phone_on_pdf?: boolean | null,
+      mobile_on_pdf?: boolean | null
+    } | null,
+    value?: number[] | null | null,
+    _embed?: {
+      value_details?: {
+        id?: number | null,
+        first_name?: string | null,
+        last_name?: string | null
+      }[] | null
+    } | null
+  } | {
+    id?: number | null,
+    name?: string | null,
+    code?: string | null,
+    description?: string | null,
+    mandatory?: boolean | null,
+    rank?: number | null,
+    related_object?: string[] | null,
+    customfield_group?: {
+      id?: number | null,
+      name?: string | null,
+      code?: string | null,
+      open_by_default?: boolean | null
+    } | null,
+    show_on_pdf?: boolean | null,
+    type?: string | null,
+    parameters?: {
+      number_of_values?: number | null,
+      product?: boolean | null,
+      service?: boolean | null
+    } | null,
+    value?: number[] | null | null,
+    _embed?: {
+      value_details?: {
+        id?: number | null,
+        number?: string | null,
+        name?: string | null | null
+      }[] | null
+    } | null
+  }
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDeclinations
+
+`items.getDeclinations`
+
+Get the declination's list.
+
+**Risk:** `read`
+
+```ts
+await corsair.sellsy.api.items.getDeclinations({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | ID of item |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pagination` | `object \| null` | No | The pagination |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  limit?: number | null,
+  total?: number | null,
+  count?: number | null,
+  offset?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  reference?: string | null,
+  item_id?: number | null,
+  tax_id?: number | null,
+  description?: string | null,
+  purchase_amount?: string | null,
+  is_name_included_in_description?: boolean | null,
+  currency?: string | null | null,
+  reference_price_taxes_exc?: string | null,
+  is_einvoicing_compliant?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDeclinationsPriceExceptions
+
+`items.getDeclinationsPriceExceptions`
+
+Get the list of the price exceptions granted to companies or individuals on an item declination.
+
+**Risk:** `read`
+
+```ts
+await corsair.sellsy.api.items.getDeclinationsPriceExceptions({ id: 1, declinationId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Item id |
+| `declinationId` | `number` | Yes | Declination id |
+| `limit` | `number` | No | The pagination limit |
+| `offset` | `number \| string` | No | The pagination offset |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pagination` | `object \| null` | No | The pagination |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  limit?: number | null,
+  total?: number | null,
+  count?: number | null,
+  offset?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  item_id?: number | null,
+  declination_id?: number | null | null,
+  related?: {
+    type?: string | null,
+    id?: number | null
+  } | null,
+  amount?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDeclinationsPrices
+
+`items.getDeclinationsPrices`
+
+Get prices list for an item declination.
+
+**Risk:** `read`
+
+```ts
+await corsair.sellsy.api.items.getDeclinationsPrices({ id: 1, declinationId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Item id |
+| `declinationId` | `number` | Yes | Declination id |
+| `limit` | `number` | No | The pagination limit |
+| `offset` | `number \| string` | No | The pagination offset |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pagination` | `object \| null` | No | The pagination |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  limit?: number | null,
+  total?: number | null,
+  count?: number | null,
+  offset?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  rate_category_id?: number | null,
+  amount_excl_tax?: string | null,
+  amount_incl_tax?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getFavouriteFilters
+
+`items.getFavouriteFilters`
+
+List favourite filters for faster access to specific items &gt; Favourite filters can be applied directly to item search endpoints This route is available in open beta. Please note that its specifications are potentially subject to significant and breaking changes in the coming weeks.
+
+**Risk:** `read`
+
+```ts
+await corsair.sellsy.api.items.getFavouriteFilters({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order` | `name \| id` | No | The order field |
+| `direction` | `asc \| desc` | No | The order direction |
+| `limit` | `number` | No | The pagination limit |
+| `offset` | `number \| string` | No | The pagination offset |
+| `field` | `string[]` | No | Filters the fields returned in the response &lt;br /&gt;&lt;br /&gt; Example:&lt;br /&gt; - `field[]=id`: Return the `id` field&lt;br /&gt; - `field[]=address.id`: Return the `id` field of the `address` object&lt;br /&gt; - `field[]=addresses[].id`: Return the `id` field of the `address` objects&lt;br /&gt; &lt;br&gt; On endpoints that implement the `embed` query parameter, if you specified embeds in your call, you will need to request the `_embed` field as well.&lt;br&gt; Example:&lt;br&gt; - `field[]=_embed`: Return all fields from all requested embeds&lt;br&gt; - `field[]=_embed.address`: Return all fields from the `address` embed&lt;br&gt; - `field[]=_embed.company.name`: Return the `name` field from the `company` embed&lt;br&gt; |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pagination` | `object \| null` | No | The pagination |
+| `data` | `object[] \| null` | No | Favourite filters for entity |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  limit?: number | null,
+  total?: number | null,
+  count?: number | null,
+  offset?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  type?: string | null,
+  id?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPriceExceptions
+
+`items.getPriceExceptions`
+
+Get the list of the price exceptions granted to companies or individuals on an item itself. The exceptions granted on its declinations are listed by the declination endpoint.
+
+**Risk:** `read`
+
+```ts
+await corsair.sellsy.api.items.getPriceExceptions({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Item id |
+| `limit` | `number` | No | The pagination limit |
+| `offset` | `number \| string` | No | The pagination offset |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pagination` | `object \| null` | No | The pagination |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  limit?: number | null,
+  total?: number | null,
+  count?: number | null,
+  offset?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  item_id?: number | null,
+  declination_id?: number | null | null,
+  related?: {
+    type?: string | null,
+    id?: number | null
+  } | null,
+  amount?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPrices
+
+`items.getPrices`
+
+Get prices list for an item.
+
+**Risk:** `read`
+
+```ts
+await corsair.sellsy.api.items.getPrices({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | ID of item |
+| `limit` | `number` | No | The pagination limit |
+| `offset` | `number \| string` | No | The pagination offset |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pagination` | `object \| null` | No | The pagination |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  limit?: number | null,
+  total?: number | null,
+  count?: number | null,
+  offset?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  rate_category_id?: number | null,
+  amount_excl_tax?: string | null,
+  amount_incl_tax?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`items.list`
+
+Items List in the connected Sellsy account.
+
+**Risk:** `read`
+
+```ts
+await corsair.sellsy.api.items.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `direction` | `asc \| desc` | No | The order direction |
+| `limit` | `number` | No | The pagination limit |
+| `offset` | `number \| string` | No | The pagination offset |
+| `field` | `string[]` | No | Filters the fields returned in the response &lt;br /&gt;&lt;br /&gt; Example:&lt;br /&gt; - `field[]=id`: Return the `id` field&lt;br /&gt; - `field[]=address.id`: Return the `id` field of the `address` object&lt;br /&gt; - `field[]=addresses[].id`: Return the `id` field of the `address` objects&lt;br /&gt; &lt;br&gt; On endpoints that implement the `embed` query parameter, if you specified embeds in your call, you will need to request the `_embed` field as well.&lt;br&gt; Example:&lt;br&gt; - `field[]=_embed`: Return all fields from all requested embeds&lt;br&gt; - `field[]=_embed.address`: Return all fields from the `address` embed&lt;br&gt; - `field[]=_embed.company.name`: Return the `name` field from the `company` embed&lt;br&gt; |
+| `order` | `id \| created_at` | No | Order field |
+| `embed` | `(proposals \| proposals_ids \| string)[]` | No | Example : `embed[]=proposals&embed[]=cf.1542` &lt;br /&gt; Additional object included in the result.&lt;br /&gt;&lt;br /&gt; Each embed object may require different oauth2 scopes than the main endpoint:&lt;br /&gt; - proposals, proposals_ids: `proposals.read`&lt;br /&gt; - cf.&#123;custom_field_id&#125; : `custom-fields.read` &lt;br /&gt; Custom fields are only available on `product` and `service` items.&lt;br /&gt; |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pagination` | `object \| null` | No | The pagination |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  limit?: number | null,
+  total?: number | null,
+  count?: number | null,
+  offset?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  type?: string | null,
+  name?: string | null | null,
+  reference?: string | null,
+  reference_price?: string | null,
+  reference_price_taxes_exc?: string | null,
+  purchase_amount?: string | null,
+  reference_price_taxes_inc?: string | null,
+  is_reference_price_taxes_free?: boolean | null,
+  tax_id?: number | null | null,
+  unit_id?: number | null | null,
+  category_id?: number | null,
+  price_excl_tax?: string | null,
+  currency?: string | null | null,
+  standard_quantity?: string | null,
+  description?: string | null | null,
+  is_name_included_in_description?: boolean | null,
+  accounting_code_id?: number | null | null,
+  accounting_purchase_code_id?: number | null | null,
+  accounting_analytic_code?: string | null | null,
+  is_archived?: boolean | null,
+  is_declined?: boolean | null,
+  is_einvoicing_compliant?: boolean | null,
+  image?: string | null | null,
+  _embed?: {
+    proposals?: number | null | null,
+    proposals_ids?: number[] | null | null,
+    custom_fields?: (
+      {
+        id?: number | null,
+        name?: string | null,
+        code?: string | null,
+        description?: string | null,
+        mandatory?: boolean | null,
+        rank?: number | null,
+        related_object?: string[] | null,
+        customfield_group?: {
+          id?: number | null,
+          name?: string | null,
+          code?: string | null,
+          open_by_default?: boolean | null
+        } | null,
+        show_on_pdf?: boolean | null,
+        type?: string | null,
+        parameters?: {
+          default_value?: string | null | null,
+          char_min?: number | null | null,
+          char_max?: number | null | null
+        } | null,
+        value?: string | null | null
+      } | {
+        id?: number | null,
+        name?: string | null,
+        code?: string | null,
+        description?: string | null,
+        mandatory?: boolean | null,
+        rank?: number | null,
+        related_object?: string[] | null,
+        customfield_group?: {
+          id?: number | null,
+          name?: string | null,
+          code?: string | null,
+          open_by_default?: boolean | null
+        } | null,
+        show_on_pdf?: boolean | null,
+        type?: string | null,
+        parameters?: {
+          default_value?: string | null | null,
+          char_min?: number | null | null,
+          char_max?: number | null | null
+        } | null,
+        value?: string | null | null
+      } | {
+        id?: number | null,
+        name?: string | null,
+        code?: string | null,
+        description?: string | null,
+        mandatory?: boolean | null,
+        rank?: number | null,
+        related_object?: string[] | null,
+        customfield_group?: {
+          id?: number | null,
+          name?: string | null,
+          code?: string | null,
+          open_by_default?: boolean | null
+        } | null,
+        show_on_pdf?: boolean | null,
+        type?: string | null,
+        parameters?: {
+          default_value?: string | null | null
+        } | null,
+        value?: string | null | null
+      } | {
+        id?: number | null,
+        name?: string | null,
+        code?: string | null,
+        description?: string | null,
+        mandatory?: boolean | null,
+        rank?: number | null,
+        related_object?: string[] | null,
+        customfield_group?: {
+          id?: number | null,
+          name?: string | null,
+          code?: string | null,
+          open_by_default?: boolean | null
+        } | null,
+        show_on_pdf?: boolean | null,
+        type?: string | null,
+        parameters?: {
+          default_value?: string | null | null
+        } | null,
+        value?: string | null | null
+      } | {
+        id?: number | null,
+        name?: string | null,
+        code?: string | null,
+        description?: string | null,
+        mandatory?: boolean | null,
+        rank?: number | null,
+        related_object?: string[] | null,
+        customfield_group?: {
+          id?: number | null,
+          name?: string | null,
+          code?: string | null,
+          open_by_default?: boolean | null
+        } | null,
+        show_on_pdf?: boolean | null,
+        type?: string | null,
+        parameters?: {
+          default_value?: string | null | null,
+          min_value?: string | null | null,
+          max_value?: string | null | null
+        } | null,
+        value?: string | null | null
+      } | {
+        id?: number | null,
+        name?: string | null,
+        code?: string | null,
+        description?: string | null,
+        mandatory?: boolean | null,
+        rank?: number | null,
+        related_object?: string[] | null,
+        customfield_group?: {
+          id?: number | null,
+          name?: string | null,
+          code?: string | null,
+          open_by_default?: boolean | null
+        } | null,
+        show_on_pdf?: boolean | null,
+        type?: string | null,
+        parameters?: {
+          min_date?: string | null | null,
+          max_date?: string | null | null
+        } | null,
+        value?: string | null | null
+      } | {
+        id?: number | null,
+        name?: string | null,
+        code?: string | null,
+        description?: string | null,
+        mandatory?: boolean | null,
+        rank?: number | null,
+        related_object?: string[] | null,
+        customfield_group?: {
+          id?: number | null,
+          name?: string | null,
+          code?: string | null,
+          open_by_default?: boolean | null
+        } | null,
+        show_on_pdf?: boolean | null,
+        type?: string | null,
+        parameters?: {
+          min_hour?: string | null | null,
+          max_hour?: string | null | null
+        } | null,
+        value?: string | null | null
+      } | {
+        id?: number | null,
+        name?: string | null,
+        code?: string | null,
+        description?: string | null,
+        mandatory?: boolean | null,
+        rank?: number | null,
+        related_object?: string[] | null,
+        customfield_group?: {
+          id?: number | null,
+          name?: string | null,
+          code?: string | null,
+          open_by_default?: boolean | null
+        } | null,
+        show_on_pdf?: boolean | null,
+        type?: string | null,
+        parameters?: {
+          default_value?: string | null | null,
+          min_value?: string | null | null,
+          max_value?: string | null | null,
+          currency?: string | null | null
+        } | null,
+        value?: {
+          amount?: string | null | null,
+          currency?: string | null | null
+        } | null
+      } | {
+        id?: number | null,
+        name?: string | null,
+        code?: string | null,
+        description?: string | null,
+        mandatory?: boolean | null,
+        rank?: number | null,
+        related_object?: string[] | null,
+        customfield_group?: {
+          id?: number | null,
+          name?: string | null,
+          code?: string | null,
+          open_by_default?: boolean | null
+        } | null,
+        show_on_pdf?: boolean | null,
+        type?: string | null,
+        parameters?: {
+          default_value?: string | null | null,
+          min_value?: string | null | null,
+          max_value?: string | null | null,
+          unit?: string | null | null
+        } | null,
+        value?: {
+          number?: string | null | null,
+          unit_id?: number | null | null
+        } | null
+      } | {
+        id?: number | null,
+        name?: string | null,
+        code?: string | null,
+        description?: string | null,
+        mandatory?: boolean | null,
+        rank?: number | null,
+        related_object?: string[] | null,
+        customfield_group?: {
+          id?: number | null,
+          name?: string | null,
+          code?: string | null,
+          open_by_default?: boolean | null
+        } | null,
+        show_on_pdf?: boolean | null,
+        type?: string | null,
+        parameters?: {
+          items?: {
+            id?: number | null,
+            label?: string | null,
+            checked?: boolean | null,
+            rank?: number | null
+          }[] | null
+        } | null,
+        value?: number | null | null
+      } | {
+        id?: number | null,
+        name?: string | null,
+        code?: string | null,
+        description?: string | null,
+        mandatory?: boolean | null,
+        rank?: number | null,
+        related_object?: string[] | null,
+        customfield_group?: {
+          id?: number | null,
+          name?: string | null,
+          code?: string | null,
+          open_by_default?: boolean | null
+        } | null,
+        show_on_pdf?: boolean | null,
+        type?: string | null,
+        parameters?: {
+          items?: {
+            id?: number | null,
+            label?: string | null,
+            checked?: boolean | null,
+            rank?: number | null
+          }[] | null
+        } | null,
+        value?: number | null | null
+      } | {
+        id?: number | null,
+        name?: string | null,
+        code?: string | null,
+        description?: string | null,
+        mandatory?: boolean | null,
+        rank?: number | null,
+        related_object?: string[] | null,
+        customfield_group?: {
+          id?: number | null,
+          name?: string | null,
+          code?: string | null,
+          open_by_default?: boolean | null
+        } | null,
+        show_on_pdf?: boolean | null,
+        type?: string | null,
+        parameters?: {
+          min?: number | null | null,
+          max?: number | null | null,
+          items?: {
+            id?: number | null,
+            label?: string | null,
+            checked?: boolean | null,
+            rank?: number | null
+          }[] | null
+        } | null,
+        value?: number[] | null | null
+      } | {
+        id?: number | null,
+        name?: string | null,
+        code?: string | null,
+        description?: string | null,
+        mandatory?: boolean | null,
+        rank?: number | null,
+        related_object?: string[] | null,
+        customfield_group?: {
+          id?: number | null,
+          name?: string | null,
+          code?: string | null,
+          open_by_default?: boolean | null
+        } | null,
+        show_on_pdf?: boolean | null,
+        type?: string | null,
+        parameters?: {
+          default_value?: boolean | null | null
+        } | null,
+        value?: boolean | null | null
+      } | {
+        id?: number | null,
+        name?: string | null,
+        code?: string | null,
+        description?: string | null,
+        mandatory?: boolean | null,
+        rank?: number | null,
+        related_object?: string[] | null,
+        customfield_group?: {
+          id?: number | null,
+          name?: string | null,
+          code?: string | null,
+          open_by_default?: boolean | null
+        } | null,
+        show_on_pdf?: boolean | null,
+        type?: string | null,
+        parameters?: {
+          number_of_values?: number | null,
+          client?: boolean | null,
+          prospect?: boolean | null,
+          supplier?: boolean | null,
+          address_on_pdf?: boolean | null,
+          email_on_pdf?: boolean | null,
+          phone_on_pdf?: boolean | null,
+          mobile_on_pdf?: boolean | null
+        } | null,
+        value?: {
+          type?: string | null,
+          id?: number | null
+        }[] | null | null,
+        _embed?: {
+          value_details?: (
+            {
+              id?: number | null,
+              name?: string | null,
+              type?: string | null
+            } | {
+              id?: number | null,
+              first_name?: string | null,
+              last_name?: string | null,
+              type?: string | null
+            }
+          )[] | null
+        } | null
+      } | {
+        id?: number | null,
+        name?: string | null,
+        code?: string | null,
+        description?: string | null,
+        mandatory?: boolean | null,
+        rank?: number | null,
+        related_object?: string[] | null,
+        customfield_group?: {
+          id?: number | null,
+          name?: string | null,
+          code?: string | null,
+          open_by_default?: boolean | null
+        } | null,
+        show_on_pdf?: boolean | null,
+        type?: string | null,
+        parameters?: {
+          number_of_values?: number | null,
+          address_on_pdf?: boolean | null,
+          email_on_pdf?: boolean | null,
+          phone_on_pdf?: boolean | null,
+          mobile_on_pdf?: boolean | null
+        } | null,
+        value?: number[] | null | null,
+        _embed?: {
+          value_details?: {
+            id?: number | null,
+            first_name?: string | null,
+            last_name?: string | null
+          }[] | null
+        } | null
+      } | {
+        id?: number | null,
+        name?: string | null,
+        code?: string | null,
+        description?: string | null,
+        mandatory?: boolean | null,
+        rank?: number | null,
+        related_object?: string[] | null,
+        customfield_group?: {
+          id?: number | null,
+          name?: string | null,
+          code?: string | null,
+          open_by_default?: boolean | null
+        } | null,
+        show_on_pdf?: boolean | null,
+        type?: string | null,
+        parameters?: {
+          number_of_values?: number | null,
+          email_on_pdf?: boolean | null,
+          phone_on_pdf?: boolean | null,
+          mobile_on_pdf?: boolean | null
+        } | null,
+        value?: number[] | null | null,
+        _embed?: {
+          value_details?: {
+            id?: number | null,
+            first_name?: string | null,
+            last_name?: string | null
+          }[] | null
+        } | null
+      } | {
+        id?: number | null,
+        name?: string | null,
+        code?: string | null,
+        description?: string | null,
+        mandatory?: boolean | null,
+        rank?: number | null,
+        related_object?: string[] | null,
+        customfield_group?: {
+          id?: number | null,
+          name?: string | null,
+          code?: string | null,
+          open_by_default?: boolean | null
+        } | null,
+        show_on_pdf?: boolean | null,
+        type?: string | null,
+        parameters?: {
+          number_of_values?: number | null,
+          product?: boolean | null,
+          service?: boolean | null
+        } | null,
+        value?: number[] | null | null,
+        _embed?: {
+          value_details?: {
+            id?: number | null,
+            number?: string | null,
+            name?: string | null | null
+          }[] | null
+        } | null
+      }
+    )[] | null | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## putPrices
+
+`items.putPrices`
+
+Update prices list for an item.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sellsy.api.items.putPrices({
+	id: 1,
+	body: [{ rate_category_id: 42, amount: '49.90' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | ID of item |
+| `limit` | `number` | No | The pagination limit |
+| `offset` | `number \| string` | No | The pagination offset |
+| `body` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  rate_category_id?: number,
+  amount?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pagination` | `object \| null` | No | The pagination |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  limit?: number | null,
+  total?: number | null,
+  count?: number | null,
+  offset?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  rate_category_id?: number | null,
+  amount_excl_tax?: string | null,
+  amount_incl_tax?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## searchBarcodes
+
+`items.searchBarcodes`
+
+Search barcodes in the connected Sellsy account.
+
+**Risk:** `read`
+
+```ts
+await corsair.sellsy.api.items.searchBarcodes({
+	filters: { item_id: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order` | `id` | No | The order field |
+| `direction` | `asc \| desc` | No | The order direction |
+| `limit` | `number` | No | The pagination limit |
+| `offset` | `number \| string` | No | The pagination offset |
+| `field` | `string[]` | No | Filters the fields returned in the response &lt;br /&gt;&lt;br /&gt; Example:&lt;br /&gt; - `field[]=id`: Return the `id` field&lt;br /&gt; - `field[]=address.id`: Return the `id` field of the `address` object&lt;br /&gt; - `field[]=addresses[].id`: Return the `id` field of the `address` objects&lt;br /&gt; &lt;br&gt; On endpoints that implement the `embed` query parameter, if you specified embeds in your call, you will need to request the `_embed` field as well.&lt;br&gt; Example:&lt;br&gt; - `field[]=_embed`: Return all fields from all requested embeds&lt;br&gt; - `field[]=_embed.address`: Return all fields from the `address` embed&lt;br&gt; - `field[]=_embed.company.name`: Return the `name` field from the `company` embed&lt;br&gt; |
+| `filters` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  code?: string,
+  item_id: number,
+  declination_id?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pagination` | `object \| null` | No | The pagination |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  limit?: number | null,
+  total?: number | null,
+  count?: number | null,
+  offset?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  code?: string | null,
+  label?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## searchDeclinations
+
+`items.searchDeclinations`
+
+Search Declinations in the connected Sellsy account.
+
+**Risk:** `read`
+
+```ts
+await corsair.sellsy.api.items.searchDeclinations({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | ID of item |
+| `filters` | `object` | No | Declinations filters |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  id?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pagination` | `object \| null` | No | The pagination |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  limit?: number | null,
+  total?: number | null,
+  count?: number | null,
+  offset?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  reference?: string | null,
+  item_id?: number | null,
+  tax_id?: number | null,
+  description?: string | null,
+  purchase_amount?: string | null,
+  is_name_included_in_description?: boolean | null,
+  currency?: string | null | null,
+  reference_price_taxes_exc?: string | null,
+  is_einvoicing_compliant?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## searchDeclinationsPriceExceptions
+
+`items.searchDeclinationsPriceExceptions`
+
+Search the price exceptions granted to companies or individuals on an item declination.
+
+**Risk:** `read`
+
+```ts
+await corsair.sellsy.api.items.searchDeclinationsPriceExceptions({ id: 1, declinationId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Item id |
+| `declinationId` | `number` | Yes | Declination id |
+| `limit` | `number` | No | The pagination limit |
+| `offset` | `number \| string` | No | The pagination offset |
+| `filters` | `object` | No | Price exceptions filters |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  related_objects?: {
+    type: company | individual,
+    id: number
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pagination` | `object \| null` | No | The pagination |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  limit?: number | null,
+  total?: number | null,
+  count?: number | null,
+  offset?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  item_id?: number | null,
+  declination_id?: number | null | null,
+  related?: {
+    type?: string | null,
+    id?: number | null
+  } | null,
+  amount?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## searchItems
+
+`items.searchItems`
+
+Search items in the connected Sellsy account.
+
+**Risk:** `read`
+
+```ts
+await corsair.sellsy.api.items.searchItems({
+	filters: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `direction` | `asc \| desc` | No | The order direction |
+| `limit` | `number` | No | The pagination limit |
+| `offset` | `number \| string` | No | The pagination offset |
+| `field` | `string[]` | No | Filters the fields returned in the response &lt;br /&gt;&lt;br /&gt; Example:&lt;br /&gt; - `field[]=id`: Return the `id` field&lt;br /&gt; - `field[]=address.id`: Return the `id` field of the `address` object&lt;br /&gt; - `field[]=addresses[].id`: Return the `id` field of the `address` objects&lt;br /&gt; &lt;br&gt; On endpoints that implement the `embed` query parameter, if you specified embeds in your call, you will need to request the `_embed` field as well.&lt;br&gt; Example:&lt;br&gt; - `field[]=_embed`: Return all fields from all requested embeds&lt;br&gt; - `field[]=_embed.address`: Return all fields from the `address` embed&lt;br&gt; - `field[]=_embed.company.name`: Return the `name` field from the `company` embed&lt;br&gt; |
+| `order` | `id \| created_at` | No | Order field |
+| `embed` | `(proposals \| proposals_ids \| string)[]` | No | Example : `embed[]=proposals&embed[]=cf.1542` &lt;br /&gt; Additional object included in the result.&lt;br /&gt;&lt;br /&gt; Each embed object may require different oauth2 scopes than the main endpoint:&lt;br /&gt; - proposals, proposals_ids: `proposals.read`&lt;br /&gt; - cf.&#123;custom_field_id&#125; : `custom-fields.read` &lt;br /&gt; Custom fields are only available on `product` and `service` items.&lt;br /&gt; |
+| `filters` | `object` | Yes | Item filters |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  type?: (product | service | shipping | packaging)[],
+  name?: string,
+  reference?: string,
+  is_archived?: boolean,
+  is_declined?: boolean,
+  barcode?: string,
+  favourite_filter?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pagination` | `object \| null` | No | The pagination |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  limit?: number | null,
+  total?: number | null,
+  count?: number | null,
+  offset?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  type?: string | null,
+  name?: string | null | null,
+  reference?: string | null,
+  reference_price?: string | null,
+  reference_price_taxes_exc?: string | null,
+  purchase_amount?: string | null,
+  reference_price_taxes_inc?: string | null,
+  is_reference_price_taxes_free?: boolean | null,
+  tax_id?: number | null | null,
+  unit_id?: number | null | null,
+  category_id?: number | null,
+  price_excl_tax?: string | null,
+  currency?: string | null | null,
+  standard_quantity?: string | null,
+  description?: string | null | null,
+  is_name_included_in_description?: boolean | null,
+  accounting_code_id?: number | null | null,
+  accounting_purchase_code_id?: number | null | null,
+  accounting_analytic_code?: string | null | null,
+  is_archived?: boolean | null,
+  is_declined?: boolean | null,
+  is_einvoicing_compliant?: boolean | null,
+  image?: string | null | null,
+  _embed?: {
+    proposals?: number | null | null,
+    proposals_ids?: number[] | null | null,
+    custom_fields?: (
+      {
+        id?: number | null,
+        name?: string | null,
+        code?: string | null,
+        description?: string | null,
+        mandatory?: boolean | null,
+        rank?: number | null,
+        related_object?: string[] | null,
+        customfield_group?: {
+          id?: number | null,
+          name?: string | null,
+          code?: string | null,
+          open_by_default?: boolean | null
+        } | null,
+        show_on_pdf?: boolean | null,
+        type?: string | null,
+        parameters?: {
+          default_value?: string | null | null,
+          char_min?: number | null | null,
+          char_max?: number | null | null
+        } | null,
+        value?: string | null | null
+      } | {
+        id?: number | null,
+        name?: string | null,
+        code?: string | null,
+        description?: string | null,
+        mandatory?: boolean | null,
+        rank?: number | null,
+        related_object?: string[] | null,
+        customfield_group?: {
+          id?: number | null,
+          name?: string | null,
+          code?: string | null,
+          open_by_default?: boolean | null
+        } | null,
+        show_on_pdf?: boolean | null,
+        type?: string | null,
+        parameters?: {
+          default_value?: string | null | null,
+          char_min?: number | null | null,
+          char_max?: number | null | null
+        } | null,
+        value?: string | null | null
+      } | {
+        id?: number | null,
+        name?: string | null,
+        code?: string | null,
+        description?: string | null,
+        mandatory?: boolean | null,
+        rank?: number | null,
+        related_object?: string[] | null,
+        customfield_group?: {
+          id?: number | null,
+          name?: string | null,
+          code?: string | null,
+          open_by_default?: boolean | null
+        } | null,
+        show_on_pdf?: boolean | null,
+        type?: string | null,
+        parameters?: {
+          default_value?: string | null | null
+        } | null,
+        value?: string | null | null
+      } | {
+        id?: number | null,
+        name?: string | null,
+        code?: string | null,
+        description?: string | null,
+        mandatory?: boolean | null,
+        rank?: number | null,
+        related_object?: string[] | null,
+        customfield_group?: {
+          id?: number | null,
+          name?: string | null,
+          code?: string | null,
+          open_by_default?: boolean | null
+        } | null,
+        show_on_pdf?: boolean | null,
+        type?: string | null,
+        parameters?: {
+          default_value?: string | null | null
+        } | null,
+        value?: string | null | null
+      } | {
+        id?: number | null,
+        name?: string | null,
+        code?: string | null,
+        description?: string | null,
+        mandatory?: boolean | null,
+        rank?: number | null,
+        related_object?: string[] | null,
+        customfield_group?: {
+          id?: number | null,
+          name?: string | null,
+          code?: string | null,
+          open_by_default?: boolean | null
+        } | null,
+        show_on_pdf?: boolean | null,
+        type?: string | null,
+        parameters?: {
+          default_value?: string | null | null,
+          min_value?: string | null | null,
+          max_value?: string | null | null
+        } | null,
+        value?: string | null | null
+      } | {
+        id?: number | null,
+        name?: string | null,
+        code?: string | null,
+        description?: string | null,
+        mandatory?: boolean | null,
+        rank?: number | null,
+        related_object?: string[] | null,
+        customfield_group?: {
+          id?: number | null,
+          name?: string | null,
+          code?: string | null,
+          open_by_default?: boolean | null
+        } | null,
+        show_on_pdf?: boolean | null,
+        type?: string | null,
+        parameters?: {
+          min_date?: string | null | null,
+          max_date?: string | null | null
+        } | null,
+        value?: string | null | null
+      } | {
+        id?: number | null,
+        name?: string | null,
+        code?: string | null,
+        description?: string | null,
+        mandatory?: boolean | null,
+        rank?: number | null,
+        related_object?: string[] | null,
+        customfield_group?: {
+          id?: number | null,
+          name?: string | null,
+          code?: string | null,
+          open_by_default?: boolean | null
+        } | null,
+        show_on_pdf?: boolean | null,
+        type?: string | null,
+        parameters?: {
+          min_hour?: string | null | null,
+          max_hour?: string | null | null
+        } | null,
+        value?: string | null | null
+      } | {
+        id?: number | null,
+        name?: string | null,
+        code?: string | null,
+        description?: string | null,
+        mandatory?: boolean | null,
+        rank?: number | null,
+        related_object?: string[] | null,
+        customfield_group?: {
+          id?: number | null,
+          name?: string | null,
+          code?: string | null,
+          open_by_default?: boolean | null
+        } | null,
+        show_on_pdf?: boolean | null,
+        type?: string | null,
+        parameters?: {
+          default_value?: string | null | null,
+          min_value?: string | null | null,
+          max_value?: string | null | null,
+          currency?: string | null | null
+        } | null,
+        value?: {
+          amount?: string | null | null,
+          currency?: string | null | null
+        } | null
+      } | {
+        id?: number | null,
+        name?: string | null,
+        code?: string | null,
+        description?: string | null,
+        mandatory?: boolean | null,
+        rank?: number | null,
+        related_object?: string[] | null,
+        customfield_group?: {
+          id?: number | null,
+          name?: string | null,
+          code?: string | null,
+          open_by_default?: boolean | null
+        } | null,
+        show_on_pdf?: boolean | null,
+        type?: string | null,
+        parameters?: {
+          default_value?: string | null | null,
+          min_value?: string | null | null,
+          max_value?: string | null | null,
+          unit?: string | null | null
+        } | null,
+        value?: {
+          number?: string | null | null,
+          unit_id?: number | null | null
+        } | null
+      } | {
+        id?: number | null,
+        name?: string | null,
+        code?: string | null,
+        description?: string | null,
+        mandatory?: boolean | null,
+        rank?: number | null,
+        related_object?: string[] | null,
+        customfield_group?: {
+          id?: number | null,
+          name?: string | null,
+          code?: string | null,
+          open_by_default?: boolean | null
+        } | null,
+        show_on_pdf?: boolean | null,
+        type?: string | null,
+        parameters?: {
+          items?: {
+            id?: number | null,
+            label?: string | null,
+            checked?: boolean | null,
+            rank?: number | null
+          }[] | null
+        } | null,
+        value?: number | null | null
+      } | {
+        id?: number | null,
+        name?: string | null,
+        code?: string | null,
+        description?: string | null,
+        mandatory?: boolean | null,
+        rank?: number | null,
+        related_object?: string[] | null,
+        customfield_group?: {
+          id?: number | null,
+          name?: string | null,
+          code?: string | null,
+          open_by_default?: boolean | null
+        } | null,
+        show_on_pdf?: boolean | null,
+        type?: string | null,
+        parameters?: {
+          items?: {
+            id?: number | null,
+            label?: string | null,
+            checked?: boolean | null,
+            rank?: number | null
+          }[] | null
+        } | null,
+        value?: number | null | null
+      } | {
+        id?: number | null,
+        name?: string | null,
+        code?: string | null,
+        description?: string | null,
+        mandatory?: boolean | null,
+        rank?: number | null,
+        related_object?: string[] | null,
+        customfield_group?: {
+          id?: number | null,
+          name?: string | null,
+          code?: string | null,
+          open_by_default?: boolean | null
+        } | null,
+        show_on_pdf?: boolean | null,
+        type?: string | null,
+        parameters?: {
+          min?: number | null | null,
+          max?: number | null | null,
+          items?: {
+            id?: number | null,
+            label?: string | null,
+            checked?: boolean | null,
+            rank?: number | null
+          }[] | null
+        } | null,
+        value?: number[] | null | null
+      } | {
+        id?: number | null,
+        name?: string | null,
+        code?: string | null,
+        description?: string | null,
+        mandatory?: boolean | null,
+        rank?: number | null,
+        related_object?: string[] | null,
+        customfield_group?: {
+          id?: number | null,
+          name?: string | null,
+          code?: string | null,
+          open_by_default?: boolean | null
+        } | null,
+        show_on_pdf?: boolean | null,
+        type?: string | null,
+        parameters?: {
+          default_value?: boolean | null | null
+        } | null,
+        value?: boolean | null | null
+      } | {
+        id?: number | null,
+        name?: string | null,
+        code?: string | null,
+        description?: string | null,
+        mandatory?: boolean | null,
+        rank?: number | null,
+        related_object?: string[] | null,
+        customfield_group?: {
+          id?: number | null,
+          name?: string | null,
+          code?: string | null,
+          open_by_default?: boolean | null
+        } | null,
+        show_on_pdf?: boolean | null,
+        type?: string | null,
+        parameters?: {
+          number_of_values?: number | null,
+          client?: boolean | null,
+          prospect?: boolean | null,
+          supplier?: boolean | null,
+          address_on_pdf?: boolean | null,
+          email_on_pdf?: boolean | null,
+          phone_on_pdf?: boolean | null,
+          mobile_on_pdf?: boolean | null
+        } | null,
+        value?: {
+          type?: string | null,
+          id?: number | null
+        }[] | null | null,
+        _embed?: {
+          value_details?: (
+            {
+              id?: number | null,
+              name?: string | null,
+              type?: string | null
+            } | {
+              id?: number | null,
+              first_name?: string | null,
+              last_name?: string | null,
+              type?: string | null
+            }
+          )[] | null
+        } | null
+      } | {
+        id?: number | null,
+        name?: string | null,
+        code?: string | null,
+        description?: string | null,
+        mandatory?: boolean | null,
+        rank?: number | null,
+        related_object?: string[] | null,
+        customfield_group?: {
+          id?: number | null,
+          name?: string | null,
+          code?: string | null,
+          open_by_default?: boolean | null
+        } | null,
+        show_on_pdf?: boolean | null,
+        type?: string | null,
+        parameters?: {
+          number_of_values?: number | null,
+          address_on_pdf?: boolean | null,
+          email_on_pdf?: boolean | null,
+          phone_on_pdf?: boolean | null,
+          mobile_on_pdf?: boolean | null
+        } | null,
+        value?: number[] | null | null,
+        _embed?: {
+          value_details?: {
+            id?: number | null,
+            first_name?: string | null,
+            last_name?: string | null
+          }[] | null
+        } | null
+      } | {
+        id?: number | null,
+        name?: string | null,
+        code?: string | null,
+        description?: string | null,
+        mandatory?: boolean | null,
+        rank?: number | null,
+        related_object?: string[] | null,
+        customfield_group?: {
+          id?: number | null,
+          name?: string | null,
+          code?: string | null,
+          open_by_default?: boolean | null
+        } | null,
+        show_on_pdf?: boolean | null,
+        type?: string | null,
+        parameters?: {
+          number_of_values?: number | null,
+          email_on_pdf?: boolean | null,
+          phone_on_pdf?: boolean | null,
+          mobile_on_pdf?: boolean | null
+        } | null,
+        value?: number[] | null | null,
+        _embed?: {
+          value_details?: {
+            id?: number | null,
+            first_name?: string | null,
+            last_name?: string | null
+          }[] | null
+        } | null
+      } | {
+        id?: number | null,
+        name?: string | null,
+        code?: string | null,
+        description?: string | null,
+        mandatory?: boolean | null,
+        rank?: number | null,
+        related_object?: string[] | null,
+        customfield_group?: {
+          id?: number | null,
+          name?: string | null,
+          code?: string | null,
+          open_by_default?: boolean | null
+        } | null,
+        show_on_pdf?: boolean | null,
+        type?: string | null,
+        parameters?: {
+          number_of_values?: number | null,
+          product?: boolean | null,
+          service?: boolean | null
+        } | null,
+        value?: number[] | null | null,
+        _embed?: {
+          value_details?: {
+            id?: number | null,
+            number?: string | null,
+            name?: string | null | null
+          }[] | null
+        } | null
+      }
+    )[] | null | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## searchPriceExceptions
+
+`items.searchPriceExceptions`
+
+Search the price exceptions granted to companies or individuals on an item itself.
+
+**Risk:** `read`
+
+```ts
+await corsair.sellsy.api.items.searchPriceExceptions({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Item id |
+| `limit` | `number` | No | The pagination limit |
+| `offset` | `number \| string` | No | The pagination offset |
+| `filters` | `object` | No | Price exceptions filters |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  related_objects?: {
+    type: company | individual,
+    id: number
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pagination` | `object \| null` | No | The pagination |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  limit?: number | null,
+  total?: number | null,
+  count?: number | null,
+  offset?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  item_id?: number | null,
+  declination_id?: number | null | null,
+  related?: {
+    type?: string | null,
+    id?: number | null
+  } | null,
+  amount?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`items.update`
+
+Update an item in the connected Sellsy account.
+
+**Risk:** `write`
+
+```ts
+await corsair.sellsy.api.items.update({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | ID of item |
+| `name` | `string \| null` | No | Item name |
+| `reference` | `string` | No | Item reference |
+| `reference_price` | `string` | No | Item reference price |
+| `purchase_amount` | `string` | No | Item's purchase price excluding taxes |
+| `is_reference_price_taxes_free` | `boolean` | No | Price expressed without tax |
+| `tax_id` | `number` | No | Tax id |
+| `unit_id` | `number` | No | Unit id |
+| `category_id` | `number` | No | Category id (only for product and service types) |
+| `standard_quantity` | `string` | No | Standard quantity |
+| `description` | `string` | No | Description of item |
+| `is_name_included_in_description` | `boolean` | No | To add the name of item in description |
+| `accounting_code_id` | `number` | No | Accounting code id |
+| `accounting_purchase_code_id` | `number` | No | Accounting purchase code id |
+| `accounting_analytic_code` | `string` | No | Accounting analytic code |
+| `is_archived` | `boolean` | No | Is item archived |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Item id |
+| `type` | `string \| null` | No | Item type |
+| `name` | `string \| null \| null` | No | Item name |
+| `reference` | `string \| null` | No | Item reference |
+| `reference_price` | `string \| null` | No | Item reference price &lt;br/&gt;&gt;This field is deprecated, refer to `is_reference_price_taxes_free` to use either `reference_price_taxes_inc` or `reference_price_taxes_exc` instead |
+| `reference_price_taxes_exc` | `string \| null` | No | Item's reference price excluding taxes |
+| `purchase_amount` | `string \| null` | No | Item's purchase price excluding taxes |
+| `reference_price_taxes_inc` | `string \| null` | No | Item's reference price including taxes |
+| `is_reference_price_taxes_free` | `boolean \| null` | No | Item is reference price has taxes free |
+| `tax_id` | `number \| null \| null` | No | Tax id |
+| `unit_id` | `number \| null \| null` | No | Unit id |
+| `category_id` | `number \| null` | No | Category id (only for product and service types) |
+| `price_excl_tax` | `string \| null` | No | Item's price excluding taxes &lt;br/&gt;&gt;This field is deprecated, base on `is_reference_price_taxes_free` to use either `reference_price_taxes_inc` or `reference_price_taxes_exc` instead |
+| `currency` | `string \| null \| null` | No | Currency code |
+| `standard_quantity` | `string \| null` | No | Standard quantity |
+| `description` | `string \| null \| null` | No | Description of item |
+| `is_name_included_in_description` | `boolean \| null` | No | To add the name of item in description |
+| `accounting_code_id` | `number \| null \| null` | No | Accounting code id |
+| `accounting_purchase_code_id` | `number \| null \| null` | No | Accounting purchase code id |
+| `accounting_analytic_code` | `string \| null \| null` | No | Accounting analytic code |
+| `is_archived` | `boolean \| null` | No | Status archived or not |
+| `is_declined` | `boolean \| null` | No | Item declined or not |
+| `is_einvoicing_compliant` | `boolean \| null` | No | Item is e-invoicing compliant or not |
+| `image` | `string \| null \| null` | No | URL of the default image of the item, null when the item has no image |
+
+
+
+---
+
+## updateCustomFields
+
+`items.updateCustomFields`
+
+Update list of custom fields for an item. Only `product` and `service` items can hold custom fields, the endpoint answers a 404 for `packaging` and `shipping` items.
+
+**Risk:** `write`
+
+```ts
+await corsair.sellsy.api.items.updateCustomFields({
+	id: 1,
+	body: [{ id: 42, value: 'Qualified' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | ID of item |
+| `verify` | `boolean` | No | Flag to trigger validation only (set to true to validate payload without persisting data) |
+| `body` | `object[]` | Yes | Custom fields |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  id: number,
+  value: string | null | string | null | string | null | {
+    amount: string | null,
+    currency: string | null
+  } | null | {
+    number: string | null,
+    unit_id: number | null
+  } | null | number | null | number | null | number[] | null | string | null | string | null | string | null | string | null | boolean | null | number[] | null | number[] | null | number[] | null | number[] | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Sellsy accepted the call; it answered with no body. |
+
+
+
+---
+
+## updateDeclinationsPriceExceptions
+
+`items.updateDeclinationsPriceExceptions`
+
+Update a price exception granted to a company or an individual on an item declination. The exception is fully replaced by the payload.
+
+**Risk:** `write`
+
+```ts
+await corsair.sellsy.api.items.updateDeclinationsPriceExceptions({
+	id: 1,
+	declinationId: 1,
+	exceptionId: 1,
+	related: { type: 'company', id: 1 },
+	amount: 'example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Item id |
+| `declinationId` | `number` | Yes | Declination id |
+| `exceptionId` | `number` | Yes | Price exception id |
+| `related` | `object` | Yes | Company or individual the exception is granted to. Only one exception can be granted to a given company or individual on an item, or on a declination |
+| `amount` | `string` | Yes | Exception unit amount, excluding taxes. The amount is converted when the rate category of the document includes taxes |
+
+<AccordionGroup>
+<Accordion title="related full type">
+
+```text
+{
+  type: company | individual,
+  id: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Unique ID |
+| `item_id` | `number \| null` | No | Item the exception applies to |
+| `declination_id` | `number \| null \| null` | No | Declination the exception applies to, null when it applies to the item itself |
+| `related` | `object \| null` | No | Company or individual the exception is granted to |
+| `amount` | `string \| null` | No | Exception unit amount, excluding taxes |
+
+<AccordionGroup>
+<Accordion title="related full type">
+
+```text
+{
+  type?: string | null,
+  id?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updatePriceExceptions
+
+`items.updatePriceExceptions`
+
+Update a price exception granted to a company or an individual on an item itself. The exception is fully replaced by the payload.
+
+**Risk:** `write`
+
+```ts
+await corsair.sellsy.api.items.updatePriceExceptions({
+	id: 1,
+	exceptionId: 1,
+	related: { type: 'company', id: 1 },
+	amount: 'example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Item id |
+| `exceptionId` | `number` | Yes | Price exception id |
+| `related` | `object` | Yes | Company or individual the exception is granted to. Only one exception can be granted to a given company or individual on an item, or on a declination |
+| `amount` | `string` | Yes | Exception unit amount, excluding taxes. The amount is converted when the rate category of the document includes taxes |
+
+<AccordionGroup>
+<Accordion title="related full type">
+
+```text
+{
+  type: company | individual,
+  id: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Unique ID |
+| `item_id` | `number \| null` | No | Item the exception applies to |
+| `declination_id` | `number \| null \| null` | No | Declination the exception applies to, null when it applies to the item itself |
+| `related` | `object \| null` | No | Company or individual the exception is granted to |
+| `amount` | `string \| null` | No | Exception unit amount, excluding taxes |
+
+<AccordionGroup>
+<Accordion title="related full type">
+
+```text
+{
+  type?: string | null,
+  id?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

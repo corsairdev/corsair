@@ -1,0 +1,286 @@
+---
+title: "Sellsy API: Directories"
+sidebarTitle: "Directories"
+description: "Sellsy API reference for Directories: 5 `sellsy.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Sellsy API reference](/plugins/sellsy/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`directories.create`
+
+Create a new directory and attach it to the provided parent entity This route is available in open beta. Please note that its specifications are potentially subject to significant and breaking changes in the coming weeks.
+
+**Risk:** `write`
+
+```ts
+await corsair.sellsy.api.directories.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | Name of the directory |
+| `description` | `string \| null` | No | An optional description for the directory |
+| `parent` | `object` | No | Parent object which will receive the new directory |
+
+<AccordionGroup>
+<Accordion title="parent full type">
+
+```text
+{
+  type: company | individual | contact | opportunity | estimate | invoice | credit-note | order | directory,
+  id: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Directory ID |
+| `type` | `string \| null` | No | Directory type |
+| `name` | `string \| null` | No | Directory name |
+| `description` | `string \| null \| null` | No | Directory description |
+| `created` | `string \| null` | No | Creation date of directory |
+| `breadcrumbs` | `object[] \| null` | No | Current directory location. The first element is the direct parent of the directory |
+
+<AccordionGroup>
+<Accordion title="breadcrumbs full type">
+
+```text
+{
+  type?: string | null,
+  id?: number | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`directories.delete`
+
+Delete the directory and all items attached This route is available in open beta. Please note that its specifications are potentially subject to significant and breaking changes in the coming weeks.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sellsy.api.directories.delete({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Id of directory |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Sellsy accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`directories.get`
+
+Fetch directory informations This route is available in open beta. Please note that its specifications are potentially subject to significant and breaking changes in the coming weeks.
+
+**Risk:** `read`
+
+```ts
+await corsair.sellsy.api.directories.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Id of directory |
+| `field` | `string[]` | No | Filters the fields returned in the response &lt;br /&gt;&lt;br /&gt; Example:&lt;br /&gt; - `field[]=id`: Return the `id` field&lt;br /&gt; - `field[]=address.id`: Return the `id` field of the `address` object&lt;br /&gt; - `field[]=addresses[].id`: Return the `id` field of the `address` objects&lt;br /&gt; &lt;br&gt; On endpoints that implement the `embed` query parameter, if you specified embeds in your call, you will need to request the `_embed` field as well.&lt;br&gt; Example:&lt;br&gt; - `field[]=_embed`: Return all fields from all requested embeds&lt;br&gt; - `field[]=_embed.address`: Return all fields from the `address` embed&lt;br&gt; - `field[]=_embed.company.name`: Return the `name` field from the `company` embed&lt;br&gt; |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Directory ID |
+| `type` | `string \| null` | No | Directory type |
+| `name` | `string \| null` | No | Directory name |
+| `description` | `string \| null \| null` | No | Directory description |
+| `created` | `string \| null` | No | Creation date of directory |
+| `breadcrumbs` | `object[] \| null` | No | Current directory location. The first element is the direct parent of the directory |
+
+<AccordionGroup>
+<Accordion title="breadcrumbs full type">
+
+```text
+{
+  type?: string | null,
+  id?: number | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getFiles
+
+`directories.getFiles`
+
+List directories and files belonging to a directory This route is available in open beta. Please note that its specifications are potentially subject to significant and breaking changes in the coming weeks.
+
+**Risk:** `read`
+
+```ts
+await corsair.sellsy.api.directories.getFiles({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Id of directory |
+| `direction` | `asc \| desc` | No | The order direction |
+| `limit` | `number` | No | The pagination limit |
+| `offset` | `number \| string` | No | The pagination offset |
+| `field` | `string[]` | No | Filters the fields returned in the response &lt;br /&gt;&lt;br /&gt; Example:&lt;br /&gt; - `field[]=id`: Return the `id` field&lt;br /&gt; - `field[]=address.id`: Return the `id` field of the `address` object&lt;br /&gt; - `field[]=addresses[].id`: Return the `id` field of the `address` objects&lt;br /&gt; &lt;br&gt; On endpoints that implement the `embed` query parameter, if you specified embeds in your call, you will need to request the `_embed` field as well.&lt;br&gt; Example:&lt;br&gt; - `field[]=_embed`: Return all fields from all requested embeds&lt;br&gt; - `field[]=_embed.address`: Return all fields from the `address` embed&lt;br&gt; - `field[]=_embed.company.name`: Return the `name` field from the `company` embed&lt;br&gt; |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pagination` | `object \| null` | No | The pagination |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  limit?: number | null,
+  total?: number | null,
+  count?: number | null,
+  offset?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+(
+  {
+    id?: number | null,
+    type?: string | null,
+    name?: string | null,
+    description?: string | null | null,
+    created?: string | null,
+    breadcrumbs?: {
+      type?: string | null,
+      id?: number | null,
+      name?: string | null
+    }[] | null
+  } | {
+    id?: number | null,
+    type?: string | null,
+    name?: string | null,
+    created?: string | null,
+    size?: number | null,
+    extension?: string | null,
+    public_link?: string | null,
+    related?: {
+      type?: string | null,
+      id?: number | null
+    }[] | null,
+    breadcrumbs?: {
+      type?: string | null,
+      id?: number | null,
+      name?: string | null
+    }[] | null
+  }
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`directories.update`
+
+Update a directory This route is available in open beta. Please note that its specifications are potentially subject to significant and breaking changes in the coming weeks.
+
+**Risk:** `write`
+
+```ts
+await corsair.sellsy.api.directories.update({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Id of directory |
+| `name` | `string` | No | Name of the directory |
+| `description` | `string \| null` | No | An optional description for the directory |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Directory ID |
+| `type` | `string \| null` | No | Directory type |
+| `name` | `string \| null` | No | Directory name |
+| `description` | `string \| null \| null` | No | Directory description |
+| `created` | `string \| null` | No | Creation date of directory |
+| `breadcrumbs` | `object[] \| null` | No | Current directory location. The first element is the direct parent of the directory |
+
+<AccordionGroup>
+<Accordion title="breadcrumbs full type">
+
+```text
+{
+  type?: string | null,
+  id?: number | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

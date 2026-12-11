@@ -1,0 +1,839 @@
+---
+title: "Sellsy API: Payments"
+sidebarTitle: "Payments"
+description: "Sellsy API reference for Payments: 7 `sellsy.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Sellsy API reference](/plugins/sellsy/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`payments.create`
+
+Search through payments This route is available in open beta. Please note that its specifications may be subject to significant and breaking changes in the coming weeks.
+
+**Risk:** `read`
+
+```ts
+await corsair.sellsy.api.payments.create({
+	filters: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `direction` | `asc \| desc` | No | The order direction |
+| `limit` | `number` | No | The pagination limit |
+| `offset` | `number \| string` | No | The pagination offset |
+| `field` | `string[]` | No | Filters the fields returned in the response &lt;br /&gt;&lt;br /&gt; Example:&lt;br /&gt; - `field[]=id`: Return the `id` field&lt;br /&gt; - `field[]=address.id`: Return the `id` field of the `address` object&lt;br /&gt; - `field[]=addresses[].id`: Return the `id` field of the `address` objects&lt;br /&gt; &lt;br&gt; On endpoints that implement the `embed` query parameter, if you specified embeds in your call, you will need to request the `_embed` field as well.&lt;br&gt; Example:&lt;br&gt; - `field[]=_embed`: Return all fields from all requested embeds&lt;br&gt; - `field[]=_embed.address`: Return all fields from the `address` embed&lt;br&gt; - `field[]=_embed.company.name`: Return the `name` field from the `company` embed&lt;br&gt; |
+| `embed` | `(acl \| company \| individual)[]` | No | Optional objects added through the embed parameter |
+| `order` | `id \| paid_date` | No | The order field |
+| `filters` | `object` | Yes | Payments filters |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  status?: (pending | confirmed | rejected | failed | refund)[],
+  related_objects?: {
+    type?: company | individual,
+    id?: number
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pagination` | `object \| null` | No | The pagination |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  limit?: number | null,
+  total?: number | null,
+  count?: number | null,
+  offset?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  number?: string | null | null,
+  paid_at?: string | null,
+  status?: string | null,
+  payment_method_id?: number | null,
+  type?: string | null,
+  amounts?: {
+    total?: string | null,
+    remaining?: string | null
+  } | null,
+  currency?: string | null,
+  bank_deposit?: {
+    bank_account_id?: number | null,
+    date?: string | null
+  } | null | null,
+  related?: {
+    id?: number | null,
+    type?: string | null
+  } | null,
+  related_objects?: {
+    id?: number | null,
+    type?: string | null,
+    amount_linked?: string | null,
+    linked_date?: string | null
+  }[] | null,
+  note?: string | null | null,
+  _embed?: {
+    acl?: {
+      can_be_updated?: boolean | null,
+      can_be_deleted?: boolean | null
+    } | null,
+    company?: {
+      id?: number | null,
+      type?: string | null,
+      name?: string | null,
+      email?: string | null | null,
+      website?: string | null | null,
+      phone_number?: string | null | null,
+      mobile_number?: string | null | null,
+      fax_number?: string | null | null,
+      legal_france?: {
+        siret?: string | null | null,
+        siren?: string | null | null,
+        vat?: string | null | null,
+        ape_naf_code?: string | null | null,
+        company_type?: string | null | null,
+        rcs_immatriculation?: string | null | null,
+        force_vat_exempt?: boolean | null
+      } | null,
+      capital?: string | null | null,
+      reference?: string | null | null,
+      note?: string | null,
+      auxiliary_code?: string | null | null,
+      social?: {
+        twitter?: string | null | null,
+        facebook?: string | null | null,
+        linkedin?: string | null | null,
+        instagram?: string | null | null
+      } | null,
+      rate_category_id?: number | null | null,
+      main_contact_id?: number | null | null,
+      dunning_contact_id?: number | null | null,
+      invoicing_contact_id?: number | null | null,
+      invoicing_address_id?: number | null | null,
+      delivery_address_id?: number | null | null,
+      accounting_code_id?: number | null | null,
+      accounting_purchase_code_id?: number | null | null,
+      owner?: {
+        id?: number | null,
+        type?: string | null
+      } | null,
+      created?: string | null,
+      updated_at?: string | null,
+      is_archived?: boolean | null,
+      business_segment?: {
+        id?: number | null,
+        label?: string | null
+      } | null | null,
+      number_of_employees?: {
+        id?: number | null,
+        label?: string | null
+      } | null | null,
+      main_activity_description?: string | null | null,
+      marketing_campaigns_subscriptions?: string[] | null,
+      einvoicing_electronic_address?: string | null | null
+    } | null | null,
+    individual?: {
+      id?: number | null,
+      type?: string | null,
+      last_name?: string | null,
+      first_name?: string | null | null,
+      civility?: string | null | null,
+      position?: string | null | null,
+      email?: string | null | null,
+      website?: string | null | null,
+      phone_number?: string | null | null,
+      mobile_number?: string | null | null,
+      fax_number?: string | null | null,
+      reference?: string | null | null,
+      note?: string | null,
+      auxiliary_code?: string | null | null,
+      social?: {
+        twitter?: string | null | null,
+        facebook?: string | null | null,
+        linkedin?: string | null | null,
+        instagram?: string | null | null
+      } | null,
+      rate_category_id?: number | null | null,
+      main_contact_id?: number | null | null,
+      dunning_contact_id?: number | null | null,
+      invoicing_contact_id?: number | null | null,
+      invoicing_address_id?: number | null | null,
+      delivery_address_id?: number | null | null,
+      accounting_code_id?: number | null | null,
+      accounting_purchase_code_id?: number | null | null,
+      owner?: {
+        id?: number | null,
+        type?: string | null
+      } | null,
+      created?: string | null,
+      updated_at?: string | null,
+      is_archived?: boolean | null,
+      marketing_campaigns_subscriptions?: string[] | null,
+      sync?: {
+        mailchimp?: boolean | null,
+        mailjet?: boolean | null,
+        simplemail?: boolean | null
+      } | null
+    } | null | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`payments.delete`
+
+Delete a payment that is not linked to a document This route is available in open beta. Please note that its specifications may be subject to significant and breaking changes in the coming weeks.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sellsy.api.payments.delete({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Payment identifier |
+| `embed` | `(acl \| company \| individual)[]` | No | Optional objects added through the embed parameter |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Sellsy accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`payments.get`
+
+Get a payment This route is available in open beta. Please note that its specifications may be subject to significant and breaking changes in the coming weeks.
+
+**Risk:** `read`
+
+```ts
+await corsair.sellsy.api.payments.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Payment identifier |
+| `embed` | `(acl \| company \| individual)[]` | No | Optional objects added through the embed parameter |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Payment id |
+| `number` | `string \| null \| null` | No | Payment reference |
+| `paid_at` | `string \| null` | No | Payment date (ISO 8601) |
+| `status` | `string \| null` | No | Payment status |
+| `payment_method_id` | `number \| null` | No | Payment method id _(cf `get./payments/methods`)_ |
+| `type` | `string \| null` | No | Payment type |
+| `amounts` | `object \| null` | No | Amount informations |
+| `currency` | `string \| null` | No | Currency code |
+| `bank_deposit` | `object \| null` | No | Information on banking |
+| `related` | `object \| null` | No | Company or individual linked |
+| `related_objects` | `object[] \| null` | No | payment-related object |
+| `note` | `string \| null \| null` | No | Note of payment |
+| `_embed` | `object \| null` | No | Payment embed |
+
+<AccordionGroup>
+<Accordion title="amounts full type">
+
+```text
+{
+  total?: string | null,
+  remaining?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="bank_deposit full type">
+
+```text
+{
+  bank_account_id?: number | null,
+  date?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="related full type">
+
+```text
+{
+  id?: number | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="related_objects full type">
+
+```text
+{
+  id?: number | null,
+  type?: string | null,
+  amount_linked?: string | null,
+  linked_date?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="_embed full type">
+
+```text
+{
+  acl?: {
+    can_be_updated?: boolean | null,
+    can_be_deleted?: boolean | null
+  } | null,
+  company?: {
+    id?: number | null,
+    type?: string | null,
+    name?: string | null,
+    email?: string | null | null,
+    website?: string | null | null,
+    phone_number?: string | null | null,
+    mobile_number?: string | null | null,
+    fax_number?: string | null | null,
+    legal_france?: {
+      siret?: string | null | null,
+      siren?: string | null | null,
+      vat?: string | null | null,
+      ape_naf_code?: string | null | null,
+      company_type?: string | null | null,
+      rcs_immatriculation?: string | null | null,
+      force_vat_exempt?: boolean | null
+    } | null,
+    capital?: string | null | null,
+    reference?: string | null | null,
+    note?: string | null,
+    auxiliary_code?: string | null | null,
+    social?: {
+      twitter?: string | null | null,
+      facebook?: string | null | null,
+      linkedin?: string | null | null,
+      instagram?: string | null | null
+    } | null,
+    rate_category_id?: number | null | null,
+    main_contact_id?: number | null | null,
+    dunning_contact_id?: number | null | null,
+    invoicing_contact_id?: number | null | null,
+    invoicing_address_id?: number | null | null,
+    delivery_address_id?: number | null | null,
+    accounting_code_id?: number | null | null,
+    accounting_purchase_code_id?: number | null | null,
+    owner?: {
+      id?: number | null,
+      type?: string | null
+    } | null,
+    created?: string | null,
+    updated_at?: string | null,
+    is_archived?: boolean | null,
+    business_segment?: {
+      id?: number | null,
+      label?: string | null
+    } | null | null,
+    number_of_employees?: {
+      id?: number | null,
+      label?: string | null
+    } | null | null,
+    main_activity_description?: string | null | null,
+    marketing_campaigns_subscriptions?: string[] | null,
+    einvoicing_electronic_address?: string | null | null
+  } | null | null,
+  individual?: {
+    id?: number | null,
+    type?: string | null,
+    last_name?: string | null,
+    first_name?: string | null | null,
+    civility?: string | null | null,
+    position?: string | null | null,
+    email?: string | null | null,
+    website?: string | null | null,
+    phone_number?: string | null | null,
+    mobile_number?: string | null | null,
+    fax_number?: string | null | null,
+    reference?: string | null | null,
+    note?: string | null,
+    auxiliary_code?: string | null | null,
+    social?: {
+      twitter?: string | null | null,
+      facebook?: string | null | null,
+      linkedin?: string | null | null,
+      instagram?: string | null | null
+    } | null,
+    rate_category_id?: number | null | null,
+    main_contact_id?: number | null | null,
+    dunning_contact_id?: number | null | null,
+    invoicing_contact_id?: number | null | null,
+    invoicing_address_id?: number | null | null,
+    delivery_address_id?: number | null | null,
+    accounting_code_id?: number | null | null,
+    accounting_purchase_code_id?: number | null | null,
+    owner?: {
+      id?: number | null,
+      type?: string | null
+    } | null,
+    created?: string | null,
+    updated_at?: string | null,
+    is_archived?: boolean | null,
+    marketing_campaigns_subscriptions?: string[] | null,
+    sync?: {
+      mailchimp?: boolean | null,
+      mailjet?: boolean | null,
+      simplemail?: boolean | null
+    } | null
+  } | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMethods
+
+`payments.getMethods`
+
+List of all payment methods.
+
+**Risk:** `read`
+
+```ts
+await corsair.sellsy.api.payments.getMethods({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Payment method id |
+| `embed` | `translations[]` | No | Additional object included in the result |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Unique ID |
+| `label` | `string \| null` | No | Label of payment method |
+| `parameters` | `object \| null` | No | specific parameters related to the payment method |
+| `_embed` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="parameters full type">
+
+```text
+{
+  code?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="_embed full type">
+
+```text
+{
+  translations?: {
+    id?: number | null,
+    lang_id?: number | null,
+    value?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPaymentMethods
+
+`payments.getPaymentMethods`
+
+List of all payment methods in the connected Sellsy account.
+
+**Risk:** `read`
+
+```ts
+await corsair.sellsy.api.payments.getPaymentMethods({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `direction` | `asc \| desc` | No | The order direction |
+| `limit` | `number` | No | The pagination limit |
+| `offset` | `number \| string` | No | The pagination offset |
+| `order` | `id \| rank` | No | The order field |
+| `embed` | `translations[]` | No | Additional object included in the result |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pagination` | `object \| null` | No | The pagination |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  limit?: number | null,
+  total?: number | null,
+  count?: number | null,
+  offset?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  label?: string | null,
+  parameters?: {
+    code?: string | null
+  } | null | null,
+  _embed?: {
+    translations?: {
+      id?: number | null,
+      lang_id?: number | null,
+      value?: string | null
+    }[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`payments.list`
+
+Get a list of payments This route is available in open beta. Please note that its specifications may be subject to significant and breaking changes in the coming weeks.
+
+**Risk:** `read`
+
+```ts
+await corsair.sellsy.api.payments.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `direction` | `asc \| desc` | No | The order direction |
+| `limit` | `number` | No | The pagination limit |
+| `offset` | `number \| string` | No | The pagination offset |
+| `field` | `string[]` | No | Filters the fields returned in the response &lt;br /&gt;&lt;br /&gt; Example:&lt;br /&gt; - `field[]=id`: Return the `id` field&lt;br /&gt; - `field[]=address.id`: Return the `id` field of the `address` object&lt;br /&gt; - `field[]=addresses[].id`: Return the `id` field of the `address` objects&lt;br /&gt; &lt;br&gt; On endpoints that implement the `embed` query parameter, if you specified embeds in your call, you will need to request the `_embed` field as well.&lt;br&gt; Example:&lt;br&gt; - `field[]=_embed`: Return all fields from all requested embeds&lt;br&gt; - `field[]=_embed.address`: Return all fields from the `address` embed&lt;br&gt; - `field[]=_embed.company.name`: Return the `name` field from the `company` embed&lt;br&gt; |
+| `embed` | `(acl \| company \| individual)[]` | No | Optional objects added through the embed parameter |
+| `order` | `id \| paid_date` | No | The order field |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pagination` | `object \| null` | No | The pagination |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  limit?: number | null,
+  total?: number | null,
+  count?: number | null,
+  offset?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  number?: string | null | null,
+  paid_at?: string | null,
+  status?: string | null,
+  payment_method_id?: number | null,
+  type?: string | null,
+  amounts?: {
+    total?: string | null,
+    remaining?: string | null
+  } | null,
+  currency?: string | null,
+  bank_deposit?: {
+    bank_account_id?: number | null,
+    date?: string | null
+  } | null | null,
+  related?: {
+    id?: number | null,
+    type?: string | null
+  } | null,
+  related_objects?: {
+    id?: number | null,
+    type?: string | null,
+    amount_linked?: string | null,
+    linked_date?: string | null
+  }[] | null,
+  note?: string | null | null,
+  _embed?: {
+    acl?: {
+      can_be_updated?: boolean | null,
+      can_be_deleted?: boolean | null
+    } | null,
+    company?: {
+      id?: number | null,
+      type?: string | null,
+      name?: string | null,
+      email?: string | null | null,
+      website?: string | null | null,
+      phone_number?: string | null | null,
+      mobile_number?: string | null | null,
+      fax_number?: string | null | null,
+      legal_france?: {
+        siret?: string | null | null,
+        siren?: string | null | null,
+        vat?: string | null | null,
+        ape_naf_code?: string | null | null,
+        company_type?: string | null | null,
+        rcs_immatriculation?: string | null | null,
+        force_vat_exempt?: boolean | null
+      } | null,
+      capital?: string | null | null,
+      reference?: string | null | null,
+      note?: string | null,
+      auxiliary_code?: string | null | null,
+      social?: {
+        twitter?: string | null | null,
+        facebook?: string | null | null,
+        linkedin?: string | null | null,
+        instagram?: string | null | null
+      } | null,
+      rate_category_id?: number | null | null,
+      main_contact_id?: number | null | null,
+      dunning_contact_id?: number | null | null,
+      invoicing_contact_id?: number | null | null,
+      invoicing_address_id?: number | null | null,
+      delivery_address_id?: number | null | null,
+      accounting_code_id?: number | null | null,
+      accounting_purchase_code_id?: number | null | null,
+      owner?: {
+        id?: number | null,
+        type?: string | null
+      } | null,
+      created?: string | null,
+      updated_at?: string | null,
+      is_archived?: boolean | null,
+      business_segment?: {
+        id?: number | null,
+        label?: string | null
+      } | null | null,
+      number_of_employees?: {
+        id?: number | null,
+        label?: string | null
+      } | null | null,
+      main_activity_description?: string | null | null,
+      marketing_campaigns_subscriptions?: string[] | null,
+      einvoicing_electronic_address?: string | null | null
+    } | null | null,
+    individual?: {
+      id?: number | null,
+      type?: string | null,
+      last_name?: string | null,
+      first_name?: string | null | null,
+      civility?: string | null | null,
+      position?: string | null | null,
+      email?: string | null | null,
+      website?: string | null | null,
+      phone_number?: string | null | null,
+      mobile_number?: string | null | null,
+      fax_number?: string | null | null,
+      reference?: string | null | null,
+      note?: string | null,
+      auxiliary_code?: string | null | null,
+      social?: {
+        twitter?: string | null | null,
+        facebook?: string | null | null,
+        linkedin?: string | null | null,
+        instagram?: string | null | null
+      } | null,
+      rate_category_id?: number | null | null,
+      main_contact_id?: number | null | null,
+      dunning_contact_id?: number | null | null,
+      invoicing_contact_id?: number | null | null,
+      invoicing_address_id?: number | null | null,
+      delivery_address_id?: number | null | null,
+      accounting_code_id?: number | null | null,
+      accounting_purchase_code_id?: number | null | null,
+      owner?: {
+        id?: number | null,
+        type?: string | null
+      } | null,
+      created?: string | null,
+      updated_at?: string | null,
+      is_archived?: boolean | null,
+      marketing_campaigns_subscriptions?: string[] | null,
+      sync?: {
+        mailchimp?: boolean | null,
+        mailjet?: boolean | null,
+        simplemail?: boolean | null
+      } | null
+    } | null | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## searchMethods
+
+`payments.searchMethods`
+
+Search method of payment.
+
+**Risk:** `read`
+
+```ts
+await corsair.sellsy.api.payments.searchMethods({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `direction` | `asc \| desc` | No | The order direction |
+| `limit` | `number` | No | The pagination limit |
+| `offset` | `number \| string` | No | The pagination offset |
+| `order` | `id \| rank` | No | The order field |
+| `embed` | `translations[]` | No | Additional object included in the result |
+| `filters` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  is_active?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pagination` | `object \| null` | No | The pagination |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  limit?: number | null,
+  total?: number | null,
+  count?: number | null,
+  offset?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  label?: string | null,
+  parameters?: {
+    code?: string | null
+  } | null | null,
+  _embed?: {
+    translations?: {
+      id?: number | null,
+      lang_id?: number | null,
+      value?: string | null
+    }[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

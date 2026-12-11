@@ -1,0 +1,573 @@
+---
+title: "Sellsy API: Rate Categories"
+sidebarTitle: "Rate Categories"
+description: "Sellsy API reference for Rate Categories: 5 `sellsy.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Sellsy API reference](/plugins/sellsy/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`rateCategories.create`
+
+Create rate category in the connected Sellsy account.
+
+**Risk:** `write`
+
+```ts
+await corsair.sellsy.api.rateCategories.create({ label: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `embed` | `currency[]` | No | Additional object included in the result. |
+| `field` | `string[]` | No | Filters the fields returned in the response &lt;br /&gt;&lt;br /&gt; Example:&lt;br /&gt; - `field[]=id`: Return the `id` field&lt;br /&gt; - `field[]=address.id`: Return the `id` field of the `address` object&lt;br /&gt; - `field[]=addresses[].id`: Return the `id` field of the `address` objects&lt;br /&gt; &lt;br&gt; On endpoints that implement the `embed` query parameter, if you specified embeds in your call, you will need to request the `_embed` field as well.&lt;br&gt; Example:&lt;br&gt; - `field[]=_embed`: Return all fields from all requested embeds&lt;br&gt; - `field[]=_embed.address`: Return all fields from the `address` embed&lt;br&gt; - `field[]=_embed.company.name`: Return the `name` field from the `company` embed&lt;br&gt; |
+| `label` | `string` | Yes | Label of rate category |
+| `includes_taxes` | `boolean` | No | Are taxes included |
+| `currency` | `string \| null` | No | Currency |
+| `tax_id` | `number \| null` | No | Id of tax |
+| `accounting_code_id` | `number \| null` | No | Id of accounting code |
+| `discount_accounting_code_id` | `number \| null` | No | Id of discount accounting code |
+| `default_layouts` | `object` | No | Default layouts |
+| `price` | `object` | No | Price rule |
+
+<AccordionGroup>
+<Accordion title="default_layouts full type">
+
+```text
+{
+  estimates?: number | null,
+  invoices?: number | null,
+  credit_notes?: number | null,
+  models?: number | null,
+  deliveries?: number | null,
+  orders?: number | null,
+  proformas?: number | null
+}
+```
+</Accordion>
+
+<Accordion title="price full type">
+
+```text
+{
+  type: value
+} | {
+  type: percent,
+  value: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Id of rate category |
+| `label` | `string \| null` | No | Label of rate category |
+| `includes_taxes` | `boolean \| null` | No | Are taxes included |
+| `currency` | `string \| null \| null` | No | Currency |
+| `tax_id` | `number \| null \| null` | No | Id of tax |
+| `is_default` | `boolean \| null` | No | Is the default rate category |
+| `accounting` | `object \| null` | No | Accounting codes |
+| `default_layouts` | `object \| null` | No | Default layouts |
+| `price` | `object \| null` | No | Price rule |
+| `is_einvoicing_compliant` | `boolean \| null` | No | indicates if the category is compliant with e-invoicing standards |
+| `_embed` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="accounting full type">
+
+```text
+{
+  accounting_code_id?: number | null | null,
+  discount_accounting_code_id?: number | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="default_layouts full type">
+
+```text
+{
+  estimates?: {
+    enabled?: boolean | null,
+    id?: number | null | null
+  } | null,
+  invoices?: {
+    enabled?: boolean | null,
+    id?: number | null | null
+  } | null,
+  credit_notes?: {
+    enabled?: boolean | null,
+    id?: number | null | null
+  } | null,
+  models?: {
+    enabled?: boolean | null,
+    id?: number | null | null
+  } | null,
+  deliveries?: {
+    enabled?: boolean | null,
+    id?: number | null | null
+  } | null,
+  orders?: {
+    enabled?: boolean | null,
+    id?: number | null | null
+  } | null,
+  proformas?: {
+    enabled?: boolean | null,
+    id?: number | null | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="price full type">
+
+```text
+{
+  type?: string | null
+} | {
+  type?: string | null,
+  value?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_embed full type">
+
+```text
+{
+  currency?: {
+    id?: number | null,
+    code?: string | null,
+    symbol?: string | null,
+    is_default?: boolean | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`rateCategories.delete`
+
+Delete Rate category in the connected Sellsy account.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sellsy.api.rateCategories.delete({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Rate category id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Sellsy accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`rateCategories.get`
+
+Get rate category in the connected Sellsy account.
+
+**Risk:** `read`
+
+```ts
+await corsair.sellsy.api.rateCategories.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Rate category id |
+| `embed` | `currency[]` | No | Additional object included in the result. |
+| `field` | `string[]` | No | Filters the fields returned in the response &lt;br /&gt;&lt;br /&gt; Example:&lt;br /&gt; - `field[]=id`: Return the `id` field&lt;br /&gt; - `field[]=address.id`: Return the `id` field of the `address` object&lt;br /&gt; - `field[]=addresses[].id`: Return the `id` field of the `address` objects&lt;br /&gt; &lt;br&gt; On endpoints that implement the `embed` query parameter, if you specified embeds in your call, you will need to request the `_embed` field as well.&lt;br&gt; Example:&lt;br&gt; - `field[]=_embed`: Return all fields from all requested embeds&lt;br&gt; - `field[]=_embed.address`: Return all fields from the `address` embed&lt;br&gt; - `field[]=_embed.company.name`: Return the `name` field from the `company` embed&lt;br&gt; |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Id of rate category |
+| `label` | `string \| null` | No | Label of rate category |
+| `includes_taxes` | `boolean \| null` | No | Are taxes included |
+| `currency` | `string \| null \| null` | No | Currency |
+| `tax_id` | `number \| null \| null` | No | Id of tax |
+| `is_default` | `boolean \| null` | No | Is the default rate category |
+| `accounting` | `object \| null` | No | Accounting codes |
+| `default_layouts` | `object \| null` | No | Default layouts |
+| `price` | `object \| null` | No | Price rule |
+| `is_einvoicing_compliant` | `boolean \| null` | No | indicates if the category is compliant with e-invoicing standards |
+| `_embed` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="accounting full type">
+
+```text
+{
+  accounting_code_id?: number | null | null,
+  discount_accounting_code_id?: number | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="default_layouts full type">
+
+```text
+{
+  estimates?: {
+    enabled?: boolean | null,
+    id?: number | null | null
+  } | null,
+  invoices?: {
+    enabled?: boolean | null,
+    id?: number | null | null
+  } | null,
+  credit_notes?: {
+    enabled?: boolean | null,
+    id?: number | null | null
+  } | null,
+  models?: {
+    enabled?: boolean | null,
+    id?: number | null | null
+  } | null,
+  deliveries?: {
+    enabled?: boolean | null,
+    id?: number | null | null
+  } | null,
+  orders?: {
+    enabled?: boolean | null,
+    id?: number | null | null
+  } | null,
+  proformas?: {
+    enabled?: boolean | null,
+    id?: number | null | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="price full type">
+
+```text
+{
+  type?: string | null
+} | {
+  type?: string | null,
+  value?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_embed full type">
+
+```text
+{
+  currency?: {
+    id?: number | null,
+    code?: string | null,
+    symbol?: string | null,
+    is_default?: boolean | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`rateCategories.list`
+
+Get list of rate categories.
+
+**Risk:** `read`
+
+```ts
+await corsair.sellsy.api.rateCategories.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order` | `id` | No | The order field |
+| `embed` | `currency[]` | No | Additional object included in the result. |
+| `direction` | `asc \| desc` | No | The order direction |
+| `limit` | `number` | No | The pagination limit |
+| `offset` | `number \| string` | No | The pagination offset |
+| `field` | `string[]` | No | Filters the fields returned in the response &lt;br /&gt;&lt;br /&gt; Example:&lt;br /&gt; - `field[]=id`: Return the `id` field&lt;br /&gt; - `field[]=address.id`: Return the `id` field of the `address` object&lt;br /&gt; - `field[]=addresses[].id`: Return the `id` field of the `address` objects&lt;br /&gt; &lt;br&gt; On endpoints that implement the `embed` query parameter, if you specified embeds in your call, you will need to request the `_embed` field as well.&lt;br&gt; Example:&lt;br&gt; - `field[]=_embed`: Return all fields from all requested embeds&lt;br&gt; - `field[]=_embed.address`: Return all fields from the `address` embed&lt;br&gt; - `field[]=_embed.company.name`: Return the `name` field from the `company` embed&lt;br&gt; |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pagination` | `object \| null` | No | The pagination |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  limit?: number | null,
+  total?: number | null,
+  count?: number | null,
+  offset?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  label?: string | null,
+  includes_taxes?: boolean | null,
+  currency?: string | null | null,
+  tax_id?: number | null | null,
+  is_default?: boolean | null,
+  accounting?: {
+    accounting_code_id?: number | null | null,
+    discount_accounting_code_id?: number | null | null
+  } | null | null,
+  default_layouts?: {
+    estimates?: {
+      enabled?: boolean | null,
+      id?: number | null | null
+    } | null,
+    invoices?: {
+      enabled?: boolean | null,
+      id?: number | null | null
+    } | null,
+    credit_notes?: {
+      enabled?: boolean | null,
+      id?: number | null | null
+    } | null,
+    models?: {
+      enabled?: boolean | null,
+      id?: number | null | null
+    } | null,
+    deliveries?: {
+      enabled?: boolean | null,
+      id?: number | null | null
+    } | null,
+    orders?: {
+      enabled?: boolean | null,
+      id?: number | null | null
+    } | null,
+    proformas?: {
+      enabled?: boolean | null,
+      id?: number | null | null
+    } | null
+  } | null,
+  price?: {
+    type?: string | null
+  } | {
+    type?: string | null,
+    value?: string | null
+  } | null,
+  is_einvoicing_compliant?: boolean | null,
+  _embed?: {
+    currency?: {
+      id?: number | null,
+      code?: string | null,
+      symbol?: string | null,
+      is_default?: boolean | null
+    } | null | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`rateCategories.update`
+
+Update a rate category in the connected Sellsy account.
+
+**Risk:** `write`
+
+```ts
+await corsair.sellsy.api.rateCategories.update({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Rate category id |
+| `embed` | `currency[]` | No | Additional object included in the result. |
+| `field` | `string[]` | No | Filters the fields returned in the response &lt;br /&gt;&lt;br /&gt; Example:&lt;br /&gt; - `field[]=id`: Return the `id` field&lt;br /&gt; - `field[]=address.id`: Return the `id` field of the `address` object&lt;br /&gt; - `field[]=addresses[].id`: Return the `id` field of the `address` objects&lt;br /&gt; &lt;br&gt; On endpoints that implement the `embed` query parameter, if you specified embeds in your call, you will need to request the `_embed` field as well.&lt;br&gt; Example:&lt;br&gt; - `field[]=_embed`: Return all fields from all requested embeds&lt;br&gt; - `field[]=_embed.address`: Return all fields from the `address` embed&lt;br&gt; - `field[]=_embed.company.name`: Return the `name` field from the `company` embed&lt;br&gt; |
+| `label` | `string` | No | Label of rate category |
+| `includes_taxes` | `boolean` | No | Are taxes included |
+| `currency` | `string \| null` | No | Currency |
+| `tax_id` | `number \| null` | No | Id of tax |
+| `accounting_code_id` | `number \| null` | No | Id of accounting code |
+| `discount_accounting_code_id` | `number \| null` | No | Id of discount accounting code |
+| `default_layouts` | `object` | No | Default layouts |
+| `price` | `object` | No | Price rule |
+
+<AccordionGroup>
+<Accordion title="default_layouts full type">
+
+```text
+{
+  estimates?: number | null,
+  invoices?: number | null,
+  credit_notes?: number | null,
+  models?: number | null,
+  deliveries?: number | null,
+  orders?: number | null,
+  proformas?: number | null
+}
+```
+</Accordion>
+
+<Accordion title="price full type">
+
+```text
+{
+  type: value
+} | {
+  type: percent,
+  value: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Id of rate category |
+| `label` | `string \| null` | No | Label of rate category |
+| `includes_taxes` | `boolean \| null` | No | Are taxes included |
+| `currency` | `string \| null \| null` | No | Currency |
+| `tax_id` | `number \| null \| null` | No | Id of tax |
+| `is_default` | `boolean \| null` | No | Is the default rate category |
+| `accounting` | `object \| null` | No | Accounting codes |
+| `default_layouts` | `object \| null` | No | Default layouts |
+| `price` | `object \| null` | No | Price rule |
+| `is_einvoicing_compliant` | `boolean \| null` | No | indicates if the category is compliant with e-invoicing standards |
+| `_embed` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="accounting full type">
+
+```text
+{
+  accounting_code_id?: number | null | null,
+  discount_accounting_code_id?: number | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="default_layouts full type">
+
+```text
+{
+  estimates?: {
+    enabled?: boolean | null,
+    id?: number | null | null
+  } | null,
+  invoices?: {
+    enabled?: boolean | null,
+    id?: number | null | null
+  } | null,
+  credit_notes?: {
+    enabled?: boolean | null,
+    id?: number | null | null
+  } | null,
+  models?: {
+    enabled?: boolean | null,
+    id?: number | null | null
+  } | null,
+  deliveries?: {
+    enabled?: boolean | null,
+    id?: number | null | null
+  } | null,
+  orders?: {
+    enabled?: boolean | null,
+    id?: number | null | null
+  } | null,
+  proformas?: {
+    enabled?: boolean | null,
+    id?: number | null | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="price full type">
+
+```text
+{
+  type?: string | null
+} | {
+  type?: string | null,
+  value?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_embed full type">
+
+```text
+{
+  currency?: {
+    id?: number | null,
+    code?: string | null,
+    symbol?: string | null,
+    is_default?: boolean | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

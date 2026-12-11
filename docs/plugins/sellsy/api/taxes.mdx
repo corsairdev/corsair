@@ -1,0 +1,695 @@
+---
+title: "Sellsy API: Taxes"
+sidebarTitle: "Taxes"
+description: "Sellsy API reference for Taxes: 9 `sellsy.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Sellsy API reference](/plugins/sellsy/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`taxes.create`
+
+Create a tax Important: Due to e-invoicing regulations, tax creation with rate 0 is no longer allowed. Use exempted tax types instead. ( Managing VAT for electronic invoicing ).
+
+**Risk:** `write`
+
+```ts
+await corsair.sellsy.api.taxes.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `embed` | `(acl \| translations \| non_compliant_usage)[]` | No | Additional object included in the result. |
+| `field` | `string[]` | No | Filters the fields returned in the response &lt;br /&gt;&lt;br /&gt; Example:&lt;br /&gt; - `field[]=id`: Return the `id` field&lt;br /&gt; - `field[]=address.id`: Return the `id` field of the `address` object&lt;br /&gt; - `field[]=addresses[].id`: Return the `id` field of the `address` objects&lt;br /&gt; &lt;br&gt; On endpoints that implement the `embed` query parameter, if you specified embeds in your call, you will need to request the `_embed` field as well.&lt;br&gt; Example:&lt;br&gt; - `field[]=_embed`: Return all fields from all requested embeds&lt;br&gt; - `field[]=_embed.address`: Return all fields from the `address` embed&lt;br&gt; - `field[]=_embed.company.name`: Return the `name` field from the `company` embed&lt;br&gt; |
+| `rate` | `number` | No | Tax rate |
+| `label` | `string \| string` | No | — |
+| `is_active` | `boolean \| boolean` | No | — |
+| `before_sibling` | `number \| null` | No | ID of tax before which to place the tax specified in path parameter&lt;br /&gt; &gt; if not specified, tax will be placed at the last rank of the taxes list |
+| `category` | `AE \| G \| K \| O \| E \| Z` | No | Category of the exempted tax |
+| `vatex` | `VATEX-EU-AE \| VATEX-EU-G \| VATEX-EU-IC \| VATEX-EU-O \| string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Id of tax |
+| `rate` | `number \| null` | No | Rate of tax |
+| `label` | `string \| null` | No | Label of tax |
+| `is_active` | `boolean \| null` | No | Is the tax enabled or not |
+| `is_ecotax` | `boolean \| null` | No | Is the tax an ecotax |
+| `category` | `string \| null` | No | Category of tax following UNTDID 5305 code list |
+| `vatex` | `string \| null \| null` | No | Exemption code following peppol VATEX code list : https://docs.peppol.eu/poacc/billing/3.0/codelist/vatex/ |
+| `is_einvoicing_compliant` | `boolean \| null` | No | Is the tax compliant with e-invoicing regulations |
+| `system_label` | `string \| null \| null` | No | System label of tax |
+| `_embed` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_embed full type">
+
+```text
+{
+  acl?: {
+    rate_can_be_updated?: boolean | null,
+    can_be_deleted?: boolean | null
+  } | null | null,
+  translations?: {
+    id?: number | null,
+    lang_id?: number | null,
+    value?: string | null
+  }[] | null,
+  non_compliant_usage?: {
+    products?: number | null,
+    services?: number | null,
+    shippings?: number | null,
+    packagings?: number | null,
+    rate_categories?: number | null,
+    models?: number | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`taxes.delete`
+
+Delete tax in the connected Sellsy account.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sellsy.api.taxes.delete({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Tax id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Sellsy accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`taxes.get`
+
+Get Tax in the connected Sellsy account.
+
+**Risk:** `read`
+
+```ts
+await corsair.sellsy.api.taxes.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Tax id |
+| `embed` | `(acl \| translations \| non_compliant_usage)[]` | No | Additional object included in the result. |
+| `field` | `string[]` | No | Filters the fields returned in the response &lt;br /&gt;&lt;br /&gt; Example:&lt;br /&gt; - `field[]=id`: Return the `id` field&lt;br /&gt; - `field[]=address.id`: Return the `id` field of the `address` object&lt;br /&gt; - `field[]=addresses[].id`: Return the `id` field of the `address` objects&lt;br /&gt; &lt;br&gt; On endpoints that implement the `embed` query parameter, if you specified embeds in your call, you will need to request the `_embed` field as well.&lt;br&gt; Example:&lt;br&gt; - `field[]=_embed`: Return all fields from all requested embeds&lt;br&gt; - `field[]=_embed.address`: Return all fields from the `address` embed&lt;br&gt; - `field[]=_embed.company.name`: Return the `name` field from the `company` embed&lt;br&gt; |
+| `include_ecotax` | `boolean` | No | Include ecotaxes in the response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Id of tax |
+| `rate` | `number \| null` | No | Rate of tax |
+| `label` | `string \| null` | No | Label of tax |
+| `is_active` | `boolean \| null` | No | Is the tax enabled or not |
+| `is_ecotax` | `boolean \| null` | No | Is the tax an ecotax |
+| `category` | `string \| null` | No | Category of tax following UNTDID 5305 code list |
+| `vatex` | `string \| null \| null` | No | Exemption code following peppol VATEX code list : https://docs.peppol.eu/poacc/billing/3.0/codelist/vatex/ |
+| `is_einvoicing_compliant` | `boolean \| null` | No | Is the tax compliant with e-invoicing regulations |
+| `system_label` | `string \| null \| null` | No | System label of tax |
+| `_embed` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_embed full type">
+
+```text
+{
+  acl?: {
+    rate_can_be_updated?: boolean | null,
+    can_be_deleted?: boolean | null
+  } | null | null,
+  translations?: {
+    id?: number | null,
+    lang_id?: number | null,
+    value?: string | null
+  }[] | null,
+  non_compliant_usage?: {
+    products?: number | null,
+    services?: number | null,
+    shippings?: number | null,
+    packagings?: number | null,
+    rate_categories?: number | null,
+    models?: number | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAccountingCodes
+
+`taxes.getAccountingCodes`
+
+Get list of accounting codes.
+
+**Risk:** `read`
+
+```ts
+await corsair.sellsy.api.taxes.getAccountingCodes({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order` | `id \| rank` | No | The order field |
+| `embed` | `(acl \| translations \| non_compliant_usage)[]` | No | Additional object included in the result. |
+| `direction` | `asc \| desc` | No | The order direction |
+| `limit` | `number` | No | The pagination limit |
+| `offset` | `number \| string` | No | The pagination offset |
+| `field` | `string[]` | No | Filters the fields returned in the response &lt;br /&gt;&lt;br /&gt; Example:&lt;br /&gt; - `field[]=id`: Return the `id` field&lt;br /&gt; - `field[]=address.id`: Return the `id` field of the `address` object&lt;br /&gt; - `field[]=addresses[].id`: Return the `id` field of the `address` objects&lt;br /&gt; &lt;br&gt; On endpoints that implement the `embed` query parameter, if you specified embeds in your call, you will need to request the `_embed` field as well.&lt;br&gt; Example:&lt;br&gt; - `field[]=_embed`: Return all fields from all requested embeds&lt;br&gt; - `field[]=_embed.address`: Return all fields from the `address` embed&lt;br&gt; - `field[]=_embed.company.name`: Return the `name` field from the `company` embed&lt;br&gt; |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pagination` | `object \| null` | No | The pagination |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  limit?: number | null,
+  total?: number | null,
+  count?: number | null,
+  offset?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  rate?: number | null,
+  label?: string | null,
+  debit_vat?: {
+    collected_vat?: {
+      id?: number | null | null,
+      code?: string | null | null
+    } | null,
+    deductible_vat?: {
+      id?: number | null | null,
+      code?: string | null | null
+    } | null
+  } | null,
+  collection_vat?: {
+    collected_vat?: {
+      id?: number | null | null,
+      code?: string | null | null
+    } | null,
+    deductible_vat?: {
+      id?: number | null | null,
+      code?: string | null | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTaxAccountingChart
+
+`taxes.getTaxAccountingChart`
+
+Get tax accounting codes.
+
+**Risk:** `read`
+
+```ts
+await corsair.sellsy.api.taxes.getTaxAccountingChart({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Tax id |
+| `order` | `id \| rank` | No | The order field |
+| `embed` | `(acl \| translations \| non_compliant_usage)[]` | No | Additional object included in the result. |
+| `direction` | `asc \| desc` | No | The order direction |
+| `limit` | `number` | No | The pagination limit |
+| `offset` | `number \| string` | No | The pagination offset |
+| `field` | `string[]` | No | Filters the fields returned in the response &lt;br /&gt;&lt;br /&gt; Example:&lt;br /&gt; - `field[]=id`: Return the `id` field&lt;br /&gt; - `field[]=address.id`: Return the `id` field of the `address` object&lt;br /&gt; - `field[]=addresses[].id`: Return the `id` field of the `address` objects&lt;br /&gt; &lt;br&gt; On endpoints that implement the `embed` query parameter, if you specified embeds in your call, you will need to request the `_embed` field as well.&lt;br&gt; Example:&lt;br&gt; - `field[]=_embed`: Return all fields from all requested embeds&lt;br&gt; - `field[]=_embed.address`: Return all fields from the `address` embed&lt;br&gt; - `field[]=_embed.company.name`: Return the `name` field from the `company` embed&lt;br&gt; |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Id of tax |
+| `rate` | `number \| null` | No | Rate of tax |
+| `label` | `string \| null` | No | Label of tax |
+| `debit_vat` | `object \| null` | No | accounting codes applied to debit vat |
+| `collection_vat` | `object \| null` | No | accounting codes applied to collection vat |
+
+<AccordionGroup>
+<Accordion title="debit_vat full type">
+
+```text
+{
+  collected_vat?: {
+    id?: number | null | null,
+    code?: string | null | null
+  } | null,
+  deductible_vat?: {
+    id?: number | null | null,
+    code?: string | null | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="collection_vat full type">
+
+```text
+{
+  collected_vat?: {
+    id?: number | null | null,
+    code?: string | null | null
+  } | null,
+  deductible_vat?: {
+    id?: number | null | null,
+    code?: string | null | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`taxes.list`
+
+Taxes list in the connected Sellsy account.
+
+**Risk:** `read`
+
+```ts
+await corsair.sellsy.api.taxes.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order` | `id \| rank` | No | The order field |
+| `embed` | `(acl \| translations \| non_compliant_usage)[]` | No | Additional object included in the result. |
+| `direction` | `asc \| desc` | No | The order direction |
+| `limit` | `number` | No | The pagination limit |
+| `offset` | `number \| string` | No | The pagination offset |
+| `field` | `string[]` | No | Filters the fields returned in the response &lt;br /&gt;&lt;br /&gt; Example:&lt;br /&gt; - `field[]=id`: Return the `id` field&lt;br /&gt; - `field[]=address.id`: Return the `id` field of the `address` object&lt;br /&gt; - `field[]=addresses[].id`: Return the `id` field of the `address` objects&lt;br /&gt; &lt;br&gt; On endpoints that implement the `embed` query parameter, if you specified embeds in your call, you will need to request the `_embed` field as well.&lt;br&gt; Example:&lt;br&gt; - `field[]=_embed`: Return all fields from all requested embeds&lt;br&gt; - `field[]=_embed.address`: Return all fields from the `address` embed&lt;br&gt; - `field[]=_embed.company.name`: Return the `name` field from the `company` embed&lt;br&gt; |
+| `include_ecotax` | `boolean` | No | Include ecotaxes in the response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pagination` | `object \| null` | No | The pagination |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  limit?: number | null,
+  total?: number | null,
+  count?: number | null,
+  offset?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  rate?: number | null,
+  label?: string | null,
+  is_active?: boolean | null,
+  is_ecotax?: boolean | null,
+  category?: string | null,
+  vatex?: string | null | null,
+  is_einvoicing_compliant?: boolean | null,
+  system_label?: string | null | null,
+  _embed?: {
+    acl?: {
+      rate_can_be_updated?: boolean | null,
+      can_be_deleted?: boolean | null
+    } | null | null,
+    translations?: {
+      id?: number | null,
+      lang_id?: number | null,
+      value?: string | null
+    }[] | null,
+    non_compliant_usage?: {
+      products?: number | null,
+      services?: number | null,
+      shippings?: number | null,
+      packagings?: number | null,
+      rate_categories?: number | null,
+      models?: number | null
+    } | null | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## searchTaxes
+
+`taxes.searchTaxes`
+
+Search taxes in the connected Sellsy account.
+
+**Risk:** `read`
+
+```ts
+await corsair.sellsy.api.taxes.searchTaxes({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order` | `id \| rank` | No | The order field |
+| `embed` | `(acl \| translations \| non_compliant_usage)[]` | No | Additional object included in the result. |
+| `direction` | `asc \| desc` | No | The order direction |
+| `limit` | `number` | No | The pagination limit |
+| `offset` | `number \| string` | No | The pagination offset |
+| `field` | `string[]` | No | Filters the fields returned in the response &lt;br /&gt;&lt;br /&gt; Example:&lt;br /&gt; - `field[]=id`: Return the `id` field&lt;br /&gt; - `field[]=address.id`: Return the `id` field of the `address` object&lt;br /&gt; - `field[]=addresses[].id`: Return the `id` field of the `address` objects&lt;br /&gt; &lt;br&gt; On endpoints that implement the `embed` query parameter, if you specified embeds in your call, you will need to request the `_embed` field as well.&lt;br&gt; Example:&lt;br&gt; - `field[]=_embed`: Return all fields from all requested embeds&lt;br&gt; - `field[]=_embed.address`: Return all fields from the `address` embed&lt;br&gt; - `field[]=_embed.company.name`: Return the `name` field from the `company` embed&lt;br&gt; |
+| `filters` | `object` | No | Tax filters |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  rate?: {
+    min?: number,
+    max?: number
+  },
+  label?: string,
+  is_active?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pagination` | `object \| null` | No | The pagination |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  limit?: number | null,
+  total?: number | null,
+  count?: number | null,
+  offset?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  rate?: number | null,
+  label?: string | null,
+  is_active?: boolean | null,
+  is_ecotax?: boolean | null,
+  category?: string | null,
+  vatex?: string | null | null,
+  is_einvoicing_compliant?: boolean | null,
+  system_label?: string | null | null,
+  _embed?: {
+    acl?: {
+      rate_can_be_updated?: boolean | null,
+      can_be_deleted?: boolean | null
+    } | null | null,
+    translations?: {
+      id?: number | null,
+      lang_id?: number | null,
+      value?: string | null
+    }[] | null,
+    non_compliant_usage?: {
+      products?: number | null,
+      services?: number | null,
+      shippings?: number | null,
+      packagings?: number | null,
+      rate_categories?: number | null,
+      models?: number | null
+    } | null | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`taxes.update`
+
+Update Tax informations Important: Due to e-invoicing regulations, tax creation with rate 0 is no longer allowed. Use exempted tax types instead. ( Managing VAT for electronic invoicing ).
+
+**Risk:** `write`
+
+```ts
+await corsair.sellsy.api.taxes.update({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Tax id |
+| `embed` | `(acl \| translations \| non_compliant_usage)[]` | No | Additional object included in the result. |
+| `field` | `string[]` | No | Filters the fields returned in the response &lt;br /&gt;&lt;br /&gt; Example:&lt;br /&gt; - `field[]=id`: Return the `id` field&lt;br /&gt; - `field[]=address.id`: Return the `id` field of the `address` object&lt;br /&gt; - `field[]=addresses[].id`: Return the `id` field of the `address` objects&lt;br /&gt; &lt;br&gt; On endpoints that implement the `embed` query parameter, if you specified embeds in your call, you will need to request the `_embed` field as well.&lt;br&gt; Example:&lt;br&gt; - `field[]=_embed`: Return all fields from all requested embeds&lt;br&gt; - `field[]=_embed.address`: Return all fields from the `address` embed&lt;br&gt; - `field[]=_embed.company.name`: Return the `name` field from the `company` embed&lt;br&gt; |
+| `include_ecotax` | `boolean` | No | Include ecotaxes in the response. |
+| `rate` | `number` | No | Tax rate |
+| `label` | `string \| string` | No | — |
+| `is_active` | `boolean \| boolean` | No | — |
+| `before_sibling` | `number \| null` | No | ID of tax before which to place the tax specified in path parameter&lt;br /&gt; &gt; if not specified, tax will be placed at the last rank of the taxes list |
+| `category` | `AE \| G \| K \| O \| E \| Z` | No | Category of the exempted tax |
+| `vatex` | `VATEX-EU-AE \| VATEX-EU-G \| VATEX-EU-IC \| VATEX-EU-O \| string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Id of tax |
+| `rate` | `number \| null` | No | Rate of tax |
+| `label` | `string \| null` | No | Label of tax |
+| `is_active` | `boolean \| null` | No | Is the tax enabled or not |
+| `is_ecotax` | `boolean \| null` | No | Is the tax an ecotax |
+| `category` | `string \| null` | No | Category of tax following UNTDID 5305 code list |
+| `vatex` | `string \| null \| null` | No | Exemption code following peppol VATEX code list : https://docs.peppol.eu/poacc/billing/3.0/codelist/vatex/ |
+| `is_einvoicing_compliant` | `boolean \| null` | No | Is the tax compliant with e-invoicing regulations |
+| `system_label` | `string \| null \| null` | No | System label of tax |
+| `_embed` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_embed full type">
+
+```text
+{
+  acl?: {
+    rate_can_be_updated?: boolean | null,
+    can_be_deleted?: boolean | null
+  } | null | null,
+  translations?: {
+    id?: number | null,
+    lang_id?: number | null,
+    value?: string | null
+  }[] | null,
+  non_compliant_usage?: {
+    products?: number | null,
+    services?: number | null,
+    shippings?: number | null,
+    packagings?: number | null,
+    rate_categories?: number | null,
+    models?: number | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateAccountingCodes
+
+`taxes.updateAccountingCodes`
+
+Update tax accounting codes in the connected Sellsy account.
+
+**Risk:** `write`
+
+```ts
+await corsair.sellsy.api.taxes.updateAccountingCodes({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Tax id |
+| `embed` | `(acl \| translations \| non_compliant_usage)[]` | No | Additional object included in the result. |
+| `field` | `string[]` | No | Filters the fields returned in the response &lt;br /&gt;&lt;br /&gt; Example:&lt;br /&gt; - `field[]=id`: Return the `id` field&lt;br /&gt; - `field[]=address.id`: Return the `id` field of the `address` object&lt;br /&gt; - `field[]=addresses[].id`: Return the `id` field of the `address` objects&lt;br /&gt; &lt;br&gt; On endpoints that implement the `embed` query parameter, if you specified embeds in your call, you will need to request the `_embed` field as well.&lt;br&gt; Example:&lt;br&gt; - `field[]=_embed`: Return all fields from all requested embeds&lt;br&gt; - `field[]=_embed.address`: Return all fields from the `address` embed&lt;br&gt; - `field[]=_embed.company.name`: Return the `name` field from the `company` embed&lt;br&gt; |
+| `debit_vat` | `object` | No | accounting codes applied to debit vat |
+| `collection_vat` | `object` | No | accounting codes applied to collection vat |
+
+<AccordionGroup>
+<Accordion title="debit_vat full type">
+
+```text
+{
+  collected_vat_id: number,
+  deductible_vat_id: number
+}
+```
+</Accordion>
+
+<Accordion title="collection_vat full type">
+
+```text
+{
+  collected_vat_id: number,
+  deductible_vat_id: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Id of tax |
+| `rate` | `number \| null` | No | Rate of tax |
+| `label` | `string \| null` | No | Label of tax |
+| `debit_vat` | `object \| null` | No | accounting codes applied to debit vat |
+| `collection_vat` | `object \| null` | No | accounting codes applied to collection vat |
+
+<AccordionGroup>
+<Accordion title="debit_vat full type">
+
+```text
+{
+  collected_vat?: {
+    id?: number | null | null,
+    code?: string | null | null
+  } | null,
+  deductible_vat?: {
+    id?: number | null | null,
+    code?: string | null | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="collection_vat full type">
+
+```text
+{
+  collected_vat?: {
+    id?: number | null | null,
+    code?: string | null | null
+  } | null,
+  deductible_vat?: {
+    id?: number | null | null,
+    code?: string | null | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
