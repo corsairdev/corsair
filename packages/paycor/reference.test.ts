@@ -369,7 +369,13 @@ it('uses configured credentials with an empty database and prefers saved credent
 	try {
 		await createIntegrationAndAccount(db.db, 'paycor');
 		const account = createCorsair({
-			plugins: [paycor({ key: TOKEN, subscriptionKey: SUBSCRIPTION })],
+			plugins: [
+				paycor({
+					key: TOKEN,
+					subscriptionKey: SUBSCRIPTION,
+					environment: 'sandbox',
+				}),
+			],
 			database: db.db,
 			kek: '0123456789abcdef0123456789abcdef',
 		}).paycor;
@@ -387,6 +393,10 @@ it('uses configured credentials with an empty database and prefers saved credent
 		await account.keys.set_subscription_key('mock-stored-secondary-credential');
 		await account.api.employees.get({ employeeId: EMPLOYEE });
 		expect(fetch).toHaveBeenCalledTimes(4);
+		const origins = fetch.mock.calls.map(
+			([url]) => new URL(String(url)).origin,
+		);
+		expect(origins).toEqual(Array(4).fill('https://apis-sandbox.paycor.com'));
 		const [uninitialized, fallback, blank, saved] = fetch.mock.calls.map(
 			([, init]) => new Headers(init?.headers),
 		);
