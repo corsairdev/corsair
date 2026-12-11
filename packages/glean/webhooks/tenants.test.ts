@@ -2,8 +2,9 @@ import { createHmac } from 'node:crypto';
 import { processWebhook } from 'corsair';
 import { createCorsair } from 'corsair/core';
 import { createIntegrationAndAccount, createTestDatabase } from 'corsair/tests';
-import type { GleanPluginOptions } from '../index';
+import type { GleanContext, GleanPluginOptions } from '../index';
 import { glean } from '../index';
+import { gleanWebhooks, guardGleanHooks } from './index';
 
 const kek = '0123456789abcdef0123456789abcdef';
 const tenants = {
@@ -44,10 +45,10 @@ const schedule = {
 	time_offset_seconds: 1800,
 };
 
-function delivery(payload: unknown, signingKey: Buffer) {
+function delivery(payload: unknown, signingKey: Buffer, sentAt = Date.now()) {
 	const body = JSON.stringify(payload);
 	const id = 'msg_7f8a9b0c1d2e';
-	const timestamp = String(Math.floor(Date.now() / 1000));
+	const timestamp = String(Math.floor(sentAt / 1000));
 	const signature = createHmac('sha256', signingKey)
 		.update(`${id}.${timestamp}.${body}`)
 		.digest('base64');
@@ -184,5 +185,41 @@ it('uses the named tenant backend and bearer token even when a default backend i
 		).toBe('true');
 	} finally {
 		testDb.cleanup();
+	}
+});
+
+it('uses the receive time for a delivery that arrived outside the signature window', async () => {
+	const before = jest.fn((ctx, args) => ({
+		ctx,
+		args,
+		continue: true as const,
+	}));
+	const hook = guardGleanHooks({ triggers: { documentChange: { before } } })
+		.triggers?.documentChange?.before;
+	const signingKey = tenants.acme.signingKey;
+	const ctx = {
+		key: JSON.stringify({
+			triggerId: tenants.acme.triggerId,
+			secret: `whsec_${signingKey.toString('base64')}`,
+		}),
+	} as GleanContext;
+	const received = 1796986800000;
+	const { headers, body } = delivery(document, signingKey, received + 301_000);
+	const clock = jest.spyOn(Date, 'now').mockReturnValue(received);
+	try {
+		const guarded = await hook?.(ctx, {
+			headers,
+			rawBody: body,
+			payload: document,
+		});
+		if (!guarded?.continue)
+			throw new Error('Expected the request to reach the verifying handler');
+		clock.mockReturnValue(received + 1_000);
+		await expect(
+			gleanWebhooks.triggers.documentChange.handler(ctx, guarded.args),
+		).resolves.toMatchObject({ success: false, statusCode: 401 });
+		expect(before).not.toHaveBeenCalled();
+	} finally {
+		clock.mockRestore();
 	}
 });

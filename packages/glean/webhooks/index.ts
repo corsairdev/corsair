@@ -156,7 +156,7 @@ export function guardGleanHooks(hooks: GleanWebhookHooks): GleanWebhookHooks {
 					!parsed.success ||
 					!authenticDelivery(ctx, observed, parsed.data.trigger_id)
 				) {
-					return { ctx, args: request, continue: true };
+					return { ctx, args: observed, continue: true };
 				}
 				return before(ctx, observed);
 			},
