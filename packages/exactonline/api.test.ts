@@ -15,6 +15,7 @@ if (!key || !division)
 		const result = await corsair.exactonline.api.accounts.list({
 			division,
 			top: 10,
+			filter: "Code eq '1000'",
 		});
 		expect(result).toHaveProperty('items');
 	});

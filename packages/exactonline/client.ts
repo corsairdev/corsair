@@ -646,12 +646,17 @@ function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
 		return value.map((item) => scrubSent(item, sent, depth + 1));
 	}
 	if (typeof value === 'object' && value !== null) {
-		return Object.fromEntries(
-			Object.entries(value).map(([field, child]) => [
-				field,
-				field === 'loc' ? child : scrubSent(child, sent, depth + 1),
-			]),
-		);
+		const result: Record<string, unknown> = Object.create(null);
+		let renamed = 0;
+		for (const [field, child] of Object.entries(value)) {
+			const masked = scrubSent(field, sent, depth + 1);
+			const name =
+				masked === field
+					? field
+					: replacementKey(result, value, () => renamed++);
+			result[name] = scrubSent(child, sent, depth + 1);
+		}
+		return result;
 	}
 	return value;
 }
@@ -699,7 +704,12 @@ function withoutEchoedValues(body: unknown, depth = 0): unknown {
 	// `unknown` because each field keeps its own type.
 	return Object.fromEntries(
 		Object.entries(body)
-			.filter(([key]) => !ECHO_KEYS.has(key) && !SECRET_KEY.test(key))
+			.filter(
+				([key]) =>
+					!ECHO_KEYS.has(key) &&
+					!SECRET_KEY.test(key) &&
+					!/^(latitude|longitude)$/i.test(key),
+			)
 			.map(([key, value]) => [key, withoutEchoedValues(value, depth + 1)]),
 	);
 }

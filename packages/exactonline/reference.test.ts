@@ -24,18 +24,25 @@ it('follows the documented OData skip token in the selected country site', async
 	fetch.mockResolvedValueOnce(
 		new Response(JSON.stringify({ d: { results: [] } })),
 	);
-	await expect(api().accounts.list({ division, top: 1 })).resolves.toEqual({
+	await expect(
+		api().accounts.list({ division, filter: "Code eq '1000'", top: 1 }),
+	).resolves.toEqual({
 		items: [{ ID: recordId, Name: 'Northwind Trading' }],
 		nextSkipToken: `guid'${recordId}'`,
 	});
 	await expect(
-		api().accounts.list({ division, top: 1, skipToken: `guid'${recordId}'` }),
+		api().accounts.list({
+			division,
+			filter: "Code eq '1000'",
+			top: 1,
+			skipToken: `guid'${recordId}'`,
+		}),
 	).resolves.toEqual({ items: [] });
 	expect(fetch.mock.calls[0]?.[0]).toBe(
-		'https://start.exactonline.co.uk/api/v1/123456/crm/Accounts?%24top=1',
+		'https://start.exactonline.co.uk/api/v1/123456/crm/Accounts?%24top=1&%24filter=Code+eq+%271000%27',
 	);
 	expect(fetch.mock.calls[1]?.[0]).toBe(
-		`https://start.exactonline.co.uk/api/v1/123456/crm/Accounts?%24top=1&%24skiptoken=guid%27${recordId}%27`,
+		`https://start.exactonline.co.uk/api/v1/123456/crm/Accounts?%24top=1&%24skiptoken=guid%27${recordId}%27&%24filter=Code+eq+%271000%27`,
 	);
 	expect(
 		new Headers(fetch.mock.calls[0]?.[1]?.headers).get('authorization'),
@@ -101,7 +108,9 @@ it('reports exhausted daily quota without retrying', async () => {
 		429,
 		{ 'X-RateLimit-Remaining': '0' },
 	);
-	await expect(api().accounts.list({ division })).rejects.toMatchObject({
+	await expect(
+		api().accounts.list({ division, filter: "Code eq '1000'" }),
+	).rejects.toMatchObject({
 		status: 429,
 		message: expect.stringContaining('Daily rate limit reached'),
 	});

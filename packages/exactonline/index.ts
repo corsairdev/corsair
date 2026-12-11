@@ -39,6 +39,7 @@ export type ExactOnlinePluginOptions = {
 	site?: ExactOnlineSite;
 	webhookSecret?: string;
 	hooks?: InternalExactOnlinePlugin['hooks'];
+	webhookHooks?: InternalExactOnlinePlugin['webhookHooks'];
 	errorHandlers?: CorsairErrorHandler;
 	permissions?: PluginPermissionsConfig<typeof exactonlineEndpointsNested>;
 };
@@ -114,6 +115,7 @@ export function exactonline<const T extends ExactOnlinePluginOptions>(
 		schema: ExactOnlineSchema,
 		options: options,
 		hooks: options.hooks,
+		webhookHooks: options.webhookHooks,
 		endpoints: exactonlineEndpointsNested,
 		webhooks: exactOnlineWebhooks,
 		webhookSchemas: exactOnlineWebhookSchemas,

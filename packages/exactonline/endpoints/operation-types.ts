@@ -295,6 +295,7 @@ export type ExactOnlineOperationInputs = {
 		recordId: string;
 	};
 	'accounts.list': {
+		filter: string;
 		division: number;
 		top?: number;
 		skipToken?: string;
@@ -1245,6 +1246,7 @@ export type ExactOnlineOperationInputs = {
 		recordId: string;
 	};
 	'salesInvoiceLines.list': {
+		filter: string;
 		division: number;
 		top?: number;
 		skipToken?: string;
@@ -1447,6 +1449,7 @@ export type ExactOnlineOperationInputs = {
 		recordId: string;
 	};
 	'salesInvoices.list': {
+		filter: string;
 		division: number;
 		top?: number;
 		skipToken?: string;
