@@ -24,7 +24,7 @@ await corsair.mollie.api.unmatchedCreditTransfers.get({ unmatchedCreditTransferI
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `unmatchedCreditTransferId` | `string` | Yes | — |
+| `unmatchedCreditTransferId` | `string` | Yes | Provide the ID of the related unmatched credit transfer. |
 
 
 
@@ -38,7 +38,7 @@ await corsair.mollie.api.unmatchedCreditTransfers.get({ unmatchedCreditTransferI
 | `amount` | `object \| null` | No | In v2 endpoints, monetary amounts are represented as objects with a `currency` and `value` field. |
 | `source` | `object \| null` | No | Details about the sender of the credit transfer. |
 | `remittanceInformation` | `object \| null` | No | Remittance information provided with the unmatched credit transfer. |
-| `status` | `string \| null` | No | — |
+| `status` | `string \| null` | No | The status of the unmatched credit transfer. |
 | `createdAt` | `string \| null` | No | The entity's date and time of creation, in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. |
 | `expiresAt` | `string \| null` | No | The date and time at which the unmatched credit transfer expires, in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. |
 | `paymentIds` | `string[] \| null` | No | The IDs of the payments this credit transfer was matched to. Only present when the status is `matched`. |
@@ -204,7 +204,7 @@ await corsair.mollie.api.unmatchedCreditTransfers.list({});
 
 `unmatchedCreditTransfers.match`
 
-To get access to this functionality, a virtual IBAN must be assigned to your webshop. We are currently rolling out virtual IBANs to our merchant base. Contact our support team or your account/sales manager to request access today. Matches an unmatched credit transfer to one or more payments, settling the funds accordingly. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it is not done twice.
+To get access to this functionality, a virtual IBAN must be assigned to your webshop. We are currently rolling out virtual IBANs to our merchant base. Contact our support team or your account/sales manager to request access today. Matches an unmatched credit transfer to one or more payments, settling the funds accordingly. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it within an hour is not done twice. Mollie keeps a key for one hour only: after that, check whether the first call went through before retrying.
 
 **Risk:** `destructive`
 
@@ -219,7 +219,7 @@ await corsair.mollie.api.unmatchedCreditTransfers.match({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `unmatchedCreditTransferId` | `string` | Yes | — |
+| `unmatchedCreditTransferId` | `string` | Yes | Provide the ID of the related unmatched credit transfer. |
 | `idempotencyKey` | `string` | No | A unique key to ensure idempotent requests. This key should be a UUID v4 string. |
 | `paymentIds` | `string[]` | Yes | The IDs of the payments to match against the unmatched credit transfer. |
 
@@ -273,7 +273,7 @@ await corsair.mollie.api.unmatchedCreditTransfers.match({
 
 `unmatchedCreditTransfers.return`
 
-Beta: the specification may still change. Returns an unmatched credit transfer, sending the funds back to the original sender. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it is not done twice.
+Beta: the specification may still change. Returns an unmatched credit transfer, sending the funds back to the original sender. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it within an hour is not done twice. Mollie keeps a key for one hour only: after that, check whether the first call went through before retrying.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -285,7 +285,7 @@ await corsair.mollie.api.unmatchedCreditTransfers.return({ unmatchedCreditTransf
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `unmatchedCreditTransferId` | `string` | Yes | — |
+| `unmatchedCreditTransferId` | `string` | Yes | Provide the ID of the related unmatched credit transfer. |
 | `idempotencyKey` | `string` | No | A unique key to ensure idempotent requests. This key should be a UUID v4 string. |
 
 

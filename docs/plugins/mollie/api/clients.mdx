@@ -24,7 +24,7 @@ await corsair.mollie.api.clients.get({ organizationId: 'org_12345678' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `organizationId` | `string` | Yes | — |
+| `organizationId` | `string` | Yes | Provide the ID of the related organization. |
 | `embed` | `string \| null` | No | This endpoint allows embedding related API items by appending the following values via the `embed` query string parameter. |
 
 
@@ -176,7 +176,7 @@ await corsair.mollie.api.clients.getBillingConfiguration({ organizationId: 'org_
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `organizationId` | `string` | Yes | — |
+| `organizationId` | `string` | Yes | Provide the ID of the related organization. |
 | `_embed` | `(tax-scheme \| invoice-template)[]` | No | This endpoint allows embedding related API items by appending the following values via the `_embed` query string parameter. Multiple values can be requested together. * `tax-scheme`: Include the tax scheme attached to this client, if any. * `invoice-template`: Include the invoice template attached to this client, if any. |
 
 
@@ -411,7 +411,7 @@ await corsair.mollie.api.clients.list({});
 
 `clients.updateBillingConfiguration`
 
-Beta: the specification may still change. Update a client's billing configuration by attaching or detaching a tax scheme and/or an invoice template. Needs an organization access token (`access_...`); an API key is refused. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it is not done twice.
+Beta: the specification may still change. Update a client's billing configuration by attaching or detaching a tax scheme and/or an invoice template. Needs an organization access token (`access_...`); an API key is refused. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it within an hour is not done twice. Mollie keeps a key for one hour only: after that, check whether the first call went through before retrying.
 
 **Risk:** `destructive`
 
@@ -423,7 +423,7 @@ await corsair.mollie.api.clients.updateBillingConfiguration({ organizationId: 'o
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `organizationId` | `string` | Yes | — |
+| `organizationId` | `string` | Yes | Provide the ID of the related organization. |
 | `idempotencyKey` | `string` | No | A unique key to ensure idempotent requests. This key should be a UUID v4 string. |
 | `taxSchemeId` | `string \| null` | No | The identifier of the tax scheme to attach to this client's billing configuration. Pass `null` to detach the client's current tax scheme. |
 | `invoiceTemplateId` | `string \| null` | No | The identifier of the invoice template to attach to this client's billing configuration. Pass `null` to detach the client's current invoice template. |

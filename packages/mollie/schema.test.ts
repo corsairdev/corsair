@@ -123,7 +123,7 @@ describe('schemas', () => {
 				Boolean(resolved.properties)
 			);
 		});
-		expect(objects).toHaveLength(80);
+		expect(objects).toHaveLength(81);
 		const failed = objects
 			.map((operation) => ({
 				id: operation.id,

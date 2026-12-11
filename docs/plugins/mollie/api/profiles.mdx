@@ -12,7 +12,7 @@ Part of the [Mollie API reference](/plugins/mollie/api), which lists every opera
 
 `profiles.create`
 
-Create a profile to process payments on. Profiles are required for payment processing. Normally they are created via the Mollie dashboard. Alternatively, you can use this endpoint to automate profile creation. Needs an organization access token (`access_...`); an API key is refused. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it is not done twice.
+Create a profile to process payments on. Profiles are required for payment processing. Normally they are created via the Mollie dashboard. Alternatively, you can use this endpoint to automate profile creation. Needs an organization access token (`access_...`); an API key is refused. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it within an hour is not done twice. Mollie keeps a key for one hour only: after that, check whether the first call went through before retrying.
 
 **Risk:** `write`
 
@@ -119,7 +119,7 @@ await corsair.mollie.api.profiles.create({
 
 `profiles.delete`
 
-Delete a profile. A deleted profile and its related credentials can no longer be used for accepting payments. Needs an organization access token (`access_...`); an API key is refused. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it is not done twice.
+Delete a profile. A deleted profile and its related credentials can no longer be used for accepting payments. Needs an organization access token (`access_...`); an API key is refused. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it within an hour is not done twice. Mollie keeps a key for one hour only: after that, check whether the first call went through before retrying.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -131,7 +131,7 @@ await corsair.mollie.api.profiles.delete({ profileId: 'pfl_QkEhN94Ba' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `profileId` | `string` | Yes | The identifier referring to the [profile](get-profile) this entity belongs to. Most API credentials are linked to a single profile. In these cases the `profileId` can be omitted in the creation request. For organization-level credentials such as OAuth access tokens however, the `profileId` parameter is required. |
+| `profileId` | `string` | Yes | Provide the ID of the related profile. |
 | `idempotencyKey` | `string` | No | A unique key to ensure idempotent requests. This key should be a UUID v4 string. |
 
 
@@ -162,7 +162,7 @@ await corsair.mollie.api.profiles.get({ profileId: 'pfl_QkEhN94Ba' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `profileId` | `string` | Yes | The identifier referring to the [profile](get-profile) this entity belongs to. Most API credentials are linked to a single profile. In these cases the `profileId` can be omitted in the creation request. For organization-level credentials such as OAuth access tokens however, the `profileId` parameter is required. |
+| `profileId` | `string` | Yes | Provide the ID of the related profile. |
 | `testmode` | `boolean` | No | You can enable test mode by setting the `testmode` query parameter to `true`. Test entities cannot be retrieved when the endpoint is set to live mode, and vice versa. |
 
 
@@ -448,7 +448,7 @@ await corsair.mollie.api.profiles.list({});
 
 `profiles.update`
 
-Update an existing profile. Profiles are required for payment processing. Normally they are created and updated via the Mollie dashboard. Alternatively, you can use this endpoint to automate profile management. Needs an organization access token (`access_...`); an API key is refused. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it is not done twice.
+Update an existing profile. Profiles are required for payment processing. Normally they are created and updated via the Mollie dashboard. Alternatively, you can use this endpoint to automate profile management. Needs an organization access token (`access_...`); an API key is refused. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it within an hour is not done twice. Mollie keeps a key for one hour only: after that, check whether the first call went through before retrying.
 
 **Risk:** `destructive`
 
@@ -460,7 +460,7 @@ await corsair.mollie.api.profiles.update({ profileId: 'pfl_QkEhN94Ba', name: 'My
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `profileId` | `string` | Yes | The identifier referring to the [profile](get-profile) this entity belongs to. Most API credentials are linked to a single profile. In these cases the `profileId` can be omitted in the creation request. For organization-level credentials such as OAuth access tokens however, the `profileId` parameter is required. |
+| `profileId` | `string` | Yes | Provide the ID of the related profile. |
 | `idempotencyKey` | `string` | No | A unique key to ensure idempotent requests. This key should be a UUID v4 string. |
 | `name` | `string \| null` | No | The profile's name, this will usually reflect the trade name or brand name of the profile's website or application. |
 | `website` | `string \| null` | No | The URL to the profile's website or application. Only `https` or `http` URLs are allowed. No `@` signs are allowed. |
@@ -469,7 +469,7 @@ await corsair.mollie.api.profiles.update({ profileId: 'pfl_QkEhN94Ba', name: 'My
 | `description` | `string \| null` | No | The products or services offered by the profile's website or application. |
 | `countriesOfActivity` | `string[] \| null` | No | A list of countries where you expect that the majority of the profile's customers reside, in [ISO 3166-1 alpha-2](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2) format. |
 | `businessCategory` | `string \| null` | No | The industry associated with the profile's trade name or brand. Please refer to the [business category list](common-data-types) for all possible options. |
-| `mode` | `live \| test` | No | Whether this entity was created in live mode or in test mode. |
+| `mode` | `live \| test` | No | Updating a profile from `test` mode to `live` mode will trigger a verification process, where we review the profile before it can start accepting payments. |
 
 
 

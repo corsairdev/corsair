@@ -12,7 +12,7 @@ Part of the [Mollie API reference](/plugins/mollie/api), which lists every opera
 
 `methods.disable`
 
-Disable a payment method on a specific profile. When using a profile-specific API credential, the alias `me` can be used instead of the profile ID to refer to the current profile. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it is not done twice.
+Disable a payment method on a specific profile. When using a profile-specific API credential, the alias `me` can be used instead of the profile ID to refer to the current profile. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it within an hour is not done twice. Mollie keeps a key for one hour only: after that, check whether the first call went through before retrying.
 
 **Risk:** `destructive`
 
@@ -24,8 +24,8 @@ await corsair.mollie.api.methods.disable({ profileId: 'pfl_QkEhN94Ba', methodId:
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `profileId` | `string` | Yes | The identifier referring to the [profile](get-profile) this entity belongs to. Most API credentials are linked to a single profile. In these cases the `profileId` can be omitted in the creation request. For organization-level credentials such as OAuth access tokens however, the `profileId` parameter is required. |
-| `methodId` | `alma \| applepay \| bacs \| bancomatpay \| bancontact \| banktransfer \| belfius \| billie \| billink \| bizum \| blik \| creditcard \| directdebit \| eps \| giftcard \| googlepay \| ideal \| in3 \| kbc \| klarna \| mbway \| mobilepay \| multibanco \| mybank \| paybybank \| paypal \| paysafecard \| pointofsale \| przelewy24 \| riverty \| satispay \| swish \| trustly \| twint \| vipps \| voucher \| wero \| null` | Yes | Normally, a payment method screen is shown. However, when using this parameter, you can choose a specific payment method and your customer will skip the selection screen and is sent directly to the chosen payment method. The parameter enables you to fully integrate the payment method selection into your website. You can also specify the methods in an array. By doing so we will still show the payment method selection screen but will only show the methods specified in the array. For example, you can use this functionality to only show payment methods from a specific country to your customer `['bancontact', 'belfius']`. |
+| `profileId` | `string` | Yes | Provide the ID of the related profile. |
+| `methodId` | `alma \| applepay \| bacs \| bancomatpay \| bancontact \| banktransfer \| belfius \| billie \| billink \| bizum \| blik \| creditcard \| directdebit \| eps \| giftcard \| googlepay \| ideal \| in3 \| kbc \| klarna \| mbway \| mobilepay \| multibanco \| mybank \| paybybank \| paypal \| paysafecard \| pointofsale \| przelewy24 \| riverty \| satispay \| swish \| trustly \| twint \| vipps \| voucher \| wero \| null` | Yes | Provide the ID of the related payment method. |
 | `idempotencyKey` | `string` | No | A unique key to ensure idempotent requests. This key should be a UUID v4 string. |
 
 
@@ -44,7 +44,7 @@ await corsair.mollie.api.methods.disable({ profileId: 'pfl_QkEhN94Ba', methodId:
 
 `methods.disableIssuer`
 
-Disable an issuer for a payment method on a specific profile. Currently only the payment methods `voucher` and `giftcard` are supported. When using a profile-specific API credential, the alias `me` can be used instead of the profile ID to refer to the current profile. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it is not done twice.
+Disable an issuer for a payment method on a specific profile. Currently only the payment methods `voucher` and `giftcard` are supported. When using a profile-specific API credential, the alias `me` can be used instead of the profile ID to refer to the current profile. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it within an hour is not done twice. Mollie keeps a key for one hour only: after that, check whether the first call went through before retrying.
 
 **Risk:** `destructive`
 
@@ -56,8 +56,8 @@ await corsair.mollie.api.methods.disableIssuer({ profileId: 'pfl_QkEhN94Ba', met
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `profileId` | `string` | Yes | The identifier referring to the [profile](get-profile) this entity belongs to. Most API credentials are linked to a single profile. In these cases the `profileId` can be omitted in the creation request. For organization-level credentials such as OAuth access tokens however, the `profileId` parameter is required. |
-| `methodId` | `voucher \| giftcard` | Yes | — |
+| `profileId` | `string` | Yes | Provide the ID of the related profile. |
+| `methodId` | `voucher \| giftcard` | Yes | Provide the ID of the related payment method. |
 | `issuerId` | `string` | Yes | Provide the ID of the related issuer. |
 | `idempotencyKey` | `string` | No | A unique key to ensure idempotent requests. This key should be a UUID v4 string. |
 
@@ -77,7 +77,7 @@ await corsair.mollie.api.methods.disableIssuer({ profileId: 'pfl_QkEhN94Ba', met
 
 `methods.enable`
 
-Enable a payment method on a specific profile. When using a profile-specific API credential, the alias `me` can be used instead of the profile ID to refer to the current profile. Some payment methods require extra steps in order to be activated. In cases where a step at the payment method provider needs to be completed first, the status will be set to `pending-external` and the response will contain a link to complete the activation at the provider. To enable voucher or gift card issuers, refer to the Enable payment method issuer endpoint. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it is not done twice.
+Enable a payment method on a specific profile. When using a profile-specific API credential, the alias `me` can be used instead of the profile ID to refer to the current profile. Some payment methods require extra steps in order to be activated. In cases where a step at the payment method provider needs to be completed first, the status will be set to `pending-external` and the response will contain a link to complete the activation at the provider. To enable voucher or gift card issuers, refer to the Enable payment method issuer endpoint. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it within an hour is not done twice. Mollie keeps a key for one hour only: after that, check whether the first call went through before retrying.
 
 **Risk:** `write`
 
@@ -89,8 +89,8 @@ await corsair.mollie.api.methods.enable({ profileId: 'pfl_QkEhN94Ba', methodId: 
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `profileId` | `string` | Yes | The identifier referring to the [profile](get-profile) this entity belongs to. Most API credentials are linked to a single profile. In these cases the `profileId` can be omitted in the creation request. For organization-level credentials such as OAuth access tokens however, the `profileId` parameter is required. |
-| `methodId` | `alma \| applepay \| bacs \| bancomatpay \| bancontact \| banktransfer \| belfius \| billie \| billink \| bizum \| blik \| creditcard \| directdebit \| eps \| giftcard \| googlepay \| ideal \| in3 \| kbc \| klarna \| mbway \| mobilepay \| multibanco \| mybank \| paybybank \| paypal \| paysafecard \| pointofsale \| przelewy24 \| riverty \| satispay \| swish \| trustly \| twint \| vipps \| voucher \| wero \| null` | Yes | Normally, a payment method screen is shown. However, when using this parameter, you can choose a specific payment method and your customer will skip the selection screen and is sent directly to the chosen payment method. The parameter enables you to fully integrate the payment method selection into your website. You can also specify the methods in an array. By doing so we will still show the payment method selection screen but will only show the methods specified in the array. For example, you can use this functionality to only show payment methods from a specific country to your customer `['bancontact', 'belfius']`. |
+| `profileId` | `string` | Yes | Provide the ID of the related profile. |
+| `methodId` | `alma \| applepay \| bacs \| bancomatpay \| bancontact \| banktransfer \| belfius \| billie \| billink \| bizum \| blik \| creditcard \| directdebit \| eps \| giftcard \| googlepay \| ideal \| in3 \| kbc \| klarna \| mbway \| mobilepay \| multibanco \| mybank \| paybybank \| paypal \| paysafecard \| pointofsale \| przelewy24 \| riverty \| satispay \| swish \| trustly \| twint \| vipps \| voucher \| wero \| null` | Yes | Provide the ID of the related payment method. |
 | `idempotencyKey` | `string` | No | A unique key to ensure idempotent requests. This key should be a UUID v4 string. |
 
 
@@ -182,7 +182,7 @@ await corsair.mollie.api.methods.enable({ profileId: 'pfl_QkEhN94Ba', methodId: 
 
 `methods.enableIssuer`
 
-Enable an issuer for a payment method on a specific profile. Currently only the payment methods `voucher` and `giftcard` are supported. When using a profile-specific API credential, the alias `me` can be used instead of the profile ID to refer to the current profile. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it is not done twice.
+Enable an issuer for a payment method on a specific profile. Currently only the payment methods `voucher` and `giftcard` are supported. When using a profile-specific API credential, the alias `me` can be used instead of the profile ID to refer to the current profile. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it within an hour is not done twice. Mollie keeps a key for one hour only: after that, check whether the first call went through before retrying.
 
 **Risk:** `write`
 
@@ -194,8 +194,8 @@ await corsair.mollie.api.methods.enableIssuer({ profileId: 'pfl_QkEhN94Ba', meth
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `profileId` | `string` | Yes | The identifier referring to the [profile](get-profile) this entity belongs to. Most API credentials are linked to a single profile. In these cases the `profileId` can be omitted in the creation request. For organization-level credentials such as OAuth access tokens however, the `profileId` parameter is required. |
-| `methodId` | `voucher \| giftcard` | Yes | — |
+| `profileId` | `string` | Yes | Provide the ID of the related profile. |
+| `methodId` | `voucher \| giftcard` | Yes | Provide the ID of the related payment method. |
 | `issuerId` | `string` | Yes | Provide the ID of the related issuer. |
 | `idempotencyKey` | `string` | No | A unique key to ensure idempotent requests. This key should be a UUID v4 string. |
 | `contractId` | `string \| null` | No | When enabling a voucher issuer, an inbetween party may be involved which you have a contract with. Provide the contract ID for the first time you enable an issuer via this contractor. You can update the contract ID as long as it is not approved yet, by repeating the API call with a different contract ID. |
@@ -272,12 +272,12 @@ await corsair.mollie.api.methods.get({ methodId: 'ideal' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `methodId` | `alma \| applepay \| bacs \| bancomatpay \| bancontact \| banktransfer \| belfius \| billie \| billink \| bizum \| blik \| creditcard \| directdebit \| eps \| giftcard \| googlepay \| ideal \| in3 \| kbc \| klarna \| mbway \| mobilepay \| multibanco \| mybank \| paybybank \| paypal \| paysafecard \| pointofsale \| przelewy24 \| riverty \| satispay \| swish \| trustly \| twint \| vipps \| voucher \| wero \| null` | Yes | Normally, a payment method screen is shown. However, when using this parameter, you can choose a specific payment method and your customer will skip the selection screen and is sent directly to the chosen payment method. The parameter enables you to fully integrate the payment method selection into your website. You can also specify the methods in an array. By doing so we will still show the payment method selection screen but will only show the methods specified in the array. For example, you can use this functionality to only show payment methods from a specific country to your customer `['bancontact', 'belfius']`. |
-| `locale` | `ca_ES \| cs_CZ \| da_DK \| de_AT \| de_CH \| de_DE \| de_LU \| el_GR \| en_BE \| en_GB \| en_NL \| en_US \| es_ES \| fi_FI \| fr_BE \| fr_FR \| fr_LU \| hu_HU \| is_IS \| it_IT \| lt_LT \| lv_LV \| nb_NO \| nl_BE \| nl_NL \| pl_PL \| pt_PT \| sk_SK \| sl_SI \| sv_SE \| tr_TR \| null` | No | Sets the language for customer-facing content and communications. |
+| `methodId` | `alma \| applepay \| bacs \| bancomatpay \| bancontact \| banktransfer \| belfius \| billie \| billink \| bizum \| blik \| creditcard \| directdebit \| eps \| giftcard \| googlepay \| ideal \| in3 \| kbc \| klarna \| mbway \| mobilepay \| multibanco \| mybank \| paybybank \| paypal \| paysafecard \| pointofsale \| przelewy24 \| riverty \| satispay \| swish \| trustly \| twint \| vipps \| voucher \| wero \| null` | Yes | Provide the ID of the related payment method. |
+| `locale` | `ca_ES \| cs_CZ \| da_DK \| de_AT \| de_CH \| de_DE \| de_LU \| el_GR \| en_BE \| en_GB \| en_NL \| en_US \| es_ES \| fi_FI \| fr_BE \| fr_FR \| fr_LU \| hu_HU \| is_IS \| it_IT \| lt_LT \| lv_LV \| nb_NO \| nl_BE \| nl_NL \| pl_PL \| pt_PT \| sk_SK \| sl_SI \| sv_SE \| tr_TR \| null` | No | Response language |
 | `currency` | `string` | No | If provided, the `minimumAmount` and `maximumAmount` will be converted to the given currency. An error is returned if the currency is not supported by the payment method. |
-| `profileId` | `string` | No | The identifier referring to the [profile](get-profile) this entity belongs to. Most API credentials are linked to a single profile. In these cases the `profileId` can be omitted in the creation request. For organization-level credentials such as OAuth access tokens however, the `profileId` parameter is required. |
+| `profileId` | `string` | No | The identifier referring to the [profile](get-profile) you wish to retrieve the resources for. Most API credentials are linked to a single profile. In these cases the `profileId` must not be sent. For organization-level credentials such as OAuth access tokens however, the `profileId` parameter is required. |
 | `include` | `string \| null` | No | This endpoint allows you to include additional information via the `include` query string parameter. |
-| `sequenceType` | `oneoff \| first \| recurring` | No | — |
+| `sequenceType` | `oneoff \| first \| recurring` | No | Set this parameter to `first` to only return the methods that can be used for the first payment of a recurring sequence. Set it to `recurring` to only return methods that can be used for recurring payments or subscriptions. |
 | `testmode` | `boolean` | No | Most API credentials are specifically created for either live mode or test mode. In those cases the `testmode` query parameter must not be sent. For organization-level credentials such as OAuth access tokens, you can enable test mode by setting the `testmode` query parameter to `true`. Test entities cannot be retrieved when the endpoint is set to live mode, and vice versa. |
 
 
@@ -381,14 +381,14 @@ await corsair.mollie.api.methods.list({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `sequenceType` | `oneoff \| first \| recurring` | No | — |
-| `locale` | `ca_ES \| cs_CZ \| da_DK \| de_AT \| de_CH \| de_DE \| de_LU \| el_GR \| en_BE \| en_GB \| en_NL \| en_US \| es_ES \| fi_FI \| fr_BE \| fr_FR \| fr_LU \| hu_HU \| is_IS \| it_IT \| lt_LT \| lv_LV \| nb_NO \| nl_BE \| nl_NL \| pl_PL \| pt_PT \| sk_SK \| sl_SI \| sv_SE \| tr_TR \| null` | No | Sets the language for customer-facing content and communications. |
-| `amount` | `object` | No | In v2 endpoints, monetary amounts are represented as objects with a `currency` and `value` field. |
-| `resource` | `payments \| orders` | No | — |
+| `sequenceType` | `oneoff \| first \| recurring` | No | Set this parameter to `first` to only return the enabled methods that can be used for the first payment of a recurring sequence. Set it to `recurring` to only return enabled methods that can be used for recurring payments or subscriptions. |
+| `locale` | `ca_ES \| cs_CZ \| da_DK \| de_AT \| de_CH \| de_DE \| de_LU \| el_GR \| en_BE \| en_GB \| en_NL \| en_US \| es_ES \| fi_FI \| fr_BE \| fr_FR \| fr_LU \| hu_HU \| is_IS \| it_IT \| lt_LT \| lv_LV \| nb_NO \| nl_BE \| nl_NL \| pl_PL \| pt_PT \| sk_SK \| sl_SI \| sv_SE \| tr_TR \| null` | No | Response language |
+| `amount` | `object` | No | If supplied, only payment methods that support the amount and currency are returned. Example: `/v2/methods?amount[value]=100.00&amount[currency]=USD` |
+| `resource` | `payments \| orders` | No | **⚠️ We no longer recommend using the Orders API. Please refer to the [Payments API](payments-api) instead.** Indicate if you will use the result for the [Create order](create-order) or the [Create payment](create-payment) endpoint. When passing the value `orders`, the result will include payment methods that are only available for payments created via the Orders API. |
 | `billingCountry` | `string` | No | The country taken from your customer's billing address in ISO 3166-1 alpha-2 format. This parameter can be used to check whether your customer is eligible for certain payment methods, for example for Klarna. Example: `/v2/methods?resource=orders&billingCountry=DE` |
-| `includeWallets` | `applepay \| googlepay` | No | — |
-| `orderLineCategories` | `eco \| gift \| meal \| sport_culture \| additional \| consume` | No | — |
-| `profileId` | `string` | No | The identifier referring to the [profile](get-profile) this entity belongs to. Most API credentials are linked to a single profile. In these cases the `profileId` can be omitted in the creation request. For organization-level credentials such as OAuth access tokens however, the `profileId` parameter is required. |
+| `includeWallets` | `applepay \| googlepay` | No | A comma-separated list of the wallets you support in your checkout. Wallets often require wallet specific code to check if they are available on the shoppers device, hence the need to indicate your support. |
+| `orderLineCategories` | `eco \| gift \| meal \| sport_culture \| additional \| consume` | No | A comma-separated list of the line categories you support in your checkout. Example: `/v2/methods?orderLineCategories=eco,meal` |
+| `profileId` | `string` | No | The identifier referring to the [profile](get-profile) you wish to retrieve the resources for. Most API credentials are linked to a single profile. In these cases the `profileId` must not be sent. For organization-level credentials such as OAuth access tokens however, the `profileId` parameter is required. |
 | `include` | `string \| null` | No | This endpoint allows you to include additional information via the `include` query string parameter. |
 | `testmode` | `boolean` | No | Most API credentials are specifically created for either live mode or test mode. In those cases the `testmode` query parameter must not be sent. For organization-level credentials such as OAuth access tokens, you can enable test mode by setting the `testmode` query parameter to `true`. Test entities cannot be retrieved when the endpoint is set to live mode, and vice versa. |
 
@@ -495,11 +495,11 @@ await corsair.mollie.api.methods.listAll({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `locale` | `ca_ES \| cs_CZ \| da_DK \| de_AT \| de_CH \| de_DE \| de_LU \| el_GR \| en_BE \| en_GB \| en_NL \| en_US \| es_ES \| fi_FI \| fr_BE \| fr_FR \| fr_LU \| hu_HU \| is_IS \| it_IT \| lt_LT \| lv_LV \| nb_NO \| nl_BE \| nl_NL \| pl_PL \| pt_PT \| sk_SK \| sl_SI \| sv_SE \| tr_TR \| null` | No | Sets the language for customer-facing content and communications. |
-| `amount` | `object` | No | In v2 endpoints, monetary amounts are represented as objects with a `currency` and `value` field. |
+| `locale` | `ca_ES \| cs_CZ \| da_DK \| de_AT \| de_CH \| de_DE \| de_LU \| el_GR \| en_BE \| en_GB \| en_NL \| en_US \| es_ES \| fi_FI \| fr_BE \| fr_FR \| fr_LU \| hu_HU \| is_IS \| it_IT \| lt_LT \| lv_LV \| nb_NO \| nl_BE \| nl_NL \| pl_PL \| pt_PT \| sk_SK \| sl_SI \| sv_SE \| tr_TR \| null` | No | Response language |
+| `amount` | `object` | No | If supplied, only payment methods that support the amount and currency are returned. Example: `/v2/methods/all?amount[value]=100.00&amount[currency]=USD` |
 | `include` | `string \| null` | No | This endpoint allows you to include additional information via the `include` query string parameter. |
-| `sequenceType` | `oneoff \| first \| recurring` | No | — |
-| `profileId` | `string` | No | The identifier referring to the [profile](get-profile) this entity belongs to. Most API credentials are linked to a single profile. In these cases the `profileId` can be omitted in the creation request. For organization-level credentials such as OAuth access tokens however, the `profileId` parameter is required. |
+| `sequenceType` | `oneoff \| first \| recurring` | No | Set this parameter to `first` to only return the methods that can be used for the first payment of a recurring sequence. Set it to `recurring` to only return methods that can be used for recurring payments or subscriptions. |
+| `profileId` | `string` | No | The identifier referring to the [profile](get-profile) you wish to retrieve the resources for. Most API credentials are linked to a single profile. In these cases the `profileId` must not be sent. For organization-level credentials such as OAuth access tokens however, the `profileId` parameter is required. |
 | `testmode` | `boolean` | No | Most API credentials are specifically created for either live mode or test mode. In those cases the `testmode` query parameter must not be sent. For organization-level credentials such as OAuth access tokens, you can enable test mode by setting the `testmode` query parameter to `true`. Test entities cannot be retrieved when the endpoint is set to live mode, and vice versa. |
 
 <AccordionGroup>

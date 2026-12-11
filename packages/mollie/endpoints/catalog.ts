@@ -409,7 +409,7 @@ export const mollieEndpointMeta = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			"This API endpoint allows you to create a balance transfer from your organization's balance to a connected organization's balance, or vice versa. You can also create a balance transfer between two connected organizations. To create a balance transfer, you must be authenticated as the source organization, and the destination organization must be a connected organization that has authorized the `balance-transfers.write` scope for your organization. Needs an organization access token (`access_...`); an API key is refused. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it is not done twice.",
+			"This API endpoint allows you to create a balance transfer from your organization's balance to a connected organization's balance, or vice versa. You can also create a balance transfer between two connected organizations. To create a balance transfer, you must be authenticated as the source organization, and the destination organization must be a connected organization that has authorized the `balance-transfers.write` scope for your organization. Needs an organization access token (`access_...`); an API key is refused. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it within an hour is not done twice. Mollie keeps a key for one hour only: after that, check whether the first call went through before retrying.",
 	},
 	'balanceTransfers.get': {
 		riskLevel: 'read',
@@ -449,7 +449,7 @@ export const mollieEndpointMeta = {
 	'businessAccounts.verifyPayee': {
 		riskLevel: 'write',
 		description:
-			'Beta: the specification may still change. Perform a Verification of Payee (VoP) check. This allows you to verify the account holder name against the records held by the receiving bank before initiating a transfer. The verification result indicates whether the provided name matches, closely matches, or does not match the name on file at the receiving bank. This helps prevent misdirected payments. Simulating verification scenarios in test mode In test mode, you can simulate various verification outcomes by adjusting the creditor name in the `creditorBankAccount.accountHolderName` property. This allows you to test all possible Verification of Payee results without needing special properties. Needs an organization access token (`access_...`); an API key is refused. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it is not done twice.',
+			'Beta: the specification may still change. Perform a Verification of Payee (VoP) check. This allows you to verify the account holder name against the records held by the receiving bank before initiating a transfer. The verification result indicates whether the provided name matches, closely matches, or does not match the name on file at the receiving bank. This helps prevent misdirected payments. Simulating verification scenarios in test mode In test mode, you can simulate various verification outcomes by adjusting the creditor name in the `creditorBankAccount.accountHolderName` property. This allows you to test all possible Verification of Payee results without needing special properties. Needs an organization access token (`access_...`); an API key is refused. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it within an hour is not done twice. Mollie keeps a key for one hour only: after that, check whether the first call went through before retrying.',
 	},
 	'capabilities.list': {
 		riskLevel: 'read',
@@ -459,7 +459,7 @@ export const mollieEndpointMeta = {
 	'captures.create': {
 		riskLevel: 'destructive',
 		description:
-			"Capture an *authorized* payment. Some payment methods allow you to first collect a customer's authorization, and capture the amount at a later point. By default, Mollie captures payments automatically. If however you configured your payment with `captureMode: manual`, you can capture the payment using this endpoint after having collected the customer's authorization. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it is not done twice.",
+			"Capture an *authorized* payment. Some payment methods allow you to first collect a customer's authorization, and capture the amount at a later point. By default, Mollie captures payments automatically. If however you configured your payment with `captureMode: manual`, you can capture the payment using this endpoint after having collected the customer's authorization. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it within an hour is not done twice. Mollie keeps a key for one hour only: after that, check whether the first call went through before retrying.",
 	},
 	'captures.get': {
 		riskLevel: 'read',
@@ -489,7 +489,7 @@ export const mollieEndpointMeta = {
 	'checkoutSessions.create': {
 		riskLevel: 'destructive',
 		description:
-			'Beta: the specification may still change. Create a Checkout Session to start a checkout process with Mollie Components. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it is not done twice.',
+			'Beta: the specification may still change. Create a Checkout Session to start a checkout process with Mollie Components. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it within an hour is not done twice. Mollie keeps a key for one hour only: after that, check whether the first call went through before retrying.',
 	},
 	'checkoutSessions.get': {
 		riskLevel: 'read',
@@ -499,7 +499,7 @@ export const mollieEndpointMeta = {
 	'clientLinks.create': {
 		riskLevel: 'write',
 		description:
-			'Link a new or existing organization to your OAuth application, in effect creating a new client. The response contains a `clientLink` where you should redirect your customer to. Redirecting the Customer The `clientLink` URL behaves similarly to a standard OAuth authorization URL. Therefore, after receiving the `clientLink` URL in the API response, you need to **append the following query parameters** *before* redirecting the customer: * `client_id` _string (required)_ The client ID you received when you registered your OAuth app. The ID starts with `app_`. For example: `app_abc123qwerty`. * `state` _string (required)_ A random string **generated by your app** to prevent CSRF attacks. Needs an organization access token (`access_...`); an API key is refused. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it is not done twice.',
+			'Link a new or existing organization to your OAuth application, in effect creating a new client. The response contains a `clientLink` where you should redirect your customer to. Redirecting the Customer The `clientLink` URL behaves similarly to a standard OAuth authorization URL. Therefore, after receiving the `clientLink` URL in the API response, you need to **append the following query parameters** *before* redirecting the customer: * `client_id` _string (required)_ The client ID you received when you registered your OAuth app. The ID starts with `app_`. For example: `app_abc123qwerty`. * `state` _string (required)_ A random string **generated by your app** to prevent CSRF attacks. Needs an organization access token (`access_...`); an API key is refused. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it within an hour is not done twice. Mollie keeps a key for one hour only: after that, check whether the first call went through before retrying.',
 	},
 	'clients.get': {
 		riskLevel: 'read',
@@ -519,22 +519,22 @@ export const mollieEndpointMeta = {
 	'clients.updateBillingConfiguration': {
 		riskLevel: 'destructive',
 		description:
-			"Beta: the specification may still change. Update a client's billing configuration by attaching or detaching a tax scheme and/or an invoice template. Needs an organization access token (`access_...`); an API key is refused. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it is not done twice.",
+			"Beta: the specification may still change. Update a client's billing configuration by attaching or detaching a tax scheme and/or an invoice template. Needs an organization access token (`access_...`); an API key is refused. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it within an hour is not done twice. Mollie keeps a key for one hour only: after that, check whether the first call went through before retrying.",
 	},
 	'customers.create': {
 		riskLevel: 'write',
 		description:
-			'Creates a simple minimal representation of a customer. Payments, recurring mandates, and subscriptions can be linked to this customer object, which simplifies management of recurring payments. Once registered, customers will also appear in your Mollie dashboard. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it is not done twice.',
+			'Creates a simple minimal representation of a customer. Payments, recurring mandates, and subscriptions can be linked to this customer object, which simplifies management of recurring payments. Once registered, customers will also appear in your Mollie dashboard. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it within an hour is not done twice. Mollie keeps a key for one hour only: after that, check whether the first call went through before retrying.',
 	},
 	'customers.createPayment': {
 		riskLevel: 'destructive',
 		description:
-			"Creates a payment for the customer. Linking customers to payments enables you to: * Keep track of payment preferences for your customers * Allow your customers to charge a previously used credit card with a single click in our hosted checkout * Improve payment insights in the Mollie dashboard * Use recurring payments This endpoint is effectively an alias of the Create payment endpoint with the `customerId` parameter predefined. With `sequenceType: recurring` Mollie charges the customer's mandate at once, so the call needs approval. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it is not done twice.",
+			"Creates a payment for the customer. Linking customers to payments enables you to: * Keep track of payment preferences for your customers * Allow your customers to charge a previously used credit card with a single click in our hosted checkout * Improve payment insights in the Mollie dashboard * Use recurring payments This endpoint is effectively an alias of the Create payment endpoint with the `customerId` parameter predefined. With `sequenceType: recurring` Mollie charges the customer's mandate at once, so the call needs approval. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it within an hour is not done twice. Mollie keeps a key for one hour only: after that, check whether the first call went through before retrying.",
 	},
 	'customers.delete': {
 		riskLevel: 'destructive',
 		description:
-			'Delete a customer. All mandates and subscriptions created for this customer will be canceled as well. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it is not done twice.',
+			'Delete a customer. All mandates and subscriptions created for this customer will be canceled as well. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it within an hour is not done twice. Mollie keeps a key for one hour only: after that, check whether the first call went through before retrying.',
 	},
 	'customers.get': {
 		riskLevel: 'read',
@@ -551,18 +551,18 @@ export const mollieEndpointMeta = {
 	'customers.update': {
 		riskLevel: 'write',
 		description:
-			'Update an existing customer. For an in-depth explanation of each parameter, refer to the Create customer endpoint. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it is not done twice.',
+			'Update an existing customer. For an in-depth explanation of each parameter, refer to the Create customer endpoint. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it within an hour is not done twice. Mollie keeps a key for one hour only: after that, check whether the first call went through before retrying.',
 	},
 	'disputes.createDefense': {
 		riskLevel: 'destructive',
 		description:
-			'Beta: the specification may still change. Submits a defense for a dispute. The API stores the defense before it submits the defense to the payment provider asynchronously. Reuse the same idempotency key when you retry a request. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it is not done twice.',
+			'Beta: the specification may still change. Submits a defense for a dispute. The API stores the defense before it submits the defense to the payment provider asynchronously. Reuse the same idempotency key when you retry a request. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it within an hour is not done twice. Mollie keeps a key for one hour only: after that, check whether the first call went through before retrying.',
 	},
 	'disputes.createResolution': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Beta: the specification may still change. Accepting the loss is an available action for a dispute. Accepting the loss means that you have no evidence to submit and acknowledge the dispute as lost. The dispute status changes to `lost`. The payment provider may create a chargeback or confirm an existing chargeback. The API processes this request synchronously. The action is irreversible. Reuse the same idempotency key when you retry a request. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it is not done twice.',
+			'Beta: the specification may still change. Accepting the loss is an available action for a dispute. Accepting the loss means that you have no evidence to submit and acknowledge the dispute as lost. The dispute status changes to `lost`. The payment provider may create a chargeback or confirm an existing chargeback. The API processes this request synchronously. The action is irreversible. Reuse the same idempotency key when you retry a request. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it within an hour is not done twice. Mollie keeps a key for one hour only: after that, check whether the first call went through before retrying.',
 	},
 	'disputes.get': {
 		riskLevel: 'read',
@@ -592,12 +592,12 @@ export const mollieEndpointMeta = {
 	'draftTransfers.cancel': {
 		riskLevel: 'destructive',
 		description:
-			'Beta: the specification may still change. Cancels a draft transfer created via this API. Transitions the draft transfer to `declined` with `statusReason.code` set to `deleted-by-creator`. Only draft transfers created via this API, and still in `pending-review`, can be cancelled this way. A `422` is returned if the initiator has already started approving it. In test mode, this always returns a synthetic `declined` draft. See Create draft transfer for how to simulate `approved` and `declined` outcomes. Needs an organization access token (`access_...`); an API key is refused. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it is not done twice.',
+			'Beta: the specification may still change. Cancels a draft transfer created via this API. Transitions the draft transfer to `declined` with `statusReason.code` set to `deleted-by-creator`. Only draft transfers created via this API, and still in `pending-review`, can be cancelled this way. A `422` is returned if the initiator has already started approving it. In test mode, this always returns a synthetic `declined` draft. See Create draft transfer for how to simulate `approved` and `declined` outcomes. Needs an organization access token (`access_...`); an API key is refused. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it within an hour is not done twice. Mollie keeps a key for one hour only: after that, check whether the first call went through before retrying.',
 	},
 	'draftTransfers.create': {
 		riskLevel: 'destructive',
 		description:
-			"Beta: the specification may still change. Creates a draft transfer. The draft transfer immediately enters `pending-review` and appears in the initiator's queue in Mollie Apps. It carries no legal weight and moves no funds until a human initiator approves it there. Test mode Creating a draft transfer always returns a synthetic draft in `pending-review` status, using synthetic data, same as in live mode. No real funds move and nothing is sent to Mollie Apps. Editing a draft transfer after creation is not supported via the API. Needs an organization access token (`access_...`); an API key is refused. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it is not done twice.",
+			"Beta: the specification may still change. Creates a draft transfer. The draft transfer immediately enters `pending-review` and appears in the initiator's queue in Mollie Apps. It carries no legal weight and moves no funds until a human initiator approves it there. Test mode Creating a draft transfer always returns a synthetic draft in `pending-review` status, using synthetic data, same as in live mode. No real funds move and nothing is sent to Mollie Apps. Editing a draft transfer after creation is not supported via the API. Needs an organization access token (`access_...`); an API key is refused. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it within an hour is not done twice. Mollie keeps a key for one hour only: after that, check whether the first call went through before retrying.",
 	},
 	'draftTransfers.get': {
 		riskLevel: 'read',
@@ -622,17 +622,17 @@ export const mollieEndpointMeta = {
 	'files.upload': {
 		riskLevel: 'write',
 		description:
-			'Beta: the specification may still change. Uploads a file to the platform. The file must be sent as multipart/form-data and comply with RFC 2388. Currently, only files with the purpose `dispute-evidence` are accepted. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it is not done twice.',
+			'Beta: the specification may still change. Uploads a file to the platform. The file must be sent as multipart/form-data and comply with RFC 2388. Currently, only files with the purpose `dispute-evidence` are accepted. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it within an hour is not done twice. Mollie keeps a key for one hour only: after that, check whether the first call went through before retrying.',
 	},
 	'invoiceTemplates.create': {
 		riskLevel: 'write',
 		description:
-			'Beta: the specification may still change. Create a new invoice template for your organization. Needs an organization access token (`access_...`); an API key is refused. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it is not done twice.',
+			'Beta: the specification may still change. Create a new invoice template for your organization. Needs an organization access token (`access_...`); an API key is refused. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it within an hour is not done twice. Mollie keeps a key for one hour only: after that, check whether the first call went through before retrying.',
 	},
 	'invoiceTemplates.delete': {
 		riskLevel: 'destructive',
 		description:
-			'Beta: the specification may still change. Delete an invoice template. All client billing configurations referencing it are detached from it as part of the same operation. Needs an organization access token (`access_...`); an API key is refused. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it is not done twice.',
+			'Beta: the specification may still change. Delete an invoice template. All client billing configurations referencing it are detached from it as part of the same operation. Needs an organization access token (`access_...`); an API key is refused. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it within an hour is not done twice. Mollie keeps a key for one hour only: after that, check whether the first call went through before retrying.',
 	},
 	'invoiceTemplates.get': {
 		riskLevel: 'read',
@@ -647,7 +647,7 @@ export const mollieEndpointMeta = {
 	'invoiceTemplates.update': {
 		riskLevel: 'write',
 		description:
-			'Beta: the specification may still change. Update one or more fields of an invoice template. Fields that are omitted are left unchanged. Updating a template affects every client it is attached to. Needs an organization access token (`access_...`); an API key is refused. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it is not done twice.',
+			'Beta: the specification may still change. Update one or more fields of an invoice template. Fields that are omitted are left unchanged. Updating a template affects every client it is attached to. Needs an organization access token (`access_...`); an API key is refused. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it within an hour is not done twice. Mollie keeps a key for one hour only: after that, check whether the first call went through before retrying.',
 	},
 	'invoices.get': {
 		riskLevel: 'read',
@@ -662,7 +662,7 @@ export const mollieEndpointMeta = {
 	'mandates.create': {
 		riskLevel: 'destructive',
 		description:
-			"Create a mandate for a specific customer. Mandates allow you to charge a customer's card, PayPal account or bank account recurrently. It is only possible to create mandates for IBANs and PayPal billing agreements with this endpoint. To create mandates for cards, your customers need to perform a 'first payment' with their card. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it is not done twice.",
+			"Create a mandate for a specific customer. Mandates allow you to charge a customer's card, PayPal account or bank account recurrently. It is only possible to create mandates for IBANs and PayPal billing agreements with this endpoint. To create mandates for cards, your customers need to perform a 'first payment' with their card. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it within an hour is not done twice. Mollie keeps a key for one hour only: after that, check whether the first call went through before retrying.",
 	},
 	'mandates.get': {
 		riskLevel: 'read',
@@ -677,27 +677,27 @@ export const mollieEndpointMeta = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			"Revoke a customer's mandate. You will no longer be able to charge the customer's bank account or card with this mandate, and all connected subscriptions will be canceled. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it is not done twice.",
+			"Revoke a customer's mandate. You will no longer be able to charge the customer's bank account or card with this mandate, and all connected subscriptions will be canceled. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it within an hour is not done twice. Mollie keeps a key for one hour only: after that, check whether the first call went through before retrying.",
 	},
 	'methods.disable': {
 		riskLevel: 'destructive',
 		description:
-			'Disable a payment method on a specific profile. When using a profile-specific API credential, the alias `me` can be used instead of the profile ID to refer to the current profile. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it is not done twice.',
+			'Disable a payment method on a specific profile. When using a profile-specific API credential, the alias `me` can be used instead of the profile ID to refer to the current profile. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it within an hour is not done twice. Mollie keeps a key for one hour only: after that, check whether the first call went through before retrying.',
 	},
 	'methods.disableIssuer': {
 		riskLevel: 'destructive',
 		description:
-			'Disable an issuer for a payment method on a specific profile. Currently only the payment methods `voucher` and `giftcard` are supported. When using a profile-specific API credential, the alias `me` can be used instead of the profile ID to refer to the current profile. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it is not done twice.',
+			'Disable an issuer for a payment method on a specific profile. Currently only the payment methods `voucher` and `giftcard` are supported. When using a profile-specific API credential, the alias `me` can be used instead of the profile ID to refer to the current profile. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it within an hour is not done twice. Mollie keeps a key for one hour only: after that, check whether the first call went through before retrying.',
 	},
 	'methods.enable': {
 		riskLevel: 'write',
 		description:
-			'Enable a payment method on a specific profile. When using a profile-specific API credential, the alias `me` can be used instead of the profile ID to refer to the current profile. Some payment methods require extra steps in order to be activated. In cases where a step at the payment method provider needs to be completed first, the status will be set to `pending-external` and the response will contain a link to complete the activation at the provider. To enable voucher or gift card issuers, refer to the Enable payment method issuer endpoint. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it is not done twice.',
+			'Enable a payment method on a specific profile. When using a profile-specific API credential, the alias `me` can be used instead of the profile ID to refer to the current profile. Some payment methods require extra steps in order to be activated. In cases where a step at the payment method provider needs to be completed first, the status will be set to `pending-external` and the response will contain a link to complete the activation at the provider. To enable voucher or gift card issuers, refer to the Enable payment method issuer endpoint. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it within an hour is not done twice. Mollie keeps a key for one hour only: after that, check whether the first call went through before retrying.',
 	},
 	'methods.enableIssuer': {
 		riskLevel: 'write',
 		description:
-			'Enable an issuer for a payment method on a specific profile. Currently only the payment methods `voucher` and `giftcard` are supported. When using a profile-specific API credential, the alias `me` can be used instead of the profile ID to refer to the current profile. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it is not done twice.',
+			'Enable an issuer for a payment method on a specific profile. Currently only the payment methods `voucher` and `giftcard` are supported. When using a profile-specific API credential, the alias `me` can be used instead of the profile ID to refer to the current profile. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it within an hour is not done twice. Mollie keeps a key for one hour only: after that, check whether the first call went through before retrying.',
 	},
 	'methods.get': {
 		riskLevel: 'read',
@@ -722,7 +722,7 @@ export const mollieEndpointMeta = {
 	'onboarding.submit': {
 		riskLevel: 'write',
 		description:
-			"** We no longer recommend implementing this endpoint. Please refer to the Client Links API instead to kick off the onboarding process for your merchants.** Submit data that will be prefilled in the merchant's onboarding. The data you submit will only be processed when the onboarding status is `needs-data`. Information that the merchant has entered in their dashboard will not be overwritten. Needs an organization access token (`access_...`); an API key is refused. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it is not done twice.",
+			"** We no longer recommend implementing this endpoint. Please refer to the Client Links API instead to kick off the onboarding process for your merchants.** Submit data that will be prefilled in the merchant's onboarding. The data you submit will only be processed when the onboarding status is `needs-data`. Information that the merchant has entered in their dashboard will not be overwritten. Needs an organization access token (`access_...`); an API key is refused. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it within an hour is not done twice. Mollie keeps a key for one hour only: after that, check whether the first call went through before retrying.",
 	},
 	'organizations.get': {
 		riskLevel: 'read',
@@ -742,13 +742,13 @@ export const mollieEndpointMeta = {
 	'paymentLinks.create': {
 		riskLevel: 'destructive',
 		description:
-			'With the Payment links API you can generate payment links that by default, unlike regular payments, do not expire. The payment link can be shared with your customers and will redirect them to them the payment page where they can complete the payment. A payment will only be created once the customer initiates the payment. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it is not done twice.',
+			'With the Payment links API you can generate payment links that by default, unlike regular payments, do not expire. The payment link can be shared with your customers and will redirect them to them the payment page where they can complete the payment. A payment will only be created once the customer initiates the payment. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it within an hour is not done twice. Mollie keeps a key for one hour only: after that, check whether the first call went through before retrying.',
 	},
 	'paymentLinks.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Payment links which have not been opened and no payments have been made yet can be deleted entirely. This can be useful for removing payment links that have been incorrectly configured or that are no longer relevant. Once deleted, the payment link will no longer show up in the API or Mollie dashboard. To simply disable a payment link without fully deleting it, you can use the `archived` parameter on the Update payment link endpoint instead. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it is not done twice.',
+			'Payment links which have not been opened and no payments have been made yet can be deleted entirely. This can be useful for removing payment links that have been incorrectly configured or that are no longer relevant. Once deleted, the payment link will no longer show up in the API or Mollie dashboard. To simply disable a payment link without fully deleting it, you can use the `archived` parameter on the Update payment link endpoint instead. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it within an hour is not done twice. Mollie keeps a key for one hour only: after that, check whether the first call went through before retrying.',
 	},
 	'paymentLinks.get': {
 		riskLevel: 'read',
@@ -767,17 +767,17 @@ export const mollieEndpointMeta = {
 	'paymentLinks.update': {
 		riskLevel: 'destructive',
 		description:
-			'Certain details of an existing payment link can be updated. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it is not done twice.',
+			'Certain details of an existing payment link can be updated. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it within an hour is not done twice. Mollie keeps a key for one hour only: after that, check whether the first call went through before retrying.',
 	},
 	'payments.cancel': {
 		riskLevel: 'destructive',
 		description:
-			'Depending on the payment method, you may be able to cancel a payment for a certain amount of time — usually until the next business day or as long as the payment status is open. Payments may also be canceled manually from the Mollie Dashboard. The `isCancelable` property on the Payment object will indicate if the payment can be canceled. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it is not done twice.',
+			'Depending on the payment method, you may be able to cancel a payment for a certain amount of time — usually until the next business day or as long as the payment status is open. Payments may also be canceled manually from the Mollie Dashboard. The `isCancelable` property on the Payment object will indicate if the payment can be canceled. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it within an hour is not done twice. Mollie keeps a key for one hour only: after that, check whether the first call went through before retrying.',
 	},
 	'payments.create': {
 		riskLevel: 'destructive',
 		description:
-			"Payment creation is elemental to the Mollie API: this is where most payment implementations start off. Once you have created a payment, you should redirect your customer to the URL in the `_links.checkout` property from the response. To wrap your head around the payment process, an explanation and flow charts can be found in the 'Accepting payments' guide. If you specify the `method` parameter when creating a payment, optional additional parameters may be available for the payment method that are not listed below. Please refer to the guide on method-specific parameters. With `sequenceType: recurring` Mollie charges the customer's mandate at once, so the call needs approval. Mollie's fees apply per paid payment. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it is not done twice.",
+			"Payment creation is elemental to the Mollie API: this is where most payment implementations start off. Once you have created a payment, you should redirect your customer to the URL in the `_links.checkout` property from the response. To wrap your head around the payment process, an explanation and flow charts can be found in the 'Accepting payments' guide. If you specify the `method` parameter when creating a payment, optional additional parameters may be available for the payment method that are not listed below. Please refer to the guide on method-specific parameters. With `sequenceType: recurring` Mollie charges the customer's mandate at once, so the call needs approval. Mollie's fees apply per paid payment. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it within an hour is not done twice. Mollie keeps a key for one hour only: after that, check whether the first call went through before retrying.",
 	},
 	'payments.get': {
 		riskLevel: 'read',
@@ -791,22 +791,22 @@ export const mollieEndpointMeta = {
 	'payments.releaseAuthorization': {
 		riskLevel: 'destructive',
 		description:
-			'Releases the full remaining authorized amount. Call this endpoint when you will not be making any additional captures. Payment authorizations may also be released manually from the Mollie Dashboard. Mollie will do its best to process release requests, but it is not guaranteed that it will succeed. It is up to the issuing bank if and when the hold will be released. If the request does succeed, the payment status will change to `canceled` for payments without captures. If there is a successful capture, the payment will transition to `paid`. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it is not done twice.',
+			'Releases the full remaining authorized amount. Call this endpoint when you will not be making any additional captures. Payment authorizations may also be released manually from the Mollie Dashboard. Mollie will do its best to process release requests, but it is not guaranteed that it will succeed. It is up to the issuing bank if and when the hold will be released. If the request does succeed, the payment status will change to `canceled` for payments without captures. If there is a successful capture, the payment will transition to `paid`. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it within an hour is not done twice. Mollie keeps a key for one hour only: after that, check whether the first call went through before retrying.',
 	},
 	'payments.update': {
 		riskLevel: 'write',
 		description:
-			'Certain details of an existing payment can be updated. Updating the payment details will not result in a webhook call. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it is not done twice.',
+			'Certain details of an existing payment can be updated. Updating the payment details will not result in a webhook call. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it within an hour is not done twice. Mollie keeps a key for one hour only: after that, check whether the first call went through before retrying.',
 	},
 	'payouts.cancel': {
 		riskLevel: 'destructive',
 		description:
-			'Cancel a payout. A payout can only be canceled while it has the status `requested`. Once the payout moves to `initiated`, it is too late to cancel. The canceled payout object is returned with the status set to `canceled`. Takes an API key or an organization access token. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it is not done twice.',
+			'Cancel a payout. A payout can only be canceled while it has the status `requested`. Once the payout moves to `initiated`, it is too late to cancel. The canceled payout object is returned with the status set to `canceled`. Takes an API key or an organization access token. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it within an hour is not done twice. Mollie keeps a key for one hour only: after that, check whether the first call went through before retrying.',
 	},
 	'payouts.create': {
 		riskLevel: 'destructive',
 		description:
-			"Request a payout from one of your balances to the balance's configured bank account. The payout will be executed on the next scheduled business day. If no `amount` is specified, the full available balance minus any configured balance reserve is paid out. Once the payout is created with status `requested`, you can cancel it via the Cancel payout endpoint, up until the payout moves to `initiated`. Creating a payout via the API automatically sets the balance's `transferFrequency` to `never`, pausing any previously configured automatic settlement schedule. To resume automatic settlements, update the transfer frequency via the dashboard. Takes an API key or an organization access token. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it is not done twice.",
+			"Request a payout from one of your balances to the balance's configured bank account. The payout will be executed on the next scheduled business day. If no `amount` is specified, the full available balance minus any configured balance reserve is paid out. Once the payout is created with status `requested`, you can cancel it via the Cancel payout endpoint, up until the payout moves to `initiated`. Creating a payout via the API automatically sets the balance's `transferFrequency` to `never`, pausing any previously configured automatic settlement schedule. To resume automatic settlements, update the transfer frequency via the dashboard. Takes an API key or an organization access token. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it within an hour is not done twice. Mollie keeps a key for one hour only: after that, check whether the first call went through before retrying.",
 	},
 	'payouts.get': {
 		riskLevel: 'read',
@@ -831,13 +831,13 @@ export const mollieEndpointMeta = {
 	'profiles.create': {
 		riskLevel: 'write',
 		description:
-			'Create a profile to process payments on. Profiles are required for payment processing. Normally they are created via the Mollie dashboard. Alternatively, you can use this endpoint to automate profile creation. Needs an organization access token (`access_...`); an API key is refused. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it is not done twice.',
+			'Create a profile to process payments on. Profiles are required for payment processing. Normally they are created via the Mollie dashboard. Alternatively, you can use this endpoint to automate profile creation. Needs an organization access token (`access_...`); an API key is refused. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it within an hour is not done twice. Mollie keeps a key for one hour only: after that, check whether the first call went through before retrying.',
 	},
 	'profiles.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Delete a profile. A deleted profile and its related credentials can no longer be used for accepting payments. Needs an organization access token (`access_...`); an API key is refused. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it is not done twice.',
+			'Delete a profile. A deleted profile and its related credentials can no longer be used for accepting payments. Needs an organization access token (`access_...`); an API key is refused. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it within an hour is not done twice. Mollie keeps a key for one hour only: after that, check whether the first call went through before retrying.',
 	},
 	'profiles.get': {
 		riskLevel: 'read',
@@ -857,17 +857,17 @@ export const mollieEndpointMeta = {
 	'profiles.update': {
 		riskLevel: 'destructive',
 		description:
-			'Update an existing profile. Profiles are required for payment processing. Normally they are created and updated via the Mollie dashboard. Alternatively, you can use this endpoint to automate profile management. Needs an organization access token (`access_...`); an API key is refused. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it is not done twice.',
+			'Update an existing profile. Profiles are required for payment processing. Normally they are created and updated via the Mollie dashboard. Alternatively, you can use this endpoint to automate profile management. Needs an organization access token (`access_...`); an API key is refused. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it within an hour is not done twice. Mollie keeps a key for one hour only: after that, check whether the first call went through before retrying.',
 	},
 	'refunds.cancel': {
 		riskLevel: 'destructive',
 		description:
-			'Refunds will be executed with a delay of two hours. Until that time, refunds may be canceled manually via the Mollie Dashboard, or by using this endpoint. A refund can only be canceled while its `status` field is either `queued` or `pending`. See the Get refund endpoint for more information. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it is not done twice.',
+			'Refunds will be executed with a delay of two hours. Until that time, refunds may be canceled manually via the Mollie Dashboard, or by using this endpoint. A refund can only be canceled while its `status` field is either `queued` or `pending`. See the Get refund endpoint for more information. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it within an hour is not done twice. Mollie keeps a key for one hour only: after that, check whether the first call went through before retrying.',
 	},
 	'refunds.create': {
 		riskLevel: 'destructive',
 		description:
-			"Creates a refund for a specific payment. The refunded amount is credited to your customer usually either via a bank transfer or by refunding the amount to your customer's credit card. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it is not done twice.",
+			"Creates a refund for a specific payment. The refunded amount is credited to your customer usually either via a bank transfer or by refunding the amount to your customer's credit card. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it within an hour is not done twice. Mollie keeps a key for one hour only: after that, check whether the first call went through before retrying.",
 	},
 	'refunds.get': {
 		riskLevel: 'read',
@@ -887,7 +887,7 @@ export const mollieEndpointMeta = {
 	'reports.create': {
 		riskLevel: 'write',
 		description:
-			"Beta: the specification may still change. Create a report. Mollie generates it in the background, so you get a `pending` status back right away. Poll Get report to check on progress, and grab a download link once it's ready. Creating a report with the exact same parameters while one is already pending or completed doesn't create a new one. You get the existing report back instead, whatever status it currently has. Needs an organization access token (`access_...`); an API key is refused. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it is not done twice.",
+			"Beta: the specification may still change. Create a report. Mollie generates it in the background, so you get a `pending` status back right away. Poll Get report to check on progress, and grab a download link once it's ready. Creating a report with the exact same parameters while one is already pending or completed doesn't create a new one. You get the existing report back instead, whatever status it currently has. Needs an organization access token (`access_...`); an API key is refused. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it within an hour is not done twice. Mollie keeps a key for one hour only: after that, check whether the first call went through before retrying.",
 	},
 	'reports.get': {
 		riskLevel: 'destructive',
@@ -897,7 +897,7 @@ export const mollieEndpointMeta = {
 	'routes.create': {
 		riskLevel: 'destructive',
 		description:
-			'Create a route for a specific payment. The routed amount is credited to the account of your customer. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it is not done twice.',
+			'Create a route for a specific payment. The routed amount is credited to the account of your customer. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it within an hour is not done twice. Mollie keeps a key for one hour only: after that, check whether the first call went through before retrying.',
 	},
 	'routes.get': {
 		riskLevel: 'read',
@@ -911,12 +911,12 @@ export const mollieEndpointMeta = {
 	'salesInvoices.create': {
 		riskLevel: 'destructive',
 		description:
-			'With the Sales Invoice API you can generate sales invoices to send to your customers. `status: issued` emails the invoice to the recipient (with `emailDetails`); `paid` marks it paid. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it is not done twice.',
+			'With the Sales Invoice API you can generate sales invoices to send to your customers. `status: issued` emails the invoice to the recipient (with `emailDetails`); `paid` marks it paid. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it within an hour is not done twice. Mollie keeps a key for one hour only: after that, check whether the first call went through before retrying.',
 	},
 	'salesInvoices.delete': {
 		riskLevel: 'destructive',
 		description:
-			'Sales invoices which are in status `draft` can be deleted. For all other statuses, please use the Update sales invoice endpoint instead. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it is not done twice.',
+			'Sales invoices which are in status `draft` can be deleted. For all other statuses, please use the Update sales invoice endpoint instead. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it within an hour is not done twice. Mollie keeps a key for one hour only: after that, check whether the first call went through before retrying.',
 	},
 	'salesInvoices.get': {
 		riskLevel: 'read',
@@ -930,7 +930,7 @@ export const mollieEndpointMeta = {
 	'salesInvoices.update': {
 		riskLevel: 'destructive',
 		description:
-			'Certain details of an existing sales invoice can be updated. For `draft` it is all values listed below, but for statuses `paid` and `issued` there are certain additional requirements (`paymentDetails` and `emailDetails`, respectively). `status: issued` emails the invoice to the recipient (with `emailDetails`); `paid` marks it paid. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it is not done twice.',
+			'Certain details of an existing sales invoice can be updated. For `draft` it is all values listed below, but for statuses `paid` and `issued` there are certain additional requirements (`paymentDetails` and `emailDetails`, respectively). `status: issued` emails the invoice to the recipient (with `emailDetails`); `paid` marks it paid. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it within an hour is not done twice. Mollie keeps a key for one hour only: after that, check whether the first call went through before retrying.',
 	},
 	'settlements.get': {
 		riskLevel: 'read',
@@ -976,12 +976,12 @@ export const mollieEndpointMeta = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Cancel an existing subscription. Canceling a subscription has no effect on the mandates of the customer. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it is not done twice.',
+			'Cancel an existing subscription. Canceling a subscription has no effect on the mandates of the customer. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it within an hour is not done twice. Mollie keeps a key for one hour only: after that, check whether the first call went through before retrying.',
 	},
 	'subscriptions.create': {
 		riskLevel: 'destructive',
 		description:
-			'With subscriptions, you can schedule recurring payments to take place at regular intervals. For example, by simply specifying an `amount` and an `interval`, you can create an endless subscription to charge a monthly fee, until you cancel the subscription. Or, you could use the times parameter to only charge a limited number of times, for example to split a big transaction in multiple parts. A few example usages: `amount[currency]="EUR"` `amount[value]="5.00"` `interval="2 weeks"` Your customer will be charged €5 once every two weeks. `amount[currency]="EUR"` `amount[value]="20.00"` `interval="1 day" times=5` Your customer will be charged €20 every day, for five consecutive days. The customer\'s mandate is charged on every interval until `times` is reached or the subscription is canceled. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it is not done twice.',
+			'With subscriptions, you can schedule recurring payments to take place at regular intervals. For example, by simply specifying an `amount` and an `interval`, you can create an endless subscription to charge a monthly fee, until you cancel the subscription. Or, you could use the times parameter to only charge a limited number of times, for example to split a big transaction in multiple parts. A few example usages: `amount[currency]="EUR"` `amount[value]="5.00"` `interval="2 weeks"` Your customer will be charged €5 once every two weeks. `amount[currency]="EUR"` `amount[value]="20.00"` `interval="1 day" times=5` Your customer will be charged €20 every day, for five consecutive days. The customer\'s mandate is charged on every interval until `times` is reached or the subscription is canceled. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it within an hour is not done twice. Mollie keeps a key for one hour only: after that, check whether the first call went through before retrying.',
 	},
 	'subscriptions.get': {
 		riskLevel: 'read',
@@ -1006,17 +1006,17 @@ export const mollieEndpointMeta = {
 	'subscriptions.update': {
 		riskLevel: 'destructive',
 		description:
-			'Update an existing subscription. Canceled subscriptions cannot be updated. For an in-depth explanation of each parameter, refer to the Create subscription endpoint. A new `amount`, `interval` or `mandateId` changes what is charged from the next payment on. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it is not done twice.',
+			'Update an existing subscription. Canceled subscriptions cannot be updated. For an in-depth explanation of each parameter, refer to the Create subscription endpoint. A new `amount`, `interval` or `mandateId` changes what is charged from the next payment on. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it within an hour is not done twice. Mollie keeps a key for one hour only: after that, check whether the first call went through before retrying.',
 	},
 	'taxSchemes.create': {
 		riskLevel: 'write',
 		description:
-			'Beta: the specification may still change. Create a new tax scheme for your organization. A tax-scheme resource serves as a blueprint for defining a tax configuration applied to client fees. Needs an organization access token (`access_...`); an API key is refused. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it is not done twice.',
+			'Beta: the specification may still change. Create a new tax scheme for your organization. A tax-scheme resource serves as a blueprint for defining a tax configuration applied to client fees. Needs an organization access token (`access_...`); an API key is refused. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it within an hour is not done twice. Mollie keeps a key for one hour only: after that, check whether the first call went through before retrying.',
 	},
 	'taxSchemes.delete': {
 		riskLevel: 'destructive',
 		description:
-			"Beta: the specification may still change. Delete a tax scheme. A tax scheme that is currently attached to a client's billing configuration cannot be deleted — detach it first. Needs an organization access token (`access_...`); an API key is refused. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it is not done twice.",
+			"Beta: the specification may still change. Delete a tax scheme. A tax scheme that is currently attached to a client's billing configuration cannot be deleted — detach it first. Needs an organization access token (`access_...`); an API key is refused. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it within an hour is not done twice. Mollie keeps a key for one hour only: after that, check whether the first call went through before retrying.",
 	},
 	'taxSchemes.get': {
 		riskLevel: 'read',
@@ -1031,7 +1031,7 @@ export const mollieEndpointMeta = {
 	'taxSchemes.update': {
 		riskLevel: 'write',
 		description:
-			'Beta: the specification may still change. Replace the VAT configuration of a tax scheme. The full `transactionFees` object is required again — this endpoint does not merge partial updates into the existing configuration. Needs an organization access token (`access_...`); an API key is refused. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it is not done twice.',
+			'Beta: the specification may still change. Replace the VAT configuration of a tax scheme. The full `transactionFees` object is required again — this endpoint does not merge partial updates into the existing configuration. Needs an organization access token (`access_...`); an API key is refused. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it within an hour is not done twice. Mollie keeps a key for one hour only: after that, check whether the first call went through before retrying.',
 	},
 	'terminals.get': {
 		riskLevel: 'read',
@@ -1055,12 +1055,12 @@ export const mollieEndpointMeta = {
 	'terminals.requestPairingCode': {
 		riskLevel: 'destructive',
 		description:
-			'Not available in test mode. Request a pairing code to onboard a point-of-sale terminal. The response includes a human-readable `code` for manual entry on the terminal, and a QR Code as a base64 encoded SVG data URI for scanning if you specify the query parameter `include` with value `details.qrCode`. Pairing codes expire after 90 days (see `expiresAt`) and can be used multiple times. Needs an API key (`live_...` or `test_...`); an organization access token is refused. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it is not done twice.',
+			'Not available in test mode. Request a pairing code to onboard a point-of-sale terminal. The response includes a human-readable `code` for manual entry on the terminal, and a QR Code as a base64 encoded SVG data URI for scanning if you specify the query parameter `include` with value `details.qrCode`. Pairing codes expire after 90 days (see `expiresAt`) and can be used multiple times. Needs an API key (`live_...` or `test_...`); an organization access token is refused. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it within an hour is not done twice. Mollie keeps a key for one hour only: after that, check whether the first call went through before retrying.',
 	},
 	'terminals.revokePairingCode': {
 		riskLevel: 'destructive',
 		description:
-			'Not available in test mode. Revoke a pairing code, preventing the onboarding of new point-of-sale terminals. Terminals that have already paired with this code are not affected. We keep a revoked pairing code for one month, then delete it. Once deleted, this endpoint returns a 404. Needs an API key (`live_...` or `test_...`); an organization access token is refused. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it is not done twice.',
+			'Not available in test mode. Revoke a pairing code, preventing the onboarding of new point-of-sale terminals. Terminals that have already paired with this code are not affected. We keep a revoked pairing code for one month, then delete it. Once deleted, this endpoint returns a 404. Needs an API key (`live_...` or `test_...`); an organization access token is refused. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it within an hour is not done twice. Mollie keeps a key for one hour only: after that, check whether the first call went through before retrying.',
 	},
 	'transfers.get': {
 		riskLevel: 'read',
@@ -1080,18 +1080,18 @@ export const mollieEndpointMeta = {
 	'unmatchedCreditTransfers.match': {
 		riskLevel: 'destructive',
 		description:
-			'To get access to this functionality, a virtual IBAN must be assigned to your webshop. We are currently rolling out virtual IBANs to our merchant base. Contact our support team or your account/sales manager to request access today. Matches an unmatched credit transfer to one or more payments, settling the funds accordingly. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it is not done twice.',
+			'To get access to this functionality, a virtual IBAN must be assigned to your webshop. We are currently rolling out virtual IBANs to our merchant base. Contact our support team or your account/sales manager to request access today. Matches an unmatched credit transfer to one or more payments, settling the funds accordingly. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it within an hour is not done twice. Mollie keeps a key for one hour only: after that, check whether the first call went through before retrying.',
 	},
 	'unmatchedCreditTransfers.return': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Beta: the specification may still change. Returns an unmatched credit transfer, sending the funds back to the original sender. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it is not done twice.',
+			'Beta: the specification may still change. Returns an unmatched credit transfer, sending the funds back to the original sender. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it within an hour is not done twice. Mollie keeps a key for one hour only: after that, check whether the first call went through before retrying.',
 	},
 	'wallets.requestApplePaySession': {
 		riskLevel: 'write',
 		description:
-			"When integrating Apple Pay in your own checkout on the web, you need to provide merchant validation. This is normally done using Apple's Requesting an Apple Pay Session. The merchant validation proves to Apple that a validated merchant is calling the Apple Pay Javascript APIs. To integrate Apple Pay via Mollie, you will have to call the Mollie API instead of Apple's API. The response of this API call can then be passed as-is to the completion method, `completeMerchantValidation`. Before requesting an Apple Pay Payment Session, you must place the domain validation file on your server at: `https://[domain]/.well-known/apple-developer-merchantid-domain-association`. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it is not done twice.",
+			"When integrating Apple Pay in your own checkout on the web, you need to provide merchant validation. This is normally done using Apple's Requesting an Apple Pay Session. The merchant validation proves to Apple that a validated merchant is calling the Apple Pay Javascript APIs. To integrate Apple Pay via Mollie, you will have to call the Mollie API instead of Apple's API. The response of this API call can then be passed as-is to the completion method, `completeMerchantValidation`. Before requesting an Apple Pay Payment Session, you must place the domain validation file on your server at: `https://[domain]/.well-known/apple-developer-merchantid-domain-association`. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it within an hour is not done twice. Mollie keeps a key for one hour only: after that, check whether the first call went through before retrying.",
 	},
 	'webhookEvents.get': {
 		riskLevel: 'read',
@@ -1101,12 +1101,12 @@ export const mollieEndpointMeta = {
 	'webhooks.create': {
 		riskLevel: 'destructive',
 		description:
-			"A webhook must have a name, an url and a list of event types. You can also create webhooks in the webhooks settings section of the Dashboard. Needs an organization access token (`access_...`); an API key is refused. The subscription's signing secret is stored on the connected account for the webhook signature check and is never returned (`webhookSecretStored`). Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it is not done twice.",
+			"A webhook must have a name, an url and a list of event types. You can also create webhooks in the webhooks settings section of the Dashboard. Needs an organization access token (`access_...`); an API key is refused. The subscription's signing secret is stored on the connected account for the webhook signature check and is never returned (`webhookSecretStored`). Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it within an hour is not done twice. Mollie keeps a key for one hour only: after that, check whether the first call went through before retrying.",
 	},
 	'webhooks.delete': {
 		riskLevel: 'destructive',
 		description:
-			'Delete a single webhook object by its webhook ID. Needs an organization access token (`access_...`); an API key is refused. The stored signing secret of the subscription is removed too. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it is not done twice.',
+			'Delete a single webhook object by its webhook ID. Needs an organization access token (`access_...`); an API key is refused. The stored signing secret of the subscription is removed too. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it within an hour is not done twice. Mollie keeps a key for one hour only: after that, check whether the first call went through before retrying.',
 	},
 	'webhooks.get': {
 		riskLevel: 'read',
@@ -1121,11 +1121,11 @@ export const mollieEndpointMeta = {
 	'webhooks.test': {
 		riskLevel: 'write',
 		description:
-			'Sends a test event to the webhook to verify the endpoint is working as expected. Needs an organization access token (`access_...`); an API key is refused. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it is not done twice.',
+			'Sends a test event to the webhook to verify the endpoint is working as expected. Needs an organization access token (`access_...`); an API key is refused. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it within an hour is not done twice. Mollie keeps a key for one hour only: after that, check whether the first call went through before retrying.',
 	},
 	'webhooks.update': {
 		riskLevel: 'destructive',
 		description:
-			'Updates the webhook. You may edit the name, url and the list of subscribed event types. Needs an organization access token (`access_...`); an API key is refused. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it is not done twice.',
+			'Updates the webhook. You may edit the name, url and the list of subscribed event types. Needs an organization access token (`access_...`); an API key is refused. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it within an hour is not done twice. Mollie keeps a key for one hour only: after that, check whether the first call went through before retrying.',
 	},
 } as const satisfies RequiredPluginEndpointMeta<typeof mollieEndpointsNested>;

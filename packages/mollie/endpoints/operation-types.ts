@@ -7255,10 +7255,7 @@ export type MollieOperationOutputs = {
 		} | null;
 		_links?: MollieListLinks | null;
 	};
-	'reports.create': {
-		/** Mollie accepted the call; it answered with no body. */
-		success: true;
-	};
+	'reports.create': MollieEntityReport;
 	'reports.get': MollieEntityReport;
 	'routes.create': MollieRouteCreateResponse;
 	'routes.get': MollieRouteGetResponse;

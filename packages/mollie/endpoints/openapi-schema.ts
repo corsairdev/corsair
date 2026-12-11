@@ -294,7 +294,12 @@ function schemaFromOpenApi(
 			}
 			cache.set(cacheKey, schema);
 		}
-		return value.nullable === true ? schema.nullable() : schema;
+		// A field's own description beside `$ref` is the one that applies here
+		// (chargebacks.listAll's `profileId` may be left out, unlike the shared one).
+		return withDescription(
+			value.nullable === true ? schema.nullable() : schema,
+			value,
+		);
 	}
 
 	let nullable = value.nullable === true;

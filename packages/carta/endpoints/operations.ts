@@ -197,6 +197,11 @@ export type CartaRunHooks = {
 	onJson?: (value: unknown) => void;
 };
 
+/** Operations Carta sends as POST that only read: never treated as a landed write. */
+const CARTA_POST_READS: ReadonlySet<string> = new Set([
+	'issuers.getStockSplitAssetChanges',
+]);
+
 /**
  * One endpoint per manifest operation. The caller passes one flat object;
  * each named field goes to the path, query string, a header or the body as
@@ -289,6 +294,9 @@ export async function runCartaOperation<Id extends CartaOperationId>(
 	};
 
 	const answer = await makeCartaRequest(ctx, request);
+	// A read sent as POST (stock-split reconciliation) is still a read: an
+	// answer it can't use is an error, never a landed write.
+	const write = operation.method !== 'GET' && !CARTA_POST_READS.has(id);
 
 	// `unknown` because the response is untrusted until the output schema parses it.
 	let response: unknown;
@@ -297,7 +305,7 @@ export async function runCartaOperation<Id extends CartaOperationId>(
 			response = answerOf(id, operation, answer, hooks);
 		} catch (error) {
 			// A write that returned 2xx landed: report it, never invite a retry (Y90).
-			if (operation.method === 'GET') throw error;
+			if (!write) throw error;
 			response = landed(answer, error);
 		}
 	}
@@ -306,7 +314,7 @@ export async function runCartaOperation<Id extends CartaOperationId>(
 	// body doesn't match it is an error, never replaced with a default. A
 	// write that landed is reported as done with its answer (Y90).
 	let parsedOutput = getCartaOutputSchema(id).safeParse(response);
-	if (!parsedOutput.success && operation.method !== 'GET') {
+	if (!parsedOutput.success && write) {
 		parsedOutput = getCartaOutputSchema(id).safeParse({
 			success: true,
 			status: answer.status,
@@ -380,8 +388,8 @@ function landed(answer: CartaAnswer, error: unknown) {
 	try {
 		body = text.length > 0 ? redactCartaOutput(JSON.parse(text)) : undefined;
 	} catch {
-		// Text or HTML: kept as text, cut to 2,000 characters.
-		body = text.length > 2000 ? `${text.slice(0, 2000)}...` : text;
+		// Text or HTML can't go through the redactor, so it is not handed back.
+		body = `[a ${answer.body.contentType ?? 'non-JSON'} answer of ${answer.body.bytes.byteLength} bytes, left out]`;
 	}
 	return {
 		success: true,

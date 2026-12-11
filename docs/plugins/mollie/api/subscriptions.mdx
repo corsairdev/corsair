@@ -12,7 +12,7 @@ Part of the [Mollie API reference](/plugins/mollie/api), which lists every opera
 
 `subscriptions.cancel`
 
-Cancel an existing subscription. Canceling a subscription has no effect on the mandates of the customer. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it is not done twice.
+Cancel an existing subscription. Canceling a subscription has no effect on the mandates of the customer. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it within an hour is not done twice. Mollie keeps a key for one hour only: after that, check whether the first call went through before retrying.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -24,8 +24,8 @@ await corsair.mollie.api.subscriptions.cancel({ customerId: 'cst_stTC2WHAuS', su
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `customerId` | `string` | Yes | — |
-| `subscriptionId` | `string` | Yes | — |
+| `customerId` | `string` | Yes | Provide the ID of the related customer. |
+| `subscriptionId` | `string` | Yes | Provide the ID of the related subscription. |
 | `idempotencyKey` | `string` | No | A unique key to ensure idempotent requests. This key should be a UUID v4 string. |
 | `testmode` | `boolean \| null` | No | Most API credentials are specifically created for either live mode or test mode, in which case this parameter must not be sent. For organization-level credentials such as OAuth access tokens, you can enable test mode by setting `testmode` to `true`. Test entities cannot be retrieved when the endpoint is set to live mode, and vice versa. |
 
@@ -39,7 +39,7 @@ await corsair.mollie.api.subscriptions.cancel({ customerId: 'cst_stTC2WHAuS', su
 | `id` | `string \| null` | No | The identifier uniquely referring to this subscription. Example: `sub_rVKGtNd6s3`. |
 | `mode` | `string \| null` | No | Whether this entity was created in live mode or in test mode. |
 | `status` | `string \| null` | No | The subscription's current status is directly related to the status of the underlying customer or mandate that is enabling the subscription. |
-| `amount` | `object \| null` | No | In v2 endpoints, monetary amounts are represented as objects with a `currency` and `value` field. |
+| `amount` | `object \| null` | No | The amount for each individual payment that is charged with this subscription. For example, for a monthly subscription of €10, the subscription amount should be set to €10. |
 | `times` | `number \| null \| null` | No | Total number of payments for the subscription. Once this number of payments is reached, the subscription is considered completed. Test mode subscriptions will get canceled automatically after 10 payments. |
 | `timesRemaining` | `number \| null \| null` | No | Number of payments left for the subscription. |
 | `interval` | `string \| null` | No | Interval to wait between payments, for example `1 month` or `14 days`. The maximum interval is one year (`12 months`, `52 weeks`, or `365 days`). Possible values: `... days`, `... weeks`, `... months`. |
@@ -48,13 +48,13 @@ await corsair.mollie.api.subscriptions.cancel({ customerId: 'cst_stTC2WHAuS', su
 | `description` | `string \| null` | No | The subscription's description will be used as the description of the resulting individual payments and so showing up on the bank statement of the consumer. **Please note:** the description needs to be unique for the Customer in case it has multiple active subscriptions. |
 | `method` | `string \| null \| null` | No | The payment method used for this subscription. If omitted, any of the customer's valid mandates may be used. |
 | `applicationFee` | `object \| null` | No | With Mollie Connect you can charge fees on payments that your app is processing on behalf of other Mollie merchants. Setting an application fee on the subscription will ensure this fee is charged on each individual payment. Refer to the `applicationFee` parameter on the [Get payment endpoint](get-payment) documentation for more information. |
-| `metadata` | `string \| number \| object \| string[] \| null` | No | Provide any data you like, for example a string or a JSON object. We will save the data alongside the entity. Whenever you fetch the entity with our API, we will also include the metadata. You can use up to approximately 1kB. |
+| `metadata` | `string \| number \| object \| string[] \| null` | No | Provide any data you like, for example a string or a JSON object. We will save the data alongside the entity. Whenever you fetch the entity with our API, we will also include the metadata. You can use up to approximately 1kB. Any metadata added to the subscription will be automatically forwarded to the payments generated for it. |
 | `webhookUrl` | `string \| null \| null` | No | We will call this URL for any payment status changes of payments resulting from this subscription. This webhook will receive **all** events for the subscription's payments. This may include payment failures as well. Be sure to verify the payment's subscription ID and its status. |
 | `customerId` | `string \| null` | No | The customer this subscription belongs to. |
-| `mandateId` | `string \| null` | No | — |
+| `mandateId` | `string \| null` | No | The mandate used for this subscription, if any. |
 | `createdAt` | `string \| null` | No | The entity's date and time of creation, in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. |
 | `canceledAt` | `string \| null \| null` | No | The subscription's date and time of cancellation, in ISO 8601 format. This parameter is omitted if the subscription is not canceled (yet). |
-| `profileId` | `string \| null` | No | The identifier referring to the [profile](get-profile) this entity belongs to. Most API credentials are linked to a single profile. In these cases the `profileId` can be omitted in the creation request. For organization-level credentials such as OAuth access tokens however, the `profileId` parameter is required. |
+| `profileId` | `string \| null` | No | The identifier referring to the [profile](get-profile) this entity belongs to. When using an API Key, the `profileId` must not be sent since it is linked to the key. However, for OAuth and Organization tokens, the `profileId` is required. For more information, see [Authentication](authentication). |
 | `testmode` | `boolean \| null \| null` | No | Whether to create the entity in test mode or live mode. Most API credentials are specifically created for either live mode or test mode, in which case this parameter must not be sent. For organization-level credentials such as OAuth access tokens, you can enable test mode by setting `testmode` to `true`. |
 | `_links` | `object \| null` | No | An object with several relevant URLs. Every URL object will contain an `href` and a `type` field. |
 
@@ -131,7 +131,7 @@ string | number | {
 
 `subscriptions.create`
 
-With subscriptions, you can schedule recurring payments to take place at regular intervals. For example, by simply specifying an `amount` and an `interval`, you can create an endless subscription to charge a monthly fee, until you cancel the subscription. Or, you could use the times parameter to only charge a limited number of times, for example to split a big transaction in multiple parts. A few example usages: `amount[currency]="EUR"` `amount[value]="5.00"` `interval="2 weeks"` Your customer will be charged €5 once every two weeks. `amount[currency]="EUR"` `amount[value]="20.00"` `interval="1 day" times=5` Your customer will be charged €20 every day, for five consecutive days. The customer's mandate is charged on every interval until `times` is reached or the subscription is canceled. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it is not done twice.
+With subscriptions, you can schedule recurring payments to take place at regular intervals. For example, by simply specifying an `amount` and an `interval`, you can create an endless subscription to charge a monthly fee, until you cancel the subscription. Or, you could use the times parameter to only charge a limited number of times, for example to split a big transaction in multiple parts. A few example usages: `amount[currency]="EUR"` `amount[value]="5.00"` `interval="2 weeks"` Your customer will be charged €5 once every two weeks. `amount[currency]="EUR"` `amount[value]="20.00"` `interval="1 day" times=5` Your customer will be charged €20 every day, for five consecutive days. The customer's mandate is charged on every interval until `times` is reached or the subscription is canceled. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it within an hour is not done twice. Mollie keeps a key for one hour only: after that, check whether the first call went through before retrying.
 
 **Risk:** `destructive`
 
@@ -151,19 +151,19 @@ await corsair.mollie.api.subscriptions.create({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `customerId` | `string` | Yes | — |
+| `customerId` | `string` | Yes | Provide the ID of the related customer. |
 | `idempotencyKey` | `string` | No | A unique key to ensure idempotent requests. This key should be a UUID v4 string. |
-| `amount` | `object` | No | In v2 endpoints, monetary amounts are represented as objects with a `currency` and `value` field. |
+| `amount` | `object` | No | The amount for each individual payment that is charged with this subscription. For example, for a monthly subscription of €10, the subscription amount should be set to €10. |
 | `times` | `number \| null` | No | Total number of payments for the subscription. Once this number of payments is reached, the subscription is considered completed. Test mode subscriptions will get canceled automatically after 10 payments. |
 | `interval` | `string` | No | Interval to wait between payments, for example `1 month` or `14 days`. The maximum interval is one year (`12 months`, `52 weeks`, or `365 days`). Possible values: `... days`, `... weeks`, `... months`. |
 | `startDate` | `string` | No | The start date of the subscription in `YYYY-MM-DD` format. |
 | `description` | `string` | No | The subscription's description will be used as the description of the resulting individual payments and so showing up on the bank statement of the consumer. **Please note:** the description needs to be unique for the Customer in case it has multiple active subscriptions. |
 | `method` | `creditcard \| directdebit \| paypal \| null` | No | The payment method used for this subscription. If omitted, any of the customer's valid mandates may be used. |
 | `applicationFee` | `object` | No | With Mollie Connect you can charge fees on payments that your app is processing on behalf of other Mollie merchants. Setting an application fee on the subscription will ensure this fee is charged on each individual payment. Refer to the `applicationFee` parameter on the [Get payment endpoint](get-payment) documentation for more information. |
-| `metadata` | `string \| number \| object \| string[] \| null` | No | Provide any data you like, for example a string or a JSON object. We will save the data alongside the entity. Whenever you fetch the entity with our API, we will also include the metadata. You can use up to approximately 1kB. |
+| `metadata` | `string \| number \| object \| string[] \| null` | No | Provide any data you like, for example a string or a JSON object. We will save the data alongside the entity. Whenever you fetch the entity with our API, we will also include the metadata. You can use up to approximately 1kB. Any metadata added to the subscription will be automatically forwarded to the payments generated for it. |
 | `webhookUrl` | `string \| null` | No | We will call this URL for any payment status changes of payments resulting from this subscription. This webhook will receive **all** events for the subscription's payments. This may include payment failures as well. Be sure to verify the payment's subscription ID and its status. |
-| `mandateId` | `string` | No | — |
-| `profileId` | `string` | No | The identifier referring to the [profile](get-profile) this entity belongs to. Most API credentials are linked to a single profile. In these cases the `profileId` can be omitted in the creation request. For organization-level credentials such as OAuth access tokens however, the `profileId` parameter is required. |
+| `mandateId` | `string` | No | The mandate used for this subscription, if any. |
+| `profileId` | `string` | No | The identifier referring to the [profile](get-profile) this entity belongs to. When using an API Key, the `profileId` must not be sent since it is linked to the key. However, for OAuth and Organization tokens, the `profileId` is required. For more information, see [Authentication](authentication). |
 | `testmode` | `boolean \| null` | No | Whether to create the entity in test mode or live mode. Most API credentials are specifically created for either live mode or test mode, in which case this parameter must not be sent. For organization-level credentials such as OAuth access tokens, you can enable test mode by setting `testmode` to `true`. |
 
 <AccordionGroup>
@@ -209,7 +209,7 @@ string | number | {
 | `id` | `string \| null` | No | The identifier uniquely referring to this subscription. Example: `sub_rVKGtNd6s3`. |
 | `mode` | `string \| null` | No | Whether this entity was created in live mode or in test mode. |
 | `status` | `string \| null` | No | The subscription's current status is directly related to the status of the underlying customer or mandate that is enabling the subscription. |
-| `amount` | `object \| null` | No | In v2 endpoints, monetary amounts are represented as objects with a `currency` and `value` field. |
+| `amount` | `object \| null` | No | The amount for each individual payment that is charged with this subscription. For example, for a monthly subscription of €10, the subscription amount should be set to €10. |
 | `times` | `number \| null \| null` | No | Total number of payments for the subscription. Once this number of payments is reached, the subscription is considered completed. Test mode subscriptions will get canceled automatically after 10 payments. |
 | `timesRemaining` | `number \| null \| null` | No | Number of payments left for the subscription. |
 | `interval` | `string \| null` | No | Interval to wait between payments, for example `1 month` or `14 days`. The maximum interval is one year (`12 months`, `52 weeks`, or `365 days`). Possible values: `... days`, `... weeks`, `... months`. |
@@ -218,13 +218,13 @@ string | number | {
 | `description` | `string \| null` | No | The subscription's description will be used as the description of the resulting individual payments and so showing up on the bank statement of the consumer. **Please note:** the description needs to be unique for the Customer in case it has multiple active subscriptions. |
 | `method` | `string \| null \| null` | No | The payment method used for this subscription. If omitted, any of the customer's valid mandates may be used. |
 | `applicationFee` | `object \| null` | No | With Mollie Connect you can charge fees on payments that your app is processing on behalf of other Mollie merchants. Setting an application fee on the subscription will ensure this fee is charged on each individual payment. Refer to the `applicationFee` parameter on the [Get payment endpoint](get-payment) documentation for more information. |
-| `metadata` | `string \| number \| object \| string[] \| null` | No | Provide any data you like, for example a string or a JSON object. We will save the data alongside the entity. Whenever you fetch the entity with our API, we will also include the metadata. You can use up to approximately 1kB. |
+| `metadata` | `string \| number \| object \| string[] \| null` | No | Provide any data you like, for example a string or a JSON object. We will save the data alongside the entity. Whenever you fetch the entity with our API, we will also include the metadata. You can use up to approximately 1kB. Any metadata added to the subscription will be automatically forwarded to the payments generated for it. |
 | `webhookUrl` | `string \| null \| null` | No | We will call this URL for any payment status changes of payments resulting from this subscription. This webhook will receive **all** events for the subscription's payments. This may include payment failures as well. Be sure to verify the payment's subscription ID and its status. |
 | `customerId` | `string \| null` | No | The customer this subscription belongs to. |
-| `mandateId` | `string \| null` | No | — |
+| `mandateId` | `string \| null` | No | The mandate used for this subscription, if any. |
 | `createdAt` | `string \| null` | No | The entity's date and time of creation, in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. |
 | `canceledAt` | `string \| null \| null` | No | The subscription's date and time of cancellation, in ISO 8601 format. This parameter is omitted if the subscription is not canceled (yet). |
-| `profileId` | `string \| null` | No | The identifier referring to the [profile](get-profile) this entity belongs to. Most API credentials are linked to a single profile. In these cases the `profileId` can be omitted in the creation request. For organization-level credentials such as OAuth access tokens however, the `profileId` parameter is required. |
+| `profileId` | `string \| null` | No | The identifier referring to the [profile](get-profile) this entity belongs to. When using an API Key, the `profileId` must not be sent since it is linked to the key. However, for OAuth and Organization tokens, the `profileId` is required. For more information, see [Authentication](authentication). |
 | `testmode` | `boolean \| null \| null` | No | Whether to create the entity in test mode or live mode. Most API credentials are specifically created for either live mode or test mode, in which case this parameter must not be sent. For organization-level credentials such as OAuth access tokens, you can enable test mode by setting `testmode` to `true`. |
 | `_links` | `object \| null` | No | An object with several relevant URLs. Every URL object will contain an `href` and a `type` field. |
 
@@ -313,8 +313,8 @@ await corsair.mollie.api.subscriptions.get({ customerId: 'cst_stTC2WHAuS', subsc
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `customerId` | `string` | Yes | — |
-| `subscriptionId` | `string` | Yes | — |
+| `customerId` | `string` | Yes | Provide the ID of the related customer. |
+| `subscriptionId` | `string` | Yes | Provide the ID of the related subscription. |
 | `testmode` | `boolean` | No | Most API credentials are specifically created for either live mode or test mode. In those cases the `testmode` query parameter must not be sent. For organization-level credentials such as OAuth access tokens, you can enable test mode by setting the `testmode` query parameter to `true`. Test entities cannot be retrieved when the endpoint is set to live mode, and vice versa. |
 
 
@@ -327,7 +327,7 @@ await corsair.mollie.api.subscriptions.get({ customerId: 'cst_stTC2WHAuS', subsc
 | `id` | `string \| null` | No | The identifier uniquely referring to this subscription. Example: `sub_rVKGtNd6s3`. |
 | `mode` | `string \| null` | No | Whether this entity was created in live mode or in test mode. |
 | `status` | `string \| null` | No | The subscription's current status is directly related to the status of the underlying customer or mandate that is enabling the subscription. |
-| `amount` | `object \| null` | No | In v2 endpoints, monetary amounts are represented as objects with a `currency` and `value` field. |
+| `amount` | `object \| null` | No | The amount for each individual payment that is charged with this subscription. For example, for a monthly subscription of €10, the subscription amount should be set to €10. |
 | `times` | `number \| null \| null` | No | Total number of payments for the subscription. Once this number of payments is reached, the subscription is considered completed. Test mode subscriptions will get canceled automatically after 10 payments. |
 | `timesRemaining` | `number \| null \| null` | No | Number of payments left for the subscription. |
 | `interval` | `string \| null` | No | Interval to wait between payments, for example `1 month` or `14 days`. The maximum interval is one year (`12 months`, `52 weeks`, or `365 days`). Possible values: `... days`, `... weeks`, `... months`. |
@@ -336,13 +336,13 @@ await corsair.mollie.api.subscriptions.get({ customerId: 'cst_stTC2WHAuS', subsc
 | `description` | `string \| null` | No | The subscription's description will be used as the description of the resulting individual payments and so showing up on the bank statement of the consumer. **Please note:** the description needs to be unique for the Customer in case it has multiple active subscriptions. |
 | `method` | `string \| null \| null` | No | The payment method used for this subscription. If omitted, any of the customer's valid mandates may be used. |
 | `applicationFee` | `object \| null` | No | With Mollie Connect you can charge fees on payments that your app is processing on behalf of other Mollie merchants. Setting an application fee on the subscription will ensure this fee is charged on each individual payment. Refer to the `applicationFee` parameter on the [Get payment endpoint](get-payment) documentation for more information. |
-| `metadata` | `string \| number \| object \| string[] \| null` | No | Provide any data you like, for example a string or a JSON object. We will save the data alongside the entity. Whenever you fetch the entity with our API, we will also include the metadata. You can use up to approximately 1kB. |
+| `metadata` | `string \| number \| object \| string[] \| null` | No | Provide any data you like, for example a string or a JSON object. We will save the data alongside the entity. Whenever you fetch the entity with our API, we will also include the metadata. You can use up to approximately 1kB. Any metadata added to the subscription will be automatically forwarded to the payments generated for it. |
 | `webhookUrl` | `string \| null \| null` | No | We will call this URL for any payment status changes of payments resulting from this subscription. This webhook will receive **all** events for the subscription's payments. This may include payment failures as well. Be sure to verify the payment's subscription ID and its status. |
 | `customerId` | `string \| null` | No | The customer this subscription belongs to. |
-| `mandateId` | `string \| null` | No | — |
+| `mandateId` | `string \| null` | No | The mandate used for this subscription, if any. |
 | `createdAt` | `string \| null` | No | The entity's date and time of creation, in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. |
 | `canceledAt` | `string \| null \| null` | No | The subscription's date and time of cancellation, in ISO 8601 format. This parameter is omitted if the subscription is not canceled (yet). |
-| `profileId` | `string \| null` | No | The identifier referring to the [profile](get-profile) this entity belongs to. Most API credentials are linked to a single profile. In these cases the `profileId` can be omitted in the creation request. For organization-level credentials such as OAuth access tokens however, the `profileId` parameter is required. |
+| `profileId` | `string \| null` | No | The identifier referring to the [profile](get-profile) this entity belongs to. When using an API Key, the `profileId` must not be sent since it is linked to the key. However, for OAuth and Organization tokens, the `profileId` is required. For more information, see [Authentication](authentication). |
 | `testmode` | `boolean \| null \| null` | No | Whether to create the entity in test mode or live mode. Most API credentials are specifically created for either live mode or test mode, in which case this parameter must not be sent. For organization-level credentials such as OAuth access tokens, you can enable test mode by setting `testmode` to `true`. |
 | `_links` | `object \| null` | No | An object with several relevant URLs. Every URL object will contain an `href` and a `type` field. |
 
@@ -431,10 +431,10 @@ await corsair.mollie.api.subscriptions.list({ customerId: 'cst_stTC2WHAuS' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `customerId` | `string` | Yes | — |
-| `from` | `string` | No | — |
+| `customerId` | `string` | Yes | Provide the ID of the related customer. |
+| `from` | `string` | No | Provide an ID to start the result set from the item with the given ID and onwards. This allows you to paginate the result set. |
 | `limit` | `number \| null` | No | The maximum number of items to return. Defaults to 50 items. |
-| `sort` | `asc \| desc` | No | — |
+| `sort` | `asc \| desc` | No | Used for setting the direction of the result set. Defaults to descending order, meaning the results are ordered from newest to oldest. |
 | `testmode` | `boolean` | No | Most API credentials are specifically created for either live mode or test mode. In those cases the `testmode` query parameter must not be sent. For organization-level credentials such as OAuth access tokens, you can enable test mode by setting the `testmode` query parameter to `true`. Test entities cannot be retrieved when the endpoint is set to live mode, and vice versa. |
 
 
@@ -680,12 +680,12 @@ await corsair.mollie.api.subscriptions.listPayments({ customerId: 'cst_stTC2WHAu
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `customerId` | `string` | Yes | — |
-| `subscriptionId` | `string` | Yes | — |
-| `from` | `string` | No | — |
+| `customerId` | `string` | Yes | Provide the ID of the related customer. |
+| `subscriptionId` | `string` | Yes | Provide the ID of the related subscription. |
+| `from` | `string` | No | Provide an ID to start the result set from the item with the given ID and onwards. This allows you to paginate the result set. |
 | `limit` | `number \| null` | No | The maximum number of items to return. Defaults to 50 items. |
-| `sort` | `asc \| desc` | No | — |
-| `profileId` | `string` | No | The identifier referring to the [profile](get-profile) this entity belongs to. Most API credentials are linked to a single profile. In these cases the `profileId` can be omitted in the creation request. For organization-level credentials such as OAuth access tokens however, the `profileId` parameter is required. |
+| `sort` | `asc \| desc` | No | Used for setting the direction of the result set. Defaults to descending order, meaning the results are ordered from newest to oldest. |
+| `profileId` | `string` | No | The identifier referring to the [profile](get-profile) you wish to retrieve the resources for. Most API credentials are linked to a single profile. In these cases the `profileId` must not be sent. For organization-level credentials such as OAuth access tokens however, the `profileId` parameter is required. |
 | `testmode` | `boolean` | No | Most API credentials are specifically created for either live mode or test mode. In those cases the `testmode` query parameter must not be sent. For organization-level credentials such as OAuth access tokens, you can enable test mode by setting the `testmode` query parameter to `true`. Test entities cannot be retrieved when the endpoint is set to live mode, and vice versa. |
 
 
@@ -1033,7 +1033,7 @@ await corsair.mollie.api.subscriptions.listPayments({ customerId: 'cst_stTC2WHAu
 
 `subscriptions.update`
 
-Update an existing subscription. Canceled subscriptions cannot be updated. For an in-depth explanation of each parameter, refer to the Create subscription endpoint. A new `amount`, `interval` or `mandateId` changes what is charged from the next payment on. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it is not done twice.
+Update an existing subscription. Canceled subscriptions cannot be updated. For an in-depth explanation of each parameter, refer to the Create subscription endpoint. A new `amount`, `interval` or `mandateId` changes what is charged from the next payment on. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it within an hour is not done twice. Mollie keeps a key for one hour only: after that, check whether the first call went through before retrying.
 
 **Risk:** `destructive`
 
@@ -1050,17 +1050,17 @@ await corsair.mollie.api.subscriptions.update({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `customerId` | `string` | Yes | — |
-| `subscriptionId` | `string` | Yes | — |
+| `customerId` | `string` | Yes | Provide the ID of the related customer. |
+| `subscriptionId` | `string` | Yes | Provide the ID of the related subscription. |
 | `idempotencyKey` | `string` | No | A unique key to ensure idempotent requests. This key should be a UUID v4 string. |
-| `amount` | `object` | No | In v2 endpoints, monetary amounts are represented as objects with a `currency` and `value` field. |
+| `amount` | `object` | No | Update the amount for future payments of this subscription. |
 | `description` | `string` | No | The subscription's description will be used as the description of the resulting individual payments and so showing up on the bank statement of the consumer. **Please note:** the description needs to be unique for the Customer in case it has multiple active subscriptions. |
 | `interval` | `string` | No | Interval to wait between payments, for example `1 month` or `14 days`. The maximum interval is one year (`12 months`, `52 weeks`, or `365 days`). Possible values: `... days`, `... weeks`, `... months`. |
 | `startDate` | `string` | No | The start date of the subscription in `YYYY-MM-DD` format. |
 | `times` | `number` | No | Total number of payments for the subscription. Once this number of payments is reached, the subscription is considered completed. Test mode subscriptions will get canceled automatically after 10 payments. |
-| `metadata` | `string \| number \| object \| string[] \| null` | No | Provide any data you like, for example a string or a JSON object. We will save the data alongside the entity. Whenever you fetch the entity with our API, we will also include the metadata. You can use up to approximately 1kB. |
+| `metadata` | `string \| number \| object \| string[] \| null` | No | Provide any data you like, for example a string or a JSON object. We will save the data alongside the entity. Whenever you fetch the entity with our API, we will also include the metadata. You can use up to approximately 1kB. Any metadata added to the subscription will be automatically forwarded to the payments generated for it. |
 | `webhookUrl` | `string` | No | We will call this URL for any payment status changes of payments resulting from this subscription. This webhook will receive **all** events for the subscription's payments. This may include payment failures as well. Be sure to verify the payment's subscription ID and its status. |
-| `mandateId` | `string` | No | — |
+| `mandateId` | `string` | No | The mandate used for this subscription, if any. |
 | `testmode` | `boolean` | No | Whether the entity was created in test mode or live mode. This field does not update the mode of the entity. Most API credentials are specifically created for either live mode or test mode, in which case this parameter must not be sent. For organization-level credentials such as OAuth access tokens, you can enable test mode by setting `testmode` to `true`. |
 
 <AccordionGroup>
@@ -1093,7 +1093,7 @@ string | number | {
 | `id` | `string \| null` | No | The identifier uniquely referring to this subscription. Example: `sub_rVKGtNd6s3`. |
 | `mode` | `string \| null` | No | Whether this entity was created in live mode or in test mode. |
 | `status` | `string \| null` | No | The subscription's current status is directly related to the status of the underlying customer or mandate that is enabling the subscription. |
-| `amount` | `object \| null` | No | In v2 endpoints, monetary amounts are represented as objects with a `currency` and `value` field. |
+| `amount` | `object \| null` | No | The amount for each individual payment that is charged with this subscription. For example, for a monthly subscription of €10, the subscription amount should be set to €10. |
 | `times` | `number \| null \| null` | No | Total number of payments for the subscription. Once this number of payments is reached, the subscription is considered completed. Test mode subscriptions will get canceled automatically after 10 payments. |
 | `timesRemaining` | `number \| null \| null` | No | Number of payments left for the subscription. |
 | `interval` | `string \| null` | No | Interval to wait between payments, for example `1 month` or `14 days`. The maximum interval is one year (`12 months`, `52 weeks`, or `365 days`). Possible values: `... days`, `... weeks`, `... months`. |
@@ -1102,13 +1102,13 @@ string | number | {
 | `description` | `string \| null` | No | The subscription's description will be used as the description of the resulting individual payments and so showing up on the bank statement of the consumer. **Please note:** the description needs to be unique for the Customer in case it has multiple active subscriptions. |
 | `method` | `string \| null \| null` | No | The payment method used for this subscription. If omitted, any of the customer's valid mandates may be used. |
 | `applicationFee` | `object \| null` | No | With Mollie Connect you can charge fees on payments that your app is processing on behalf of other Mollie merchants. Setting an application fee on the subscription will ensure this fee is charged on each individual payment. Refer to the `applicationFee` parameter on the [Get payment endpoint](get-payment) documentation for more information. |
-| `metadata` | `string \| number \| object \| string[] \| null` | No | Provide any data you like, for example a string or a JSON object. We will save the data alongside the entity. Whenever you fetch the entity with our API, we will also include the metadata. You can use up to approximately 1kB. |
+| `metadata` | `string \| number \| object \| string[] \| null` | No | Provide any data you like, for example a string or a JSON object. We will save the data alongside the entity. Whenever you fetch the entity with our API, we will also include the metadata. You can use up to approximately 1kB. Any metadata added to the subscription will be automatically forwarded to the payments generated for it. |
 | `webhookUrl` | `string \| null \| null` | No | We will call this URL for any payment status changes of payments resulting from this subscription. This webhook will receive **all** events for the subscription's payments. This may include payment failures as well. Be sure to verify the payment's subscription ID and its status. |
 | `customerId` | `string \| null` | No | The customer this subscription belongs to. |
-| `mandateId` | `string \| null` | No | — |
+| `mandateId` | `string \| null` | No | The mandate used for this subscription, if any. |
 | `createdAt` | `string \| null` | No | The entity's date and time of creation, in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. |
 | `canceledAt` | `string \| null \| null` | No | The subscription's date and time of cancellation, in ISO 8601 format. This parameter is omitted if the subscription is not canceled (yet). |
-| `profileId` | `string \| null` | No | The identifier referring to the [profile](get-profile) this entity belongs to. Most API credentials are linked to a single profile. In these cases the `profileId` can be omitted in the creation request. For organization-level credentials such as OAuth access tokens however, the `profileId` parameter is required. |
+| `profileId` | `string \| null` | No | The identifier referring to the [profile](get-profile) this entity belongs to. When using an API Key, the `profileId` must not be sent since it is linked to the key. However, for OAuth and Organization tokens, the `profileId` is required. For more information, see [Authentication](authentication). |
 | `testmode` | `boolean \| null \| null` | No | Whether to create the entity in test mode or live mode. Most API credentials are specifically created for either live mode or test mode, in which case this parameter must not be sent. For organization-level credentials such as OAuth access tokens, you can enable test mode by setting `testmode` to `true`. |
 | `_links` | `object \| null` | No | An object with several relevant URLs. Every URL object will contain an `href` and a `type` field. |
 

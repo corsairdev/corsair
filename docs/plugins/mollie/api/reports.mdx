@@ -12,7 +12,7 @@ Part of the [Mollie API reference](/plugins/mollie/api), which lists every opera
 
 `reports.create`
 
-Beta: the specification may still change. Create a report. Mollie generates it in the background, so you get a `pending` status back right away. Poll Get report to check on progress, and grab a download link once it's ready. Creating a report with the exact same parameters while one is already pending or completed doesn't create a new one. You get the existing report back instead, whatever status it currently has. Needs an organization access token (`access_...`); an API key is refused. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it is not done twice.
+Beta: the specification may still change. Create a report. Mollie generates it in the background, so you get a `pending` status back right away. Poll Get report to check on progress, and grab a download link once it's ready. Creating a report with the exact same parameters while one is already pending or completed doesn't create a new one. You get the existing report back instead, whatever status it currently has. Needs an organization access token (`access_...`); an API key is refused. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it within an hour is not done twice. Mollie keeps a key for one hour only: after that, check whether the first call went through before retrying.
 
 **Risk:** `write`
 
@@ -35,7 +35,50 @@ await corsair.mollie.api.reports.create({ reportType: 'transaction-margin', from
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `success` | `true` | Yes | Mollie accepted the call; it answered with no body. |
+| `resource` | `string \| null` | No | Indicates the response contains a report object. Will always contain the string `report` for this endpoint. |
+| `id` | `string \| null` | No | The identifier uniquely referring to this report. Mollie assigns this identifier when you create the report. Example: `rpt_XRAG3v9EUyCDcX99pJ2Vc`. |
+| `reportType` | `string \| null` | No | The type of report to generate. Determines which other fields the request needs, and which fields show up on the resulting report. |
+| `fromDate` | `string \| null` | No | The start date of the report period. Only present for date-range report types. |
+| `untilDate` | `string \| null` | No | The end date of the report period. Only present for date-range report types. |
+| `status` | `string \| null` | No | The report's current status. |
+| `statusReason` | `object \| null` | No | Present when `status` is `failed`. Explains what went wrong. |
+| `createdAt` | `string \| null` | No | The entity's date and time of creation, in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. |
+| `completedAt` | `string \| null` | No | The date and time the report finished generating, in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. Only present when `status` is `completed`. |
+| `failedAt` | `string \| null` | No | The date and time the report failed to generate, in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. Only present when `status` is `failed`. |
+| `downloadExpiresAt` | `string \| null` | No | The date and time the `_links.download` link expires, in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. Only present when `status` is `completed`. |
+| `_links` | `object \| null` | No | An object with several relevant URLs. Every URL object will contain an `href` and a `type` field. |
+
+<AccordionGroup>
+<Accordion title="statusReason full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null,
+    type?: string | null
+  } | null,
+  download?: {
+    href?: string | null,
+    type?: string | null
+  } | null,
+  documentation?: {
+    href?: string | null,
+    type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
 
 
 
@@ -57,7 +100,7 @@ await corsair.mollie.api.reports.get({ reportId: 'rpt_9fKq2pLxAqYTBz9WQvhc4' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `reportId` | `string` | Yes | — |
+| `reportId` | `string` | Yes | Provide the ID of the related report. |
 
 
 

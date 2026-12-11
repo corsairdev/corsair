@@ -12,7 +12,7 @@ Part of the [Mollie API reference](/plugins/mollie/api), which lists every opera
 
 `mandates.create`
 
-Create a mandate for a specific customer. Mandates allow you to charge a customer's card, PayPal account or bank account recurrently. It is only possible to create mandates for IBANs and PayPal billing agreements with this endpoint. To create mandates for cards, your customers need to perform a 'first payment' with their card. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it is not done twice.
+Create a mandate for a specific customer. Mandates allow you to charge a customer's card, PayPal account or bank account recurrently. It is only possible to create mandates for IBANs and PayPal billing agreements with this endpoint. To create mandates for cards, your customers need to perform a 'first payment' with their card. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it within an hour is not done twice. Mollie keeps a key for one hour only: after that, check whether the first call went through before retrying.
 
 **Risk:** `destructive`
 
@@ -32,7 +32,7 @@ await corsair.mollie.api.mandates.create({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `customerId` | `string` | Yes | — |
+| `customerId` | `string` | Yes | Provide the ID of the related customer. |
 | `idempotencyKey` | `string` | No | A unique key to ensure idempotent requests. This key should be a UUID v4 string. |
 | `id` | `string` | No | The identifier uniquely referring to this mandate. Example: `mdt_pWUnw6pkBN`. |
 | `method` | `creditcard \| directdebit \| paypal` | Yes | Payment method of the mandate. SEPA Direct Debit and PayPal mandates can be created directly. |
@@ -130,8 +130,8 @@ await corsair.mollie.api.mandates.get({ customerId: 'cst_4qqhO89gsT', mandateId:
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `customerId` | `string` | Yes | — |
-| `mandateId` | `string` | Yes | — |
+| `customerId` | `string` | Yes | Provide the ID of the related customer. |
+| `mandateId` | `string` | Yes | Provide the ID of the related mandate. |
 | `testmode` | `boolean` | No | Most API credentials are specifically created for either live mode or test mode. In those cases the `testmode` query parameter must not be sent. For organization-level credentials such as OAuth access tokens, you can enable test mode by setting the `testmode` query parameter to `true`. Test entities cannot be retrieved when the endpoint is set to live mode, and vice versa. |
 
 
@@ -218,10 +218,10 @@ await corsair.mollie.api.mandates.list({ customerId: 'cst_8wmqcHMN4U' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `customerId` | `string` | Yes | — |
-| `from` | `string` | No | — |
+| `customerId` | `string` | Yes | Provide the ID of the related customer. |
+| `from` | `string` | No | Provide an ID to start the result set from the item with the given ID and onwards. This allows you to paginate the result set. |
 | `limit` | `number \| null` | No | The maximum number of items to return. Defaults to 50 items. |
-| `sort` | `asc \| desc` | No | — |
+| `sort` | `asc \| desc` | No | Used for setting the direction of the result set. Defaults to descending order, meaning the results are ordered from newest to oldest. |
 | `scopes` | `(customer-present \| customer-not-present)[]` | No | Returns only mandates that include the specified scopes. |
 | `testmode` | `boolean` | No | Most API credentials are specifically created for either live mode or test mode. In those cases the `testmode` query parameter must not be sent. For organization-level credentials such as OAuth access tokens, you can enable test mode by setting the `testmode` query parameter to `true`. Test entities cannot be retrieved when the endpoint is set to live mode, and vice versa. |
 
@@ -316,7 +316,7 @@ await corsair.mollie.api.mandates.list({ customerId: 'cst_8wmqcHMN4U' });
 
 `mandates.revoke`
 
-Revoke a customer's mandate. You will no longer be able to charge the customer's bank account or card with this mandate, and all connected subscriptions will be canceled. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it is not done twice.
+Revoke a customer's mandate. You will no longer be able to charge the customer's bank account or card with this mandate, and all connected subscriptions will be canceled. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it within an hour is not done twice. Mollie keeps a key for one hour only: after that, check whether the first call went through before retrying.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -328,8 +328,8 @@ await corsair.mollie.api.mandates.revoke({ customerId: 'cst_4qqhO89gsT', mandate
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `customerId` | `string` | Yes | — |
-| `mandateId` | `string` | Yes | — |
+| `customerId` | `string` | Yes | Provide the ID of the related customer. |
+| `mandateId` | `string` | Yes | Provide the ID of the related mandate. |
 | `idempotencyKey` | `string` | No | A unique key to ensure idempotent requests. This key should be a UUID v4 string. |
 | `testmode` | `boolean \| null` | No | Most API credentials are specifically created for either live mode or test mode, in which case this parameter must not be sent. For organization-level credentials such as OAuth access tokens, you can enable test mode by setting `testmode` to `true`. Test entities cannot be retrieved when the endpoint is set to live mode, and vice versa. |
 

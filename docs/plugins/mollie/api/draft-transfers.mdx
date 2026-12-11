@@ -12,7 +12,7 @@ Part of the [Mollie API reference](/plugins/mollie/api), which lists every opera
 
 `draftTransfers.cancel`
 
-Beta: the specification may still change. Cancels a draft transfer created via this API. Transitions the draft transfer to `declined` with `statusReason.code` set to `deleted-by-creator`. Only draft transfers created via this API, and still in `pending-review`, can be cancelled this way. A `422` is returned if the initiator has already started approving it. In test mode, this always returns a synthetic `declined` draft. See Create draft transfer for how to simulate `approved` and `declined` outcomes. Needs an organization access token (`access_...`); an API key is refused. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it is not done twice.
+Beta: the specification may still change. Cancels a draft transfer created via this API. Transitions the draft transfer to `declined` with `statusReason.code` set to `deleted-by-creator`. Only draft transfers created via this API, and still in `pending-review`, can be cancelled this way. A `422` is returned if the initiator has already started approving it. In test mode, this always returns a synthetic `declined` draft. See Create draft transfer for how to simulate `approved` and `declined` outcomes. Needs an organization access token (`access_...`); an API key is refused. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it within an hour is not done twice. Mollie keeps a key for one hour only: after that, check whether the first call went through before retrying.
 
 **Risk:** `destructive`
 
@@ -24,7 +24,7 @@ await corsair.mollie.api.draftTransfers.cancel({ draftTransferId: 'badrt_87GByBu
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `draftTransferId` | `string` | Yes | — |
+| `draftTransferId` | `string` | Yes | Provide the ID of the related draft transfer. |
 | `idempotencyKey` | `string` | No | A unique key to ensure idempotent requests. This key should be a UUID v4 string. |
 | `testmode` | `boolean \| null` | No | Most API credentials are specifically created for either live mode or test mode, in which case this parameter must not be sent. For organization-level credentials such as OAuth access tokens, you can enable test mode by setting `testmode` to `true`. Test entities cannot be retrieved when the endpoint is set to live mode, and vice versa. |
 
@@ -39,8 +39,8 @@ await corsair.mollie.api.draftTransfers.cancel({ draftTransferId: 'badrt_87GByBu
 | `mode` | `string \| null` | No | Whether this entity was created in live mode or in test mode. |
 | `debtorIban` | `string \| null` | No | The IBAN of the debtor's (sender) Mollie Business Account. |
 | `debtor` | `object \| null` | No | The debtor (sender) of the draft transfer, resolved from `debtorIban` at creation time. |
-| `creditor` | `object \| null` | No | A party involved in the draft transfer, representing either the debtor (sender) or creditor (recipient). Contains the party's name and account details. |
-| `amount` | `object \| null` | No | In v2 endpoints, monetary amounts are represented as objects with a `currency` and `value` field. |
+| `creditor` | `object \| null` | No | The creditor (recipient) of the draft transfer, including their name and account details. |
+| `amount` | `object \| null` | No | The amount of the draft transfer, e.g. `{"currency":"EUR", "value":"100.00"}` if you would want to transfer €100.00. Only `EUR` is supported. |
 | `description` | `string \| null \| null` | No | A short description of the draft transfer. Once approved, this will appear on the bank statement of both the debtor and creditor. |
 | `scheduledExecutionDate` | `string \| null \| null` | No | The date on which the resulting transfer will be executed, once approved. Defaults to same-day if omitted, in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) date format. |
 | `status` | `string \| null` | No | The status of the draft transfer. |
@@ -118,7 +118,7 @@ await corsair.mollie.api.draftTransfers.cancel({ draftTransferId: 'badrt_87GByBu
 
 `draftTransfers.create`
 
-Beta: the specification may still change. Creates a draft transfer. The draft transfer immediately enters `pending-review` and appears in the initiator's queue in Mollie Apps. It carries no legal weight and moves no funds until a human initiator approves it there. Test mode Creating a draft transfer always returns a synthetic draft in `pending-review` status, using synthetic data, same as in live mode. No real funds move and nothing is sent to Mollie Apps. Editing a draft transfer after creation is not supported via the API. Needs an organization access token (`access_...`); an API key is refused. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it is not done twice.
+Beta: the specification may still change. Creates a draft transfer. The draft transfer immediately enters `pending-review` and appears in the initiator's queue in Mollie Apps. It carries no legal weight and moves no funds until a human initiator approves it there. Test mode Creating a draft transfer always returns a synthetic draft in `pending-review` status, using synthetic data, same as in live mode. No real funds move and nothing is sent to Mollie Apps. Editing a draft transfer after creation is not supported via the API. Needs an organization access token (`access_...`); an API key is refused. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it within an hour is not done twice. Mollie keeps a key for one hour only: after that, check whether the first call went through before retrying.
 
 **Risk:** `destructive`
 
@@ -141,8 +141,8 @@ await corsair.mollie.api.draftTransfers.create({
 |------|------|----------|-------------|
 | `idempotencyKey` | `string` | No | A unique key to ensure idempotent requests. This key should be a UUID v4 string. |
 | `debtorIban` | `string` | Yes | The IBAN of the debtor's (sender) Mollie Business Account. |
-| `creditor` | `object` | Yes | A party involved in the draft transfer, representing either the debtor (sender) or creditor (recipient). Contains the party's name and account details. |
-| `amount` | `object` | Yes | In v2 endpoints, monetary amounts are represented as objects with a `currency` and `value` field. |
+| `creditor` | `object` | Yes | The creditor (recipient) of the draft transfer, including their name and account details. |
+| `amount` | `object` | Yes | The amount of the draft transfer, e.g. `{"currency":"EUR", "value":"100.00"}` if you would want to transfer €100.00. Only `EUR` is supported. |
 | `description` | `string \| null` | Yes | A short description of the draft transfer. Once approved, this will appear on the bank statement of both the debtor and creditor. |
 | `scheduledExecutionDate` | `string \| null` | No | The date on which the resulting transfer will be executed, once approved. Defaults to same-day if omitted, in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) date format. |
 | `testmode` | `boolean \| null` | No | Whether to create the entity in test mode or live mode. Most API credentials are specifically created for either live mode or test mode, in which case this parameter must not be sent. For organization-level credentials such as OAuth access tokens, you can enable test mode by setting `testmode` to `true`. |
@@ -182,8 +182,8 @@ await corsair.mollie.api.draftTransfers.create({
 | `mode` | `string \| null` | No | Whether this entity was created in live mode or in test mode. |
 | `debtorIban` | `string \| null` | No | The IBAN of the debtor's (sender) Mollie Business Account. |
 | `debtor` | `object \| null` | No | The debtor (sender) of the draft transfer, resolved from `debtorIban` at creation time. |
-| `creditor` | `object \| null` | No | A party involved in the draft transfer, representing either the debtor (sender) or creditor (recipient). Contains the party's name and account details. |
-| `amount` | `object \| null` | No | In v2 endpoints, monetary amounts are represented as objects with a `currency` and `value` field. |
+| `creditor` | `object \| null` | No | The creditor (recipient) of the draft transfer, including their name and account details. |
+| `amount` | `object \| null` | No | The amount of the draft transfer, e.g. `{"currency":"EUR", "value":"100.00"}` if you would want to transfer €100.00. Only `EUR` is supported. |
 | `description` | `string \| null \| null` | No | A short description of the draft transfer. Once approved, this will appear on the bank statement of both the debtor and creditor. |
 | `scheduledExecutionDate` | `string \| null \| null` | No | The date on which the resulting transfer will be executed, once approved. Defaults to same-day if omitted, in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) date format. |
 | `status` | `string \| null` | No | The status of the draft transfer. |
@@ -273,7 +273,7 @@ await corsair.mollie.api.draftTransfers.get({ draftTransferId: 'badrt_87GByBuj4U
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `draftTransferId` | `string` | Yes | — |
+| `draftTransferId` | `string` | Yes | Provide the ID of the related draft transfer. |
 | `testmode` | `boolean` | No | Most API credentials are specifically created for either live mode or test mode. In those cases the `testmode` query parameter must not be sent. For organization-level credentials such as OAuth access tokens, you can enable test mode by setting the `testmode` query parameter to `true`. Test entities cannot be retrieved when the endpoint is set to live mode, and vice versa. |
 
 
@@ -287,8 +287,8 @@ await corsair.mollie.api.draftTransfers.get({ draftTransferId: 'badrt_87GByBuj4U
 | `mode` | `string \| null` | No | Whether this entity was created in live mode or in test mode. |
 | `debtorIban` | `string \| null` | No | The IBAN of the debtor's (sender) Mollie Business Account. |
 | `debtor` | `object \| null` | No | The debtor (sender) of the draft transfer, resolved from `debtorIban` at creation time. |
-| `creditor` | `object \| null` | No | A party involved in the draft transfer, representing either the debtor (sender) or creditor (recipient). Contains the party's name and account details. |
-| `amount` | `object \| null` | No | In v2 endpoints, monetary amounts are represented as objects with a `currency` and `value` field. |
+| `creditor` | `object \| null` | No | The creditor (recipient) of the draft transfer, including their name and account details. |
+| `amount` | `object \| null` | No | The amount of the draft transfer, e.g. `{"currency":"EUR", "value":"100.00"}` if you would want to transfer €100.00. Only `EUR` is supported. |
 | `description` | `string \| null \| null` | No | A short description of the draft transfer. Once approved, this will appear on the bank statement of both the debtor and creditor. |
 | `scheduledExecutionDate` | `string \| null \| null` | No | The date on which the resulting transfer will be executed, once approved. Defaults to same-day if omitted, in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) date format. |
 | `status` | `string \| null` | No | The status of the draft transfer. |
@@ -380,7 +380,7 @@ await corsair.mollie.api.draftTransfers.list({});
 |------|------|----------|-------------|
 | `from` | `string \| null` | No | Provide an ID to start the result set from the item with the given ID and onwards. This allows you to paginate the result set. |
 | `limit` | `number \| null` | No | The maximum number of items to return. Defaults to 50 items. |
-| `status` | `pending-review \| approved \| declined` | No | The status of the draft transfer. |
+| `status` | `pending-review \| approved \| declined` | No | Filter the list by draft transfer status. Omit to return draft transfers in any status. |
 | `testmode` | `boolean` | No | Most API credentials are specifically created for either live mode or test mode. In those cases the `testmode` query parameter must not be sent. For organization-level credentials such as OAuth access tokens, you can enable test mode by setting the `testmode` query parameter to `true`. Test entities cannot be retrieved when the endpoint is set to live mode, and vice versa. |
 
 

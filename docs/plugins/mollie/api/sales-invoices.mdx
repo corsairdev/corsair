@@ -12,7 +12,7 @@ Part of the [Mollie API reference](/plugins/mollie/api), which lists every opera
 
 `salesInvoices.create`
 
-With the Sales Invoice API you can generate sales invoices to send to your customers. `status: issued` emails the invoice to the recipient (with `emailDetails`); `paid` marks it paid. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it is not done twice.
+With the Sales Invoice API you can generate sales invoices to send to your customers. `status: issued` emails the invoice to the recipient (with `emailDetails`); `paid` marks it paid. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it within an hour is not done twice. Mollie keeps a key for one hour only: after that, check whether the first call went through before retrying.
 
 **Risk:** `destructive`
 
@@ -56,14 +56,14 @@ await corsair.mollie.api.salesInvoices.create({
 | `memo` | `string \| null` | No | A free-form memo you can set on the invoice, and will be shown on the invoice PDF. |
 | `metadata` | `object \| null` | No | Provide any data you like as a JSON object. We will save the data alongside the entity. Whenever you fetch the entity with our API, we will also include the metadata. You can use up to approximately 1kB. |
 | `paymentTerm` | `7 days \| 14 days \| 30 days \| 45 days \| 60 days \| 90 days \| 120 days \| null` | No | The payment term to be set on the invoice. |
-| `paymentDetails` | `object` | No | — |
-| `emailDetails` | `object \| null` | No | — |
+| `paymentDetails` | `object` | No | Used when setting an invoice to status of `paid`, and will store a payment that fully pays the invoice with the provided details. Required for `paid` status. |
+| `emailDetails` | `object \| null` | No | Used when setting an invoice to status of either `issued` or `paid`. Will be used to issue the invoice to the recipient with the provided `subject` and `body`. Required for `issued` status. |
 | `customerId` | `string` | No | The identifier referring to the [customer](get-customer) you want to attempt an automated payment for. If provided, `mandateId` becomes required as well. Only allowed for invoices with status `paid`. |
 | `mandateId` | `string` | No | The identifier referring to the [mandate](get-mandate) you want to use for the automated payment. If provided, `customerId` becomes required as well. Only allowed for invoices with status `paid`. |
 | `recipientIdentifier` | `string` | Yes | An identifier tied to the recipient data. This should be a unique value based on data your system contains, so that both you and us know who we're referring to. It is a value you provide to us so that recipient management is not required to send a first invoice to a recipient. |
 | `recipient` | `object \| null` | Yes | — |
 | `lines` | `object[] \| null` | Yes | Provide the line items for the invoice. Each line contains details such as a description of the item ordered and its price. All lines must have the same currency as the invoice. |
-| `discount` | `object \| null` | No | — |
+| `discount` | `object \| null` | No | The discount to be applied to the entire invoice, applied on top of any line item discounts. |
 | `isEInvoice` | `boolean` | No | This indicates whether the invoice is an e-invoice. The default value is `false` and can't be changed after the invoice has been issued. When `emailDetails` is provided, an additional email is sent to the recipient. E-invoicing is only available for merchants based in Belgium, Germany, and the Netherlands, and only when the recipient is also located in one of these countries. When set to true, the invoice will be delivered via the Peppol network. In this case, the organizationNumber or vatNumber provided must match the identifier the recipient is actually registered with on Peppol, otherwise delivery will fail. Note: for recipients in Germany, the vatNumber is the required identifier for Peppol registration. |
 
 <AccordionGroup>
@@ -169,13 +169,13 @@ await corsair.mollie.api.salesInvoices.create({
 | `metadata` | `object \| null` | No | Provide any data you like as a JSON object. We will save the data alongside the entity. Whenever you fetch the entity with our API, we will also include the metadata. You can use up to approximately 1kB. |
 | `paymentTerm` | `string \| null \| null` | No | The payment term to be set on the invoice. |
 | `paymentDetails` | `object[] \| null` | No | Used when setting an invoice to status of `paid`, and will store a payment that fully pays the invoice with the provided details. Required for `paid` status. |
-| `emailDetails` | `object \| null` | No | — |
+| `emailDetails` | `object \| null` | No | Used when setting an invoice to status of either `issued` or `paid`. Will be used to issue the invoice to the recipient with the provided `subject` and `body`. Required for `issued` status. |
 | `customerId` | `string \| null` | No | The identifier referring to the [customer](get-customer) you want to attempt an automated payment for. If provided, `mandateId` becomes required as well. Only allowed for invoices with status `paid`. |
 | `mandateId` | `string \| null` | No | The identifier referring to the [mandate](get-mandate) you want to use for the automated payment. If provided, `customerId` becomes required as well. Only allowed for invoices with status `paid`. |
 | `recipientIdentifier` | `string \| null` | No | An identifier tied to the recipient data. This should be a unique value based on data your system contains, so that both you and us know who we're referring to. It is a value you provide to us so that recipient management is not required to send a first invoice to a recipient. |
 | `recipient` | `object \| null` | No | — |
 | `lines` | `object[] \| null` | No | Provide the line items for the invoice. Each line contains details such as a description of the item ordered and its price. All lines must have the same currency as the invoice. |
-| `discount` | `object \| null` | No | — |
+| `discount` | `object \| null` | No | The discount to be applied to the entire invoice, applied on top of any line item discounts. |
 | `isEInvoice` | `boolean \| null` | No | This indicates whether the invoice is an e-invoice. The default value is `false` and can't be changed after the invoice has been issued. When `emailDetails` is provided, an additional email is sent to the recipient. E-invoicing is only available for merchants based in Belgium, Germany, and the Netherlands, and only when the recipient is also located in one of these countries. When set to true, the invoice will be delivered via the Peppol network. In this case, the organizationNumber or vatNumber provided must match the identifier the recipient is actually registered with on Peppol, otherwise delivery will fail. Note: for recipients in Germany, the vatNumber is the required identifier for Peppol registration. |
 | `amountDue` | `object \| null` | No | The amount that is left to be paid. |
 | `subtotalAmount` | `object \| null` | No | The total amount without VAT before discounts. |
@@ -361,7 +361,7 @@ await corsair.mollie.api.salesInvoices.create({
 
 `salesInvoices.delete`
 
-Sales invoices which are in status `draft` can be deleted. For all other statuses, please use the Update sales invoice endpoint instead. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it is not done twice.
+Sales invoices which are in status `draft` can be deleted. For all other statuses, please use the Update sales invoice endpoint instead. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it within an hour is not done twice. Mollie keeps a key for one hour only: after that, check whether the first call went through before retrying.
 
 **Risk:** `destructive`
 
@@ -373,7 +373,7 @@ await corsair.mollie.api.salesInvoices.delete({ salesInvoiceId: 'invoice_4Y0eZit
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `salesInvoiceId` | `string` | Yes | — |
+| `salesInvoiceId` | `string` | Yes | Provide the ID of the related sales invoice. |
 | `idempotencyKey` | `string` | No | A unique key to ensure idempotent requests. This key should be a UUID v4 string. |
 | `testmode` | `boolean \| null` | No | Most API credentials are specifically created for either live mode or test mode, in which case this parameter must not be sent. For organization-level credentials such as OAuth access tokens, you can enable test mode by setting `testmode` to `true`. Test entities cannot be retrieved when the endpoint is set to live mode, and vice versa. |
 
@@ -405,7 +405,7 @@ await corsair.mollie.api.salesInvoices.get({ salesInvoiceId: 'invoice_4Y0eZitmBn
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `salesInvoiceId` | `string` | Yes | — |
+| `salesInvoiceId` | `string` | Yes | Provide the ID of the related sales invoice. |
 | `testmode` | `boolean` | No | Most API credentials are specifically created for either live mode or test mode. In those cases the `testmode` query parameter must not be sent. For organization-level credentials such as OAuth access tokens, you can enable test mode by setting the `testmode` query parameter to `true`. Test entities cannot be retrieved when the endpoint is set to live mode, and vice versa. |
 
 
@@ -428,13 +428,13 @@ await corsair.mollie.api.salesInvoices.get({ salesInvoiceId: 'invoice_4Y0eZitmBn
 | `metadata` | `object \| null` | No | Provide any data you like as a JSON object. We will save the data alongside the entity. Whenever you fetch the entity with our API, we will also include the metadata. You can use up to approximately 1kB. |
 | `paymentTerm` | `string \| null \| null` | No | The payment term to be set on the invoice. |
 | `paymentDetails` | `object[] \| null` | No | Used when setting an invoice to status of `paid`, and will store a payment that fully pays the invoice with the provided details. Required for `paid` status. |
-| `emailDetails` | `object \| null` | No | — |
+| `emailDetails` | `object \| null` | No | Used when setting an invoice to status of either `issued` or `paid`. Will be used to issue the invoice to the recipient with the provided `subject` and `body`. Required for `issued` status. |
 | `customerId` | `string \| null` | No | The identifier referring to the [customer](get-customer) you want to attempt an automated payment for. If provided, `mandateId` becomes required as well. Only allowed for invoices with status `paid`. |
 | `mandateId` | `string \| null` | No | The identifier referring to the [mandate](get-mandate) you want to use for the automated payment. If provided, `customerId` becomes required as well. Only allowed for invoices with status `paid`. |
 | `recipientIdentifier` | `string \| null` | No | An identifier tied to the recipient data. This should be a unique value based on data your system contains, so that both you and us know who we're referring to. It is a value you provide to us so that recipient management is not required to send a first invoice to a recipient. |
 | `recipient` | `object \| null` | No | — |
 | `lines` | `object[] \| null` | No | Provide the line items for the invoice. Each line contains details such as a description of the item ordered and its price. All lines must have the same currency as the invoice. |
-| `discount` | `object \| null` | No | — |
+| `discount` | `object \| null` | No | The discount to be applied to the entire invoice, applied on top of any line item discounts. |
 | `isEInvoice` | `boolean \| null` | No | This indicates whether the invoice is an e-invoice. The default value is `false` and can't be changed after the invoice has been issued. When `emailDetails` is provided, an additional email is sent to the recipient. E-invoicing is only available for merchants based in Belgium, Germany, and the Netherlands, and only when the recipient is also located in one of these countries. When set to true, the invoice will be delivered via the Peppol network. In this case, the organizationNumber or vatNumber provided must match the identifier the recipient is actually registered with on Peppol, otherwise delivery will fail. Note: for recipients in Germany, the vatNumber is the required identifier for Peppol registration. |
 | `amountDue` | `object \| null` | No | The amount that is left to be paid. |
 | `subtotalAmount` | `object \| null` | No | The total amount without VAT before discounts. |
@@ -797,7 +797,7 @@ await corsair.mollie.api.salesInvoices.list({});
 
 `salesInvoices.update`
 
-Certain details of an existing sales invoice can be updated. For `draft` it is all values listed below, but for statuses `paid` and `issued` there are certain additional requirements (`paymentDetails` and `emailDetails`, respectively). `status: issued` emails the invoice to the recipient (with `emailDetails`); `paid` marks it paid. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it is not done twice.
+Certain details of an existing sales invoice can be updated. For `draft` it is all values listed below, but for statuses `paid` and `issued` there are certain additional requirements (`paymentDetails` and `emailDetails`, respectively). `status: issued` emails the invoice to the recipient (with `emailDetails`); `paid` marks it paid. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it within an hour is not done twice. Mollie keeps a key for one hour only: after that, check whether the first call went through before retrying.
 
 **Risk:** `destructive`
 
@@ -809,18 +809,18 @@ await corsair.mollie.api.salesInvoices.update({ salesInvoiceId: 'invoice_4Y0eZit
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `salesInvoiceId` | `string` | Yes | — |
+| `salesInvoiceId` | `string` | Yes | Provide the ID of the related sales invoice. |
 | `idempotencyKey` | `string` | No | A unique key to ensure idempotent requests. This key should be a UUID v4 string. |
 | `testmode` | `boolean` | No | Whether the entity was created in test mode or live mode. This field does not update the mode of the entity. Most API credentials are specifically created for either live mode or test mode, in which case this parameter must not be sent. For organization-level credentials such as OAuth access tokens, you can enable test mode by setting `testmode` to `true`. |
-| `status` | `draft \| issued \| paid \| cancelled \| payment-reversed` | No | The status for the invoice to end up in. A `draft` invoice is not paid or not sent and can be updated after creation. Setting it to `issued` sends it to the recipient so they may then pay through our payment system. To skip our payment process, set this to `paid` to mark it as paid. It can then subsequently be sent as well, same as with `issued`. Dependent parameters: - `paymentDetails` is required if invoice should be set directly to `paid` - `customerId` and `mandateId` are required if a recurring payment should be used to set the invoice to `paid` - `emailDetails` optional for `issued` and `paid` to send the invoice by email |
+| `status` | `draft \| issued \| paid \| cancelled \| payment-reversed` | No | The status for the invoice to end up in. Dependent parameters: `paymentDetails` for `paid`, `emailDetails` for `issued` and `paid`. To cancel a `paid` invoice, first set the status to `payment-reversed`, then set it to `cancelled`. |
 | `memo` | `string \| null` | No | A free-form memo you can set on the invoice, and will be shown on the invoice PDF. |
 | `paymentTerm` | `7 days \| 14 days \| 30 days \| 45 days \| 60 days \| 90 days \| 120 days \| null` | No | The payment term to be set on the invoice. |
-| `paymentDetails` | `object` | No | — |
-| `emailDetails` | `object \| null` | No | — |
+| `paymentDetails` | `object` | No | Used when setting an invoice to status of `paid`, and will store a payment that fully pays the invoice with the provided details. Required for `paid` status. |
+| `emailDetails` | `object \| null` | No | Used when setting an invoice to status of either `issued` or `paid`. Will be used to issue the invoice to the recipient with the provided `subject` and `body`. Required for `issued` status. |
 | `recipientIdentifier` | `string` | No | An identifier tied to the recipient data. This should be a unique value based on data your system contains, so that both you and us know who we're referring to. It is a value you provide to us so that recipient management is not required to send a first invoice to a recipient. |
-| `recipient` | `object \| null` | No | — |
+| `recipient` | `object \| null` | No | The recipient object should contain all the information relevant to create an invoice for an intended recipient. This data will be stored, updated, and re-used as appropriate, based on the `recipientIdentifier`. |
 | `lines` | `object[] \| null` | No | Provide the line items for the invoice. Each line contains details such as a description of the item ordered and its price. All lines must have the same currency as the invoice. |
-| `discount` | `object \| null` | No | — |
+| `discount` | `object \| null` | No | The discount to be applied to the entire invoice, possibly on top of the line item discounts. |
 | `isEInvoice` | `boolean` | No | This indicates whether the invoice is an e-invoice. The default value is `false` and can't be changed after the invoice has been issued. When `emailDetails` is provided, an additional email is sent to the recipient. E-invoicing is only available for merchants based in Belgium, Germany, and the Netherlands, and only when the recipient is also located in one of these countries. When set to true, the invoice will be delivered via the Peppol network. In this case, the `organizationNumber` or `vatNumber` provided must match the identifier the recipient is actually registered with on Peppol, otherwise delivery will fail. Note: for recipients in Germany, the `vatNumber` is the required identifier for Peppol registration. |
 
 <AccordionGroup>
@@ -918,13 +918,13 @@ await corsair.mollie.api.salesInvoices.update({ salesInvoiceId: 'invoice_4Y0eZit
 | `metadata` | `object \| null` | No | Provide any data you like as a JSON object. We will save the data alongside the entity. Whenever you fetch the entity with our API, we will also include the metadata. You can use up to approximately 1kB. |
 | `paymentTerm` | `string \| null \| null` | No | The payment term to be set on the invoice. |
 | `paymentDetails` | `object[] \| null` | No | Used when setting an invoice to status of `paid`, and will store a payment that fully pays the invoice with the provided details. Required for `paid` status. |
-| `emailDetails` | `object \| null` | No | — |
+| `emailDetails` | `object \| null` | No | Used when setting an invoice to status of either `issued` or `paid`. Will be used to issue the invoice to the recipient with the provided `subject` and `body`. Required for `issued` status. |
 | `customerId` | `string \| null` | No | The identifier referring to the [customer](get-customer) you want to attempt an automated payment for. If provided, `mandateId` becomes required as well. Only allowed for invoices with status `paid`. |
 | `mandateId` | `string \| null` | No | The identifier referring to the [mandate](get-mandate) you want to use for the automated payment. If provided, `customerId` becomes required as well. Only allowed for invoices with status `paid`. |
 | `recipientIdentifier` | `string \| null` | No | An identifier tied to the recipient data. This should be a unique value based on data your system contains, so that both you and us know who we're referring to. It is a value you provide to us so that recipient management is not required to send a first invoice to a recipient. |
 | `recipient` | `object \| null` | No | — |
 | `lines` | `object[] \| null` | No | Provide the line items for the invoice. Each line contains details such as a description of the item ordered and its price. All lines must have the same currency as the invoice. |
-| `discount` | `object \| null` | No | — |
+| `discount` | `object \| null` | No | The discount to be applied to the entire invoice, applied on top of any line item discounts. |
 | `isEInvoice` | `boolean \| null` | No | This indicates whether the invoice is an e-invoice. The default value is `false` and can't be changed after the invoice has been issued. When `emailDetails` is provided, an additional email is sent to the recipient. E-invoicing is only available for merchants based in Belgium, Germany, and the Netherlands, and only when the recipient is also located in one of these countries. When set to true, the invoice will be delivered via the Peppol network. In this case, the organizationNumber or vatNumber provided must match the identifier the recipient is actually registered with on Peppol, otherwise delivery will fail. Note: for recipients in Germany, the vatNumber is the required identifier for Peppol registration. |
 | `amountDue` | `object \| null` | No | The amount that is left to be paid. |
 | `subtotalAmount` | `object \| null` | No | The total amount without VAT before discounts. |

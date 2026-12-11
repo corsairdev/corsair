@@ -12,7 +12,7 @@ Part of the [Mollie API reference](/plugins/mollie/api), which lists every opera
 
 `balanceTransfers.create`
 
-This API endpoint allows you to create a balance transfer from your organization's balance to a connected organization's balance, or vice versa. You can also create a balance transfer between two connected organizations. To create a balance transfer, you must be authenticated as the source organization, and the destination organization must be a connected organization that has authorized the `balance-transfers.write` scope for your organization. Needs an organization access token (`access_...`); an API key is refused. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it is not done twice.
+This API endpoint allows you to create a balance transfer from your organization's balance to a connected organization's balance, or vice versa. You can also create a balance transfer between two connected organizations. To create a balance transfer, you must be authenticated as the source organization, and the destination organization must be a connected organization that has authorized the `balance-transfers.write` scope for your organization. Needs an organization access token (`access_...`); an API key is refused. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it within an hour is not done twice. Mollie keeps a key for one hour only: after that, check whether the first call went through before retrying.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -31,7 +31,7 @@ await corsair.mollie.api.balanceTransfers.create({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `idempotencyKey` | `string` | No | A unique key to ensure idempotent requests. This key should be a UUID v4 string. |
-| `amount` | `object` | Yes | In v2 endpoints, monetary amounts are represented as objects with a `currency` and `value` field. |
+| `amount` | `object` | Yes | The amount to be transferred, e.g. `{"currency":"EUR", "value":"1000.00"}` if you would like to transfer €1000.00. |
 | `source` | `object` | Yes | A party involved in the balance transfer, either the sender or the receiver. |
 | `destination` | `object` | Yes | A party involved in the balance transfer, either the sender or the receiver. |
 | `description` | `string` | Yes | The transfer description for initiating party. |
@@ -89,7 +89,7 @@ await corsair.mollie.api.balanceTransfers.create({
 |------|------|----------|-------------|
 | `resource` | `string \| null` | No | Indicates the response contains a balance transfer object. Will always contain the string `connect-balance-transfer` for this endpoint. |
 | `id` | `string \| null` | No | The identifier uniquely referring to this balance transfer. Mollie assigns this identifier at balance transfer creation time. Mollie will always refer to the balance transfer by this ID. Example: `cbtr_j8NvRAM2WNZtsykpLEX8J`. |
-| `amount` | `object \| null` | No | In v2 endpoints, monetary amounts are represented as objects with a `currency` and `value` field. |
+| `amount` | `object \| null` | No | The amount to be transferred, e.g. `{"currency":"EUR", "value":"1000.00"}` if you would like to transfer €1000.00. |
 | `source` | `object \| null` | No | A party involved in the balance transfer, either the sender or the receiver. |
 | `destination` | `object \| null` | No | A party involved in the balance transfer, either the sender or the receiver. |
 | `description` | `string \| null` | No | The transfer description for initiating party. |
@@ -174,7 +174,7 @@ await corsair.mollie.api.balanceTransfers.get({ balanceTransferId: 'cbtr_j8NvRAM
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `balanceTransferId` | `string` | Yes | — |
+| `balanceTransferId` | `string` | Yes | Provide the ID of the related balance transfer. |
 | `testmode` | `boolean` | No | You can enable test mode by setting the `testmode` query parameter to `true`. Test entities cannot be retrieved when the endpoint is set to live mode, and vice versa. |
 
 
@@ -185,7 +185,7 @@ await corsair.mollie.api.balanceTransfers.get({ balanceTransferId: 'cbtr_j8NvRAM
 |------|------|----------|-------------|
 | `resource` | `string \| null` | No | Indicates the response contains a balance transfer object. Will always contain the string `connect-balance-transfer` for this endpoint. |
 | `id` | `string \| null` | No | The identifier uniquely referring to this balance transfer. Mollie assigns this identifier at balance transfer creation time. Mollie will always refer to the balance transfer by this ID. Example: `cbtr_j8NvRAM2WNZtsykpLEX8J`. |
-| `amount` | `object \| null` | No | In v2 endpoints, monetary amounts are represented as objects with a `currency` and `value` field. |
+| `amount` | `object \| null` | No | The amount to be transferred, e.g. `{"currency":"EUR", "value":"1000.00"}` if you would like to transfer €1000.00. |
 | `source` | `object \| null` | No | A party involved in the balance transfer, either the sender or the receiver. |
 | `destination` | `object \| null` | No | A party involved in the balance transfer, either the sender or the receiver. |
 | `description` | `string \| null` | No | The transfer description for initiating party. |
@@ -272,7 +272,7 @@ await corsair.mollie.api.balanceTransfers.list({ limit: 5 });
 |------|------|----------|-------------|
 | `from` | `string \| null` | No | Provide an ID to start the result set from the item with the given ID and onwards. This allows you to paginate the result set. |
 | `limit` | `number \| null` | No | The maximum number of items to return. Defaults to 50 items. |
-| `sort` | `asc \| desc` | No | — |
+| `sort` | `asc \| desc` | No | Used for setting the direction of the result set. Defaults to descending order, meaning the results are ordered from newest to oldest. |
 | `testmode` | `boolean` | No | You can enable test mode by setting the `testmode` query parameter to `true`. Test entities cannot be retrieved when the endpoint is set to live mode, and vice versa. |
 
 

@@ -627,7 +627,8 @@ describe('errors and limits', () => {
 			success: true,
 			status: 200,
 			note: 'Carta draftIssuers.createDraftIssuer answered with an HTML page, not JSON',
-			body: '<html><body>OK</body></html>',
+			// Text can't go through the redactor, so only its type and size come back.
+			body: '[a text/html answer of 28 bytes, left out]',
 		});
 		respond([[200, undefined]]);
 		await expect(run('issuers.getIssuer', { id: '611' })).resolves.toEqual({
@@ -675,5 +676,63 @@ describe('errors and limits', () => {
 		expect(isSecretKey('nextPageToken')).toBe(false);
 		expect(isSecretKey('pageToken')).toBe(false);
 		expect(isSecretKey('keyword')).toBe(false);
+	});
+});
+
+describe('review follow-ups', () => {
+	it('sends the client id and secret as HTTP Basic on the code exchange and refresh', () => {
+		const plugin = carta();
+		expect(plugin.oauthConfig?.tokenAuthMethod).toBe('basic');
+	});
+
+	it('honors a scopes option on the default tenant with stored credentials', async () => {
+		respond([tokenAnswer(TOKEN)]);
+		await keyBuilderOf(carta({ scopes: 'read_issuer_info' }))(
+			stored(
+				{
+					api_key: CLIENT_SECRET,
+					client_id: CLIENT_ID,
+					scopes: 'read_issuer_stakeholders',
+				},
+				'default',
+			),
+			'endpoint',
+		);
+		expect(new URLSearchParams(String(sent[0]?.body)).get('scope')).toBe(
+			'read_issuer_info',
+		);
+	});
+
+	it('rejects a stock-split answer that does not match, though it is sent as POST', async () => {
+		respond([[200, { splitOccurredSince: 'yes', asOf: 3 }]]);
+		await expect(
+			run('issuers.getStockSplitAssetChanges', {
+				issuerId: '611',
+				securities: [{ securityType: 'certificate', securityId: '12345' }],
+				since: { value: '2026-01-01T00:00:00Z' },
+			}),
+		).rejects.toThrow(/did not match its documented schema/);
+	});
+
+	it('leaves a late 401 for a replaced token alone', async () => {
+		const build = keyBuilderOf(carta());
+		const ctx = stored(
+			{ api_key: CLIENT_SECRET, client_id: CLIENT_ID },
+			'harbor',
+		);
+		respond([
+			tokenAnswer('first-token-aaaa'),
+			tokenAnswer('second-token-bbbb'),
+			[401, { code: 16, message: 'Unauthorized' }],
+		]);
+		await expect(build(ctx, 'endpoint')).resolves.toBe('first-token-aaaa');
+		const refresh = ctx._refreshAuth as () => Promise<string>;
+		await expect(refresh()).resolves.toBe('second-token-bbbb');
+		// The first token is refused after the second replaced it.
+		await expect(
+			run('issuers.listIssuers', {}, context('first-token-aaaa')),
+		).rejects.toThrow(/401/);
+		await expect(build(ctx, 'endpoint')).resolves.toBe('second-token-bbbb');
+		expect(sent).toHaveLength(3);
 	});
 });

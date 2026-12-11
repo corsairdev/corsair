@@ -12,7 +12,7 @@ Part of the [Mollie API reference](/plugins/mollie/api), which lists every opera
 
 `webhooks.create`
 
-A webhook must have a name, an url and a list of event types. You can also create webhooks in the webhooks settings section of the Dashboard. Needs an organization access token (`access_...`); an API key is refused. The subscription's signing secret is stored on the connected account for the webhook signature check and is never returned (`webhookSecretStored`). Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it is not done twice.
+A webhook must have a name, an url and a list of event types. You can also create webhooks in the webhooks settings section of the Dashboard. Needs an organization access token (`access_...`); an API key is refused. The subscription's signing secret is stored on the connected account for the webhook signature check and is never returned (`webhookSecretStored`). Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it within an hour is not done twice. Mollie keeps a key for one hour only: after that, check whether the first call went through before retrying.
 
 **Risk:** `destructive`
 
@@ -78,7 +78,7 @@ await corsair.mollie.api.webhooks.create({
 
 `webhooks.delete`
 
-Delete a single webhook object by its webhook ID. Needs an organization access token (`access_...`); an API key is refused. The stored signing secret of the subscription is removed too. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it is not done twice.
+Delete a single webhook object by its webhook ID. Needs an organization access token (`access_...`); an API key is refused. The stored signing secret of the subscription is removed too. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it within an hour is not done twice. Mollie keeps a key for one hour only: after that, check whether the first call went through before retrying.
 
 **Risk:** `destructive`
 
@@ -90,7 +90,7 @@ await corsair.mollie.api.webhooks.delete({ webhookId: 'hook_B2EyhTH5N4KWUnoYPcgi
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `webhookId` | `string` | Yes | — |
+| `webhookId` | `string` | Yes | Provide the ID of the related webhook. |
 | `idempotencyKey` | `string` | No | A unique key to ensure idempotent requests. This key should be a UUID v4 string. |
 | `testmode` | `boolean` | No | You can enable test mode by setting `testmode` to `true`. Test entities cannot be retrieved when the endpoint is set to live mode, and vice versa. |
 
@@ -122,7 +122,7 @@ await corsair.mollie.api.webhooks.get({ webhookId: 'hook_B2EyhTH5N4KWUnoYPcgiH' 
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `webhookId` | `string` | Yes | — |
+| `webhookId` | `string` | Yes | Provide the ID of the related webhook. |
 | `testmode` | `boolean` | No | You can enable test mode by setting the `testmode` query parameter to `true`. Test entities cannot be retrieved when the endpoint is set to live mode, and vice versa. |
 
 
@@ -182,8 +182,8 @@ await corsair.mollie.api.webhooks.list({});
 |------|------|----------|-------------|
 | `from` | `string \| null` | No | Provide an ID to start the result set from the item with the given ID and onwards. This allows you to paginate the result set. |
 | `limit` | `number \| null` | No | The maximum number of items to return. Defaults to 50 items. |
-| `sort` | `asc \| desc` | No | — |
-| `eventTypes` | `payment.paid \| payment.authorized \| payment.failed \| payment.canceled \| payment.expired \| payment.pending \| refund.queued \| refund.pending \| refund.processing \| refund.refunded \| refund.failed \| refund.canceled \| chargeback.received \| chargeback.reversed \| capture.succeeded \| capture.failed \| payment-link.paid \| balance-transaction.created \| payout.initiated \| payout.processing-at-bank \| payout.completed \| payout.canceled \| payout.failed \| sales-invoice.created \| sales-invoice.issued \| sales-invoice.canceled \| sales-invoice.paid \| sales-invoice.e-invoice-failed \| sales-invoice.e-invoice-issued \| business-account-transfer.requested \| business-account-transfer.initiated \| business-account-transfer.pending-review \| business-account-transfer.processed \| business-account-transfer.failed \| business-account-transfer.blocked \| business-account-transfer.returned \| business-account-draft-transfer.created \| business-account-draft-transfer.approved \| business-account-draft-transfer.declined \| business-account.created \| unmatched-credit-transfer.received \| unmatched-credit-transfer.matched \| unmatched-credit-transfer.returned \| unmatched-credit-transfer.expired \| unmatched-credit-transfer.match.completed \| unmatched-credit-transfer.match.failed \| unmatched-credit-transfer.return.completed \| unmatched-credit-transfer.return.failed \| report.completed \| report.failed \| dispute.created \| dispute.updated \| dispute.resolved \| file.accepted \| file.rejected \| file.failed \| *` | No | The list of events to enable for this webhook. You may specify `'*'` to add all events, except those that require explicit selection. |
+| `sort` | `asc \| desc` | No | Used for setting the direction of the result set. Defaults to descending order, meaning the results are ordered from newest to oldest. |
+| `eventTypes` | `payment.paid \| payment.authorized \| payment.failed \| payment.canceled \| payment.expired \| payment.pending \| refund.queued \| refund.pending \| refund.processing \| refund.refunded \| refund.failed \| refund.canceled \| chargeback.received \| chargeback.reversed \| capture.succeeded \| capture.failed \| payment-link.paid \| balance-transaction.created \| payout.initiated \| payout.processing-at-bank \| payout.completed \| payout.canceled \| payout.failed \| sales-invoice.created \| sales-invoice.issued \| sales-invoice.canceled \| sales-invoice.paid \| sales-invoice.e-invoice-failed \| sales-invoice.e-invoice-issued \| business-account-transfer.requested \| business-account-transfer.initiated \| business-account-transfer.pending-review \| business-account-transfer.processed \| business-account-transfer.failed \| business-account-transfer.blocked \| business-account-transfer.returned \| business-account-draft-transfer.created \| business-account-draft-transfer.approved \| business-account-draft-transfer.declined \| business-account.created \| unmatched-credit-transfer.received \| unmatched-credit-transfer.matched \| unmatched-credit-transfer.returned \| unmatched-credit-transfer.expired \| unmatched-credit-transfer.match.completed \| unmatched-credit-transfer.match.failed \| unmatched-credit-transfer.return.completed \| unmatched-credit-transfer.return.failed \| report.completed \| report.failed \| dispute.created \| dispute.updated \| dispute.resolved \| file.accepted \| file.rejected \| file.failed \| *` | No | Used to filter out only the webhooks that are subscribed to certain types of events. |
 | `testmode` | `boolean` | No | You can enable test mode by setting the `testmode` query parameter to `true`. Test entities cannot be retrieved when the endpoint is set to live mode, and vice versa. |
 
 
@@ -255,7 +255,7 @@ await corsair.mollie.api.webhooks.list({});
 
 `webhooks.test`
 
-Sends a test event to the webhook to verify the endpoint is working as expected. Needs an organization access token (`access_...`); an API key is refused. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it is not done twice.
+Sends a test event to the webhook to verify the endpoint is working as expected. Needs an organization access token (`access_...`); an API key is refused. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it within an hour is not done twice. Mollie keeps a key for one hour only: after that, check whether the first call went through before retrying.
 
 **Risk:** `write`
 
@@ -267,7 +267,7 @@ await corsair.mollie.api.webhooks.test({ webhookId: 'hook_B2EyhTH5N4KWUnoYPcgiH'
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `webhookId` | `string` | Yes | — |
+| `webhookId` | `string` | Yes | Provide the ID of the related webhook. |
 | `idempotencyKey` | `string` | No | A unique key to ensure idempotent requests. This key should be a UUID v4 string. |
 | `testmode` | `boolean` | No | You can enable test mode by setting `testmode` to `true`. Test entities cannot be retrieved when the endpoint is set to live mode, and vice versa. |
 
@@ -287,7 +287,7 @@ await corsair.mollie.api.webhooks.test({ webhookId: 'hook_B2EyhTH5N4KWUnoYPcgiH'
 
 `webhooks.update`
 
-Updates the webhook. You may edit the name, url and the list of subscribed event types. Needs an organization access token (`access_...`); an API key is refused. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it is not done twice.
+Updates the webhook. You may edit the name, url and the list of subscribed event types. Needs an organization access token (`access_...`); an API key is refused. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it within an hour is not done twice. Mollie keeps a key for one hour only: after that, check whether the first call went through before retrying.
 
 **Risk:** `destructive`
 
@@ -304,7 +304,7 @@ await corsair.mollie.api.webhooks.update({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `webhookId` | `string` | Yes | — |
+| `webhookId` | `string` | Yes | Provide the ID of the related webhook. |
 | `idempotencyKey` | `string` | No | A unique key to ensure idempotent requests. This key should be a UUID v4 string. |
 | `name` | `string` | No | A name that identifies the webhook. |
 | `url` | `string` | No | The URL Mollie will send the events to. This URL must be publicly accessible. |
