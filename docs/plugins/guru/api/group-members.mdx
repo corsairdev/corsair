@@ -1,0 +1,201 @@
+---
+title: "Guru API: Group Members"
+sidebarTitle: "Group Members"
+description: "Guru API reference for Group Members: 3 `guru.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Guru API reference](/plugins/guru/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addMany
+
+`groupMembers.addMany`
+
+Add a user group member in the authenticated Guru workspace. Pass nextPageToken as token to continue listing.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.guru.api.groupMembers.addMany({
+	groupId: '64753163-9817-4500-9651-96177c32e3d1',
+	members: [{
+		user: { email: 'author@example.com', firstName: 'Casey', lastName: 'Nguyen' },
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | The ID of the group |
+| `token` | `string` | No | Continuation token from the previous response. |
+| `members` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="members full type">
+
+```text
+{
+  id?: string,
+  user: {
+    id?: string,
+    firstName: string,
+    lastName: string,
+    status?: ACTIVE | PENDING,
+    email: string,
+    userProfile?: {
+      roleLevel?: string,
+      useCaseList?: any[],
+      role?: string
+    },
+    profilePicUrl?: string,
+    joinedDate?: string,
+    extendedInfo?: any,
+    userType?: USER | KNOWLEDGE_AGENT
+  },
+  dateCreated?: string,
+  managedByScim?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `nextPageToken` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  user?: {
+    id?: string | null,
+    firstName?: string | null,
+    lastName?: string | null,
+    status?: string | null,
+    email?: string | null,
+    userProfile?: {
+      roleLevel?: string | null,
+      useCaseList?: any[] | null,
+      role?: string | null
+    } | null,
+    profilePicUrl?: string | null,
+    joinedDate?: string | null,
+    extendedInfo?: any | null,
+    userType?: string | null
+  } | null,
+  dateCreated?: string | null,
+  managedByScim?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`groupMembers.list`
+
+Returns all group members. A maximum of 100 group members will be returned. If more than 100 group members exist, a link to the next page of results will be included in the Link header Pass nextPageToken as token to continue listing.
+
+**Risk:** `read`
+
+```ts
+await corsair.guru.api.groupMembers.list({ groupId: '64753163-9817-4500-9651-96177c32e3d1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | The ID of the group |
+| `token` | `string` | No | Continuation token from the previous response. |
+| `search` | `string` | No | Search Term |
+| `sortField` | `string` | No | Sort Field |
+| `sortDir` | `string` | No | Sort Order |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `nextPageToken` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  user?: {
+    id?: string | null,
+    firstName?: string | null,
+    lastName?: string | null,
+    status?: string | null,
+    email?: string | null,
+    userProfile?: {
+      roleLevel?: string | null,
+      useCaseList?: any[] | null,
+      role?: string | null
+    } | null,
+    profilePicUrl?: string | null,
+    joinedDate?: string | null,
+    extendedInfo?: any | null,
+    userType?: string | null
+  } | null,
+  dateCreated?: string | null,
+  managedByScim?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`groupMembers.remove`
+
+Delete a user group member in the authenticated Guru workspace.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.guru.api.groupMembers.remove({ groupId: '64753163-9817-4500-9651-96177c32e3d1', memberId: '64753163-9817-4500-9651-96177c32e3d1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | — |
+| `memberId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Guru accepted the call; it answered with no body. |
+
+
+
+---
+

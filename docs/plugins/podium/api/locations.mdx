@@ -1,0 +1,260 @@
+---
+title: "Podium API: Locations"
+sidebarTitle: "Locations"
+description: "Podium API reference for Locations: 3 `podium.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Podium API reference](/plugins/podium/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`locations.get`
+
+Gets a single location by its uid. Required scope: `read_locations`.
+
+**Risk:** `read`
+
+```ts
+await corsair.podium.api.locations.get({ uid: '11111111-1111-4111-8111-111111111111' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uid` | `string` | Yes | Podium unique identifier for location. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `metadata` | `object \| null` | No | Additional response data. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  address?: string | null | null,
+  addressDetails?: {
+    city?: string | null | null,
+    country?: string | null | null,
+    countryLongName?: string | null | null,
+    houseNumber?: string | null | null,
+    postalCode?: string | null | null,
+    road?: string | null | null,
+    state?: string | null | null,
+    stateLongName?: string | null | null,
+    unit?: string | null | null
+  } | null,
+  archived?: boolean | null | null,
+  archivedAt?: string | null | null,
+  createdAt?: string | null | null,
+  displayName?: string | null | null,
+  name?: string | null | null,
+  organizationUid?: string | null | null,
+  phoneNumber?: string | null | null,
+  podiumPhoneNumber?: string | null | null,
+  uid?: string | null,
+  updatedAt?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  url?: string | null,
+  version?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`locations.list`
+
+List of all the locations that the caller has access to. If the `cursor` parameter is used then all other parameters will be ignored. This is to avoid confusion if passing both a `cursor` and other parameters which would change what data is being returned. The `cursor` keeps the filters of the request that returned it, so every page of a `createdAfter`, `createdBefore` or `updatedAfter` query stays filtered. Required scope: `read_locations`.
+
+**Risk:** `read`
+
+```ts
+await corsair.podium.api.locations.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search` | `string` | No | String you would like to search for in the `searchFields` parameter. |
+| `searchFields` | `(address \| displayName \| name \| podiumPhoneNumber)[]` | No | A list of the fields where you want to search for the `search` parameters. e.g. ?searchFields[]=name&searchFields[]=displayname |
+| `limit` | `number` | No | Max number of items to return per request. Defaults to `10`. |
+| `createdAfter` | `string` | No | Only return locations that were created after the given date. Combine with `createdBefore` to select a window, e.g. every location created since the last time you polled. |
+| `createdBefore` | `string` | No | Only return locations that were created at or before the given date. Inclusive, so a poller can pass the previous request's `createdBefore` as the next `createdAfter` without missing a location. |
+| `updatedAfter` | `string` | No | Only return locations that have been updated after the given date. |
+| `cursor` | `string` | No | Retrieves the page of items that comes after the `cursor`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `metadata` | `object \| null` | No | Additional response data. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  address?: string | null | null,
+  addressDetails?: {
+    city?: string | null | null,
+    country?: string | null | null,
+    countryLongName?: string | null | null,
+    houseNumber?: string | null | null,
+    postalCode?: string | null | null,
+    road?: string | null | null,
+    state?: string | null | null,
+    stateLongName?: string | null | null,
+    unit?: string | null | null
+  } | null,
+  archived?: boolean | null | null,
+  archivedAt?: string | null | null,
+  createdAt?: string | null | null,
+  displayName?: string | null | null,
+  name?: string | null | null,
+  organizationUid?: string | null | null,
+  phoneNumber?: string | null | null,
+  podiumPhoneNumber?: string | null | null,
+  uid?: string | null,
+  updatedAt?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  nextCursor?: string | null | null,
+  previousCursor?: string | null | null,
+  totalItems?: number | null,
+  url?: string | null,
+  version?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`locations.update`
+
+Update a single location by its uid. Required scope: `write_locations`. Be aware: The `addressDetails` property follows the ISO convention. You might see errors if trying to update a location's address with an invalid address.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.podium.api.locations.update({ uid: '11111111-1111-4111-8111-111111111111' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uid` | `string` | Yes | Podium unique identifier for location. |
+| `addressDetails` | `object` | No | Address of the location with details |
+| `displayName` | `string` | No | The display name of the resource |
+| `name` | `string` | No | The name of the resource |
+| `phoneNumber` | `string` | No | The phone number of the resource |
+
+<AccordionGroup>
+<Accordion title="addressDetails full type">
+
+```text
+{
+  city?: string,
+  country?: string,
+  countryLongName?: string,
+  houseNumber?: string,
+  postalCode?: string,
+  road?: string,
+  state?: string,
+  stateLongName?: string,
+  unit?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `metadata` | `object \| null` | No | Additional response data. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  address?: string | null | null,
+  addressDetails?: {
+    city?: string | null | null,
+    country?: string | null | null,
+    countryLongName?: string | null | null,
+    houseNumber?: string | null | null,
+    postalCode?: string | null | null,
+    road?: string | null | null,
+    state?: string | null | null,
+    stateLongName?: string | null | null,
+    unit?: string | null | null
+  } | null,
+  archived?: boolean | null | null,
+  archivedAt?: string | null | null,
+  createdAt?: string | null | null,
+  displayName?: string | null | null,
+  name?: string | null | null,
+  organizationUid?: string | null | null,
+  phoneNumber?: string | null | null,
+  podiumPhoneNumber?: string | null | null,
+  uid?: string | null,
+  updatedAt?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  url?: string | null,
+  version?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

@@ -1,0 +1,210 @@
+---
+title: "Glean API: Admin Agents"
+sidebarTitle: "Admin Agents"
+description: "Glean API reference for Admin Agents: 1 `glean.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Glean API reference](/plugins/glean/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`adminAgents.list`
+
+List every agent in the workspace, ordered by name and then by agent_id. Only about the first 2 KB of a name is compared, less when agent_id is long, so names that share that leading part are ordered by agent_id. Each agent has the same shape that Get agent returns. Unlike agent search, the list does not depend on who an agent is shared with, so it includes private and disabled agents. Deleted agents are left out. Use the agent_id with other Platform APIs, for example as a usage limit target. The caller must be able to read all agents, administer agents, or read workspace billing. This operation uses the Glean Platform beta API.
+
+**Risk:** `read`
+
+```ts
+await corsair.glean.api.adminAgents.list({ page_size: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_size` | `number` | No | Maximum number of agents to return. Defaults to 50. Maximum is 100. |
+| `cursor` | `string` | No | Opaque pagination cursor from a previous response. Send the same filters that the previous request used. |
+| `filters` | `object[]` | No | JSON-encoded filters that choose which agents are returned. The supported fields are name, description, and is_orphaned, with the operator EQUALS. Multiple values OR within a filter. Multiple filters AND together, and each field can appear in only one filter. For example, to return agents whose name contains "HR", send [&#123;"field":"name","values":["HR"]&#125;]. To return orphaned agents, send [&#123;"field":"is_orphaned","values":["true"]&#125;]. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  field: string,
+  values: string[],
+  operator?: EQUALS | NOT_EQUALS | GT | GTE | LT | LTE
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | The agents on this page, ordered by name and then by agent_id. Only about the first 2 KB of a name is compared, less when agent_id is long, so names that share that leading part are ordered by agent_id. |
+| `has_more` | `boolean \| null` | No | Whether more agents are available after this page. |
+| `next_cursor` | `string \| null \| null` | No | Opaque cursor for the next page; null or absent when has_more is false. |
+| `request_id` | `string \| null` | No | Request identifier for correlating this response. |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  name?: string | null,
+  description?: string | null,
+  instructions?: string | null,
+  skills?: {
+    display_name?: string | null,
+    main_content?: string | null,
+    files?: {
+      path?: string | null,
+      content?: string | null
+    }[] | null
+  }[] | null,
+  dependencies?: {
+    id?: string | null,
+    type?: string | null
+  }[] | null,
+  tools?: {
+    tool_provider_id?: string | null,
+    selected_tools?: {
+      display_name?: string | null
+    }[] | null,
+    customisation_data?: {
+      skip_confirmation?: boolean | null
+    } | null
+  }[] | null,
+  glean_search_config?: {
+    knowledge_profile_id?: string | null,
+    datasource_instances?: string[] | null,
+    urls?: string[] | null
+  } | null,
+  model?: {
+    model_set_id?: string | null,
+    mode?: string | null,
+    auto_upgrade?: boolean | null
+  } | null,
+  service_credentials?: {
+    service_credential_id?: string | null
+  }[] | null,
+  agent_id?: string | null,
+  metadata?: {
+  } | null,
+  capabilities?: {
+    ap.io.messages?: boolean | null,
+    ap.io.streaming?: boolean | null
+  } | null,
+  use_agent_identity?: boolean | null,
+  channels?: {
+    slack?: {
+      service_credential_id?: string | null,
+      channel_mappings?: {
+        channel_id?: string | null,
+        auto_engage?: boolean | null
+      }[] | null,
+      engagement_filter_instructions?: string | null,
+      allow_mentions_outside_channel_mappings?: boolean | null
+    } | null
+  } | null,
+  subagents?: {
+    name?: string | null,
+    description?: string | null,
+    instructions?: string | null,
+    skills?: {
+      display_name?: string | null,
+      main_content?: string | null,
+      files?: {
+        path?: string | null,
+        content?: string | null
+      }[] | null
+    }[] | null,
+    dependencies?: {
+      id?: string | null,
+      type?: string | null
+    }[] | null,
+    tools?: {
+      tool_provider_id?: string | null,
+      selected_tools?: {
+        display_name?: string | null
+      }[] | null,
+      customisation_data?: {
+        skip_confirmation?: boolean | null
+      } | null
+    }[] | null,
+    glean_search_config?: {
+      knowledge_profile_id?: string | null,
+      datasource_instances?: string[] | null,
+      urls?: string[] | null
+    } | null,
+    model?: {
+      model_set_id?: string | null,
+      mode?: string | null,
+      auto_upgrade?: boolean | null
+    } | null,
+    service_credentials?: {
+      service_credential_id?: string | null
+    }[] | null,
+    subagent_id?: string | null
+  }[] | null,
+  trigger?: {
+    type?: string | null,
+    input_fields?: {
+      display_name?: string | null,
+      type?: string | null,
+      description?: string | null,
+      default_value?: string | null,
+      is_optional?: boolean | null,
+      options?: {
+        value?: string | null
+      }[] | null
+    }[] | null,
+    schedule?: {
+      frequency?: string | null,
+      timezone?: string | null,
+      start_at?: string | null
+    } | null,
+    prompts?: {
+      display_name?: string | null,
+      template?: string | null
+    }[] | null,
+    content?: {
+      triggers?: {
+        datasource?: string | null,
+        template_id?: string | null,
+        document_type?: string | null,
+        time_offset_seconds?: number | null,
+        filters?: {
+          field?: string | null,
+          operator?: string | null,
+          values?: string[] | null
+        }[] | null
+      }[] | null
+    } | null
+  } | null,
+  is_draft?: boolean | null,
+  created_by?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  updated_by?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,443 @@
+---
+title: "Bullhorn API: Notes"
+sidebarTitle: "Notes"
+description: "Bullhorn API reference for Notes: 5 `bullhorn.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Bullhorn API reference](/plugins/bullhorn/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`notes.create`
+
+Create a Note and return the changed entity ID.
+
+**Risk:** `write`
+
+```ts
+await corsair.bullhorn.api.notes.create({ comments: 'Discussed the open role.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `action` | `string` | No | Action type associated with Note. The list of values is configured in the private label attribute called commentActionList. |
+| `commentingPerson` | `object` | No | Person who created the Note. The default value is user who creates the Note. |
+| `comments` | `string` | No | Text of this Note. |
+| `dateAdded` | `number` | No | Date on which this record was created in the Bullhorn system. |
+| `externalID` | `string` | No | External identifier for the record, used for integrations with external datasources or custom imports. |
+| `jobOrder` | `object` | No | Primary JobOrder associated with this Note. |
+| `linkedInID` | `string` | No | LinkedInID associated with this Note. |
+| `migrateGUID` | `string` | No | Unused. |
+| `minutesSpent` | `number` | No | Number of minutes spent on actions associated with this note, if applicable. |
+| `personReference` | `object` | No | Person with whom this Note is associated. |
+| `primaryDepartmentName` | `string` | No | Primary department name associated with the owner of this Note. |
+| `truestDateAdded` | `number` | No | Time at which a record was added to the database. |
+
+<AccordionGroup>
+<Accordion title="commentingPerson full type">
+
+```text
+{
+  id: number
+}
+```
+</Accordion>
+
+<Accordion title="jobOrder full type">
+
+```text
+{
+  id: number
+}
+```
+</Accordion>
+
+<Accordion title="personReference full type">
+
+```text
+{
+  id: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `changedEntityId` | `number \| null` | No | — |
+| `changeType` | `string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`notes.delete`
+
+Delete the selected Note record. Bullhorn decides whether this entity is soft- or hard-deleted.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bullhorn.api.notes.delete({ id: 2552 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `changedEntityId` | `number \| null` | No | — |
+| `changeType` | `string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`notes.get`
+
+Fetch a Note by ID, selecting fields listed in Bullhorn's entity reference.
+
+**Risk:** `read`
+
+```ts
+await corsair.bullhorn.api.notes.get({
+	id: 2552,
+	fields: ['id', 'comments'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `fields` | `(id \| action \| candidates \| clientContacts \| commentingPerson \| comments \| corporateUsers \| dateAdded \| dateLastModified \| entities \| externalID \| isDeleted \| jobOrder \| jobOrders \| jobShifts \| leads \| linkedInID \| migrateGUID \| minutesSpent \| opportunities \| people \| personReference \| placements \| primaryDepartmentName \| truestDateAdded)[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  action?: string | null,
+  candidates?: {
+    total?: number | null,
+    data?: {
+      id?: number | null
+    }[] | null
+  } | null,
+  clientContacts?: {
+    total?: number | null,
+    data?: {
+      id?: number | null
+    }[] | null
+  } | null,
+  commentingPerson?: {
+    id?: number | null
+  } | null,
+  comments?: string | null,
+  corporateUsers?: {
+    total?: number | null,
+    data?: {
+      id?: number | null
+    }[] | null
+  } | null,
+  dateAdded?: number | null,
+  dateLastModified?: number | null,
+  entities?: {
+    total?: number | null,
+    data?: {
+      id?: number | null
+    }[] | null
+  } | null,
+  externalID?: string | null,
+  isDeleted?: boolean | null,
+  jobOrder?: {
+    id?: number | null
+  } | null,
+  jobOrders?: {
+    total?: number | null,
+    data?: {
+      id?: number | null
+    }[] | null
+  } | null,
+  jobShifts?: {
+    total?: number | null,
+    data?: {
+      id?: number | null
+    }[] | null
+  } | null,
+  leads?: {
+    total?: number | null,
+    data?: {
+      id?: number | null
+    }[] | null
+  } | null,
+  linkedInID?: string | null,
+  migrateGUID?: string | null,
+  minutesSpent?: number | null,
+  opportunities?: {
+    total?: number | null,
+    data?: {
+      id?: number | null
+    }[] | null
+  } | null,
+  people?: {
+    total?: number | null,
+    data?: {
+      id?: number | null
+    }[] | null
+  } | null,
+  personReference?: {
+    id?: number | null
+  } | null,
+  placements?: {
+    total?: number | null,
+    data?: {
+      id?: number | null
+    }[] | null
+  } | null,
+  primaryDepartmentName?: string | null,
+  truestDateAdded?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`notes.list`
+
+Find notes using Bullhorn's Lucene query filter. Use count and start for additional pages.
+
+**Risk:** `read`
+
+```ts
+await corsair.bullhorn.api.notes.list({
+	query: 'id:[1 TO *]',
+	fields: ['id', 'comments'],
+	count: 25,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | Bullhorn Lucene query. Confidential field names are refused. |
+| `fields` | `(id \| action \| candidates \| clientContacts \| commentingPerson \| comments \| corporateUsers \| dateAdded \| dateLastModified \| entities \| externalID \| isDeleted \| jobOrder \| jobOrders \| jobShifts \| leads \| linkedInID \| migrateGUID \| minutesSpent \| opportunities \| people \| personReference \| placements \| primaryDepartmentName \| truestDateAdded)[]` | Yes | — |
+| `count` | `number` | No | — |
+| `start` | `number` | No | — |
+| `sort` | `string` | No | — |
+| `meta` | `off \| basic \| full` | No | — |
+| `privateLabelId` | `number` | No | — |
+| `showEditable` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `start` | `number \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `total` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  action?: string | null,
+  candidates?: {
+    total?: number | null,
+    data?: {
+      id?: number | null
+    }[] | null
+  } | null,
+  clientContacts?: {
+    total?: number | null,
+    data?: {
+      id?: number | null
+    }[] | null
+  } | null,
+  commentingPerson?: {
+    id?: number | null
+  } | null,
+  comments?: string | null,
+  corporateUsers?: {
+    total?: number | null,
+    data?: {
+      id?: number | null
+    }[] | null
+  } | null,
+  dateAdded?: number | null,
+  dateLastModified?: number | null,
+  entities?: {
+    total?: number | null,
+    data?: {
+      id?: number | null
+    }[] | null
+  } | null,
+  externalID?: string | null,
+  isDeleted?: boolean | null,
+  jobOrder?: {
+    id?: number | null
+  } | null,
+  jobOrders?: {
+    total?: number | null,
+    data?: {
+      id?: number | null
+    }[] | null
+  } | null,
+  jobShifts?: {
+    total?: number | null,
+    data?: {
+      id?: number | null
+    }[] | null
+  } | null,
+  leads?: {
+    total?: number | null,
+    data?: {
+      id?: number | null
+    }[] | null
+  } | null,
+  linkedInID?: string | null,
+  migrateGUID?: string | null,
+  minutesSpent?: number | null,
+  opportunities?: {
+    total?: number | null,
+    data?: {
+      id?: number | null
+    }[] | null
+  } | null,
+  people?: {
+    total?: number | null,
+    data?: {
+      id?: number | null
+    }[] | null
+  } | null,
+  personReference?: {
+    id?: number | null
+  } | null,
+  placements?: {
+    total?: number | null,
+    data?: {
+      id?: number | null
+    }[] | null
+  } | null,
+  primaryDepartmentName?: string | null,
+  truestDateAdded?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`notes.update`
+
+Update supplied fields on an existing Note.
+
+**Risk:** `write`
+
+```ts
+await corsair.bullhorn.api.notes.update({ id: 2552, comments: 'Discussed the open role.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `action` | `string` | No | Action type associated with Note. The list of values is configured in the private label attribute called commentActionList. |
+| `commentingPerson` | `object` | No | Person who created the Note. The default value is user who creates the Note. |
+| `comments` | `string` | No | Text of this Note. |
+| `dateAdded` | `number` | No | Date on which this record was created in the Bullhorn system. |
+| `externalID` | `string` | No | External identifier for the record, used for integrations with external datasources or custom imports. |
+| `jobOrder` | `object` | No | Primary JobOrder associated with this Note. |
+| `linkedInID` | `string` | No | LinkedInID associated with this Note. |
+| `migrateGUID` | `string` | No | Unused. |
+| `minutesSpent` | `number` | No | Number of minutes spent on actions associated with this note, if applicable. |
+| `personReference` | `object` | No | Person with whom this Note is associated. |
+| `primaryDepartmentName` | `string` | No | Primary department name associated with the owner of this Note. |
+| `truestDateAdded` | `number` | No | Time at which a record was added to the database. |
+
+<AccordionGroup>
+<Accordion title="commentingPerson full type">
+
+```text
+{
+  id: number
+}
+```
+</Accordion>
+
+<Accordion title="jobOrder full type">
+
+```text
+{
+  id: number
+}
+```
+</Accordion>
+
+<Accordion title="personReference full type">
+
+```text
+{
+  id: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `changedEntityId` | `number \| null` | No | — |
+| `changeType` | `string \| null` | No | — |
+
+
+
+---

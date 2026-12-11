@@ -1,0 +1,442 @@
+---
+title: "Paycor API: Time Off Requests"
+sidebarTitle: "Time Off Requests"
+description: "Paycor API reference for Time Off Requests: 7 `paycor.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Paycor API reference](/plugins/paycor/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`timeOffRequests.create`
+
+Data requirements: * Accepts Maximum of 200 Objects in Request Body. * StartTime and EndTime must not be more than one year ago. Data Access: Add Timeoff Requests Tip: * It can take up to 5 minutes for successfully created Time Off Requests to return from the API. * Use the Tracking ID for the timeoffRequests being created to check if there are any errors with the timeoffRequests. * To check TimeoffRequests error logs by Legal Entity ID and Tracking ID, use the following GET endpoint: Get Employee Timeoff Request error logs by Legal Entity Id and Tracking Id.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.paycor.api.timeOffRequests.create({
+	legalEntityId: 501123,
+	body: [{
+		employeeId: '36f45f30-9a35-0000-0000-000001000000',
+		timeOffTypeId: '89610735-e570-0000-0000-000066000000',
+		status: 'Approved',
+		comment: 'Notes Related to Time Off Request.',
+		days: [{
+			date: '2020-11-17T00:00:00Z',
+			startTime: '2020-11-17T13:03:03.943',
+			endTime: '2020-11-17T13:03:03.943',
+			hours: 6,
+		}],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `legalEntityId` | `number` | Yes | ID of Legal Entity for which you want to add the Employee Time Off Requests |
+| `body` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  employeeId: string,
+  timeOffTypeId: string,
+  status: Pending | Approved | Denied | Canceled | Removed,
+  comment?: string | null,
+  days: {
+    date: string,
+    startTime?: string | null,
+    endTime?: string | null,
+    hours?: number | null,
+    isPartial?: boolean | null
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  resourceUrl?: {
+    id?: string | null | null,
+    url?: string | null | null
+  } | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteMany
+
+`timeOffRequests.deleteMany`
+
+Tip: * Ensure that the TimeOffRequestId provided is valid and exists in the system. * Maximum allowed number of records per request: 100 Data Access: Delete Employee Time Off Requests By Time Off Request Id * Use the Tracking ID of the timeoffRequests being deleted to check if there are any errors with the timeoffRequests. * To check TimeoffRequests error logs by Legal Entity ID and Tracking ID, use the following GET endpoint: Get Employee Timeoff Request error logs by Legal Entity Id and Tracking Id.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.paycor.api.timeOffRequests.deleteMany({
+	employeeId: 'b706c508-b0a6-0000-0000-000050ea0300',
+	body: [{ timeOffRequestId: '36f45f30-9a35-0000-0000-000001000000' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `string` | Yes | ID of the employee for which you want to delete Time Off Requests. |
+| `body` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  timeOffRequestId?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  resourceUrl?: {
+    id?: string | null | null,
+    url?: string | null | null
+  } | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`timeOffRequests.get`
+
+View Timeoff Requests by Timeoff Request Id.
+
+**Risk:** `read`
+
+```ts
+await corsair.paycor.api.timeOffRequests.get({ legalEntityId: 501123, timeoffRequestId: '89610735-e570-0000-0000-000066000000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `legalEntityId` | `number` | Yes | ID of the Legal Entity for which you want to get the Timeoff Request. |
+| `timeoffRequestId` | `string` | Yes | ID of the Employee Timeoff Request. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  legalEntityId?: number | null,
+  timeOffRequestId?: string | null,
+  benefitCode?: string | null | null,
+  totalHours?: number | null,
+  days?: {
+    timeOffRequestDayId?: string | null,
+    date?: string | null | null,
+    hours?: number | null,
+    startTime?: string | null,
+    endTime?: string | null,
+    isPartial?: boolean | null
+  }[] | null | null,
+  comment?: string | null | null,
+  status?: string | null | null,
+  createdDate?: string | null,
+  statusUpdateTime?: string | null,
+  statusUpdateByEmployeeId?: string | null,
+  createdByEmployeeId?: string | null,
+  employeeId?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listTimeoffrequests
+
+`timeOffRequests.listTimeoffrequests`
+
+Date requirements: * Start Date and End Date must not be more than one year ago * Start date and end date range can be no greater than 90 days Data Access: View Timeoff Requests by Employee Id. Pass the response continuationToken to fetch the next page.
+
+**Risk:** `read`
+
+```ts
+await corsair.paycor.api.timeOffRequests.listTimeoffrequests({ employeeId: 'b706c508-b0a6-0000-0000-000050ea0300', startDate: '2024-01-01T00:00:00Z', endDate: '2024-01-01T00:00:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `string` | Yes | ID of the Employee for which you want to get the Time Off Requests. |
+| `startDate` | `string` | Yes | Date range filter, showing which records to return. |
+| `endDate` | `string` | Yes | Date range filter, showing which records to return. |
+| `continuationToken` | `string` | No | Token to get the next set of results. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  hasMoreResults?: boolean | null,
+  continuationToken?: string | null | null,
+  additionalResultsUrl?: string | null | null,
+  records?: {
+    legalEntityId?: number | null,
+    timeOffRequestId?: string | null,
+    benefitCode?: string | null | null,
+    totalHours?: number | null,
+    days?: {
+      timeOffRequestDayId?: string | null,
+      date?: string | null | null,
+      hours?: number | null,
+      startTime?: string | null,
+      endTime?: string | null,
+      isPartial?: boolean | null
+    }[] | null | null,
+    comment?: string | null | null,
+    status?: string | null | null,
+    createdDate?: string | null,
+    statusUpdateTime?: string | null,
+    statusUpdateByEmployeeId?: string | null,
+    createdByEmployeeId?: string | null,
+    employeeId?: string | null
+  }[] | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listTimeOffRequestsErrorLog
+
+`timeOffRequests.listTimeOffRequestsErrorLog`
+
+View Timeoff Requests Error log by Legal entity Id and Tracking Id. Pass the response continuationToken to fetch the next page.
+
+**Risk:** `read`
+
+```ts
+await corsair.paycor.api.timeOffRequests.listTimeOffRequestsErrorLog({ legalEntityId: 501123, trackingId: '89610735-e570-0000-0000-000066000000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `legalEntityId` | `number` | Yes | ID of the Legal Entity for which you want to get the Timeoff Request Error log. |
+| `trackingId` | `string` | Yes | ID of the Timeoff Request Create api failure result. |
+| `continuationToken` | `string \| null` | No | — |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  trackingId?: string | null,
+  torDetail?: string | null | null,
+  errorDetail?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listTimeoffrequestsForLegalEntity
+
+`timeOffRequests.listTimeoffrequestsForLegalEntity`
+
+Date requirements: * Start Date and End Date must not be more than one year ago * Start date and end date range can be no greater than 90 days Data Access: View Timeoff Requests by Legal Entity Id. Pass the response continuationToken to fetch the next page.
+
+**Risk:** `read`
+
+```ts
+await corsair.paycor.api.timeOffRequests.listTimeoffrequestsForLegalEntity({ legalEntityId: 501123, startDate: '2024-01-01T00:00:00Z', endDate: '2024-01-01T00:00:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `legalEntityId` | `number` | Yes | ID of the Legal Entity for which you want to get the Time Off Requests. |
+| `startDate` | `string` | Yes | Date range filter, showing which records to return. |
+| `endDate` | `string` | Yes | Date range filter, showing which records to return. |
+| `continuationToken` | `string \| null` | No | Token to get the next set of results. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  hasMoreResults?: boolean | null,
+  continuationToken?: string | null | null,
+  additionalResultsUrl?: string | null | null,
+  records?: {
+    legalEntityId?: number | null,
+    timeOffRequestId?: string | null,
+    benefitCode?: string | null | null,
+    totalHours?: number | null,
+    days?: {
+      timeOffRequestDayId?: string | null,
+      date?: string | null | null,
+      hours?: number | null,
+      startTime?: string | null,
+      endTime?: string | null,
+      isPartial?: boolean | null
+    }[] | null | null,
+    comment?: string | null | null,
+    status?: string | null | null,
+    createdDate?: string | null,
+    statusUpdateTime?: string | null,
+    statusUpdateByEmployeeId?: string | null,
+    createdByEmployeeId?: string | null,
+    employeeId?: string | null
+  }[] | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`timeOffRequests.update`
+
+Tip: * Ensure that the TimeOffRequestId provided is valid and exists in the system. * Maximum allowed number of records per request: 100. * Only pending TimeOffRequests can be approved or denied. Data Access: Update Employee Time Off Requests By Time Off Request Id * Use the Tracking ID for the timeoffRequests being updated to check if there are any errors with the timeoffRequests. * To check TimeoffRequests error logs by Legal Entity ID and Tracking ID, use the following GET endpoint: Get Employee Timeoff Request error logs by Legal Entity Id and Tracking Id.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.paycor.api.timeOffRequests.update({
+	employeeId: 'b706c508-b0a6-0000-0000-000050ea0300',
+	body: [{ timeOffRequestId: '36f45f30-9a35-0000-0000-000001000000', status: 'Approved', comment: 'Notes Related to Time Off Request.' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `string` | Yes | ID of the employee for which you want to update Time Off Requests. |
+| `body` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  timeOffRequestId?: string,
+  status: Approved | Denied,
+  comment?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  resourceUrl?: {
+    id?: string | null | null,
+    url?: string | null | null
+  } | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

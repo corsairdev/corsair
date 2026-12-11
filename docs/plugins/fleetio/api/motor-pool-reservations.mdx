@@ -1,0 +1,1530 @@
+---
+title: "Fleetio API: Motor Pool Reservations"
+sidebarTitle: "Motor Pool Reservations"
+description: "Fleetio API reference for Motor Pool Reservations: 10 `fleetio.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Fleetio API reference](/plugins/fleetio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## approve
+
+`motorPoolReservations.approve`
+
+Approve a Motor Pool Reservation, assigning it a Vehicle. Only valid while the reservation's `status` is `requested`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fleetio.api.motorPoolReservations.approve({ id: '42', vehicle_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The id of the relevant record |
+| `vehicle_id` | `number` | Yes | The ID of the Vehicle to assign to this reservation. |
+| `reason_for_trip` | `string \| null` | No | The purpose or justification for the vehicle reservation. |
+| `pick_up_at` | `string` | No | The date and time when the vehicle is picked up from the motor pool. |
+| `drop_off_at` | `string` | No | The date and time when the vehicle is dropped off at the motor pool. |
+| `custom_fields` | `object \| null` | No | *Full details on working with Custom Fields [here](/docs/overview/custom-fields). |
+| `motor_pool_reservation_line_items_attributes` | `object[]` | No | The rate line items for this Motor Pool Reservation. Include an `id` to update an existing line item, omit it to add a new one, or set `_destroy` to remove one. |
+
+<AccordionGroup>
+<Accordion title="custom_fields full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="motor_pool_reservation_line_items_attributes full type">
+
+```text
+{
+  id?: number | null,
+  title?: string,
+  kind?: duration | meter | flat,
+  unit?: mi | km | hr | hour | day | week | month | year | item,
+  unit_rate_cents?: number,
+  quantity?: number,
+  position?: number,
+  flat_fee_id?: number | null,
+  rate_table_line_item_id?: number | null,
+  overridden?: boolean,
+  _destroy?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  vehicle_type_ids?: number[] | null,
+  motor_pool_id?: number | null,
+  vehicle_assignment_id?: number | null | null,
+  contact_id?: number | null,
+  number?: number | null,
+  reason_for_trip?: string | null | null,
+  pick_up_at?: string | null,
+  drop_off_at?: string | null | null,
+  approved_at?: string | null | null,
+  checked_out_at?: string | null | null,
+  returned_at?: string | null | null,
+  completed_at?: string | null | null,
+  canceled_at?: string | null | null,
+  canceled_reason?: string | null | null,
+  denied_at?: string | null | null,
+  denied_reason?: string | null | null,
+  status?: string | null,
+  vehicle_types?: {
+    id?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    account_id?: number | null,
+    name?: string | null,
+    default?: boolean | null,
+    unarchived_vehicles_count?: number | null,
+    vehicles_count?: number | null
+  }[] | null,
+  motor_pool?: {
+    id?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    account_id?: number | null,
+    name?: string | null,
+    reason_for_trip_required?: boolean | null
+  } | null,
+  vehicle_assignment?: {
+    id?: number | null,
+    vehicle_id?: number | null,
+    contact_id?: number | null,
+    started_at?: string | null | null,
+    ended_at?: string | null | null,
+    starting_meter_entry_value?: string | null | null,
+    ending_meter_entry_value?: string | null | null,
+    contact?: {
+      id?: number | null,
+      email?: string | null | null,
+      name?: string | null | null,
+      group_id?: number | null | null,
+      employee?: boolean | null | null,
+      employee_number?: string | null | null,
+      default_image_url?: string | null | null
+    } | null | null,
+    custom_fields?: {
+    } | null,
+    vehicle?: {
+      id?: number | null,
+      name?: string | null,
+      color?: string | null | null,
+      license_plate?: string | null | null,
+      vin?: string | null | null,
+      year?: string | null | null,
+      make?: string | null | null,
+      model?: string | null | null,
+      trim?: string | null | null,
+      registration_expiration_month?: number | null | null,
+      registration_state?: string | null | null,
+      default_image_url_small?: string | null | null,
+      primary_asset_value?: string | null | null,
+      vehicle_type_id?: number | null,
+      vehicle_type_name?: string | null
+    } | null
+  } | null,
+  custom_fields?: {
+  } | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## cancel
+
+`motorPoolReservations.cancel`
+
+Cancel a Motor Pool Reservation. Valid while `status` is `requested` or `checked_out`, and while `status` is `approved` only if `drop_off_at` is still in the future.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fleetio.api.motorPoolReservations.cancel({ id: '42', canceled_reason: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The id of the relevant record |
+| `canceled_reason` | `string` | Yes | The reason for cancelation. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  vehicle_type_ids?: number[] | null,
+  motor_pool_id?: number | null,
+  vehicle_assignment_id?: number | null | null,
+  contact_id?: number | null,
+  number?: number | null,
+  reason_for_trip?: string | null | null,
+  pick_up_at?: string | null,
+  drop_off_at?: string | null | null,
+  approved_at?: string | null | null,
+  checked_out_at?: string | null | null,
+  returned_at?: string | null | null,
+  completed_at?: string | null | null,
+  canceled_at?: string | null | null,
+  canceled_reason?: string | null | null,
+  denied_at?: string | null | null,
+  denied_reason?: string | null | null,
+  status?: string | null,
+  vehicle_types?: {
+    id?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    account_id?: number | null,
+    name?: string | null,
+    default?: boolean | null,
+    unarchived_vehicles_count?: number | null,
+    vehicles_count?: number | null
+  }[] | null,
+  motor_pool?: {
+    id?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    account_id?: number | null,
+    name?: string | null,
+    reason_for_trip_required?: boolean | null
+  } | null,
+  vehicle_assignment?: {
+    id?: number | null,
+    vehicle_id?: number | null,
+    contact_id?: number | null,
+    started_at?: string | null | null,
+    ended_at?: string | null | null,
+    starting_meter_entry_value?: string | null | null,
+    ending_meter_entry_value?: string | null | null,
+    contact?: {
+      id?: number | null,
+      email?: string | null | null,
+      name?: string | null | null,
+      group_id?: number | null | null,
+      employee?: boolean | null | null,
+      employee_number?: string | null | null,
+      default_image_url?: string | null | null
+    } | null | null,
+    custom_fields?: {
+    } | null,
+    vehicle?: {
+      id?: number | null,
+      name?: string | null,
+      color?: string | null | null,
+      license_plate?: string | null | null,
+      vin?: string | null | null,
+      year?: string | null | null,
+      make?: string | null | null,
+      model?: string | null | null,
+      trim?: string | null | null,
+      registration_expiration_month?: number | null | null,
+      registration_state?: string | null | null,
+      default_image_url_small?: string | null | null,
+      primary_asset_value?: string | null | null,
+      vehicle_type_id?: number | null,
+      vehicle_type_name?: string | null
+    } | null
+  } | null,
+  custom_fields?: {
+  } | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## checkOut
+
+`motorPoolReservations.checkOut`
+
+Check out a Motor Pool Reservation. Only valid while the reservation's `status` is `approved` and the vehicle is not checked out on another reservation.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fleetio.api.motorPoolReservations.checkOut({
+	id: '42',
+	vehicle_assignment: {
+		starting_meter_entry_attributes: { value: 1 },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The id of the relevant record |
+| `vehicle_assignment` | `object` | No | The starting and ending meter readings for the Vehicle Assignment created for this reservation. |
+
+<AccordionGroup>
+<Accordion title="vehicle_assignment full type">
+
+```text
+{
+  starting_meter_entry_attributes?: {
+    value?: number,
+    void?: boolean
+  },
+  ending_meter_entry_attributes?: {
+    value?: number,
+    void?: boolean
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  vehicle_type_ids?: number[] | null,
+  motor_pool_id?: number | null,
+  vehicle_assignment_id?: number | null | null,
+  contact_id?: number | null,
+  number?: number | null,
+  reason_for_trip?: string | null | null,
+  pick_up_at?: string | null,
+  drop_off_at?: string | null | null,
+  approved_at?: string | null | null,
+  checked_out_at?: string | null | null,
+  returned_at?: string | null | null,
+  completed_at?: string | null | null,
+  canceled_at?: string | null | null,
+  canceled_reason?: string | null | null,
+  denied_at?: string | null | null,
+  denied_reason?: string | null | null,
+  status?: string | null,
+  vehicle_types?: {
+    id?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    account_id?: number | null,
+    name?: string | null,
+    default?: boolean | null,
+    unarchived_vehicles_count?: number | null,
+    vehicles_count?: number | null
+  }[] | null,
+  motor_pool?: {
+    id?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    account_id?: number | null,
+    name?: string | null,
+    reason_for_trip_required?: boolean | null
+  } | null,
+  vehicle_assignment?: {
+    id?: number | null,
+    vehicle_id?: number | null,
+    contact_id?: number | null,
+    started_at?: string | null | null,
+    ended_at?: string | null | null,
+    starting_meter_entry_value?: string | null | null,
+    ending_meter_entry_value?: string | null | null,
+    contact?: {
+      id?: number | null,
+      email?: string | null | null,
+      name?: string | null | null,
+      group_id?: number | null | null,
+      employee?: boolean | null | null,
+      employee_number?: string | null | null,
+      default_image_url?: string | null | null
+    } | null | null,
+    custom_fields?: {
+    } | null,
+    vehicle?: {
+      id?: number | null,
+      name?: string | null,
+      color?: string | null | null,
+      license_plate?: string | null | null,
+      vin?: string | null | null,
+      year?: string | null | null,
+      make?: string | null | null,
+      model?: string | null | null,
+      trim?: string | null | null,
+      registration_expiration_month?: number | null | null,
+      registration_state?: string | null | null,
+      default_image_url_small?: string | null | null,
+      primary_asset_value?: string | null | null,
+      vehicle_type_id?: number | null,
+      vehicle_type_name?: string | null
+    } | null
+  } | null,
+  custom_fields?: {
+  } | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## complete
+
+`motorPoolReservations.complete`
+
+Complete a Motor Pool Reservation. Valid unconditionally while `status` is `returned`, and while `status` is `approved` or `checked_out` only once `drop_off_at` is present and in the past.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fleetio.api.motorPoolReservations.complete({ id: '42', reason_for_trip: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The id of the relevant record |
+| `reason_for_trip` | `string \| null` | No | The purpose or justification for the vehicle reservation. |
+| `pick_up_at` | `string` | No | The date and time when the vehicle is picked up from the motor pool. |
+| `drop_off_at` | `string` | No | The date and time when the vehicle is dropped off at the motor pool. |
+| `custom_fields` | `object \| null` | No | *Full details on working with Custom Fields [here](/docs/overview/custom-fields). |
+| `motor_pool_reservation_line_items_attributes` | `object[]` | No | The rate line items for this Motor Pool Reservation. Include an `id` to update an existing line item, omit it to add a new one, or set `_destroy` to remove one. |
+| `vehicle_assignment` | `object` | No | Meter readings for the Vehicle Assignment created for this reservation. |
+
+<AccordionGroup>
+<Accordion title="custom_fields full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="motor_pool_reservation_line_items_attributes full type">
+
+```text
+{
+  id?: number | null,
+  title?: string,
+  kind?: duration | meter | flat,
+  unit?: mi | km | hr | hour | day | week | month | year | item,
+  unit_rate_cents?: number,
+  quantity?: number,
+  position?: number,
+  flat_fee_id?: number | null,
+  rate_table_line_item_id?: number | null,
+  overridden?: boolean,
+  _destroy?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="vehicle_assignment full type">
+
+```text
+{
+  starting_meter_entry_attributes?: {
+    value?: number,
+    void?: boolean
+  },
+  ending_meter_entry_attributes?: {
+    value?: number,
+    void?: boolean
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  vehicle_type_ids?: number[] | null,
+  motor_pool_id?: number | null,
+  vehicle_assignment_id?: number | null | null,
+  contact_id?: number | null,
+  number?: number | null,
+  reason_for_trip?: string | null | null,
+  pick_up_at?: string | null,
+  drop_off_at?: string | null | null,
+  approved_at?: string | null | null,
+  checked_out_at?: string | null | null,
+  returned_at?: string | null | null,
+  completed_at?: string | null | null,
+  canceled_at?: string | null | null,
+  canceled_reason?: string | null | null,
+  denied_at?: string | null | null,
+  denied_reason?: string | null | null,
+  status?: string | null,
+  vehicle_types?: {
+    id?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    account_id?: number | null,
+    name?: string | null,
+    default?: boolean | null,
+    unarchived_vehicles_count?: number | null,
+    vehicles_count?: number | null
+  }[] | null,
+  motor_pool?: {
+    id?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    account_id?: number | null,
+    name?: string | null,
+    reason_for_trip_required?: boolean | null
+  } | null,
+  vehicle_assignment?: {
+    id?: number | null,
+    vehicle_id?: number | null,
+    contact_id?: number | null,
+    started_at?: string | null | null,
+    ended_at?: string | null | null,
+    starting_meter_entry_value?: string | null | null,
+    ending_meter_entry_value?: string | null | null,
+    contact?: {
+      id?: number | null,
+      email?: string | null | null,
+      name?: string | null | null,
+      group_id?: number | null | null,
+      employee?: boolean | null | null,
+      employee_number?: string | null | null,
+      default_image_url?: string | null | null
+    } | null | null,
+    custom_fields?: {
+    } | null,
+    vehicle?: {
+      id?: number | null,
+      name?: string | null,
+      color?: string | null | null,
+      license_plate?: string | null | null,
+      vin?: string | null | null,
+      year?: string | null | null,
+      make?: string | null | null,
+      model?: string | null | null,
+      trim?: string | null | null,
+      registration_expiration_month?: number | null | null,
+      registration_state?: string | null | null,
+      default_image_url_small?: string | null | null,
+      primary_asset_value?: string | null | null,
+      vehicle_type_id?: number | null,
+      vehicle_type_name?: string | null
+    } | null
+  } | null,
+  custom_fields?: {
+  } | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## create
+
+`motorPoolReservations.create`
+
+Creates a new Motor Pool Reservation.
+
+**Risk:** `write`
+
+```ts
+await corsair.fleetio.api.motorPoolReservations.create({
+	contact_id: 1,
+	drop_off_at: '2026-04-15T09:00:00-04:00',
+	motor_pool_id: 1,
+	pick_up_at: '2026-04-15T09:00:00-04:00',
+	vehicle_type_ids: [1],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vehicle_type_ids` | `number[]` | Yes | The IDs of any Vehicle types associated with this Motor Pool Reservation. |
+| `motor_pool_id` | `number` | Yes | — |
+| `contact_id` | `number` | Yes | — |
+| `reason_for_trip` | `string \| null` | No | The purpose or justification for the vehicle reservation. |
+| `pick_up_at` | `string` | Yes | The date and time when the vehicle is picked up from the motor pool. |
+| `drop_off_at` | `string` | Yes | The date and time when the vehicle is dropped off at the motor pool. |
+| `custom_fields` | `object \| null` | No | *Full details on working with Custom Fields [here](/docs/overview/custom-fields). |
+
+<AccordionGroup>
+<Accordion title="custom_fields full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  vehicle_type_ids?: number[] | null,
+  motor_pool_id?: number | null,
+  vehicle_assignment_id?: number | null | null,
+  contact_id?: number | null,
+  number?: number | null,
+  reason_for_trip?: string | null | null,
+  pick_up_at?: string | null,
+  drop_off_at?: string | null | null,
+  approved_at?: string | null | null,
+  checked_out_at?: string | null | null,
+  returned_at?: string | null | null,
+  completed_at?: string | null | null,
+  canceled_at?: string | null | null,
+  canceled_reason?: string | null | null,
+  denied_at?: string | null | null,
+  denied_reason?: string | null | null,
+  status?: string | null,
+  vehicle_types?: {
+    id?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    account_id?: number | null,
+    name?: string | null,
+    default?: boolean | null,
+    unarchived_vehicles_count?: number | null,
+    vehicles_count?: number | null
+  }[] | null,
+  motor_pool?: {
+    id?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    account_id?: number | null,
+    name?: string | null,
+    reason_for_trip_required?: boolean | null
+  } | null,
+  vehicle_assignment?: {
+    id?: number | null,
+    vehicle_id?: number | null,
+    contact_id?: number | null,
+    started_at?: string | null | null,
+    ended_at?: string | null | null,
+    starting_meter_entry_value?: string | null | null,
+    ending_meter_entry_value?: string | null | null,
+    contact?: {
+      id?: number | null,
+      email?: string | null | null,
+      name?: string | null | null,
+      group_id?: number | null | null,
+      employee?: boolean | null | null,
+      employee_number?: string | null | null,
+      default_image_url?: string | null | null
+    } | null | null,
+    custom_fields?: {
+    } | null,
+    vehicle?: {
+      id?: number | null,
+      name?: string | null,
+      color?: string | null | null,
+      license_plate?: string | null | null,
+      vin?: string | null | null,
+      year?: string | null | null,
+      make?: string | null | null,
+      model?: string | null | null,
+      trim?: string | null | null,
+      registration_expiration_month?: number | null | null,
+      registration_state?: string | null | null,
+      default_image_url_small?: string | null | null,
+      primary_asset_value?: string | null | null,
+      vehicle_type_id?: number | null,
+      vehicle_type_name?: string | null
+    } | null
+  } | null,
+  custom_fields?: {
+  } | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deny
+
+`motorPoolReservations.deny`
+
+Deny a Motor Pool Reservation. Only valid while the reservation's `status` is `requested`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fleetio.api.motorPoolReservations.deny({ id: '42', denied_reason: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The id of the relevant record |
+| `denied_reason` | `string` | Yes | The reason for denial. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  vehicle_type_ids?: number[] | null,
+  motor_pool_id?: number | null,
+  vehicle_assignment_id?: number | null | null,
+  contact_id?: number | null,
+  number?: number | null,
+  reason_for_trip?: string | null | null,
+  pick_up_at?: string | null,
+  drop_off_at?: string | null | null,
+  approved_at?: string | null | null,
+  checked_out_at?: string | null | null,
+  returned_at?: string | null | null,
+  completed_at?: string | null | null,
+  canceled_at?: string | null | null,
+  canceled_reason?: string | null | null,
+  denied_at?: string | null | null,
+  denied_reason?: string | null | null,
+  status?: string | null,
+  vehicle_types?: {
+    id?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    account_id?: number | null,
+    name?: string | null,
+    default?: boolean | null,
+    unarchived_vehicles_count?: number | null,
+    vehicles_count?: number | null
+  }[] | null,
+  motor_pool?: {
+    id?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    account_id?: number | null,
+    name?: string | null,
+    reason_for_trip_required?: boolean | null
+  } | null,
+  vehicle_assignment?: {
+    id?: number | null,
+    vehicle_id?: number | null,
+    contact_id?: number | null,
+    started_at?: string | null | null,
+    ended_at?: string | null | null,
+    starting_meter_entry_value?: string | null | null,
+    ending_meter_entry_value?: string | null | null,
+    contact?: {
+      id?: number | null,
+      email?: string | null | null,
+      name?: string | null | null,
+      group_id?: number | null | null,
+      employee?: boolean | null | null,
+      employee_number?: string | null | null,
+      default_image_url?: string | null | null
+    } | null | null,
+    custom_fields?: {
+    } | null,
+    vehicle?: {
+      id?: number | null,
+      name?: string | null,
+      color?: string | null | null,
+      license_plate?: string | null | null,
+      vin?: string | null | null,
+      year?: string | null | null,
+      make?: string | null | null,
+      model?: string | null | null,
+      trim?: string | null | null,
+      registration_expiration_month?: number | null | null,
+      registration_state?: string | null | null,
+      default_image_url_small?: string | null | null,
+      primary_asset_value?: string | null | null,
+      vehicle_type_id?: number | null,
+      vehicle_type_name?: string | null
+    } | null
+  } | null,
+  custom_fields?: {
+  } | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`motorPoolReservations.get`
+
+Fetch a single Motor Pool Reservation.
+
+**Risk:** `read`
+
+```ts
+await corsair.fleetio.api.motorPoolReservations.get({ id: '42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The id of the relevant record |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  vehicle_type_ids?: number[] | null,
+  motor_pool_id?: number | null,
+  vehicle_assignment_id?: number | null | null,
+  contact_id?: number | null,
+  number?: number | null,
+  reason_for_trip?: string | null | null,
+  pick_up_at?: string | null,
+  drop_off_at?: string | null | null,
+  approved_at?: string | null | null,
+  checked_out_at?: string | null | null,
+  returned_at?: string | null | null,
+  completed_at?: string | null | null,
+  canceled_at?: string | null | null,
+  canceled_reason?: string | null | null,
+  denied_at?: string | null | null,
+  denied_reason?: string | null | null,
+  status?: string | null,
+  vehicle_types?: {
+    id?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    account_id?: number | null,
+    name?: string | null,
+    default?: boolean | null,
+    unarchived_vehicles_count?: number | null,
+    vehicles_count?: number | null
+  }[] | null,
+  motor_pool?: {
+    id?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    account_id?: number | null,
+    name?: string | null,
+    reason_for_trip_required?: boolean | null
+  } | null,
+  vehicle_assignment?: {
+    id?: number | null,
+    vehicle_id?: number | null,
+    contact_id?: number | null,
+    started_at?: string | null | null,
+    ended_at?: string | null | null,
+    starting_meter_entry_value?: string | null | null,
+    ending_meter_entry_value?: string | null | null,
+    contact?: {
+      id?: number | null,
+      email?: string | null | null,
+      name?: string | null | null,
+      group_id?: number | null | null,
+      employee?: boolean | null | null,
+      employee_number?: string | null | null,
+      default_image_url?: string | null | null
+    } | null | null,
+    custom_fields?: {
+    } | null,
+    vehicle?: {
+      id?: number | null,
+      name?: string | null,
+      color?: string | null | null,
+      license_plate?: string | null | null,
+      vin?: string | null | null,
+      year?: string | null | null,
+      make?: string | null | null,
+      model?: string | null | null,
+      trim?: string | null | null,
+      registration_expiration_month?: number | null | null,
+      registration_state?: string | null | null,
+      default_image_url_small?: string | null | null,
+      primary_asset_value?: string | null | null,
+      vehicle_type_id?: number | null,
+      vehicle_type_name?: string | null
+    } | null
+  } | null,
+  custom_fields?: {
+  } | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`motorPoolReservations.list`
+
+Returns a list of Motor Pool Reservations. Pass next_cursor as start_cursor to continue paging.
+
+**Risk:** `read`
+
+```ts
+await corsair.fleetio.api.motorPoolReservations.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_cursor` | `string` | No | The start cursor for Keyset pagination. |
+| `per_page` | `number` | No | The number of records per page to return |
+| `filter` | `object` | No | The fields, operations, and values to filter the records by. If you have configured custom fields, these will be filterable using the custom field key with the prefix `custom_field_`, and support `like` and `eq` operations. |
+| `sort` | `object` | No | The fields and direction to sort the results by. |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  contact_id?: {
+    eq: string
+  },
+  status?: {
+    eq: string
+  },
+  motor_pool_id?: {
+    eq: string
+  },
+  pick_up_at?: {
+    lt: string
+  } | {
+    lte: string
+  } | {
+    gt: string
+  } | {
+    gte: string
+  },
+  drop_off_at?: {
+    lt: string
+  } | {
+    lte: string
+  } | {
+    gt: string
+  } | {
+    gte: string
+  },
+  created_at?: {
+    lt: string
+  } | {
+    lte: string
+  } | {
+    gt: string
+  } | {
+    gte: string
+  },
+  updated_at?: {
+    lt: string
+  } | {
+    lte: string
+  } | {
+    gt: string
+  } | {
+    gte: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="sort full type">
+
+```text
+{
+  id?: asc | desc,
+  pick_up_at?: asc | desc,
+  drop_off_at?: asc | desc,
+  created_at?: asc | desc,
+  updated_at?: asc | desc
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  start_cursor?: string | null | null,
+  next_cursor?: string | null | null,
+  per_page?: number | null,
+  estimated_remaining_count?: number | null,
+  filtered_by?: (
+    {
+      contact_id?: {
+        eq?: string | null
+      } | null
+    } | {
+      status?: {
+        eq?: string | null
+      } | null
+    } | {
+      motor_pool_id?: {
+        eq?: string | null
+      } | null
+    } | {
+      pick_up_at?: {
+        lt?: string | null
+      } | {
+        lte?: string | null
+      } | {
+        gt?: string | null
+      } | {
+        gte?: string | null
+      } | null
+    } | {
+      drop_off_at?: {
+        lt?: string | null
+      } | {
+        lte?: string | null
+      } | {
+        gt?: string | null
+      } | {
+        gte?: string | null
+      } | null
+    } | {
+      created_at?: {
+        lt?: string | null
+      } | {
+        lte?: string | null
+      } | {
+        gt?: string | null
+      } | {
+        gte?: string | null
+      } | null
+    } | {
+      updated_at?: {
+        lt?: string | null
+      } | {
+        lte?: string | null
+      } | {
+        gt?: string | null
+      } | {
+        gte?: string | null
+      } | null
+    }
+  )[] | null,
+  sorted_by?: (
+    {
+      id?: string | null
+    } | {
+      pick_up_at?: string | null
+    } | {
+      drop_off_at?: string | null
+    } | {
+      created_at?: string | null
+    } | {
+      updated_at?: string | null
+    }
+  )[] | null,
+  records?: {
+    id?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    vehicle_type_ids?: number[] | null,
+    motor_pool_id?: number | null,
+    vehicle_assignment_id?: number | null | null,
+    contact_id?: number | null,
+    number?: number | null,
+    reason_for_trip?: string | null | null,
+    pick_up_at?: string | null,
+    drop_off_at?: string | null | null,
+    approved_at?: string | null | null,
+    checked_out_at?: string | null | null,
+    returned_at?: string | null | null,
+    completed_at?: string | null | null,
+    canceled_at?: string | null | null,
+    canceled_reason?: string | null | null,
+    denied_at?: string | null | null,
+    denied_reason?: string | null | null,
+    status?: string | null,
+    vehicle_types?: {
+      id?: number | null,
+      created_at?: string | null,
+      updated_at?: string | null,
+      account_id?: number | null,
+      name?: string | null,
+      default?: boolean | null,
+      unarchived_vehicles_count?: number | null,
+      vehicles_count?: number | null
+    }[] | null,
+    motor_pool?: {
+      id?: number | null,
+      created_at?: string | null,
+      updated_at?: string | null,
+      account_id?: number | null,
+      name?: string | null,
+      reason_for_trip_required?: boolean | null
+    } | null,
+    vehicle_assignment?: {
+      id?: number | null,
+      vehicle_id?: number | null,
+      contact_id?: number | null,
+      started_at?: string | null | null,
+      ended_at?: string | null | null,
+      starting_meter_entry_value?: string | null | null,
+      ending_meter_entry_value?: string | null | null,
+      contact?: {
+        id?: number | null,
+        email?: string | null | null,
+        name?: string | null | null,
+        group_id?: number | null | null,
+        employee?: boolean | null | null,
+        employee_number?: string | null | null,
+        default_image_url?: string | null | null
+      } | null | null,
+      custom_fields?: {
+      } | null,
+      vehicle?: {
+        id?: number | null,
+        name?: string | null,
+        color?: string | null | null,
+        license_plate?: string | null | null,
+        vin?: string | null | null,
+        year?: string | null | null,
+        make?: string | null | null,
+        model?: string | null | null,
+        trim?: string | null | null,
+        registration_expiration_month?: number | null | null,
+        registration_state?: string | null | null,
+        default_image_url_small?: string | null | null,
+        primary_asset_value?: string | null | null,
+        vehicle_type_id?: number | null,
+        vehicle_type_name?: string | null
+      } | null
+    } | null,
+    custom_fields?: {
+    } | null | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## return
+
+`motorPoolReservations.return`
+
+Mark a Motor Pool Reservation's Vehicle as returned. Only valid while the reservation's `status` is `checked_out`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fleetio.api.motorPoolReservations.return({
+	id: '42',
+	vehicle_assignment: {
+		starting_meter_entry_attributes: { value: 1 },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The id of the relevant record |
+| `vehicle_assignment` | `object` | No | The ending meter reading, and an optional correction to the starting meter reading, for the Vehicle Assignment linked to this reservation. |
+
+<AccordionGroup>
+<Accordion title="vehicle_assignment full type">
+
+```text
+{
+  starting_meter_entry_attributes?: {
+    value?: number,
+    void?: boolean
+  },
+  ending_meter_entry_attributes?: {
+    value?: number,
+    void?: boolean
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  vehicle_type_ids?: number[] | null,
+  motor_pool_id?: number | null,
+  vehicle_assignment_id?: number | null | null,
+  contact_id?: number | null,
+  number?: number | null,
+  reason_for_trip?: string | null | null,
+  pick_up_at?: string | null,
+  drop_off_at?: string | null | null,
+  approved_at?: string | null | null,
+  checked_out_at?: string | null | null,
+  returned_at?: string | null | null,
+  completed_at?: string | null | null,
+  canceled_at?: string | null | null,
+  canceled_reason?: string | null | null,
+  denied_at?: string | null | null,
+  denied_reason?: string | null | null,
+  status?: string | null,
+  vehicle_types?: {
+    id?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    account_id?: number | null,
+    name?: string | null,
+    default?: boolean | null,
+    unarchived_vehicles_count?: number | null,
+    vehicles_count?: number | null
+  }[] | null,
+  motor_pool?: {
+    id?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    account_id?: number | null,
+    name?: string | null,
+    reason_for_trip_required?: boolean | null
+  } | null,
+  vehicle_assignment?: {
+    id?: number | null,
+    vehicle_id?: number | null,
+    contact_id?: number | null,
+    started_at?: string | null | null,
+    ended_at?: string | null | null,
+    starting_meter_entry_value?: string | null | null,
+    ending_meter_entry_value?: string | null | null,
+    contact?: {
+      id?: number | null,
+      email?: string | null | null,
+      name?: string | null | null,
+      group_id?: number | null | null,
+      employee?: boolean | null | null,
+      employee_number?: string | null | null,
+      default_image_url?: string | null | null
+    } | null | null,
+    custom_fields?: {
+    } | null,
+    vehicle?: {
+      id?: number | null,
+      name?: string | null,
+      color?: string | null | null,
+      license_plate?: string | null | null,
+      vin?: string | null | null,
+      year?: string | null | null,
+      make?: string | null | null,
+      model?: string | null | null,
+      trim?: string | null | null,
+      registration_expiration_month?: number | null | null,
+      registration_state?: string | null | null,
+      default_image_url_small?: string | null | null,
+      primary_asset_value?: string | null | null,
+      vehicle_type_id?: number | null,
+      vehicle_type_name?: string | null
+    } | null
+  } | null,
+  custom_fields?: {
+  } | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`motorPoolReservations.update`
+
+Updates an existing Motor Pool Reservation. The fields accepted depend on the reservation's current `status`: - `requested`: `motor_pool_id`, `vehicle_type_ids`, `reason_for_trip`, `pick_up_at`, `drop_off_at`, `custom_fields`. - `approved`: `reason_for_trip`, `vehicle_id`, `pick_up_at`, `drop_off_at`, `custom_fields`, `motor_pool_reservation_line_items_attributes`, `vehicle_assignment`. - `checked_out`, `returned`, or `completed`: the same fields as `approved`, except `vehicle_id` can no longer be changed. Fields outside the current status's set are silently ignored rather than raising an error. `denied` and `canceled` reservations cannot be updated at all.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fleetio.api.motorPoolReservations.update({
+	id: '42',
+	vehicle_type_ids: [1],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The id of the relevant record |
+| `vehicle_type_ids` | `number[]` | No | The IDs of any Vehicle types associated with this Motor Pool Reservation. Only accepted while `status` is `requested`. |
+| `motor_pool_id` | `number` | No | Only accepted while `status` is `requested`. |
+| `contact_id` | `number` | No | The ID of the Contact assigned as the operator. Only accepted from users who can manage reservations, and only while `status` is `requested` or `approved`. Ignored otherwise. |
+| `reason_for_trip` | `string \| null` | No | The purpose or justification for the vehicle reservation. |
+| `pick_up_at` | `string` | No | The date and time when the vehicle is picked up from the motor pool. |
+| `drop_off_at` | `string` | No | The date and time when the vehicle is dropped off at the motor pool. |
+| `vehicle_id` | `number` | No | The ID of the Vehicle assigned to this reservation. Only accepted while `status` is `approved` — the assigned Vehicle can no longer be changed once the reservation has been checked out. |
+| `motor_pool_reservation_line_items_attributes` | `object[]` | No | The rate line items for this Motor Pool Reservation. Only accepted once `status` is `approved` or later. Include an `id` to update an existing line item, omit it to add a new one, or set `_destroy` to remove one. |
+| `vehicle_assignment` | `object` | No | Meter readings for the Vehicle Assignment created when this reservation was approved. Only accepted once `status` is `approved` or later. |
+| `custom_fields` | `object \| null` | No | *Full details on working with Custom Fields [here](/docs/overview/custom-fields). |
+
+<AccordionGroup>
+<Accordion title="motor_pool_reservation_line_items_attributes full type">
+
+```text
+{
+  id?: number | null,
+  title?: string,
+  kind?: duration | meter | flat,
+  unit?: mi | km | hr | hour | day | week | month | year | item,
+  unit_rate_cents?: number,
+  quantity?: number,
+  position?: number,
+  flat_fee_id?: number | null,
+  rate_table_line_item_id?: number | null,
+  overridden?: boolean,
+  _destroy?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="vehicle_assignment full type">
+
+```text
+{
+  starting_meter_entry_attributes?: {
+    value?: number,
+    void?: boolean
+  },
+  ending_meter_entry_attributes?: {
+    value?: number,
+    void?: boolean
+  }
+}
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  vehicle_type_ids?: number[] | null,
+  motor_pool_id?: number | null,
+  vehicle_assignment_id?: number | null | null,
+  contact_id?: number | null,
+  number?: number | null,
+  reason_for_trip?: string | null | null,
+  pick_up_at?: string | null,
+  drop_off_at?: string | null | null,
+  approved_at?: string | null | null,
+  checked_out_at?: string | null | null,
+  returned_at?: string | null | null,
+  completed_at?: string | null | null,
+  canceled_at?: string | null | null,
+  canceled_reason?: string | null | null,
+  denied_at?: string | null | null,
+  denied_reason?: string | null | null,
+  status?: string | null,
+  vehicle_types?: {
+    id?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    account_id?: number | null,
+    name?: string | null,
+    default?: boolean | null,
+    unarchived_vehicles_count?: number | null,
+    vehicles_count?: number | null
+  }[] | null,
+  motor_pool?: {
+    id?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    account_id?: number | null,
+    name?: string | null,
+    reason_for_trip_required?: boolean | null
+  } | null,
+  vehicle_assignment?: {
+    id?: number | null,
+    vehicle_id?: number | null,
+    contact_id?: number | null,
+    started_at?: string | null | null,
+    ended_at?: string | null | null,
+    starting_meter_entry_value?: string | null | null,
+    ending_meter_entry_value?: string | null | null,
+    contact?: {
+      id?: number | null,
+      email?: string | null | null,
+      name?: string | null | null,
+      group_id?: number | null | null,
+      employee?: boolean | null | null,
+      employee_number?: string | null | null,
+      default_image_url?: string | null | null
+    } | null | null,
+    custom_fields?: {
+    } | null,
+    vehicle?: {
+      id?: number | null,
+      name?: string | null,
+      color?: string | null | null,
+      license_plate?: string | null | null,
+      vin?: string | null | null,
+      year?: string | null | null,
+      make?: string | null | null,
+      model?: string | null | null,
+      trim?: string | null | null,
+      registration_expiration_month?: number | null | null,
+      registration_state?: string | null | null,
+      default_image_url_small?: string | null | null,
+      primary_asset_value?: string | null | null,
+      vehicle_type_id?: number | null,
+      vehicle_type_name?: string | null
+    } | null
+  } | null,
+  custom_fields?: {
+  } | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

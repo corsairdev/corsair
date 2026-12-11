@@ -1,0 +1,2636 @@
+{
+  "source": "https://raw.githubusercontent.com/autodesk-platform-services/aps-sdk-openapi/main/datamanagement/datamanagement.yaml",
+  "fetched": "2026-12-11",
+  "operations": [
+    {
+      "id": "folders.create",
+      "method": "POST",
+      "path": "/data/v1/projects/{project_id}/folders",
+      "tag": "Folders",
+      "summary": "Create a Folder",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "project_id": {
+            "type": "string",
+            "pattern": "^(?!\\.{1,2}$)[A-Za-z0-9._~:+?=&%-]+$",
+            "minLength": 1,
+            "description": "The unique identifier of a project. For BIM 360 or Forma Project IDs, prefix them with ``b.`` to convert them to a Data Management Project ID. For example, a BIM 360 or Forma Project ID of ``c8b0c73d-3ae9`` translates to a Data Management Project ID of ``b.c8b0c73d-3ae9``.",
+            "x-corsair-in": "path"
+          },
+          "jsonapi": {
+            "type": "object",
+            "properties": {
+              "version": {
+                "type": "string",
+                "enum": ["1.0"]
+              }
+            },
+            "required": ["version"]
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": ["folders"]
+              },
+              "attributes": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "The name of the new folder (1-255 characters). Avoid using the following reserved characters in the name: ``<``, ``>``, ``:``, ``\"``, ``/``, ``\\``, ``|``, ``?``, ``*``, `, ``\\n``, ``\\r``, ``\\t``, ``\\0``, ``\\f``, ``¢``, ``™``, ``$``, ``®``. If you assign the name of a deleted folder to this folder, and later you decide to restore the deleted folder, you will have to rename the deleted folder.",
+                    "maxLength": 255
+                  },
+                  "extension": {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "minLength": 1,
+                        "description": "The type of the extension. For BIM 360 Docs folders, use ``folders:autodesk.bim360:Folder``. For all other services, use ``folders:autodesk.core:Folder``."
+                      },
+                      "version": {
+                        "type": "string",
+                        "minLength": 1,
+                        "description": "The version of the type. The current version is ``1.0``."
+                      }
+                    },
+                    "required": ["type", "version"]
+                  }
+                },
+                "required": ["name", "extension"]
+              },
+              "relationships": {
+                "type": "object",
+                "properties": {
+                  "parent": {
+                    "type": "object",
+                    "properties": {
+                      "data": {
+                        "type": "object",
+                        "properties": {
+                          "type": {
+                            "type": "string",
+                            "enum": ["folders"],
+                            "description": "The type of the resource. Possible values are ``folders``."
+                          },
+                          "id": {
+                            "type": "string",
+                            "minLength": 1,
+                            "description": "The URN of the parent folder. For information on how to find the URN, see the initial steps of the [Download a File](/en/docs/data/v2/tutorials/download-file/) tutorial. Note that for BIM 360 Docs, new folders must be created within an existing folder (e.g., the Plans or Project Files folders), and not directly within the root folder. Permissions, visibility (e.g., ``items:autodesk.bim360:Document`` or ``items:autodesk.bim360:File``), and actions (e.g., OCR) are inherited from the existing parent folder. New folders also inherit subscriptions such as the notifications sent when files are added to a folder.",
+                            "pattern": "^(?!\\.{1,2}$)[A-Za-z0-9._~:+?=&%-]+$"
+                          }
+                        },
+                        "required": ["type", "id"]
+                      }
+                    },
+                    "required": ["data"]
+                  }
+                },
+                "required": ["parent"]
+              }
+            },
+            "required": ["type", "attributes", "relationships"]
+          }
+        },
+        "required": ["project_id", "jsonapi", "data"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": ["folders"],
+                "description": "The type of the resource. Possible values are ``folders``."
+              },
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "description": "The unique identifier of the folder."
+              },
+              "attributes": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "The name of the folder."
+                  },
+                  "displayName": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "Reserved for future Use. Do not use. Use ``attributes.name`` for the folder name."
+                  },
+                  "objectCount": {
+                    "type": "integer",
+                    "description": "The number of objects inside the folder."
+                  },
+                  "createTime": {
+                    "type": "string",
+                    "description": "The time the folder was created, in the following format: ``YYYY-MM-DDThh:mm:ss.sz``."
+                  },
+                  "lastModifiedTime": {
+                    "type": "string",
+                    "description": "The last time the folder was modified, in the following format: ``YYYY-MM-DDThh:mm:ss.sz``."
+                  },
+                  "lastModifiedTimeRollup": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "The date and time the folder or any of its children were last updated."
+                  },
+                  "hidden": {
+                    "type": "boolean",
+                    "description": "The folder’s current visibility state."
+                  }
+                },
+                "required": [
+                  "name",
+                  "displayName",
+                  "objectCount",
+                  "createTime",
+                  "lastModifiedTime",
+                  "hidden"
+                ]
+              },
+              "relationships": {
+                "type": "object",
+                "properties": {
+                  "parent": {
+                    "type": "object",
+                    "properties": {
+                      "data": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "description": "The URN of the resource."
+                          },
+                          "type": {
+                            "type": "string",
+                            "description": "The type of the resource."
+                          }
+                        },
+                        "required": []
+                      }
+                    },
+                    "required": []
+                  }
+                },
+                "required": ["parent"]
+              }
+            },
+            "required": ["id", "type"]
+          }
+        },
+        "required": ["data"]
+      }
+    },
+    {
+      "id": "folders.get",
+      "method": "GET",
+      "path": "/data/v1/projects/{project_id}/folders/{folder_id}",
+      "tag": "Folders",
+      "summary": "Get a Folder",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "project_id": {
+            "type": "string",
+            "pattern": "^(?!\\.{1,2}$)[A-Za-z0-9._~:+?=&%-]+$",
+            "minLength": 1,
+            "description": "The unique identifier of a project. For BIM 360 or Forma Project IDs, prefix them with ``b.`` to convert them to a Data Management Project ID. For example, a BIM 360 or Forma Project ID of ``c8b0c73d-3ae9`` translates to a Data Management Project ID of ``b.c8b0c73d-3ae9``.",
+            "x-corsair-in": "path"
+          },
+          "folder_id": {
+            "type": "string",
+            "pattern": "^(?!\\.{1,2}$)[A-Za-z0-9._~:+?=&%-]+$",
+            "minLength": 1,
+            "description": "The unique identifier of a folder.",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["project_id", "folder_id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": ["folders"],
+                "description": "The type of the resource. Possible values are ``folders``."
+              },
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "description": "The unique identifier of the folder."
+              },
+              "attributes": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "The name of the folder."
+                  },
+                  "displayName": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "Reserved for future Use. Do not use. Use ``attributes.name`` for the folder name."
+                  },
+                  "objectCount": {
+                    "type": "integer",
+                    "description": "The number of objects inside the folder."
+                  },
+                  "createTime": {
+                    "type": "string",
+                    "description": "The time the folder was created, in the following format: ``YYYY-MM-DDThh:mm:ss.sz``."
+                  },
+                  "lastModifiedTime": {
+                    "type": "string",
+                    "description": "The last time the folder was modified, in the following format: ``YYYY-MM-DDThh:mm:ss.sz``."
+                  },
+                  "lastModifiedTimeRollup": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "The date and time the folder or any of its children were last updated."
+                  },
+                  "hidden": {
+                    "type": "boolean",
+                    "description": "The folder’s current visibility state."
+                  }
+                },
+                "required": [
+                  "name",
+                  "displayName",
+                  "objectCount",
+                  "createTime",
+                  "lastModifiedTime",
+                  "hidden"
+                ]
+              },
+              "relationships": {
+                "type": "object",
+                "properties": {
+                  "parent": {
+                    "type": "object",
+                    "properties": {
+                      "data": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "description": "The URN of the resource."
+                          },
+                          "type": {
+                            "type": "string",
+                            "description": "The type of the resource."
+                          }
+                        },
+                        "required": []
+                      }
+                    },
+                    "required": []
+                  }
+                },
+                "required": ["parent"]
+              }
+            },
+            "required": ["id", "type"]
+          }
+        },
+        "required": ["data"]
+      }
+    },
+    {
+      "id": "folders.getParent",
+      "method": "GET",
+      "path": "/data/v1/projects/{project_id}/folders/{folder_id}/parent",
+      "tag": "Folders",
+      "summary": "Get Parent of a Folder",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "project_id": {
+            "type": "string",
+            "pattern": "^(?!\\.{1,2}$)[A-Za-z0-9._~:+?=&%-]+$",
+            "minLength": 1,
+            "description": "The unique identifier of a project. For BIM 360 or Forma Project IDs, prefix them with ``b.`` to convert them to a Data Management Project ID. For example, a BIM 360 or Forma Project ID of ``c8b0c73d-3ae9`` translates to a Data Management Project ID of ``b.c8b0c73d-3ae9``.",
+            "x-corsair-in": "path"
+          },
+          "folder_id": {
+            "type": "string",
+            "pattern": "^(?!\\.{1,2}$)[A-Za-z0-9._~:+?=&%-]+$",
+            "minLength": 1,
+            "description": "The unique identifier of a folder.",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["project_id", "folder_id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": ["folders"],
+                "description": "The type of the resource. Possible values are ``folders``."
+              },
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "description": "The unique identifier of the folder."
+              },
+              "attributes": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "The name of the folder."
+                  },
+                  "displayName": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "Reserved for future Use. Do not use. Use ``attributes.name`` for the folder name."
+                  },
+                  "objectCount": {
+                    "type": "integer",
+                    "description": "The number of objects inside the folder."
+                  },
+                  "createTime": {
+                    "type": "string",
+                    "description": "The time the folder was created, in the following format: ``YYYY-MM-DDThh:mm:ss.sz``."
+                  },
+                  "lastModifiedTime": {
+                    "type": "string",
+                    "description": "The last time the folder was modified, in the following format: ``YYYY-MM-DDThh:mm:ss.sz``."
+                  },
+                  "lastModifiedTimeRollup": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "The date and time the folder or any of its children were last updated."
+                  },
+                  "hidden": {
+                    "type": "boolean",
+                    "description": "The folder’s current visibility state."
+                  }
+                },
+                "required": [
+                  "name",
+                  "displayName",
+                  "objectCount",
+                  "createTime",
+                  "lastModifiedTime",
+                  "hidden"
+                ]
+              },
+              "relationships": {
+                "type": "object",
+                "properties": {
+                  "parent": {
+                    "type": "object",
+                    "properties": {
+                      "data": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "description": "The URN of the resource."
+                          },
+                          "type": {
+                            "type": "string",
+                            "description": "The type of the resource."
+                          }
+                        },
+                        "required": []
+                      }
+                    },
+                    "required": []
+                  }
+                },
+                "required": ["parent"]
+              }
+            },
+            "required": ["id", "type"]
+          }
+        },
+        "required": ["data"]
+      }
+    },
+    {
+      "id": "folders.listContents",
+      "method": "GET",
+      "path": "/data/v1/projects/{project_id}/folders/{folder_id}/contents",
+      "tag": "Folders",
+      "summary": "List Folder Contents",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "project_id": {
+            "type": "string",
+            "pattern": "^(?!\\.{1,2}$)[A-Za-z0-9._~:+?=&%-]+$",
+            "minLength": 1,
+            "description": "The unique identifier of a project. For BIM 360 or Forma Project IDs, prefix them with ``b.`` to convert them to a Data Management Project ID. For example, a BIM 360 or Forma Project ID of ``c8b0c73d-3ae9`` translates to a Data Management Project ID of ``b.c8b0c73d-3ae9``.",
+            "x-corsair-in": "path"
+          },
+          "folder_id": {
+            "type": "string",
+            "pattern": "^(?!\\.{1,2}$)[A-Za-z0-9._~:+?=&%-]+$",
+            "minLength": 1,
+            "description": "The unique identifier of a folder.",
+            "x-corsair-in": "path"
+          },
+          "pageNumber": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Specifies what page to return. Page numbers are 0-based (the first page is page 0).",
+            "x-corsair-in": "query"
+          },
+          "pageLimit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "description": "Specifies the maximum number of elements to return in the page. The default value is 200. The min value is 1. The max value is 200.",
+            "x-corsair-in": "query"
+          },
+          "includeHidden": {
+            "type": "boolean",
+            "description": "``true``: Response will contain items and folders that were deleted from BIM 360 Docs projects. ``false``: (Default): Response will not contain items and folders that were deleted from BIM 360 Docs projects. To return only items and folders that were deleted from BIM 360 Docs projects, see the documentation on [Filtering](https://aps.autodesk.com/en/docs/data/v2/overview/filtering/).",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["project_id", "folder_id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "minItems": 1,
+            "description": "The properties of an item or folder, as the case may be.",
+            "items": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "enum": ["folders"],
+                      "description": "The type of the resource. Possible values are ``folders``."
+                    },
+                    "id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "The unique identifier of the folder."
+                    },
+                    "attributes": {
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": "string",
+                          "minLength": 1,
+                          "description": "The name of the folder."
+                        },
+                        "displayName": {
+                          "type": "string",
+                          "minLength": 1,
+                          "description": "Reserved for future Use. Do not use. Use ``attributes.name`` for the folder name."
+                        },
+                        "objectCount": {
+                          "type": "integer",
+                          "description": "The number of objects inside the folder."
+                        },
+                        "createTime": {
+                          "type": "string",
+                          "description": "The time the folder was created, in the following format: ``YYYY-MM-DDThh:mm:ss.sz``."
+                        },
+                        "lastModifiedTime": {
+                          "type": "string",
+                          "description": "The last time the folder was modified, in the following format: ``YYYY-MM-DDThh:mm:ss.sz``."
+                        },
+                        "lastModifiedTimeRollup": {
+                          "type": "string",
+                          "minLength": 1,
+                          "description": "The date and time the folder or any of its children were last updated."
+                        },
+                        "hidden": {
+                          "type": "boolean",
+                          "description": "The folder’s current visibility state."
+                        }
+                      },
+                      "required": [
+                        "name",
+                        "displayName",
+                        "objectCount",
+                        "createTime",
+                        "lastModifiedTime",
+                        "hidden"
+                      ]
+                    },
+                    "relationships": {
+                      "type": "object",
+                      "properties": {
+                        "parent": {
+                          "type": "object",
+                          "properties": {
+                            "data": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "description": "The URN of the resource."
+                                },
+                                "type": {
+                                  "type": "string",
+                                  "description": "The type of the resource."
+                                }
+                              },
+                              "required": []
+                            }
+                          },
+                          "required": []
+                        }
+                      },
+                      "required": ["parent"]
+                    }
+                  },
+                  "required": ["id", "type"]
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "enum": ["items"],
+                      "description": "The type of the resource. Possible values are ``items``."
+                    },
+                    "id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "The unique identifier of the item."
+                    },
+                    "attributes": {
+                      "type": "object",
+                      "properties": {
+                        "displayName": {
+                          "type": "string",
+                          "minLength": 1,
+                          "description": "A human friendly name to identify the item. Note that for BIM 360 projects, this attribute is reserved for future releases and should not be used. Use a version's ``attributes.name`` for the file name."
+                        },
+                        "createTime": {
+                          "type": "string",
+                          "description": "The time that the resource was created at."
+                        },
+                        "lastModifiedTime": {
+                          "type": "string",
+                          "description": "The time that the version was last modified."
+                        },
+                        "lastModifiedTimeRollup": {
+                          "type": "string",
+                          "description": "The date and time the item or any of its child versions were last updated."
+                        },
+                        "hidden": {
+                          "type": "boolean",
+                          "description": "``true``: The file has been deleted. ``false``: The file has not been deleted."
+                        },
+                        "reserved": {
+                          "type": "boolean",
+                          "description": "``true``: The file is locked. ``false`` The file is not locked. **Note:** You can lock BIM 360 Project Files folder files and A360 files, but you cannot lock BIM 360 Plans Folder files."
+                        },
+                        "reservedTime": {
+                          "type": "string",
+                          "description": "The time the item was reserved in the following format: ``YYYY-MM-DDThh:mm:ss.sz``."
+                        },
+                        "pathInProject": {
+                          "type": "string",
+                          "description": "The relative path of the item starting from project’s root folder."
+                        }
+                      },
+                      "required": [
+                        "displayName",
+                        "createTime",
+                        "lastModifiedTime"
+                      ]
+                    },
+                    "relationships": {
+                      "type": "object",
+                      "properties": {
+                        "parent": {
+                          "type": "object",
+                          "properties": {
+                            "data": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "description": "The URN of the resource."
+                                },
+                                "type": {
+                                  "type": "string",
+                                  "description": "The type of the resource."
+                                }
+                              },
+                              "required": []
+                            }
+                          },
+                          "required": []
+                        },
+                        "tip": {
+                          "type": "object",
+                          "properties": {
+                            "data": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "description": "The URN of the resource."
+                                },
+                                "type": {
+                                  "type": "string",
+                                  "description": "The type of the resource."
+                                }
+                              },
+                              "required": []
+                            }
+                          },
+                          "required": []
+                        }
+                      },
+                      "required": ["parent", "tip"]
+                    }
+                  },
+                  "required": ["id", "type"]
+                }
+              ]
+            }
+          },
+          "links": {
+            "type": "object",
+            "properties": {
+              "next": {
+                "type": "object",
+                "nullable": true,
+                "properties": {
+                  "href": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": ["data"]
+      }
+    },
+    {
+      "id": "folders.listTopLevel",
+      "method": "GET",
+      "path": "/project/v1/hubs/{hub_id}/projects/{project_id}/topFolders",
+      "tag": "Projects",
+      "summary": "List Top-level Project Folders",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "hub_id": {
+            "type": "string",
+            "pattern": "^(?!\\.{1,2}$)[A-Za-z0-9._~:+?=&%-]+$",
+            "minLength": 1,
+            "description": "The unique identifier of a hub.",
+            "x-corsair-in": "path"
+          },
+          "project_id": {
+            "type": "string",
+            "pattern": "^(?!\\.{1,2}$)[A-Za-z0-9._~:+?=&%-]+$",
+            "minLength": 1,
+            "description": "The unique identifier of a project. For BIM 360 or Forma Project IDs, prefix them with ``b.`` to convert them to a Data Management Project ID. For example, a BIM 360 or Forma Project ID of ``c8b0c73d-3ae9`` translates to a Data Management Project ID of ``b.c8b0c73d-3ae9``.",
+            "x-corsair-in": "path"
+          },
+          "excludeDeleted": {
+            "type": "boolean",
+            "description": "Specifies whether deleted folders are excluded from the response for BIM 360 Docs and Forma Data Management projects, when user context is provided. - ``true``: Response excludes deleted folders. - ``false``: (Default) Response will not exclude deleted folders.",
+            "x-corsair-in": "query"
+          },
+          "projectFilesOnly": {
+            "type": "boolean",
+            "description": "Specifies whether only the Project Files folder and its subfolders are returned for BIM 360 Docs and Forma Data Management projects, when user context is provided. - ``true``: Response will be restricted to folder and subfolders containing project files. - ``false``: (Default) Response will include all available folders.",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["hub_id", "project_id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "minItems": 1,
+            "description": "Array of objects where each object represents a top-level folder.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "enum": ["folders"],
+                  "description": "The type of the resource. Possible values are ``folders``."
+                },
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "The unique identifier of the folder."
+                },
+                "attributes": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "The name of the folder."
+                    },
+                    "displayName": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "Reserved for future Use. Do not use. Use ``attributes.name`` for the folder name."
+                    },
+                    "objectCount": {
+                      "type": "integer",
+                      "description": "The number of objects inside the folder."
+                    },
+                    "createTime": {
+                      "type": "string",
+                      "description": "The time the folder was created, in the following format: ``YYYY-MM-DDThh:mm:ss.sz``."
+                    },
+                    "lastModifiedTime": {
+                      "type": "string",
+                      "description": "The last time the folder was modified, in the following format: ``YYYY-MM-DDThh:mm:ss.sz``."
+                    },
+                    "lastModifiedTimeRollup": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "The date and time the folder or any of its children were last updated."
+                    },
+                    "hidden": {
+                      "type": "boolean",
+                      "description": "The folder’s current visibility state."
+                    }
+                  },
+                  "required": [
+                    "name",
+                    "displayName",
+                    "objectCount",
+                    "createTime",
+                    "lastModifiedTime",
+                    "hidden"
+                  ]
+                },
+                "relationships": {
+                  "type": "object",
+                  "properties": {
+                    "parent": {
+                      "type": "object",
+                      "properties": {
+                        "data": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "description": "The URN of the resource."
+                            },
+                            "type": {
+                              "type": "string",
+                              "description": "The type of the resource."
+                            }
+                          },
+                          "required": []
+                        }
+                      },
+                      "required": []
+                    }
+                  },
+                  "required": ["parent"]
+                }
+              },
+              "required": ["id", "type"]
+            }
+          }
+        },
+        "required": ["data"]
+      }
+    },
+    {
+      "id": "folders.rename",
+      "method": "PATCH",
+      "path": "/data/v1/projects/{project_id}/folders/{folder_id}",
+      "tag": "Folders",
+      "summary": "Modify a Folder",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "project_id": {
+            "type": "string",
+            "pattern": "^(?!\\.{1,2}$)[A-Za-z0-9._~:+?=&%-]+$",
+            "minLength": 1,
+            "description": "The unique identifier of a project. For BIM 360 or Forma Project IDs, prefix them with ``b.`` to convert them to a Data Management Project ID. For example, a BIM 360 or Forma Project ID of ``c8b0c73d-3ae9`` translates to a Data Management Project ID of ``b.c8b0c73d-3ae9``.",
+            "x-corsair-in": "path"
+          },
+          "folder_id": {
+            "type": "string",
+            "pattern": "^(?!\\.{1,2}$)[A-Za-z0-9._~:+?=&%-]+$",
+            "minLength": 1,
+            "description": "The unique identifier of a folder.",
+            "x-corsair-in": "path"
+          },
+          "jsonapi": {
+            "type": "object",
+            "properties": {
+              "version": {
+                "type": "string",
+                "enum": ["1.0"]
+              }
+            },
+            "required": ["version"]
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": ["folders"]
+              },
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "description": "The URN of the folder. For information on how to find the URN, see the initial steps of the [Download a File](/en/docs/data/v2/tutorials/download-file/) tutorial. Note that this should NOT be URL-encoded.",
+                "pattern": "^(?!\\.{1,2}$)[A-Za-z0-9._~:+?=&%-]+$"
+              },
+              "attributes": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "The new folder name (1-255 characters). Avoid using the following reserved characters in the name: ``<``, ``>``, ``:``, ``\"``, ``/``, ``\\``, ``|``, ``?``, ``*``, `, ``\\n``, ``\\r``, ``\\t``, ``\\0``, ``\\f``, ``¢``, ``™``, ``$``, ``®``. When a deleted folder is restored, it keeps its original name. However, if a name conflict occurs, you must provide a new unique name for it.",
+                    "maxLength": 255
+                  }
+                },
+                "required": ["name"]
+              }
+            },
+            "required": ["type", "id", "attributes"]
+          }
+        },
+        "required": ["project_id", "folder_id", "jsonapi", "data"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": ["folders"],
+                "description": "The type of the resource. Possible values are ``folders``."
+              },
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "description": "The unique identifier of the folder."
+              },
+              "attributes": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "The name of the folder."
+                  },
+                  "displayName": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "Reserved for future Use. Do not use. Use ``attributes.name`` for the folder name."
+                  },
+                  "objectCount": {
+                    "type": "integer",
+                    "description": "The number of objects inside the folder."
+                  },
+                  "createTime": {
+                    "type": "string",
+                    "description": "The time the folder was created, in the following format: ``YYYY-MM-DDThh:mm:ss.sz``."
+                  },
+                  "lastModifiedTime": {
+                    "type": "string",
+                    "description": "The last time the folder was modified, in the following format: ``YYYY-MM-DDThh:mm:ss.sz``."
+                  },
+                  "lastModifiedTimeRollup": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "The date and time the folder or any of its children were last updated."
+                  },
+                  "hidden": {
+                    "type": "boolean",
+                    "description": "The folder’s current visibility state."
+                  }
+                },
+                "required": [
+                  "name",
+                  "displayName",
+                  "objectCount",
+                  "createTime",
+                  "lastModifiedTime",
+                  "hidden"
+                ]
+              },
+              "relationships": {
+                "type": "object",
+                "properties": {
+                  "parent": {
+                    "type": "object",
+                    "properties": {
+                      "data": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "description": "The URN of the resource."
+                          },
+                          "type": {
+                            "type": "string",
+                            "description": "The type of the resource."
+                          }
+                        },
+                        "required": []
+                      }
+                    },
+                    "required": []
+                  }
+                },
+                "required": ["parent"]
+              }
+            },
+            "required": ["id", "type"]
+          }
+        },
+        "required": ["data"]
+      }
+    },
+    {
+      "id": "folders.searchContents",
+      "method": "GET",
+      "path": "/data/v1/projects/{project_id}/folders/{folder_id}/search",
+      "tag": "Folders",
+      "summary": "List Folder and Subfolder Contents",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "project_id": {
+            "type": "string",
+            "pattern": "^(?!\\.{1,2}$)[A-Za-z0-9._~:+?=&%-]+$",
+            "minLength": 1,
+            "description": "The unique identifier of a project. For BIM 360 or Forma Project IDs, prefix them with ``b.`` to convert them to a Data Management Project ID. For example, a BIM 360 or Forma Project ID of ``c8b0c73d-3ae9`` translates to a Data Management Project ID of ``b.c8b0c73d-3ae9``.",
+            "x-corsair-in": "path"
+          },
+          "folder_id": {
+            "type": "string",
+            "pattern": "^(?!\\.{1,2}$)[A-Za-z0-9._~:+?=&%-]+$",
+            "minLength": 1,
+            "description": "The unique identifier of a folder.",
+            "x-corsair-in": "path"
+          },
+          "pageNumber": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Specifies what page to return. Page numbers are 0-based (the first page is page 0).",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["project_id", "folder_id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "minItems": 1,
+            "description": "The object containing information on this resource.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "enum": ["versions"],
+                  "description": "The type of the resource. Possible values are ``versions``."
+                },
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "URN of the version object."
+                },
+                "attributes": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "The file name to be used when synced to local disk."
+                    },
+                    "displayName": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "A human friendly name to identify the version. Note that for BIM 360 projects, this field is reserved for future releases and should not be used. Use a version's ``attributes.name`` for the file name."
+                    },
+                    "mimeType": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "The MIME type of the content of the version."
+                    },
+                    "versionNumber": {
+                      "type": "integer",
+                      "description": "Version number of this versioned file."
+                    },
+                    "fileType": {
+                      "type": "string",
+                      "description": "File type, only present if this version represents a file."
+                    },
+                    "storageSize": {
+                      "type": "integer",
+                      "description": "File size in bytes, only present if this version represents a file."
+                    },
+                    "createTime": {
+                      "type": "string",
+                      "description": "The time that the resource was created at."
+                    },
+                    "lastModifiedTime": {
+                      "type": "string",
+                      "description": "The time that the version was last modified."
+                    }
+                  },
+                  "required": [
+                    "name",
+                    "displayName",
+                    "versionNumber",
+                    "createTime",
+                    "lastModifiedTime"
+                  ]
+                },
+                "relationships": {
+                  "type": "object",
+                  "properties": {
+                    "item": {
+                      "type": "object",
+                      "properties": {
+                        "data": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "description": "The URN of the resource."
+                            },
+                            "type": {
+                              "type": "string",
+                              "description": "The type of the resource."
+                            }
+                          },
+                          "required": []
+                        }
+                      },
+                      "required": []
+                    }
+                  },
+                  "required": []
+                }
+              },
+              "required": ["id", "type"]
+            }
+          },
+          "links": {
+            "type": "object",
+            "properties": {
+              "next": {
+                "type": "object",
+                "nullable": true,
+                "properties": {
+                  "href": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": ["data"]
+      }
+    },
+    {
+      "id": "hubs.get",
+      "method": "GET",
+      "path": "/project/v1/hubs/{hub_id}",
+      "tag": "Hubs",
+      "summary": "Get a Hub",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "hub_id": {
+            "type": "string",
+            "pattern": "^(?!\\.{1,2}$)[A-Za-z0-9._~:+?=&%-]+$",
+            "minLength": 1,
+            "description": "The unique identifier of a hub.",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["hub_id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": ["hubs"],
+                "description": "The type of the resource. Possible values are ``hubs``."
+              },
+              "id": {
+                "type": "string",
+                "description": "The hub ID, which uniquely identifies the hub."
+              },
+              "attributes": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "description": "A human friendly name to identify the hub."
+                  },
+                  "extension": {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "description": "The Type ID of the schema that defines the structure of the ``extension.data`` object."
+                      },
+                      "version": {
+                        "type": "string",
+                        "description": "The version of the schema that applies to the ``extension.data`` object."
+                      }
+                    },
+                    "required": ["type", "version"]
+                  },
+                  "region": {
+                    "type": "string",
+                    "enum": [
+                      "US",
+                      "EMEA",
+                      "AUS",
+                      "CAN",
+                      "DEU",
+                      "IND",
+                      "JPN",
+                      "GBR"
+                    ],
+                    "description": "Specifies where the hub is stored. Possible values are: - ``US`` - Data center for the US region. - ``EMEA`` - Data center for the European Union, Middle East, and Africa regions. - ``AUS`` - Data center for the Australia region. - ``CAN`` - Data center for the Canada region. - ``DEU`` - Data center for the Germany region. - ``IND`` - Data center for the India region. - ``JPN`` - Data center for the Japan region. - ``GBR`` - Data center for the United Kingdom region."
+                  }
+                },
+                "required": []
+              }
+            },
+            "required": ["id", "type"]
+          }
+        },
+        "required": ["data"]
+      }
+    },
+    {
+      "id": "hubs.list",
+      "method": "GET",
+      "path": "/project/v1/hubs",
+      "tag": "Hubs",
+      "summary": "List Hubs",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "description": "An array of objects where each object represents a hub.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "enum": ["hubs"],
+                  "description": "The type of the resource. Possible values are ``hubs``."
+                },
+                "id": {
+                  "type": "string",
+                  "description": "The hub ID, which uniquely identifies the hub."
+                },
+                "attributes": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "description": "A human friendly name to identify the hub."
+                    },
+                    "extension": {
+                      "type": "object",
+                      "properties": {
+                        "type": {
+                          "type": "string",
+                          "description": "The Type ID of the schema that defines the structure of the ``extension.data`` object."
+                        },
+                        "version": {
+                          "type": "string",
+                          "description": "The version of the schema that applies to the ``extension.data`` object."
+                        }
+                      },
+                      "required": ["type", "version"]
+                    },
+                    "region": {
+                      "type": "string",
+                      "enum": [
+                        "US",
+                        "EMEA",
+                        "AUS",
+                        "CAN",
+                        "DEU",
+                        "IND",
+                        "JPN",
+                        "GBR"
+                      ],
+                      "description": "Specifies where the hub is stored. Possible values are: - ``US`` - Data center for the US region. - ``EMEA`` - Data center for the European Union, Middle East, and Africa regions. - ``AUS`` - Data center for the Australia region. - ``CAN`` - Data center for the Canada region. - ``DEU`` - Data center for the Germany region. - ``IND`` - Data center for the India region. - ``JPN`` - Data center for the Japan region. - ``GBR`` - Data center for the United Kingdom region."
+                    }
+                  },
+                  "required": []
+                }
+              },
+              "required": ["id", "type"]
+            }
+          }
+        },
+        "required": ["data"]
+      }
+    },
+    {
+      "id": "items.get",
+      "method": "GET",
+      "path": "/data/v1/projects/{project_id}/items/{item_id}",
+      "tag": "Items",
+      "summary": "Get an Item",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "project_id": {
+            "type": "string",
+            "pattern": "^(?!\\.{1,2}$)[A-Za-z0-9._~:+?=&%-]+$",
+            "minLength": 1,
+            "description": "The unique identifier of a project. For BIM 360 or Forma Project IDs, prefix them with ``b.`` to convert them to a Data Management Project ID. For example, a BIM 360 or Forma Project ID of ``c8b0c73d-3ae9`` translates to a Data Management Project ID of ``b.c8b0c73d-3ae9``.",
+            "x-corsair-in": "path"
+          },
+          "item_id": {
+            "type": "string",
+            "pattern": "^(?!\\.{1,2}$)[A-Za-z0-9._~:+?=&%-]+$",
+            "minLength": 1,
+            "description": "The unique identifier of an item.",
+            "x-corsair-in": "path"
+          },
+          "includePathInProject": {
+            "type": "boolean",
+            "description": "Specify whether to return ``pathInProject`` attribute in response for BIM 360 Docs projects. ``pathInProject`` is the relative path of the item starting from project’s root folder. - ``true``: Response will include the ``pathInProject`` attribute for BIM 360 Docs projects. - ``false``: (Default) Response will not include ``pathInProject`` attribute for BIM 360 Docs projects.",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["project_id", "item_id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": ["items"],
+                "description": "The type of the resource. Possible values are ``items``."
+              },
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "description": "The unique identifier of the item."
+              },
+              "attributes": {
+                "type": "object",
+                "properties": {
+                  "displayName": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "A human friendly name to identify the item. Note that for BIM 360 projects, this attribute is reserved for future releases and should not be used. Use a version's ``attributes.name`` for the file name."
+                  },
+                  "createTime": {
+                    "type": "string",
+                    "description": "The time that the resource was created at."
+                  },
+                  "lastModifiedTime": {
+                    "type": "string",
+                    "description": "The time that the version was last modified."
+                  },
+                  "lastModifiedTimeRollup": {
+                    "type": "string",
+                    "description": "The date and time the item or any of its child versions were last updated."
+                  },
+                  "hidden": {
+                    "type": "boolean",
+                    "description": "``true``: The file has been deleted. ``false``: The file has not been deleted."
+                  },
+                  "reserved": {
+                    "type": "boolean",
+                    "description": "``true``: The file is locked. ``false`` The file is not locked. **Note:** You can lock BIM 360 Project Files folder files and A360 files, but you cannot lock BIM 360 Plans Folder files."
+                  },
+                  "reservedTime": {
+                    "type": "string",
+                    "description": "The time the item was reserved in the following format: ``YYYY-MM-DDThh:mm:ss.sz``."
+                  },
+                  "pathInProject": {
+                    "type": "string",
+                    "description": "The relative path of the item starting from project’s root folder."
+                  }
+                },
+                "required": ["displayName", "createTime", "lastModifiedTime"]
+              },
+              "relationships": {
+                "type": "object",
+                "properties": {
+                  "parent": {
+                    "type": "object",
+                    "properties": {
+                      "data": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "description": "The URN of the resource."
+                          },
+                          "type": {
+                            "type": "string",
+                            "description": "The type of the resource."
+                          }
+                        },
+                        "required": []
+                      }
+                    },
+                    "required": []
+                  },
+                  "tip": {
+                    "type": "object",
+                    "properties": {
+                      "data": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "description": "The URN of the resource."
+                          },
+                          "type": {
+                            "type": "string",
+                            "description": "The type of the resource."
+                          }
+                        },
+                        "required": []
+                      }
+                    },
+                    "required": []
+                  }
+                },
+                "required": ["parent", "tip"]
+              }
+            },
+            "required": ["id", "type"]
+          }
+        },
+        "required": ["data"]
+      }
+    },
+    {
+      "id": "items.getParent",
+      "method": "GET",
+      "path": "/data/v1/projects/{project_id}/items/{item_id}/parent",
+      "tag": "Items",
+      "summary": "Get Parent of an Item",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "project_id": {
+            "type": "string",
+            "pattern": "^(?!\\.{1,2}$)[A-Za-z0-9._~:+?=&%-]+$",
+            "minLength": 1,
+            "description": "The unique identifier of a project. For BIM 360 or Forma Project IDs, prefix them with ``b.`` to convert them to a Data Management Project ID. For example, a BIM 360 or Forma Project ID of ``c8b0c73d-3ae9`` translates to a Data Management Project ID of ``b.c8b0c73d-3ae9``.",
+            "x-corsair-in": "path"
+          },
+          "item_id": {
+            "type": "string",
+            "pattern": "^(?!\\.{1,2}$)[A-Za-z0-9._~:+?=&%-]+$",
+            "minLength": 1,
+            "description": "The unique identifier of an item.",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["project_id", "item_id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": ["folders"],
+                "description": "The type of the resource. Possible values are ``folders``."
+              },
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "description": "The unique identifier of the folder."
+              },
+              "attributes": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "The name of the folder."
+                  },
+                  "displayName": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "Reserved for future Use. Do not use. Use ``attributes.name`` for the folder name."
+                  },
+                  "objectCount": {
+                    "type": "integer",
+                    "description": "The number of objects inside the folder."
+                  },
+                  "createTime": {
+                    "type": "string",
+                    "description": "The time the folder was created, in the following format: ``YYYY-MM-DDThh:mm:ss.sz``."
+                  },
+                  "lastModifiedTime": {
+                    "type": "string",
+                    "description": "The last time the folder was modified, in the following format: ``YYYY-MM-DDThh:mm:ss.sz``."
+                  },
+                  "lastModifiedTimeRollup": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "The date and time the folder or any of its children were last updated."
+                  },
+                  "hidden": {
+                    "type": "boolean",
+                    "description": "The folder’s current visibility state."
+                  }
+                },
+                "required": [
+                  "name",
+                  "displayName",
+                  "objectCount",
+                  "createTime",
+                  "lastModifiedTime",
+                  "hidden"
+                ]
+              },
+              "relationships": {
+                "type": "object",
+                "properties": {
+                  "parent": {
+                    "type": "object",
+                    "properties": {
+                      "data": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "description": "The URN of the resource."
+                          },
+                          "type": {
+                            "type": "string",
+                            "description": "The type of the resource."
+                          }
+                        },
+                        "required": []
+                      }
+                    },
+                    "required": []
+                  }
+                },
+                "required": ["parent"]
+              }
+            },
+            "required": ["id", "type"]
+          }
+        },
+        "required": ["data"]
+      }
+    },
+    {
+      "id": "items.rename",
+      "method": "PATCH",
+      "path": "/data/v1/projects/{project_id}/items/{item_id}",
+      "tag": "Items",
+      "summary": "Update an Item",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "project_id": {
+            "type": "string",
+            "pattern": "^(?!\\.{1,2}$)[A-Za-z0-9._~:+?=&%-]+$",
+            "minLength": 1,
+            "description": "The unique identifier of a project. For BIM 360 or Forma Project IDs, prefix them with ``b.`` to convert them to a Data Management Project ID. For example, a BIM 360 or Forma Project ID of ``c8b0c73d-3ae9`` translates to a Data Management Project ID of ``b.c8b0c73d-3ae9``.",
+            "x-corsair-in": "path"
+          },
+          "item_id": {
+            "type": "string",
+            "pattern": "^(?!\\.{1,2}$)[A-Za-z0-9._~:+?=&%-]+$",
+            "minLength": 1,
+            "description": "The unique identifier of an item.",
+            "x-corsair-in": "path"
+          },
+          "jsonapi": {
+            "type": "object",
+            "properties": {
+              "version": {
+                "type": "string",
+                "enum": ["1.0"]
+              }
+            },
+            "required": ["version"]
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": ["items"]
+              },
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "description": "The ID of the item to be patched.",
+                "pattern": "^(?!\\.{1,2}$)[A-Za-z0-9._~:+?=&%-]+$"
+              },
+              "attributes": {
+                "type": "object",
+                "properties": {
+                  "displayName": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "A human friendly name to identify an item. **Note:** For BIM 360 projects this attribute is reserved for future releases and should not be used. For such items use a version's ``attributes.name`` as the item's name."
+                  }
+                },
+                "required": ["displayName"]
+              }
+            },
+            "required": ["type", "id", "attributes"]
+          }
+        },
+        "required": ["project_id", "item_id", "jsonapi", "data"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": ["items"],
+                "description": "The type of the resource. Possible values are ``items``."
+              },
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "description": "The unique identifier of the item."
+              },
+              "attributes": {
+                "type": "object",
+                "properties": {
+                  "displayName": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "A human friendly name to identify the item. Note that for BIM 360 projects, this attribute is reserved for future releases and should not be used. Use a version's ``attributes.name`` for the file name."
+                  },
+                  "createTime": {
+                    "type": "string",
+                    "description": "The time that the resource was created at."
+                  },
+                  "lastModifiedTime": {
+                    "type": "string",
+                    "description": "The time that the version was last modified."
+                  },
+                  "lastModifiedTimeRollup": {
+                    "type": "string",
+                    "description": "The date and time the item or any of its child versions were last updated."
+                  },
+                  "hidden": {
+                    "type": "boolean",
+                    "description": "``true``: The file has been deleted. ``false``: The file has not been deleted."
+                  },
+                  "reserved": {
+                    "type": "boolean",
+                    "description": "``true``: The file is locked. ``false`` The file is not locked. **Note:** You can lock BIM 360 Project Files folder files and A360 files, but you cannot lock BIM 360 Plans Folder files."
+                  },
+                  "reservedTime": {
+                    "type": "string",
+                    "description": "The time the item was reserved in the following format: ``YYYY-MM-DDThh:mm:ss.sz``."
+                  },
+                  "pathInProject": {
+                    "type": "string",
+                    "description": "The relative path of the item starting from project’s root folder."
+                  }
+                },
+                "required": ["displayName", "createTime", "lastModifiedTime"]
+              },
+              "relationships": {
+                "type": "object",
+                "properties": {
+                  "parent": {
+                    "type": "object",
+                    "properties": {
+                      "data": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "description": "The URN of the resource."
+                          },
+                          "type": {
+                            "type": "string",
+                            "description": "The type of the resource."
+                          }
+                        },
+                        "required": []
+                      }
+                    },
+                    "required": []
+                  },
+                  "tip": {
+                    "type": "object",
+                    "properties": {
+                      "data": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "description": "The URN of the resource."
+                          },
+                          "type": {
+                            "type": "string",
+                            "description": "The type of the resource."
+                          }
+                        },
+                        "required": []
+                      }
+                    },
+                    "required": []
+                  }
+                },
+                "required": ["parent", "tip"]
+              }
+            },
+            "required": ["id", "type"]
+          }
+        },
+        "required": ["data"]
+      }
+    },
+    {
+      "id": "projects.get",
+      "method": "GET",
+      "path": "/project/v1/hubs/{hub_id}/projects/{project_id}",
+      "tag": "Projects",
+      "summary": "Get a Project",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "hub_id": {
+            "type": "string",
+            "pattern": "^(?!\\.{1,2}$)[A-Za-z0-9._~:+?=&%-]+$",
+            "minLength": 1,
+            "description": "The unique identifier of a hub.",
+            "x-corsair-in": "path"
+          },
+          "project_id": {
+            "type": "string",
+            "pattern": "^(?!\\.{1,2}$)[A-Za-z0-9._~:+?=&%-]+$",
+            "minLength": 1,
+            "description": "The unique identifier of a project. For BIM 360 or Forma Project IDs, prefix them with ``b.`` to convert them to a Data Management Project ID. For example, a BIM 360 or Forma Project ID of ``c8b0c73d-3ae9`` translates to a Data Management Project ID of ``b.c8b0c73d-3ae9``.",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["hub_id", "project_id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": ["projects"],
+                "description": "The type of the resource. Possible values are ``projects``."
+              },
+              "id": {
+                "type": "string",
+                "description": "The ID that uniquely identifies the project."
+              },
+              "attributes": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "description": "A human friendly name to identify the project."
+                  },
+                  "extension": {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "description": "The Type ID of the schema that defines the structure of the ``extension.data`` object."
+                      },
+                      "version": {
+                        "type": "string",
+                        "description": "The version of the schema that applies to the ``extension.data`` object."
+                      }
+                    },
+                    "required": ["type", "version"]
+                  }
+                },
+                "required": []
+              },
+              "relationships": {
+                "type": "object",
+                "properties": {
+                  "hub": {
+                    "type": "object",
+                    "properties": {
+                      "data": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "description": "The URN of the resource."
+                          },
+                          "type": {
+                            "type": "string",
+                            "description": "The type of the resource."
+                          }
+                        },
+                        "required": []
+                      }
+                    },
+                    "required": []
+                  },
+                  "rootFolder": {
+                    "type": "object",
+                    "properties": {
+                      "data": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "description": "The URN of the resource."
+                          },
+                          "type": {
+                            "type": "string",
+                            "description": "The type of the resource."
+                          }
+                        },
+                        "required": []
+                      }
+                    },
+                    "required": []
+                  }
+                },
+                "required": []
+              }
+            },
+            "required": ["id", "type"]
+          }
+        },
+        "required": ["data"]
+      }
+    },
+    {
+      "id": "projects.getHub",
+      "method": "GET",
+      "path": "/project/v1/hubs/{hub_id}/projects/{project_id}/hub",
+      "tag": "Projects",
+      "summary": "Get Hub for Project",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "hub_id": {
+            "type": "string",
+            "pattern": "^(?!\\.{1,2}$)[A-Za-z0-9._~:+?=&%-]+$",
+            "minLength": 1,
+            "description": "The unique identifier of a hub.",
+            "x-corsair-in": "path"
+          },
+          "project_id": {
+            "type": "string",
+            "pattern": "^(?!\\.{1,2}$)[A-Za-z0-9._~:+?=&%-]+$",
+            "minLength": 1,
+            "description": "The unique identifier of a project. For BIM 360 or Forma Project IDs, prefix them with ``b.`` to convert them to a Data Management Project ID. For example, a BIM 360 or Forma Project ID of ``c8b0c73d-3ae9`` translates to a Data Management Project ID of ``b.c8b0c73d-3ae9``.",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["hub_id", "project_id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": ["hubs"],
+                "description": "The type of the resource. Possible values are ``hubs``."
+              },
+              "id": {
+                "type": "string",
+                "description": "The hub ID, which uniquely identifies the hub."
+              },
+              "attributes": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "description": "A human friendly name to identify the hub."
+                  },
+                  "extension": {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "description": "The Type ID of the schema that defines the structure of the ``extension.data`` object."
+                      },
+                      "version": {
+                        "type": "string",
+                        "description": "The version of the schema that applies to the ``extension.data`` object."
+                      }
+                    },
+                    "required": ["type", "version"]
+                  },
+                  "region": {
+                    "type": "string",
+                    "enum": [
+                      "US",
+                      "EMEA",
+                      "AUS",
+                      "CAN",
+                      "DEU",
+                      "IND",
+                      "JPN",
+                      "GBR"
+                    ],
+                    "description": "Specifies where the hub is stored. Possible values are: - ``US`` - Data center for the US region. - ``EMEA`` - Data center for the European Union, Middle East, and Africa regions. - ``AUS`` - Data center for the Australia region. - ``CAN`` - Data center for the Canada region. - ``DEU`` - Data center for the Germany region. - ``IND`` - Data center for the India region. - ``JPN`` - Data center for the Japan region. - ``GBR`` - Data center for the United Kingdom region."
+                  }
+                },
+                "required": []
+              }
+            },
+            "required": ["id", "type"]
+          }
+        },
+        "required": ["data"]
+      }
+    },
+    {
+      "id": "projects.list",
+      "method": "GET",
+      "path": "/project/v1/hubs/{hub_id}/projects",
+      "tag": "Projects",
+      "summary": "Get Projects",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "hub_id": {
+            "type": "string",
+            "pattern": "^(?!\\.{1,2}$)[A-Za-z0-9._~:+?=&%-]+$",
+            "minLength": 1,
+            "description": "The unique identifier of a hub.",
+            "x-corsair-in": "path"
+          },
+          "pageNumber": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Specifies what page to return. Page numbers are 0-based (the first page is page 0).",
+            "x-corsair-in": "query"
+          },
+          "pageLimit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "description": "Specifies the maximum number of elements to return in the page. The default value is 200. The min value is 1. The max value is 200.",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["hub_id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "minItems": 1,
+            "description": "An array of objects where each object represents a project.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "enum": ["projects"],
+                  "description": "The type of the resource. Possible values are ``projects``."
+                },
+                "id": {
+                  "type": "string",
+                  "description": "The ID that uniquely identifies the project."
+                },
+                "attributes": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "description": "A human friendly name to identify the project."
+                    },
+                    "extension": {
+                      "type": "object",
+                      "properties": {
+                        "type": {
+                          "type": "string",
+                          "description": "The Type ID of the schema that defines the structure of the ``extension.data`` object."
+                        },
+                        "version": {
+                          "type": "string",
+                          "description": "The version of the schema that applies to the ``extension.data`` object."
+                        }
+                      },
+                      "required": ["type", "version"]
+                    }
+                  },
+                  "required": []
+                },
+                "relationships": {
+                  "type": "object",
+                  "properties": {
+                    "hub": {
+                      "type": "object",
+                      "properties": {
+                        "data": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "description": "The URN of the resource."
+                            },
+                            "type": {
+                              "type": "string",
+                              "description": "The type of the resource."
+                            }
+                          },
+                          "required": []
+                        }
+                      },
+                      "required": []
+                    },
+                    "rootFolder": {
+                      "type": "object",
+                      "properties": {
+                        "data": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "description": "The URN of the resource."
+                            },
+                            "type": {
+                              "type": "string",
+                              "description": "The type of the resource."
+                            }
+                          },
+                          "required": []
+                        }
+                      },
+                      "required": []
+                    }
+                  },
+                  "required": []
+                }
+              },
+              "required": ["id", "type"]
+            }
+          },
+          "links": {
+            "type": "object",
+            "properties": {
+              "next": {
+                "type": "object",
+                "nullable": true,
+                "properties": {
+                  "href": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": ["data"]
+      }
+    },
+    {
+      "id": "versions.get",
+      "method": "GET",
+      "path": "/data/v1/projects/{project_id}/versions/{version_id}",
+      "tag": "Versions",
+      "summary": "Get a Version",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "project_id": {
+            "type": "string",
+            "pattern": "^(?!\\.{1,2}$)[A-Za-z0-9._~:+?=&%-]+$",
+            "minLength": 1,
+            "description": "The unique identifier of a project. For BIM 360 or Forma Project IDs, prefix them with ``b.`` to convert them to a Data Management Project ID. For example, a BIM 360 or Forma Project ID of ``c8b0c73d-3ae9`` translates to a Data Management Project ID of ``b.c8b0c73d-3ae9``.",
+            "x-corsair-in": "path"
+          },
+          "version_id": {
+            "type": "string",
+            "pattern": "^(?!\\.{1,2}$)[A-Za-z0-9._~:+?=&%-]+$",
+            "minLength": 1,
+            "description": "Pass the raw version URN, including its ?version= suffix. The plugin encodes it for the path.",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["project_id", "version_id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": ["versions"],
+                "description": "The type of the resource. Possible values are ``versions``."
+              },
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "description": "URN of the version object."
+              },
+              "attributes": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "The file name to be used when synced to local disk."
+                  },
+                  "displayName": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "A human friendly name to identify the version. Note that for BIM 360 projects, this field is reserved for future releases and should not be used. Use a version's ``attributes.name`` for the file name."
+                  },
+                  "mimeType": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "The MIME type of the content of the version."
+                  },
+                  "versionNumber": {
+                    "type": "integer",
+                    "description": "Version number of this versioned file."
+                  },
+                  "fileType": {
+                    "type": "string",
+                    "description": "File type, only present if this version represents a file."
+                  },
+                  "storageSize": {
+                    "type": "integer",
+                    "description": "File size in bytes, only present if this version represents a file."
+                  },
+                  "createTime": {
+                    "type": "string",
+                    "description": "The time that the resource was created at."
+                  },
+                  "lastModifiedTime": {
+                    "type": "string",
+                    "description": "The time that the version was last modified."
+                  }
+                },
+                "required": [
+                  "name",
+                  "displayName",
+                  "versionNumber",
+                  "createTime",
+                  "lastModifiedTime"
+                ]
+              },
+              "relationships": {
+                "type": "object",
+                "properties": {
+                  "item": {
+                    "type": "object",
+                    "properties": {
+                      "data": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "description": "The URN of the resource."
+                          },
+                          "type": {
+                            "type": "string",
+                            "description": "The type of the resource."
+                          }
+                        },
+                        "required": []
+                      }
+                    },
+                    "required": []
+                  }
+                },
+                "required": []
+              }
+            },
+            "required": ["id", "type"]
+          }
+        },
+        "required": ["data"]
+      }
+    },
+    {
+      "id": "versions.getItem",
+      "method": "GET",
+      "path": "/data/v1/projects/{project_id}/versions/{version_id}/item",
+      "tag": "Versions",
+      "summary": "Get Item by Version",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "project_id": {
+            "type": "string",
+            "pattern": "^(?!\\.{1,2}$)[A-Za-z0-9._~:+?=&%-]+$",
+            "minLength": 1,
+            "description": "The unique identifier of a project. For BIM 360 or Forma Project IDs, prefix them with ``b.`` to convert them to a Data Management Project ID. For example, a BIM 360 or Forma Project ID of ``c8b0c73d-3ae9`` translates to a Data Management Project ID of ``b.c8b0c73d-3ae9``.",
+            "x-corsair-in": "path"
+          },
+          "version_id": {
+            "type": "string",
+            "pattern": "^(?!\\.{1,2}$)[A-Za-z0-9._~:+?=&%-]+$",
+            "minLength": 1,
+            "description": "Pass the raw version URN, including its ?version= suffix. The plugin encodes it for the path.",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["project_id", "version_id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": ["items"],
+                "description": "The type of the resource. Possible values are ``items``."
+              },
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "description": "The unique identifier of the item."
+              },
+              "attributes": {
+                "type": "object",
+                "properties": {
+                  "displayName": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "A human friendly name to identify the item. Note that for BIM 360 projects, this attribute is reserved for future releases and should not be used. Use a version's ``attributes.name`` for the file name."
+                  },
+                  "createTime": {
+                    "type": "string",
+                    "description": "The time that the resource was created at."
+                  },
+                  "lastModifiedTime": {
+                    "type": "string",
+                    "description": "The time that the version was last modified."
+                  },
+                  "lastModifiedTimeRollup": {
+                    "type": "string",
+                    "description": "The date and time the item or any of its child versions were last updated."
+                  },
+                  "hidden": {
+                    "type": "boolean",
+                    "description": "``true``: The file has been deleted. ``false``: The file has not been deleted."
+                  },
+                  "reserved": {
+                    "type": "boolean",
+                    "description": "``true``: The file is locked. ``false`` The file is not locked. **Note:** You can lock BIM 360 Project Files folder files and A360 files, but you cannot lock BIM 360 Plans Folder files."
+                  },
+                  "reservedTime": {
+                    "type": "string",
+                    "description": "The time the item was reserved in the following format: ``YYYY-MM-DDThh:mm:ss.sz``."
+                  },
+                  "pathInProject": {
+                    "type": "string",
+                    "description": "The relative path of the item starting from project’s root folder."
+                  }
+                },
+                "required": ["displayName", "createTime", "lastModifiedTime"]
+              },
+              "relationships": {
+                "type": "object",
+                "properties": {
+                  "parent": {
+                    "type": "object",
+                    "properties": {
+                      "data": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "description": "The URN of the resource."
+                          },
+                          "type": {
+                            "type": "string",
+                            "description": "The type of the resource."
+                          }
+                        },
+                        "required": []
+                      }
+                    },
+                    "required": []
+                  },
+                  "tip": {
+                    "type": "object",
+                    "properties": {
+                      "data": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "description": "The URN of the resource."
+                          },
+                          "type": {
+                            "type": "string",
+                            "description": "The type of the resource."
+                          }
+                        },
+                        "required": []
+                      }
+                    },
+                    "required": []
+                  }
+                },
+                "required": ["parent", "tip"]
+              }
+            },
+            "required": ["id", "type"]
+          }
+        },
+        "required": ["data"]
+      }
+    },
+    {
+      "id": "versions.getTip",
+      "method": "GET",
+      "path": "/data/v1/projects/{project_id}/items/{item_id}/tip",
+      "tag": "Items",
+      "summary": "Get Tip Version of an Item",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "project_id": {
+            "type": "string",
+            "pattern": "^(?!\\.{1,2}$)[A-Za-z0-9._~:+?=&%-]+$",
+            "minLength": 1,
+            "description": "The unique identifier of a project. For BIM 360 or Forma Project IDs, prefix them with ``b.`` to convert them to a Data Management Project ID. For example, a BIM 360 or Forma Project ID of ``c8b0c73d-3ae9`` translates to a Data Management Project ID of ``b.c8b0c73d-3ae9``.",
+            "x-corsair-in": "path"
+          },
+          "item_id": {
+            "type": "string",
+            "pattern": "^(?!\\.{1,2}$)[A-Za-z0-9._~:+?=&%-]+$",
+            "minLength": 1,
+            "description": "The unique identifier of an item.",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["project_id", "item_id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": ["versions"],
+                "description": "The type of the resource. Possible values are ``versions``."
+              },
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "description": "URN of the version object."
+              },
+              "attributes": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "The file name to be used when synced to local disk."
+                  },
+                  "displayName": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "A human friendly name to identify the version. Note that for BIM 360 projects, this field is reserved for future releases and should not be used. Use a version's ``attributes.name`` for the file name."
+                  },
+                  "mimeType": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "The MIME type of the content of the version."
+                  },
+                  "versionNumber": {
+                    "type": "integer",
+                    "description": "Version number of this versioned file."
+                  },
+                  "fileType": {
+                    "type": "string",
+                    "description": "File type, only present if this version represents a file."
+                  },
+                  "storageSize": {
+                    "type": "integer",
+                    "description": "File size in bytes, only present if this version represents a file."
+                  },
+                  "createTime": {
+                    "type": "string",
+                    "description": "The time that the resource was created at."
+                  },
+                  "lastModifiedTime": {
+                    "type": "string",
+                    "description": "The time that the version was last modified."
+                  }
+                },
+                "required": [
+                  "name",
+                  "displayName",
+                  "versionNumber",
+                  "createTime",
+                  "lastModifiedTime"
+                ]
+              },
+              "relationships": {
+                "type": "object",
+                "properties": {
+                  "item": {
+                    "type": "object",
+                    "properties": {
+                      "data": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "description": "The URN of the resource."
+                          },
+                          "type": {
+                            "type": "string",
+                            "description": "The type of the resource."
+                          }
+                        },
+                        "required": []
+                      }
+                    },
+                    "required": []
+                  }
+                },
+                "required": []
+              }
+            },
+            "required": ["id", "type"]
+          }
+        },
+        "required": ["data"]
+      }
+    },
+    {
+      "id": "versions.list",
+      "method": "GET",
+      "path": "/data/v1/projects/{project_id}/items/{item_id}/versions",
+      "tag": "Items",
+      "summary": "List all Versions of an Item",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "project_id": {
+            "type": "string",
+            "pattern": "^(?!\\.{1,2}$)[A-Za-z0-9._~:+?=&%-]+$",
+            "minLength": 1,
+            "description": "The unique identifier of a project. For BIM 360 or Forma Project IDs, prefix them with ``b.`` to convert them to a Data Management Project ID. For example, a BIM 360 or Forma Project ID of ``c8b0c73d-3ae9`` translates to a Data Management Project ID of ``b.c8b0c73d-3ae9``.",
+            "x-corsair-in": "path"
+          },
+          "item_id": {
+            "type": "string",
+            "pattern": "^(?!\\.{1,2}$)[A-Za-z0-9._~:+?=&%-]+$",
+            "minLength": 1,
+            "description": "The unique identifier of an item.",
+            "x-corsair-in": "path"
+          },
+          "pageNumber": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Specifies what page to return. Page numbers are 0-based (the first page is page 0).",
+            "x-corsair-in": "query"
+          },
+          "pageLimit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "description": "Specifies the maximum number of elements to return in the page. The default value is 200. The min value is 1. The max value is 200.",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["project_id", "item_id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "minItems": 1,
+            "description": "An array of objects, where each object represents a version.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "enum": ["versions"],
+                  "description": "The type of the resource. Possible values are ``versions``."
+                },
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "URN of the version object."
+                },
+                "attributes": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "The file name to be used when synced to local disk."
+                    },
+                    "displayName": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "A human friendly name to identify the version. Note that for BIM 360 projects, this field is reserved for future releases and should not be used. Use a version's ``attributes.name`` for the file name."
+                    },
+                    "mimeType": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "The MIME type of the content of the version."
+                    },
+                    "versionNumber": {
+                      "type": "integer",
+                      "description": "Version number of this versioned file."
+                    },
+                    "fileType": {
+                      "type": "string",
+                      "description": "File type, only present if this version represents a file."
+                    },
+                    "storageSize": {
+                      "type": "integer",
+                      "description": "File size in bytes, only present if this version represents a file."
+                    },
+                    "createTime": {
+                      "type": "string",
+                      "description": "The time that the resource was created at."
+                    },
+                    "lastModifiedTime": {
+                      "type": "string",
+                      "description": "The time that the version was last modified."
+                    }
+                  },
+                  "required": [
+                    "name",
+                    "displayName",
+                    "versionNumber",
+                    "createTime",
+                    "lastModifiedTime"
+                  ]
+                },
+                "relationships": {
+                  "type": "object",
+                  "properties": {
+                    "item": {
+                      "type": "object",
+                      "properties": {
+                        "data": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "description": "The URN of the resource."
+                            },
+                            "type": {
+                              "type": "string",
+                              "description": "The type of the resource."
+                            }
+                          },
+                          "required": []
+                        }
+                      },
+                      "required": []
+                    }
+                  },
+                  "required": []
+                }
+              },
+              "required": ["id", "type"]
+            }
+          },
+          "links": {
+            "type": "object",
+            "properties": {
+              "next": {
+                "type": "object",
+                "nullable": true,
+                "properties": {
+                  "href": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": ["data"]
+      }
+    }
+  ],
+  "definitions": {}
+}

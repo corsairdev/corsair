@@ -1,0 +1,236 @@
+---
+title: "Glean API: Usage Limits"
+sidebarTitle: "Usage Limits"
+description: "Glean API reference for Usage Limits: 1 `glean.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Glean API reference](/plugins/glean/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## evaluate
+
+`usageLimits.evaluate`
+
+Evaluate the effective usage limits for a target and period and return the current decision (AVAILABLE, WARNING, or BLOCKED) based on accrued usage. Requires usage:evaluate, without workspace billing permission. Omit target identity to evaluate the caller, while supplying target.client_id. An explicit USER identifies the caller by canonical ID, known alias ID, email, or known alias email; every supplied field must identify the caller. An explicit AGENT requires current owner/editor or applicable global agent-edit permission; disabled agents remain eligible. Subagents, other users, ORGANIZATION, and default targets are forbidden on this route, even for billing administrators. Missing, inaccessible, and subagent targets return the same 403 insufficient_permissions. An explicit target.client_id selects the Glean or external spend client; it is never inferred from the caller. Agent evaluation reports aggregate agent usage, not the caller's personal slice or a complete run preflight. Returns only the target's own policies, such as user, default, department, IdP-group, and agent limits, with their values, used counters, decisions, and headroom; USD and credits have separate effective_limits. Shared budgets, such as the selected client's organization limit, are never itemized and never contribute values, counters, warnings, or headroom; a reached shared hard limit still makes decision BLOCKED and adds a decision_causes entry with budget_scope SHARED and its source_type. The response is the same for every caller, including billing administrators. IDP_GROUP sources always have is_identity_restricted true and no idp_group_id. Use the administrative route for shared-budget details. Evaluation reports configured-budget status even when runtime enforcement switches are off; it does not perform request admission, model eligibility, or agent-run preflight checks. This operation uses the Glean Platform beta API.
+
+**Risk:** `read`
+
+```ts
+await corsair.glean.api.usageLimits.evaluate({
+	target: { client_id: 'glean' },
+	period: { type: 'RECURRING_CALENDAR_MONTH' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `target` | `object` | Yes | Explicit spend-client context. Omit type and identity fields to evaluate the authenticated user. USER may also omit identity fields to select self. |
+| `period` | `object` | Yes | Period over which usage is counted for a limit. |
+
+<AccordionGroup>
+<Accordion title="target full type">
+
+```text
+{
+  type?: ORGANIZATION | DEFAULT_USER | DEFAULT_AGENT | USER | AGENT | IDP_GROUP | DEPARTMENT,
+  client_id: string,
+  user_id?: string,
+  email?: string,
+  agent_id?: string
+}
+```
+</Accordion>
+
+<Accordion title="period full type">
+
+```text
+{
+  type: RECURRING_CALENDAR_MONTH
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `target` | `object \| null` | No | Population governed by a usage limit. A target identifies policy, not access. Administrative operations require their dedicated scope and billing permissions. Non-admin evaluation accepts the authenticated USER or an AGENT the caller currently has permission to edit. Billing permission does not widen this route. Organization and user limits are scoped to a spend client; agent limits remain aggregate. Subagents cannot be configured or evaluated independently because nested spend can be attributed to the top-level agent. Reset can still remove existing subagent rules. A USER target is identified by user_id, email, or both; email is resolved to the canonical user_id, which responses always return. |
+| `period` | `object \| null` | No | Period over which usage is counted for a limit. |
+| `restrictions` | `object[] \| null` | No | Active restrictions, combined by intersection. Empty when unrestricted. |
+| `applicable_policy_count` | `number \| null` | No | Number of applicable configured policies returned in evaluated_limits, including UNLIMITED policies. Zero explicitly means no returned policy matched, not an unlimited configured rule. Non-admin evaluation excludes shared budgets. Included even when zero. |
+| `aggregate_usage` | `object \| null` | No | Existing clientless AGENT counter usage in the current UTC calendar month, independent of agent/default policies and the selected spend client. This records aggregate attribution, not certified run lineage or exact app usage. Counter failures omit aggregate_usage, never fabricate zero amounts. |
+| `used_by_unit` | `object[] \| null` | No | Live accrued usage for exactly the normalized USER or ORGANIZATION and selected app in the current UTC calendar month. When present, contains USD then CREDITS, including zero amounts and when no policy applies. AGENT omits this field until exact per-app counters are ready; existing agent policy evaluation, usage, headroom and decisions remain available. Also omitted when the counters are unavailable. Absence is unknown, not zero or relabeled aggregate usage. This field is not a sum of policy counters or workspace constraints. |
+| `decision` | `string \| null` | No | Configured-budget status for the target, independent of runtime admission switches. |
+| `decision_causes` | `object[] \| null` | No | Categories of limit that make decision WARNING or BLOCKED, BLOCKED causes first. Empty exactly when decision is AVAILABLE. Each distinct decision, budget_scope, and source_type appears once. A SHARED cause with decision BLOCKED means usage is unavailable even when effective_limits shows remaining headroom. Causes never include amounts, usage, thresholds, or pool identities. Non-admin evaluation reports SHARED causes only when they are BLOCKED. |
+| `effective_limits` | `object[] \| null` | No | Tightest visible remaining budget per finite unit, ordered USD then CREDITS. remaining is headroom after accrued usage and approved one-period grants, not a configured cap. Units are never combined or converted. When no visible finite policy applies, contains a single UNLIMITED entry without remaining, unit, or enforcement, including when applicable_policy_count is zero. Covers only returned evaluated_limits, so non-admin headroom excludes shared budgets and is not evidence that they are unlimited or available. This configured-budget result is not a runtime admission guarantee. |
+| `evaluated_limits` | `object[] \| null` | No | Per-rule evaluation details; non-admin evaluation omits shared budgets. |
+| `evaluated_at` | `string \| null` | No | ISO 8601 timestamp of when usage counters were read. |
+| `request_id` | `string \| null` | No | Request identifier for correlating this response. |
+
+<AccordionGroup>
+<Accordion title="target full type">
+
+```text
+{
+  type?: string | null,
+  client_id?: string | null,
+  user_id?: string | null,
+  email?: string | null,
+  agent_id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="period full type">
+
+```text
+{
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="restrictions full type">
+
+```text
+{
+  type?: string | null,
+  allow?: {
+    models?: string[] | null
+  } | null,
+  source?: {
+    type?: string | null,
+    client_id?: string | null,
+    user_id?: string | null,
+    email?: string | null,
+    agent_id?: string | null,
+    idp_group_id?: string | null,
+    department_name?: string | null,
+    is_identity_restricted?: boolean | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="aggregate_usage full type">
+
+```text
+{
+  used_by_unit?: {
+    used?: string | null,
+    unit?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="used_by_unit full type">
+
+```text
+{
+  used?: string | null,
+  unit?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="decision_causes full type">
+
+```text
+{
+  decision?: string | null,
+  budget_scope?: string | null,
+  source_type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="effective_limits full type">
+
+```text
+{
+  mode?: string | null,
+  remaining?: string | null,
+  unit?: string | null,
+  enforcement?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="evaluated_limits full type">
+
+```text
+{
+  target?: {
+    type?: string | null,
+    client_id?: string | null,
+    user_id?: string | null,
+    email?: string | null,
+    agent_id?: string | null,
+    idp_group_id?: string | null,
+    department_name?: string | null,
+    is_identity_restricted?: boolean | null
+  } | null,
+  period?: {
+    type?: string | null
+  } | null,
+  active_actions?: {
+    type?: string | null,
+    at_percent?: number | null,
+    allow?: {
+      models?: string[] | null
+    } | null,
+    inherited_from?: {
+      type?: string | null,
+      client_id?: string | null,
+      user_id?: string | null,
+      email?: string | null,
+      agent_id?: string | null,
+      idp_group_id?: string | null,
+      department_name?: string | null,
+      is_identity_restricted?: boolean | null
+    } | null
+  }[] | null,
+  next_action?: {
+    type?: string | null,
+    at_percent?: number | null,
+    allow?: {
+      models?: string[] | null
+    } | null,
+    inherited_from?: {
+      type?: string | null,
+      client_id?: string | null,
+      user_id?: string | null,
+      email?: string | null,
+      agent_id?: string | null,
+      idp_group_id?: string | null,
+      department_name?: string | null,
+      is_identity_restricted?: boolean | null
+    } | null
+  } | null,
+  value?: {
+    mode?: string | null,
+    amount?: string | null,
+    unit?: string | null,
+    enforcement?: string | null
+  } | null,
+  used?: string | null,
+  used_unit?: string | null,
+  current_period_amount?: string | null,
+  remaining?: string | null,
+  decision?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

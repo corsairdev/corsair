@@ -1,0 +1,328 @@
+---
+title: "Paycor API: Employee Deductions"
+sidebarTitle: "Employee Deductions"
+description: "Paycor API reference for Employee Deductions: 4 `paycor.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Paycor API reference](/plugins/paycor/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`employeeDeductions.create`
+
+Tip: first call "Get Legal Entity Deductions by Legal Entity ID" to get the valid Deduction Codes Data Access: Add Employee Deduction.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.paycor.api.employeeDeductions.create({
+	employeeId: 'b706c508-b0a6-0000-0000-000050ea0300',
+	code: 'Pension',
+	frequency: 'FirstPayPeriodOfMonth',
+	includeInPay: 'AllPay',
+	calculateStart: '2021-11-01T00:00:00Z',
+	calculateUntil: '2021-11-01T00:00:00Z',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `string` | Yes | ID of an Employee for whom you want to add the deduction |
+| `code` | `string` | Yes | Unique deduction code set at the legal entity or tenant level. |
+| `onHold` | `boolean` | No | Specifies whether the deduction should be deducted in a paycheck. |
+| `frequency` | `EveryPayPeriod \| FirstPayPeriodOfMonth \| SecondPayPeriodOfMonth \| ThirdPayPeriodOfMonth \| FourthPayPeriodOfMonth \| EveryNotThirdNotFifth \| FirstAndThirdPayPeriod \| SecondAndFourthPayPeriod \| LastPayPeriod \| SpecialOccurrence \| FirstAndSecondPayPeriod` | No | Enumeration of valid Pay Frequency values. |
+| `includeInPay` | `AddtlPayOnly \| AllPay \| RegularOnly` | No | Enumeration of valid IncludeInPay values indicating which pay run to include an Earning or Deduction. |
+| `calculateStart` | `string \| null` | No | The date when the employee deduction will start calculating. The deduction code will calculate for the entire pay period that contains this date. |
+| `calculateUntil` | `string \| null` | No | This deduction will not calculate if the date entered is prior to the period start date for the payrun or the Calculate property is not set to True. |
+| `amountData` | `object[] \| null` | No | Specifies the rate and amount for the employee deduction. |
+| `limits` | `object[] \| null` | No | Specifies the limit for the employee deduction. |
+
+<AccordionGroup>
+<Accordion title="amountData full type">
+
+```text
+{
+  rate?: number | null,
+  amount?: number | null,
+  effectiveStartDate: string,
+  effectiveEndDate?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="limits full type">
+
+```text
+{
+  frequency?: YearToDate | QuarterToDate | MonthToDate | PerPay,
+  maxAmount?: number | null,
+  totalToWithhold?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  resourceUrl?: {
+    id?: string | null | null,
+    url?: string | null | null
+  } | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`employeeDeductions.get`
+
+View Employee Deduction Information.
+
+**Risk:** `read`
+
+```ts
+await corsair.paycor.api.employeeDeductions.get({ employeeId: 'b706c508-b0a6-0000-0000-000050ea0300', employeeDeductionId: '89610735-e570-0000-0000-000066000000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `string` | Yes | ID of an Employee for whom you want to get the deduction. |
+| `employeeDeductionId` | `string` | Yes | ID of the Employee Deduction you want to get. |
+| `include` | `(All \| AmountData)[] \| null` | No | Options to include more data: All, AmountData Data Access required AmountData = View Employee Deduction Amounts |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  code?: string | null | null,
+  description?: string | null | null,
+  type?: string | null,
+  frequency?: string | null,
+  includeInPay?: string | null,
+  onHold?: boolean | null,
+  effectiveStartDate?: string | null | null,
+  effectiveEndDate?: string | null | null,
+  amountData?: {
+    id?: string | null,
+    rate?: number | null | null,
+    amount?: number | null | null,
+    factor?: number | null | null,
+    effectiveStartDate?: string | null,
+    effectiveEndDate?: string | null | null
+  }[] | null | null,
+  limits?: {
+    id?: string | null | null,
+    frequency?: string | null,
+    maxAmount?: number | null | null,
+    totalToWithhold?: number | null | null,
+    level?: string | null | null
+  }[] | null | null,
+  employee?: {
+    id?: string | null | null,
+    url?: string | null | null
+  } | null | null,
+  legalEntityDeduction?: {
+    id?: string | null | null,
+    url?: string | null | null
+  } | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`employeeDeductions.list`
+
+View Employee Deductions Information. Pass the response continuationToken to fetch the next page.
+
+**Risk:** `read`
+
+```ts
+await corsair.paycor.api.employeeDeductions.list({ employeeId: 'b706c508-b0a6-0000-0000-000050ea0300' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `string` | Yes | ID of the employee for whom you want to get the deductions |
+| `include` | `(All \| AmountData)[] \| null` | No | Options to include more data: All, AmountData Data Access required AmountData = View Employee Deductions Amounts |
+| `continuationToken` | `string \| null` | No | Token to get the next set of employee earnings |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  hasMoreResults?: boolean | null,
+  continuationToken?: string | null | null,
+  additionalResultsUrl?: string | null | null,
+  records?: {
+    id?: string | null,
+    code?: string | null | null,
+    description?: string | null | null,
+    type?: string | null,
+    frequency?: string | null,
+    includeInPay?: string | null,
+    onHold?: boolean | null,
+    effectiveStartDate?: string | null | null,
+    effectiveEndDate?: string | null | null,
+    amountData?: {
+      id?: string | null,
+      rate?: number | null | null,
+      amount?: number | null | null,
+      factor?: number | null | null,
+      effectiveStartDate?: string | null,
+      effectiveEndDate?: string | null | null
+    }[] | null | null,
+    limits?: {
+      id?: string | null | null,
+      frequency?: string | null,
+      maxAmount?: number | null | null,
+      totalToWithhold?: number | null | null,
+      level?: string | null | null
+    }[] | null | null,
+    employee?: {
+      id?: string | null | null,
+      url?: string | null | null
+    } | null | null,
+    legalEntityDeduction?: {
+      id?: string | null | null,
+      url?: string | null | null
+    } | null | null
+  }[] | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`employeeDeductions.update`
+
+Update Employee Deduction.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.paycor.api.employeeDeductions.update({
+	employeeId: 'b706c508-b0a6-0000-0000-000050ea0300',
+	id: '89610735-e570-0000-0000-000066000000',
+	includeInPay: 'AllPay',
+	frequency: 'EveryPayPeriod',
+	calculateStart: '2021-11-01T00:00:00Z',
+	calculateUntil: '2021-11-01T00:00:00Z',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `string` | Yes | ID of an Employee that has the Deduction you wish to update |
+| `id` | `string` | Yes | The unique identifier of this employee deduction generated in Paycor's system. Used as the Key for Update (PUT) endpoint. |
+| `includeInPay` | `AddtlPayOnly \| AllPay \| RegularOnly \| null` | No | Enumeration of valid IncludeInPay values indicating which pay run to include an Earning or Deduction. |
+| `frequency` | `EveryPayPeriod \| FirstPayPeriodOfMonth \| SecondPayPeriodOfMonth \| ThirdPayPeriodOfMonth \| FourthPayPeriodOfMonth \| EveryNotThirdNotFifth \| FirstAndThirdPayPeriod \| SecondAndFourthPayPeriod \| LastPayPeriod \| SpecialOccurrence \| FirstAndSecondPayPeriod \| null` | No | Enumeration of valid Pay Frequency values. |
+| `onHold` | `boolean \| null` | No | Specifies whether the deduction should be deducted in a paycheck. Required, defaults to false (meaning it should be deducted). |
+| `calculateStart` | `string \| null` | No | The date when the employee deduction will start calculating. The deduction code will calculate for the entire pay period that contains this date. |
+| `calculateUntil` | `string \| null` | No | This deduction will not calculate if the date entered is prior to the period start date for the payrun or the Calculate property is not set to True |
+| `amountData` | `object[] \| null` | No | Specifies the rate and amount for the employee deduction. |
+| `limits` | `object[] \| null` | No | Specifies the limit for the employee deduction. |
+
+<AccordionGroup>
+<Accordion title="amountData full type">
+
+```text
+{
+  rate?: number | null,
+  amount?: number | null,
+  effectiveStartDate: string,
+  effectiveEndDate?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="limits full type">
+
+```text
+{
+  id?: string | null,
+  frequency?: YearToDate | QuarterToDate | MonthToDate | PerPay,
+  maxAmount?: number | null,
+  totalToWithhold?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  resourceUrl?: {
+    id?: string | null | null,
+    url?: string | null | null
+  } | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

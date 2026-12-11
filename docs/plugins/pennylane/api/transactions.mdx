@@ -1,0 +1,553 @@
+---
+title: "Pennylane API: Transactions"
+sidebarTitle: "Transactions"
+description: "Pennylane API reference for Transactions: 6 `pennylane.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Pennylane API reference](/plugins/pennylane/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`transactions.create`
+
+Create a banking transaction.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pennylane.api.transactions.create({
+	bank_account_id: 42,
+	label: 'test label',
+	date: '2025-07-30',
+	amount: '120.00',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `string` | No | Numeric ID of the company to act on. Required when authenticating with a firm token. Ignored when the token is already bound to a company. |
+| `bank_account_id` | `number` | Yes | The bank account where the transaction is registered |
+| `label` | `string` | Yes | Transaction label |
+| `date` | `string` | Yes | Transaction date |
+| `amount` | `string` | Yes | Transaction amount |
+| `fee` | `string` | No | Transaction fee |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Transaction identifier |
+| `label` | `string \| null \| null` | No | — |
+| `attachment_required` | `boolean \| null` | No | When `true`, the transaction need to be justified and matched with an invoice |
+| `date` | `string \| null` | No | — |
+| `outstanding_balance` | `string \| null \| null` | No | This is the balance of the transaction after it has been processed. |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `archived_at` | `string \| null \| null` | No | — |
+| `currency` | `string \| string \| null \| null` | No | — |
+| `currency_amount` | `string \| null` | No | Amount in the currency of the transaction. |
+| `amount` | `string \| null` | No | Transaction amount in euros. If the currency is euro, `currency_amount` and `amount` are identical. |
+| `currency_fee` | `string \| null \| null` | No | Fee in the currency of the transaction. |
+| `fee` | `string \| null \| null` | No | Transaction fee in euros. If the currency is euro, `currency_fee` and `fee` are identical. |
+| `journal` | `object \| null` | No | — |
+| `bank_account` | `object \| null` | No | — |
+| `pro_account_expense` | `object \| null` | No | — |
+| `customer` | `object \| null` | No | — |
+| `supplier` | `object \| null` | No | — |
+| `categories` | `object[] \| null` | No | — |
+| `matched_invoices` | `object \| null` | No | — |
+| `interbank_code` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="journal full type">
+
+```text
+{
+  id?: number | null,
+  url?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="bank_account full type">
+
+```text
+{
+  id?: number | null,
+  url?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="pro_account_expense full type">
+
+```text
+{
+  employee?: {
+    id?: number | null,
+    first_name?: string | null,
+    last_name?: string | null
+  } | null | null,
+  card_masked_number?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="customer full type">
+
+```text
+{
+  id?: number | null,
+  url?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="supplier full type">
+
+```text
+{
+  id?: number | null,
+  url?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="categories full type">
+
+```text
+{
+  id?: number | null,
+  label?: string | null,
+  weight?: string | null,
+  category_group?: {
+    id?: number | null
+  } | null,
+  analytical_code?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="matched_invoices full type">
+
+```text
+{
+  url?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`transactions.get`
+
+Retrieve a transaction. Only booked transactions that are not archived can be retrieved. A transaction that is not booked (for example a pending Pro Account card payment or transfer) or that is archived returns a `404`.
+
+**Risk:** `read`
+
+```ts
+await corsair.pennylane.api.transactions.get({ id: 123 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `companyId` | `string` | No | Numeric ID of the company to act on. Required when authenticating with a firm token. Ignored when the token is already bound to a company. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Transaction identifier |
+| `label` | `string \| null \| null` | No | — |
+| `attachment_required` | `boolean \| null` | No | When `true`, the transaction need to be justified and matched with an invoice |
+| `date` | `string \| null` | No | — |
+| `outstanding_balance` | `string \| null \| null` | No | This is the balance of the transaction after it has been processed. |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `archived_at` | `string \| null \| null` | No | — |
+| `currency` | `string \| string \| null \| null` | No | — |
+| `currency_amount` | `string \| null` | No | Amount in the currency of the transaction. |
+| `amount` | `string \| null` | No | Transaction amount in euros. If the currency is euro, `currency_amount` and `amount` are identical. |
+| `currency_fee` | `string \| null \| null` | No | Fee in the currency of the transaction. |
+| `fee` | `string \| null \| null` | No | Transaction fee in euros. If the currency is euro, `currency_fee` and `fee` are identical. |
+| `journal` | `object \| null` | No | — |
+| `bank_account` | `object \| null` | No | — |
+| `pro_account_expense` | `object \| null` | No | — |
+| `customer` | `object \| null` | No | — |
+| `supplier` | `object \| null` | No | — |
+| `categories` | `object[] \| null` | No | — |
+| `matched_invoices` | `object \| null` | No | — |
+| `interbank_code` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="journal full type">
+
+```text
+{
+  id?: number | null,
+  url?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="bank_account full type">
+
+```text
+{
+  id?: number | null,
+  url?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="pro_account_expense full type">
+
+```text
+{
+  employee?: {
+    id?: number | null,
+    first_name?: string | null,
+    last_name?: string | null
+  } | null | null,
+  card_masked_number?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="customer full type">
+
+```text
+{
+  id?: number | null,
+  url?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="supplier full type">
+
+```text
+{
+  id?: number | null,
+  url?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="categories full type">
+
+```text
+{
+  id?: number | null,
+  label?: string | null,
+  weight?: string | null,
+  category_group?: {
+    id?: number | null
+  } | null,
+  analytical_code?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="matched_invoices full type">
+
+```text
+{
+  url?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`transactions.list`
+
+List transactions. Only booked transactions that are not archived are returned. A transaction that is not booked (for example a pending Pro Account card payment or transfer) or that is archived is not returned.
+
+**Risk:** `read`
+
+```ts
+await corsair.pennylane.api.transactions.list({ limit: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Cursor for pagination. Use this to fetch the next set of results. The cursor is an opaque string returned in the previous response's metadata. Leave empty for the first request. |
+| `limit` | `number` | No | Number of items to return per request. Defaults to 20 if not specified. Must be between 1 and 100. |
+| `filter` | `string` | No | You can choose to filter items on specific fields. Available fields and values: - `id`: `eq`, `not_eq`, `in`, `not_in` - `bank_account_id`: `eq`, `not_eq`, `in`, `not_in` - `journal_id`: `eq`, `not_eq`, `in`, `not_in` - `date`: `eq`, `not_eq`, `gt`, `lt`, `lteq`, `gteq` |
+| `sort` | `string` | No | You can choose to sort items on specific attributes Sort field may be prefixed with `-` for descending order. Example : `id` will sort by ascending order, `-id` will sort by descending order. Available fields : `id` |
+| `companyId` | `string` | No | Numeric ID of the company to act on. Required when authenticating with a firm token. Ignored when the token is already bound to a company. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `has_more` | `boolean \| null` | No | Indicates whether additional results are available beyond this set. Use this flag to determine if another request is needed. |
+| `next_cursor` | `string \| null \| null` | No | Cursor to retrieve the next set of results. Include this value in the cursor parameter of your next request to fetch subsequent items. A `null` `next_cursor` in the response indicates no further results. |
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  label?: string | null | null,
+  attachment_required?: boolean | null,
+  date?: string | null,
+  outstanding_balance?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  archived_at?: string | null | null,
+  currency?: string | string | null | null,
+  currency_amount?: string | null,
+  amount?: string | null,
+  currency_fee?: string | null | null,
+  fee?: string | null | null,
+  journal?: {
+    id?: number | null,
+    url?: string | null
+  } | null,
+  bank_account?: {
+    id?: number | null,
+    url?: string | null
+  } | null,
+  pro_account_expense?: {
+    employee?: {
+      id?: number | null,
+      first_name?: string | null,
+      last_name?: string | null
+    } | null | null,
+    card_masked_number?: string | null
+  } | null | null,
+  customer?: {
+    id?: number | null,
+    url?: string | null
+  } | null | null,
+  supplier?: {
+    id?: number | null,
+    url?: string | null
+  } | null | null,
+  categories?: {
+    id?: number | null,
+    label?: string | null,
+    weight?: string | null,
+    category_group?: {
+      id?: number | null
+    } | null,
+    analytical_code?: string | null | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  }[] | null,
+  matched_invoices?: {
+    url?: string | null
+  } | null,
+  interbank_code?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCategories
+
+`transactions.listCategories`
+
+List categories of a bank transaction. Only booked transactions that are not archived are available. A transaction that is not booked (for example a pending Pro Account card payment or transfer) or that is archived returns a `404`.
+
+**Risk:** `read`
+
+```ts
+await corsair.pennylane.api.transactions.listCategories({ transaction_id: 123, limit: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transaction_id` | `number` | Yes | — |
+| `cursor` | `string` | No | Cursor for pagination. Use this to fetch the next set of results. The cursor is an opaque string returned in the previous response's metadata. Leave empty for the first request. |
+| `limit` | `number` | No | Number of items to return per request. Defaults to 20 if not specified. Must be between 1 and 100. |
+| `companyId` | `string` | No | Numeric ID of the company to act on. Required when authenticating with a firm token. Ignored when the token is already bound to a company. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `has_more` | `boolean \| null` | No | Indicates whether additional results are available beyond this set. Use this flag to determine if another request is needed. |
+| `next_cursor` | `string \| null \| null` | No | Cursor to retrieve the next set of results. Include this value in the cursor parameter of your next request to fetch subsequent items. A `null` `next_cursor` in the response indicates no further results. |
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  label?: string | null,
+  weight?: string | null,
+  category_group?: {
+    id?: number | null
+  } | null,
+  analytical_code?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  ledger_account?: {
+    id?: number | null,
+    url?: string | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listMatchedInvoices
+
+`transactions.listMatchedInvoices`
+
+List invoices matched to a bank transaction. Only booked transactions that are not archived are available. A transaction that is not booked (for example a pending Pro Account card payment or transfer) or that is archived returns a `404`.
+
+**Risk:** `read`
+
+```ts
+await corsair.pennylane.api.transactions.listMatchedInvoices({ transaction_id: 123, limit: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transaction_id` | `number` | Yes | — |
+| `cursor` | `string` | No | Cursor for pagination. Use this to fetch the next set of results. The cursor is an opaque string returned in the previous response's metadata. Leave empty for the first request. |
+| `limit` | `number` | No | Number of items to return per request. Defaults to 20 if not specified. Must be between 1 and 100. |
+| `companyId` | `string` | No | Numeric ID of the company to act on. Required when authenticating with a firm token. Ignored when the token is already bound to a company. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `has_more` | `boolean \| null` | No | Indicates whether additional results are available beyond this set. Use this flag to determine if another request is needed. |
+| `next_cursor` | `string \| null \| null` | No | Cursor to retrieve the next set of results. Include this value in the cursor parameter of your next request to fetch subsequent items. A `null` `next_cursor` in the response indicates no further results. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  type?: string | null,
+  url?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateCategories
+
+`transactions.updateCategories`
+
+Update the categories of a transaction. You can pass categories that don't belong to the same category group. The sum of categories of a same group must equal `1`. In the following example, the two first categories belong to the same category group A, the sum of the weights is `1`. The third category belongs to a category group B, its weight is `1`. ``` [ { "id": 59, "weight": "0.5" }, // category group A { "id": 33, "weight": "0.5" }, // category group A { "id": 65, "weight": "1" } // category group B ] ``` Only booked transactions that are not archived can be categorized. Categorizing a transaction that is not booked or that is archived returns a `422`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pennylane.api.transactions.updateCategories({
+	transaction_id: 123,
+	data: [{ id: 426, weight: '0.6575' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transaction_id` | `number` | Yes | — |
+| `companyId` | `string` | No | Numeric ID of the company to act on. Required when authenticating with a firm token. Ignored when the token is already bound to a company. |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number,
+  weight: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  label?: string | null,
+  weight?: string | null,
+  category_group?: {
+    id?: number | null
+  } | null,
+  analytical_code?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  ledger_account?: {
+    id?: number | null,
+    url?: string | null
+  } | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

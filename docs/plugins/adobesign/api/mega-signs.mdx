@@ -1,0 +1,1844 @@
+---
+title: "Adobe Acrobat Sign API: Mega Signs"
+sidebarTitle: "Mega Signs"
+description: "Adobe Acrobat Sign API reference for Mega Signs: 25 `adobesign.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Adobe Acrobat Sign API reference](/plugins/adobesign/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`megaSigns.create`
+
+This is a primary endpoint which is used to create a new bulk send. A bulk send can be created using transientDocument, libraryDocument or a URL. You can create a bulk send in AUTHORING state to prepare the document before send or in IN_PROCESS to immediately send it. You can use the PUT/megaSigns/&#123;megaSignId&#125;/state endpoint to transition the state of bulk send. An allowed transition would follow the following sequence: AUTHORING-&gt;IN_PROCESS -&gt; CANCELLED. OAuth scope options include agreement_write. Sending can notify recipients and use transaction allowance, according to the requested state and account plan.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.adobesign.api.megaSigns.create({
+	childAgreementsInfo: {
+		fileInfo: { transientDocumentId: 'mock-transientDocumentId', fileType: 'CSV' },
+	},
+	fileInfos: [{}],
+	name: 'Partnership agreement',
+	signatureType: 'ESIGN',
+	state: 'AUTHORING',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiUser` | `string` | No | The userId or email of API caller using the account or group token in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. If it is not specified, then the caller is inferred from the token. |
+| `onBehalfOfUser` | `string` | No | The userId or email in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. of the user that has shared his/her account |
+| `groupId` | `string` | No | The unique identifier of the group to which the bulk send will belong to when it is created. If it is not provided during agreement creation the primary group of the creator will be used |
+| `childAgreementsInfo` | `object` | Yes | — |
+| `locale` | `string` | No | The locale associated with this agreement - specifies the language for the signing page and emails, for example en_US or fr_FR. If none specified, defaults to the language configured for the agreement sender |
+| `vaultingInfo` | `object` | No | — |
+| `securityOption` | `object` | No | — |
+| `postSignOption` | `object` | No | — |
+| `singlePdfDownloadSize` | `any` | No | Projected download size (MB) of the PDF document associated with each child agreement |
+| `ccs` | `object[]` | No | A list of one or more CCs that will be copied in the bulk send transaction. The CCs will each receive an email at the beginning of the transaction and also when the final document is signed. The email addresses will also receive a copy of the document, attached as a PDF file |
+| `isDocumentRetentionApplied` | `boolean` | No | Is document retention applied for this resource. If provided in POST or PUT, it will simply be ignored. |
+| `lastEventDate` | `string` | No | The date of the last event that occurred for this bulk send. Format would be yyyy-MM-dd'T'HH:mm:ssZ. For example, e.g 2016-02-25T18:46:19Z represents UTC time |
+| `senderEmail` | `string` | No | Email of agreement sender. Only provided in GET. Can not be provided in POST/PUT request. If provided in POST/PUT, it will be ignored |
+| `numChildren` | `number` | No | The total number of bulk send children associated with the bulk send parent. If provided in POST, it will be ignored. If modified in PUT, it will throw error MODIFYING_IMMUTABLE_FIELDS |
+| `id` | `string` | No | The unique identifier of bulk send |
+| `state` | `AUTHORING \| IN_PROCESS` | Yes | State of the bulk send |
+| `firstReminderDelay` | `number` | No | Integer which specifies the delay in hours before sending the first reminder. This is an optional field. The minimum value allowed is 1 hour and the maximum value can’t be more than the difference of agreement creation and expiry time of the agreement in hours. If this is not specified but the reminder frequency is specified, then the first reminder will be sent based on frequency. i.e. if the reminder is created with frequency specified as daily, the firstReminderDelay will be 24 hours. Cannot be updated in a PUT |
+| `signatureType` | `ESIGN \| WRITTEN` | Yes | Specifies the type of signature you would like to request - written or e-signature. The possible values are ESIGN : Agreement needs to be signed electronically , WRITTEN : Agreement will be signed using handwritten signature and signed document will be uploaded into the system |
+| `externalId` | `object` | No | — |
+| `message` | `string` | No | An optional message to the participants, describing what is being sent or why their signature is required |
+| `reminderFrequency` | `DAILY_UNTIL_SIGNED \| WEEKDAILY_UNTIL_SIGNED \| EVERY_OTHER_DAY_UNTIL_SIGNED \| EVERY_THIRD_DAY_UNTIL_SIGNED \| EVERY_FIFTH_DAY_UNTIL_SIGNED \| WEEKLY_UNTIL_SIGNED` | No | Optional parameter that sets how often you want to send reminders to the participants. If it is not specified, the default frequency set for the account will be used |
+| `redirectOptions` | `object[]` | No | Enhanced redirect information for the specific page the user will be taken to after completing the signing process. redirectOptions should not be provided in offline agreement creation. Note - A query parameter agreementStatus=declined will be automatically appended to the redirect URL when a participant declines the agreement |
+| `createdDate` | `string` | No | Date when bulk send was created. Format would be yyyy-MM-dd'T'HH:mm:ssZ. For example, e.g 2016-02-25T18:46:19Z represents UTC time |
+| `participantSetsInfo` | `object[]` | No | Information about the bulk send participants set. |
+| `expirationTime` | `string` | No | Time after which Agreement expires and needs to be signed before it. Format should be yyyy-MM-dd'T'HH:mm:ssZ. For example, e.g 2016-02-25T18:46:19Z represents UTC time. Should not be provided in offline agreement creation. Agreements in DRAFT and AUTHORING status do not expire. The expiration count down starts when agreement is sent. |
+| `name` | `string` | Yes | The name of the agreement that will be used to identify it, in emails, website and other places |
+| `fileInfos` | `object[]` | Yes | A list of one or more files (or references to files) that will be sent out for signature. If more than one file is provided, they will be combined into one PDF before being sent out. Note: Only one of the four parameters in every FileInfo object must be specified |
+| `status` | `AUTHORING \| IN_PROCESS \| CANCELLED \| COMPLETED \| EXPIRED \| PREFILL` | No | Status of the bulk send |
+
+<AccordionGroup>
+<Accordion title="childAgreementsInfo full type">
+
+```text
+{
+  fileInfo: {
+    transientDocumentId: string,
+    fileType: CSV,
+    childAgreementsInfoFileId?: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="vaultingInfo full type">
+
+```text
+{
+  enabled?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="securityOption full type">
+
+```text
+{
+  externalAuthenticationMethod: NONE | KBA | PASSWORD | ADOBE_SIGN,
+  contentProtectionPreference?: {
+    external?: ENABLE | DISABLE,
+    internal?: ENABLE | DISABLE
+  },
+  internalAuthenticationMethod: NONE | KBA | PASSWORD | ADOBE_SIGN,
+  externalPassword?: string,
+  internalPassword?: string,
+  openPassword?: string
+}
+```
+</Accordion>
+
+<Accordion title="postSignOption full type">
+
+```text
+{
+  redirectUrl?: string,
+  redirectDelay?: number
+}
+```
+</Accordion>
+
+<Accordion title="ccs full type">
+
+```text
+{
+  email?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="externalId full type">
+
+```text
+{
+  id?: string
+}
+```
+</Accordion>
+
+<Accordion title="redirectOptions full type">
+
+```text
+{
+  delay?: number,
+  action: DECLINED,
+  url: string
+}[]
+```
+</Accordion>
+
+<Accordion title="participantSetsInfo full type">
+
+```text
+{
+  membersInfo?: {
+    email: string
+  }[],
+  role: SIGNER | APPROVER | FORM_FILLER | ACCEPTOR | CERTIFIED_RECIPIENT,
+  bulkInfo?: {
+    source: FILE
+  },
+  order: number
+}[]
+```
+</Accordion>
+
+<Accordion title="fileInfos full type">
+
+```text
+{
+  notarize?: boolean,
+  transientDocumentId?: string,
+  libraryDocumentId?: string,
+  urlFileInfo?: {
+    name: string,
+    mimeType: string,
+    url: string
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createReminders
+
+`megaSigns.createReminders`
+
+Creates a reminder on the specified participants of the bulk send parent in Acrobat Sign. OAuth scope options include agreement_write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.adobesign.api.megaSigns.createReminders({
+	megaSignId: 'mock-megaSignId',
+	recipientParticipantIds: ['example'],
+	status: 'ACTIVE',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiUser` | `string` | No | The userId or email of API caller using the account or group token in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. If it is not specified, then the caller is inferred from the token. |
+| `onBehalfOfUser` | `string` | No | The userId or email in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. of the user that has shared his/her account |
+| `megaSignId` | `string` | Yes | The identifier of the bulk send parent agreement, as returned by the bulk send creation API or retrieved from the API to fetch the bulk send agreements |
+| `note` | `string` | No | An optional message sent to the recipients, describing why their participation is required |
+| `lastSentDate` | `string` | No | The date when the reminder was last sent. Only provided in GET. Cannot be provided in POST request. If provided in POST, it will be ignored. Cannot be updated in a PUT. Format would be yyyy-MM-dd'T'HH:mm:ssZ. For example, e.g 2016-02-25T18:46:19Z represents UTC time |
+| `nextSentDate` | `string` | No | The date when the reminder is scheduled to be sent next. When provided in POST request, frequency needs to be ONCE (or not specified), startReminderCounterFrom needs to be REMINDER_CREATION (or not specified) and firstReminderDelay needs to be 0 (or not specified). Cannot be updated in a PUT. Format would be yyyy-MM-dd'T'HH:mm:ssZ. For example, e.g 2016-02-25T18:46:19Z represents UTC time |
+| `reminderId` | `string` | No | An identifier of the reminder resource created on the server. If provided in POST or PUT, it will be ignored |
+| `firstReminderDelay` | `number` | No | Integer which specifies the delay in hours before sending the first reminder. This is an optional field. The minimum value allowed is 1 hour and the maximum value can’t be more than the difference of agreement creation and expiry time of the agreement in hours. If this is not specified but the reminder frequency is specified, then the first reminder will be sent based on frequency. i.e. if the reminder is created with frequency specified as daily, the firstReminderDelay will be 24 hours. Cannot be updated in a PUT |
+| `recipientParticipantIds` | `string[]` | Yes | A list of one or more participant IDs that the reminder should be sent to. These must be sharees or cc's on the bulk send. In order to remind any other participant who has not signed, use the allUnsigned boolean parameter. |
+| `startReminderCounterFrom` | `AGREEMENT_AVAILABILITY \| REMINDER_CREATION` | No | Reminder can be sent based on when the agreement becomes available or when the reminder is created AGREEMENT_AVAILABILITY: If the agreement is not available to the participant at the time of reminder creation, the reminder will be sent for the first time, only when the agreement becomes available to the participant taking the firstReminderDelay into account. Subsequent reminders will be sent based on the frequency specified. If the agreement is already available to the participant at the time of reminder creation, the first reminder will be sent after the delay specified by firstReminderDelay from the reminder creation time. REMINDER_CREATION: The first reminder will be sent after the delay specified by firstReminderDelay from the reminder creation time only if the agreement is available at that time. Subsequent reminders will be triggered based on the frequency specified and will be sent only if the agreement is available at that time. For agreements in authoring state, creating reminder with startReminderCounterFrom as REMINDER_CREATION is not allowed. Note : If firstReminderDelay, frequency and startReminderCounterFrom fields are not specified in POST, reminder will be sent right now if the agreement is available. If agreement is not available, an error will be thrown. Cannot be updated in a PUT |
+| `allUnsigned` | `boolean` | No | If true, set a reminder on all participants (non-CCs and non-sharees) that still need to sign the bulk send agreement |
+| `frequency` | `DAILY_UNTIL_SIGNED \| WEEKDAILY_UNTIL_SIGNED \| EVERY_OTHER_DAY_UNTIL_SIGNED \| EVERY_THIRD_DAY_UNTIL_SIGNED \| EVERY_FIFTH_DAY_UNTIL_SIGNED \| WEEKLY_UNTIL_SIGNED \| ONCE` | No | The frequency at which reminder will be sent until the agreement is completed. If frequency is not provided, the reminder will be sent once (if the agreement is available at the specified time) with the delay based on the firstReminderDelay field and will never repeat again. If the agreement is not available at that time, reminder will not be sent. Cannot be updated in a PUT |
+| `status` | `ACTIVE \| CANCELED \| COMPLETE` | Yes | Current status of the reminder. The only valid update in a PUT is from ACTIVE to CANCELED. Must be provided as ACTIVE in a POST. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  disabledRecipients?: string[] | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## downloadChildAgreementsInfo
+
+`megaSigns.downloadChildAgreementsInfo`
+
+CSV file stream containing form data information. OAuth scope options include agreement_read.
+
+**Risk:** `read`
+
+```ts
+await corsair.adobesign.api.megaSigns.downloadChildAgreementsInfo({ megaSignId: 'mock-megaSignId', childAgreementsInfoFileId: 'mock-childAgreementsInfoFileId' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiUser` | `string` | No | The userId or email of API caller using the account or group token in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. If it is not specified, then the caller is inferred from the token. |
+| `onBehalfOfUser` | `string` | No | The userId or email in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. of the user that has shared his/her account |
+| `ifNoneMatch` | `string` | No | Pass the value of the e-tag header obtained from the previous response to the same request to get a RESOURCE_NOT_MODIFIED(304) if the resource hasn't changed. |
+| `megaSignId` | `string` | Yes | The identifier of the bulk send parent agreement, as returned by the bulk send creation API or retrieved from the API to fetch the bulk send agreements |
+| `childAgreementsInfoFileId` | `string` | Yes | The identifier of the childAgreementsInfoFile that has been uploaded by sender while creating the bulk send or retrieved from the API to fetch megaSignInfo |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## downloadCombinedDocument
+
+`megaSigns.downloadCombinedDocument`
+
+Retrieves a single combined PDF document for the documents associated with the Send in Bulk parent agreement in Acrobat Sign. OAuth scope options include agreement_read.
+
+**Risk:** `read`
+
+```ts
+await corsair.adobesign.api.megaSigns.downloadCombinedDocument({ megaSignId: 'mock-megaSignId' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiUser` | `string` | No | The userId or email of API caller using the account or group token in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. If it is not specified, then the caller is inferred from the token. |
+| `onBehalfOfUser` | `string` | No | The userId or email in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. of the user that has shared his/her account |
+| `ifNoneMatch` | `string` | No | Pass the value of the e-tag header obtained from the previous response to the same request to get a RESOURCE_NOT_MODIFIED(304) if the resource hasn't changed. |
+| `megaSignId` | `string` | Yes | The identifier of the bulk send parent agreement, as returned by the bulk send creation API or retrieved from the API to fetch the bulk send agreements |
+| `attachAuditReport` | `boolean` | No | When set to true attach an audit report to the bulk send document PDF. Default value will be false. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## downloadDocument
+
+`megaSigns.downloadDocument`
+
+Raw stream of the file. OAuth scope options include agreement_read.
+
+**Risk:** `read`
+
+```ts
+await corsair.adobesign.api.megaSigns.downloadDocument({ megaSignId: 'mock-megaSignId', documentId: 'mock-documentId' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiUser` | `string` | No | The userId or email of API caller using the account or group token in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. If it is not specified, then the caller is inferred from the token. |
+| `onBehalfOfUser` | `string` | No | The userId or email in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. of the user that has shared his/her account |
+| `ifNoneMatch` | `string` | No | Pass the value of the e-tag header obtained from the previous response to the same request to get a RESOURCE_NOT_MODIFIED(304) if the resource hasn't changed. |
+| `megaSignId` | `string` | Yes | The identifier of the bulk send parent agreement, as returned by the bulk send creation API or retrieved from the API to fetch the bulk send agreements |
+| `documentId` | `string` | Yes | The document identifier, as retrieved from the API which fetches the documents of a specified bulk send parent |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## downloadErrorReport
+
+`megaSigns.downloadErrorReport`
+
+Retrieves a report of errors that occurred during creation of the provided megaSign's child agreements in Acrobat Sign. OAuth scope options include agreement_read.
+
+**Risk:** `read`
+
+```ts
+await corsair.adobesign.api.megaSigns.downloadErrorReport({ megaSignId: 'mock-megaSignId' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiUser` | `string` | No | The userId or email of API caller using the account or group token in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. If it is not specified, then the caller is inferred from the token. |
+| `onBehalfOfUser` | `string` | No | The userId or email in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. of the user that has shared his/her account |
+| `megaSignId` | `string` | Yes | The identifier of the bulk send parent agreement, as returned by the bulk send creation API or retrieved from the API to fetch the bulk send agreements |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## downloadFormData
+
+`megaSigns.downloadFormData`
+
+CSV/JSON file stream containing form data information. OAuth scope options include agreement_read.
+
+**Risk:** `read`
+
+```ts
+await corsair.adobesign.api.megaSigns.downloadFormData({ megaSignId: 'mock-megaSignId' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiUser` | `string` | No | The userId or email of API caller using the account or group token in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. If it is not specified, then the caller is inferred from the token. |
+| `onBehalfOfUser` | `string` | No | The userId or email in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. of the user that has shared his/her account |
+| `cursor` | `string` | No | Used to navigate through the pages. If not provided, returns the first page. |
+| `pageSize` | `number` | No | Number of intended items in the response page. If not provided, it is decided by the application settings. |
+| `megaSignId` | `string` | Yes | The identifier of the bulk send parent agreement, as returned by the bulk send creation API or retrieved from the API to fetch the bulk send agreements |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## get
+
+`megaSigns.get`
+
+Get detailed information of the specified Send in Bulk parent agreement in Acrobat Sign. OAuth scope options include agreement_read.
+
+**Risk:** `read`
+
+```ts
+await corsair.adobesign.api.megaSigns.get({ megaSignId: 'mock-megaSignId' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiUser` | `string` | No | The userId or email of API caller using the account or group token in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. If it is not specified, then the caller is inferred from the token. |
+| `onBehalfOfUser` | `string` | No | The userId or email in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. of the user that has shared his/her account |
+| `ifNoneMatch` | `string` | No | Pass the value of the e-tag header obtained from the previous response to the same request to get a RESOURCE_NOT_MODIFIED(304) if the resource hasn't changed. |
+| `megaSignId` | `string` | Yes | The identifier of the bulk send parent agreement, as returned by the bulk send creation API or retrieved from the API to fetch the bulk send agreements |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  groupId?: string | null,
+  childAgreementsInfo?: {
+    fileInfo?: {
+      transientDocumentId?: string | null,
+      fileType?: string | null,
+      childAgreementsInfoFileId?: string | null
+    } | null
+  } | null,
+  locale?: string | null,
+  vaultingInfo?: {
+    enabled?: boolean | null
+  } | null,
+  securityOption?: {
+    externalAuthenticationMethod?: string | null,
+    contentProtectionPreference?: {
+      external?: string | null,
+      internal?: string | null
+    } | null,
+    internalAuthenticationMethod?: string | null,
+    externalPassword?: string | null,
+    internalPassword?: string | null,
+    openPassword?: string | null
+  } | null,
+  postSignOption?: {
+    redirectUrl?: string | null,
+    redirectDelay?: number | null
+  } | null,
+  singlePdfDownloadSize?: any | null,
+  ccs?: {
+    email?: string | null
+  }[] | null,
+  isDocumentRetentionApplied?: boolean | null,
+  lastEventDate?: string | null,
+  senderEmail?: string | null,
+  numChildren?: number | null,
+  id?: string | null,
+  state?: string | null,
+  firstReminderDelay?: number | null,
+  signatureType?: string | null,
+  externalId?: {
+    id?: string | null
+  } | null,
+  message?: string | null,
+  reminderFrequency?: string | null,
+  redirectOptions?: {
+    delay?: number | null,
+    action?: string | null,
+    url?: string | null
+  }[] | null,
+  createdDate?: string | null,
+  participantSetsInfo?: {
+    membersInfo?: {
+      email?: string | null
+    }[] | null,
+    role?: string | null,
+    bulkInfo?: {
+      source?: string | null
+    } | null,
+    order?: number | null
+  }[] | null,
+  expirationTime?: string | null,
+  name?: string | null,
+  fileInfos?: {
+    notarize?: boolean | null,
+    transientDocumentId?: string | null,
+    libraryDocumentId?: string | null,
+    urlFileInfo?: {
+      name?: string | null,
+      mimeType?: string | null,
+      url?: string | null
+    } | null
+  }[] | null,
+  status?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getMe
+
+`megaSigns.getMe`
+
+Retrieves the Send in Bulk parent agreement information related to the api caller in Acrobat Sign. OAuth scope options include agreement_read.
+
+**Risk:** `read`
+
+```ts
+await corsair.adobesign.api.megaSigns.getMe({ megaSignId: 'mock-megaSignId' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiUser` | `string` | No | The userId or email of API caller using the account or group token in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. If it is not specified, then the caller is inferred from the token. |
+| `megaSignId` | `string` | Yes | The identifier of the bulk send parent agreement, as returned by the bulk send creation API or retrieved from the API to fetch the bulk send agreements |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  accountSharers?: {
+    permissions?: string[] | null,
+    fullName?: string | null,
+    userId?: string | null,
+    email?: string | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getNote
+
+`megaSigns.getNote`
+
+Retrieves the latest note of a Send in Bulk parent agreement for the user in Acrobat Sign. OAuth scope options include agreement_read.
+
+**Risk:** `read`
+
+```ts
+await corsair.adobesign.api.megaSigns.getNote({ megaSignId: 'mock-megaSignId' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiUser` | `string` | No | The userId or email of API caller using the account or group token in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. If it is not specified, then the caller is inferred from the token. |
+| `onBehalfOfUser` | `string` | No | The userId or email in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. of the user that has shared his/her account |
+| `megaSignId` | `string` | Yes | The identifier of the bulk send parent agreement, as returned by the bulk send creation API or retrieved from the API to fetch the bulk send agreements |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  note?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getReminder
+
+`megaSigns.getReminder`
+
+Retrieves a specific reminder given the reminder id for the specified Send in Bulk parent agreement in Acrobat Sign. OAuth scope options include agreement_read.
+
+**Risk:** `read`
+
+```ts
+await corsair.adobesign.api.megaSigns.getReminder({ megaSignId: 'mock-megaSignId', reminderId: 'mock-reminderId' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiUser` | `string` | No | The userId or email of API caller using the account or group token in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. If it is not specified, then the caller is inferred from the token. |
+| `onBehalfOfUser` | `string` | No | The userId or email in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. of the user that has shared his/her account |
+| `megaSignId` | `string` | Yes | The identifier of the bulk send parent agreement, as returned by the bulk send creation API or retrieved from the API to fetch the bulk send agreements |
+| `reminderId` | `string` | Yes | The reminder identifier |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  note?: string | null,
+  lastSentDate?: string | null,
+  nextSentDate?: string | null,
+  reminderId?: string | null,
+  firstReminderDelay?: number | null,
+  recipientParticipantIds?: string[] | null,
+  startReminderCounterFrom?: string | null,
+  allUnsigned?: boolean | null,
+  frequency?: string | null,
+  status?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`megaSigns.list`
+
+Retrieves Send in Bulk parent agreements for a user in Acrobat Sign. OAuth scope options include agreement_read.
+
+**Risk:** `read`
+
+```ts
+await corsair.adobesign.api.megaSigns.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiUser` | `string` | No | The userId or email of API caller using the account or group token in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. If it is not specified, then the caller is inferred from the token. |
+| `onBehalfOfUser` | `string` | No | The userId or email in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. of the user that has shared his/her account |
+| `showHiddenMegaSigns` | `boolean` | No | A query parameter to fetch all the hidden bulk send agreements along with the visible bulk send agreements. Default value is false. |
+| `cursor` | `string` | No | Used to navigate through the pages. If not provided, returns the first page. |
+| `pageSize` | `number` | No | Number of intended items in the response page. If not provided, it is decided by the application settings. |
+| `groupId` | `string` | No | The group identifier, as returned by the group creation API or retrieved from the API to fetch groups. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  megaSignList?: {
+    hidden?: boolean | null,
+    displayDate?: string | null,
+    groupId?: string | null,
+    esign?: boolean | null,
+    name?: string | null,
+    id?: string | null,
+    status?: string | null
+  }[] | null,
+  page?: {
+    nextCursor?: string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listAgreements
+
+`megaSigns.listAgreements`
+
+Get all the child agreements of the specified Send in Bulk parent agreement in Acrobat Sign. OAuth scope options include agreement_read.
+
+**Risk:** `read`
+
+```ts
+await corsair.adobesign.api.megaSigns.listAgreements({ megaSignId: 'mock-megaSignId' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiUser` | `string` | No | The userId or email of API caller using the account or group token in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. If it is not specified, then the caller is inferred from the token. |
+| `onBehalfOfUser` | `string` | No | The userId or email in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. of the user that has shared his/her account |
+| `megaSignId` | `string` | Yes | The identifier of the bulk send parent agreement, as returned by the bulk send creation API or retrieved from the API to fetch the bulk send agreements |
+| `cursor` | `string` | No | Used to navigate through the pages. If not provided, returns the first page. |
+| `pageSize` | `number` | No | Number of intended items in the response page. If not provided, it is decided by the application settings. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  page?: {
+    nextCursor?: string | null
+  } | null,
+  megaSignChildAgreementList?: {
+    displayDate?: string | null,
+    esign?: boolean | null,
+    name?: string | null,
+    id?: string | null,
+    type?: string | null,
+    parentId?: string | null,
+    status?: string | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listDocuments
+
+`megaSigns.listDocuments`
+
+Retrieves the IDs of the documents associated with a Send in Bulk parent agreement in Acrobat Sign. OAuth scope options include agreement_read.
+
+**Risk:** `read`
+
+```ts
+await corsair.adobesign.api.megaSigns.listDocuments({ megaSignId: 'mock-megaSignId' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiUser` | `string` | No | The userId or email of API caller using the account or group token in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. If it is not specified, then the caller is inferred from the token. |
+| `onBehalfOfUser` | `string` | No | The userId or email in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. of the user that has shared his/her account |
+| `ifNoneMatch` | `string` | No | Pass the value of the e-tag header obtained from the previous response to the same request to get a RESOURCE_NOT_MODIFIED(304) if the resource hasn't changed. |
+| `megaSignId` | `string` | Yes | The identifier of the bulk send parent agreement, as returned by the bulk send creation API or retrieved from the API to fetch the bulk send agreements |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  documents?: {
+    numPages?: number | null,
+    createdDate?: any | null,
+    fileSize?: any | null,
+    name?: string | null,
+    id?: string | null,
+    label?: string | null,
+    mimeType?: string | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listEvents
+
+`megaSigns.listEvents`
+
+Retrieves the events information for the Send in Bulk parent agreement in Acrobat Sign. OAuth scope options include agreement_read.
+
+**Risk:** `read`
+
+```ts
+await corsair.adobesign.api.megaSigns.listEvents({ megaSignId: 'mock-megaSignId' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiUser` | `string` | No | The userId or email of API caller using the account or group token in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. If it is not specified, then the caller is inferred from the token. |
+| `onBehalfOfUser` | `string` | No | The userId or email in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. of the user that has shared his/her account |
+| `ifNoneMatch` | `string` | No | Pass the value of the e-tag header obtained from the previous response to the same request to get a RESOURCE_NOT_MODIFIED(304) if the resource hasn't changed. |
+| `megaSignId` | `string` | Yes | The identifier of the bulk send parent agreement, as returned by the bulk send creation API or retrieved from the API to fetch the bulk send agreements |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  events?: {
+    date?: string | null,
+    participantIsPrivate?: boolean | null,
+    signerNewName?: string | null,
+    signingReason?: string | null,
+    signerOldName?: string | null,
+    description?: string | null,
+    signatureInputType?: string | null,
+    actingUserIpAddress?: string | null,
+    participantEmail?: string | null,
+    type?: string | null,
+    participantId?: string | null,
+    actingUserEmail?: string | null,
+    digitalSignatureInfo?: {
+      cloudProviderIp?: string | null,
+      certificateIssuer?: string | null,
+      cloudProviderName?: string | null,
+      name?: string | null,
+      company?: string | null,
+      cloudProviderUrl?: string | null,
+      email?: string | null
+    } | null,
+    signatureDevice?: string | null,
+    id?: string | null,
+    participantPhoneNumber?: string | null,
+    initiatingUserName?: string | null,
+    reminderParticipants?: {
+      participantId?: string | null,
+      phoneDeliveryInfo?: any | null,
+      name?: string | null,
+      deliverableEmail?: boolean | null,
+      email?: string | null
+    }[] | null,
+    actingUserName?: string | null,
+    replacedParticipantEmail?: string | null,
+    participantRole?: string | null,
+    vaultEventId?: string | null,
+    versionId?: string | null,
+    devicePhoneNumber?: string | null,
+    initiatingUserEmail?: string | null,
+    replacedParticipantName?: string | null,
+    vaultProviderName?: string | null,
+    comment?: string | null,
+    device?: string | null,
+    synchronizationId?: string | null,
+    deviceLocation?: {
+      latitude?: any | null,
+      longitude?: any | null
+    } | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listFormFields
+
+`megaSigns.listFormFields`
+
+Retrieves details of form fields of a Send in Bulk parent agreement in Acrobat Sign. OAuth scope options include agreement_read.
+
+**Risk:** `read`
+
+```ts
+await corsair.adobesign.api.megaSigns.listFormFields({ megaSignId: 'mock-megaSignId' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiUser` | `string` | No | The userId or email of API caller using the account or group token in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. If it is not specified, then the caller is inferred from the token. |
+| `onBehalfOfUser` | `string` | No | The userId or email in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. of the user that has shared his/her account |
+| `ifNoneMatch` | `string` | No | Pass the value of the e-tag header obtained from the previous response to the same request to get a RESOURCE_NOT_MODIFIED(304) if the resource hasn't changed. |
+| `megaSignId` | `string` | Yes | The identifier of the bulk send parent agreement, as returned by the bulk send creation API or retrieved from the API to fetch the bulk send agreements |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  fields?: {
+    radioCheckType?: string | null,
+    borderColor?: string | null,
+    valueExpression?: string | null,
+    maskingText?: string | null,
+    defaultValue?: string | null,
+    masked?: boolean | null,
+    minLength?: number | null,
+    origin?: string | null,
+    tooltip?: string | null,
+    hiddenOptions?: string[] | null,
+    required?: boolean | null,
+    validationData?: string | null,
+    minValue?: number | null,
+    borderWidth?: number | null,
+    urlOverridable?: boolean | null,
+    currency?: string | null,
+    inputType?: string | null,
+    borderStyle?: string | null,
+    calculated?: boolean | null,
+    contentType?: string | null,
+    validation?: string | null,
+    displayLabel?: string | null,
+    hyperlink?: {
+      linkType?: string | null,
+      documentLocation?: any | null,
+      url?: string | null
+    } | null,
+    backgroundColor?: string | null,
+    visible?: boolean | null,
+    displayFormatType?: string | null,
+    maxValue?: number | null,
+    validationErrMsg?: string | null,
+    displayFormat?: string | null,
+    visibleOptions?: string[] | null,
+    readOnly?: boolean | null,
+    fontName?: string | null,
+    conditionalAction?: {
+      predicates?: any[] | null,
+      anyOrAll?: string | null,
+      action?: string | null
+    } | null,
+    name?: string | null,
+    fontSize?: number | null,
+    locations?: {
+      pageNumber?: number | null,
+      top?: number | null,
+      left?: number | null,
+      width?: number | null,
+      height?: number | null
+    }[] | null,
+    assignee?: string | null,
+    alignment?: string | null,
+    fontColor?: string | null,
+    maxLength?: number | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listMembers
+
+`megaSigns.listMembers`
+
+Retrieves detailed member info along with IDs for different types of participants associated with the Send in Bulk parent agreement in Acrobat Sign. OAuth scope options include agreement_read.
+
+**Risk:** `read`
+
+```ts
+await corsair.adobesign.api.megaSigns.listMembers({ megaSignId: 'mock-megaSignId' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiUser` | `string` | No | The userId or email of API caller using the account or group token in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. If it is not specified, then the caller is inferred from the token. |
+| `onBehalfOfUser` | `string` | No | The userId or email in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. of the user that has shared his/her account |
+| `ifNoneMatch` | `string` | No | Pass the value of the e-tag header obtained from the previous response to the same request to get a RESOURCE_NOT_MODIFIED(304) if the resource hasn't changed. |
+| `megaSignId` | `string` | Yes | The identifier of the bulk send parent agreement, as returned by the bulk send creation API or retrieved from the API to fetch the bulk send agreements |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  participantSets?: {
+    role?: string | null,
+    providerParticipationInfo?: {
+      participationSetId?: string | null,
+      label?: string | null,
+      participationId?: string | null
+    } | null,
+    signatureInputTypes?: string[] | null,
+    name?: string | null,
+    id?: string | null,
+    privateMessage?: string | null,
+    memberInfos?: {
+      hidden?: boolean | null,
+      isPrivate?: boolean | null,
+      userId?: string | null,
+      securityOption?: any | null,
+      phoneDeliveryInfo?: any | null,
+      createdDate?: any | null,
+      formDataLastAutoSavedTime?: any | null,
+      name?: string | null,
+      self?: boolean | null,
+      company?: string | null,
+      deliverableEmail?: boolean | null,
+      id?: string | null,
+      privateMessage?: string | null,
+      email?: string | null,
+      status?: string | null
+    }[] | null,
+    isDigitalSignatureRequired?: boolean | null,
+    order?: number | null,
+    status?: string | null
+  }[] | null,
+  ccsInfo?: {
+    participantId?: string | null,
+    hidden?: boolean | null,
+    name?: string | null,
+    self?: boolean | null,
+    company?: string | null,
+    email?: string | null
+  }[] | null,
+  senderInfo?: {
+    participantId?: string | null,
+    createdDate?: any | null,
+    hidden?: boolean | null,
+    name?: string | null,
+    self?: boolean | null,
+    company?: string | null,
+    userId?: string | null,
+    email?: string | null,
+    status?: string | null
+  } | null,
+  sharesInfo?: {
+    participantId?: string | null,
+    hidden?: boolean | null,
+    name?: string | null,
+    self?: boolean | null,
+    sharerParticipantId?: string | null,
+    company?: string | null,
+    email?: string | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+} | {
+  notModified: true,
+  status: 304
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listReminders
+
+`megaSigns.listReminders`
+
+Retrieves the reminders of the specified Send in Bulk parent agreement in Acrobat Sign. OAuth scope options include agreement_read.
+
+**Risk:** `read`
+
+```ts
+await corsair.adobesign.api.megaSigns.listReminders({ megaSignId: 'mock-megaSignId' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiUser` | `string` | No | The userId or email of API caller using the account or group token in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. If it is not specified, then the caller is inferred from the token. |
+| `onBehalfOfUser` | `string` | No | The userId or email in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. of the user that has shared his/her account |
+| `megaSignId` | `string` | Yes | The identifier of the bulk send parent agreement, as returned by the bulk send creation API or retrieved from the API to fetch the bulk send agreements |
+| `status` | `string` | No | A comma-separated list of reminder statuses of the reminders which should be returned in the response. Currently supported values are ACTIVE, CANCELED, COMPLETE |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  reminderInfoList?: {
+    note?: string | null,
+    lastSentDate?: string | null,
+    nextSentDate?: string | null,
+    reminderId?: string | null,
+    firstReminderDelay?: number | null,
+    recipientParticipantIds?: string[] | null,
+    startReminderCounterFrom?: string | null,
+    allUnsigned?: boolean | null,
+    frequency?: string | null,
+    status?: string | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## share
+
+`megaSigns.share`
+
+Share a bulk send parent and all the child agreements with someone in Acrobat Sign. OAuth scope options include agreement_write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.adobesign.api.megaSigns.share({
+	megaSignId: 'mock-megaSignId',
+	shareCreationInfo: [{ email: 'reviewer@example.com' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiUser` | `string` | No | The userId or email of API caller using the account or group token in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. If it is not specified, then the caller is inferred from the token. |
+| `onBehalfOfUser` | `string` | No | The userId or email in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. of the user that has shared his/her account |
+| `megaSignId` | `string` | Yes | The identifier of the bulk send parent agreement, as returned by the bulk send creation API or retrieved from the API to fetch the bulk send agreements |
+| `shareCreationInfo` | `object[]` | Yes | List of ShareCreationInfo |
+
+<AccordionGroup>
+<Accordion title="shareCreationInfo full type">
+
+```text
+{
+  message?: string,
+  email: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  shareCreationResponseList?: {
+    participantId?: string | null,
+    email?: string | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`megaSigns.update`
+
+Update the expirationTime on an existing bulk send parent and all the child agreements that are already out for signature in Acrobat Sign. OAuth scope options include agreement_write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.adobesign.api.megaSigns.update({
+	megaSignId: 'mock-megaSignId',
+	childAgreementsInfo: {
+		fileInfo: { transientDocumentId: 'mock-transientDocumentId', fileType: 'CSV' },
+	},
+	fileInfos: [{}],
+	name: 'Partnership agreement',
+	signatureType: 'ESIGN',
+	state: 'AUTHORING',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiUser` | `string` | No | The userId or email of API caller using the account or group token in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. If it is not specified, then the caller is inferred from the token. |
+| `onBehalfOfUser` | `string` | No | The userId or email in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. of the user that has shared his/her account |
+| `ifMatch` | `string` | No | The server will only update the resource if it matches the listed ETag otherwise error RESOURCE_MODIFIED(412) is returned. |
+| `megaSignId` | `string` | Yes | The identifier of the bulk send parent agreement, as returned by the bulk send creation API or retrieved from the API to fetch the bulk send agreements |
+| `groupId` | `string` | No | The unique identifier of the group to which the bulk send will belong to when it is created. If it is not provided during agreement creation the primary group of the creator will be used |
+| `childAgreementsInfo` | `object` | Yes | — |
+| `locale` | `string` | No | The locale associated with this agreement - specifies the language for the signing page and emails, for example en_US or fr_FR. If none specified, defaults to the language configured for the agreement sender |
+| `vaultingInfo` | `object` | No | — |
+| `securityOption` | `object` | No | — |
+| `postSignOption` | `object` | No | — |
+| `singlePdfDownloadSize` | `any` | No | Projected download size (MB) of the PDF document associated with each child agreement |
+| `ccs` | `object[]` | No | A list of one or more CCs that will be copied in the bulk send transaction. The CCs will each receive an email at the beginning of the transaction and also when the final document is signed. The email addresses will also receive a copy of the document, attached as a PDF file |
+| `isDocumentRetentionApplied` | `boolean` | No | Is document retention applied for this resource. If provided in POST or PUT, it will simply be ignored. |
+| `lastEventDate` | `string` | No | The date of the last event that occurred for this bulk send. Format would be yyyy-MM-dd'T'HH:mm:ssZ. For example, e.g 2016-02-25T18:46:19Z represents UTC time |
+| `senderEmail` | `string` | No | Email of agreement sender. Only provided in GET. Can not be provided in POST/PUT request. If provided in POST/PUT, it will be ignored |
+| `numChildren` | `number` | No | The total number of bulk send children associated with the bulk send parent. If provided in POST, it will be ignored. If modified in PUT, it will throw error MODIFYING_IMMUTABLE_FIELDS |
+| `id` | `string` | No | The unique identifier of bulk send |
+| `state` | `AUTHORING \| IN_PROCESS` | Yes | State of the bulk send |
+| `firstReminderDelay` | `number` | No | Integer which specifies the delay in hours before sending the first reminder. This is an optional field. The minimum value allowed is 1 hour and the maximum value can’t be more than the difference of agreement creation and expiry time of the agreement in hours. If this is not specified but the reminder frequency is specified, then the first reminder will be sent based on frequency. i.e. if the reminder is created with frequency specified as daily, the firstReminderDelay will be 24 hours. Cannot be updated in a PUT |
+| `signatureType` | `ESIGN \| WRITTEN` | Yes | Specifies the type of signature you would like to request - written or e-signature. The possible values are ESIGN : Agreement needs to be signed electronically , WRITTEN : Agreement will be signed using handwritten signature and signed document will be uploaded into the system |
+| `externalId` | `object` | No | — |
+| `message` | `string` | No | An optional message to the participants, describing what is being sent or why their signature is required |
+| `reminderFrequency` | `DAILY_UNTIL_SIGNED \| WEEKDAILY_UNTIL_SIGNED \| EVERY_OTHER_DAY_UNTIL_SIGNED \| EVERY_THIRD_DAY_UNTIL_SIGNED \| EVERY_FIFTH_DAY_UNTIL_SIGNED \| WEEKLY_UNTIL_SIGNED` | No | Optional parameter that sets how often you want to send reminders to the participants. If it is not specified, the default frequency set for the account will be used |
+| `redirectOptions` | `object[]` | No | Enhanced redirect information for the specific page the user will be taken to after completing the signing process. redirectOptions should not be provided in offline agreement creation. Note - A query parameter agreementStatus=declined will be automatically appended to the redirect URL when a participant declines the agreement |
+| `createdDate` | `string` | No | Date when bulk send was created. Format would be yyyy-MM-dd'T'HH:mm:ssZ. For example, e.g 2016-02-25T18:46:19Z represents UTC time |
+| `participantSetsInfo` | `object[]` | No | Information about the bulk send participants set. |
+| `expirationTime` | `string` | No | Time after which Agreement expires and needs to be signed before it. Format should be yyyy-MM-dd'T'HH:mm:ssZ. For example, e.g 2016-02-25T18:46:19Z represents UTC time. Should not be provided in offline agreement creation. Agreements in DRAFT and AUTHORING status do not expire. The expiration count down starts when agreement is sent. |
+| `name` | `string` | Yes | The name of the agreement that will be used to identify it, in emails, website and other places |
+| `fileInfos` | `object[]` | Yes | A list of one or more files (or references to files) that will be sent out for signature. If more than one file is provided, they will be combined into one PDF before being sent out. Note: Only one of the four parameters in every FileInfo object must be specified |
+| `status` | `AUTHORING \| IN_PROCESS \| CANCELLED \| COMPLETED \| EXPIRED \| PREFILL` | No | Status of the bulk send |
+
+<AccordionGroup>
+<Accordion title="childAgreementsInfo full type">
+
+```text
+{
+  fileInfo: {
+    transientDocumentId: string,
+    fileType: CSV,
+    childAgreementsInfoFileId?: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="vaultingInfo full type">
+
+```text
+{
+  enabled?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="securityOption full type">
+
+```text
+{
+  externalAuthenticationMethod: NONE | KBA | PASSWORD | ADOBE_SIGN,
+  contentProtectionPreference?: {
+    external?: ENABLE | DISABLE,
+    internal?: ENABLE | DISABLE
+  },
+  internalAuthenticationMethod: NONE | KBA | PASSWORD | ADOBE_SIGN,
+  externalPassword?: string,
+  internalPassword?: string,
+  openPassword?: string
+}
+```
+</Accordion>
+
+<Accordion title="postSignOption full type">
+
+```text
+{
+  redirectUrl?: string,
+  redirectDelay?: number
+}
+```
+</Accordion>
+
+<Accordion title="ccs full type">
+
+```text
+{
+  email?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="externalId full type">
+
+```text
+{
+  id?: string
+}
+```
+</Accordion>
+
+<Accordion title="redirectOptions full type">
+
+```text
+{
+  delay?: number,
+  action: DECLINED,
+  url: string
+}[]
+```
+</Accordion>
+
+<Accordion title="participantSetsInfo full type">
+
+```text
+{
+  membersInfo?: {
+    email: string
+  }[],
+  role: SIGNER | APPROVER | FORM_FILLER | ACCEPTOR | CERTIFIED_RECIPIENT,
+  bulkInfo?: {
+    source: FILE
+  },
+  order: number
+}[]
+```
+</Accordion>
+
+<Accordion title="fileInfos full type">
+
+```text
+{
+  notarize?: boolean,
+  transientDocumentId?: string,
+  libraryDocumentId?: string,
+  urlFileInfo?: {
+    name: string,
+    mimeType: string,
+    url: string
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `string \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+string | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateFormFields
+
+`megaSigns.updateFormFields`
+
+Updates the details of form fields of a Send in Bulk parent agreement in Acrobat Sign. OAuth scope options include agreement_write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.adobesign.api.megaSigns.updateFormFields({
+	megaSignId: 'mock-megaSignId',
+	fields: [{
+		name: 'Partnership agreement',
+		locations: [{
+			pageNumber: 0,
+			top: 1,
+			left: 1,
+			width: 1,
+			height: 1,
+		}],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiUser` | `string` | No | The userId or email of API caller using the account or group token in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. If it is not specified, then the caller is inferred from the token. |
+| `onBehalfOfUser` | `string` | No | The userId or email in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. of the user that has shared his/her account |
+| `ifNoneMatch` | `string` | No | Pass the value of the e-tag header obtained from the previous response to the same request to get a RESOURCE_NOT_MODIFIED(304) if the resource hasn't changed. |
+| `megaSignId` | `string` | Yes | The identifier of the bulk send parent agreement, as returned by the bulk send creation API or retrieved from the API to fetch the bulk send agreements |
+| `fields` | `object[]` | Yes | The list of fields to update or replace. |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+  radioCheckType?: CIRCLE | CHECK | CROSS | DIAMOND | SQUARE | STAR,
+  borderColor?: string,
+  valueExpression?: string,
+  maskingText?: string,
+  defaultValue?: string,
+  masked?: boolean,
+  minLength?: number,
+  origin?: AUTHORED | GENERATED | IMPORTED,
+  tooltip?: string,
+  hiddenOptions?: string[],
+  required?: boolean,
+  validationData?: string,
+  minValue?: number,
+  borderWidth?: number,
+  urlOverridable?: boolean,
+  currency?: string,
+  inputType?: TEXT_FIELD | MULTILINE | PASSWORD | RADIO | CHECKBOX | DROP_DOWN | LISTBOX | SIGNATURE | PDF_SIGNATURE | BUTTON | BLOCK | FILE_CHOOSER | COMB | INLINE_IMAGE | UNSUPPORTED,
+  borderStyle?: SOLID | DASHED | BEVELED | INSET | UNDERLINE,
+  calculated?: boolean,
+  contentType?: DATA | SIGNATURE_BLOCK | SIGNATURE | SIGNER_NAME | SIGNER_FIRST_NAME | SIGNER_LAST_NAME | SIGNER_INITIALS | SIGNER_EMAIL | SIGNER_TITLE | SIGNER_COMPANY | SIGNATURE_DATE | AGREEMENT_NAME | AGREEMENT_MESSAGE | TRANSACTION_ID | SIGNATURE_STAMP | PAYMENT | DIGITAL_SIGNATURE | CALC,
+  validation?: NONE | STRING | NUMBER | DATE | DATE_CUSTOM | TIME | ZIP | PHONE | SOCIAL_SEC | EMAIL | CURRENCY | PERCENT | FORMULA | CUSTOM | XFA_PICTURE,
+  displayLabel?: string,
+  hyperlink?: {
+    linkType?: INTERNAL | EXTERNAL | FROM_TEXT,
+    documentLocation?: {
+      pageNumber: number,
+      top: number,
+      left: number,
+      width: number,
+      height: number
+    },
+    url?: string
+  },
+  backgroundColor?: string,
+  visible?: boolean,
+  displayFormatType?: DEFAULT | DATE | NUMBER,
+  maxValue?: number,
+  validationErrMsg?: string,
+  displayFormat?: string,
+  visibleOptions?: string[],
+  readOnly?: boolean,
+  fontName?: string,
+  conditionalAction?: {
+    predicates?: {
+      fieldName?: string,
+      value?: string,
+      operator?: EQUALS | NOT_EQUALS | LESS_THAN | LESS_THAN_EQUALS | GREATER_THAN | GREATER_THAN_EQUALS | IN | NOT_IN | CONTAINS | NOT_CONTAINS,
+      fieldLocationIndex?: number
+    }[],
+    anyOrAll?: ALL | ANY,
+    action?: SHOW | HIDE | DISABLE | ENABLE
+  },
+  name: string,
+  fontSize?: number,
+  locations: {
+    pageNumber: number,
+    top: number,
+    left: number,
+    width: number,
+    height: number
+  }[],
+  assignee?: string,
+  alignment?: LEFT | RIGHT | CENTER,
+  fontColor?: string,
+  maxLength?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  fields?: {
+    radioCheckType?: string | null,
+    borderColor?: string | null,
+    valueExpression?: string | null,
+    maskingText?: string | null,
+    defaultValue?: string | null,
+    masked?: boolean | null,
+    minLength?: number | null,
+    origin?: string | null,
+    tooltip?: string | null,
+    hiddenOptions?: string[] | null,
+    required?: boolean | null,
+    validationData?: string | null,
+    minValue?: number | null,
+    borderWidth?: number | null,
+    urlOverridable?: boolean | null,
+    currency?: string | null,
+    inputType?: string | null,
+    borderStyle?: string | null,
+    calculated?: boolean | null,
+    contentType?: string | null,
+    validation?: string | null,
+    displayLabel?: string | null,
+    hyperlink?: {
+      linkType?: string | null,
+      documentLocation?: any | null,
+      url?: string | null
+    } | null,
+    backgroundColor?: string | null,
+    visible?: boolean | null,
+    displayFormatType?: string | null,
+    maxValue?: number | null,
+    validationErrMsg?: string | null,
+    displayFormat?: string | null,
+    visibleOptions?: string[] | null,
+    readOnly?: boolean | null,
+    fontName?: string | null,
+    conditionalAction?: {
+      predicates?: any[] | null,
+      anyOrAll?: string | null,
+      action?: string | null
+    } | null,
+    name?: string | null,
+    fontSize?: number | null,
+    locations?: {
+      pageNumber?: number | null,
+      top?: number | null,
+      left?: number | null,
+      width?: number | null,
+      height?: number | null
+    }[] | null,
+    assignee?: string | null,
+    alignment?: string | null,
+    fontColor?: string | null,
+    maxLength?: number | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateNote
+
+`megaSigns.updateNote`
+
+Updates the latest note of a Send in Bulk parent agreement for the user in Acrobat Sign. OAuth scope options include agreement_write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.adobesign.api.megaSigns.updateNote({ megaSignId: 'mock-megaSignId', note: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiUser` | `string` | No | The userId or email of API caller using the account or group token in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. If it is not specified, then the caller is inferred from the token. |
+| `onBehalfOfUser` | `string` | No | The userId or email in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. of the user that has shared his/her account |
+| `megaSignId` | `string` | Yes | The identifier of the bulk send parent agreement, as returned by the bulk send creation API or retrieved from the API to fetch the bulk send agreements |
+| `note` | `string` | Yes | Content of Note field |
+
+
+
+**Output:** `string \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+string | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateReminder
+
+`megaSigns.updateReminder`
+
+You can only update an ACTIVE reminder, and can only update the status to 'CANCELED', update reminderParticipantIds, update allUnsigned or update note. OAuth scope options include agreement_write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.adobesign.api.megaSigns.updateReminder({
+	megaSignId: 'mock-megaSignId',
+	reminderId: 'mock-reminderId',
+	recipientParticipantIds: ['example'],
+	status: 'ACTIVE',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiUser` | `string` | No | The userId or email of API caller using the account or group token in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. If it is not specified, then the caller is inferred from the token. |
+| `onBehalfOfUser` | `string` | No | The userId or email in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. of the user that has shared his/her account |
+| `megaSignId` | `string` | Yes | The identifier of the bulk send parent agreement, as returned by the bulk send creation API or retrieved from the API to fetch the bulk send agreements |
+| `reminderId` | `string` | Yes | The reminder identifier |
+| `note` | `string` | No | An optional message sent to the recipients, describing why their participation is required |
+| `lastSentDate` | `string` | No | The date when the reminder was last sent. Only provided in GET. Cannot be provided in POST request. If provided in POST, it will be ignored. Cannot be updated in a PUT. Format would be yyyy-MM-dd'T'HH:mm:ssZ. For example, e.g 2016-02-25T18:46:19Z represents UTC time |
+| `nextSentDate` | `string` | No | The date when the reminder is scheduled to be sent next. When provided in POST request, frequency needs to be ONCE (or not specified), startReminderCounterFrom needs to be REMINDER_CREATION (or not specified) and firstReminderDelay needs to be 0 (or not specified). Cannot be updated in a PUT. Format would be yyyy-MM-dd'T'HH:mm:ssZ. For example, e.g 2016-02-25T18:46:19Z represents UTC time |
+| `firstReminderDelay` | `number` | No | Integer which specifies the delay in hours before sending the first reminder. This is an optional field. The minimum value allowed is 1 hour and the maximum value can’t be more than the difference of agreement creation and expiry time of the agreement in hours. If this is not specified but the reminder frequency is specified, then the first reminder will be sent based on frequency. i.e. if the reminder is created with frequency specified as daily, the firstReminderDelay will be 24 hours. Cannot be updated in a PUT |
+| `recipientParticipantIds` | `string[]` | Yes | A list of one or more participant IDs that the reminder should be sent to. These must be sharees or cc's on the bulk send. In order to remind any other participant who has not signed, use the allUnsigned boolean parameter. |
+| `startReminderCounterFrom` | `AGREEMENT_AVAILABILITY \| REMINDER_CREATION` | No | Reminder can be sent based on when the agreement becomes available or when the reminder is created AGREEMENT_AVAILABILITY: If the agreement is not available to the participant at the time of reminder creation, the reminder will be sent for the first time, only when the agreement becomes available to the participant taking the firstReminderDelay into account. Subsequent reminders will be sent based on the frequency specified. If the agreement is already available to the participant at the time of reminder creation, the first reminder will be sent after the delay specified by firstReminderDelay from the reminder creation time. REMINDER_CREATION: The first reminder will be sent after the delay specified by firstReminderDelay from the reminder creation time only if the agreement is available at that time. Subsequent reminders will be triggered based on the frequency specified and will be sent only if the agreement is available at that time. For agreements in authoring state, creating reminder with startReminderCounterFrom as REMINDER_CREATION is not allowed. Note : If firstReminderDelay, frequency and startReminderCounterFrom fields are not specified in POST, reminder will be sent right now if the agreement is available. If agreement is not available, an error will be thrown. Cannot be updated in a PUT |
+| `allUnsigned` | `boolean` | No | If true, set a reminder on all participants (non-CCs and non-sharees) that still need to sign the bulk send agreement |
+| `frequency` | `DAILY_UNTIL_SIGNED \| WEEKDAILY_UNTIL_SIGNED \| EVERY_OTHER_DAY_UNTIL_SIGNED \| EVERY_THIRD_DAY_UNTIL_SIGNED \| EVERY_FIFTH_DAY_UNTIL_SIGNED \| WEEKLY_UNTIL_SIGNED \| ONCE` | No | The frequency at which reminder will be sent until the agreement is completed. If frequency is not provided, the reminder will be sent once (if the agreement is available at the specified time) with the delay based on the firstReminderDelay field and will never repeat again. If the agreement is not available at that time, reminder will not be sent. Cannot be updated in a PUT |
+| `status` | `ACTIVE \| CANCELED \| COMPLETE` | Yes | Current status of the reminder. The only valid update in a PUT is from ACTIVE to CANCELED. Must be provided as ACTIVE in a POST. |
+
+
+
+**Output:** `string \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+string | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateState
+
+`megaSigns.updateState`
+
+This endpoint can be used by creator of the bulk send to transition between the states of a bulk send. An allowed transition would follow the following sequence : AUTHORING-&gt;IN_PROCESS-&gt;CANCELLED. OAuth scope options include agreement_write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.adobesign.api.megaSigns.updateState({ megaSignId: 'mock-megaSignId', state: 'IN_PROCESS' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiUser` | `string` | No | The userId or email of API caller using the account or group token in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. If it is not specified, then the caller is inferred from the token. |
+| `onBehalfOfUser` | `string` | No | The userId or email in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. of the user that has shared his/her account |
+| `ifMatch` | `string` | No | The server will only update the resource if it matches the listed ETag otherwise error RESOURCE_MODIFIED(412) is returned. |
+| `megaSignId` | `string` | Yes | The identifier of the bulk send parent agreement, as returned by the bulk send creation API or retrieved from the API to fetch the bulk send agreements |
+| `state` | `IN_PROCESS \| CANCELLED` | Yes | The state to which the bulk send is to be updated |
+| `megaSignCancellationInfo` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="megaSignCancellationInfo full type">
+
+```text
+{
+  comment?: string,
+  notifyOthers: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `string \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+string | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateVisibility
+
+`megaSigns.updateVisibility`
+
+Updates the visibility of a bulk send in Acrobat Sign. OAuth scope options include agreement_write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.adobesign.api.megaSigns.updateVisibility({ megaSignId: 'mock-megaSignId', visibility: 'SHOW' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiUser` | `string` | No | The userId or email of API caller using the account or group token in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. If it is not specified, then the caller is inferred from the token. |
+| `onBehalfOfUser` | `string` | No | The userId or email in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. of the user that has shared his/her account |
+| `megaSignId` | `string` | Yes | The identifier of the bulk send parent agreement, as returned by the bulk send creation API or retrieved from the API to fetch the bulk send agreements |
+| `visibility` | `SHOW \| HIDE` | Yes | Specifies the visibility. The possible values are HIDE or SHOW |
+
+
+
+**Output:** `string \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+string | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

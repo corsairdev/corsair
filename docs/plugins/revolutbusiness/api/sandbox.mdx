@@ -1,0 +1,86 @@
+---
+title: "Revolut Business API: Sandbox"
+sidebarTitle: "Sandbox"
+description: "Revolut Business API reference for Sandbox: 2 `revolutbusiness.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Revolut Business API reference](/plugins/revolutbusiness/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## topUp
+
+`sandbox.topUp`
+
+Simulate a top-up of your account in the Sandbox environment. This is useful during testing, when you run out of money in your test account and need to add more. For more information, see the guides: Test your flows with simulations (Sandbox only) (https://developer.revolut.com/docs/guides/manage-accounts/api-usage-and-testing/test-flows-with-simulations).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.revolutbusiness.api.sandbox.topUp({
+	account_id: 'e042f1fe-f721-49cc-af82-db7a6c46944f',
+	amount: 100,
+	currency: 'GBP',
+	reference: 'Test Top-up',
+	state: 'completed',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | The ID of the account that you want to top up. |
+| `amount` | `number` | Yes | The amount with which you want to top up the account. |
+| `currency` | `string` | Yes | [ISO 4217](https://en.wikipedia.org/wiki/ISO_4217) currency code in upper case. |
+| `reference` | `string` | No | A short description for your top up. |
+| `state` | `pending \| completed \| reverted \| failed` | No | The state to which you want to set the top-up transaction. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The ID of the account that was topped up. |
+| `state` | `string \| null` | No | The state of the top-up transaction. |
+| `created_at` | `string \| null` | No | The date and time the transaction was created in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. |
+| `completed_at` | `string \| null` | No | The date and time the transaction was completed in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. |
+
+
+
+---
+
+## updateTransfer
+
+`sandbox.updateTransfer`
+
+Simulate a transfer state change in the Sandbox environment. For example, after you make a transfer in Sandbox, you can change its state to `completed`. The resulting state is final and cannot be changed. For more information, see the guides: Test your flows with simulations (Sandbox only) (https://developer.revolut.com/docs/guides/manage-accounts/api-usage-and-testing/test-flows-with-simulations).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.revolutbusiness.api.sandbox.updateTransfer({ id: '123e4567-e89b-12d3-a456-426614174000', action: 'complete' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the transfer whose state you want to update. |
+| `action` | `complete \| revert \| decline \| fail` | Yes | Indicates the transaction state update. Possible values: - `complete` - Transaction is successfully processed. - `revert` - Transaction is reverted by the system or company, but not the user. This can happen for a variety of reasons, for example, the receiver being inaccessible. - `decline` - Transaction is declined to the user for a good reason, such as insufficient account balance, wrong receiver information, etc. - `fail` - Transaction fails during initiation or completion. This can happen for a variety of reasons, for example, invalid API calls, blocked payments, etc. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The ID of the transfer whose state was updated. |
+| `state` | `string \| null` | No | Indicates the simulated transaction state. Possible values: - `completed` - Transaction was successfully processed. - `reverted` - Transaction was reverted by the system or company, but not the user. This can happen for a variety of reasons, for example, the receiver being inaccessible. - `declined` - Transaction was declined to the user for a good reason, such as insufficient account balance, wrong receiver information, etc. - `failed` - Transaction failed during initiation or completion. This can happen for a variety of reasons, for example, invalid API calls, blocked payments, etc. |
+| `created_at` | `string \| null` | No | The date and time the transfer was created in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. |
+| `completed_at` | `string \| null` | No | The date and time the transfer was completed in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. |
+
+
+
+---
