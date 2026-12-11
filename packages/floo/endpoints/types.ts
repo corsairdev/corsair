@@ -16,13 +16,43 @@ export const orgs_listOutput = toolOutput;
 export const apps_listInput = z.object({ orgId: id.optional() });
 export const apps_listOutput = toolOutput;
 
+// Floo app names: 2-40 chars, lowercase letters, digits and dashes (create_app).
+const appName = z
+	.string()
+	.min(2)
+	.max(40)
+	.regex(/^[a-z][a-z0-9-]*[a-z0-9]$/, 'Lowercase letters, digits and dashes');
+
 export const apps_createInput = z.object({
 	orgId: id.optional(),
-	name: z.string().min(1),
+	name: appName,
+	accessMode: z.enum(['public', 'accounts']).optional(),
+	source: z
+		.object({
+			kind: z.enum(['github', 'floo']),
+			repo: z
+				.string()
+				.regex(/^[A-Za-z0-9._-]+\/[A-Za-z0-9._-]+$/, 'owner/repo')
+				.optional(),
+			branch: z.string().min(1).max(255).optional(),
+			template: z.enum(['starter', 'storefront']).optional(),
+		})
+		.optional(),
 });
 export const apps_createOutput = toolOutput;
 
-export const deploys_planInput = z.object({ appId: id });
+export const deploys_planInput = z.object({
+	orgId: id.optional(),
+	/** The app name from floo.app.toml (plan_deploy plans by name, not id). */
+	app: appName,
+	source: z.enum(['github', 'floo']).optional(),
+	branch: z.string().max(255).optional(),
+	head: z
+		.string()
+		.regex(/^(?:[0-9a-f]{40}|[0-9a-f]{64})$/, 'Full git commit SHA')
+		.optional(),
+	remotes: z.record(z.string(), z.string()).optional(),
+});
 export const deploys_planOutput = toolOutput;
 
 export const deploys_listInput = z.object({ appId: id });
@@ -32,9 +62,16 @@ export const logs_getInput = z.object({ appId: id });
 export const logs_getOutput = toolOutput;
 
 export const envs_setInput = z.object({
+	orgId: id.optional(),
 	appId: id,
-	key: z.string().min(1),
-	value: z.string(),
+	/** Environment to set it in (Floo's default: dev). */
+	env: z.enum(['dev', 'prod']).optional(),
+	key: z
+		.string()
+		.max(255)
+		.regex(/^[A-Za-z_][A-Za-z0-9_]*$/, 'Letters, digits and underscores'),
+	value: z.string().max(10000),
+	isSecret: z.boolean().optional(),
 });
 export const envs_setOutput = toolOutput;
 
