@@ -189,13 +189,21 @@ const EMAIL_PATTERN = /[^\s@'"<>()]+@[^\s@'"<>()]+\.[a-z]{2,}/gi;
 // characters at most.
 const SCAN_LIMIT = 1000;
 
+// Characters that end an email match (EMAIL_PATTERN excludes them).
+const TOKEN_BREAK = /[\s'"<>()]/;
+
 /** The key replaced first (over the whole text), then emails, in a bounded slice. */
 function scrub(text: string, key: string): string {
-	return text
-		.split(key)
-		.join('[redacted]')
-		.slice(0, SCAN_LIMIT)
-		.replace(EMAIL_PATTERN, '[email]');
+	let bounded = text.split(key).join('[redacted]');
+	if (bounded.length > SCAN_LIMIT) {
+		// The cut can split an email, and a split one no longer matches, so the
+		// last, possibly partial, token is dropped.
+		bounded = bounded.slice(0, SCAN_LIMIT);
+		let end = bounded.length;
+		while (end > 0 && !TOKEN_BREAK.test(bounded.charAt(end - 1))) end--;
+		bounded = bounded.slice(0, end);
+	}
+	return bounded.replace(EMAIL_PATTERN, '[email]');
 }
 
 /**
