@@ -9,6 +9,7 @@ import {
 	makeLeadmagicRequest,
 } from '../client';
 import type { LeadmagicContext } from '../index';
+import { refuseOnManagedPricing } from '../managed-pricing';
 import type { LeadmagicOperationDefinition } from './manifest';
 import {
 	customerMapKeys,
@@ -306,6 +307,7 @@ export function createLeadmagicOperation<Id extends LeadmagicOperationId>(
 	id: Id,
 ): LeadmagicOperationEndpoint<Id> {
 	return async (ctx, input) => {
+		refuseOnManagedPricing(id, ctx.options.authType);
 		const operation = leadmagicOperationFor(id);
 		const parsedInput = getLeadmagicInputSchema(id).safeParse(input ?? {});
 		if (!parsedInput.success) {
