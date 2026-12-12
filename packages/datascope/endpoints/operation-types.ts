@@ -391,6 +391,7 @@ export type DatascopeOperationOutputs = {
 		form_answer?: Record<string, DatascopeJsonValue> | null;
 	};
 	'answers.list': Array<{
+		[question: string]: DatascopeJsonValue | undefined;
 		form_name?: string | null;
 		form_code?: string | null;
 		code?: string | null;
@@ -404,6 +405,7 @@ export type DatascopeOperationOutputs = {
 		longitude?: number | null;
 	}>;
 	'answers.listFlat': Array<{
+		[question: string]: DatascopeJsonValue | undefined;
 		form_name?: string | null;
 		form_code?: string | null;
 		code?: string | null;
@@ -422,6 +424,7 @@ export type DatascopeOperationOutputs = {
 		identifier?: string | null;
 	}>;
 	'answers.listWithMetadata': Array<{
+		[question: string]: DatascopeJsonValue | undefined;
 		form_name?: string | null;
 		form_code?: string | null;
 		code?: string | null;

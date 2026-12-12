@@ -73,6 +73,7 @@ export function collectEcho(
 	echoes: Echo[],
 	secret = isCredentialField(name),
 ) {
+	const coordinate = /^(?:latitude|longitude)$/i.test(name);
 	if (typeof schema.$ref === 'string') {
 		schema = asRecord(datascopeDefinitions[schema.$ref]);
 	}
@@ -95,7 +96,7 @@ export function collectEcho(
 		}
 	} else if (
 		typeof value === 'string' ||
-		(typeof value === 'number' && (secret || /id$/i.test(name)))
+		(typeof value === 'number' && (secret || coordinate || /id$/i.test(name)))
 	) {
 		if (
 			!secret &&
@@ -109,6 +110,7 @@ export function collectEcho(
 		if (!text || (!secret && !hasText)) return;
 		if (
 			secret ||
+			coordinate ||
 			text.length >= 3 ||
 			PERSON_NAME.test(normalized(name)) ||
 			/ids?$/i.test(name)
@@ -147,7 +149,7 @@ export function scrubText(message: string, echoes: readonly Echo[]) {
 		if (!text || (exact && !HAS_TEXT.test(text))) continue;
 		const spellings = new Set([
 			text,
-			encodeURIComponent(text),
+			encodeURIComponent(text.toWellFormed()),
 			new URLSearchParams({ v: text }).toString().slice(2),
 		]);
 		for (const spelling of spellings) {

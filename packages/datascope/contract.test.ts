@@ -168,3 +168,38 @@ it('rejects HTTP 200 task errors and incomplete asset confirmations', async () =
 		'DataScope assets.create response did not match its documented schema',
 	);
 });
+
+it('redacts numeric and string location coordinates in vendor diagnostics', async () => {
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		response(
+			{
+				message: 'Invalid latitude -33.398803 and longitude 70.559834',
+			},
+			422,
+		),
+	);
+	await expect(
+		createDatascopeOperation('locations.create')(ctx, {
+			location: {
+				name: 'Sample location',
+				latitude: -33.398803,
+				longitude: '70.559834',
+			},
+		}),
+	).rejects.toMatchObject({
+		status: 422,
+		message:
+			'DataScope HTTP 422: Invalid latitude [REDACTED] and longitude [REDACTED]',
+	});
+});
+
+it('preserves form question names alongside the known flat answer fields', async () => {
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			response([{ form_code: 'CHECK-102', Inspection: 'Complete' }]),
+		);
+	const rows = await createDatascopeOperation('answers.listFlat')(ctx, {});
+	expect(rows[0]?.form_code).toBe('CHECK-102');
+	expect(rows[0]?.Inspection).toBe('Complete');
+});
