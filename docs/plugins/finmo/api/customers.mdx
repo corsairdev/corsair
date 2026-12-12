@@ -1,0 +1,864 @@
+---
+title: "Finmo API: Customers"
+sidebarTitle: "Customers"
+description: "Finmo API reference for Customers: 8 `finmo.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Finmo API reference](/plugins/finmo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## checkWalletReadiness
+
+`customers.checkWalletReadiness`
+
+Establish a Finmo wallet for a customer, which functions similarly to a traditional bank account, though it is subject to local compliance regulations concerning e-money account issuance. The wallet feature enable customers to deposit funds securely with Finmo, which are safeguarded by our banking partners. In accordance with local regulations regarding account issuance, Finmo must capture and verify the identity of the individual for whom the wallet is created. While creating a wallet for a customer if an error is encountered, indicating that th.
+
+**Risk:** `read`
+
+```ts
+await corsair.finmo.api.customers.checkWalletReadiness({ customer: 'customer_530312a1e38f4362bb896ac834bd31e7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer` | `string` | Yes | Customer Reference (customer_*) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `request_id` | `string \| null` | No | — |
+| `request_time` | `string \| null` | No | — |
+| `status_code` | `number \| null` | No | — |
+| `status_text` | `string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  is_wallet_ready?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`customers.create`
+
+Create customer profile to save the payment methods a customer can use, facilitating recurring transactions and track their payment history. A customer object is beneficial to store a card token for subscriptions or create a Finmo customer wallet to manage their funds. &gt; To issue a Customer Wallet or Virtual Account(VA), Finmo is required to collect additional information to meet regulatory requirements for account creation. You must provide all mandatory fields to enable these capabilities. Use the Get Customer Fields API to retrieve the complete list o.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.finmo.api.customers.create({ type: 'individual', account_usage_purpose: 'fund movement' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `description` | `string` | No | Description about Customer |
+| `type` | `string` | Yes | Type of customer Company or Individual |
+| `organization_reference_id` | `string` | No | Organization Reference Id |
+| `metadata` | `object` | No | Custom Data |
+| `account_usage_purpose` | `string` | Yes | Purpose of opening the account |
+| `company` | `object` | No | **Conditionally Required:** Either an Individual object or a Company object must be specified, but not both. |
+| `individual` | `object` | No | **Conditionally Required:** Either an Individual object or a Company object must be specified, but not both. |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="company full type">
+
+```text
+{
+  name: string,
+  registration_number: string,
+  incorporation_country: string,
+  incorporation_date: string,
+  email?: string,
+  address_line1: string,
+  address_line2?: string,
+  address_city: string,
+  address_state: string,
+  address_country: string,
+  address_zip_code: string,
+  phone_country_code: string,
+  phone_number: string,
+  incorporation_certificate_document_id: string,
+  address_proof_document_id: string,
+  authorized_user?: {
+    first_name: string,
+    last_name: string,
+    dob: string,
+    email?: string,
+    identification_custom_type?: string,
+    identification_type: string,
+    identification_value: string,
+    nationality: string,
+    address_line1: string,
+    address_line2?: string,
+    address_state: string,
+    address_city: string,
+    address_country: string,
+    address_zip_code: string,
+    country_of_residence: string,
+    phone_country_code: string,
+    phone_number: string,
+    identification_document_id: string,
+    address_proof_document_id: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="individual full type">
+
+```text
+{
+  first_name: string,
+  last_name: string,
+  dob: string,
+  email?: string,
+  identification_type: string,
+  identification_custom_type?: string,
+  identification_value: string,
+  address_line1: string,
+  address_line2?: string,
+  address_city: string,
+  address_state: string,
+  address_country: string,
+  address_zip_code: string,
+  country_of_residence: string,
+  nationality: string,
+  phone_country_code: string,
+  phone_number: string,
+  identification_document_id: string,
+  address_proof_document_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `request_id` | `string \| null` | No | — |
+| `request_time` | `string \| null` | No | — |
+| `status_code` | `number \| null` | No | — |
+| `status_text` | `string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  created_at?: string | null,
+  created_by?: string | null,
+  customer_id?: string | null,
+  description?: string | null | null,
+  gca_activated_at?: string | null,
+  gca_activation_status?: string | null,
+  account_usage_purpose?: string | null | null,
+  individual?: {
+    address_city?: string | null | null,
+    address_country?: string | null | null,
+    address_line1?: string | null | null,
+    address_line2?: string | null | null,
+    address_state?: string | null | null,
+    address_zip_code?: string | null | null,
+    country_of_residence?: string | null,
+    dob?: string | null | null,
+    email?: string | null | null,
+    first_name?: string | null,
+    identification_custom_type?: string | null | null,
+    identification_type?: string | null | null,
+    identification_value?: string | null | null,
+    last_name?: string | null,
+    nationality?: string | null | null,
+    phone_country_code?: string | null | null,
+    phone_number?: string | null | null,
+    phone_number_e164?: string | null | null,
+    identification_document_id?: string | null | null,
+    address_proof_document_id?: string | null | null
+  } | null,
+  is_enabled?: boolean | null,
+  is_active?: boolean | null,
+  status?: string | null,
+  is_gca_enabled?: string | null,
+  is_wallet_ready?: boolean | null,
+  metadata?: {
+    any-custom-ref?: string | null
+  } | null,
+  org_id?: string | null,
+  organization_reference_id?: string | null,
+  type?: string | null,
+  updated_at?: string | null,
+  webhook_url?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`customers.delete`
+
+Soft-delete a customer profile using customer reference id (```customer_*```). When a customer is deleted, their status is updated to ```DELETED```; however, their data remains in the database due to local regulations. This ensures that all transactional activities can still be accessed if required.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.finmo.api.customers.delete({ customer_id: 'customer_530312a1e38f4362bb896ac834bd31e7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_id` | `string` | Yes | Customer Reference (customer_*) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `request_id` | `string \| null` | No | — |
+| `request_time` | `string \| null` | No | — |
+| `status_code` | `number \| null` | No | — |
+| `status_text` | `string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  created_at?: string | null,
+  created_by?: string | null,
+  customer_id?: string | null,
+  description?: string | null | null,
+  gca_activated_at?: string | null,
+  gca_activation_status?: string | null,
+  individual?: {
+    address_city?: string | null | null,
+    address_country?: string | null | null,
+    address_line1?: string | null | null,
+    address_line2?: string | null | null,
+    address_state?: string | null | null,
+    address_zip_code?: string | null,
+    country_of_residence?: string | null,
+    dob?: string | null | null,
+    email?: string | null | null,
+    first_name?: string | null,
+    identification_custom_type?: string | null | null,
+    identification_type?: string | null | null,
+    identification_value?: string | null | null,
+    last_name?: string | null,
+    nationality?: string | null | null,
+    phone_country_code?: string | null | null,
+    phone_number?: string | null | null,
+    phone_number_e164?: string | null | null,
+    identification_document_id?: string | null | null,
+    address_proof_document_id?: string | null | null
+  } | null,
+  is_enabled?: boolean | null,
+  status?: string | null,
+  is_active?: boolean | null,
+  is_gca_enabled?: string | null,
+  is_wallet_ready?: boolean | null,
+  metadata?: {
+  } | null,
+  org_id?: string | null,
+  organization_reference_id?: string | null,
+  type?: string | null,
+  updated_at?: string | null,
+  webhook_url?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`customers.get`
+
+Retrieve the details of a customer by using their customer reference ID (```customer_*```).
+
+**Risk:** `read`
+
+```ts
+await corsair.finmo.api.customers.get({ customer: 'customer_530312a1e38f4362bb896ac834bd31e7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer` | `string` | Yes | Customer Reference (customer_*) |
+| `include_deleted` | `boolean` | No | Include deleted customer |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `request_id` | `string \| null` | No | — |
+| `request_time` | `string \| null` | No | — |
+| `status_code` | `number \| null` | No | — |
+| `status_text` | `string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  company?: {
+    address_city?: string | null,
+    address_country?: string | null,
+    address_line1?: string | null,
+    address_line2?: string | null,
+    address_state?: string | null,
+    address_zip_code?: string | null,
+    incorporation_date?: string | null,
+    incorporation_certificate_document_id?: string | null,
+    address_proof_document_id?: string | null,
+    authorized_user?: {
+      address_city?: string | null,
+      address_country?: string | null,
+      address_line1?: string | null,
+      address_line2?: string | null,
+      address_state?: string | null,
+      address_zip_code?: string | null,
+      country_of_residence?: string | null,
+      dob?: string | null,
+      email?: string | null,
+      first_name?: string | null,
+      identification_custom_type?: string | null | null,
+      identification_type?: string | null,
+      identification_value?: string | null,
+      last_name?: string | null,
+      nationality?: string | null,
+      phone_country_code?: string | null,
+      phone_number?: string | null,
+      phone_number_e164?: string | null,
+      address_proof_document_id?: string | null,
+      identification_document_id?: string | null
+    } | null,
+    email?: string | null,
+    incorporation_country?: string | null,
+    name?: string | null,
+    phone_country_code?: string | null,
+    phone_number?: string | null,
+    phone_number_e164?: string | null,
+    registration_number?: string | null
+  } | null,
+  created_at?: string | null,
+  created_by?: string | null,
+  customer_id?: string | null,
+  description?: string | null,
+  gca_activated_at?: string | null,
+  gca_activation_status?: string | null,
+  is_enabled?: boolean | null,
+  account_usage_purpose?: string | null,
+  status?: string | null,
+  is_active?: boolean | null,
+  is_gca_enabled?: string | null,
+  is_wallet_ready?: boolean | null,
+  is_deleted?: boolean | null,
+  metadata?: {
+    any-custom-ref?: string | null
+  } | null,
+  org_id?: string | null,
+  organization_reference_id?: string | null,
+  type?: string | null,
+  updated_at?: string | null,
+  webhook_url?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getFields
+
+`customers.getFields`
+
+This API retrieves the mandatory fields required to create a transacting customer for your organisation. Once all required fields are provided, the customer is moved to the UNDER_REVIEW state and, upon approval, can be used to create Customer Wallets or Virtual Accounts and to send or receive funds. TYPE is mandatory and must be specified as part of the query parameter. Supported values are: [company, individual] Note: Customers can now be created in a PENDING_INFO state by providing a minimal set of fields. This is intended for non-transactional.
+
+**Risk:** `read`
+
+```ts
+await corsair.finmo.api.customers.getFields({ type: 'individual' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `individual \| company` | Yes | Type of customer - individual or company |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | JSON schema object describing the customer fields structure |
+| `request_id` | `string \| null` | No | — |
+| `request_time` | `string \| null` | No | — |
+| `status_code` | `number \| null` | No | — |
+| `status_text` | `string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  type?: string | null,
+  properties?: {
+  } | null,
+  required?: string[] | null,
+  additionalProperties?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`customers.list`
+
+Retrieve a list of all customers. You can filter the list with query parameters. This API comes with Pagination support, you can customize ```limit``` and ```page``` query parameters as per the requirements. Use page and limit to paginate the results.
+
+**Risk:** `read`
+
+```ts
+await corsair.finmo.api.customers.list({ page: 1, limit: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `string` | No | type of customer - individual or company |
+| `created_at` | `string` | No | YYYY-MM-DD (UTC date). If you wish to search based on local time then use start_time and end_time fields |
+| `include_deleted` | `boolean` | No | Include deleted customers |
+| `start_time` | `number` | No | EPOCH timestamp |
+| `end_time` | `number` | No | EPOCH timestamp |
+| `limit` | `number` | No | Max number of transaction record per page. Default is 10 transactions per page |
+| `page` | `number` | No | The page number to return. If unspecified, the first page is returned |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `request_id` | `string \| null` | No | — |
+| `request_time` | `string \| null` | No | — |
+| `status_code` | `number \| null` | No | — |
+| `status_text` | `string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  company?: {
+    address_city?: string | null,
+    address_country?: string | null,
+    address_line1?: string | null,
+    address_line2?: string | null,
+    address_state?: string | null,
+    address_zip_code?: string | null,
+    incorporation_date?: string | null,
+    incorporation_certificate_document_id?: string | null,
+    address_proof_document_id?: string | null,
+    authorized_user?: {
+      address_city?: string | null,
+      address_country?: string | null,
+      address_line1?: string | null,
+      address_line2?: string | null,
+      address_state?: string | null,
+      address_zip_code?: string | null,
+      country_of_residence?: string | null,
+      dob?: string | null,
+      email?: string | null,
+      first_name?: string | null,
+      identification_custom_type?: string | null | null,
+      identification_type?: string | null,
+      identification_value?: string | null,
+      last_name?: string | null,
+      nationality?: string | null,
+      phone_country_code?: string | null,
+      phone_number?: string | null,
+      phone_number_e164?: string | null,
+      address_proof_document_id?: string | null,
+      identification_document_id?: string | null
+    } | null,
+    email?: string | null,
+    incorporation_country?: string | null,
+    name?: string | null,
+    phone_country_code?: string | null,
+    phone_number?: string | null,
+    phone_number_e164?: string | null,
+    registration_number?: string | null
+  } | null,
+  created_at?: string | null,
+  created_by?: string | null,
+  customer_id?: string | null,
+  description?: string | null,
+  gca_activated_at?: string | null,
+  gca_activation_status?: string | null,
+  is_enabled?: boolean | null,
+  account_usage_purpose?: string | null,
+  status?: string | null,
+  is_active?: boolean | null,
+  is_gca_enabled?: string | null,
+  is_wallet_ready?: boolean | null,
+  is_deleted?: boolean | null,
+  metadata?: {
+    any-custom-ref?: string | null
+  } | null,
+  org_id?: string | null,
+  organization_reference_id?: string | null,
+  type?: string | null,
+  updated_at?: string | null,
+  webhook_url?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setGlobalAccountEnabled
+
+`customers.setGlobalAccountEnabled`
+
+Once the customer’s details are complete and verified, GCA activation can be triggered by the merchant. The customer's is_wallet_ready status must be set to true to ensure all prechecks for GCA activation are complete. ### Activation and Deactivation - True (`is_gca_enabled = true`): Activates GCA, granting the customer access to multi-currency transactions (payin, payout and conversion). - False (`is_gca_enabled = false`): Deactivates GCA, removing customer access and deleting related Virtual Accounts. Once the GCA is deactivated, any further up.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.finmo.api.customers.setGlobalAccountEnabled({ customer_id: 'customer_530312a1e38f4362bb896ac834bd31e7', is_gca_enabled: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_id` | `string` | Yes | Customer Reference ID (customer_*) |
+| `is_gca_enabled` | `boolean` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `request_id` | `string \| null` | No | — |
+| `request_time` | `string \| null` | No | — |
+| `status_code` | `number \| null` | No | — |
+| `status_text` | `string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  company?: {
+    address_city?: string | null,
+    address_country?: string | null,
+    address_line1?: string | null,
+    address_line2?: string | null,
+    address_state?: string | null,
+    address_zip_code?: string | null,
+    incorporation_date?: string | null,
+    incorporation_certificate_document_id?: string | null,
+    address_proof_document_id?: string | null,
+    authorized_user?: {
+      address_city?: string | null,
+      address_country?: string | null,
+      address_line1?: string | null,
+      address_line2?: string | null,
+      address_state?: string | null,
+      address_zip_code?: string | null,
+      country_of_residence?: string | null,
+      dob?: string | null,
+      email?: string | null,
+      first_name?: string | null,
+      identification_custom_type?: string | null | null,
+      identification_type?: string | null,
+      identification_value?: string | null,
+      last_name?: string | null,
+      nationality?: string | null,
+      phone_country_code?: string | null,
+      phone_number?: string | null,
+      phone_number_e164?: string | null,
+      identification_document_id?: string | null,
+      address_proof_document_id?: string | null
+    } | null,
+    email?: string | null,
+    incorporation_country?: string | null,
+    name?: string | null,
+    phone_country_code?: string | null,
+    phone_number?: string | null,
+    phone_number_e164?: string | null,
+    registration_number?: string | null
+  } | null,
+  created_at?: string | null,
+  created_by?: string | null,
+  customer_id?: string | null,
+  description?: string | null,
+  gca_activated_at?: string | null,
+  gca_activation_status?: string | null,
+  is_active?: boolean | null,
+  is_enabled?: boolean | null,
+  status?: string | null,
+  account_usage_purpose?: string | null,
+  is_gca_enabled?: string | null,
+  is_wallet_ready?: boolean | null,
+  is_deleted?: boolean | null,
+  metadata?: {
+    any-custom-ref?: string | null
+  } | null,
+  org_id?: string | null,
+  organization_reference_id?: string | null,
+  type?: string | null,
+  updated_at?: string | null,
+  webhook_url?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`customers.update`
+
+Update one or more fields in a customer profile. Note: 1. To enable/disable a customer, send only the is_enabled parameter in UPDATE API. Sending any other parameters along with is_enabled in request body will result in Bad Request 2. Use the Get Customer Fields API to retrieve the complete list of mandatory fields for creating a transactional customer and enabling fund transfers via a Customer Wallet or Virtual Account. 3. Please ensure that all required mandatory documents are uploaded before updating a customer. You can refer to the **Document Upl.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.finmo.api.customers.update({
+	customer_id: 'customer_530312a1e38f4362bb896ac834bd31e7',
+	type: 'individual',
+	account_usage_purpose: 'fund movement',
+	description: 'Fund movements',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_id` | `string` | Yes | Customer Reference (customer_*) |
+| `description` | `string` | No | Description about Customer |
+| `type` | `string` | Yes | Type of Customer (company or individual) |
+| `organization_reference_id` | `string` | No | Organization Reference Id |
+| `is_enabled` | `boolean` | No | Flag to enable/disable the customer |
+| `metadata` | `object` | No | Custom Data |
+| `account_usage_purpose` | `string` | Yes | Purpose of opening the account |
+| `company` | `object` | No | **Conditionally Required:** Either an Individual object or a Company object must be specified, but not both. |
+| `individual` | `object` | No | **Conditionally Required:** Either an Individual object or a Company object must be specified, but not both. |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="company full type">
+
+```text
+{
+  name?: string,
+  registration_number?: string,
+  incorporation_country?: string,
+  incorporation_date?: string,
+  email?: string,
+  address_line1?: string,
+  address_line2?: string,
+  address_city?: string,
+  address_state?: string,
+  address_country?: string,
+  address_zip_code?: string,
+  phone_country_code?: string,
+  phone_number?: string,
+  incorporation_certificate_document_id?: string,
+  address_proof_document_id?: string,
+  authorized_user?: {
+    first_name?: string,
+    last_name?: string,
+    dob?: string,
+    email?: string,
+    identification_custom_type?: string,
+    identification_type?: string,
+    identification_value?: string,
+    nationality?: string,
+    address_line1?: string,
+    address_line2?: string,
+    address_state?: string,
+    address_city?: string,
+    address_country?: string,
+    address_zip_code?: string,
+    country_of_residence?: string,
+    phone_country_code?: string,
+    phone_number?: string,
+    identification_document_id?: string,
+    address_proof_document_id?: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="individual full type">
+
+```text
+{
+  first_name: string,
+  last_name: string,
+  dob: string,
+  email: string,
+  identification_type: string,
+  identification_custom_type?: string,
+  identification_value: string,
+  address_line1: string,
+  address_line2?: string,
+  address_city: string,
+  address_state: string,
+  address_country: string,
+  address_zip_code: string,
+  country_of_residence: string,
+  nationality: string,
+  phone_country_code: string,
+  phone_number: string,
+  identification_document_id: string,
+  address_proof_document_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `request_id` | `string \| null` | No | — |
+| `request_time` | `string \| null` | No | — |
+| `status_code` | `number \| null` | No | — |
+| `status_text` | `string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  created_at?: string | null,
+  customer_id?: string | null,
+  description?: string | null | null,
+  account_usage_purpose?: string | null | null,
+  individual?: {
+    address_city?: string | null | null,
+    address_country?: string | null | null,
+    address_line1?: string | null | null,
+    address_line2?: string | null | null,
+    address_state?: string | null | null,
+    address_zip_code?: string | null,
+    country_of_residence?: string | null,
+    dob?: string | null | null,
+    email?: string | null | null,
+    first_name?: string | null,
+    identification_custom_type?: string | null | null,
+    identification_type?: string | null | null,
+    identification_value?: string | null | null,
+    last_name?: string | null,
+    nationality?: string | null | null,
+    phone_country_code?: string | null | null,
+    phone_number?: string | null | null,
+    phone_number_e164?: string | null | null,
+    identification_document_id?: string | null | null,
+    address_proof_document_id?: string | null | null
+  } | null,
+  is_enabled?: boolean | null,
+  status?: string | null,
+  is_active?: boolean | null,
+  is_wallet_ready?: boolean | null,
+  metadata?: {
+  } | null,
+  org_id?: string | null,
+  type?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

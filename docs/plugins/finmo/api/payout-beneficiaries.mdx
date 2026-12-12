@@ -1,0 +1,794 @@
+---
+title: "Finmo API: Payout Beneficiaries"
+sidebarTitle: "Payout Beneficiaries"
+description: "Finmo API reference for Payout Beneficiaries: 5 `finmo.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Finmo API reference](/plugins/finmo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`payoutBeneficiaries.create`
+
+Add a beneficiary to transfer funds. The beneficiary can be an individual or a company, serving as the receiver of funds. Fill in the required fields provided by the Get Required Fields by Payout Method API. &gt; Beneficiary will be activated after 24 hours of creation. &gt; The body parameters listed below are exhaustive and represent all the beneficiary details accepted by Finmo, which vary depending on the market. &gt; Since beneficiary parameters may differ by market, it is recommended to create a beneficiary token when intending to send funds to one's own ac.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.finmo.api.payoutBeneficiaries.create({
+	beneficiary_name: 'Beneficiary Name',
+	type: 'company',
+	currency: 'AUD',
+	company: {
+		address_city: 'Chatham',
+		address_country: 'US',
+		address_line1: '97 Main Street',
+		address_state: 'New Jersey',
+		name: 'Finmo',
+	},
+	description: 'description',
+	account_number: '12719723525300',
+	bsb: '484799',
+	pay_id_type: 'EMAIL',
+	organization_reference_id: 'org123',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `company \| individual` | Yes | type can be either 'individual' or 'company' based on the beneficiary |
+| `beneficiary_name` | `string` | Yes | Display Name of the payout beneficiary |
+| `currency` | `string` | No | Beneficiary Currency |
+| `company` | `object` | No | **Conditionally required:** Either an Individual object or a Company object must be specified, but not both. |
+| `individual` | `object` | No | **Conditionally required:** Either an Individual object or a Company object must be specified, but not both. |
+| `description` | `string` | No | Description of Transaction |
+| `bank_country` | `string` | No | Bank Country |
+| `bank_name` | `string` | No | Name of the Bank |
+| `account_number` | `string` | No | Account Number |
+| `bsb` | `string` | No | BSB (AU specific) |
+| `bic_swift` | `string` | No | Swift Code |
+| `intermediary_bic_swift` | `string` | No | We strongly recommend to provide an intermediary bank for all wire transfers using SWIFT to banks and non-banking financial institutions in Europe, Africa and USA. This will reduce delays in crediting funds with beneficiary especially if its to a non-banking FI. |
+| `iban` | `string` | No | IBAN (EU & UK specific) |
+| `aba` | `string` | No | ABA Routing Number (US Specific) |
+| `sort_code` | `string` | No | Sort Code (UK & IE specific) |
+| `pay_id` | `string` | No | NPP PayID (AU Specific) |
+| `pay_id_type` | `string` | No | Mention the type of PayID,It takes values ["EMAIL, PHONE, ORG, ABN"] |
+| `ifsc` | `string` | No | IFSC code |
+| `branch_code` | `string` | No | Branch Code |
+| `bank_code` | `string` | No | Bank Code |
+| `organization_reference_id` | `string` | No | A reference you can later use to identify this payment, such as an order number. Can only be alphanumeric and must be unique for Benefit. |
+| `metadata` | `object` | No | Custom Data |
+| `proxy_type` | `string` | No | Proxy Type (SG Specific) |
+| `proxy_value` | `string` | No | Proxy Value (SG Specific) |
+| `payout_beneficiary_controls` | `object` | No | Controls specific checks during beneficiary creation. |
+
+<AccordionGroup>
+<Accordion title="company full type">
+
+```text
+{
+  address_city?: string,
+  address_country?: string,
+  address_line1?: string,
+  address_line2?: string,
+  address_state?: string,
+  address_zip_code?: string,
+  company_email?: string,
+  incorporation_country?: string,
+  name: string,
+  phone_country_code?: string,
+  phone_number?: string,
+  registration_number?: string,
+  identification_type?: string,
+  identification_value?: string
+}
+```
+</Accordion>
+
+<Accordion title="individual full type">
+
+```text
+{
+  address_city?: string,
+  address_country?: string,
+  address_line1?: string,
+  address_line2?: string,
+  address_state?: string,
+  address_zip_code?: string,
+  country_of_residence?: string,
+  dob?: string,
+  email?: string,
+  first_name: string,
+  identification_custom_type?: string,
+  identification_type?: string,
+  identification_value?: string,
+  last_name: string,
+  nationality?: string,
+  phone_country_code?: string,
+  phone_number?: string
+}
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="payout_beneficiary_controls full type">
+
+```text
+{
+  is_payout_beneficiary_on_name_mismatch_allowed?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `request_id` | `string \| null` | No | — |
+| `request_time` | `string \| null` | No | — |
+| `status_code` | `number \| null` | No | — |
+| `status_text` | `string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  aba?: string | null | null,
+  account_number?: string | null,
+  bank_code?: string | null,
+  bank_country?: string | null,
+  bank_name?: string | null,
+  beneficiary_name?: string | null,
+  bic_swift?: string | null | null,
+  intermediary_bic_swift?: string | null | null,
+  branch_code?: string | null,
+  bsb?: string | null,
+  company?: {
+    address_city?: string | null | null,
+    address_country?: string | null | null,
+    address_line1?: string | null | null,
+    address_line2?: string | null | null,
+    address_state?: string | null | null,
+    address_zip_code?: string | null | null,
+    company_email?: string | null | null,
+    company_incorporation_country?: string | null | null,
+    name?: string | null,
+    phone_country_code?: string | null | null,
+    phone_number?: string | null | null,
+    phone_number_e164?: string | null | null,
+    registration_number?: string | null | null,
+    identification_type?: string | null | null,
+    identification_value?: string | null | null
+  } | null,
+  created_at?: string | null,
+  created_by?: string | null,
+  currency?: string | null,
+  description?: string | null | null,
+  iban?: string | null | null,
+  ifsc?: string | null,
+  is_active?: boolean | null,
+  metadata?: string | null | null,
+  org_id?: string | null,
+  organization_reference_id?: string | null,
+  pay_id?: string | null | null,
+  pay_id_type?: string | null,
+  payout_beneficiary_id?: string | null,
+  proxy_type?: string | null,
+  proxy_value?: string | null,
+  sort_code?: string | null | null,
+  type?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`payoutBeneficiaries.get`
+
+Retrieve details of an individual Payout beneficiary using the beneficiary ID (```po_ben_*```).
+
+**Risk:** `read`
+
+```ts
+await corsair.finmo.api.payoutBeneficiaries.get({ payout_beneficiary_id: 'po_ben_1967536dfcf34412b9e417d27cae4e93' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payout_beneficiary_id` | `string` | Yes | Payout beneficiary Id (po_ben_*) |
+| `include_deleted` | `boolean` | No | Include deleted beneficiary |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `request_id` | `string \| null` | No | — |
+| `request_time` | `string \| null` | No | — |
+| `status_code` | `number \| null` | No | — |
+| `status_text` | `string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  aba?: string | null | null,
+  account_number?: string | null,
+  bank_code?: string | null,
+  bank_country?: string | null,
+  bank_name?: string | null,
+  bic_swift?: string | null | null,
+  intermediary_bic_swift?: string | null | null,
+  branch_code?: string | null,
+  bsb?: string | null,
+  created_at?: string | null,
+  created_by?: string | null,
+  currency?: string | null,
+  description?: string | null | null,
+  iban?: string | null | null,
+  ifsc?: string | null,
+  individual?: {
+    address_city?: string | null | null,
+    address_country?: string | null | null,
+    address_line1?: string | null | null,
+    address_line2?: string | null | null,
+    address_state?: string | null | null,
+    address_zip_code?: string | null | null,
+    country_of_residence?: string | null | null,
+    dob?: string | null | null,
+    email?: string | null | null,
+    first_name?: string | null,
+    identification_custom_type?: string | null | null,
+    identification_type?: string | null | null,
+    identification_value?: string | null | null,
+    last_name?: string | null,
+    nationality?: string | null | null,
+    phone_country_code?: string | null | null,
+    phone_number?: string | null | null,
+    phone_number_e164?: string | null | null
+  } | null,
+  additional_data?: {
+    change_log?: {
+      timestamp?: string | null,
+      updated_by?: string | null,
+      fields?: {
+        key_name?: {
+          prev_value?: string | null,
+          new_value?: string | null
+        } | null
+      } | null
+    }[] | null
+  } | null,
+  is_active?: boolean | null,
+  is_deleted?: boolean | null,
+  metadata?: string | null | null,
+  org_id?: string | null,
+  organization_reference_id?: string | null,
+  pay_id?: string | null | null,
+  pay_id_type?: string | null,
+  payout_beneficiary_id?: string | null,
+  proxy_type?: string | null,
+  proxy_value?: string | null,
+  sort_code?: string | null | null,
+  type?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`payoutBeneficiaries.list`
+
+Retrieve a list of all the Payout beneficiaries. Use query parameters to filter the list. This API comes with Pagination support, you can customize ```limit``` and ```page``` query parameters as per the requirements. Use page and limit to paginate the results.
+
+**Risk:** `read`
+
+```ts
+await corsair.finmo.api.payoutBeneficiaries.list({ page: 1, limit: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `company \| individual` | No | Beneficiary type (individual or company) |
+| `include_deleted` | `boolean` | No | Include deleted beneficiaries |
+| `created_at` | `string` | No | Beneficiary creation date (Format: YYYY-MM-DD) |
+| `start_time` | `number` | No | EPOCH timestamp |
+| `end_time` | `number` | No | EPOCH timestamp |
+| `limit` | `number` | No | Max number of transactions per page. Default is 10 transactions per page |
+| `page` | `number` | No | The page number to return. If unspecified, the first page is returned |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `request_id` | `string \| null` | No | — |
+| `request_time` | `string \| null` | No | — |
+| `status_code` | `number \| null` | No | — |
+| `status_text` | `string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  aba?: string | null | null,
+  account_number?: string | null,
+  bank_code?: string | null,
+  bank_country?: string | null,
+  bank_name?: string | null,
+  bic_swift?: string | null | null,
+  intermediary_bic_swift?: string | null | null,
+  branch_code?: string | null,
+  bsb?: string | null,
+  created_at?: string | null,
+  created_by?: string | null,
+  currency?: string | null,
+  description?: string | null | null,
+  iban?: string | null | null,
+  ifsc?: string | null,
+  individual?: {
+    address_city?: string | null | null,
+    address_country?: string | null | null,
+    address_line1?: string | null | null,
+    address_line2?: string | null | null,
+    address_state?: string | null | null,
+    address_zip_code?: string | null | null,
+    country_of_residence?: string | null | null,
+    dob?: string | null | null,
+    email?: string | null | null,
+    first_name?: string | null,
+    identification_custom_type?: string | null | null,
+    identification_type?: string | null | null,
+    identification_value?: string | null | null,
+    last_name?: string | null,
+    nationality?: string | null | null,
+    phone_country_code?: string | null | null,
+    phone_number?: string | null | null,
+    phone_number_e164?: string | null | null
+  } | null,
+  additional_data?: {
+    change_log?: {
+      timestamp?: string | null,
+      updated_by?: string | null,
+      fields?: {
+        key_name?: {
+          prev_value?: string | null,
+          new_value?: string | null
+        } | null
+      } | null
+    }[] | null
+  } | null,
+  is_active?: boolean | null,
+  is_deleted?: boolean | null,
+  metadata?: string | null | null,
+  org_id?: string | null,
+  organization_reference_id?: string | null,
+  pay_id?: string | null | null,
+  pay_id_type?: string | null,
+  payout_beneficiary_id?: string | null,
+  proxy_type?: string | null,
+  proxy_value?: string | null,
+  sort_code?: string | null | null,
+  type?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`payoutBeneficiaries.update`
+
+Update details of an individual Payout beneficiary using the beneficiary ID (```po_ben_*```).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.finmo.api.payoutBeneficiaries.update({
+	payout_beneficiary_id: 'po_ben_77cce3fb2d6347c698f59a65bd9b71dd',
+	type: 'company',
+	beneficiary_name: 'Beneficiary Name',
+	currency: 'AUD',
+	company: {
+		address_city: 'Chatham',
+		address_country: 'US',
+		address_line1: '97 Main Street',
+		address_state: 'New Jersey',
+		name: 'Finmo',
+	},
+	description: 'description',
+	account_number: '12719723525300',
+	bsb: '484799',
+	pay_id_type: 'EMAIL',
+	organization_reference_id: 'org123',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payout_beneficiary_id` | `string` | Yes | Payout beneficiary Id (po_ben_*) |
+| `type` | `company \| individual` | No | type can be either 'individual' or 'company' based on the beneficiary |
+| `beneficiary_name` | `string` | No | Display Name of the payout beneficiary |
+| `currency` | `string` | No | Beneficiary Currency |
+| `company` | `object` | No | **Conditionally required:** Either an Individual object or a Company object must be specified, but not both. |
+| `individual` | `object` | No | **Conditionally required:** Either an Individual object or a Company object must be specified, but not both. |
+| `description` | `string` | No | Description of Transaction |
+| `bank_country` | `string` | No | Bank Country |
+| `bank_name` | `string` | No | Name of the Bank |
+| `account_number` | `string` | No | Account Number |
+| `bsb` | `string` | No | BSB (AU specific) |
+| `bic_swift` | `string` | No | Swift Code |
+| `intermediary_bic_swift` | `string` | No | We strongly recommend to provide an intermediary bank for all wire transfers using SWIFT to banks and non-banking financial institutions in Europe, Africa and USA. This will reduce delays in crediting funds with beneficiary especially if its to a non-banking FI. |
+| `iban` | `string` | No | IBAN (EU & UK specific) |
+| `aba` | `string` | No | ABA Routing Number (US Specific) |
+| `sort_code` | `string` | No | Sort Code (UK & IE specific) |
+| `pay_id` | `string` | No | NPP PayID (AU Specific) |
+| `pay_id_type` | `string` | No | Mention the type of PayID,It takes values ["EMAIL, PHONE, ORG, ABN"] |
+| `ifsc` | `string` | No | IFSC code |
+| `branch_code` | `string` | No | Branch Code |
+| `bank_code` | `string` | No | Bank Code |
+| `organization_reference_id` | `string` | No | A reference you can later use to identify this payment, such as an order number. Can only be alphanumeric and must be unique for Benefit. |
+| `metadata` | `object` | No | Custom Data |
+| `proxy_type` | `any` | No | Proxy Type (SG Specific) |
+| `proxy_value` | `any` | No | Proxy Value (SG Specific) |
+| `payout_beneficiary_controls` | `object` | No | Controls specific checks during beneficiary updation. |
+
+<AccordionGroup>
+<Accordion title="company full type">
+
+```text
+{
+  address_city?: string,
+  address_country?: string,
+  address_line1?: string,
+  address_line2?: string,
+  address_state?: string,
+  address_zip_code?: string,
+  company_email?: string,
+  incorporation_country?: string,
+  name: string,
+  phone_country_code?: string,
+  phone_number?: string,
+  registration_number?: string,
+  identification_type?: string,
+  identification_value?: string
+}
+```
+</Accordion>
+
+<Accordion title="individual full type">
+
+```text
+{
+  address_city?: string,
+  address_country?: string,
+  address_line1?: string,
+  address_line2?: string,
+  address_state?: string,
+  address_zip_code?: string,
+  country_of_residence?: string,
+  dob?: string,
+  email?: string,
+  first_name: string,
+  identification_custom_type?: string,
+  identification_type?: string,
+  identification_value?: string,
+  last_name: string,
+  nationality?: string,
+  phone_country_code?: string,
+  phone_number?: string
+}
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="payout_beneficiary_controls full type">
+
+```text
+{
+  is_payout_beneficiary_on_name_mismatch_allowed?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `request_id` | `string \| null` | No | — |
+| `request_time` | `string \| null` | No | — |
+| `status_code` | `number \| null` | No | — |
+| `status_text` | `string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  aba?: string | null | null,
+  account_number?: string | null,
+  bank_code?: string | null,
+  bank_country?: string | null,
+  bank_name?: string | null,
+  beneficiary_name?: string | null,
+  bic_swift?: string | null | null,
+  intermediary_bic_swift?: string | null | null,
+  branch_code?: string | null,
+  bsb?: string | null,
+  company?: {
+    address_city?: string | null | null,
+    address_country?: string | null | null,
+    address_line1?: string | null | null,
+    address_line2?: string | null | null,
+    address_state?: string | null | null,
+    address_zip_code?: string | null | null,
+    company_email?: string | null | null,
+    company_incorporation_country?: string | null | null,
+    name?: string | null,
+    phone_country_code?: string | null | null,
+    phone_number?: string | null | null,
+    phone_number_e164?: string | null | null,
+    registration_number?: string | null | null,
+    identification_type?: string | null | null,
+    identification_value?: string | null | null
+  } | null,
+  additional_data?: {
+    change_log?: {
+      timestamp?: string | null,
+      updated_by?: string | null,
+      fields?: {
+        key_name?: {
+          prev_value?: string | null,
+          new_value?: string | null
+        } | null
+      } | null
+    }[] | null
+  } | null,
+  created_at?: string | null,
+  created_by?: string | null,
+  currency?: string | null,
+  description?: string | null | null,
+  iban?: string | null | null,
+  ifsc?: string | null,
+  is_active?: boolean | null,
+  metadata?: string | null | null,
+  org_id?: string | null,
+  organization_reference_id?: string | null,
+  pay_id?: string | null | null,
+  pay_id_type?: string | null,
+  payout_beneficiary_id?: string | null,
+  proxy_type?: string | null,
+  proxy_value?: string | null,
+  sort_code?: string | null | null,
+  type?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## validate
+
+`payoutBeneficiaries.validate`
+
+Validate beneficiary details using either the ```Payout_beneficiary_id``` or the provided ```Payout_beneficiary_param``` object details.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.finmo.api.payoutBeneficiaries.validate({ payout_method_name: 'au_bank_acct', is_beneficiary_name_match_enabled: false, beneficiary_id: 'po_ben_19u134u13q8r022hj280r2hf0q1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `is_beneficiary_name_match_enabled` | `boolean` | No | If true, beneficiary name will be validated against the payout beneficiary name |
+| `beneficiary_id` | `string` | No | **Conditionally required:** Payout beneficiary reference (po_ben_*). (Either beneficiary_id or payout_beneficiary can be passed both cannot be passed) |
+| `payout_method_name` | `string` | Yes | Name of Payout Method |
+| `payout_beneficiary` | `object` | No | **Conditionally required:** Beneficiary Details. (Either of beneficiary_id or payout_beneficiary must be provided) |
+
+<AccordionGroup>
+<Accordion title="payout_beneficiary full type">
+
+```text
+{
+  type: company | individual,
+  beneficiary_name: string,
+  currency?: string,
+  company: {
+    address_city?: string,
+    address_country?: string,
+    address_line1?: string,
+    address_line2?: string,
+    address_state?: string,
+    address_zip_code?: string,
+    company_email?: string,
+    incorporation_country?: string,
+    name: string,
+    phone_country_code?: string,
+    phone_number?: string,
+    registration_number?: string
+  },
+  individual: {
+    address_city?: string,
+    address_country?: string,
+    address_line1?: string,
+    address_line2?: string,
+    address_state?: string,
+    address_zip_code?: string,
+    country_of_residence?: string,
+    dob?: string,
+    email?: string,
+    first_name: string,
+    identification_custom_type?: string,
+    identification_type?: string,
+    identification_value?: string,
+    last_name: string,
+    nationality?: string,
+    phone_country_code?: string,
+    phone_number?: string
+  },
+  description?: string,
+  bank_country?: string,
+  bank_name?: string,
+  account_number?: string,
+  bsb?: string,
+  bic_swift?: string,
+  iban?: string,
+  aba?: string,
+  sort_code?: string,
+  pay_id?: string,
+  pay_id_type?: string,
+  ifsc?: string,
+  branch_code?: string,
+  bank_code?: string,
+  organization_reference_id?: string,
+  metadata?: {
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `request_id` | `string \| null` | No | — |
+| `request_time` | `string \| null` | No | — |
+| `status_code` | `number \| null` | No | — |
+| `status_text` | `string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  aba?: string | null | null,
+  account_number?: string | null,
+  bank_code?: string | null,
+  bank_country?: string | null,
+  bank_name?: string | null,
+  beneficiary_name?: string | null,
+  bic_swift?: string | null | null,
+  intermediary_bic_swift?: string | null | null,
+  branch_code?: string | null,
+  bsb?: string | null,
+  company?: {
+    address_city?: string | null | null,
+    address_country?: string | null | null,
+    address_line1?: string | null | null,
+    address_line2?: string | null | null,
+    address_state?: string | null | null,
+    address_zip_code?: string | null | null,
+    company_email?: string | null | null,
+    company_incorporation_country?: string | null | null,
+    name?: string | null,
+    phone_country_code?: string | null | null,
+    phone_number?: string | null | null,
+    phone_number_e164?: string | null | null,
+    registration_number?: string | null | null,
+    identification_type?: string | null | null,
+    identification_value?: string | null | null
+  } | null,
+  additional_data?: {
+    account_holder_name?: string | null,
+    validation_status?: string | null,
+    response_code?: string | null,
+    validation_result?: string | null
+  } | null,
+  created_at?: string | null,
+  created_by?: string | null,
+  currency?: string | null,
+  description?: string | null | null,
+  iban?: string | null | null,
+  ifsc?: string | null,
+  is_active?: boolean | null,
+  metadata?: string | null | null,
+  org_id?: string | null,
+  organization_reference_id?: string | null,
+  pay_id?: string | null | null,
+  pay_id_type?: string | null,
+  payout_beneficiary_id?: string | null,
+  proxy_type?: string | null,
+  proxy_value?: string | null,
+  sort_code?: string | null | null,
+  type?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

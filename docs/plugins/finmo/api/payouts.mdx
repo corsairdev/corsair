@@ -1,0 +1,637 @@
+---
+title: "Finmo API: Payouts"
+sidebarTitle: "Payouts"
+description: "Finmo API reference for Payouts: 5 `finmo.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Finmo API reference](/plugins/finmo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`payouts.create`
+
+A Payout refers to sending funds to beneficiaries from your Finmo Wallet. Finmo acts as a remitter of funds for both domestic and cross-border fund transfers. Finmo Payouts include domestic fund transfers like NPP in Australia, FAST in Singapore, ACH in the US, SEPA SCT in the EU, or wire transfers using SWIFT. &gt; Beneficiary will be activated after 24 hours of creation. &gt; The platform is accessible through an API integration and allows Payouts via the dashboard. To use Payout via Finmo, you need to load funds into your Payout wallet. You can create a.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.finmo.api.payouts.create({
+	beneficiary_amount: 10,
+	beneficiary_currency: 'AUD',
+	payout_method_name: 'au_bank_acct',
+	purpose_code: 'SELF',
+	sender_amount: 10,
+	sender_currency: 'AUD',
+	sender_country: 'AU',
+	debit_wallet_id: 'wallet_dfc929a4d23a49db9ef7703ddcbfd68d',
+	organization_reference_id: 'org123',
+	description: 'Payout description',
+	payout_controls: { is_beneficiary_name_match_enabled: false, is_payout_on_name_mismatch_allowed: false },
+	payout_beneficiary_id: 'po_ben_1967536dfcf34412b9e417d27cae4e93',
+	payout_sender_param: {
+		type: 'company',
+		company: {
+			name: 'Finmo',
+			incorporation_country: 'SG',
+			registration_number: '123456789',
+			address_line1: '123456789',
+			address_city: 'Singapore',
+		},
+	},
+	receipt_email: 'example@finmo.net',
+	payout_reference: 'ref',
+	webhook_url: 'https://finmo.net',
+	metadata: { 'any-custom-ref': 'INV_123' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sender_amount` | `number` | Yes | Sender transaction amount. The number of decimal place will be different for each currency according to ISO 4217 |
+| `sender_currency` | `string` | Yes | Sender transaction currency |
+| `sender_country` | `string` | No | Sender transaction country |
+| `beneficiary_amount` | `number` | Yes | Beneficiary transaction amount. The number of decimal place will be different for each currency according to ISO 4217 |
+| `beneficiary_currency` | `string` | Yes | Beneficiary transaction currency |
+| `beneficiary_country` | `string` | No | Beneficiary transaction country |
+| `payout_method_name` | `string` | Yes | Payout method name (for e.g. au_bank_npp) |
+| `fx_rate_id` | `string` | No | FX rate reference |
+| `debit_wallet_id` | `string` | No | **Conditionally required:** Organization Payout Wallet ID (implicit) or customer's Wallet ID. If you dont provide anything in this field, it assumes Payout wallet by default and funds will be debited from this wallet |
+| `fees_wallet_id` | `string` | No | Fees wallet Id |
+| `organization_reference_id` | `string` | No | A reference you can later use to identify this payment, such as an order number. Can only be alphanumeric and must be unique for Benefit. |
+| `description` | `string` | No | Transaction description |
+| `payout_method_param` | `object` | No | You will receive these params from Get Required fields by Payout method API |
+| `payout_beneficiary_param` | `object` | No | **Conditionally required:** You will receive these params from Get Required fields by Payout method API. Either pass the beneficiary params or provide the beneficiary token created using Create Beneficiary API |
+| `payout_controls` | `object` | No | Controls specific checks during account validation. |
+| `payout_beneficiary_id` | `string` | No | **Conditionally required:** Either pass the beneficiary params or provide the beneficiary token created using Create Beneficiary API |
+| `payout_sender_id` | `string` | No | **Conditionally required:** Either pass the sender params or provide the sender token created using Create sender API |
+| `payout_sender_param` | `object` | No | **Conditionally required:** You will receive these params from Get Required fields by Payout method API. Either pass the sender params or provide the sender token created using Create sender API |
+| `purpose_code` | `string` | Yes | The list of Purpose Codes of the transaction can be found &lt;a href="https://finmo-assets.s3.ap-southeast-2.amazonaws.com/FinmoPurposeCodes.pdf" target="_blank"&gt;here&lt;/a&gt; |
+| `receipt_email` | `string` | No | Provide an email if you would like to send a receipt to your customer or yourself after the payout is successfully completed |
+| `payout_reference` | `string` | No | Payout Reference |
+| `webhook_url` | `string` | No | Custom webhook url for this payout. If not provided we will notify you on whats configured on the Dashboard |
+| `metadata` | `object` | No | Custom Data |
+
+<AccordionGroup>
+<Accordion title="payout_method_param full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="payout_beneficiary_param full type">
+
+```text
+{
+  account_number: string,
+  bsb: string,
+  individual?: {
+    first_name: string,
+    last_name: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="payout_controls full type">
+
+```text
+{
+  is_beneficiary_name_match_enabled?: boolean,
+  is_payout_on_name_mismatch_allowed?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="payout_sender_param full type">
+
+```text
+{
+  type: company | individual,
+  company?: {
+    name?: string,
+    incorporation_country?: string,
+    registration_number?: string,
+    address_line1?: string,
+    address_city?: string
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  any-custom-ref: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `request_id` | `string \| null` | No | — |
+| `request_time` | `string \| null` | No | — |
+| `status_code` | `number \| null` | No | — |
+| `status_text` | `string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  additional_data?: string | null | null,
+  beneficiary_amount?: number | null,
+  beneficiary_country?: string | null,
+  beneficiary_currency?: string | null,
+  bulk_payout_id?: string | null,
+  created_at?: string | null,
+  customer_id?: string | null,
+  debit_wallet_id?: string | null,
+  debit_wallet_transaction_id?: string | null,
+  description?: string | null | null,
+  fees_currency?: string | null,
+  fees_including_tax?: string | null | null,
+  fees_wallet_id?: string | null,
+  fees_wallet_transaction_id?: string | null | null,
+  fees_without_tax?: string | null | null,
+  fx_conversion_id?: string | null | null,
+  fx_rate?: number | null,
+  fx_rate_id?: string | null | null,
+  is_chargeable?: boolean | null,
+  is_fees_charged?: boolean | null,
+  is_paid?: boolean | null,
+  is_reconciled?: boolean | null,
+  is_returnable?: boolean | null,
+  is_returned?: boolean | null,
+  metadata?: {
+    any-custom-ref?: string | null
+  } | null,
+  org_id?: string | null,
+  organization_reference_id?: string | null | null,
+  paid_amount?: string | null | null,
+  paid_at?: string | null | null,
+  paid_currency?: string | null | null,
+  payout_beneficiary_id?: string | null | null,
+  payout_beneficiary_param?: {
+    account_number?: string | null,
+    bank_country?: string | null,
+    bsb?: string | null,
+    currency?: string | null,
+    individual?: {
+      first_name?: string | null,
+      last_name?: string | null
+    } | null,
+    type?: string | null
+  } | null,
+  payout_id?: string | null,
+  payout_method_name?: string | null,
+  payout_method_param?: {
+  } | null,
+  payout_reference?: string | null,
+  payout_returned_transaction_id?: string | null | null,
+  payout_returned_wallet_id?: string | null | null,
+  payout_returned_wallet_transaction_id?: string | null | null,
+  payout_sender_id?: string | null | null,
+  payout_sender_param?: {
+    type?: string | null,
+    company?: {
+      name?: string | null,
+      incorporation_country?: string | null,
+      registration_number?: string | null,
+      address_line1?: string | null,
+      address_city?: string | null
+    } | null | null
+  } | null,
+  payout_type?: string | null,
+  purpose_code?: string | null,
+  reason_for_failure?: string | null,
+  reason_for_return?: string | null | null,
+  receipt_email?: string | null | null,
+  released_at?: string | null,
+  returned_amount?: string | null | null,
+  returned_at?: string | null | null,
+  returned_currency?: string | null | null,
+  scope?: string | null,
+  sender_amount?: number | null,
+  sender_country?: string | null | null,
+  sender_currency?: string | null,
+  statement_descriptor?: string | null | null,
+  status?: string | null,
+  tax_on_fees?: string | null | null,
+  transaction_id?: string | null | null,
+  updated_at?: string | null,
+  webhook_url?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## downloadMemo
+
+`payouts.downloadMemo`
+
+Download the generated Finmo transaction memo as a PDF file.
+
+**Risk:** `read`
+
+```ts
+await corsair.finmo.api.payouts.downloadMemo({ payout_id: 'payout_72601c5cc3f7421cb381668970eab9c5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payout_id` | `string` | Yes | Payout reference ID (payout_*) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## get
+
+`payouts.get`
+
+Retrieve details of a specific Payout using the Payout reference ID(```Payout_*```).
+
+**Risk:** `read`
+
+```ts
+await corsair.finmo.api.payouts.get({ payout_id: 'payout_72601c5cc3f7421cb381668970eab9c5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payout_id` | `string` | Yes | payout Reference Id (payout_*) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `request_id` | `string \| null` | No | — |
+| `request_time` | `string \| null` | No | — |
+| `status_code` | `number \| null` | No | — |
+| `status_text` | `string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  additional_data?: string | null | null,
+  beneficiary_amount?: number | null,
+  beneficiary_country?: string | null,
+  beneficiary_currency?: string | null,
+  bulk_payout_id?: string | null,
+  created_at?: string | null,
+  customer_id?: string | null,
+  debit_wallet_id?: string | null,
+  debit_wallet_transaction_id?: string | null,
+  description?: string | null | null,
+  fees_currency?: string | null,
+  fees_including_tax?: string | null | null,
+  fees_wallet_id?: string | null,
+  fees_wallet_transaction_id?: string | null | null,
+  fees_without_tax?: string | null | null,
+  fx_conversion_id?: string | null | null,
+  fx_rate?: number | null,
+  fx_rate_id?: string | null | null,
+  is_chargeable?: boolean | null,
+  is_fees_charged?: boolean | null,
+  is_paid?: boolean | null,
+  is_reconciled?: boolean | null,
+  is_returnable?: boolean | null,
+  is_returned?: boolean | null,
+  metadata?: {
+    any-custom-ref?: string | null
+  } | null,
+  org_id?: string | null,
+  organization_reference_id?: string | null | null,
+  paid_amount?: string | null | null,
+  paid_at?: string | null | null,
+  paid_currency?: string | null | null,
+  payout_beneficiary_id?: string | null | null,
+  payout_beneficiary_param?: {
+    account_number?: string | null,
+    bank_country?: string | null,
+    bsb?: string | null,
+    currency?: string | null,
+    individual?: {
+      first_name?: string | null,
+      last_name?: string | null
+    } | null,
+    type?: string | null
+  } | null,
+  payout_id?: string | null,
+  payout_method_name?: string | null,
+  payout_method_param?: {
+  } | null,
+  payout_reference?: string | null,
+  payout_returned_transaction_id?: string | null | null,
+  payout_returned_wallet_id?: string | null | null,
+  payout_returned_wallet_transaction_id?: string | null | null,
+  payout_sender_id?: string | null | null,
+  payout_sender_param?: {
+  } | null,
+  payout_type?: string | null,
+  purpose_code?: string | null,
+  reason_for_failure?: string | null,
+  reason_for_return?: string | null | null,
+  receipt_email?: string | null | null,
+  released_at?: string | null,
+  returned_amount?: string | null | null,
+  returned_at?: string | null | null,
+  returned_currency?: string | null | null,
+  scope?: string | null,
+  sender_amount?: number | null,
+  sender_country?: string | null | null,
+  sender_currency?: string | null,
+  statement_descriptor?: string | null | null,
+  status?: string | null,
+  tax_on_fees?: string | null | null,
+  transaction_id?: string | null | null,
+  updated_at?: string | null,
+  webhook_url?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`payouts.list`
+
+Retrieve a list of all the Payouts. You can filter the list with query parameters. This API comes with Pagination support, you can customize ```limit``` and ```page``` query parameters as per the requirements. Use page and limit to paginate the results.
+
+**Risk:** `read`
+
+```ts
+await corsair.finmo.api.payouts.list({ page: 1, limit: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Max number of transactions per page. Default is 10 transactions per page |
+| `page` | `number` | No | The page number to return. If unspecified, the first page is returned |
+| `status` | `string` | No | List transactions by Payout Status (PENDING, COMPLETED, FAILED) |
+| `payout_method_name` | `string` | No | Payout method name |
+| `created_at` | `string` | No | YYYY-MM-DD (UTC date). If you wish to search based on local time then use start_time and end_time fields |
+| `start_time` | `number` | No | EPOCH timestamp |
+| `end_time` | `number` | No | EPOCH timestamp |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `request_id` | `string \| null` | No | — |
+| `request_time` | `string \| null` | No | — |
+| `status_code` | `number \| null` | No | — |
+| `status_text` | `string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  beneficiary_amount?: number | null,
+  beneficiary_currency?: string | null,
+  created_at?: string | null,
+  debit_wallet_id?: string | null,
+  debit_wallet_transaction_id?: string | null,
+  description?: string | null | null,
+  fees_currency?: string | null,
+  fees_including_tax?: string | null | null,
+  fees_wallet_id?: string | null,
+  fees_wallet_transaction_id?: string | null | null,
+  fees_without_tax?: string | null | null,
+  fx_conversion_id?: string | null | null,
+  fx_rate?: number | null,
+  fx_rate_id?: string | null | null,
+  is_fees_charged?: boolean | null,
+  is_paid?: boolean | null,
+  is_reconciled?: boolean | null,
+  is_returned?: boolean | null,
+  metadata?: {
+    any-custom-ref?: string | null
+  } | null,
+  org_id?: string | null,
+  organization_reference_id?: string | null | null,
+  paid_amount?: string | null | null,
+  paid_at?: string | null | null,
+  paid_currency?: string | null | null,
+  payout_beneficiary_id?: string | null | null,
+  payout_beneficiary_param?: {
+    account_number?: string | null,
+    bank_country?: string | null,
+    bsb?: string | null,
+    currency?: string | null,
+    individual?: {
+    } | null,
+    name?: string | null,
+    type?: string | null
+  } | null,
+  payout_id?: string | null,
+  payout_method_name?: string | null,
+  payout_method_param?: {
+  } | null,
+  payout_returned_transaction_id?: string | null | null,
+  payout_returned_wallet_id?: string | null | null,
+  payout_returned_wallet_transaction_id?: string | null | null,
+  payout_sender_id?: string | null | null,
+  payout_sender_param?: {
+  } | null,
+  payout_type?: string | null,
+  purpose_code?: string | null,
+  returned_amount?: string | null | null,
+  returned_at?: string | null | null,
+  returned_currency?: string | null | null,
+  sender_amount?: number | null,
+  sender_currency?: string | null,
+  statement_descriptor?: string | null,
+  status?: string | null,
+  tax_on_fees?: string | null | null,
+  transaction_id?: string | null | null,
+  updated_at?: string | null,
+  webhook_url?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## simulate
+
+`payouts.simulate`
+
+Use this Method in the sandbox to simulate the completion of a Payout i.e. transfer of funds to the beneficiary. The Payout must be in a ```PENDING``` status to complete or cancel it. Upon successful execution, the Payin status updates to ```COMPLETED```, ```FAILED``` or ```RETURNED```.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.finmo.api.payouts.simulate({
+	payout_id: 'payout_72601c5cc3f7421cb381668970eab9c5',
+	status: 'COMPLETED',
+	beneficiary_amount: '1',
+	beneficiary_currency: 'AUD',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `beneficiary_amount` | `string` | No | Beneficiary transaction amount |
+| `beneficiary_currency` | `string` | No | Beneficiary transaction currency |
+| `payout_id` | `string` | Yes | Payout reference (payout_*) |
+| `status` | `string` | Yes | Final status of the payout. Possible values: COMPLETED, FAILED, RETURNED |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `request_id` | `string \| null` | No | — |
+| `request_time` | `string \| null` | No | — |
+| `status_code` | `number \| null` | No | — |
+| `status_text` | `string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  additional_data?: string | null | null,
+  beneficiary_amount?: number | null,
+  beneficiary_country?: string | null,
+  beneficiary_currency?: string | null,
+  bulk_payout_id?: string | null,
+  created_at?: string | null,
+  customer_id?: string | null,
+  debit_wallet_id?: string | null,
+  debit_wallet_transaction_id?: string | null,
+  description?: string | null | null,
+  fees_currency?: string | null,
+  fees_including_tax?: string | null | null,
+  fees_wallet_id?: string | null,
+  fees_wallet_transaction_id?: string | null | null,
+  fees_without_tax?: string | null | null,
+  fx_conversion_id?: string | null | null,
+  fx_rate?: number | null,
+  fx_rate_id?: string | null | null,
+  is_chargeable?: boolean | null,
+  is_fees_charged?: boolean | null,
+  is_paid?: boolean | null,
+  is_reconciled?: boolean | null,
+  is_returnable?: boolean | null,
+  is_returned?: boolean | null,
+  metadata?: {
+    any-custom-ref?: string | null
+  } | null,
+  org_id?: string | null,
+  organization_reference_id?: string | null | null,
+  paid_amount?: string | null | null,
+  paid_at?: string | null | null,
+  paid_currency?: string | null | null,
+  payout_beneficiary_id?: string | null | null,
+  payout_beneficiary_param?: {
+    account_number?: string | null,
+    bank_country?: string | null,
+    bsb?: string | null,
+    currency?: string | null,
+    individual?: {
+      first_name?: string | null,
+      last_name?: string | null
+    } | null,
+    type?: string | null
+  } | null,
+  payout_id?: string | null,
+  payout_method_name?: string | null,
+  payout_method_param?: {
+  } | null,
+  payout_reference?: string | null,
+  payout_returned_transaction_id?: string | null | null,
+  payout_returned_wallet_id?: string | null | null,
+  payout_returned_wallet_transaction_id?: string | null | null,
+  payout_sender_id?: string | null | null,
+  payout_sender_param?: {
+  } | null,
+  payout_type?: string | null,
+  purpose_code?: string | null,
+  reason_for_failure?: string | null,
+  reason_for_return?: string | null | null,
+  receipt_email?: string | null | null,
+  released_at?: string | null,
+  returned_amount?: string | null | null,
+  returned_at?: string | null | null,
+  returned_currency?: string | null | null,
+  scope?: string | null,
+  sender_amount?: number | null,
+  sender_country?: string | null | null,
+  sender_currency?: string | null,
+  statement_descriptor?: string | null | null,
+  status?: string | null,
+  tax_on_fees?: string | null | null,
+  transaction_id?: string | null | null,
+  updated_at?: string | null,
+  webhook_url?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

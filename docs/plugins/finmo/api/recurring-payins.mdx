@@ -1,0 +1,263 @@
+---
+title: "Finmo API: Recurring Payins"
+sidebarTitle: "Recurring Payins"
+description: "Finmo API reference for Recurring Payins: 4 `finmo.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Finmo API reference](/plugins/finmo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## chargeNow
+
+`recurringPayins.chargeNow`
+
+Use this endpoint to trigger a usage based recurring payin.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.finmo.api.recurringPayins.chargeNow({ recurring_payin_id: 'recur_payin_0123eda6e44a4e24a0d9fbb6f71a8403', amount: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recurring_payin_id` | `string` | Yes | Recurring Payin reference (recur_payin_*) |
+| `amount` | `number` | Yes | Amount to be charged |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## create
+
+`recurringPayins.create`
+
+Recurring Payin is a method for setting up automated, recurring payments from customers. This allows merchants to collect funds on a scheduled basis without requiring manual intervention for each payment. Recurring Payins are useful for: * Subscription Services: Monthly or yearly subscription payments * Membership Fees: Recurring membership or service fees * Utility Bills: Automated bill payments ### Key Features * Flexible Scheduling: Support for WEEKLY, MONTHLY, QUARTERLY, and YEARLY frequencies * Auto Debit: Automatic payment p.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.finmo.api.recurringPayins.create({
+	amount: 598,
+	payin_method_name: 'sg_card_visa_sgd',
+	start_at: '2025-07-18T00:00:00.000Z',
+	customer_id: 'cus_123',
+	payment_plan_id: 'payment_plan_2c21b91b84c848fa87a78c7c8c4b05f5',
+	is_auto_debit: true,
+	frequency: 'MONTHLY',
+	currency: 'SGD',
+	country: 'SG',
+	end_at: '2027-07-21T00:00:00.000Z',
+	initial_activation_delay: 1000,
+	is_recurring_amount_fixed: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_id` | `string` | No | Customer ID (cus_*). Optional but recommended for customer-specific recurring payments |
+| `payin_method_name` | `string` | Yes | Payin method Name to be used for recurring payments |
+| `payment_plan_id` | `string` | No | Payment plan ID (payment_plan_*). If provided, other payment plan fields will be ignored |
+| `is_auto_debit` | `boolean` | No | Whether payments should be automatically debited without customer intervention |
+| `frequency` | `WEEKLY \| MONTHLY \| QUARTERLY \| YEARLY` | No | Frequency of recurring payments. Required if payment_plan_id is not provided |
+| `currency` | `string` | No | Currency code for the recurring payment (ISO 4217). Required if payment_plan_id is not provided |
+| `country` | `string` | No | Country code for the recurring payment (ISO 3166-1 alpha-2). Required if payment_plan_id is not provided |
+| `amount` | `number` | Yes | Amount for each recurring payment. Required if is_recurring_amount_fixed is true or not provided |
+| `start_at` | `string` | Yes | Start date and time for the recurring payments (ISO 8601 format) |
+| `end_at` | `string` | No | End date and time for the recurring payments (ISO 8601 format). Optional |
+| `initial_activation_delay` | `number` | No | Delay in minutes before the first payment is processed. Optional |
+| `is_recurring_amount_fixed` | `boolean` | No | Whether the recurring amount is fixed. If false, amount field is not required |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `request_id` | `string \| null` | No | Unique identifier for the API request |
+| `request_time` | `string \| null` | No | Timestamp when the request was processed |
+| `status_code` | `number \| null` | No | HTTP status code |
+| `status_text` | `string \| null` | No | HTTP status text |
+| `success` | `boolean \| null` | No | Whether the request was successful |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  recurring_payin_id?: string | null,
+  payment_plan_id?: string | null | null,
+  customer_id?: string | null | null,
+  recurring_payin_token?: string | null | null,
+  redirect_url?: string | null | null,
+  initial_activation_delay?: number | null | null,
+  initial_activation_delay_text?: string | null | null,
+  is_auto_debit?: boolean | null,
+  is_amount_fixed?: boolean | null,
+  is_triggered_manually?: boolean | null,
+  country?: string | null,
+  currency?: string | null,
+  amount?: number | null | null,
+  status?: string | null,
+  frequency?: string | null,
+  start_at?: string | null,
+  end_at?: string | null | null,
+  created_at?: string | null,
+  next_installment_at?: string | null | null,
+  additional_data?: {
+    contract_activation_on?: string | null | null,
+    contract_activated_at?: string | null | null,
+    total_installments_completed?: number | null
+  } | null | null,
+  is_active?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`recurringPayins.get`
+
+Retrieve details of a specific recurring payment using the Recurring Payin reference ID (```recur_payin_*```).
+
+**Risk:** `read`
+
+```ts
+await corsair.finmo.api.recurringPayins.get({ recurring_payin_id: 'recur_payin_4a83d69d7c494b7499ae7dbfe0f7ce09' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recurring_payin_id` | `string` | Yes | Recurring Payin reference (recur_payin_*) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  recurring_payin_id?: string | null,
+  payment_plan_id?: string | null | null,
+  customer_id?: string | null | null,
+  recurring_payin_token?: string | null | null,
+  redirect_url?: string | null | null,
+  initial_activation_delay?: number | null | null,
+  initial_activation_delay_text?: string | null | null,
+  is_auto_debit?: boolean | null,
+  is_amount_fixed?: boolean | null,
+  is_triggered_manually?: boolean | null,
+  country?: string | null,
+  currency?: string | null,
+  amount?: number | null | null,
+  status?: string | null,
+  frequency?: string | null,
+  start_at?: string | null,
+  end_at?: string | null | null,
+  created_at?: string | null,
+  next_installment_at?: string | null | null,
+  additional_data?: {
+  } | null | null,
+  is_active?: boolean | null,
+  org_name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`recurringPayins.list`
+
+Retrieve a list of all the Recurring Payins. You can filter the list with query parameters. This API comes with Pagination support, you can customize ```limit``` and ```page``` query parameters as per the requirements. Use page and limit to paginate the results.
+
+**Risk:** `read`
+
+```ts
+await corsair.finmo.api.recurringPayins.list({ page: 1, limit: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Max number of records per page. Default is 10 per page |
+| `page` | `number` | No | The page number to return. If unspecified, the first page is returned |
+| `start_time` | `number` | No | EPOCH timestamp (in seconds) for start time filter |
+| `end_time` | `number` | No | EPOCH timestamp (in seconds) for end time filter |
+| `recurring_payin_id` | `string` | No | Filter by Recurring Payin ID (supports multiple) |
+| `payment_plan_id` | `string` | No | Filter by Payment Plan ID (supports multiple) |
+| `customer_id` | `string` | No | Filter by Customer ID (supports multiple) |
+| `amount` | `number` | No | Filter by recurring amount |
+| `frequency` | `string` | No | Filter by frequency ( WEEKLY, MONTHLY, QUARTERLY, YEARLY) |
+| `status` | `string` | No | Filter by status (CREATED, ACTIVE, CANCELLED, COMPLETED) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  recurring_payin_id?: string | null,
+  payment_plan_id?: string | null | null,
+  customer_id?: string | null | null,
+  recurring_payin_token?: string | null | null,
+  redirect_url?: string | null | null,
+  initial_activation_delay?: number | null | null,
+  initial_activation_delay_text?: string | null | null,
+  is_auto_debit?: boolean | null,
+  is_amount_fixed?: boolean | null,
+  is_triggered_manually?: boolean | null,
+  country?: string | null,
+  currency?: string | null,
+  amount?: number | null | null,
+  status?: string | null,
+  frequency?: string | null,
+  start_at?: string | null,
+  end_at?: string | null | null,
+  created_at?: string | null,
+  next_installment_at?: string | null | null,
+  additional_data?: {
+  } | null | null,
+  is_active?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

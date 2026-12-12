@@ -1,0 +1,334 @@
+---
+title: "Finmo API: Fx Conversions"
+sidebarTitle: "Fx Conversions"
+description: "Finmo API reference for Fx Conversions: 4 `finmo.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Finmo API reference](/plugins/finmo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`fxConversions.create`
+
+Convert money from one currency to another using spot FX rates and, upon success the API will return the details of the completed conversion. If you have an FX rate (```fx_rate_id```) obtained previously from the Get FX Rate API, you can use it for the conversion. If no ```fx_rate_id``` is provided, the platform will use the live rate for the conversion. Most conversions are completed within 2 minutes or less. However, since Finmo uses live rates, conversions may not occur instantly on non-trading days. In such cases, Finmo will send an ```FX_CONVERSION_.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.finmo.api.fxConversions.create({
+	source_amount: 25,
+	source_currency: 'AUD',
+	target_amount: 25,
+	target_currency: 'SGD',
+	fx_rate_id: 'fx_rate_87fbf1bcb9bd440fa53572a685bbaaf3',
+	organization_reference_id: 'org123',
+	webhook_url: 'https://finmo.net',
+	environment: 'sandbox',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environment` | `production \| sandbox` | No | — |
+| `source_currency` | `string` | Yes | Source (sending) currency code. It has to be a valid ISO 4217 currency code. |
+| `target_currency` | `string` | Yes | Target (receiving) currency code. It has to be a valid ISO 4217 currency code. |
+| `source_amount` | `number \| null` | Yes | **Conditionally required:** Either source_amount or target_amount is required, never both. Amount in source currency. |
+| `target_amount` | `number \| null` | Yes | **Conditionally required:** Either source_amount or target_amount is required, never both. Amount in target currency. |
+| `fx_rate_id` | `string` | No | FX Rate ID received in Get FX Rates API response. |
+| `organization_reference_id` | `string` | No | A reference you can later use to identify this payment, such as an order number. Can only be alphanumeric and must be unique for Benefit. |
+| `webhook_url` | `string` | No | Custom webhook url. If it is not provided, webhook will be triggered to the endpoint configured in the Dashboard. |
+| `metadata` | `object` | No | Custom Data |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `request_id` | `string \| null` | No | — |
+| `request_time` | `string \| null` | No | — |
+| `status_code` | `number \| null` | No | — |
+| `status_text` | `string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  completed_at?: string | null | null,
+  convert_at?: string | null,
+  created_at?: string | null,
+  credit_transaction_id?: string | null | null,
+  credit_wallet_id?: string | null,
+  credit_wallet_transaction_id?: string | null | null,
+  customer_id?: string | null,
+  debit_transaction_id?: string | null | null,
+  debit_wallet_id?: string | null,
+  debit_wallet_transaction_id?: string | null,
+  fixed_side?: string | null,
+  fx_conversion_id?: string | null,
+  fx_rate?: number | null,
+  fx_rate_id?: string | null,
+  invoice_id?: string | null,
+  metadata?: string | null | null,
+  org_id?: string | null,
+  organization_reference_id?: string | null,
+  scope?: string | null,
+  settle_by?: string | null,
+  source_amount?: number | null,
+  source_currency?: string | null,
+  status?: string | null,
+  target_amount?: number | null,
+  target_currency?: string | null,
+  updated_at?: string | null,
+  webhook_url?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`fxConversions.get`
+
+Retrieve the details of a specific FX-Conversion using the FX-Conversion ID (```fx_conv_*```).
+
+**Risk:** `read`
+
+```ts
+await corsair.finmo.api.fxConversions.get({ fx_conversion_id: 'fx_conv_ff63b08d87504b50a7166feb80885e4c', environment: 'sandbox' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fx_conversion_id` | `string` | Yes | FX conversion reference (fx_conv_*) |
+| `environment` | `production \| sandbox` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `request_id` | `string \| null` | No | — |
+| `request_time` | `string \| null` | No | — |
+| `status_code` | `number \| null` | No | — |
+| `status_text` | `string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  completed_at?: string | null,
+  convert_at?: string | null,
+  created_at?: string | null,
+  credit_transaction_id?: string | null,
+  credit_wallet_id?: string | null,
+  credit_wallet_transaction_id?: string | null,
+  customer_id?: string | null,
+  debit_transaction_id?: string | null,
+  debit_wallet_id?: string | null,
+  debit_wallet_transaction_id?: string | null,
+  fixed_side?: string | null,
+  fx_conversion_id?: string | null,
+  fx_rate?: number | null,
+  fx_rate_id?: string | null,
+  invoice_id?: string | null,
+  metadata?: {
+    payout_id?: string | null
+  } | null,
+  org_id?: string | null,
+  organization_reference_id?: string | null,
+  scope?: string | null,
+  settle_by?: string | null,
+  source_amount?: number | null,
+  source_currency?: string | null,
+  status?: string | null,
+  target_amount?: number | null,
+  target_currency?: string | null,
+  updated_at?: string | null,
+  webhook_url?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`fxConversions.list`
+
+Retrieve a list of all the FX-Conversions. Use query parameters to filter the list. This API comes with Pagination support, you can customize ```limit``` and ```page``` query parameters as per the requirements. Use page and limit to paginate the results.
+
+**Risk:** `read`
+
+```ts
+await corsair.finmo.api.fxConversions.list({ page: 1, limit: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string` | No | List transactions by FX-Conversion status (PENDING, COMPLETED) |
+| `created_at` | `string` | No | YYYY-MM-DD (UTC date). If you wish to search based on local time then use start_time and end_time fields |
+| `start_time` | `number` | No | EPOCH timestamp |
+| `end_time` | `number` | No | EPOCH timestamp |
+| `limit` | `number` | No | Max number of transactions per page. Default is 10 transactions per page |
+| `page` | `number` | No | The page number to return. If unspecified, the first page is returned |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `request_id` | `string \| null` | No | — |
+| `request_time` | `string \| null` | No | — |
+| `status_code` | `number \| null` | No | — |
+| `status_text` | `string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  completed_at?: string | null | null,
+  convert_at?: string | null,
+  created_at?: string | null,
+  credit_transaction_id?: string | null | null,
+  credit_wallet_id?: string | null,
+  credit_wallet_transaction_id?: string | null | null,
+  customer_id?: string | null | null,
+  debit_transaction_id?: string | null | null,
+  debit_wallet_id?: string | null,
+  debit_wallet_transaction_id?: string | null | null,
+  fixed_side?: string | null,
+  fx_conversion_id?: string | null,
+  fx_rate?: number | null,
+  fx_rate_id?: string | null,
+  invoice_id?: string | null | null,
+  metadata?: string | null | null,
+  org_id?: string | null,
+  organization_reference_id?: string | null | null,
+  scope?: string | null,
+  settle_by?: string | null,
+  source_amount?: number | null,
+  source_currency?: string | null,
+  status?: string | null,
+  target_amount?: number | null,
+  target_currency?: string | null,
+  updated_at?: string | null,
+  webhook_url?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## simulate
+
+`fxConversions.simulate`
+
+Use this Method in the sandbox to simulate the completion of the FX-Conversion. To complete the FX-Conversion, it must be in a ```PENDING``` status. Upon successful execution of this API, the FX-Conversion status updates to ```COMPLETED``` or ```CANCELLED```. You will receive a ```406``` error if the FX-Conversion is not in a ```PENDING``` status or if you attempt to complete an already completed or cancelled FX-Conversion. Finmo does not support the cancellation of FX-Conversions at the moment. The platform operates on a good funds model, which always c.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.finmo.api.fxConversions.simulate({ fx_conversion_id: 'fx_conv_d78ae405857e4e5ea293e353e736478a', status: 'COMPLETED', environment: 'sandbox' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environment` | `production \| sandbox` | No | — |
+| `fx_conversion_id` | `string` | Yes | FX conversion reference (fx_conv_*) |
+| `status` | `string` | No | The status you want to simulate it to. If not passed the default value is taken as COMPLETED |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `request_id` | `string \| null` | No | — |
+| `request_time` | `string \| null` | No | — |
+| `status_code` | `number \| null` | No | — |
+| `status_text` | `string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  completed_at?: string | null,
+  convert_at?: string | null,
+  created_at?: string | null,
+  credit_transaction_id?: string | null,
+  credit_wallet_id?: string | null,
+  credit_wallet_transaction_id?: string | null,
+  customer_id?: string | null,
+  debit_transaction_id?: string | null,
+  debit_wallet_id?: string | null,
+  debit_wallet_transaction_id?: string | null,
+  fixed_side?: string | null,
+  fx_conversion_id?: string | null,
+  fx_rate?: number | null,
+  fx_rate_id?: string | null,
+  invoice_id?: string | null,
+  metadata?: string | null | null,
+  org_id?: string | null,
+  organization_reference_id?: string | null,
+  scope?: string | null,
+  settle_by?: string | null,
+  source_amount?: number | null,
+  source_currency?: string | null,
+  status?: string | null,
+  target_amount?: number | null,
+  target_currency?: string | null,
+  updated_at?: string | null,
+  webhook_url?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
