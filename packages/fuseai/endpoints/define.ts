@@ -35,6 +35,36 @@ export function define<S extends z.ZodRawShape, O extends z.ZodType>(
 	route: string,
 	fields: S,
 	output: O,
+	options: Options & { read: true; emptyStatus?: never },
+): {
+	endpoint: CorsairEndpoint<
+		FuseaiContext,
+		z.input<z.ZodObject<S>>,
+		z.output<O>
+	>;
+	input: z.ZodObject<S>;
+	output: O;
+};
+export function define<S extends z.ZodRawShape, O extends z.ZodType>(
+	method: Verb,
+	route: string,
+	fields: S,
+	output: O,
+	options: Options,
+): {
+	endpoint: CorsairEndpoint<
+		FuseaiContext,
+		z.input<z.ZodObject<S>>,
+		z.output<O> | z.output<typeof ack>
+	>;
+	input: z.ZodObject<S>;
+	output: O | z.ZodUnion<readonly [O, typeof ack]>;
+};
+export function define<S extends z.ZodRawShape, O extends z.ZodType>(
+	method: Verb,
+	route: string,
+	fields: S,
+	output: O,
 	options: Options,
 ) {
 	const input = z.strictObject(fields);
@@ -99,7 +129,11 @@ export function define<S extends z.ZodRawShape, O extends z.ZodType>(
 					? sent.idempotencyKey
 					: undefined,
 		});
-		if (result.status === options.emptyStatus && result.value === undefined)
+		if (
+			!options.read &&
+			result.status === options.emptyStatus &&
+			result.value === undefined
+		)
 			return { ok: true, status: result.status };
 		let value = cleanVendorOutput(result.value);
 		if (options.download) {
@@ -115,7 +149,9 @@ export function define<S extends z.ZodRawShape, O extends z.ZodType>(
 					throw new Error('Could not download the Fuse AI file.');
 				},
 			);
-			value = toFileOutput(file.bytes, file.contentType);
+			value = toFileOutput(file.bytes, file.contentType, {
+				filename: file.filename,
+			});
 		}
 		if (uploadFile) {
 			const upload = z
@@ -128,27 +164,34 @@ export function define<S extends z.ZodRawShape, O extends z.ZodType>(
 					}),
 				})
 				.safeParse(result.value);
-			if (upload.success) {
-				const { importId, uploadUrl } = upload.data.upload;
-				if (
-					!uploadUrl.username &&
-					!uploadUrl.password &&
-					!uploadUrl.port &&
-					/^(?:[a-z0-9.-]+\.)?s3(?:[.-][a-z0-9-]+)?\.amazonaws\.com$/i.test(
-						uploadUrl.hostname,
-					)
-				) {
-					const stored = await fetch(uploadUrl, {
-						method: 'PUT',
-						redirect: 'manual',
-						headers: { 'Content-Type': uploadFile.type },
-						body: uploadFile,
-						signal: AbortSignal.timeout(120_000),
-					}).catch(() => undefined);
-					if (stored?.ok) value = { importId, uploaded: true };
-					else value = { importId, uploaded: false };
-				}
-			}
+			if (!upload.success)
+				throw new Error('Fuse AI did not return a usable import upload URL.');
+			const { importId, uploadUrl } = upload.data.upload;
+			if (
+				uploadUrl.username ||
+				uploadUrl.password ||
+				uploadUrl.port ||
+				!/^(?:[a-z0-9.-]+\.)?s3(?:[.-][a-z0-9-]+)?\.amazonaws\.com$/i.test(
+					uploadUrl.hostname,
+				)
+			)
+				throw new Error('Fuse AI returned an unexpected import storage URL.');
+			const stored = await fetch(uploadUrl, {
+				method: 'PUT',
+				redirect: 'manual',
+				headers: { 'Content-Type': uploadFile.type },
+				body: uploadFile,
+				signal: AbortSignal.timeout(120_000),
+			}).catch(() => {
+				throw new Error(
+					'Could not confirm the Fuse AI file upload. Check the import before retrying.',
+				);
+			});
+			if (!stored.ok)
+				throw new Error(
+					`Fuse AI file storage rejected the upload (HTTP ${stored.status}).`,
+				);
+			value = { importId, uploaded: true };
 		}
 		const checked = output.safeParse(value);
 		if (value !== undefined && checked.success) return checked.data;

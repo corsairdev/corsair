@@ -2,7 +2,7 @@ const secretUrlSegment =
 	/([?&](?:access_token|client_id|api_key|share_key|token|secret|password|code|signature|sig|x-goog-[\w-]+|x-amz-[\w-]+)=)[^&\s"'<>]+/gi;
 const alphanumeric = /[\p{L}\p{N}]/u;
 const secretField =
-	/^(?:authorization|password|pin|passcode|secret|token|signatures|(?:x[_-]?)?(?:api|access|secret|client|idempotency)[_-]?(?:key|token|secret)|refresh[_-]?token|client[_-]?id|share[_-]?key|signing[_-]?secret|signature|headers|qr[_-]?code|(?:join|invite|subscribe|subscription)[_-]?url|ip(?:Address)?|email|phone|latitude|longitude|webhook[_-]?url)$/i;
+	/^(?:authorization|password|app[_-]?password|pin|passcode|secret|token|signatures|(?:x[_-]?)?(?:api|access|secret|client|idempotency)[_-]?(?:key|token|secret)|refresh[_-]?token|client[_-]?id|share[_-]?key|signing[_-]?secret|signature|headers|qr[_-]?code|(?:join|invite|subscribe|subscription)[_-]?url|ip(?:Address)?|email|phone|latitude|longitude|webhook[_-]?url)$/i;
 const email = /(?<![\w.+-])[\w.+-]{1,64}@[\w.-]{1,253}\.[A-Za-z]{2,63}/g;
 const phone =
 	/(?:\+\d{7,15}|(?:\+\d{1,3}[-. ]?)?(?:\(\d{3}\)[-. ]?|\d{3}[-. ])\d{3}[-. ]\d{4})\b/g;

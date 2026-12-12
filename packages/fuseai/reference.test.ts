@@ -191,3 +191,64 @@ it('redacts a complete credential before truncating the vendor error text', asyn
 	);
 	await expect(api(credential).account.getMe({})).rejects.toThrow('[REDACTED]');
 });
+
+it('redacts a mailbox app password even when it appears inside an error token', () => {
+	const scrub = errorRedactor([], { body: { appPassword: 'q9' } });
+	expect(scrub('Invalid mailbox token: prefixq9suffix')).toBe(
+		'Invalid mailbox token: prefix[REDACTED]suffix',
+	);
+});
+
+it('fails an import when the presigned URL is unsafe or storage rejects the upload', async () => {
+	const body = {
+		filename: 'leads.csv',
+		contentType: 'text/csv' as const,
+		file: {
+			base64: 'YSxiCjEsMgo=',
+			filename: 'leads.csv',
+			contentType: 'text/csv',
+		},
+	};
+	const presign = (uploadUrl: string) =>
+		Response.json(
+			{
+				upload: { importId: 'mock-import', uploadUrl },
+			},
+			{ status: 201 },
+		);
+	mockFetch()
+		.mockResolvedValueOnce(presign('https://files.example.com/import.csv'))
+		.mockResolvedValueOnce(
+			presign('https://unit-bucket.s3.us-east-1.amazonaws.com/import.csv'),
+		)
+		.mockResolvedValueOnce(new Response(null, { status: 403 }));
+	await expect(api().imports.uploadLarge({ body })).rejects.toThrow(
+		'unexpected import storage URL',
+	);
+	expect(fetch).toHaveBeenCalledTimes(1);
+	await expect(api().imports.uploadLarge({ body })).rejects.toThrow(
+		'storage rejected the upload (HTTP 403)',
+	);
+	expect(fetch).toHaveBeenCalledTimes(3);
+});
+
+it('preserves the filename and decodes a CSV served as generic binary', async () => {
+	const csv = 'name\nExample\n';
+	mockFetch().mockResolvedValueOnce(
+		Response.json({
+			exportJob: { downloadUrl: 'https://files.example.com/demo' },
+		}),
+	);
+	jest.mocked(downloadPublicFile).mockResolvedValueOnce({
+		url: 'https://files.example.com/demo',
+		bytes: new TextEncoder().encode(csv),
+		filename: 'notes.csv',
+		contentType: 'application/octet-stream',
+	});
+	await expect(
+		api().exports.download({ jobId: 'a'.repeat(24) }),
+	).resolves.toMatchObject({
+		filename: 'notes.csv',
+		text: csv,
+	});
+});

@@ -1433,7 +1433,7 @@ const outputSchema49 = z.looseObject({
 const inputSchema50 = z.strictObject({
 	listId: z.string().optional(),
 	listName: z.string().min(1).max(255).optional(),
-	mapping: z.strictObject({}).optional(),
+	mapping: z.record(z.string(), z.string().nullable()).optional(),
 	enrich: z
 		.enum(['none', 'email', 'phone', 'phone_and_email', 'demographics'])
 		.optional(),
@@ -9443,7 +9443,7 @@ const operations = {
 		'/business/tracking-domains/{trackingDomainId}/verify',
 		{ trackingDomainId: z.string() },
 		outputSchema129,
-		{ read: true },
+		{},
 	),
 	'agents.listAgentTypes': define(
 		'GET',
@@ -9611,7 +9611,30 @@ const operations = {
 	'agents.update': define(
 		'PATCH',
 		'/business/agents/{agentId}',
-		{ agentId: z.string(), body: z.strictObject({}) },
+		{
+			agentId: z.string(),
+			body: z
+				.union([
+					inputSchema132.omit({ start: true }).partial(),
+					inputSchema134.omit({ start: true }).partial(),
+					inputSchema135.omit({ start: true }).partial(),
+					inputSchema136.omit({ start: true }).partial(),
+					inputSchema137.omit({ start: true }).partial(),
+					inputSchema138.omit({ start: true }).partial(),
+					inputSchema139.omit({ start: true }).partial(),
+					inputSchema140.omit({ start: true }).partial(),
+					inputSchema141.omit({ start: true }).partial(),
+					inputSchema142.omit({ start: true }).partial(),
+					inputSchema143.omit({ start: true }).partial(),
+					inputSchema144.omit({ start: true }).partial(),
+					inputSchema145.omit({ start: true }).partial(),
+					inputSchema146.omit({ start: true }).partial(),
+					inputSchema147.omit({ start: true }).partial(),
+					inputSchema148.omit({ start: true }).partial(),
+					inputSchema149.omit({ start: true }).partial(),
+				])
+				.refine((config) => Object.keys(config).length > 0),
+		},
 		outputSchema150,
 		{ body: true },
 	),
@@ -9778,10 +9801,7 @@ const operations = {
 		'/business/saved-searches/{savedSearchId}',
 		{
 			savedSearchId: z.string(),
-			body: z.strictObject({
-				title: z.string().min(1).max(255).optional(),
-				filters: z.strictObject({}).optional(),
-			}),
+			body: inputSchema164.pick({ title: true, filters: true }).partial(),
 		},
 		outputSchema165,
 		{ body: true },
@@ -11886,7 +11906,7 @@ export const meta = {
 		description: 'Stop a contact across campaigns.',
 	},
 	'campaignSteps.copyCampaignSplitArm': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			"Copy one arm of an A/B split into the other. Replaces every step of one arm of an A/B split with copies of the other arm's steps, nested conditions and their lanes included, so the two arms can then differ in a single step. Each copied step gets its own copies of its attachments. Only before the campaign starts. Only the token owner may edit steps. Rate limit: 30 requests/minute and 1,000/day per token owner, shared by every campaign, scheduled-send, campaign-template and knowledge-hub endpoint.",
 	},
@@ -11962,7 +11982,7 @@ export const meta = {
 		description: 'Remove a tracking domain.',
 	},
 	'trackingDomains.verifyTrackingDomain': {
-		riskLevel: 'read',
+		riskLevel: 'write',
 		description: 'Check a tracking domain now.',
 	},
 	'agents.listAgentTypes': {
