@@ -492,12 +492,8 @@ function buildOutputSchema(
 			file: FileOutputSchema.optional(),
 			fileUnavailable: z.literal(true).optional(),
 		});
-	const result =
-		operation.method === 'GET'
-			? receipt
-			: receipt.extend({ response: z.unknown().optional() });
 	return z.union([
-		result,
+		receipt,
 		schemaFromOpenApi(operation.output, 'response', definitionCache),
 	]);
 }

@@ -30,7 +30,7 @@ export const documenteroEndpointSchemas = {
 
 export const documenteroEndpointMeta = {
 	'account.get': {
-		riskLevel: 'write',
+		riskLevel: 'read',
 		description:
 			'Read the name of the account associated with the current API key.',
 	},
@@ -40,7 +40,7 @@ export const documenteroEndpointMeta = {
 			'Merge the supplied template data, select Word, PDF, or Excel output, and optionally send the generated file to the specified recipients.',
 	},
 	'templates.getMetadata': {
-		riskLevel: 'write',
+		riskLevel: 'read',
 		description:
 			'Retrieve the template fields and supported formats, or request its JSON Schema.',
 	},

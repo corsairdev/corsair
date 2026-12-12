@@ -81,6 +81,36 @@ export const DOCUMENTERO_RATE_LIMIT_CONFIG: RateLimitConfig = {
 	headerNames: { retryAfter: 'Retry-After' },
 };
 
+// An embedded document is base64-encoded. Allow space for the JSON wrapper.
+const GENERATION_RESPONSE_MAX_BYTES = 68_000_000;
+const JSON_RESPONSE_MAX_BYTES = 2_000_000;
+
+async function readResponseText(response: Response, maxBytes: number) {
+	if (!response.body) return '';
+	const reader = response.body.getReader();
+	const decoder = new TextDecoder();
+	const chunks: string[] = [];
+	let total = 0;
+	try {
+		if (Number(response.headers.get('content-length')) > maxBytes)
+			throw new Error('Documentero response exceeds the byte limit.');
+		for (;;) {
+			const { done, value } = await reader.read();
+			if (done) break;
+			total += value.byteLength;
+			if (total > maxBytes)
+				throw new Error('Documentero response exceeds the byte limit.');
+			chunks.push(decoder.decode(value, { stream: true }));
+		}
+		return chunks.join('') + decoder.decode();
+	} catch (error) {
+		void reader.cancel().catch(() => undefined);
+		throw error;
+	} finally {
+		reader.releaseLock();
+	}
+}
+
 /** Send a request without following redirects or retrying writes. */
 export async function makeDocumenteroRequest(
 	ctx: DocumenteroCallContext,
@@ -118,10 +148,17 @@ export async function makeDocumenteroRequest(
 				options.timeoutMs ?? DOCUMENTERO_DEFAULT_TIMEOUT_MS,
 			),
 		});
-		const text = await response.text().catch((error: unknown) => {
-			if (response.ok && options.method === 'GET') throw error;
-			return '';
-		});
+		const generating = options.path === '/api/generate';
+		const limit =
+			response.ok && generating
+				? GENERATION_RESPONSE_MAX_BYTES
+				: JSON_RESPONSE_MAX_BYTES;
+		const text = await readResponseText(response, limit).catch(
+			(error: unknown) => {
+				if (response.ok && !generating) throw error;
+				return '';
+			},
+		);
 		let data: unknown;
 		if (text.trim()) {
 			try {
@@ -147,7 +184,16 @@ export async function makeDocumenteroRequest(
 			return { status: response.status, body: data };
 		const retry = response.headers.get('retry-after');
 		const retryAfter =
-			retry && /^\d+$/.test(retry) ? Number(retry) * 1000 : undefined;
+			retry && /^\d+$/.test(retry)
+				? Number(retry) * 1000
+				: retry && Number.isFinite(Date.parse(retry))
+					? Math.max(0, Date.parse(retry) - Date.now())
+					: undefined;
+		const status = response.ok
+			? providerStatus && providerStatus >= 400
+				? providerStatus
+				: 422
+			: response.status;
 		throw withoutRequestData(
 			new ApiError(
 				{
@@ -160,14 +206,11 @@ export async function makeDocumenteroRequest(
 				{
 					url: url.href,
 					ok: false,
-					status:
-						response.ok && providerStatus && providerStatus >= 400
-							? providerStatus
-							: response.status,
+					status,
 					statusText: response.statusText,
 					body: data,
 				},
-				`Documentero HTTP ${response.status}`,
+				`Documentero HTTP ${status}`,
 				{ retryAfter },
 			),
 			ctx.key,
@@ -492,6 +535,8 @@ const SECRET_KEY =
 	/pass|secret|token|credential|key$|otp|code$|phone|number|email|address|to$|from$|(?:^|[_-])pin$/i;
 const NUMERIC_CREDENTIAL_KEY =
 	/pass|secret|token|credential|key$|otp$|(?:^|[_-])pin$/i;
+const NUMERIC_CUSTOMER_KEY =
+	/(?:account|client|contact|customer|employee|member|patient|person|recipient|user)[_-]?(?:id|number|code)$/i;
 
 type SentString = {
 	text: string;
@@ -609,7 +654,7 @@ function sentStrings(request: ApiError['request']): SentString[] {
 		nodes: WireSchema[],
 		depth: number,
 		secret: boolean,
-		callerMap = false,
+		inGenerationData = false,
 		numericCredential = false,
 	) => {
 		if (depth > 64 || value === undefined || value === null) return;
@@ -632,7 +677,14 @@ function sentStrings(request: ApiError['request']): SentString[] {
 		if (Array.isArray(value)) {
 			const items = nodes.flatMap((node) => schemaVariants(node.items));
 			for (const item of value)
-				visit(item, items, depth + 1, secret, callerMap, numericCredential);
+				visit(
+					item,
+					items,
+					depth + 1,
+					secret,
+					inGenerationData,
+					numericCredential,
+				);
 			return;
 		}
 		if (typeof FormData !== 'undefined' && value instanceof FormData) {
@@ -673,7 +725,6 @@ function sentStrings(request: ApiError['request']): SentString[] {
 			);
 		});
 		for (const [key, inner] of Object.entries(fields)) {
-			if (callerMap) add(key, false, true);
 			if (
 				[
 					'schema',
@@ -700,8 +751,13 @@ function sentStrings(request: ApiError['request']): SentString[] {
 				child,
 				depth + 1,
 				secret || SECRET_KEY.test(key),
-				false,
-				numericCredential || NUMERIC_CREDENTIAL_KEY.test(key),
+				inGenerationData ||
+					(operation?.id === 'documents.generate' &&
+						depth === 0 &&
+						key === 'data'),
+				numericCredential ||
+					NUMERIC_CREDENTIAL_KEY.test(key) ||
+					(inGenerationData && NUMERIC_CUSTOMER_KEY.test(key)),
 			);
 		}
 	};
@@ -769,8 +825,8 @@ function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
 	if (typeof value === 'object' && value !== null) {
 		return Object.fromEntries(
 			Object.entries(value).map(([field, child]) => [
-				field,
-				field === 'loc' || scrubSent(child, sent, depth + 1),
+				scrubSent(field, sent, depth + 1),
+				scrubSent(child, sent, depth + 1),
 			]),
 		);
 	}

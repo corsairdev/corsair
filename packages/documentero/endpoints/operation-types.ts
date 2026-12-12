@@ -69,6 +69,8 @@ type DocumentedOutputs = {
 		data?: Array<Record<string, DocumenteroJsonValue>> | null;
 		outputFormat?: string | null;
 		outputFormats?: Record<string, DocumenteroJsonValue> | null;
+		type?: string | string[] | null;
+		properties?: Record<string, DocumenteroJsonValue> | null;
 	};
 	'templates.list':
 		| Array<{
@@ -87,5 +89,5 @@ type DocumentedOutputs = {
 export type DocumenteroOperationOutputs = {
 	[Id in keyof DocumentedOutputs]: Id extends 'documents.generate'
 		? { ok: true; status: number; file?: FileOutput; fileUnavailable?: true }
-		: DocumentedOutputs[Id] | { ok: true; status: number; response?: unknown };
+		: DocumentedOutputs[Id] | { ok: true; status: number };
 };

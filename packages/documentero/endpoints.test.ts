@@ -213,6 +213,13 @@ describe('responses', () => {
 			/did not match its documented schema/,
 		);
 	});
+
+	it('refuses a scalar response to a read sent as POST', async () => {
+		reply(200, 17);
+		await expect(endpointFor('account.get')(ctx(), {})).rejects.toThrow(
+			/did not match its documented schema/,
+		);
+	});
 });
 
 describe('errors', () => {
@@ -341,4 +348,38 @@ it('returns an accepted generation receipt when no file arrives', async () => {
 		}),
 	).resolves.toEqual({ ok: true, status: 200, fileUnavailable: true });
 	expect(calls).toHaveLength(1);
+});
+
+it('masks numeric customer IDs while retaining the validation field', async () => {
+	reply(200, {
+		success: false,
+		detail: [{ loc: ['body', 'format'], msg: 'Customer 7457931 rejected' }],
+		details: [7457931, 52],
+	});
+	await expect(
+		endpointFor('documents.generate')(ctx(), {
+			document: 'sample-template',
+			data: { customerId: 7457931, sum: 52 },
+		}),
+	).rejects.toMatchObject({
+		status: 422,
+		message: 'Documentero 422: format: Customer [REDACTED] rejected',
+		body: { details: ['[REDACTED]', 52] },
+	});
+});
+
+it('cancels an oversized embedded response before reading its content', async () => {
+	const cancel = jest.fn();
+	const response = new Response(new ReadableStream({ cancel }), {
+		status: 200,
+		headers: { 'content-length': '69000000' },
+	});
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(response);
+	await expect(
+		endpointFor('documents.generate')(ctx(), {
+			document: 'sample-template',
+			data: {},
+		}),
+	).resolves.toEqual({ ok: true, status: 200, fileUnavailable: true });
+	expect(cancel).toHaveBeenCalledTimes(1);
 });

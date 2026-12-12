@@ -222,14 +222,9 @@ export function createDocumenteroOperation<Id extends DocumenteroOperationId>(
 		}
 		const schema = getDocumenteroOutputSchema(id);
 
-		let parsedOutput = schema.safeParse(
+		const parsedOutput = schema.safeParse(
 			maskOutput(answer.body, ctx.key) ?? receipt,
 		);
-		if (!parsedOutput.success && operation.method !== 'GET')
-			parsedOutput = schema.safeParse({
-				...receipt,
-				response: maskOutput(answer.body, ctx.key),
-			});
 		if (!parsedOutput.success) {
 			throw new Error(
 				`Documentero ${id} response did not match its documented schema: ${describeIssues(id, parsedOutput.error.issues, 'output', 3)}`,
