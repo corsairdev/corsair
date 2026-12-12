@@ -207,7 +207,7 @@ function withoutRequestData(error: ApiError, key: string): ApiError {
 			status: error.status,
 			statusText: error.statusText,
 			body:
-				message || parsed.type || parsed.code
+				spentQuota || message || parsed.type || parsed.code
 					? {
 							error: {
 								...(spentQuota ? { spent_quota: true } : {}),

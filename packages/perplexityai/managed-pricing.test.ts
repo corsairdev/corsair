@@ -375,12 +375,15 @@ describe('perplexityai error handlers', () => {
 		});
 	});
 
-	it('still sees a quota notice that comes after the 300-character cut', async () => {
+	it.each([
+		['after the 300-character cut', 400],
+		['after the scan limit, where the whole message is dropped', 1001],
+	])('still sees a quota notice %s', async (_where, padding) => {
 		const net = mockNetwork({
 			status: 429,
 			body: {
 				error: {
-					message: `${'x'.repeat(400)} monthly quota exhausted`,
+					message: `${'x'.repeat(padding)} monthly quota exhausted`,
 					type: 'rate_limit_exceeded',
 				},
 			},
