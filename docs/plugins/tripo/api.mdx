@@ -87,6 +87,8 @@ await corsair.tripo.api.account.listUsage({});
     currency?: string | null,
     created_at?: string | null,
     completed_at?: string | null,
+    external_task_id?: string | null,
+    metadata?: Record<string, string> | null,
     status?: string | null,
     model_version?: string | null | null
   }[] | null
@@ -142,6 +144,8 @@ await corsair.tripo.api.account.listUsageHistory({ start_time: '2026-12-01T00:00
       currency?: string | null,
       created_at?: string | null,
       completed_at?: string | null,
+      external_task_id?: string | null,
+      metadata?: Record<string, string> | null,
       status?: string | null,
       model_version?: string | null | null
     }[] | null,
@@ -175,6 +179,8 @@ await corsair.tripo.api.animations.checkRig({ input: '550e8400-e29b-41d4-a716-44
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `input` | `string` | Yes | Model source. Accepts task_id, file_token, or URL. Accepts the following input types:**Choose exactly one** of the following — do not pass multiple types simultaneously. |
+| `external_task_id` | `string` | No | A caller-defined task reference. |
+| `metadata` | `Record<string, string>` | No | Up to 16 tag values. Keys use lowercase letters, digits, and underscores. Keep personal information out of tags. |
 
 
 
@@ -224,6 +230,8 @@ await corsair.tripo.api.animations.retarget({ input: '550e8400-e29b-41d4-a716-44
 | `bake_animation` | `boolean` | No | **Deprecated and ignored.** Accepted for backwards compatibility only; new integrations should not send it. |
 | `export_with_geometry` | `boolean` | No | Export with geometry included. |
 | `animate_in_place` | `boolean` | No | Play animation in place without displacement. |
+| `external_task_id` | `string` | No | A caller-defined task reference. |
+| `metadata` | `Record<string, string>` | No | Up to 16 tag values. Keys use lowercase letters, digits, and underscores. Keep personal information out of tags. |
 
 
 
@@ -277,6 +285,8 @@ await corsair.tripo.api.animations.rig({
 | `rig_type` | `string` | No | Rig type. Recommend calling `rig-check` first. |
 | `spec` | `string` | No | Rigging specification. Only takes effect when `rig_type` is `biped`. |
 | `out_format` | `string` | No | Output format. |
+| `external_task_id` | `string` | No | A caller-defined task reference. |
+| `metadata` | `Record<string, string>` | No | Up to 16 tag values. Keys use lowercase letters, digits, and underscores. Keep personal information out of tags. |
 
 
 
@@ -323,7 +333,7 @@ await corsair.tripo.api.files.upload({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `file` | `string \| object` | Yes | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+| `file` | `string \| object \| custom` | Yes | — |
 
 <AccordionGroup>
 <Accordion title="file full type">
@@ -337,7 +347,7 @@ string | {
   base64: string,
   filename?: string,
   contentType?: string
-}
+} | custom
 ```
 </Accordion>
 </AccordionGroup>
@@ -389,13 +399,17 @@ await corsair.tripo.api.generation.editMultiview({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `input` | `string` | Yes | The task ID returned by a successful Image to Multiview task under the same authenticated client. Pass it verbatim and replace the example value below with a real returned `task_id`. |
-| `prompts` | `object[]` | Yes | One to four edit instructions, each targeting a distinct view present in the source task. Every item contains: |
+| `prompts` | `object[]` | Yes | — |
+| `external_task_id` | `string` | No | A caller-defined task reference. |
+| `metadata` | `Record<string, string>` | No | Up to 16 tag values. Keys use lowercase letters, digits, and underscores. Keep personal information out of tags. |
 
 <AccordionGroup>
 <Accordion title="prompts full type">
 
 ```text
 {
+  view: front | left | back | right,
+  prompt: string
 }[]
 ```
 </Accordion>
@@ -448,7 +462,7 @@ await corsair.tripo.api.generation.imageToImage({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `model` | `string` | No | Image editing model. |
-| `input` | `string` | Yes | Primary reference image. Accepts a public URL, `file_token`, or `task_id`. When passing a `task_id`, the source task must be within the 7-day asset retention period (expired tasks return `400 / 2006`).**Choose exactly one** — do not pass multiple types simultaneously. |
+| `input` | `string` | No | Primary reference image. Accepts a public URL, `file_token`, or `task_id`. When passing a `task_id`, the source task must be within the 7-day asset retention period (expired tasks return `400 / 2006`).**Choose exactly one** — do not pass multiple types simultaneously. |
 | `inputs` | `string[]` | No | Multiple reference images. Each item accepts a public URL or `file_token` (`task_id` is supported only in single-image `input`, not in `inputs`). |
 | `prompt` | `string` | No | Editing instruction. **Required when no template is specified.** |
 | `size` | `string` | No | Output image size. Accepts semantic keywords (e.g. 2K / 4K) or explicit WxH pixels (e.g. 2048x2048). Supported values vary by model — see tabs below. |
@@ -457,6 +471,8 @@ await corsair.tripo.api.generation.imageToImage({
 | `aspect_ratio` | `string` | No | Output aspect ratio. Default `1:1` when omitted (banana series only; filled by the gateway when both `size` and `aspect_ratio` are absent). |
 | `template` | `string` | No | Editing template. When set, `prompt` becomes optional. |
 | `output_format` | `string` | No | Output image format. |
+| `external_task_id` | `string` | No | A caller-defined task reference. |
+| `metadata` | `Record<string, string>` | No | Up to 16 tag values. Keys use lowercase letters, digits, and underscores. Keep personal information out of tags. |
 
 
 
@@ -521,6 +537,8 @@ await corsair.tripo.api.generation.imageToModel({ input: 'https://example.com/li
 | `model_seed` | `number` | No | Random seed for geometry generation. Using the same seed with the same input will produce an identical 3D mesh. If not set, a random seed is used each time. |
 | `export_uv` | `boolean` | No | Controls UV unwrapping during generation. Set `false` for faster generation and smaller file size. UV unwrapping will be handled during texturing. |
 | `upscale` | `boolean` | No | Upscales a low-resolution input before generation. Only `model=v3.5-20261108` accepts `true`; any other model returns `400 / 1004`. |
+| `external_task_id` | `string` | No | A caller-defined task reference. |
+| `metadata` | `Record<string, string>` | No | Up to 16 tag values. Keys use lowercase letters, digits, and underscores. Keep personal information out of tags. |
 
 
 
@@ -564,6 +582,8 @@ await corsair.tripo.api.generation.imageToMultiview({ input: 'https://example.co
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `input` | `string` | Yes | Source image for multiview generation. Accepts `task_id`, `file_token`, or URL:**Choose exactly one** — do not pass multiple types simultaneously. |
+| `external_task_id` | `string` | No | A caller-defined task reference. |
+| `metadata` | `Record<string, string>` | No | Up to 16 tag values. Keys use lowercase letters, digits, and underscores. Keep personal information out of tags. |
 
 
 
@@ -608,6 +628,8 @@ await corsair.tripo.api.generation.imageToSplat({ input: 'https://example.com/ph
 |------|------|----------|-------------|
 | `input` | `string` | Yes | Source image for Gaussian Splat generation. Accepts `task_id`, `file_token`, or URL:**Choose exactly one** of the following — do not pass multiple types simultaneously. |
 | `model_seed` | `number` | No | Random seed for Gaussian Splat generation. Using the same seed with the same input produces an identical .splat result. If not set, a random seed is used each time. |
+| `external_task_id` | `string` | No | A caller-defined task reference. |
+| `metadata` | `Record<string, string>` | No | Up to 16 tag values. Keys use lowercase letters, digits, and underscores. Keep personal information out of tags. |
 
 
 
@@ -674,6 +696,8 @@ await corsair.tripo.api.generation.multiviewToModel({
 | `model_seed` | `number` | No | Random seed for geometry generation. Using the same seed with the same input will produce an identical 3D mesh. If not set, a random seed is used each time. |
 | `export_uv` | `boolean` | No | Controls UV unwrapping during generation. Set `false` for faster generation and smaller file size. UV unwrapping will be handled during texturing. |
 | `upscale` | `boolean` | No | Upscales a low-resolution input before generation. Only `model=v3.5-20261108` accepts `true`; any other model returns `400 / 1004`. |
+| `external_task_id` | `string` | No | A caller-defined task reference. |
+| `metadata` | `Record<string, string>` | No | Up to 16 tag values. Keys use lowercase letters, digits, and underscores. Keep personal information out of tags. |
 
 <AccordionGroup>
 <Accordion title="inputs full type">
@@ -741,6 +765,8 @@ await corsair.tripo.api.generation.textToImage({
 | `output_format` | `string` | No | Output image format. |
 | `watermark` | `boolean` | No | Add an AI-generated content watermark. Only effective for the seedream series; the banana series always embeds a non-removable invisible watermark, and the chat_image series has no watermark control. |
 | `template` | `string` | No | Generation template. |
+| `external_task_id` | `string` | No | A caller-defined task reference. |
+| `metadata` | `Record<string, string>` | No | Up to 16 tag values. Keys use lowercase letters, digits, and underscores. Keep personal information out of tags. |
 
 
 
@@ -804,6 +830,8 @@ await corsair.tripo.api.generation.textToModel({ prompt: 'A stylized low-poly li
 | `export_orientation` | `string` | No | Export orientation (forward axis). |
 | `export_uv` | `boolean` | No | Controls UV unwrapping during generation. Set `false` for faster generation and smaller file size. UV unwrapping will be handled during texturing. |
 | `upscale` | `boolean` | No | Upscales a low-resolution input before generation. Only `model=v3.5-20261108` accepts `true`; any other model returns `400 / 1004`. |
+| `external_task_id` | `string` | No | A caller-defined task reference. |
+| `metadata` | `Record<string, string>` | No | Up to 16 tag values. Keys use lowercase letters, digits, and underscores. Keep personal information out of tags. |
 
 
 
@@ -855,6 +883,8 @@ await corsair.tripo.api.mesh.complete({
 | `model` | `string` | No | Completion model version. |
 | `part_names` | `string[]` | No | List of part names to complete, taken from the node names in the mesh/segment output (e.g. tripo_part_0). If omitted, all parts are completed. |
 | `completion_mode` | `string` | No | Completion mode. |
+| `external_task_id` | `string` | No | A caller-defined task reference. |
+| `metadata` | `Record<string, string>` | No | Up to 16 tag values. Keys use lowercase letters, digits, and underscores. Keep personal information out of tags. |
 
 
 
@@ -909,6 +939,8 @@ await corsair.tripo.api.mesh.decimate({
 | `smart_uv` | `boolean` | No | Unwrap UVs as part of retopology. **Only valid with `model=v3.0`** — passing it on v1.0 or v2.0 returns `400` with error code `1004` rather than being silently ignored. Does not change the price. |
 | `bake` | `boolean` | No | - **Note:** v1.0 does not support this parameter. |
 | `part_names` | `string[]` | No | - **Note:** v1.0 does not support this parameter. |
+| `external_task_id` | `string` | No | A caller-defined task reference. |
+| `metadata` | `Record<string, string>` | No | Up to 16 tag values. Keys use lowercase letters, digits, and underscores. Keep personal information out of tags. |
 
 
 
@@ -960,6 +992,8 @@ await corsair.tripo.api.mesh.fixForPrint({
 | `model` | `string` | No | Processing model version; only `default` is supported. Any other value returns `400 / 1004`. |
 | `autofix_3d_printer` | `boolean` | No | Whether to run automatic geometry repair. `false` runs printability check only (free). `true` runs geometry repair (precharges 10 credits, confirmed only if a repaired model file is produced; refunded in full otherwise). |
 | `max_size_3d_printer` | `number` | Yes | Target longest edge of the model in millimeters (mm). Used only to evaluate walls thinner than `1 mm` at scale; does **not** rescale the returned mesh. |
+| `external_task_id` | `string` | No | A caller-defined task reference. |
+| `metadata` | `Record<string, string>` | No | Up to 16 tag values. Keys use lowercase letters, digits, and underscores. Keep personal information out of tags. |
 
 
 
@@ -1007,6 +1041,8 @@ await corsair.tripo.api.mesh.segment({ input: '550e8400-e29b-41d4-a716-446655440
 | `segmentation_granularity` | `string` | No | Segmentation granularity. |
 | `split_by_connectivity` | `boolean` | No | Whether to split by connected components. |
 | `ref_image` | `string` | No | Optional reference image for semantic analysis. Accepts `file_token` (from file upload), a public URL, or the `session_id` of a Conversational Segmentation Mask session that ended with `success` (the kept mask version is used; a session that did not end with `success` returns `400 / 2007`).When `ref_image` is provided, `segmentation_granularity` and `split_by_connectivity` are **ignored**. |
+| `external_task_id` | `string` | No | A caller-defined task reference. |
+| `metadata` | `Record<string, string>` | No | Up to 16 tag values. Keys use lowercase letters, digits, and underscores. Keep personal information out of tags. |
 
 
 
@@ -1059,6 +1095,8 @@ await corsair.tripo.api.mesh.smartSegment({
 | `granularity` | `string` | No | Segmentation granularity. |
 | `hint` | `string` | No | Optional hint text to help identify parts that should be segmented. |
 | `transform` | `number[]` | No | **Required when **`seg_type=model`. Column-major 4×4 transform matrix (16 floats). Identity example: `[1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1]` |
+| `external_task_id` | `string` | No | A caller-defined task reference. |
+| `metadata` | `Record<string, string>` | No | Up to 16 tag values. Keys use lowercase letters, digits, and underscores. Keep personal information out of tags. |
 
 
 
@@ -1106,6 +1144,8 @@ await corsair.tripo.api.mesh.unwrapUv({ input: '550e8400-e29b-41d4-a716-44665544
 | `bake` | `boolean` | No | Bake the existing textures onto the new UV layout. Set to false to skip texture baking and return geometry with UVs only. |
 | `export_orientation` | `string` | No | Exported model facing. One of `+x`, `-x`, `+y`, `-y`. |
 | `compress` | `string` | No | Compression type. |
+| `external_task_id` | `string` | No | A caller-defined task reference. |
+| `metadata` | `Record<string, string>` | No | Up to 16 tag values. Keys use lowercase letters, digits, and underscores. Keep personal information out of tags. |
 
 
 
@@ -1179,6 +1219,8 @@ await corsair.tripo.api.models.convert({
 | `export_orientation` | `string` | No | Export orientation (forward axis). |
 | `fbx_preset` | `string` | No | FBX compatibility preset. |
 | `texture_packaging` | `string` | No | How FBX textures are delivered. Only for `format=FBX`; other formats return `400`. |
+| `external_task_id` | `string` | No | A caller-defined task reference. |
+| `metadata` | `Record<string, string>` | No | Up to 16 tag values. Keys use lowercase letters, digits, and underscores. Keep personal information out of tags. |
 
 
 
@@ -1222,6 +1264,8 @@ await corsair.tripo.api.models.import({ input: 'file_abc123' });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `input` | `string` | Yes | Model file source. Accepts `file_token` (prefix `file_`, not subject to the 7-day asset retention period for generated task outputs) or a public URL. Passing a `task_id` is not supported and returns `400` (`code=1004`) — pass `task_id` directly to the target post-processing endpoint instead. |
+| `external_task_id` | `string` | No | A caller-defined task reference. |
+| `metadata` | `Record<string, string>` | No | Up to 16 tag values. Keys use lowercase letters, digits, and underscores. Keep personal information out of tags. |
 
 
 
@@ -1275,6 +1319,8 @@ await corsair.tripo.api.models.texture({ input: '550e8400-e29b-41d4-a716-4466554
 | `compress` | `string` | No | Compression type. |
 | `bake` | `boolean` | No | Bake advanced material effects into base textures for broader compatibility. |
 | `delight` | `boolean` | No | Removes baked-in lighting from the reference image before texturing. Set `false` to keep the original shading. Only the `v3.5-20260815` texture model reads this; older texture versions ignore it. When the texture version is omitted or is `v3.0-20250812` (both run as v3.5), the default is `false`. When you explicitly set `v3.5-20260815` and omit `delight`, the texture model defaults to `true`. An explicit value always wins. |
+| `external_task_id` | `string` | No | A caller-defined task reference. |
+| `metadata` | `Record<string, string>` | No | Up to 16 tag values. Keys use lowercase letters, digits, and underscores. Keep personal information out of tags. |
 
 <AccordionGroup>
 <Accordion title="texture_prompt full type">
@@ -1358,6 +1404,8 @@ await corsair.tripo.api.tasks.get({ task_id: '123e4567-e89b-42d3-a456-4266141740
       image_url?: string | null,
       splat_url?: string | null,
       mask_url?: string | null,
+      riggable?: boolean | null,
+      rig_type?: string | null,
       normalize_scale?: number | null,
       normalize_translation?: number[] | null
     } | null,
@@ -1367,7 +1415,9 @@ await corsair.tripo.api.tasks.get({ task_id: '123e4567-e89b-42d3-a456-4266141740
     files_expired?: boolean | null,
     files_expire_at?: string | null,
     created_at?: string | null,
-    completed_at?: string | null
+    completed_at?: string | null,
+    external_task_id?: string | null,
+    metadata?: Record<string, string> | null
   } | null
 }
 ```
@@ -1425,6 +1475,8 @@ await corsair.tripo.api.tasks.getMany({
         image_url?: string | null,
         splat_url?: string | null,
         mask_url?: string | null,
+        riggable?: boolean | null,
+        rig_type?: string | null,
         normalize_scale?: number | null,
         normalize_translation?: number[] | null
       } | null,
@@ -1434,7 +1486,9 @@ await corsair.tripo.api.tasks.getMany({
       files_expired?: boolean | null,
       files_expire_at?: string | null,
       created_at?: string | null,
-      completed_at?: string | null
+      completed_at?: string | null,
+      external_task_id?: string | null,
+      metadata?: Record<string, string> | null
     }> | null,
     missed?: string[] | null | null
   } | null

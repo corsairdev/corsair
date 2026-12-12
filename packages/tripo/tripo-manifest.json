@@ -111,6 +111,22 @@
                 "completed_at": {
                   "type": "string"
                 },
+                "external_task_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64,
+                  "pattern": "^[A-Za-z0-9_.:-]+$",
+                  "description": "A caller-defined task reference."
+                },
+                "metadata": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "description": "Up to 16 tag values. Keys use lowercase letters, digits, and underscores. Keep personal information out of tags."
+                },
                 "status": {
                   "type": "string"
                 },
@@ -143,12 +159,14 @@
             "type": "string",
             "minLength": 1,
             "description": "Window start, inclusive. RFC 3339 with a time zone offset, e.g. `2026-10-01T00:00:00Z` or `2026-10-01T08:00:00+08:00`.",
+            "format": "date-time",
             "x-corsair-in": "query"
           },
           "end_time": {
             "type": "string",
             "minLength": 1,
             "description": "Window end, exclusive. Same format as start_time; must be later than start_time and at most 31 days after it.",
+            "format": "date-time",
             "x-corsair-in": "query"
           },
           "page_size": {
@@ -205,6 +223,22 @@
                     "completed_at": {
                       "type": "string"
                     },
+                    "external_task_id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64,
+                      "pattern": "^[A-Za-z0-9_.:-]+$",
+                      "description": "A caller-defined task reference."
+                    },
+                    "metadata": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 128
+                      },
+                      "description": "Up to 16 tag values. Keys use lowercase letters, digits, and underscores. Keep personal information out of tags."
+                    },
                     "status": {
                       "type": "string"
                     },
@@ -248,6 +282,22 @@
             "type": "string",
             "minLength": 1,
             "description": "Model source. Accepts task_id, file_token, or URL. Accepts the following input types:**Choose exactly one** of the following — do not pass multiple types simultaneously."
+          },
+          "external_task_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "^[A-Za-z0-9_.:-]+$",
+            "description": "A caller-defined task reference."
+          },
+          "metadata": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "description": "Up to 16 tag values. Keys use lowercase letters, digits, and underscores. Keep personal information out of tags."
           }
         },
         "additionalProperties": false,
@@ -303,7 +353,9 @@
               "type": "string",
               "minLength": 1
             },
-            "description": "List of multiple preset animation identifiers, up to 5. Sending more than 5 returns an error.**Mutually exclusive with `animation` — provide only one.**"
+            "description": "List of multiple preset animation identifiers, up to 5. Sending more than 5 returns an error.**Mutually exclusive with `animation` — provide only one.**",
+            "minItems": 1,
+            "maxItems": 5
           },
           "out_format": {
             "type": "string",
@@ -321,8 +373,32 @@
           "animate_in_place": {
             "type": "boolean",
             "description": "Play animation in place without displacement."
+          },
+          "external_task_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "^[A-Za-z0-9_.:-]+$",
+            "description": "A caller-defined task reference."
+          },
+          "metadata": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "description": "Up to 16 tag values. Keys use lowercase letters, digits, and underscores. Keep personal information out of tags."
           }
         },
+        "anyOf": [
+          {
+            "required": ["animation"]
+          },
+          {
+            "required": ["animations"]
+          }
+        ],
         "additionalProperties": false,
         "required": ["input"]
       },
@@ -384,6 +460,22 @@
             "type": "string",
             "minLength": 1,
             "description": "Output format."
+          },
+          "external_task_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "^[A-Za-z0-9_.:-]+$",
+            "description": "A caller-defined task reference."
+          },
+          "metadata": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "description": "Up to 16 tag values. Keys use lowercase letters, digits, and underscores. Keep personal information out of tags."
           }
         },
         "additionalProperties": false,
@@ -476,9 +568,38 @@
             "type": "array",
             "items": {
               "type": "object",
-              "additionalProperties": true
+              "properties": {
+                "view": {
+                  "type": "string",
+                  "enum": ["front", "left", "back", "right"]
+                },
+                "prompt": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 1024
+                }
+              },
+              "required": ["view", "prompt"],
+              "additionalProperties": false
             },
-            "description": "One to four edit instructions, each targeting a distinct view present in the source task. Every item contains:"
+            "minItems": 1,
+            "maxItems": 4
+          },
+          "external_task_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "^[A-Za-z0-9_.:-]+$",
+            "description": "A caller-defined task reference."
+          },
+          "metadata": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "description": "Up to 16 tag values. Keys use lowercase letters, digits, and underscores. Keep personal information out of tags."
           }
         },
         "additionalProperties": false,
@@ -534,7 +655,9 @@
               "type": "string",
               "minLength": 1
             },
-            "description": "Multiple reference images. Each item accepts a public URL or `file_token` (`task_id` is supported only in single-image `input`, not in `inputs`)."
+            "description": "Multiple reference images. Each item accepts a public URL or `file_token` (`task_id` is supported only in single-image `input`, not in `inputs`).",
+            "minItems": 1,
+            "maxItems": 16
           },
           "prompt": {
             "type": "string",
@@ -570,10 +693,33 @@
             "type": "string",
             "minLength": 1,
             "description": "Output image format."
+          },
+          "external_task_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "^[A-Za-z0-9_.:-]+$",
+            "description": "A caller-defined task reference."
+          },
+          "metadata": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "description": "Up to 16 tag values. Keys use lowercase letters, digits, and underscores. Keep personal information out of tags."
           }
         },
-        "additionalProperties": false,
-        "required": ["input"]
+        "anyOf": [
+          {
+            "required": ["input"]
+          },
+          {
+            "required": ["inputs"]
+          }
+        ],
+        "additionalProperties": false
       },
       "output": {
         "type": "object",
@@ -705,6 +851,22 @@
           "upscale": {
             "type": "boolean",
             "description": "Upscales a low-resolution input before generation. Only `model=v3.5-20261108` accepts `true`; any other model returns `400 / 1004`."
+          },
+          "external_task_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "^[A-Za-z0-9_.:-]+$",
+            "description": "A caller-defined task reference."
+          },
+          "metadata": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "description": "Up to 16 tag values. Keys use lowercase letters, digits, and underscores. Keep personal information out of tags."
           }
         },
         "additionalProperties": false,
@@ -748,6 +910,22 @@
             "type": "string",
             "minLength": 1,
             "description": "Source image for multiview generation. Accepts `task_id`, `file_token`, or URL:**Choose exactly one** — do not pass multiple types simultaneously."
+          },
+          "external_task_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "^[A-Za-z0-9_.:-]+$",
+            "description": "A caller-defined task reference."
+          },
+          "metadata": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "description": "Up to 16 tag values. Keys use lowercase letters, digits, and underscores. Keep personal information out of tags."
           }
         },
         "additionalProperties": false,
@@ -795,6 +973,22 @@
           "model_seed": {
             "type": "integer",
             "description": "Random seed for Gaussian Splat generation. Using the same seed with the same input produces an identical .splat result. If not set, a random seed is used each time."
+          },
+          "external_task_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "^[A-Za-z0-9_.:-]+$",
+            "description": "A caller-defined task reference."
+          },
+          "metadata": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "description": "Up to 16 tag values. Keys use lowercase letters, digits, and underscores. Keep personal information out of tags."
           }
         },
         "additionalProperties": false,
@@ -847,7 +1041,9 @@
                 "type": "array",
                 "items": {
                   "type": "string"
-                }
+                },
+                "minItems": 4,
+                "maxItems": 4
               }
             ],
             "description": "**Three formats — use exactly one, do not mix.**"
@@ -939,6 +1135,22 @@
           "upscale": {
             "type": "boolean",
             "description": "Upscales a low-resolution input before generation. Only `model=v3.5-20261108` accepts `true`; any other model returns `400 / 1004`."
+          },
+          "external_task_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "^[A-Za-z0-9_.:-]+$",
+            "description": "A caller-defined task reference."
+          },
+          "metadata": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "description": "Up to 16 tag values. Keys use lowercase letters, digits, and underscores. Keep personal information out of tags."
           }
         },
         "additionalProperties": false,
@@ -1021,6 +1233,22 @@
             "type": "string",
             "minLength": 1,
             "description": "Generation template."
+          },
+          "external_task_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "^[A-Za-z0-9_.:-]+$",
+            "description": "A caller-defined task reference."
+          },
+          "metadata": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "description": "Up to 16 tag values. Keys use lowercase letters, digits, and underscores. Keep personal information out of tags."
           }
         },
         "additionalProperties": false,
@@ -1153,6 +1381,22 @@
           "upscale": {
             "type": "boolean",
             "description": "Upscales a low-resolution input before generation. Only `model=v3.5-20261108` accepts `true`; any other model returns `400 / 1004`."
+          },
+          "external_task_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "^[A-Za-z0-9_.:-]+$",
+            "description": "A caller-defined task reference."
+          },
+          "metadata": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "description": "Up to 16 tag values. Keys use lowercase letters, digits, and underscores. Keep personal information out of tags."
           }
         },
         "additionalProperties": false,
@@ -1214,6 +1458,22 @@
             "type": "string",
             "minLength": 1,
             "description": "Completion mode."
+          },
+          "external_task_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "^[A-Za-z0-9_.:-]+$",
+            "description": "A caller-defined task reference."
+          },
+          "metadata": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "description": "Up to 16 tag values. Keys use lowercase letters, digits, and underscores. Keep personal information out of tags."
           }
         },
         "additionalProperties": false,
@@ -1286,6 +1546,22 @@
               "minLength": 1
             },
             "description": "- **Note:** v1.0 does not support this parameter."
+          },
+          "external_task_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "^[A-Za-z0-9_.:-]+$",
+            "description": "A caller-defined task reference."
+          },
+          "metadata": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "description": "Up to 16 tag values. Keys use lowercase letters, digits, and underscores. Keep personal information out of tags."
           }
         },
         "additionalProperties": false,
@@ -1342,6 +1618,22 @@
           "max_size_3d_printer": {
             "type": "number",
             "description": "Target longest edge of the model in millimeters (mm). Used only to evaluate walls thinner than `1 mm` at scale; does **not** rescale the returned mesh."
+          },
+          "external_task_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "^[A-Za-z0-9_.:-]+$",
+            "description": "A caller-defined task reference."
+          },
+          "metadata": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "description": "Up to 16 tag values. Keys use lowercase letters, digits, and underscores. Keep personal information out of tags."
           }
         },
         "additionalProperties": false,
@@ -1404,6 +1696,22 @@
             "type": "string",
             "minLength": 1,
             "description": "Optional reference image for semantic analysis. Accepts `file_token` (from file upload), a public URL, or the `session_id` of a Conversational Segmentation Mask session that ended with `success` (the kept mask version is used; a session that did not end with `success` returns `400 / 2007`).When `ref_image` is provided, `segmentation_granularity` and `split_by_connectivity` are **ignored**."
+          },
+          "external_task_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "^[A-Za-z0-9_.:-]+$",
+            "description": "A caller-defined task reference."
+          },
+          "metadata": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "description": "Up to 16 tag values. Keys use lowercase letters, digits, and underscores. Keep personal information out of tags."
           }
         },
         "additionalProperties": false,
@@ -1468,7 +1776,25 @@
             "items": {
               "type": "number"
             },
-            "description": "**Required when **`seg_type=model`. Column-major 4×4 transform matrix (16 floats). Identity example: `[1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1]`"
+            "description": "**Required when **`seg_type=model`. Column-major 4×4 transform matrix (16 floats). Identity example: `[1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1]`",
+            "minItems": 16,
+            "maxItems": 16
+          },
+          "external_task_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "^[A-Za-z0-9_.:-]+$",
+            "description": "A caller-defined task reference."
+          },
+          "metadata": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "description": "Up to 16 tag values. Keys use lowercase letters, digits, and underscores. Keep personal information out of tags."
           }
         },
         "additionalProperties": false,
@@ -1531,6 +1857,22 @@
             "type": "string",
             "minLength": 1,
             "description": "Compression type."
+          },
+          "external_task_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "^[A-Za-z0-9_.:-]+$",
+            "description": "A caller-defined task reference."
+          },
+          "metadata": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "description": "Up to 16 tag values. Keys use lowercase letters, digits, and underscores. Keep personal information out of tags."
           }
         },
         "additionalProperties": false,
@@ -1632,11 +1974,13 @@
           },
           "scale_value": {
             "type": "number",
-            "description": "Value for `scale_mode`. With `factor` it is a multiplier; with `height` or `longest_side` it is the target size **in meters** (for 100 mm, send `0.1`). Must be a JSON number greater than 0; a numeric string such as `\"0.2\"` is rejected."
+            "description": "Value for `scale_mode`. With `factor` it is a multiplier; with `height` or `longest_side` it is the target size **in meters** (for 100 mm, send `0.1`). Must be a JSON number greater than 0; a numeric string such as `\"0.2\"` is rejected.",
+            "exclusiveMinimum": 0
           },
           "scale_factor": {
             "type": "number",
-            "description": "Legacy scale factor for the exported model, equivalent to `scale_mode` = `factor`. Cannot be combined with `scale_mode` / `scale_value`. Prefer `scale_mode` + `scale_value`, which also support a target height or longest side in meters. A value other than 1 is billed as Advanced Convert."
+            "description": "Legacy scale factor for the exported model, equivalent to `scale_mode` = `factor`. Cannot be combined with `scale_mode` / `scale_value`. Prefer `scale_mode` + `scale_value`, which also support a target height or longest side in meters. A value other than 1 is billed as Advanced Convert.",
+            "exclusiveMinimum": 0
           },
           "with_animation": {
             "type": "boolean",
@@ -1668,6 +2012,22 @@
             "type": "string",
             "minLength": 1,
             "description": "How FBX textures are delivered. Only for `format=FBX`; other formats return `400`."
+          },
+          "external_task_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "^[A-Za-z0-9_.:-]+$",
+            "description": "A caller-defined task reference."
+          },
+          "metadata": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "description": "Up to 16 tag values. Keys use lowercase letters, digits, and underscores. Keep personal information out of tags."
           }
         },
         "additionalProperties": false,
@@ -1711,6 +2071,22 @@
             "type": "string",
             "minLength": 1,
             "description": "Model file source. Accepts `file_token` (prefix `file_`, not subject to the 7-day asset retention period for generated task outputs) or a public URL. Passing a `task_id` is not supported and returns `400` (`code=1004`) — pass `task_id` directly to the target post-processing endpoint instead."
+          },
+          "external_task_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "^[A-Za-z0-9_.:-]+$",
+            "description": "A caller-defined task reference."
+          },
+          "metadata": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "description": "Up to 16 tag values. Keys use lowercase letters, digits, and underscores. Keep personal information out of tags."
           }
         },
         "additionalProperties": false,
@@ -1803,6 +2179,22 @@
           "delight": {
             "type": "boolean",
             "description": "Removes baked-in lighting from the reference image before texturing. Set `false` to keep the original shading. Only the `v3.5-20260815` texture model reads this; older texture versions ignore it. When the texture version is omitted or is `v3.0-20250812` (both run as v3.5), the default is `false`. When you explicitly set `v3.5-20260815` and omit `delight`, the texture model defaults to `true`. An explicit value always wins."
+          },
+          "external_task_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "^[A-Za-z0-9_.:-]+$",
+            "description": "A caller-defined task reference."
+          },
+          "metadata": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "description": "Up to 16 tag values. Keys use lowercase letters, digits, and underscores. Keep personal information out of tags."
           }
         },
         "additionalProperties": false,
@@ -1975,6 +2367,12 @@
             "mask_url": {
               "type": "string"
             },
+            "riggable": {
+              "type": "boolean"
+            },
+            "rig_type": {
+              "type": "string"
+            },
             "normalize_scale": {
               "type": "number"
             },
@@ -2020,6 +2418,22 @@
           "type": "string",
           "minLength": 1,
           "description": "ISO 8601 completion time."
+        },
+        "external_task_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[A-Za-z0-9_.:-]+$",
+          "description": "A caller-defined task reference."
+        },
+        "metadata": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "description": "Up to 16 tag values. Keys use lowercase letters, digits, and underscores. Keep personal information out of tags."
         }
       },
       "required": ["task_id", "type", "status"],

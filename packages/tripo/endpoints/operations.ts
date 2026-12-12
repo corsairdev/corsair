@@ -4,7 +4,7 @@ import { resolveFileInput } from 'corsair/http';
 import { API_ORIGIN, providerError, readBody, send } from '../client';
 import type { TripoContext } from '../index';
 import type { Echo } from '../privacy';
-import { asRecord, collectEcho, maskOutput } from '../privacy';
+import { asRecord, collectEcho, maskOutput, scrubText } from '../privacy';
 import {
 	getTripoInputSchema,
 	getTripoOutputSchema,
@@ -31,7 +31,7 @@ export function createTripoOperation<Id extends TripoOperationId>(
 			const message = parsed.error.issues
 				.slice(0, 5)
 				.map((issue) => {
-					const path = issue.path.join('.') || 'input';
+					const path = safeInputPath(operation.input, issue.path);
 					if (issue.code === 'unrecognized_keys') {
 						const root = asRecord(operation.input.properties);
 						let shape = { properties: root } as Record<string, unknown>;
@@ -77,20 +77,15 @@ export function createTripoOperation<Id extends TripoOperationId>(
 		}
 		const url = new URL(path, base);
 		url.search = query.toString();
-		const headers = new Headers({
-			Accept: 'application/json',
-			Authorization: `Bearer ${token}`,
-		});
+		const headers = new Headers({ Accept: 'application/json' });
+		try {
+			headers.set('Authorization', `Bearer ${token}`);
+		} catch {
+			throw new Error('Invalid Tripo API key format');
+		}
 		let payload: string | FormData | undefined;
 		if (operation.request === 'json') {
 			headers.set('Content-Type', 'application/json');
-			if (
-				id === 'mesh.smartSegment' &&
-				body.seg_type === 'model' &&
-				!body.transform
-			) {
-				throw new Error('Model segmentation requires transform');
-			}
 			payload = JSON.stringify(body);
 		} else if (operation.request === 'multipart') {
 			const upload = await resolveFileInput(body.file as FileInput, {
@@ -98,8 +93,8 @@ export function createTripoOperation<Id extends TripoOperationId>(
 				fallbackName: 'file',
 			});
 			if (
-				upload.file.type.startsWith('image/') &&
-				upload.file.size > 20_000_000
+				upload.file.size > 20_000_000 &&
+				(await isImageUpload(upload.file, upload.filename))
 			)
 				throw new Error('Tripo image uploads are limited to 20 MB');
 			payload = new FormData();
@@ -111,13 +106,15 @@ export function createTripoOperation<Id extends TripoOperationId>(
 			operation.timeoutMs,
 		);
 
-		const raw = response.ok
-			? await readBody(response).catch(() => {
-					throw new Error(
-						`Could not read Tripo ${id} response (HTTP ${response.status})`,
-					);
-				})
-			: await readBody(response).catch(() => undefined);
+		const read = operation.method === 'GET' || id === 'tasks.getMany';
+		let unreadable = false;
+		const raw =
+			response.ok && read
+				? await readBody(response)
+				: await readBody(response).catch(() => {
+						unreadable = true;
+						return undefined;
+					});
 		const responseFields = asRecord(raw);
 		if (
 			!response.ok ||
@@ -131,35 +128,67 @@ export function createTripoOperation<Id extends TripoOperationId>(
 				echoes,
 			);
 
-		if (raw === undefined)
-			throw new Error(`Tripo ${id} returned an empty response body`);
-		if (responseFields.code !== 0 || responseFields.data == null) {
-			throw new Error(
-				`Tripo ${id} response lacked the documented success envelope`,
-			);
+		const done = { ok: true as const, status: response.status };
+		if (raw === undefined) {
+			if (read) throw new Error(`Tripo ${id} returned an empty response body`);
+			return (
+				unreadable ? { ...done, body: { responseReadFailed: true } } : done
+			) as TripoOperationOutputs[Id];
 		}
-		const result = getTripoOutputSchema(id).safeParse(maskOutput(raw));
+		const masked =
+			typeof raw === 'string' ? scrubText(raw, echoes) : maskOutput(raw);
+		const result = getTripoOutputSchema(id).safeParse(masked);
 		const data = asRecord(responseFields.data);
-		if (
-			operation.method === 'POST' &&
-			id !== 'tasks.getMany' &&
-			id !== 'files.upload' &&
-			!data.task_id
-		) {
-			throw new Error(`Tripo ${id} response did not include a task id`);
-		}
-		if (
-			(id === 'files.upload' && !data.file_token) ||
-			(id === 'tasks.get' && (!data.task_id || !data.status))
-		) {
-			throw new Error(
-				`Tripo ${id} response did not include the documented result`,
-			);
-		}
-		if (!result.success)
-			throw new Error(
-				`Tripo ${id} response did not match its documented schema`,
-			);
-		return result.data as TripoOperationOutputs[Id];
+		const validEnvelope =
+			responseFields.code === 0 && responseFields.data != null;
+		const validReference =
+			id === 'files.upload'
+				? typeof data.file_token === 'string' && Boolean(data.file_token)
+				: id === 'tasks.get'
+					? typeof data.task_id === 'string' &&
+						Boolean(data.task_id) &&
+						typeof data.status === 'string'
+					: read || (typeof data.task_id === 'string' && Boolean(data.task_id));
+		const usable = validEnvelope && validReference;
+		if (result.success && usable)
+			return result.data as TripoOperationOutputs[Id];
+		if (!read) return { ...done, body: masked } as TripoOperationOutputs[Id];
+		throw new Error(`Tripo ${id} response did not match its documented schema`);
 	};
+}
+
+function safeInputPath(
+	root: Record<string, unknown>,
+	path: readonly PropertyKey[],
+) {
+	let shape = root;
+	const segments = path.map((segment) => {
+		const key = String(segment);
+		const variants = Array.isArray(shape.anyOf)
+			? shape.anyOf.map(asRecord)
+			: [shape];
+		if (typeof segment === 'number') {
+			shape = asRecord(variants.find((variant) => variant.items)?.items);
+			return key;
+		}
+		const known = variants
+			.map((variant) => asRecord(variant.properties))
+			.find((properties) => Object.hasOwn(properties, key));
+		shape = asRecord(known?.[key]);
+		return known ? key : '<field>';
+	});
+	return segments.join('.') || 'input';
+}
+
+async function isImageUpload(file: Blob, filename: string) {
+	if (
+		file.type.startsWith('image/') ||
+		/\.(?:png|jpe?g|webp|bmp|tiff?)$/i.test(filename)
+	)
+		return true;
+	const [a, b, c, d] = new Uint8Array(await file.slice(0, 4).arrayBuffer());
+	return (
+		(a === 0x89 && b === 0x50 && c === 0x4e && d === 0x47) ||
+		(a === 0xff && b === 0xd8 && c === 0xff)
+	);
 }

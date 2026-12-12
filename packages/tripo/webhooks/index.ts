@@ -14,6 +14,8 @@ const task = z.looseObject({
 	task_id: z.string().min(1),
 	type: z.string(),
 	status: z.string(),
+	external_task_id: z.string().optional(),
+	metadata: z.record(z.string(), z.string()).optional(),
 	credits_consumed: z.number().optional(),
 	cost_amount: z.string().optional(),
 	currency: z.string().optional(),

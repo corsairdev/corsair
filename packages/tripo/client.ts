@@ -83,7 +83,13 @@ function diagnostics(
 	const field = string(
 		info.field ??
 			info.path ??
-			(Array.isArray(info.loc) ? info.loc.join('.') : undefined),
+			(Array.isArray(info.loc)
+				? info.loc
+						.filter(
+							(value) => typeof value === 'string' || typeof value === 'number',
+						)
+						.join('.')
+				: undefined),
 	);
 	const requestId = string(info.request_id);
 	const options = Array.isArray(info.options)

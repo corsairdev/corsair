@@ -196,3 +196,104 @@ it('rejects empty responses and retains numeric credits', async () => {
 	expect(scrubText('A'.repeat(80_000), [])).toBe('[REDACTED]');
 	expect(performance.now() - start).toBeLessThan(100);
 });
+
+it('keeps a provider 2xx receipt separate when there is no usable task id', async () => {
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json({}));
+	await expect(
+		createTripoOperation('generation.textToModel')(ctx, {
+			model: 'v3.1-20260211',
+			prompt: 'A toy lighthouse',
+		}),
+	).resolves.toEqual({ ok: true, status: 200, body: {} });
+	expect(fetch).toHaveBeenCalledTimes(1);
+});
+
+it('validates documented task option combinations before submitting', async () => {
+	const fetch = jest.spyOn(globalThis, 'fetch');
+	await expect(
+		createTripoOperation('account.listUsageHistory')(ctx, {
+			start_time: '2026-10-01T12:30:00+02:00',
+			end_time: '2026-11-02T12:30:00+02:00',
+		}),
+	).rejects.toThrow('31 days');
+	await expect(
+		createTripoOperation('animations.retarget')(ctx, {
+			input: 'mock-task',
+			animation: 'preset:walk',
+			animations: ['preset:run'],
+		}),
+	).rejects.toThrow('exactly one');
+	await expect(
+		createTripoOperation('generation.editMultiview')(ctx, {
+			input: 'mock-task',
+			prompts: [
+				{ view: 'front', prompt: 'Paint red' },
+				{ view: 'front', prompt: 'Paint green' },
+			],
+		}),
+	).rejects.toThrow('at most once');
+	await expect(
+		createTripoOperation('generation.multiviewToModel')(ctx, {
+			inputs: ['https://example.com/a.png'],
+			model: 'v3.1-20260211',
+		}),
+	).rejects.toThrow('inputs');
+	await expect(
+		createTripoOperation('mesh.smartSegment')(ctx, {
+			input: 'mock-task',
+			seg_type: 'model',
+			transform: [],
+		}),
+	).rejects.toThrow('transform');
+	await expect(
+		createTripoOperation('models.convert')(ctx, {
+			input: 'mock-task',
+			format: 'stl',
+			scale_mode: 'height',
+		} as never),
+	).rejects.toThrow('scale_value');
+	expect(fetch).not.toHaveBeenCalled();
+});
+
+it('accepts reference arrays, task tags, and Blob uploads', async () => {
+	const task = { code: 0, data: { task_id: 'mock-task' } };
+	const uploaded = { code: 0, data: { file_token: 'file_mock' } };
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json(task))
+		.mockResolvedValueOnce(Response.json(uploaded));
+	const args = {
+		model: 'banana2',
+		prompt: 'Blend these references',
+		inputs: ['https://example.com/a.png', 'https://example.com/b.png'],
+		external_task_id: 'lighthouse:01',
+		metadata: { project: 'render' },
+	};
+	await expect(
+		createTripoOperation('generation.imageToImage')(ctx, args),
+	).resolves.toEqual(task);
+	expect(JSON.parse(String(fetch.mock.calls[0]?.[1]?.body))).toEqual(args);
+	await expect(
+		createTripoOperation('files.upload')(ctx, {
+			file: new Blob(['synthetic-image'], { type: 'image/png' }),
+		}),
+	).resolves.toEqual(uploaded);
+	const oversized = new File([new Uint8Array(20_000_001)], 'image.png');
+	await expect(
+		createTripoOperation('files.upload')(ctx, { file: oversized }),
+	).rejects.toThrow('20 MB');
+	expect(fetch).toHaveBeenCalledTimes(2);
+});
+
+it('omits dynamic keys from validation paths', async () => {
+	const metadata = { 'sample@example.test': false };
+	await expect(
+		createTripoOperation('generation.textToModel')(ctx, {
+			model: 'v3.1-20260211',
+			prompt: 'A toy lighthouse',
+			metadata,
+		} as never),
+	).rejects.toThrow('metadata.<field>');
+});

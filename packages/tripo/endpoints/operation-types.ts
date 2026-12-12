@@ -63,6 +63,8 @@ export type TripoTask = {
 		image_url?: string | null;
 		splat_url?: string | null;
 		mask_url?: string | null;
+		riggable?: boolean | null;
+		rig_type?: string | null;
 		normalize_scale?: number | null;
 		normalize_translation?: Array<number> | null;
 	} | null;
@@ -79,6 +81,10 @@ export type TripoTask = {
 	created_at?: string | null;
 	/** ISO 8601 completion time. */
 	completed_at?: string | null;
+	/** A caller-defined task reference. */
+	external_task_id?: string | null;
+	/** Up to 16 tag values. Keys use lowercase letters, digits, and underscores. Keep personal information out of tags. */
+	metadata?: Record<string, string> | null;
 };
 
 export type TripoOperationInputs = {
@@ -96,6 +102,10 @@ export type TripoOperationInputs = {
 	'animations.checkRig': {
 		/** Model source. Accepts task_id, file_token, or URL. Accepts the following input types:**Choose exactly one** of the following — do not pass multiple types simultaneously. */
 		input: string;
+		/** A caller-defined task reference. */
+		external_task_id?: string;
+		/** Up to 16 tag values. Keys use lowercase letters, digits, and underscores. Keep personal information out of tags. */
+		metadata?: Record<string, string>;
 	};
 	'animations.retarget': {
 		/** The task_id of a rigged model: the rigging task itself, or a later task run on the rigged model (for example texture, smart UV or segmentation). Whether the model still carries a usable skeleton is checked when the task runs; if it does not, the task fails. */
@@ -112,6 +122,10 @@ export type TripoOperationInputs = {
 		export_with_geometry?: boolean;
 		/** Play animation in place without displacement. */
 		animate_in_place?: boolean;
+		/** A caller-defined task reference. */
+		external_task_id?: string;
+		/** Up to 16 tag values. Keys use lowercase letters, digits, and underscores. Keep personal information out of tags. */
+		metadata?: Record<string, string>;
 	};
 	'animations.rig': {
 		/** Model source. Accepts task_id, file_token, or URL. Accepts the following input types:**Choose exactly one** of the following — do not pass multiple types simultaneously. */
@@ -124,6 +138,10 @@ export type TripoOperationInputs = {
 		spec?: string;
 		/** Output format. */
 		out_format?: string;
+		/** A caller-defined task reference. */
+		external_task_id?: string;
+		/** Up to 16 tag values. Keys use lowercase letters, digits, and underscores. Keep personal information out of tags. */
+		metadata?: Record<string, string>;
 	};
 	'files.upload': {
 		file: FileInput;
@@ -131,14 +149,20 @@ export type TripoOperationInputs = {
 	'generation.editMultiview': {
 		/** The task ID returned by a successful Image to Multiview task under the same authenticated client. Pass it verbatim and replace the example value below with a real returned `task_id`. */
 		input: string;
-		/** One to four edit instructions, each targeting a distinct view present in the source task. Every item contains: */
-		prompts: Array<Record<string, TripoJsonValue>>;
+		prompts: Array<{
+			view: 'front' | 'left' | 'back' | 'right';
+			prompt: string;
+		}>;
+		/** A caller-defined task reference. */
+		external_task_id?: string;
+		/** Up to 16 tag values. Keys use lowercase letters, digits, and underscores. Keep personal information out of tags. */
+		metadata?: Record<string, string>;
 	};
 	'generation.imageToImage': {
 		/** Image editing model. */
 		model?: string;
 		/** Primary reference image. Accepts a public URL, `file_token`, or `task_id`. When passing a `task_id`, the source task must be within the 7-day asset retention period (expired tasks return `400 / 2006`).**Choose exactly one** — do not pass multiple types simultaneously. */
-		input: string;
+		input?: string;
 		/** Multiple reference images. Each item accepts a public URL or `file_token` (`task_id` is supported only in single-image `input`, not in `inputs`). */
 		inputs?: Array<string>;
 		/** Editing instruction. **Required when no template is specified.** */
@@ -155,6 +179,10 @@ export type TripoOperationInputs = {
 		template?: string;
 		/** Output image format. */
 		output_format?: string;
+		/** A caller-defined task reference. */
+		external_task_id?: string;
+		/** Up to 16 tag values. Keys use lowercase letters, digits, and underscores. Keep personal information out of tags. */
+		metadata?: Record<string, string>;
 	};
 	'generation.imageToModel': {
 		/** Image source. The subject should be clearly visible with minimal occlusion. Accepts the following input types:**Choose exactly one** of the following — do not pass multiple types simultaneously. */
@@ -201,16 +229,28 @@ export type TripoOperationInputs = {
 		export_uv?: boolean;
 		/** Upscales a low-resolution input before generation. Only `model=v3.5-20261108` accepts `true`; any other model returns `400 / 1004`. */
 		upscale?: boolean;
+		/** A caller-defined task reference. */
+		external_task_id?: string;
+		/** Up to 16 tag values. Keys use lowercase letters, digits, and underscores. Keep personal information out of tags. */
+		metadata?: Record<string, string>;
 	};
 	'generation.imageToMultiview': {
 		/** Source image for multiview generation. Accepts `task_id`, `file_token`, or URL:**Choose exactly one** — do not pass multiple types simultaneously. */
 		input: string;
+		/** A caller-defined task reference. */
+		external_task_id?: string;
+		/** Up to 16 tag values. Keys use lowercase letters, digits, and underscores. Keep personal information out of tags. */
+		metadata?: Record<string, string>;
 	};
 	'generation.imageToSplat': {
 		/** Source image for Gaussian Splat generation. Accepts `task_id`, `file_token`, or URL:**Choose exactly one** of the following — do not pass multiple types simultaneously. */
 		input: string;
 		/** Random seed for Gaussian Splat generation. Using the same seed with the same input produces an identical .splat result. If not set, a random seed is used each time. */
 		model_seed?: number;
+		/** A caller-defined task reference. */
+		external_task_id?: string;
+		/** Up to 16 tag values. Keys use lowercase letters, digits, and underscores. Keep personal information out of tags. */
+		metadata?: Record<string, string>;
 	};
 	'generation.multiviewToModel': {
 		/** **Three formats — use exactly one, do not mix.** */
@@ -255,6 +295,10 @@ export type TripoOperationInputs = {
 		export_uv?: boolean;
 		/** Upscales a low-resolution input before generation. Only `model=v3.5-20261108` accepts `true`; any other model returns `400 / 1004`. */
 		upscale?: boolean;
+		/** A caller-defined task reference. */
+		external_task_id?: string;
+		/** Up to 16 tag values. Keys use lowercase letters, digits, and underscores. Keep personal information out of tags. */
+		metadata?: Record<string, string>;
 	};
 	'generation.textToImage': {
 		/** Image generation model. Available models: */
@@ -275,6 +319,10 @@ export type TripoOperationInputs = {
 		watermark?: boolean;
 		/** Generation template. */
 		template?: string;
+		/** A caller-defined task reference. */
+		external_task_id?: string;
+		/** Up to 16 tag values. Keys use lowercase letters, digits, and underscores. Keep personal information out of tags. */
+		metadata?: Record<string, string>;
 	};
 	'generation.textToModel': {
 		/** Text prompt, up to 1024 characters. Describe shape, material, style, and scale. */
@@ -319,6 +367,10 @@ export type TripoOperationInputs = {
 		export_uv?: boolean;
 		/** Upscales a low-resolution input before generation. Only `model=v3.5-20261108` accepts `true`; any other model returns `400 / 1004`. */
 		upscale?: boolean;
+		/** A caller-defined task reference. */
+		external_task_id?: string;
+		/** Up to 16 tag values. Keys use lowercase letters, digits, and underscores. Keep personal information out of tags. */
+		metadata?: Record<string, string>;
 	};
 	'mesh.complete': {
 		/** The task_id returned by a `mesh/segment` task. */
@@ -329,6 +381,10 @@ export type TripoOperationInputs = {
 		part_names?: Array<string>;
 		/** Completion mode. */
 		completion_mode?: string;
+		/** A caller-defined task reference. */
+		external_task_id?: string;
+		/** Up to 16 tag values. Keys use lowercase letters, digits, and underscores. Keep personal information out of tags. */
+		metadata?: Record<string, string>;
 	};
 	'mesh.decimate': {
 		/** Model source. Accepts task_id, file_token, or URL. Accepts the following input types:**Choose exactly one** of the following — do not pass multiple types simultaneously. */
@@ -345,6 +401,10 @@ export type TripoOperationInputs = {
 		bake?: boolean;
 		/** - **Note:** v1.0 does not support this parameter. */
 		part_names?: Array<string>;
+		/** A caller-defined task reference. */
+		external_task_id?: string;
+		/** Up to 16 tag values. Keys use lowercase letters, digits, and underscores. Keep personal information out of tags. */
+		metadata?: Record<string, string>;
 	};
 	'mesh.fixForPrint': {
 		/** Model source, accepting one of three formats:**Choose one** of the following formats. When a `file_token` or `URL` is provided, the server synchronously imports the model before running print check/repair (no extra credit cost, though request latency increases). */
@@ -355,6 +415,10 @@ export type TripoOperationInputs = {
 		autofix_3d_printer?: boolean;
 		/** Target longest edge of the model in millimeters (mm). Used only to evaluate walls thinner than `1 mm` at scale; does **not** rescale the returned mesh. */
 		max_size_3d_printer: number;
+		/** A caller-defined task reference. */
+		external_task_id?: string;
+		/** Up to 16 tag values. Keys use lowercase letters, digits, and underscores. Keep personal information out of tags. */
+		metadata?: Record<string, string>;
 	};
 	'mesh.segment': {
 		/** Model source. Accepts task_id, file_token, or URL. Accepts the following input types:**Choose exactly one** of the following — do not pass multiple types simultaneously. */
@@ -367,6 +431,10 @@ export type TripoOperationInputs = {
 		split_by_connectivity?: boolean;
 		/** Optional reference image for semantic analysis. Accepts `file_token` (from file upload), a public URL, or the `session_id` of a Conversational Segmentation Mask session that ended with `success` (the kept mask version is used; a session that did not end with `success` returns `400 / 2007`).When… */
 		ref_image?: string;
+		/** A caller-defined task reference. */
+		external_task_id?: string;
+		/** Up to 16 tag values. Keys use lowercase letters, digits, and underscores. Keep personal information out of tags. */
+		metadata?: Record<string, string>;
 	};
 	'mesh.smartSegment': {
 		/** Segmentation pipeline type. */
@@ -379,6 +447,10 @@ export type TripoOperationInputs = {
 		hint?: string;
 		/** **Required when **`seg_type=model`. Column-major 4×4 transform matrix (16 floats). Identity example: `[1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1]` */
 		transform?: Array<number>;
+		/** A caller-defined task reference. */
+		external_task_id?: string;
+		/** Up to 16 tag values. Keys use lowercase letters, digits, and underscores. Keep personal information out of tags. */
+		metadata?: Record<string, string>;
 	};
 	'mesh.unwrapUv': {
 		/** Model source. Accepts task_id, file_token, or URL. Accepts the following input types:**Choose exactly one** of the following — do not pass multiple types simultaneously. */
@@ -391,6 +463,10 @@ export type TripoOperationInputs = {
 		export_orientation?: string;
 		/** Compression type. */
 		compress?: string;
+		/** A caller-defined task reference. */
+		external_task_id?: string;
+		/** Up to 16 tag values. Keys use lowercase letters, digits, and underscores. Keep personal information out of tags. */
+		metadata?: Record<string, string>;
 	};
 	'models.convert': {
 		/** Model source. Accepts task_id, file_token, or URL. Accepts the following input types:**Choose exactly one** of the following — do not pass multiple types simultaneously. */
@@ -437,10 +513,18 @@ export type TripoOperationInputs = {
 		fbx_preset?: string;
 		/** How FBX textures are delivered. Only for `format=FBX`; other formats return `400`. */
 		texture_packaging?: string;
+		/** A caller-defined task reference. */
+		external_task_id?: string;
+		/** Up to 16 tag values. Keys use lowercase letters, digits, and underscores. Keep personal information out of tags. */
+		metadata?: Record<string, string>;
 	};
 	'models.import': {
 		/** Model file source. Accepts `file_token` (prefix `file_`, not subject to the 7-day asset retention period for generated task outputs) or a public URL. Passing a `task_id` is not supported and returns `400` (`code=1004`) — pass `task_id` directly to the target post-processing endpoint instead. */
 		input: string;
+		/** A caller-defined task reference. */
+		external_task_id?: string;
+		/** Up to 16 tag values. Keys use lowercase letters, digits, and underscores. Keep personal information out of tags. */
+		metadata?: Record<string, string>;
 	};
 	'models.texture': {
 		/** Model source. Accepts task_id, file_token, or URL. Accepts the following input types:**Choose exactly one** of the following — do not pass multiple types simultaneously. */
@@ -465,6 +549,10 @@ export type TripoOperationInputs = {
 		bake?: boolean;
 		/** Removes baked-in lighting from the reference image before texturing. Set `false` to keep the original shading. Only the `v3.5-20260815` texture model reads this; older texture versions ignore it. When the texture version is omitted or is `v3.0-20250812` (both run as v3.5), the default is… */
 		delight?: boolean;
+		/** A caller-defined task reference. */
+		external_task_id?: string;
+		/** Up to 16 tag values. Keys use lowercase letters, digits, and underscores. Keep personal information out of tags. */
+		metadata?: Record<string, string>;
 	};
 	'tasks.get': {
 		task_id: string;
@@ -500,6 +588,10 @@ export type TripoOperationOutputs = {
 			currency?: string | null;
 			created_at?: string | null;
 			completed_at?: string | null;
+			/** A caller-defined task reference. */
+			external_task_id?: string | null;
+			/** Up to 16 tag values. Keys use lowercase letters, digits, and underscores. Keep personal information out of tags. */
+			metadata?: Record<string, string> | null;
 			status?: string | null;
 			model_version?: string | null;
 		}> | null;
@@ -515,6 +607,10 @@ export type TripoOperationOutputs = {
 				currency?: string | null;
 				created_at?: string | null;
 				completed_at?: string | null;
+				/** A caller-defined task reference. */
+				external_task_id?: string | null;
+				/** Up to 16 tag values. Keys use lowercase letters, digits, and underscores. Keep personal information out of tags. */
+				metadata?: Record<string, string> | null;
 				status?: string | null;
 				model_version?: string | null;
 			}> | null;

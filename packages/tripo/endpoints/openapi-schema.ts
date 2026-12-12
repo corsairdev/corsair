@@ -260,7 +260,7 @@ function schemaFromOpenApi(
 
 	let schema: z.ZodType;
 	if (strict && value.format === 'binary') {
-		schema = FileInputSchema;
+		schema = z.union([FileInputSchema, z.instanceof(Blob)]);
 	} else if ('const' in value) {
 		schema = strict
 			? z.literal(value.const as string | number | boolean)
@@ -444,7 +444,112 @@ export function tripoOperationFor(id: string): TripoOperationDefinition {
 }
 
 function buildInputSchema(operation: TripoOperationDefinition): z.ZodType {
-	return schemaFromOpenApi(operation.input, 'request', new Map());
+	return schemaFromOpenApi(operation.input, 'request', new Map()).superRefine(
+		(input, ctx) => {
+			if (!isRecord(input)) return;
+			const issue = (message: string, field: string) =>
+				ctx.addIssue({ code: 'custom', message, path: [field] });
+			const metadata = input.metadata;
+			if (isRecord(metadata)) {
+				const tags = Object.entries(metadata);
+				if (
+					tags.length > 16 ||
+					tags.some(
+						([key, value]) =>
+							!/^[a-z][a-z0-9_]{0,39}$/.test(key) ||
+							typeof value !== 'string' ||
+							/[@\p{Cc}]/u.test(value) ||
+							!/[^\s\p{Cf}]/u.test(value),
+					)
+				)
+					issue(
+						'Use up to 16 valid metadata tags with nonblank, non-personal values',
+						'metadata',
+					);
+			}
+			switch (operation.id) {
+				case 'account.listUsageHistory': {
+					const format = z.iso.datetime({ offset: true });
+					const start = format.safeParse(input.start_time);
+					const end = format.safeParse(input.end_time);
+					const duration =
+						start.success && end.success
+							? Date.parse(end.data) - Date.parse(start.data)
+							: Number.NaN;
+					if (!(duration > 0 && duration <= 31 * 86_400_000))
+						issue(
+							'Usage history requires an ordered RFC 3339 interval of up to 31 days',
+							'end_time',
+						);
+					break;
+				}
+				case 'animations.retarget':
+					if (
+						(input.animation === undefined) ===
+						(input.animations === undefined)
+					)
+						issue(
+							'Provide exactly one of animation or animations',
+							'animation',
+						);
+					break;
+				case 'generation.imageToImage': {
+					if ((input.input === undefined) === (input.inputs === undefined))
+						issue('Provide exactly one of input or inputs', 'inputs');
+					if (Array.isArray(input.inputs)) {
+						const model = String(input.model);
+						const max = model.startsWith('seedream')
+							? 4
+							: model.startsWith('banana')
+								? 10
+								: 16;
+						if (input.inputs.length > max)
+							issue(`This model accepts at most ${max} input images`, 'inputs');
+					}
+					break;
+				}
+				case 'generation.editMultiview':
+					if (Array.isArray(input.prompts)) {
+						const views = input.prompts.map((entry) =>
+							isRecord(entry) ? entry.view : undefined,
+						);
+						if (new Set(views).size !== views.length)
+							issue('Supply each view at most once', 'prompts');
+					}
+					break;
+				case 'generation.multiviewToModel':
+					if (
+						Array.isArray(input.inputs) &&
+						input.inputs.every((value) => typeof value === 'string') &&
+						(!input.inputs[0]?.trim() ||
+							input.inputs.filter((value) => value.trim()).length < 2)
+					)
+						issue(
+							'Positional inputs require a front image and at least one other image',
+							'inputs',
+						);
+					break;
+				case 'mesh.smartSegment':
+					if (input.seg_type === 'model' && !Array.isArray(input.transform))
+						issue(
+							'Model segmentation requires a 16-number transform',
+							'transform',
+						);
+					break;
+				case 'models.convert':
+					if (
+						(input.scale_mode === undefined) !==
+							(input.scale_value === undefined) ||
+						(input.scale_factor !== undefined && input.scale_mode !== undefined)
+					)
+						issue(
+							'Supply scale_mode with scale_value, or supply scale_factor alone',
+							'scale_value',
+						);
+					break;
+			}
+		},
+	);
 }
 
 // `unknown` is necessary because each operation's input has its own fields.
