@@ -37,6 +37,12 @@ type Plugin<T extends HeymarketOptions> = CorsairPlugin<
 	typeof authConfig
 >;
 
+type AfterHooks<T> = {
+	[K in keyof T]?: 'after' extends keyof NonNullable<T[K]>
+		? Pick<NonNullable<T[K]>, 'after'>
+		: AfterHooks<NonNullable<T[K]>>;
+};
+
 export type HeymarketOptions = {
 	authType?: PickAuth<'api_key'>;
 	/** Heymarket API key for the default tenant. */
@@ -44,7 +50,9 @@ export type HeymarketOptions = {
 	secretId?: string;
 	webhookToken?: string;
 	routingId?: string;
-	webhookHooks?: Plugin<HeymarketOptions>['webhookHooks'];
+	webhookHooks?: AfterHooks<
+		NonNullable<Plugin<HeymarketOptions>['webhookHooks']>
+	>;
 	hooks?: Plugin<HeymarketOptions>['hooks'];
 	errorHandlers?: CorsairErrorHandler;
 	permissions?: PluginPermissionsConfig<typeof endpoints>;
@@ -97,7 +105,13 @@ export function heymarket<const T extends HeymarketOptions>(
 		endpointMeta,
 		webhooks,
 		webhookSchemas,
-		webhookHooks: options.webhookHooks,
+		webhookHooks: {
+			events: Object.fromEntries(
+				Object.entries(options.webhookHooks?.events ?? {}).map(
+					([name, hook]) => [name, { after: hook?.after }],
+				),
+			),
+		} as Plugin<T>['webhookHooks'],
 		pluginWebhookMatcher: matchesHeymarket,
 		pluginTenantWebhookMatcher: matchHeymarketTenant,
 		errorHandlers: {

@@ -2,7 +2,7 @@
 import type { RequiredPluginEndpointSchemas } from 'corsair/core';
 import { z } from 'zod';
 import { define } from './define';
-import { filterCondition } from './filter';
+import { filterSet } from './filter';
 
 const operations = {
 	'inboxes.list': define(
@@ -1046,10 +1046,10 @@ const operations = {
 		{
 			body: z.strictObject({
 				ascending: z.boolean().optional(),
-				created_at: z.iso.datetime({ offset: true }),
+				created_at: z.iso.datetime({ offset: true }).optional(),
 				inbox_id: z.int().optional(),
 				limit: z.int().optional(),
-				order: z.string().optional(),
+				order: z.enum(['created_at', 'updated_at']).optional(),
 			}),
 		},
 		z.array(
@@ -1126,10 +1126,10 @@ const operations = {
 		{
 			body: z.strictObject({
 				ascending: z.boolean().optional(),
-				created_at: z.iso.datetime({ offset: true }),
+				created_at: z.iso.datetime({ offset: true }).optional(),
 				inbox_id: z.int().optional(),
 				limit: z.int().optional(),
-				order: z.string().optional(),
+				order: z.enum(['created_at', 'updated_at']).optional(),
 			}),
 		},
 		z.string(),
@@ -2335,23 +2335,23 @@ const operations = {
 		'POST',
 		'/v2/contacts/search',
 		{
-			body: z.strictObject({
-				contact_channels: z
-					.array(
-						z.strictObject({
-							channel_type: z.string().optional(),
-							channel_ids: z.array(z.string()),
-						}),
-					)
-					.optional(),
-				filters: z
-					.strictObject({
-						match: z.string().optional(),
-						conditions: z.array(filterCondition),
-						timezone: z.string().optional(),
-					})
-					.optional(),
-			}),
+			body: z
+				.strictObject({
+					contact_channels: z
+						.array(
+							z.strictObject({
+								channel_type: z.string().optional(),
+								channel_ids: z.array(z.string()).min(1),
+							}),
+						)
+						.min(1)
+						.optional(),
+					filters: filterSet.optional(),
+				})
+				.refine(
+					(body) => Boolean(body.contact_channels) !== Boolean(body.filters),
+					'Supply exactly one of contact_channels or filters.',
+				),
 		},
 		z.union([
 			z.array(
@@ -3368,7 +3368,7 @@ export const meta = {
 	'messages.list': {
 		riskLevel: 'read',
 		description:
-			'List team messages. Start with an empty created_at value for the latest page. For the next page, pass the last message timestamp as created_at.',
+			'List team messages. Send an empty JSON body for the latest page. For the next page, pass the last message timestamp as created_at.',
 	},
 	'messages.count': {
 		riskLevel: 'read',

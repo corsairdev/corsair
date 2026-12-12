@@ -203,3 +203,62 @@ it('signs the documented JWT and resolves every stored field before the default 
 		cleanup();
 	}
 });
+
+it('sends an empty first message page and a timestamp in the next request', async () => {
+	const client = api();
+	jest
+		.mocked(fetch)
+		.mockResolvedValueOnce(Response.json([]))
+		.mockResolvedValueOnce(Response.json([]));
+	await client.messages.list({ body: {} });
+	expect(jest.mocked(fetch).mock.lastCall?.[1]?.body).toBe('{}');
+	await client.messages.list({ body: { created_at: '2026-04-16T14:22:00Z' } });
+	expect(jest.mocked(fetch).mock.lastCall?.[1]?.body).toBe(
+		'{"created_at":"2026-04-16T14:22:00Z"}',
+	);
+});
+
+it('enforces the exclusive search modes and validates filter depth and total leaves', async () => {
+	const client = api();
+	const leaf = { field: 'name', op: 'eq', value: 'John Smith' };
+	const check = (body: unknown) =>
+		client.contacts.search({ body: body as never });
+	await expect(check({})).rejects.toThrow('Supply exactly one');
+	await expect(
+		check({
+			contact_channels: [{ channel_ids: ['15105553344'] }],
+			filters: { conditions: [leaf] },
+		}),
+	).rejects.toThrow('Supply exactly one');
+	await expect(
+		check({
+			filters: { conditions: [{ conditions: [{ conditions: [leaf] }] }] },
+		}),
+	).rejects.toThrow('Invalid Heymarket input');
+	await expect(
+		check({
+			filters: {
+				conditions: [
+					{ conditions: Array(6).fill(leaf) },
+					{ conditions: Array(5).fill(leaf) },
+				],
+			},
+		}),
+	).rejects.toThrow('Use at most ten leaf conditions');
+	expect(fetch).not.toHaveBeenCalled();
+	jest.mocked(fetch).mockResolvedValueOnce(Response.json([]));
+	await expect(
+		check({ filters: { conditions: [{ conditions: [leaf] }] } }),
+	).resolves.toEqual([]);
+});
+
+it('keeps coupon codes on tracked destinations and removes credential parameters', async () => {
+	jest.mocked(fetch).mockResolvedValueOnce(
+		Response.json({
+			original_url: 'https://example.com/promo?code=SUMMER&token=unit-token',
+		}),
+	);
+	await expect(api().links.get({ id: 9 })).resolves.toMatchObject({
+		original_url: 'https://example.com/promo?code=SUMMER&token=[REDACTED]',
+	});
+});

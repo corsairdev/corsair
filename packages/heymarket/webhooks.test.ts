@@ -85,7 +85,12 @@ it('routes by callback ID, verifies two stored tokens, and removes the token fro
 			).resolves.toMatchObject({ response: { statusCode: 401 } });
 			expect(after).toHaveBeenLastCalledWith(
 				expect.objectContaining({ tenantId: tenant }),
-				expect.objectContaining({ data: delivery }),
+				expect.objectContaining({
+					data: {
+						...delivery,
+						event_data: { id: 9980041, channel: 'sms', team_id: 51204 },
+					},
+				}),
 				undefined,
 			);
 		}

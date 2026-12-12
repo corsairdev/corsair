@@ -1,5 +1,7 @@
 const secretUrlSegment =
 	/([?&](?:access_token|client_id|api_key|share_key|token|secret|password|code|signature|sig|x-goog-[\w-]+|x-amz-[\w-]+)=)[^&\s"'<>]+/gi;
+const labeledPerson =
+	/\b(?:contact|customer|participant)\s+(?:name\s+)?["'][^\r\n"']{1,140}["']/gi;
 const alphanumeric = /[\p{L}\p{N}]/u;
 const secretField =
 	/^(?:authorization|password|pin|passcode|secret|token|signatures|(?:x[_-]?)?(?:api|access|secret|client|idempotency)[_-]?(?:key|token|secret)|refresh[_-]?token|client[_-]?id|share[_-]?key|signing[_-]?secret|signature|headers|qr[_-]?code|(?:join|invite|subscribe|subscription)[_-]?url|ip(?:Address)?|email|phone|latitude|longitude|webhook[_-]?url)$/i;
@@ -76,7 +78,7 @@ export function errorRedactor(
 				mask.fill(1, at, end);
 			}
 		}
-		for (const pattern of [email, phone]) {
+		for (const pattern of [email, phone, labeledPerson]) {
 			for (const match of result.matchAll(pattern))
 				mask.fill(1, match.index, match.index + match[0].length);
 		}
@@ -134,17 +136,30 @@ export function errorRedactor(
 const outputSecretField =
 	/^(?:authorization|password|secret|token|(?:x[_-]?)?(?:api|access|secret|client|refresh|webhook|signing)[_-]?(?:id|key|token|secret|url)|signature|headers)$/i;
 
-export function cleanVendorOutput(value: unknown): unknown {
-	if (Array.isArray(value)) return value.map(cleanVendorOutput);
+export function cleanVendorOutput(value: unknown, field = ''): unknown {
+	if (Array.isArray(value))
+		return value.map((item) => cleanVendorOutput(item, field));
 	if (value !== null && typeof value === 'object')
 		return Object.fromEntries(
 			Object.entries(value)
 				.filter(([key]) => !outputSecretField.test(key))
-				.map(([key, item]) => [key, cleanVendorOutput(item)]),
+				.map(([key, item]) => [key, cleanVendorOutput(item, key)]),
 		);
-	return typeof value === 'string' ? maskUrlSecrets(value) : value;
+	if (typeof value !== 'string') return value;
+	// A tracked marketing destination can use code as a coupon. Authentication
+	// endpoints still treat code as a credential.
+	if (field === 'original_url') {
+		const url = URL.parse(value);
+		const authenticationPath =
+			/(?:auth|callback|login|verify|reset|redeem|token)/i;
+		if (url && !authenticationPath.test(url.pathname))
+			return maskUrlSecrets(value, false);
+	}
+	return maskUrlSecrets(value);
 }
 
-function maskUrlSecrets(value: string) {
-	return value.replace(secretUrlSegment, '$1[REDACTED]');
+function maskUrlSecrets(value: string, includeCode = true) {
+	return value.replace(secretUrlSegment, (part, prefix: string) =>
+		!includeCode && /[?&]code=$/i.test(prefix) ? part : prefix + '[REDACTED]',
+	);
 }

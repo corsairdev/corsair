@@ -3,7 +3,6 @@ import type { CorsairWebhook, RawWebhookRequest } from 'corsair/core';
 import { readBodyRecord } from 'corsair/core';
 import { z } from 'zod';
 import type { HeymarketContext } from '../index';
-import { cleanVendorOutput } from '../privacy';
 
 const routing = z.string().regex(/^[a-z0-9][a-z0-9_-]{0,127}$/i);
 const credentials = z.object({ token: z.string().min(1), routingId: routing });
@@ -24,11 +23,57 @@ export function matchesHeymarket(request: RawWebhookRequest) {
 	);
 }
 
+// Expose stable IDs and delivery state. The authenticated API supplies message content.
+const eventData = z.object({
+	id: z.number().nullish(),
+	super: z.number().nullish(),
+	inbox: z.number().nullish(),
+	team_id: z.number().nullish(),
+	assigned: z.number().nullish(),
+	hidden: z.boolean().nullish(),
+	list_id: z.number().nullish(),
+	count: z.number().nullish(),
+	date: z.iso.datetime({ offset: true }).nullish(),
+	hour_start: z.iso.datetime({ offset: true }).nullish(),
+	hour_end: z.iso.datetime({ offset: true }).nullish(),
+	status: z
+		.enum([
+			'active',
+			'closed',
+			'pending',
+			'sent',
+			'received',
+			'delivered',
+			'failed',
+		])
+		.optional()
+		.catch(undefined),
+	channel: z
+		.enum(['sms', 'email', 'whatsapp', 'facebook', 'instagram'])
+		.optional()
+		.catch(undefined),
+	conversation: z
+		.object({
+			id: z.number().nullish(),
+			inbox: z.number().nullish(),
+			assigned: z.number().nullish(),
+		})
+		.nullish(),
+});
+const assignment = z
+	.object({
+		strategy: z.enum(['next_in_line', 'load_balance']),
+		automatic: z.boolean(),
+		pool_size: z.int().nonnegative(),
+	})
+	.optional();
+
 function event<T extends string>(type: T) {
-	const schema = z.looseObject({
+	const schema = z.object({
 		type: z.literal(type),
 		id: z.uuid(),
-		event_data: z.record(z.string(), z.json()),
+		event_data: eventData,
+		assignment,
 	});
 	const handler: CorsairWebhook<
 		HeymarketContext,
@@ -64,7 +109,7 @@ function event<T extends string>(type: T) {
 						error: 'Invalid Heymarket webhook token.',
 					};
 			}
-			const checked = schema.safeParse(cleanVendorOutput(payload));
+			const checked = schema.safeParse(payload);
 			if (!checked.success)
 				return {
 					success: false,
