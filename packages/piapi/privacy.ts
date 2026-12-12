@@ -28,15 +28,36 @@ export function asRecord(value: unknown): Record<string, unknown> {
 }
 
 /** Remove credential fields and keyed links without changing scalar data values. */
-export function maskOutput(value: unknown): unknown {
-	if (Array.isArray(value)) return value.map(maskOutput);
-	if (typeof value === 'string') return value.replace(SIGNED_LINK, REDACTED);
+export function maskOutput(value: unknown, keepAssetLinks = false): unknown {
+	if (Array.isArray(value))
+		return value.map((item) => maskOutput(item, keepAssetLinks));
+	if (typeof value === 'string')
+		return keepAssetLinks ? value : value.replace(SIGNED_LINK, REDACTED);
 	if (value === null || typeof value !== 'object') return value;
 	return Object.fromEntries(
 		Object.entries(value)
 			.filter(([key]) => !isCredentialField(key))
-			.map(([key, child]) => [key, maskOutput(child)]),
+			.map(([key, child]) => [key, maskOutput(child, keepAssetLinks)]),
 	);
+}
+
+/** Preserve expiring download links inside a completed, authenticated task's output. */
+export function maskTaskResult(value: unknown) {
+	const masked = maskOutput(value);
+	const response = asRecord(value);
+	const nested = typeof response.task_id !== 'string';
+	const task = nested ? asRecord(response.data) : response;
+	if (
+		typeof task.task_id !== 'string' ||
+		task.status !== 'completed' ||
+		!task.output
+	)
+		return masked;
+	const clean = asRecord(masked);
+	const output = maskOutput(task.output, true);
+	return nested
+		? { ...clean, data: { ...asRecord(clean.data), output } }
+		: { ...clean, output };
 }
 
 export type Echo = { text: string; exact: boolean };

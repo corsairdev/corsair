@@ -8,7 +8,13 @@ import {
 } from '../client';
 import type { PiapiContext } from '../index';
 import type { Echo } from '../privacy';
-import { asRecord, collectEcho, maskOutput, scrubText } from '../privacy';
+import {
+	asRecord,
+	collectEcho,
+	maskOutput,
+	maskTaskResult,
+	scrubText,
+} from '../privacy';
 import { piapiWebhookAccountId } from '../webhooks';
 import {
 	getPiapiInputSchema,
@@ -157,7 +163,11 @@ export function createPiapiOperation<Id extends PiapiOperationId>(
 			);
 		}
 		const masked =
-			typeof raw === 'string' ? scrubText(raw, echoes) : maskOutput(raw);
+			typeof raw === 'string'
+				? scrubText(raw, echoes)
+				: id === 'tasks.get'
+					? maskTaskResult(raw)
+					: maskOutput(raw);
 
 		const done = { ok: true as const, status: response.status };
 		const result = masked;

@@ -226,3 +226,25 @@ it('handles malformed credential headers without echoing the key', async () => {
 	).rejects.toThrow('Invalid PiAPI API key format');
 	expect(fetch).not.toHaveBeenCalled();
 });
+
+it('keeps the generated signed URL on an authenticated completed task', async () => {
+	const asset =
+		'https://example.com/render.png?X-Amz-Signature=synthetic-signature';
+	const callback =
+		'https://example.com/callback?token=synthetic-callback-credential';
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		Response.json({
+			code: 200,
+			data: {
+				...completed,
+				output: { image_url: asset, access_token: 'synthetic-credential' },
+				meta: { callback },
+			},
+		}),
+	);
+	const result = await createPiapiOperation('tasks.get')(ctx, { task_id: id });
+	expect(result).toMatchObject({
+		data: { output: { image_url: asset }, meta: { callback: '[REDACTED]' } },
+	});
+	expect(JSON.stringify(result)).not.toContain('synthetic-credential');
+});
