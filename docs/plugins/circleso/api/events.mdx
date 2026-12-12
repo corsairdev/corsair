@@ -1,0 +1,708 @@
+---
+title: "Circle API: Events"
+sidebarTitle: "Events"
+description: "Circle API reference for Events: 6 `circleso.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Circle API reference](/plugins/circleso/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`events.create`
+
+Creates a named draft or published event in an event-type space. space_id must be provided both at the top level and inside the event object; the top-level value determines the space. An authorized non-event space returns 400; missing or other-community spaces return 404.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.circleso.api.events.create({
+	event: { name: 'example', space_id: 1, status: 'draft' },
+	space_id: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `object` | Yes | — |
+| `space_id` | `number` | Yes | ID of the event space to create the event in |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```text
+{
+  name: string,
+  slug?: string,
+  body?: string,
+  user_id?: number,
+  space_id: number,
+  cover_image?: string,
+  thumbnail_image?: string,
+  hide_from_featured_areas?: boolean,
+  event_type?: single | recurring,
+  status: draft | published,
+  topics?: number[],
+  event_setting_attributes?: {
+    starts_at?: string,
+    host?: string,
+    duration_in_seconds?: number,
+    location_type?: virtual | in_person | tbd | live_stream | live_room,
+    virtual_location_url?: string,
+    in_person_location?: string,
+    hide_location_from_non_attendees?: boolean,
+    send_email_reminder?: boolean,
+    send_in_app_notification_reminder?: boolean,
+    rsvp_disabled?: boolean,
+    hide_attendees?: boolean,
+    enable_custom_thank_you_message?: boolean,
+    send_email_confirmation?: boolean,
+    send_in_app_notification_confirmation?: boolean,
+    confirmation_message_title?: string,
+    confirmation_message_description?: string,
+    confirmation_message_button_title?: string,
+    confirmation_message_button_link?: string,
+    rsvp_limit_enabled?: boolean,
+    rsvp_limit?: number,
+    send_publish_email?: boolean,
+    ticket_type?: free | paid,
+    live_stream_room_setting_attributes?: {
+      access_type?: open | secret | public_stream,
+      recording_enabled?: boolean,
+      view_type?: speaker_view | speaker_variant_view | grid_view,
+      auto_post_recording_enabled?: boolean,
+      mute_on_join?: boolean,
+      hide_participants_list?: boolean,
+      limit_url_sharing?: boolean
+    }
+  },
+  meta_tag_attributes?: {
+    meta_title?: string,
+    meta_description?: string,
+    opengraph_title?: string,
+    opengraph_description?: string,
+    opengraph_image?: string
+  },
+  recurring_setting_attributes?: {
+    frequency?: daily | weekly | monthly | annually | monthly_weekday_based | bi_weekly | weekday,
+    ends_at?: string,
+    occurrences?: number,
+    edit_mode?: current | remaining | all
+  },
+  paywall_attributes?: {
+    currency_id?: number,
+    description?: string,
+    price_amount?: number
+  },
+  attendee_invite_attributes?: {
+    invited_entities_ids?: {
+      members_ids?: number[],
+      spaces_ids?: number[],
+      space_groups_ids?: number[],
+      member_tags_ids?: number[]
+    },
+    invited_cohost_ids?: number[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  status?: string | null,
+  slug?: string | null,
+  user_id?: number | null,
+  community_member_id?: number | null,
+  created_at?: string | null,
+  hide_meta_info?: boolean | null | null,
+  confirmation_message_title?: string | null | null,
+  confirmation_message_button_title?: string | null | null,
+  confirmation_message_button_link?: string | null | null,
+  confirmation_message_description?: string | null | null,
+  in_person_location?: string | null | null,
+  host?: string | null | null,
+  comments_count?: number | null,
+  duration_in_seconds?: number | null,
+  enable_custom_thank_you_message?: boolean | null,
+  send_in_app_notification_confirmation?: boolean | null,
+  rsvp_disabled?: boolean | null,
+  send_email_confirmation?: boolean | null,
+  send_email_reminder?: boolean | null,
+  send_in_app_notification_reminder?: boolean | null,
+  virtual_location_url?: string | null,
+  starts_at?: string | null,
+  location_type?: string | null,
+  hide_attendees?: boolean | null,
+  ends_at?: string | null,
+  updated_at?: string | null,
+  hide_location_from_non_attendees?: boolean | null,
+  space?: {
+    id?: number | null,
+    slug?: string | null,
+    name?: string | null,
+    community_id?: number | null
+  } | null,
+  body?: string | null,
+  url?: string | null,
+  member_email?: string | null,
+  member_name?: string | null,
+  member_avatar_url?: string | null | null,
+  zapier_display_title?: string | null,
+  likes_count?: number | null,
+  cover_image_url?: string | null | null,
+  meta_tag_attributes?: {
+    meta_title?: string | null | null,
+    meta_description?: string | null | null,
+    opengraph_title?: string | null | null,
+    opengraph_description?: string | null | null,
+    opengraph_image?: string | null | null
+  } | null | null,
+  topics?: number[] | null
+} | {
+  success: true,
+  status: number,
+  responseVerified: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`events.delete`
+
+Permanently deletes an event by ID, along with its attendees and comments. space_id must be the space the event belongs to.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.circleso.api.events.delete({ id: 1, space_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Event ID |
+| `space_id` | `number` | Yes | Space ID |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  message?: string | null
+} | {
+  success: true,
+  status: number,
+  responseVerified: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## duplicate
+
+`events.duplicate`
+
+Duplicates an event as a new draft in the event space given by event.space_id, which must belong to the same community. The path space_id is the source event's space. The copy keeps the source event's body, cover image and settings, resets the ticket type to free, and starts one hour from now if the source event has already started.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.circleso.api.events.duplicate({
+	space_id: 1,
+	id: 1,
+	event: { space_id: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `space_id` | `number` | Yes | Space ID |
+| `id` | `number` | Yes | Event ID |
+| `event` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```text
+{
+  space_id: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  status?: string | null,
+  slug?: string | null,
+  user_id?: number | null,
+  community_member_id?: number | null,
+  created_at?: string | null,
+  hide_meta_info?: boolean | null | null,
+  confirmation_message_title?: string | null | null,
+  confirmation_message_button_title?: string | null | null,
+  confirmation_message_button_link?: string | null | null,
+  confirmation_message_description?: string | null | null,
+  in_person_location?: string | null | null,
+  host?: string | null | null,
+  comments_count?: number | null,
+  duration_in_seconds?: number | null,
+  enable_custom_thank_you_message?: boolean | null,
+  send_in_app_notification_confirmation?: boolean | null,
+  rsvp_disabled?: boolean | null,
+  send_email_confirmation?: boolean | null,
+  send_email_reminder?: boolean | null,
+  send_in_app_notification_reminder?: boolean | null,
+  virtual_location_url?: string | null,
+  starts_at?: string | null,
+  location_type?: string | null,
+  hide_attendees?: boolean | null,
+  ends_at?: string | null,
+  updated_at?: string | null,
+  hide_location_from_non_attendees?: boolean | null,
+  space?: {
+    id?: number | null,
+    slug?: string | null,
+    name?: string | null,
+    community_id?: number | null
+  } | null,
+  body?: string | null,
+  url?: string | null,
+  member_email?: string | null,
+  member_name?: string | null,
+  member_avatar_url?: string | null | null,
+  zapier_display_title?: string | null,
+  likes_count?: number | null,
+  cover_image_url?: string | null | null,
+  meta_tag_attributes?: {
+    meta_title?: string | null | null,
+    meta_description?: string | null | null,
+    opengraph_title?: string | null | null,
+    opengraph_description?: string | null | null,
+    opengraph_image?: string | null | null
+  } | null | null,
+  topics?: number[] | null
+} | {
+  success: true,
+  status: number,
+  responseVerified: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`events.get`
+
+Gets an event by ID, including its schedule, location, RSVP and notification settings, and its space.
+
+**Risk:** `read`
+
+```ts
+await corsair.circleso.api.events.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Event ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `status` | `string \| null` | No | Persisted publication status. Event lists include published events only; duplicates are drafts. |
+| `slug` | `string \| null` | No | — |
+| `user_id` | `number \| null` | No | — |
+| `community_member_id` | `number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `hide_meta_info` | `boolean \| null \| null` | No | — |
+| `confirmation_message_title` | `string \| null \| null` | No | — |
+| `confirmation_message_button_title` | `string \| null \| null` | No | — |
+| `confirmation_message_button_link` | `string \| null \| null` | No | — |
+| `confirmation_message_description` | `string \| null \| null` | No | — |
+| `in_person_location` | `string \| null \| null` | No | — |
+| `host` | `string \| null \| null` | No | — |
+| `comments_count` | `number \| null` | No | — |
+| `duration_in_seconds` | `number \| null` | No | — |
+| `enable_custom_thank_you_message` | `boolean \| null` | No | — |
+| `send_in_app_notification_confirmation` | `boolean \| null` | No | — |
+| `rsvp_disabled` | `boolean \| null` | No | — |
+| `send_email_confirmation` | `boolean \| null` | No | — |
+| `send_email_reminder` | `boolean \| null` | No | — |
+| `send_in_app_notification_reminder` | `boolean \| null` | No | — |
+| `virtual_location_url` | `string \| null` | No | — |
+| `starts_at` | `string \| null` | No | — |
+| `location_type` | `string \| null` | No | — |
+| `hide_attendees` | `boolean \| null` | No | — |
+| `ends_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `hide_location_from_non_attendees` | `boolean \| null` | No | — |
+| `space` | `object \| null` | No | — |
+| `body` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `member_email` | `string \| null` | No | — |
+| `member_name` | `string \| null` | No | — |
+| `member_avatar_url` | `string \| null \| null` | No | — |
+| `zapier_display_title` | `string \| null` | No | — |
+| `likes_count` | `number \| null` | No | — |
+| `cover_image_url` | `string \| null \| null` | No | — |
+| `meta_tag_attributes` | `object \| null` | No | — |
+| `topics` | `number[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="space full type">
+
+```text
+{
+  id?: number | null,
+  slug?: string | null,
+  name?: string | null,
+  community_id?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta_tag_attributes full type">
+
+```text
+{
+  meta_title?: string | null | null,
+  meta_description?: string | null | null,
+  opengraph_title?: string | null | null,
+  opengraph_description?: string | null | null,
+  opengraph_image?: string | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`events.list`
+
+Lists published events in the community, newest first by default. Filter by space_id, or by a date range (send both filter_date[start_date] and filter_date[end_date]) that matches events starting or ending within it. Results are paginated.
+
+**Risk:** `read`
+
+```ts
+await corsair.circleso.api.events.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number |
+| `per_page` | `number` | No | Number of records per page. |
+| `space_id` | `number` | No | Filter events by event space ID |
+| `filter_date[start_date]` | `string` | No | Start date for filtering events (format: YYYY-MM-DD) |
+| `filter_date[end_date]` | `string` | No | End date for filtering events (format: YYYY-MM-DD) |
+| `sort` | `oldest \| start_date \| start_date_desc` | No | Sort events - oldest (by created_at), start_date (by starts_at ascending), start_date_desc (by starts_at descending), default is newest (by published_at) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number \| null` | No | — |
+| `per_page` | `number \| null` | No | — |
+| `has_next_page` | `boolean \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `page_count` | `number \| null` | No | — |
+| `records` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  status?: string | null,
+  slug?: string | null,
+  user_id?: number | null,
+  community_member_id?: number | null,
+  created_at?: string | null,
+  hide_meta_info?: boolean | null | null,
+  confirmation_message_title?: string | null | null,
+  confirmation_message_button_title?: string | null | null,
+  confirmation_message_button_link?: string | null | null,
+  confirmation_message_description?: string | null | null,
+  in_person_location?: string | null | null,
+  host?: string | null | null,
+  comments_count?: number | null,
+  duration_in_seconds?: number | null,
+  enable_custom_thank_you_message?: boolean | null,
+  send_in_app_notification_confirmation?: boolean | null,
+  rsvp_disabled?: boolean | null,
+  send_email_confirmation?: boolean | null,
+  send_email_reminder?: boolean | null,
+  send_in_app_notification_reminder?: boolean | null,
+  virtual_location_url?: string | null,
+  starts_at?: string | null,
+  location_type?: string | null,
+  hide_attendees?: boolean | null,
+  ends_at?: string | null,
+  updated_at?: string | null,
+  hide_location_from_non_attendees?: boolean | null,
+  space?: {
+    id?: number | null,
+    slug?: string | null,
+    name?: string | null,
+    community_id?: number | null
+  } | null,
+  body?: string | null,
+  url?: string | null,
+  member_email?: string | null,
+  member_name?: string | null,
+  member_avatar_url?: string | null | null,
+  zapier_display_title?: string | null,
+  likes_count?: number | null,
+  cover_image_url?: string | null | null,
+  meta_tag_attributes?: {
+    meta_title?: string | null | null,
+    meta_description?: string | null | null,
+    opengraph_title?: string | null | null,
+    opengraph_description?: string | null | null,
+    opengraph_image?: string | null | null
+  } | null | null,
+  topics?: number[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`events.update`
+
+Updates an event by ID. The top-level space_id must be the space the event currently belongs to. Only the fields sent are changed. For a recurring event, set event_type to recurring and recurring_setting_attributes.edit_mode to update more than this occurrence.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.circleso.api.events.update({
+	id: 1,
+	event: {},
+	space_id: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Event ID |
+| `event` | `object` | Yes | — |
+| `space_id` | `number` | Yes | ID of the event space the event currently belongs to |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```text
+{
+  name?: string,
+  slug?: string,
+  body?: string,
+  user_id?: number,
+  space_id?: number,
+  cover_image?: string,
+  thumbnail_image?: string,
+  hide_from_featured_areas?: boolean,
+  event_type?: single | recurring,
+  status?: draft | published,
+  topics?: number[],
+  event_setting_attributes?: {
+    starts_at?: string,
+    host?: string,
+    duration_in_seconds?: number,
+    location_type?: virtual | in_person | tbd | live_stream | live_room,
+    virtual_location_url?: string,
+    in_person_location?: string,
+    hide_location_from_non_attendees?: boolean,
+    send_email_reminder?: boolean,
+    send_in_app_notification_reminder?: boolean,
+    rsvp_disabled?: boolean,
+    hide_attendees?: boolean,
+    enable_custom_thank_you_message?: boolean,
+    send_email_confirmation?: boolean,
+    send_in_app_notification_confirmation?: boolean,
+    confirmation_message_title?: string,
+    confirmation_message_description?: string,
+    confirmation_message_button_title?: string,
+    confirmation_message_button_link?: string,
+    rsvp_limit_enabled?: boolean,
+    rsvp_limit?: number,
+    send_publish_email?: boolean,
+    ticket_type?: free | paid,
+    live_stream_room_setting_attributes?: {
+      access_type?: open | secret | public_stream,
+      recording_enabled?: boolean,
+      view_type?: speaker_view | speaker_variant_view | grid_view,
+      auto_post_recording_enabled?: boolean,
+      mute_on_join?: boolean,
+      hide_participants_list?: boolean,
+      limit_url_sharing?: boolean
+    }
+  },
+  meta_tag_attributes?: {
+    meta_title?: string,
+    meta_description?: string,
+    opengraph_title?: string,
+    opengraph_description?: string,
+    opengraph_image?: string
+  },
+  recurring_setting_attributes?: {
+    frequency?: daily | weekly | monthly | annually | monthly_weekday_based | bi_weekly | weekday,
+    edit_mode?: current | remaining | all
+  },
+  paywall_attributes?: {
+    currency_id?: number,
+    description?: string,
+    price_amount?: number
+  },
+  attendee_invite_attributes?: {
+    invited_entities_ids?: {
+      members_ids?: number[],
+      spaces_ids?: number[],
+      space_groups_ids?: number[],
+      member_tags_ids?: number[]
+    },
+    invited_cohost_ids?: number[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  status?: string | null,
+  slug?: string | null,
+  user_id?: number | null,
+  community_member_id?: number | null,
+  created_at?: string | null,
+  hide_meta_info?: boolean | null | null,
+  confirmation_message_title?: string | null | null,
+  confirmation_message_button_title?: string | null | null,
+  confirmation_message_button_link?: string | null | null,
+  confirmation_message_description?: string | null | null,
+  in_person_location?: string | null | null,
+  host?: string | null | null,
+  comments_count?: number | null,
+  duration_in_seconds?: number | null,
+  enable_custom_thank_you_message?: boolean | null,
+  send_in_app_notification_confirmation?: boolean | null,
+  rsvp_disabled?: boolean | null,
+  send_email_confirmation?: boolean | null,
+  send_email_reminder?: boolean | null,
+  send_in_app_notification_reminder?: boolean | null,
+  virtual_location_url?: string | null,
+  starts_at?: string | null,
+  location_type?: string | null,
+  hide_attendees?: boolean | null,
+  ends_at?: string | null,
+  updated_at?: string | null,
+  hide_location_from_non_attendees?: boolean | null,
+  space?: {
+    id?: number | null,
+    slug?: string | null,
+    name?: string | null,
+    community_id?: number | null
+  } | null,
+  body?: string | null,
+  url?: string | null,
+  member_email?: string | null,
+  member_name?: string | null,
+  member_avatar_url?: string | null | null,
+  zapier_display_title?: string | null,
+  likes_count?: number | null,
+  cover_image_url?: string | null | null,
+  meta_tag_attributes?: {
+    meta_title?: string | null | null,
+    meta_description?: string | null | null,
+    opengraph_title?: string | null | null,
+    opengraph_description?: string | null | null,
+    opengraph_image?: string | null | null
+  } | null | null,
+  topics?: number[] | null
+} | {
+  success: true,
+  status: number,
+  responseVerified: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

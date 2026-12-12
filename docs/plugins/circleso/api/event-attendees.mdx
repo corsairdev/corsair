@@ -1,0 +1,158 @@
+---
+title: "Circle API: Event Attendees"
+sidebarTitle: "Event Attendees"
+description: "Circle API reference for Event Attendees: 3 `circleso.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Circle API reference](/plugins/circleso/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`eventAttendees.create`
+
+Invites a community member, identified by email, to an event and adds them to the event's space if needed. The member is RSVPed directly when the event auto-RSVPs invited attendees; otherwise their status is invited and an invitation email is sent if the event is published. The optional rsvp_status describes a confirmed attendee's resulting RSVP state. A successful request can return only a neutral message when an existing checkout is not confirmed; success does not complete payment or guarantee an RSVP.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.circleso.api.eventAttendees.create({ member_email: 'ada@example.com', event_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `member_email` | `string` | Yes | Member Email |
+| `event_id` | `number` | Yes | Event ID |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  message?: string | null,
+  rsvp_status?: string | null
+} | {
+  success: true,
+  status: number,
+  responseVerified: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`eventAttendees.delete`
+
+Removes a member's RSVP from an event by setting their RSVP status to no. The member is identified by email and the attendee record is kept.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.circleso.api.eventAttendees.delete({ member_email: 'ada@example.com', event_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `member_email` | `string` | Yes | Member Email |
+| `event_id` | `number` | Yes | Event ID |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  message?: string | null
+} | {
+  success: true,
+  status: number,
+  responseVerified: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`eventAttendees.list`
+
+By default, lists confirmed Going RSVPs, including hosts, without attendance fields. To list people who joined a live event: `/api/admin/v2/event_attendees?event_id=4482&filter[live_attendance]=attended` The filter automatically includes `live_attendance_available` (a top-level boolean) and `live_attendance` (the status on each record). `include_live_attendance=true` includes the same fields for all eligible people, including people who did not join. Attendance statuses: - `attended`: joined the live event. - `no_show`: Going or invited, but did not join. - `didnt_attend`: RSVPed no and did not join. Attendance results include confirmed participants and cohosts, including identifiable guests. Hosts are excluded; Live Room events include participants only. Attendance becomes available after a live session ends and no others are preparing, running or finishing. Updates may take time to appear. When unavailable, an unfiltered request returns `live_attendance_available=false` and null attendance statuses. A filtered request returns an empty paginated response with `live_attendance_available=false`.
+
+**Risk:** `read`
+
+```ts
+await corsair.circleso.api.eventAttendees.list({ event_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `number` | Yes | Event occurrence ID |
+| `page` | `number` | No | Page number |
+| `per_page` | `number` | No | Number of records per page (max 100) |
+| `sort` | `string` | No | Existing Admin sort order (defaults to newest ID first; oldest sorts by ID ascending) |
+| `include_live_attendance` | `boolean` | No | Add attendance fields for all eligible people across RSVP statuses, including people who did not join. Does not filter to attended; use filter[live_attendance]=attended for that. Omitted or false returns confirmed Going RSVPs without attendance fields unless an attendance filter is supplied. |
+| `filter[live_attendance]` | `attended \| no_show \| didnt_attend` | No | Select attended for people who joined; no_show for yes/invited RSVPs who did not join; didnt_attend for no RSVPs who did not join. Automatically enables attendance, even if include_live_attendance=false, and filters before pagination. Blank/unsupported values return 400; unavailable attendance returns an empty paginated response with live_attendance_available=false. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number \| null` | No | — |
+| `per_page` | `number \| null` | No | — |
+| `has_next_page` | `boolean \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `page_count` | `number \| null` | No | — |
+| `live_attendance_available` | `boolean \| null` | No | Included when attendance is requested. Indicates whether attendance data is available for this event occurrence. Recent attendance updates may take time to appear. |
+| `records` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  id?: number | null,
+  event_id?: number | null,
+  community_member_id?: number | null | null,
+  contact_id?: number | null | null,
+  contact_type?: string | null | null,
+  rsvp_status?: string | null,
+  event_name?: string | null,
+  member_name?: string | null,
+  member_email?: string | null,
+  member_avatar_url?: string | null | null,
+  headline?: string | null | null,
+  rsvp_date?: string | null,
+  live_attendance?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

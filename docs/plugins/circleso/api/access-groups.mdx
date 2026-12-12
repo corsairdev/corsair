@@ -1,0 +1,278 @@
+---
+title: "Circle API: Access Groups"
+sidebarTitle: "Access Groups"
+description: "Circle API reference for Access Groups: 5 `circleso.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Circle API reference](/plugins/circleso/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## archive
+
+`accessGroups.archive`
+
+Archives an access group; the record is kept and can be restored by unarchiving it. Archiving is rejected while the group is still used by a paywall, invitation link, form, onboarding or community setting, or is linked to newsletter posts. After archiving, access granted through the group is revoked from its members asynchronously.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.circleso.api.accessGroups.archive({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Access Group ID |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success?: boolean | null,
+  message?: string | null
+} | {
+  success: true,
+  status: number,
+  responseVerified: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## create
+
+`accessGroups.create`
+
+Creates an active access group in the community with a name and an optional description. The name must be unique within the community.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.circleso.api.accessGroups.create({
+	access_group: { name: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `access_group` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="access_group full type">
+
+```text
+{
+  name: string,
+  description?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  description?: string | null | null,
+  status?: string | null,
+  community_id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | {
+  success: true,
+  status: number,
+  responseVerified: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`accessGroups.list`
+
+Lists the community's access groups as a paginated list. Returns only active groups unless status is set to archived or all, and can be filtered by IDs or a case-insensitive partial name match.
+
+**Risk:** `read`
+
+```ts
+await corsair.circleso.api.accessGroups.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number |
+| `per_page` | `number` | No | Number of records per page. Defaults to 10, max 100 |
+| `status` | `active \| archived \| all` | No | Filter by access group status |
+| `ids` | `number[]` | No | Filter by access group ids |
+| `name` | `string` | No | Filter by access group name |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number \| null` | No | — |
+| `per_page` | `number \| null` | No | — |
+| `has_next_page` | `boolean \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `page_count` | `number \| null` | No | — |
+| `records` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  description?: string | null | null,
+  status?: string | null,
+  community_id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## unarchive
+
+`accessGroups.unarchive`
+
+Restores an archived access group by setting its status back to active.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.circleso.api.accessGroups.unarchive({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Access Group ID |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  description?: string | null | null,
+  status?: string | null,
+  community_id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | {
+  success: true,
+  status: number,
+  responseVerified: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`accessGroups.update`
+
+Updates the name and/or description of an access group. It does not change which spaces and space groups the group grants.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.circleso.api.accessGroups.update({
+	id: 1,
+	access_group: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Access Group ID |
+| `access_group` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="access_group full type">
+
+```text
+{
+  name?: string,
+  description?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  description?: string | null | null,
+  status?: string | null,
+  community_id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | {
+  success: true,
+  status: number,
+  responseVerified: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

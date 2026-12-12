@@ -1,0 +1,240 @@
+---
+title: "Gem API: Project Fields"
+sidebarTitle: "Project Fields"
+description: "Gem API reference for Project Fields: 4 `gem.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Gem API reference](/plugins/gem/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`projectFields.create`
+
+Create a new project field.
+
+**Risk:** `write`
+
+```ts
+await corsair.gem.api.projectFields.create({ field_type: 'text', name: 'Backend Engineering' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The name of the project field to create. Must differ from existing project field names. |
+| `field_type` | `text \| single_select \| multi_select` | Yes | The type of the project field. Options are `text`, `single_select`, or `multi_select`. |
+| `options` | `string[]` | No | The options of the project field.Only applicable when `value_type` is one of (`single_select`, `multi_select`). |
+| `is_required` | `boolean \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | The name of the project field. |
+| `field_type` | `string \| null` | No | The type of the project field. Options are `text`, `single_select`, or `multi_select`. |
+| `user_id` | `string \| null` | No | The user id of the admin creating the project field. |
+| `options` | `object[] \| null` | No | The options of the project field. Only applicable when `value_type` is one of (`single_select`, `multi_select`). |
+| `is_required` | `boolean \| null` | No | — |
+| `is_hidden` | `boolean \| null` | No | When `is_hidden` is `true`, project fields are not displayed in the Gem product, nor are they returned when making a query on the Projects endpoint. |
+
+<AccordionGroup>
+<Accordion title="options full type">
+
+```text
+{
+  id?: string | null,
+  value?: string | null,
+  is_hidden?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`projectFields.get`
+
+Returns a project field with the coresponding id.
+
+**Risk:** `read`
+
+```ts
+await corsair.gem.api.projectFields.get({ project_field_id: 'fc111b8186f2b1456ad93b61' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_field_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | The name of the project field. |
+| `field_type` | `string \| null` | No | The type of the project field. Options are `text`, `single_select`, or `multi_select`. |
+| `user_id` | `string \| null` | No | The user id of the admin creating the project field. |
+| `options` | `object[] \| null` | No | The options of the project field. Only applicable when `value_type` is one of (`single_select`, `multi_select`). |
+| `is_required` | `boolean \| null` | No | — |
+| `is_hidden` | `boolean \| null` | No | When `is_hidden` is `true`, project fields are not displayed in the Gem product, nor are they returned when making a query on the Projects endpoint. |
+
+<AccordionGroup>
+<Accordion title="options full type">
+
+```text
+{
+  id?: string | null,
+  value?: string | null,
+  is_hidden?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`projectFields.list`
+
+Returns a list of all project fields. Supports pagination and search parameters `created_after`, `created_before`.
+
+**Risk:** `read`
+
+```ts
+await corsair.gem.api.projectFields.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_after` | `number` | No | — |
+| `created_before` | `number` | No | — |
+| `sort` | `asc \| desc` | No | — |
+| `is_hidden` | `boolean` | No | Hidden project fields in projects are not displayed in the Gem product, nor are they returned when making a query on the Projects endpoint. |
+| `is_required` | `boolean` | No | — |
+| `name` | `string` | No | The name of the project field. |
+| `field_type` | `text \| single_select \| multi_select` | No | Specifies the project field type. For `text`, the value is a string. For `single_select`, the value is a string representing a selected option. For `multi_select`, the value is an array of strings, each representing a selected option. |
+| `page` | `number` | No | — |
+| `page_size` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  field_type?: string | null,
+  user_id?: string | null,
+  options?: {
+    id?: string | null,
+    value?: string | null,
+    is_hidden?: boolean | null
+  }[] | null,
+  is_required?: boolean | null,
+  is_hidden?: boolean | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  total?: number | null | null,
+  total_pages?: number | null | null,
+  first_page?: number | null | null,
+  last_page?: number | null | null,
+  page?: number | null | null,
+  previous_page?: number | null | null,
+  next_page?: number | null | null,
+  per_page_served?: number | null | null,
+  max_per_page?: number | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`projectFields.update`
+
+Update a project field with the corresponding id.
+
+**Risk:** `write`
+
+```ts
+await corsair.gem.api.projectFields.update({ project_field_id: 'fc111b8186f2b1456ad93b61', name: 'Hiring Region' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_field_id` | `string` | Yes | — |
+| `name` | `string` | No | The name of the project field. Must be unique across entire team. |
+| `is_required` | `boolean` | No | — |
+| `is_hidden` | `boolean` | No | When `is_hidden` is `true`, field options are not displayed in the Gem product, nor are they returned when making a query on the Projects endpoint. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | The name of the project field. |
+| `field_type` | `string \| null` | No | The type of the project field. Options are `text`, `single_select`, or `multi_select`. |
+| `user_id` | `string \| null` | No | The user id of the admin creating the project field. |
+| `options` | `object[] \| null` | No | The options of the project field. Only applicable when `value_type` is one of (`single_select`, `multi_select`). |
+| `is_required` | `boolean \| null` | No | — |
+| `is_hidden` | `boolean \| null` | No | When `is_hidden` is `true`, project fields are not displayed in the Gem product, nor are they returned when making a query on the Projects endpoint. |
+
+<AccordionGroup>
+<Accordion title="options full type">
+
+```text
+{
+  id?: string | null,
+  value?: string | null,
+  is_hidden?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

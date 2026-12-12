@@ -1,0 +1,1079 @@
+---
+title: "ConductorOne API: Apps"
+sidebarTitle: "Apps"
+description: "ConductorOne API reference for Apps: 6 `conductorone.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [ConductorOne API reference](/plugins/conductorone/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`apps.create`
+
+Create a new manual app without a connector.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.conductorone.api.apps.create({ displayName: 'Service Desk', description: 'Application access tracked by IT' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `annotations` | `Record<string, string>` | No | Bounded key/value metadata bag for IaC marking and customer tags. See .rfcs/object-annotations.md §2. Limits: ≤16 entries; keys 1–128 chars matching ^[A-Za-z][A-Za-z0-9._/-]&#123;0,127&#125;$; values 0–256 chars matching URL-safe ASCII; total serialized ≤4096 bytes. Keys starting with `c1/` are reserved for server-managed use and rejected on write. Well-known keys: `managed_by`, `iac_workspace`, `iac_resource_address`, `iac_tool_version`. |
+| `appEntitlementOwnerRefs` | `object[] \| null` | No | Initial entitlement owners for ordinary API creation. Requests with `match_baton_ref` must leave this empty; Terraform manages owners with `conductorone_app_owner_entitlement`. |
+| `certifyPolicyId` | `string` | No | Creates the app with this certify policy. |
+| `description` | `string` | No | Creates the app with this description. |
+| `displayName` | `string` | Yes | Creates the app with this display name. |
+| `grantPolicyId` | `string` | No | Creates the app with this grant policy. |
+| `identityMatching` | `APP_USER_IDENTITY_MATCHING_UNSPECIFIED \| APP_USER_IDENTITY_MATCHING_STRICT \| APP_USER_IDENTITY_MATCHING_DISPLAY_NAME \| APP_USER_IDENTITY_MATCHING_CUSTOM` | No | Define the app user identity matching strategy for this app. |
+| `instructions` | `string` | No | Instructions shown to users in the access request form when requesting access for this app. |
+| `loginUrl` | `string` | No | An HTTPS URL that users with access to the app can open from the app catalog to sign in to the app. |
+| `loginUrlVisible` | `boolean` | No | When true, the app catalog shows login_url to users who currently have access to the app. Defaults to false. |
+| `matchBatonRef` | `object \| null` | No | AppMatchBatonRef identifies the connector application that should adopt a manually-created application during uplift. |
+| `monthlyCostUsd` | `number` | No | Creates the app with this monthly cost per seat. Must be between 0 and 1,000,000 (USD). |
+| `owners` | `string[] \| null` | No | Initial user owners for ordinary API creation. Requests with `match_baton_ref` must leave this empty; Terraform manages owners with `conductorone_app_owner_user`. |
+| `revokePolicyId` | `string` | No | Creates the app with this revoke policy. |
+| `strictAccessEntitlementProvisioning` | `boolean` | No | This flag enforces a provisioning mode where the access entitlement is always included in the provisioning flow, if the app user doesn't exist |
+
+<AccordionGroup>
+<Accordion title="appEntitlementOwnerRefs full type">
+
+```text
+{
+  appId?: string,
+  id?: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="matchBatonRef full type">
+
+```text
+{
+  appId: string,
+  connectorId: string,
+  externalId: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+} | {
+  app?: {
+    accessModel?: string | null,
+    annotations?: Record<string, string> | null,
+    appAccountId?: string | null,
+    appAccountName?: string | null,
+    appOwners?: {
+      createdAt?: string | null | null,
+      delegatedUserId?: string | null,
+      deletedAt?: string | null | null,
+      department?: string | null,
+      departmentSources?: {
+        appId?: string | null,
+        appUserId?: string | null,
+        appUserProfileAttributeKey?: string | null,
+        priority?: number | null,
+        userAttributeMappingId?: string | null,
+        value?: string | null
+      }[] | null | null,
+      directoryIds?: string[] | null | null,
+      directoryStatus?: string | null,
+      directoryStatusSources?: {
+        appId?: string | null,
+        appUserId?: string | null,
+        appUserProfileAttributeKey?: string | null,
+        priority?: number | null,
+        userAttributeMappingId?: string | null,
+        value?: string | null
+      }[] | null | null,
+      displayName?: string | null,
+      email?: string | null,
+      emailSources?: {
+        appId?: string | null,
+        appUserId?: string | null,
+        appUserProfileAttributeKey?: string | null,
+        priority?: number | null,
+        userAttributeMappingId?: string | null,
+        value?: string | null
+      }[] | null | null,
+      emails?: string[] | null | null,
+      employeeIdSources?: {
+        appId?: string | null,
+        appUserId?: string | null,
+        appUserProfileAttributeKey?: string | null,
+        priority?: number | null,
+        userAttributeMappingId?: string | null,
+        value?: string | null
+      }[] | null | null,
+      employeeIds?: string[] | null | null,
+      employmentStatus?: string | null,
+      employmentStatusSources?: {
+        appId?: string | null,
+        appUserId?: string | null,
+        appUserProfileAttributeKey?: string | null,
+        priority?: number | null,
+        userAttributeMappingId?: string | null,
+        value?: string | null
+      }[] | null | null,
+      employmentType?: string | null,
+      employmentTypeSources?: {
+        appId?: string | null,
+        appUserId?: string | null,
+        appUserProfileAttributeKey?: string | null,
+        priority?: number | null,
+        userAttributeMappingId?: string | null,
+        value?: string | null
+      }[] | null | null,
+      id?: string | null,
+      jobTitle?: string | null,
+      jobTitleSources?: {
+        appId?: string | null,
+        appUserId?: string | null,
+        appUserProfileAttributeKey?: string | null,
+        priority?: number | null,
+        userAttributeMappingId?: string | null,
+        value?: string | null
+      }[] | null | null,
+      managerIds?: string[] | null | null,
+      managerSources?: {
+        appId?: string | null,
+        appUserId?: string | null,
+        appUserProfileAttributeKey?: string | null,
+        priority?: number | null,
+        userAttributeMappingId?: string | null,
+        value?: string | null
+      }[] | null | null,
+      mergedIntoUserId?: string | null,
+      origin?: string | null,
+      profile?: {
+      } | null | null,
+      roleIds?: string[] | null | null,
+      status?: string | null,
+      type?: string | null,
+      updatedAt?: string | null | null,
+      username?: string | null,
+      usernameSources?: {
+        appId?: string | null,
+        appUserId?: string | null,
+        appUserProfileAttributeKey?: string | null,
+        priority?: number | null,
+        userAttributeMappingId?: string | null,
+        value?: string | null
+      }[] | null | null,
+      usernames?: string[] | null | null
+    }[] | null | null,
+    appUserMapper?: {
+      appId?: string | null,
+      mappingCases?: {
+        appId?: string | null,
+        appUserKeyCel?: string | null,
+        caseIndex?: number | null,
+        userKeyCel?: string | null
+      }[] | null | null
+    } | null | null,
+    certifyPolicyId?: string | null,
+    connectorVersion?: number | null,
+    createdAt?: string | null | null,
+    defaultRequestCatalogId?: string | null,
+    deletedAt?: string | null | null,
+    description?: string | null,
+    displayName?: string | null,
+    enableConnectorSourcedOwnership?: boolean | null,
+    entitlementsUseResourceDescription?: boolean | null,
+    fieldMask?: string | null | null,
+    grantPolicyId?: string | null,
+    iconUrl?: string | null,
+    id?: string | null,
+    identityMatching?: string | null,
+    instructions?: string | null,
+    isDirectory?: boolean | null,
+    isManuallyManaged?: boolean | null,
+    loginUrl?: string | null,
+    loginUrlVisible?: boolean | null,
+    logoUri?: string | null,
+    matchBatonRef?: {
+      appId?: string | null,
+      connectorId?: string | null,
+      externalId?: string | null
+    } | null | null,
+    monthlyCostUsd?: number | null,
+    parentAppId?: string | null,
+    revokeGrantSources?: boolean | null,
+    revokePolicyId?: string | null,
+    strictAccessEntitlementProvisioning?: boolean | null,
+    updatedAt?: string | null | null,
+    userCount?: string | null
+  } | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`apps.delete`
+
+Delete an app. Empty response body. Status code indicates success.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.conductorone.api.apps.delete({ id: '2fCjgK8tYJxV9u8d1wupBMeXZ45' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The id field. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+} | {
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`apps.get`
+
+Get an app by ID. The GetAppResponse message contains the details of the requested app in the app field.
+
+**Risk:** `read`
+
+```ts
+await corsair.conductorone.api.apps.get({ id: '2fCjgK8tYJxV9u8d1wupBMeXZ45' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The id field. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="app full type">
+
+```text
+{
+  accessModel?: string | null,
+  annotations?: Record<string, string> | null,
+  appAccountId?: string | null,
+  appAccountName?: string | null,
+  appOwners?: {
+    createdAt?: string | null | null,
+    delegatedUserId?: string | null,
+    deletedAt?: string | null | null,
+    department?: string | null,
+    departmentSources?: {
+      appId?: string | null,
+      appUserId?: string | null,
+      appUserProfileAttributeKey?: string | null,
+      priority?: number | null,
+      userAttributeMappingId?: string | null,
+      value?: string | null
+    }[] | null | null,
+    directoryIds?: string[] | null | null,
+    directoryStatus?: string | null,
+    directoryStatusSources?: {
+      appId?: string | null,
+      appUserId?: string | null,
+      appUserProfileAttributeKey?: string | null,
+      priority?: number | null,
+      userAttributeMappingId?: string | null,
+      value?: string | null
+    }[] | null | null,
+    displayName?: string | null,
+    email?: string | null,
+    emailSources?: {
+      appId?: string | null,
+      appUserId?: string | null,
+      appUserProfileAttributeKey?: string | null,
+      priority?: number | null,
+      userAttributeMappingId?: string | null,
+      value?: string | null
+    }[] | null | null,
+    emails?: string[] | null | null,
+    employeeIdSources?: {
+      appId?: string | null,
+      appUserId?: string | null,
+      appUserProfileAttributeKey?: string | null,
+      priority?: number | null,
+      userAttributeMappingId?: string | null,
+      value?: string | null
+    }[] | null | null,
+    employeeIds?: string[] | null | null,
+    employmentStatus?: string | null,
+    employmentStatusSources?: {
+      appId?: string | null,
+      appUserId?: string | null,
+      appUserProfileAttributeKey?: string | null,
+      priority?: number | null,
+      userAttributeMappingId?: string | null,
+      value?: string | null
+    }[] | null | null,
+    employmentType?: string | null,
+    employmentTypeSources?: {
+      appId?: string | null,
+      appUserId?: string | null,
+      appUserProfileAttributeKey?: string | null,
+      priority?: number | null,
+      userAttributeMappingId?: string | null,
+      value?: string | null
+    }[] | null | null,
+    id?: string | null,
+    jobTitle?: string | null,
+    jobTitleSources?: {
+      appId?: string | null,
+      appUserId?: string | null,
+      appUserProfileAttributeKey?: string | null,
+      priority?: number | null,
+      userAttributeMappingId?: string | null,
+      value?: string | null
+    }[] | null | null,
+    managerIds?: string[] | null | null,
+    managerSources?: {
+      appId?: string | null,
+      appUserId?: string | null,
+      appUserProfileAttributeKey?: string | null,
+      priority?: number | null,
+      userAttributeMappingId?: string | null,
+      value?: string | null
+    }[] | null | null,
+    mergedIntoUserId?: string | null,
+    origin?: string | null,
+    profile?: {
+    } | null | null,
+    roleIds?: string[] | null | null,
+    status?: string | null,
+    type?: string | null,
+    updatedAt?: string | null | null,
+    username?: string | null,
+    usernameSources?: {
+      appId?: string | null,
+      appUserId?: string | null,
+      appUserProfileAttributeKey?: string | null,
+      priority?: number | null,
+      userAttributeMappingId?: string | null,
+      value?: string | null
+    }[] | null | null,
+    usernames?: string[] | null | null
+  }[] | null | null,
+  appUserMapper?: {
+    appId?: string | null,
+    mappingCases?: {
+      appId?: string | null,
+      appUserKeyCel?: string | null,
+      caseIndex?: number | null,
+      userKeyCel?: string | null
+    }[] | null | null
+  } | null | null,
+  certifyPolicyId?: string | null,
+  connectorVersion?: number | null,
+  createdAt?: string | null | null,
+  defaultRequestCatalogId?: string | null,
+  deletedAt?: string | null | null,
+  description?: string | null,
+  displayName?: string | null,
+  enableConnectorSourcedOwnership?: boolean | null,
+  entitlementsUseResourceDescription?: boolean | null,
+  fieldMask?: string | null | null,
+  grantPolicyId?: string | null,
+  iconUrl?: string | null,
+  id?: string | null,
+  identityMatching?: string | null,
+  instructions?: string | null,
+  isDirectory?: boolean | null,
+  isManuallyManaged?: boolean | null,
+  loginUrl?: string | null,
+  loginUrlVisible?: boolean | null,
+  logoUri?: string | null,
+  matchBatonRef?: {
+    appId?: string | null,
+    connectorId?: string | null,
+    externalId?: string | null
+  } | null | null,
+  monthlyCostUsd?: number | null,
+  parentAppId?: string | null,
+  revokeGrantSources?: boolean | null,
+  revokePolicyId?: string | null,
+  strictAccessEntitlementProvisioning?: boolean | null,
+  updatedAt?: string | null | null,
+  userCount?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`apps.list`
+
+List all apps. The ListAppsResponse message contains a list of results and a nextPageToken if applicable.
+
+**Risk:** `read`
+
+```ts
+await corsair.conductorone.api.apps.list({ page_size: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_size` | `number` | No | The pageSize field. |
+| `page_token` | `string` | No | The pageToken field. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list` | `object[] \| null` | No | The list of results containing up to X results, where X is the page size defined in the request. |
+| `nextPageToken` | `string \| null` | No | The nextPageToken is shown for the next page if the number of results is larger than the max page size. The server returns one page of results and the nextPageToken until all results are retreived. To retrieve the next page, use the same request and append the cursor field accepted by the operation with the value of nextPageToken shown on the previous page. |
+
+<AccordionGroup>
+<Accordion title="list full type">
+
+```text
+{
+  accessModel?: string | null,
+  annotations?: Record<string, string> | null,
+  appAccountId?: string | null,
+  appAccountName?: string | null,
+  appOwners?: {
+    createdAt?: string | null | null,
+    delegatedUserId?: string | null,
+    deletedAt?: string | null | null,
+    department?: string | null,
+    departmentSources?: {
+      appId?: string | null,
+      appUserId?: string | null,
+      appUserProfileAttributeKey?: string | null,
+      priority?: number | null,
+      userAttributeMappingId?: string | null,
+      value?: string | null
+    }[] | null | null,
+    directoryIds?: string[] | null | null,
+    directoryStatus?: string | null,
+    directoryStatusSources?: {
+      appId?: string | null,
+      appUserId?: string | null,
+      appUserProfileAttributeKey?: string | null,
+      priority?: number | null,
+      userAttributeMappingId?: string | null,
+      value?: string | null
+    }[] | null | null,
+    displayName?: string | null,
+    email?: string | null,
+    emailSources?: {
+      appId?: string | null,
+      appUserId?: string | null,
+      appUserProfileAttributeKey?: string | null,
+      priority?: number | null,
+      userAttributeMappingId?: string | null,
+      value?: string | null
+    }[] | null | null,
+    emails?: string[] | null | null,
+    employeeIdSources?: {
+      appId?: string | null,
+      appUserId?: string | null,
+      appUserProfileAttributeKey?: string | null,
+      priority?: number | null,
+      userAttributeMappingId?: string | null,
+      value?: string | null
+    }[] | null | null,
+    employeeIds?: string[] | null | null,
+    employmentStatus?: string | null,
+    employmentStatusSources?: {
+      appId?: string | null,
+      appUserId?: string | null,
+      appUserProfileAttributeKey?: string | null,
+      priority?: number | null,
+      userAttributeMappingId?: string | null,
+      value?: string | null
+    }[] | null | null,
+    employmentType?: string | null,
+    employmentTypeSources?: {
+      appId?: string | null,
+      appUserId?: string | null,
+      appUserProfileAttributeKey?: string | null,
+      priority?: number | null,
+      userAttributeMappingId?: string | null,
+      value?: string | null
+    }[] | null | null,
+    id?: string | null,
+    jobTitle?: string | null,
+    jobTitleSources?: {
+      appId?: string | null,
+      appUserId?: string | null,
+      appUserProfileAttributeKey?: string | null,
+      priority?: number | null,
+      userAttributeMappingId?: string | null,
+      value?: string | null
+    }[] | null | null,
+    managerIds?: string[] | null | null,
+    managerSources?: {
+      appId?: string | null,
+      appUserId?: string | null,
+      appUserProfileAttributeKey?: string | null,
+      priority?: number | null,
+      userAttributeMappingId?: string | null,
+      value?: string | null
+    }[] | null | null,
+    mergedIntoUserId?: string | null,
+    origin?: string | null,
+    profile?: {
+    } | null | null,
+    roleIds?: string[] | null | null,
+    status?: string | null,
+    type?: string | null,
+    updatedAt?: string | null | null,
+    username?: string | null,
+    usernameSources?: {
+      appId?: string | null,
+      appUserId?: string | null,
+      appUserProfileAttributeKey?: string | null,
+      priority?: number | null,
+      userAttributeMappingId?: string | null,
+      value?: string | null
+    }[] | null | null,
+    usernames?: string[] | null | null
+  }[] | null | null,
+  appUserMapper?: {
+    appId?: string | null,
+    mappingCases?: {
+      appId?: string | null,
+      appUserKeyCel?: string | null,
+      caseIndex?: number | null,
+      userKeyCel?: string | null
+    }[] | null | null
+  } | null | null,
+  certifyPolicyId?: string | null,
+  connectorVersion?: number | null,
+  createdAt?: string | null | null,
+  defaultRequestCatalogId?: string | null,
+  deletedAt?: string | null | null,
+  description?: string | null,
+  displayName?: string | null,
+  enableConnectorSourcedOwnership?: boolean | null,
+  entitlementsUseResourceDescription?: boolean | null,
+  fieldMask?: string | null | null,
+  grantPolicyId?: string | null,
+  iconUrl?: string | null,
+  id?: string | null,
+  identityMatching?: string | null,
+  instructions?: string | null,
+  isDirectory?: boolean | null,
+  isManuallyManaged?: boolean | null,
+  loginUrl?: string | null,
+  loginUrlVisible?: boolean | null,
+  logoUri?: string | null,
+  matchBatonRef?: {
+    appId?: string | null,
+    connectorId?: string | null,
+    externalId?: string | null
+  } | null | null,
+  monthlyCostUsd?: number | null,
+  parentAppId?: string | null,
+  revokeGrantSources?: boolean | null,
+  revokePolicyId?: string | null,
+  strictAccessEntitlementProvisioning?: boolean | null,
+  updatedAt?: string | null | null,
+  userCount?: string | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`apps.search`
+
+Search apps based on filters specified in the request body.
+
+**Risk:** `read`
+
+```ts
+await corsair.conductorone.api.apps.search({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appIds` | `string[] \| null` | No | A list of app IDs to restrict the search to. |
+| `displayName` | `string` | No | Search for apps with a case insensitive match on the display name. |
+| `excludeAppIds` | `string[] \| null` | No | A list of app IDs to remove from the results. |
+| `onlyDirectories` | `boolean` | No | Only return apps which are directories |
+| `pageSize` | `number` | No | The pageSize where 0 &lt;= pageSize &lt;= 100. Values &lt; 10 will be set to 10. A value of 0 returns the default page size (currently 25) |
+| `pageToken` | `string` | No | The pageToken field. |
+| `policyRefs` | `object[] \| null` | No | Search for apps that use any of these policies. |
+| `query` | `string` | No | Query the apps with a fuzzy search on display name and description. |
+
+<AccordionGroup>
+<Accordion title="policyRefs full type">
+
+```text
+{
+  id?: string
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list` | `object[] \| null` | No | The list of results containing up to X results, where X is the page size defined in the request. |
+| `nextPageToken` | `string \| null` | No | The nextPageToken is shown for the next page if the number of results is larger than the max page size. The server returns one page of results and the nextPageToken until all results are retreived. To retrieve the next page, use the same request and append the cursor field accepted by the operation with the value of nextPageToken shown on the previous page. |
+
+<AccordionGroup>
+<Accordion title="list full type">
+
+```text
+{
+  accessModel?: string | null,
+  annotations?: Record<string, string> | null,
+  appAccountId?: string | null,
+  appAccountName?: string | null,
+  appOwners?: {
+    createdAt?: string | null | null,
+    delegatedUserId?: string | null,
+    deletedAt?: string | null | null,
+    department?: string | null,
+    departmentSources?: {
+      appId?: string | null,
+      appUserId?: string | null,
+      appUserProfileAttributeKey?: string | null,
+      priority?: number | null,
+      userAttributeMappingId?: string | null,
+      value?: string | null
+    }[] | null | null,
+    directoryIds?: string[] | null | null,
+    directoryStatus?: string | null,
+    directoryStatusSources?: {
+      appId?: string | null,
+      appUserId?: string | null,
+      appUserProfileAttributeKey?: string | null,
+      priority?: number | null,
+      userAttributeMappingId?: string | null,
+      value?: string | null
+    }[] | null | null,
+    displayName?: string | null,
+    email?: string | null,
+    emailSources?: {
+      appId?: string | null,
+      appUserId?: string | null,
+      appUserProfileAttributeKey?: string | null,
+      priority?: number | null,
+      userAttributeMappingId?: string | null,
+      value?: string | null
+    }[] | null | null,
+    emails?: string[] | null | null,
+    employeeIdSources?: {
+      appId?: string | null,
+      appUserId?: string | null,
+      appUserProfileAttributeKey?: string | null,
+      priority?: number | null,
+      userAttributeMappingId?: string | null,
+      value?: string | null
+    }[] | null | null,
+    employeeIds?: string[] | null | null,
+    employmentStatus?: string | null,
+    employmentStatusSources?: {
+      appId?: string | null,
+      appUserId?: string | null,
+      appUserProfileAttributeKey?: string | null,
+      priority?: number | null,
+      userAttributeMappingId?: string | null,
+      value?: string | null
+    }[] | null | null,
+    employmentType?: string | null,
+    employmentTypeSources?: {
+      appId?: string | null,
+      appUserId?: string | null,
+      appUserProfileAttributeKey?: string | null,
+      priority?: number | null,
+      userAttributeMappingId?: string | null,
+      value?: string | null
+    }[] | null | null,
+    id?: string | null,
+    jobTitle?: string | null,
+    jobTitleSources?: {
+      appId?: string | null,
+      appUserId?: string | null,
+      appUserProfileAttributeKey?: string | null,
+      priority?: number | null,
+      userAttributeMappingId?: string | null,
+      value?: string | null
+    }[] | null | null,
+    managerIds?: string[] | null | null,
+    managerSources?: {
+      appId?: string | null,
+      appUserId?: string | null,
+      appUserProfileAttributeKey?: string | null,
+      priority?: number | null,
+      userAttributeMappingId?: string | null,
+      value?: string | null
+    }[] | null | null,
+    mergedIntoUserId?: string | null,
+    origin?: string | null,
+    profile?: {
+    } | null | null,
+    roleIds?: string[] | null | null,
+    status?: string | null,
+    type?: string | null,
+    updatedAt?: string | null | null,
+    username?: string | null,
+    usernameSources?: {
+      appId?: string | null,
+      appUserId?: string | null,
+      appUserProfileAttributeKey?: string | null,
+      priority?: number | null,
+      userAttributeMappingId?: string | null,
+      value?: string | null
+    }[] | null | null,
+    usernames?: string[] | null | null
+  }[] | null | null,
+  appUserMapper?: {
+    appId?: string | null,
+    mappingCases?: {
+      appId?: string | null,
+      appUserKeyCel?: string | null,
+      caseIndex?: number | null,
+      userKeyCel?: string | null
+    }[] | null | null
+  } | null | null,
+  certifyPolicyId?: string | null,
+  connectorVersion?: number | null,
+  createdAt?: string | null | null,
+  defaultRequestCatalogId?: string | null,
+  deletedAt?: string | null | null,
+  description?: string | null,
+  displayName?: string | null,
+  enableConnectorSourcedOwnership?: boolean | null,
+  entitlementsUseResourceDescription?: boolean | null,
+  fieldMask?: string | null | null,
+  grantPolicyId?: string | null,
+  iconUrl?: string | null,
+  id?: string | null,
+  identityMatching?: string | null,
+  instructions?: string | null,
+  isDirectory?: boolean | null,
+  isManuallyManaged?: boolean | null,
+  loginUrl?: string | null,
+  loginUrlVisible?: boolean | null,
+  logoUri?: string | null,
+  matchBatonRef?: {
+    appId?: string | null,
+    connectorId?: string | null,
+    externalId?: string | null
+  } | null | null,
+  monthlyCostUsd?: number | null,
+  parentAppId?: string | null,
+  revokeGrantSources?: boolean | null,
+  revokePolicyId?: string | null,
+  strictAccessEntitlementProvisioning?: boolean | null,
+  updatedAt?: string | null | null,
+  userCount?: string | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`apps.update`
+
+Update an existing app. Returns NOT_FOUND if the app has been deleted.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.conductorone.api.apps.update({
+	id: '2fCjgK8tYJxV9u8d1wupBMeXZ45',
+	app: { description: 'Manual service desk inventory' },
+	updateMask: 'description',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the app. |
+| `app` | `object \| null` | No | The App object provides all of the details for an app, as well as some configuration. |
+| `updateMask` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="app full type">
+
+```text
+{
+  accessModel?: APP_ACCESS_MODEL_UNSPECIFIED | APP_ACCESS_MODEL_CLASSIC | APP_ACCESS_MODEL_HYBRID | APP_ACCESS_MODEL_SPARSE,
+  annotations?: Record<string, string>,
+  appUserMapper?: {
+    mappingCases?: {
+      appUserKeyCel?: string,
+      userKeyCel?: string
+    }[] | null
+  } | null,
+  certifyPolicyId?: string,
+  connectorVersion?: number,
+  defaultRequestCatalogId?: string,
+  description?: string,
+  displayName?: string,
+  enableConnectorSourcedOwnership?: boolean,
+  entitlementsUseResourceDescription?: boolean,
+  grantPolicyId?: string,
+  iconUrl?: string,
+  identityMatching?: APP_USER_IDENTITY_MATCHING_UNSPECIFIED | APP_USER_IDENTITY_MATCHING_STRICT | APP_USER_IDENTITY_MATCHING_DISPLAY_NAME | APP_USER_IDENTITY_MATCHING_CUSTOM,
+  instructions?: string,
+  isManuallyManaged?: boolean,
+  loginUrl?: string,
+  loginUrlVisible?: boolean,
+  matchBatonRef?: {
+    appId: string,
+    connectorId: string,
+    externalId: string
+  } | null,
+  monthlyCostUsd?: number,
+  revokeGrantSources?: boolean,
+  revokePolicyId?: string,
+  strictAccessEntitlementProvisioning?: boolean
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+} | {
+  app?: {
+    accessModel?: string | null,
+    annotations?: Record<string, string> | null,
+    appAccountId?: string | null,
+    appAccountName?: string | null,
+    appOwners?: {
+      createdAt?: string | null | null,
+      delegatedUserId?: string | null,
+      deletedAt?: string | null | null,
+      department?: string | null,
+      departmentSources?: {
+        appId?: string | null,
+        appUserId?: string | null,
+        appUserProfileAttributeKey?: string | null,
+        priority?: number | null,
+        userAttributeMappingId?: string | null,
+        value?: string | null
+      }[] | null | null,
+      directoryIds?: string[] | null | null,
+      directoryStatus?: string | null,
+      directoryStatusSources?: {
+        appId?: string | null,
+        appUserId?: string | null,
+        appUserProfileAttributeKey?: string | null,
+        priority?: number | null,
+        userAttributeMappingId?: string | null,
+        value?: string | null
+      }[] | null | null,
+      displayName?: string | null,
+      email?: string | null,
+      emailSources?: {
+        appId?: string | null,
+        appUserId?: string | null,
+        appUserProfileAttributeKey?: string | null,
+        priority?: number | null,
+        userAttributeMappingId?: string | null,
+        value?: string | null
+      }[] | null | null,
+      emails?: string[] | null | null,
+      employeeIdSources?: {
+        appId?: string | null,
+        appUserId?: string | null,
+        appUserProfileAttributeKey?: string | null,
+        priority?: number | null,
+        userAttributeMappingId?: string | null,
+        value?: string | null
+      }[] | null | null,
+      employeeIds?: string[] | null | null,
+      employmentStatus?: string | null,
+      employmentStatusSources?: {
+        appId?: string | null,
+        appUserId?: string | null,
+        appUserProfileAttributeKey?: string | null,
+        priority?: number | null,
+        userAttributeMappingId?: string | null,
+        value?: string | null
+      }[] | null | null,
+      employmentType?: string | null,
+      employmentTypeSources?: {
+        appId?: string | null,
+        appUserId?: string | null,
+        appUserProfileAttributeKey?: string | null,
+        priority?: number | null,
+        userAttributeMappingId?: string | null,
+        value?: string | null
+      }[] | null | null,
+      id?: string | null,
+      jobTitle?: string | null,
+      jobTitleSources?: {
+        appId?: string | null,
+        appUserId?: string | null,
+        appUserProfileAttributeKey?: string | null,
+        priority?: number | null,
+        userAttributeMappingId?: string | null,
+        value?: string | null
+      }[] | null | null,
+      managerIds?: string[] | null | null,
+      managerSources?: {
+        appId?: string | null,
+        appUserId?: string | null,
+        appUserProfileAttributeKey?: string | null,
+        priority?: number | null,
+        userAttributeMappingId?: string | null,
+        value?: string | null
+      }[] | null | null,
+      mergedIntoUserId?: string | null,
+      origin?: string | null,
+      profile?: {
+      } | null | null,
+      roleIds?: string[] | null | null,
+      status?: string | null,
+      type?: string | null,
+      updatedAt?: string | null | null,
+      username?: string | null,
+      usernameSources?: {
+        appId?: string | null,
+        appUserId?: string | null,
+        appUserProfileAttributeKey?: string | null,
+        priority?: number | null,
+        userAttributeMappingId?: string | null,
+        value?: string | null
+      }[] | null | null,
+      usernames?: string[] | null | null
+    }[] | null | null,
+    appUserMapper?: {
+      appId?: string | null,
+      mappingCases?: {
+        appId?: string | null,
+        appUserKeyCel?: string | null,
+        caseIndex?: number | null,
+        userKeyCel?: string | null
+      }[] | null | null
+    } | null | null,
+    certifyPolicyId?: string | null,
+    connectorVersion?: number | null,
+    createdAt?: string | null | null,
+    defaultRequestCatalogId?: string | null,
+    deletedAt?: string | null | null,
+    description?: string | null,
+    displayName?: string | null,
+    enableConnectorSourcedOwnership?: boolean | null,
+    entitlementsUseResourceDescription?: boolean | null,
+    fieldMask?: string | null | null,
+    grantPolicyId?: string | null,
+    iconUrl?: string | null,
+    id?: string | null,
+    identityMatching?: string | null,
+    instructions?: string | null,
+    isDirectory?: boolean | null,
+    isManuallyManaged?: boolean | null,
+    loginUrl?: string | null,
+    loginUrlVisible?: boolean | null,
+    logoUri?: string | null,
+    matchBatonRef?: {
+      appId?: string | null,
+      connectorId?: string | null,
+      externalId?: string | null
+    } | null | null,
+    monthlyCostUsd?: number | null,
+    parentAppId?: string | null,
+    revokeGrantSources?: boolean | null,
+    revokePolicyId?: string | null,
+    strictAccessEntitlementProvisioning?: boolean | null,
+    updatedAt?: string | null | null,
+    userCount?: string | null
+  } | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

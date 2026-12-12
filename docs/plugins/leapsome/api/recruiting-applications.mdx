@@ -1,0 +1,458 @@
+---
+title: "Leapsome API: Recruiting Applications"
+sidebarTitle: "Recruiting Applications"
+description: "Leapsome API reference for Recruiting Applications: 6 `leapsome.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Leapsome API reference](/plugins/leapsome/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## archive
+
+`recruitingApplications.archive`
+
+Archives an application as rejected (`rejectedByOrganization`) or withdrawn (`rejectedByCandidate`), with a reason from `/recruiting/archive-reasons`. Candidate emails from automations, such as rejection emails, are skipped unless `notifyCandidate` is true. Only open applications can be archived. Requires manage all candidates.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.leapsome.api.recruitingApplications.archive({ applicationId: '5e3aa7a21b70585ef48d01c5', type: 'rejectedByOrganization', reasonId: '5e3aa7a21b70585ef48d01cc' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `applicationId` | `string` | Yes | — |
+| `idempotencyKey` | `string` | No | Optional. One header of 1 to 255 printable ASCII characters without commas; use a new key for every logical request. A repeat of the same request with the same key, from the same API key and to the same endpoint, within 24 hours returns the first response without running the write again, after checking that the key can still reach the record. The same key with a different request (also another record on the same endpoint) returns 400 (`idempotencyKeyReused`); a repeat while the first request still runs returns 409 (`idempotencyKeyInProgress`). A failed request keeps nothing, so it can be retried with the same key; a request that never finished (for example during a deploy) frees the key after 5 minutes. A repeated candidate update returns the candidate as it is now, so no candidate data is stored with the key. |
+| `type` | `rejectedByOrganization \| rejectedByCandidate` | Yes | — |
+| `reasonId` | `string` | Yes | — |
+| `notes` | `string` | No | Required when the reason has `requiresNotes`. |
+| `notifyCandidate` | `boolean` | No | Sends the candidate emails of the automations this action triggers. Status updates to the job board an application came from are sent either way. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `__v2` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  candidateId?: string | null,
+  jobId?: string | null,
+  stage?: {
+    id?: string | null,
+    name?: string | null,
+    category?: string | null | null
+  } | null | null,
+  outcome?: string | null,
+  source?: {
+    id?: string | null,
+    name?: string | null
+  } | null | null,
+  archiveReason?: {
+    id?: string | null | null,
+    name?: string | null | null,
+    type?: string | null
+  } | null | null,
+  hasResume?: boolean | null,
+  appliedAt?: string | null | null,
+  hiredAt?: string | null | null,
+  archivedAt?: string | null | null,
+  createdAt?: string | null | null,
+  updatedAt?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`recruitingApplications.create`
+
+Adds an application to a published job. The candidate with the same email is reused, otherwise a candidate is created. Send JSON, or multipart/form-data with an optional `resume` file (PDF, DOC or DOCX, max 25 MB). Candidate emails from automations are skipped unless `notifyCandidate` is true. When the email belongs to an existing candidate, the stored name is kept. Without `stageId`, the application starts in the job's first open stage. Requires manage all candidates ("Add candidates" alone is not enough, as in the app). The action is recorded as done by the user who created the API key, together with the key's name. A key keeps working after its creator leaves the company; delete the key in the integration settings to stop it. Writes to a candidate who is anonymized or whose erasure is running are refused with 400.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.leapsome.api.recruitingApplications.create({
+	jobId: '5e3aa7a21b70585ef48d01c9',
+	sourceId: '5e3aa7a21b70585ef48d01cf',
+	firstName: 'Morgan',
+	lastName: 'Reed',
+	email: 'morgan@example.test',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | Optional. One header of 1 to 255 printable ASCII characters without commas; use a new key for every logical request. A repeat of the same request with the same key, from the same API key and to the same endpoint, within 24 hours returns the first response without running the write again, after checking that the key can still reach the record. The same key with a different request (also another record on the same endpoint) returns 400 (`idempotencyKeyReused`); a repeat while the first request still runs returns 409 (`idempotencyKeyInProgress`). A failed request keeps nothing, so it can be retried with the same key; a request that never finished (for example during a deploy) frees the key after 5 minutes. A repeated candidate update returns the candidate as it is now, so no candidate data is stored with the key. |
+| `jobId` | `string` | Yes | — |
+| `sourceId` | `string` | Yes | A source from `/recruiting/sources`. |
+| `stageId` | `string` | No | Defaults to the job's first open stage. |
+| `firstName` | `string` | Yes | — |
+| `lastName` | `string` | Yes | — |
+| `email` | `string` | Yes | — |
+| `notifyCandidate` | `boolean` | No | Sends the candidate emails of the automations this action triggers. Status updates to the job board an application came from are sent either way. |
+| `resume` | `string \| object \| custom` | No | Optional résumé file. When present, the API receives multipart form data. |
+
+<AccordionGroup>
+<Accordion title="resume full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `__v2` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  applicationId?: string | null,
+  candidateId?: string | null,
+  isExistingCandidate?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`recruitingApplications.get`
+
+Get an application from the connected Leapsome workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.leapsome.api.recruitingApplications.get({ applicationId: '5e3aa7a21b70585ef48d01c5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `applicationId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `__v2` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  candidateId?: string | null,
+  jobId?: string | null,
+  stage?: {
+    id?: string | null,
+    name?: string | null,
+    category?: string | null | null
+  } | null | null,
+  outcome?: string | null,
+  source?: {
+    id?: string | null,
+    name?: string | null
+  } | null | null,
+  archiveReason?: {
+    id?: string | null | null,
+    name?: string | null | null,
+    type?: string | null
+  } | null | null,
+  hasResume?: boolean | null,
+  appliedAt?: string | null | null,
+  hiredAt?: string | null | null,
+  archivedAt?: string | null | null,
+  createdAt?: string | null | null,
+  updatedAt?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`recruitingApplications.list`
+
+Newest first, including hired and archived applications, and applications on archived jobs (they stay part of the candidate's history). Applications on confidential jobs are never returned. Requires view all candidates or manage all candidates.
+
+**Risk:** `read`
+
+```ts
+await corsair.leapsome.api.recruitingApplications.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string` | No | — |
+| `candidateId` | `string` | No | — |
+| `updatedAfter` | `string` | No | Only records changed at or after this time. ISO 8601 date-time with `Z` or an offset, for example `2026-11-30T09:00:00Z`. To sync, send the time your previous sync started, minus a few minutes: a write that was still saving while the previous sync read can carry an earlier time. Records changed in the overlap are returned again, and repeats are harmless. A candidate counts as changed when its own fields change; a new or moved application changes only the application. Deleted records are not reported. |
+| `page` | `number` | No | Page number, starting at 1, at most 1000. With the default page size of 100, a list reaches up to 100,000 records; use a larger pageSize or narrower filters beyond that. |
+| `pageSize` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `__v2` | `boolean \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  candidateId?: string | null,
+  jobId?: string | null,
+  stage?: {
+    id?: string | null,
+    name?: string | null,
+    category?: string | null | null
+  } | null | null,
+  outcome?: string | null,
+  source?: {
+    id?: string | null,
+    name?: string | null
+  } | null | null,
+  archiveReason?: {
+    id?: string | null | null,
+    name?: string | null | null,
+    type?: string | null
+  } | null | null,
+  hasResume?: boolean | null,
+  appliedAt?: string | null | null,
+  hiredAt?: string | null | null,
+  archivedAt?: string | null | null,
+  createdAt?: string | null | null,
+  updatedAt?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  totalCount?: number | null,
+  offset?: number | null,
+  limit?: number | null,
+  page?: number | null,
+  pageSize?: number | null,
+  hasMoreResults?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## move
+
+`recruitingApplications.move`
+
+Moves an active application to a stage of its job. Moving to the Hired stage marks it as hired; this does not create the employee. Use archive for rejected and withdrawn outcomes. Candidate emails from automations are skipped unless `notifyCandidate` is true. Requires manage all candidates.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.leapsome.api.recruitingApplications.move({ applicationId: '5e3aa7a21b70585ef48d01c5', stageId: '5e3aa7a21b70585ef48d01d0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `applicationId` | `string` | Yes | — |
+| `idempotencyKey` | `string` | No | Optional. One header of 1 to 255 printable ASCII characters without commas; use a new key for every logical request. A repeat of the same request with the same key, from the same API key and to the same endpoint, within 24 hours returns the first response without running the write again, after checking that the key can still reach the record. The same key with a different request (also another record on the same endpoint) returns 400 (`idempotencyKeyReused`); a repeat while the first request still runs returns 409 (`idempotencyKeyInProgress`). A failed request keeps nothing, so it can be retried with the same key; a request that never finished (for example during a deploy) frees the key after 5 minutes. A repeated candidate update returns the candidate as it is now, so no candidate data is stored with the key. |
+| `stageId` | `string` | Yes | — |
+| `notifyCandidate` | `boolean` | No | Sends the candidate emails of the automations this action triggers. Status updates to the job board an application came from are sent either way. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `__v2` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  candidateId?: string | null,
+  jobId?: string | null,
+  stage?: {
+    id?: string | null,
+    name?: string | null,
+    category?: string | null | null
+  } | null | null,
+  outcome?: string | null,
+  source?: {
+    id?: string | null,
+    name?: string | null
+  } | null | null,
+  archiveReason?: {
+    id?: string | null | null,
+    name?: string | null | null,
+    type?: string | null
+  } | null | null,
+  hasResume?: boolean | null,
+  appliedAt?: string | null | null,
+  hiredAt?: string | null | null,
+  archivedAt?: string | null | null,
+  createdAt?: string | null | null,
+  updatedAt?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## uploadResume
+
+`recruitingApplications.uploadResume`
+
+Adds a CV to an application that has none, also an archived one. An existing CV is never replaced. Requires manage all candidates.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.leapsome.api.recruitingApplications.uploadResume({
+	applicationId: '5e3aa7a21b70585ef48d01c5',
+	resume: { base64: 'JVBERi0xLjQKMSAwIG9iago8PCAvVHlwZSAvQ2F0YWxvZyAvUGFnZXMgMiAwIFIgPj4KZW5kb2JqCjIgMCBvYmoKPDwgL1R5cGUgL1BhZ2VzIC9LaWRzIFszIDAgUl0gL0NvdW50IDEgPj4KZW5kb2JqCjMgMCBvYmoKPDwgL1R5cGUgL1BhZ2UgL1BhcmVudCAyIDAgUiAvTWVkaWFCb3ggWzAgMCA2MTIgNzkyXSAvUmVzb3VyY2VzIDw8IC9Gb250IDw8IC9GMSA0IDAgUiA+PiA+PiAvQ29udGVudHMgNSAwIFIgPj4KZW5kb2JqCjQgMCBvYmoKPDwgL1R5cGUgL0ZvbnQgL1N1YnR5cGUgL1R5cGUxIC9CYXNlRm9udCAvSGVsdmV0aWNhID4+CmVuZG9iago1IDAgb2JqCjw8IC9MZW5ndGggNDUgPj4Kc3RyZWFtCkJUIC9GMSAxMiBUZiA3MiA3MjAgVGQgKFNhbXBsZSByZXN1bWUpIFRqIEVUCmVuZHN0cmVhbQplbmRvYmoKeHJlZgowIDYKMDAwMDAwMDAwMCA2NTUzNSBmIAowMDAwMDAwMDA5IDAwMDAwIG4gCjAwMDAwMDAwNTggMDAwMDAgbiAKMDAwMDAwMDExNSAwMDAwMCBuIAowMDAwMDAwMjQxIDAwMDAwIG4gCjAwMDAwMDAzMTEgMDAwMDAgbiAKdHJhaWxlcgo8PCAvU2l6ZSA2IC9Sb290IDEgMCBSID4+CnN0YXJ0eHJlZgo0MDUKJSVFT0YK', filename: 'sample-resume.pdf', contentType: 'application/pdf' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `applicationId` | `string` | Yes | — |
+| `idempotencyKey` | `string` | No | Optional. One header of 1 to 255 printable ASCII characters without commas; use a new key for every logical request. A repeat of the same request with the same key, from the same API key and to the same endpoint, within 24 hours returns the first response without running the write again, after checking that the key can still reach the record. The same key with a different request (also another record on the same endpoint) returns 400 (`idempotencyKeyReused`); a repeat while the first request still runs returns 409 (`idempotencyKeyInProgress`). A failed request keeps nothing, so it can be retried with the same key; a request that never finished (for example during a deploy) frees the key after 5 minutes. A repeated candidate update returns the candidate as it is now, so no candidate data is stored with the key. |
+| `resume` | `string \| object \| custom` | Yes | PDF, DOC or DOCX, max 25 MB |
+
+<AccordionGroup>
+<Accordion title="resume full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `__v2` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  candidateId?: string | null,
+  jobId?: string | null,
+  stage?: {
+    id?: string | null,
+    name?: string | null,
+    category?: string | null | null
+  } | null | null,
+  outcome?: string | null,
+  source?: {
+    id?: string | null,
+    name?: string | null
+  } | null | null,
+  archiveReason?: {
+    id?: string | null | null,
+    name?: string | null | null,
+    type?: string | null
+  } | null | null,
+  hasResume?: boolean | null,
+  appliedAt?: string | null | null,
+  hiredAt?: string | null | null,
+  archivedAt?: string | null | null,
+  createdAt?: string | null | null,
+  updatedAt?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

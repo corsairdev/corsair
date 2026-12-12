@@ -1,0 +1,259 @@
+---
+title: "CensusData API reference"
+sidebarTitle: "API"
+description: "API reference for the CensusData plugin in Corsair: every `censusdata.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Documentation
+
+### getSkill
+
+`documentation.getSkill`
+
+Returns the US_CENSUS_SKILL.md file contents defining the AI agent skill.
+
+**Risk:** `read`
+
+```ts
+await corsair.censusdata.api.documentation.getSkill({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `text` | `string` | Yes | The response body as text. |
+| `contentType` | `string \| null` | Yes | The content type CensusData answered with. |
+
+
+
+---
+
+## Queries
+
+### get
+
+`queries.get`
+
+Natural Language Query Endpoint (GET). Requires an existing CensusData API key. Check the provider’s signup availability before requesting new access.
+
+**Risk:** `read`
+
+```ts
+await corsair.censusdata.api.queries.get({ q: 'What was the population of Utah in 2022?' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `string` | Yes | The natural language query for Census data, e.g. 'Compare poverty rates in Utah and Idaho.' |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `error_details` | `string \| null \| null` | No | — |
+| `query` | `string \| null` | No | — |
+| `summary` | `string \| null` | No | — |
+| `raw_data` | `any[] \| null` | No | — |
+| `quota` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="quota full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### run
+
+`queries.run`
+
+Natural Language Query Endpoint (POST). Requires an existing CensusData API key. Check the provider’s signup availability before requesting new access.
+
+**Risk:** `read`
+
+```ts
+await corsair.censusdata.api.queries.run({ query: 'What was the population of Utah in 2022?' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `error_details` | `string \| null \| null` | No | — |
+| `query` | `string \| null` | No | — |
+| `summary` | `string \| null` | No | — |
+| `raw_data` | `any[] \| null` | No | — |
+| `quota` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="quota full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Service
+
+### getHealth
+
+`service.getHealth`
+
+Simple health check endpoint to verify the API and keys are loaded.
+
+**Risk:** `read`
+
+```ts
+await corsair.censusdata.api.service.getHealth({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `signups_open` | `boolean \| null` | No | — |
+
+
+
+---
+
+## Variables
+
+### explore
+
+`variables.explore`
+
+Search the live US Census Bureau metadata repository for variables matching a keyword or concept. Allows developers, AI agents, and web UI users to discover what is possible without enumerating all 28,000 variables.
+
+**Risk:** `read`
+
+```ts
+await corsair.censusdata.api.variables.explore({ keyword: 'population' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `keyword` | `string` | Yes | Topic keyword to search across all 28,000+ Census variables (e.g. 'veterans', 'internet', 'rent', 'disability') |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `keyword` | `string \| null` | No | — |
+| `total_found` | `number \| null` | No | — |
+| `variables` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="variables full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  label?: string | null,
+  description?: string | null,
+  concept?: string | null,
+  table?: string | null,
+  suggested_query?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`variables.list`
+
+List variable codes from a selected Census dataset and filter by table or keyword.
+
+**Risk:** `read`
+
+```ts
+await corsair.censusdata.api.variables.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `endpoint` | `profile \| subject \| curated` | No | Dataset endpoint: 'profile' (DP tables), 'subject' (S tables), or 'curated' |
+| `category` | `string` | No | Optional table ID filter (e.g. 'DP02', 'S08', 'S17') |
+| `search` | `string` | No | Optional keyword search filter |
+| `limit` | `number` | No | Max results to return (default 300, max 1000) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total_matches` | `number \| null` | No | — |
+| `variables` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="variables full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  label?: string | null,
+  description?: string | null,
+  concept?: string | null,
+  table?: string | null,
+  suggested_query?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

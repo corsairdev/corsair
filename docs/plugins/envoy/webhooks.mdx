@@ -1,0 +1,1147 @@
+---
+title: "Envoy webhooks"
+sidebarTitle: "Webhooks"
+description: "Envoy incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+---
+
+The Envoy plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/envoy/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `events`
+  - `deskSignIn` (`events.deskSignIn`)
+  - `employeeEntryBlacklistDeny` (`events.employeeEntryBlacklistDeny`)
+  - `employeeEntryBlacklistReview` (`events.employeeEntryBlacklistReview`)
+  - `employeeEntrySignIn` (`events.employeeEntrySignIn`)
+  - `employeeEntrySignOut` (`events.employeeEntrySignOut`)
+  - `employeeInviteCreated` (`events.employeeInviteCreated`)
+  - `employeeInviteUpdated` (`events.employeeInviteUpdated`)
+  - `employeeUpcomingVisit` (`events.employeeUpcomingVisit`)
+  - `entryBlacklistDeny` (`events.entryBlacklistDeny`)
+  - `entryBlacklistReview` (`events.entryBlacklistReview`)
+  - `entryManuallyUpdated` (`events.entryManuallyUpdated`)
+  - `entrySignIn` (`events.entrySignIn`)
+  - `entrySignOut` (`events.entrySignOut`)
+  - `inviteCreated` (`events.inviteCreated`)
+  - `inviteRemoved` (`events.inviteRemoved`)
+  - `inviteUpdated` (`events.inviteUpdated`)
+  - `locationCapacityUpdated` (`events.locationCapacityUpdated`)
+  - `qrCodeSent` (`events.qrCodeSent`)
+  - `ticketCreated` (`events.ticketCreated`)
+  - `upcomingVisit` (`events.upcomingVisit`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // A refusal (bad signature) carries no status and answers 400; a handler
+    // that threw comes back with 500, so the sender retries it.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Events
+
+### Desk Sign In
+
+`events.deskSignIn`
+
+**Payload:** `unknown`
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: desk_sign_in,
+  meta: {
+    location?: {
+      id: string | number
+    } | null,
+    company?: {
+      id: string | number
+    } | null
+  },
+  payload: {
+    id?: string | number | null,
+    type?: string | null,
+    desk_id?: string | number | null,
+    entry_id?: string | number | null,
+    reservation_id?: string | number | null,
+    location_id?: string | number | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+envoy({
+    webhookHooks: {
+        events: {
+            deskSignIn: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Employee Entry Blacklist Deny
+
+`events.employeeEntryBlacklistDeny`
+
+**Payload:** `unknown`
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: employee_entry_blacklist_deny,
+  meta: {
+    location?: {
+      id: string | number
+    } | null,
+    company?: {
+      id: string | number
+    } | null
+  },
+  payload: {
+    id?: string | number | null,
+    type?: string | null,
+    desk_id?: string | number | null,
+    entry_id?: string | number | null,
+    reservation_id?: string | number | null,
+    location_id?: string | number | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+envoy({
+    webhookHooks: {
+        events: {
+            employeeEntryBlacklistDeny: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Employee Entry Blacklist Review
+
+`events.employeeEntryBlacklistReview`
+
+**Payload:** `unknown`
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: employee_entry_blacklist_review,
+  meta: {
+    location?: {
+      id: string | number
+    } | null,
+    company?: {
+      id: string | number
+    } | null
+  },
+  payload: {
+    id?: string | number | null,
+    type?: string | null,
+    desk_id?: string | number | null,
+    entry_id?: string | number | null,
+    reservation_id?: string | number | null,
+    location_id?: string | number | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+envoy({
+    webhookHooks: {
+        events: {
+            employeeEntryBlacklistReview: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Employee Entry Sign In
+
+`events.employeeEntrySignIn`
+
+**Payload:** `unknown`
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: employee_entry_sign_in,
+  meta: {
+    location?: {
+      id: string | number
+    } | null,
+    company?: {
+      id: string | number
+    } | null
+  },
+  payload: {
+    id?: string | number | null,
+    type?: string | null,
+    desk_id?: string | number | null,
+    entry_id?: string | number | null,
+    reservation_id?: string | number | null,
+    location_id?: string | number | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+envoy({
+    webhookHooks: {
+        events: {
+            employeeEntrySignIn: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Employee Entry Sign Out
+
+`events.employeeEntrySignOut`
+
+**Payload:** `unknown`
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: employee_entry_sign_out,
+  meta: {
+    location?: {
+      id: string | number
+    } | null,
+    company?: {
+      id: string | number
+    } | null
+  },
+  payload: {
+    id?: string | number | null,
+    type?: string | null,
+    desk_id?: string | number | null,
+    entry_id?: string | number | null,
+    reservation_id?: string | number | null,
+    location_id?: string | number | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+envoy({
+    webhookHooks: {
+        events: {
+            employeeEntrySignOut: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Employee Invite Created
+
+`events.employeeInviteCreated`
+
+**Payload:** `unknown`
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: employee_invite_created,
+  meta: {
+    location?: {
+      id: string | number
+    } | null,
+    company?: {
+      id: string | number
+    } | null
+  },
+  payload: {
+    id?: string | number | null,
+    type?: string | null,
+    desk_id?: string | number | null,
+    entry_id?: string | number | null,
+    reservation_id?: string | number | null,
+    location_id?: string | number | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+envoy({
+    webhookHooks: {
+        events: {
+            employeeInviteCreated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Employee Invite Updated
+
+`events.employeeInviteUpdated`
+
+**Payload:** `unknown`
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: employee_invite_updated,
+  meta: {
+    location?: {
+      id: string | number
+    } | null,
+    company?: {
+      id: string | number
+    } | null
+  },
+  payload: {
+    id?: string | number | null,
+    type?: string | null,
+    desk_id?: string | number | null,
+    entry_id?: string | number | null,
+    reservation_id?: string | number | null,
+    location_id?: string | number | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+envoy({
+    webhookHooks: {
+        events: {
+            employeeInviteUpdated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Employee Upcoming Visit
+
+`events.employeeUpcomingVisit`
+
+**Payload:** `unknown`
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: employee_upcoming_visit,
+  meta: {
+    location?: {
+      id: string | number
+    } | null,
+    company?: {
+      id: string | number
+    } | null
+  },
+  payload: {
+    id?: string | number | null,
+    type?: string | null,
+    desk_id?: string | number | null,
+    entry_id?: string | number | null,
+    reservation_id?: string | number | null,
+    location_id?: string | number | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+envoy({
+    webhookHooks: {
+        events: {
+            employeeUpcomingVisit: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Entry Blacklist Deny
+
+`events.entryBlacklistDeny`
+
+**Payload:** `unknown`
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: entry_blacklist_deny,
+  meta: {
+    location?: {
+      id: string | number
+    } | null,
+    company?: {
+      id: string | number
+    } | null
+  },
+  payload: {
+    id?: string | number | null,
+    type?: string | null,
+    desk_id?: string | number | null,
+    entry_id?: string | number | null,
+    reservation_id?: string | number | null,
+    location_id?: string | number | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+envoy({
+    webhookHooks: {
+        events: {
+            entryBlacklistDeny: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Entry Blacklist Review
+
+`events.entryBlacklistReview`
+
+**Payload:** `unknown`
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: entry_blacklist_review,
+  meta: {
+    location?: {
+      id: string | number
+    } | null,
+    company?: {
+      id: string | number
+    } | null
+  },
+  payload: {
+    id?: string | number | null,
+    type?: string | null,
+    desk_id?: string | number | null,
+    entry_id?: string | number | null,
+    reservation_id?: string | number | null,
+    location_id?: string | number | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+envoy({
+    webhookHooks: {
+        events: {
+            entryBlacklistReview: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Entry Manually Updated
+
+`events.entryManuallyUpdated`
+
+**Payload:** `unknown`
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: entry_manually_updated,
+  meta: {
+    location?: {
+      id: string | number
+    } | null,
+    company?: {
+      id: string | number
+    } | null
+  },
+  payload: {
+    id?: string | number | null,
+    type?: string | null,
+    desk_id?: string | number | null,
+    entry_id?: string | number | null,
+    reservation_id?: string | number | null,
+    location_id?: string | number | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+envoy({
+    webhookHooks: {
+        events: {
+            entryManuallyUpdated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Entry Sign In
+
+`events.entrySignIn`
+
+**Payload:** `unknown`
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: entry_sign_in,
+  meta: {
+    location?: {
+      id: string | number
+    } | null,
+    company?: {
+      id: string | number
+    } | null
+  },
+  payload: {
+    id?: string | number | null,
+    type?: string | null,
+    desk_id?: string | number | null,
+    entry_id?: string | number | null,
+    reservation_id?: string | number | null,
+    location_id?: string | number | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+envoy({
+    webhookHooks: {
+        events: {
+            entrySignIn: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Entry Sign Out
+
+`events.entrySignOut`
+
+**Payload:** `unknown`
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: entry_sign_out,
+  meta: {
+    location?: {
+      id: string | number
+    } | null,
+    company?: {
+      id: string | number
+    } | null
+  },
+  payload: {
+    id?: string | number | null,
+    type?: string | null,
+    desk_id?: string | number | null,
+    entry_id?: string | number | null,
+    reservation_id?: string | number | null,
+    location_id?: string | number | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+envoy({
+    webhookHooks: {
+        events: {
+            entrySignOut: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Invite Created
+
+`events.inviteCreated`
+
+**Payload:** `unknown`
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: invite_created,
+  meta: {
+    location?: {
+      id: string | number
+    } | null,
+    company?: {
+      id: string | number
+    } | null
+  },
+  payload: {
+    id?: string | number | null,
+    type?: string | null,
+    desk_id?: string | number | null,
+    entry_id?: string | number | null,
+    reservation_id?: string | number | null,
+    location_id?: string | number | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+envoy({
+    webhookHooks: {
+        events: {
+            inviteCreated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Invite Removed
+
+`events.inviteRemoved`
+
+**Payload:** `unknown`
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: invite_removed,
+  meta: {
+    location?: {
+      id: string | number
+    } | null,
+    company?: {
+      id: string | number
+    } | null
+  },
+  payload: {
+    id?: string | number | null,
+    type?: string | null,
+    desk_id?: string | number | null,
+    entry_id?: string | number | null,
+    reservation_id?: string | number | null,
+    location_id?: string | number | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+envoy({
+    webhookHooks: {
+        events: {
+            inviteRemoved: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Invite Updated
+
+`events.inviteUpdated`
+
+**Payload:** `unknown`
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: invite_updated,
+  meta: {
+    location?: {
+      id: string | number
+    } | null,
+    company?: {
+      id: string | number
+    } | null
+  },
+  payload: {
+    id?: string | number | null,
+    type?: string | null,
+    desk_id?: string | number | null,
+    entry_id?: string | number | null,
+    reservation_id?: string | number | null,
+    location_id?: string | number | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+envoy({
+    webhookHooks: {
+        events: {
+            inviteUpdated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Location Capacity Updated
+
+`events.locationCapacityUpdated`
+
+**Payload:** `unknown`
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: location_capacity_updated,
+  meta: {
+    location?: {
+      id: string | number
+    } | null,
+    company?: {
+      id: string | number
+    } | null
+  },
+  payload: {
+    id?: string | number | null,
+    type?: string | null,
+    desk_id?: string | number | null,
+    entry_id?: string | number | null,
+    reservation_id?: string | number | null,
+    location_id?: string | number | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+envoy({
+    webhookHooks: {
+        events: {
+            locationCapacityUpdated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Qr Code Sent
+
+`events.qrCodeSent`
+
+**Payload:** `unknown`
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: qr_code_sent,
+  meta: {
+    location?: {
+      id: string | number
+    } | null,
+    company?: {
+      id: string | number
+    } | null
+  },
+  payload: {
+    id?: string | number | null,
+    type?: string | null,
+    desk_id?: string | number | null,
+    entry_id?: string | number | null,
+    reservation_id?: string | number | null,
+    location_id?: string | number | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+envoy({
+    webhookHooks: {
+        events: {
+            qrCodeSent: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Ticket Created
+
+`events.ticketCreated`
+
+**Payload:** `unknown`
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: ticket_created,
+  meta: {
+    location?: {
+      id: string | number
+    } | null,
+    company?: {
+      id: string | number
+    } | null
+  },
+  payload: {
+    id?: string | number | null,
+    type?: string | null,
+    desk_id?: string | number | null,
+    entry_id?: string | number | null,
+    reservation_id?: string | number | null,
+    location_id?: string | number | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+envoy({
+    webhookHooks: {
+        events: {
+            ticketCreated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Upcoming Visit
+
+`events.upcomingVisit`
+
+**Payload:** `unknown`
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: upcoming_visit,
+  meta: {
+    location?: {
+      id: string | number
+    } | null,
+    company?: {
+      id: string | number
+    } | null
+  },
+  payload: {
+    id?: string | number | null,
+    type?: string | null,
+    desk_id?: string | number | null,
+    entry_id?: string | number | null,
+    reservation_id?: string | number | null,
+    location_id?: string | number | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+envoy({
+    webhookHooks: {
+        events: {
+            upcomingVisit: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---

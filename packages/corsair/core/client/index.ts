@@ -717,6 +717,9 @@ export function buildCorsairClient<
 				: {}),
 			// Include tenantId in context for keyBuilder and webhook hooks
 			tenantId: effectiveTenantId,
+			// A scoped call can still have tenantId 'default'. Only expose the
+			// selection signal, since the ref itself may be an email address.
+			hasExplicitAccount: Boolean(accountScope(plugin.id)?.ref),
 			...(internalConfig?.encryptDataAtRest
 				? { encryptDataAtRest: true, kek }
 				: {}),

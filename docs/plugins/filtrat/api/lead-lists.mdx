@@ -1,0 +1,660 @@
+---
+title: "Filtrat API: Lead Lists"
+sidebarTitle: "Lead Lists"
+description: "Filtrat API reference for Lead Lists: 11 `filtrat.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Filtrat API reference](/plugins/filtrat/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addLeads
+
+`leadLists.addLeads`
+
+Adds leads to the list. Leads already in it are skipped. Rate limit: 30 requests a minute.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.filtrat.api.leadLists.addLeads({
+	list_id: '571b69bd-90e1-4373-ac5e-5d9f6ff18d56',
+	leads: [{}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_id` | `string` | Yes | The lead list's ID. |
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+| `leads` | `object[]` | Yes | The leads to add (1 to 5,000). Each needs a name; leads already in the list are skipped. |
+
+<AccordionGroup>
+<Accordion title="leads full type">
+
+```text
+{
+  first_name?: string,
+  last_name?: string,
+  name?: string | null,
+  title?: string,
+  company?: string,
+  company_url?: string,
+  company_domain?: string,
+  company_website?: string,
+  company_employee_count_range?: string,
+  company_headquarters?: string,
+  company_industry?: string,
+  linkedin_url?: string,
+  sales_nav_url?: string,
+  location?: string,
+  avatar_url?: string,
+  headline?: string,
+  recently_hired?: boolean,
+  shared_connections_count?: number,
+  is_open_profile?: boolean | null,
+  network_distance?: string | null,
+  is_premium?: boolean | null,
+  follower_count?: number | null,
+  connections_count?: number | null,
+  work_experience?: {
+  }[] | null,
+  source?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appended` | `number \| null` | No | Leads added to the list. |
+| `skipped_dupes` | `number \| null` | No | Leads skipped because they're already in the list or repeated in the request. |
+| `skipped_no_name` | `number \| null` | No | Leads skipped because they had no name. |
+| `no_domain` | `number \| null` | No | Of the leads added, those with no company domain found (their email can't be searched for). |
+| `total_leads` | `number \| null` | No | Leads in the list after adding. |
+| `appended_ids` | `string[] \| null` | No | IDs of the leads added. |
+
+
+
+---
+
+## create
+
+`leadLists.create`
+
+Create a lead list in the selected Filtrat workspace.
+
+**Risk:** `write`
+
+```ts
+await corsair.filtrat.api.leadLists.create({ name: 'Acme prospects' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+| `name` | `string` | Yes | The list's name (1 to 500 characters). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The lead list's ID. |
+| `name` | `string \| null` | No | The list's name. |
+| `total_leads` | `number \| null` | No | Leads in the list. |
+| `leads_with_domain` | `number \| null` | No | Leads with a company domain, so their email can be searched for. |
+| `leads_without_domain` | `number \| null` | No | Leads without a company domain. |
+| `email_find_status` | `string \| null` | No | Email finding for the list: `idle` (never run), `running` or `completed`. |
+| `emails_found` | `number \| null` | No | Leads with an email found. |
+| `emails_not_found` | `number \| null` | No | Leads searched with no email found. |
+| `emails_processed` | `number \| null` | No | Leads searched so far: `emails_found` plus `emails_not_found`. |
+| `bulk_finder_job_id` | `string \| null \| null` | No | The list's latest email finding job (`GET /bulk-finder/jobs/{job_id}`); null when emails were never searched for. |
+| `credits_charged` | `number \| null` | No | Credits charged for email finding on this list, all runs included. |
+| `source_company_list_id` | `string \| null \| null` | No | The company list the leads were found at, for a list created from `Find decision-makers`; null otherwise. |
+| `created_at` | `string \| null` | No | When the list was created (ISO 8601, UTC). |
+| `updated_at` | `string \| null` | No | When the list last changed (ISO 8601, UTC). |
+| `status_counts` | `object \| null` | No | Leads per email status; only on `GET /leads/lists/{list_id}`, null in the list of lists. |
+| `linkedin_account_id` | `string \| null \| null` | No | The connected LinkedIn account of the capture that created the list; null for lists created otherwise. |
+| `capture_job_id` | `string \| null \| null` | No | The latest capture that saved into this list (`GET /capture-jobs/{job_id}`); null when none. |
+| `workspace_id` | `string \| null \| null` | No | Workspace (client) it belongs to; null: the account's default workspace. Shown in the All clients view (`workspace=all`). |
+| `auto_score` | `any[] \| null \| null` | No | ICPs every new lead on the list is scored with automatically ([&#123;icp_id, scope&#125;]); null when off. Set with PUT /lists/&#123;list_id&#125;/auto-score. |
+
+<AccordionGroup>
+<Accordion title="status_counts full type">
+
+```text
+{
+  found?: number | null,
+  not_found?: number | null,
+  skipped?: number | null,
+  skipped_no_domain?: number | null,
+  catchall?: number | null,
+  pending?: number | null,
+  find_eligible?: number | null,
+  catchall_unverified?: number | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`leadLists.delete`
+
+Deletes the list and its leads.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.filtrat.api.leadLists.delete({ list_id: '571b69bd-90e1-4373-ac5e-5d9f6ff18d56' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_id` | `string` | Yes | The lead list's ID. |
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Filtrat accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteLeads
+
+`leadLists.deleteLeads`
+
+Removes the given leads from the list.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.filtrat.api.leadLists.deleteLeads({
+	list_id: '571b69bd-90e1-4373-ac5e-5d9f6ff18d56',
+	lead_ids: ['e7735f66-d86a-55a3-b83c-d59ace8da4e7'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_id` | `string` | Yes | The lead list's ID. |
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+| `lead_ids` | `string[]` | Yes | IDs of the leads to remove (1 to 500). IDs not in the list are ignored. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `removed` | `number \| null` | No | Leads removed. |
+| `remaining` | `number \| null` | No | Leads left in the list. |
+
+
+
+---
+
+## exportCsv
+
+`leadLists.exportCsv`
+
+The list's leads as a CSV, with the columns the app exports (readable names and values). Pass `format=legacy` for the earlier snake_case columns with stored values (`first_name`, `found_email`, `email_status`: `found` / `not_found`, `catch_all`, ...).
+
+**Risk:** `read`
+
+```ts
+await corsair.filtrat.api.leadLists.exportCsv({ list_id: '571b69bd-90e1-4373-ac5e-5d9f6ff18d56' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_id` | `string` | Yes | The lead list's ID. |
+| `status` | `string \| null` | No | Only leads with this `email_status`, e.g. `found`; empty for every lead. |
+| `lead_ids` | `string \| null` | No | Only these leads: comma-separated lead IDs. |
+| `filters` | `string \| null` | No | JSON filter state, same as the leads endpoint |
+| `format` | `standard \| legacy` | No | `standard` (default): readable column names and values, as the app exports them ("First Name", "Email Status": Found / Not found, "Catch-All": Yes). `legacy`: the earlier columns with stored values, for integrations built on them: `first_name`, `last_name`, `title`, `company`, `company_domain`, `company_industry`, `company_specialties`, `company_description`, `company_headquarters`, `company_employee_count_range`, `company_founded`, `company_website`, `company_linkedin_url`, `company_sn_url`, `linkedin_url`, `sales_nav_url`, `avatar_url`, `location`, `found_email`, `email_status` (`found`, `not_found`, `pending`, ...), `email_confidence`, `email_pattern`, `mx_provider`, `catch_all` (`True` or empty), `recently_hired` (`True` or empty), `shared_connections`, `source` (e.g. `sales_navigator`), `headline`, `is_open_profile` (`Open` / `Closed`), `network_distance`, `is_premium` (`Yes` / `No`), `follower_count`, `connections_count`, `outreach_first_line`, `outreach_classification`. |
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## findEmails
+
+`leadLists.findEmails`
+
+Finds emails for the list's leads that don't have one (or only `lead_ids`). Runs in the background; poll `find-emails/status`. 20 credits per email found (25 with catch-all resolution). Rate limit: 5 requests a minute.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.filtrat.api.leadLists.findEmails({
+	list_id: '571b69bd-90e1-4373-ac5e-5d9f6ff18d56',
+	data: { resolve_catchall: false },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_id` | `string` | Yes | The lead list's ID. |
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lead_ids?: string[] | null,
+  resolve_catchall?: boolean
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `queued` | `number \| null` | No | Leads queued for an email search. |
+| `skipped_no_domain` | `number \| null` | No | Leads left out because they have no company domain. |
+| `bulk_finder_job_id` | `string \| null` | No | The email finding job (`GET /bulk-finder/jobs/{job_id}`); empty while the job is still being set up. |
+
+
+
+---
+
+## get
+
+`leadLists.get`
+
+Get a lead list in the selected Filtrat workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.filtrat.api.leadLists.get({ list_id: '571b69bd-90e1-4373-ac5e-5d9f6ff18d56' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_id` | `string` | Yes | The lead list's ID. |
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The lead list's ID. |
+| `name` | `string \| null` | No | The list's name. |
+| `total_leads` | `number \| null` | No | Leads in the list. |
+| `leads_with_domain` | `number \| null` | No | Leads with a company domain, so their email can be searched for. |
+| `leads_without_domain` | `number \| null` | No | Leads without a company domain. |
+| `email_find_status` | `string \| null` | No | Email finding for the list: `idle` (never run), `running` or `completed`. |
+| `emails_found` | `number \| null` | No | Leads with an email found. |
+| `emails_not_found` | `number \| null` | No | Leads searched with no email found. |
+| `emails_processed` | `number \| null` | No | Leads searched so far: `emails_found` plus `emails_not_found`. |
+| `bulk_finder_job_id` | `string \| null \| null` | No | The list's latest email finding job (`GET /bulk-finder/jobs/{job_id}`); null when emails were never searched for. |
+| `credits_charged` | `number \| null` | No | Credits charged for email finding on this list, all runs included. |
+| `source_company_list_id` | `string \| null \| null` | No | The company list the leads were found at, for a list created from `Find decision-makers`; null otherwise. |
+| `created_at` | `string \| null` | No | When the list was created (ISO 8601, UTC). |
+| `updated_at` | `string \| null` | No | When the list last changed (ISO 8601, UTC). |
+| `status_counts` | `object \| null` | No | Leads per email status; only on `GET /leads/lists/{list_id}`, null in the list of lists. |
+| `linkedin_account_id` | `string \| null \| null` | No | The connected LinkedIn account of the capture that created the list; null for lists created otherwise. |
+| `capture_job_id` | `string \| null \| null` | No | The latest capture that saved into this list (`GET /capture-jobs/{job_id}`); null when none. |
+| `workspace_id` | `string \| null \| null` | No | Workspace (client) it belongs to; null: the account's default workspace. Shown in the All clients view (`workspace=all`). |
+| `auto_score` | `any[] \| null \| null` | No | ICPs every new lead on the list is scored with automatically ([&#123;icp_id, scope&#125;]); null when off. Set with PUT /lists/&#123;list_id&#125;/auto-score. |
+
+<AccordionGroup>
+<Accordion title="status_counts full type">
+
+```text
+{
+  found?: number | null,
+  not_found?: number | null,
+  skipped?: number | null,
+  skipped_no_domain?: number | null,
+  catchall?: number | null,
+  pending?: number | null,
+  find_eligible?: number | null,
+  catchall_unverified?: number | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getFindEmails
+
+`leadLists.getFindEmails`
+
+Progress of the list's email finding: done, found, not found.
+
+**Risk:** `read`
+
+```ts
+await corsair.filtrat.api.leadLists.getFindEmails({ list_id: '571b69bd-90e1-4373-ac5e-5d9f6ff18d56' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_id` | `string` | Yes | The lead list's ID. |
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email_find_status` | `string \| null` | No | `idle` (never run), `running` or `completed`. |
+| `emails_found` | `number \| null` | No | Leads with an email found. |
+| `emails_not_found` | `number \| null` | No | Leads searched with no email found. |
+| `emails_processed` | `number \| null` | No | Leads searched so far: `emails_found` plus `emails_not_found`. |
+| `total_eligible` | `number \| null` | No | Leads with a company domain, whose email can be searched for. |
+| `bulk_finder_job_id` | `string \| null \| null` | No | The list's latest email finding job (`GET /bulk-finder/jobs/{job_id}`); null when emails were never searched for. |
+| `running` | `boolean \| null` | No | Whether email finding is still running. |
+| `credits_charged` | `number \| null` | No | Credits charged for email finding on this list, all runs included. |
+
+
+
+---
+
+## list
+
+`leadLists.list`
+
+Your lead lists with their lead and email counts.
+
+**Risk:** `read`
+
+```ts
+await corsair.filtrat.api.leadLists.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lists` | `object[] \| null` | No | Your lead lists, most recently updated first. |
+| `total` | `number \| null` | No | How many lead lists you have. |
+
+<AccordionGroup>
+<Accordion title="lists full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  total_leads?: number | null,
+  leads_with_domain?: number | null,
+  leads_without_domain?: number | null,
+  email_find_status?: string | null,
+  emails_found?: number | null,
+  emails_not_found?: number | null,
+  emails_processed?: number | null,
+  bulk_finder_job_id?: string | null | null,
+  credits_charged?: number | null,
+  source_company_list_id?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  status_counts?: {
+    found?: number | null,
+    not_found?: number | null,
+    skipped?: number | null,
+    skipped_no_domain?: number | null,
+    catchall?: number | null,
+    pending?: number | null,
+    find_eligible?: number | null,
+    catchall_unverified?: number | null
+  } | null | null,
+  linkedin_account_id?: string | null | null,
+  capture_job_id?: string | null | null,
+  workspace_id?: string | null | null,
+  auto_score?: any[] | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listLeads
+
+`leadLists.listLeads`
+
+The list's leads, paginated, with their email, email status, company and ICP scores. `origins` says how each lead reached the list, newest first: the monitor, post, event or group (`kind`, `source_name`, `source_url`), the search `keywords`, the post (`post_url`, `post_text`, `posted_at`, `post_author`), how they engaged (`engagement`: posted, liked, commented, replied, reposted, attended, member) and their own `comment`.
+
+**Risk:** `read`
+
+```ts
+await corsair.filtrat.api.leadLists.listLeads({ list_id: '571b69bd-90e1-4373-ac5e-5d9f6ff18d56' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_id` | `string` | Yes | The lead list's ID. |
+| `offset` | `number` | No | How many leads to skip (default 0). |
+| `limit` | `number` | No | How many leads to return, 1 to 500 (default 100). |
+| `filter_status` | `string \| null` | No | Only leads with this `email_status`, e.g. `found` or `not_found`; `all` or empty for every lead. |
+| `sort_by` | `string \| null` | No | Sort by: `_name`, `_email`, `title`, `headline`, `location`, `company`, `domain`, `industry`, `headquarters`, `employees`, `sharedConnections`, `followers`, `connections`, `openProfile`, `premium`, `recentlyHired`, `networkDistance`, `status`, `mx`, `deliverability`, `catchall`, `source` or `founded`. Default: newest first. |
+| `sort_dir` | `string \| null` | No | `asc` or `desc` (default `desc`). |
+| `filters` | `string \| null` | No | JSON filter state (list_filters.LeadFiltersIn) |
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `leads` | `object[] \| null` | No | This page of leads. |
+| `total` | `number \| null` | No | Leads matching the filter, across all pages. |
+| `offset` | `number \| null` | No | The `offset` used. |
+| `limit` | `number \| null` | No | The `limit` used. |
+
+<AccordionGroup>
+<Accordion title="leads full type">
+
+```text
+{
+  id?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  title?: string | null,
+  company?: string | null,
+  company_domain?: string | null | null,
+  company_url?: string | null,
+  company_website?: string | null,
+  company_employee_count_range?: string | null,
+  company_headquarters?: string | null,
+  company_industry?: string | null,
+  linkedin_url?: string | null,
+  sales_nav_url?: string | null,
+  location?: string | null,
+  avatar_url?: string | null,
+  found_email?: string | null | null,
+  email_status?: string | null,
+  email_confidence?: number | null,
+  email_pattern_used?: string | null | null,
+  mx_provider?: string | null,
+  is_catchall?: boolean | null,
+  catchall_unverified?: boolean | null,
+  deliverability_index?: string | null,
+  email_risk?: string | null | null,
+  given_email?: string | null | null,
+  given_email_status?: string | null | null,
+  excluded_list_id?: string | null | null,
+  signal?: {
+  } | null | null,
+  origins?: {
+  }[] | null,
+  recently_hired?: boolean | null,
+  shared_connections_count?: number | null,
+  company_founded?: string | null,
+  company_specialties?: string | null,
+  company_description?: string | null,
+  source?: string | null,
+  is_open_profile?: boolean | null | null,
+  network_distance?: string | null | null,
+  headline?: string | null,
+  is_premium?: boolean | null | null,
+  follower_count?: number | null | null,
+  connections_count?: number | null | null,
+  work_experience?: {
+  }[] | null | null,
+  icp_scores?: {
+  } | null,
+  outreach_first_line?: string | null | null,
+  outreach_angle?: string | null | null,
+  outreach_pain_signal?: string | null | null,
+  outreach_classification?: string | null | null,
+  outreach_classification_reason?: string | null | null,
+  outreach_options?: {
+  }[] | null | null,
+  outreach_generated_at?: string | null | null,
+  outreach_persona_id?: string | null | null,
+  outreach_persona_name?: string | null | null,
+  outreach_status?: string | null | null,
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`leadLists.update`
+
+Rename a lead list in the selected Filtrat workspace.
+
+**Risk:** `write`
+
+```ts
+await corsair.filtrat.api.leadLists.update({ list_id: '571b69bd-90e1-4373-ac5e-5d9f6ff18d56', name: 'Acme prospects' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_id` | `string` | Yes | The lead list's ID. |
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+| `name` | `string` | Yes | The list's new name (1 to 500 characters). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The lead list's ID. |
+| `name` | `string \| null` | No | The list's name. |
+| `total_leads` | `number \| null` | No | Leads in the list. |
+| `leads_with_domain` | `number \| null` | No | Leads with a company domain, so their email can be searched for. |
+| `leads_without_domain` | `number \| null` | No | Leads without a company domain. |
+| `email_find_status` | `string \| null` | No | Email finding for the list: `idle` (never run), `running` or `completed`. |
+| `emails_found` | `number \| null` | No | Leads with an email found. |
+| `emails_not_found` | `number \| null` | No | Leads searched with no email found. |
+| `emails_processed` | `number \| null` | No | Leads searched so far: `emails_found` plus `emails_not_found`. |
+| `bulk_finder_job_id` | `string \| null \| null` | No | The list's latest email finding job (`GET /bulk-finder/jobs/{job_id}`); null when emails were never searched for. |
+| `credits_charged` | `number \| null` | No | Credits charged for email finding on this list, all runs included. |
+| `source_company_list_id` | `string \| null \| null` | No | The company list the leads were found at, for a list created from `Find decision-makers`; null otherwise. |
+| `created_at` | `string \| null` | No | When the list was created (ISO 8601, UTC). |
+| `updated_at` | `string \| null` | No | When the list last changed (ISO 8601, UTC). |
+| `status_counts` | `object \| null` | No | Leads per email status; only on `GET /leads/lists/{list_id}`, null in the list of lists. |
+| `linkedin_account_id` | `string \| null \| null` | No | The connected LinkedIn account of the capture that created the list; null for lists created otherwise. |
+| `capture_job_id` | `string \| null \| null` | No | The latest capture that saved into this list (`GET /capture-jobs/{job_id}`); null when none. |
+| `workspace_id` | `string \| null \| null` | No | Workspace (client) it belongs to; null: the account's default workspace. Shown in the All clients view (`workspace=all`). |
+| `auto_score` | `any[] \| null \| null` | No | ICPs every new lead on the list is scored with automatically ([&#123;icp_id, scope&#125;]); null when off. Set with PUT /lists/&#123;list_id&#125;/auto-score. |
+
+<AccordionGroup>
+<Accordion title="status_counts full type">
+
+```text
+{
+  found?: number | null,
+  not_found?: number | null,
+  skipped?: number | null,
+  skipped_no_domain?: number | null,
+  catchall?: number | null,
+  pending?: number | null,
+  find_eligible?: number | null,
+  catchall_unverified?: number | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

@@ -1,0 +1,258 @@
+---
+title: "Filtrat API: Exclusions"
+sidebarTitle: "Exclusions"
+description: "Filtrat API reference for Exclusions: 6 `filtrat.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Filtrat API reference](/plugins/filtrat/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## check
+
+`exclusions.check`
+
+Whether a domain, email, company name or LinkedIn URL is on one of your active lists.
+
+**Risk:** `read`
+
+```ts
+await corsair.filtrat.api.exclusions.check({ value: 'acme.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+| `value` | `string` | Yes | A domain, email, company name or LinkedIn URL to look up in your active lists. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## delete
+
+`exclusions.delete`
+
+Delete an exclusion list in the selected Filtrat workspace.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.filtrat.api.exclusions.delete({ list_id: '571b69bd-90e1-4373-ac5e-5d9f6ff18d56' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_id` | `string` | Yes | Exclusion list ID. |
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Filtrat accepted the call; it answered with no body. |
+
+
+
+---
+
+## list
+
+`exclusions.list`
+
+List exclusion lists in the selected Filtrat workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.filtrat.api.exclusions.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  file_name?: string | null,
+  active?: boolean | null,
+  status?: string | null,
+  error?: string | null | null,
+  domains?: number | null,
+  emails?: number | null,
+  names?: number | null,
+  linkedin?: number | null,
+  rows_read?: number | null,
+  rows_skipped?: number | null,
+  workspace_id?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listEntries
+
+`exclusions.listEntries`
+
+A page of the list's values, searchable.
+
+**Risk:** `read`
+
+```ts
+await corsair.filtrat.api.exclusions.listEntries({ list_id: '571b69bd-90e1-4373-ac5e-5d9f6ff18d56' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_id` | `string` | Yes | Exclusion list ID. |
+| `kind` | `string` | No | `domain` (default), `email`, `name` (company names) or `linkedin`. |
+| `q` | `string` | No | Find this exact value instead of listing all. |
+| `offset` | `number` | No | Values to skip (pages are 100 values). |
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## update
+
+`exclusions.update`
+
+Rename or switch on/off in the selected Filtrat workspace.
+
+**Risk:** `write`
+
+```ts
+await corsair.filtrat.api.exclusions.update({ list_id: '571b69bd-90e1-4373-ac5e-5d9f6ff18d56' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_id` | `string` | Yes | Exclusion list ID. |
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+| `name` | `string \| null` | No | New name for the list. |
+| `active` | `boolean \| null` | No | `true` to apply the list, `false` to switch it off without deleting it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Exclusion list ID. |
+| `name` | `string \| null` | No | The list's name. |
+| `file_name` | `string \| null` | No | Name of the uploaded file. |
+| `active` | `boolean \| null` | No | Whether the list applies: matching leads and companies are skipped by captures, email finding, scoring and exports while it is on. |
+| `status` | `string \| null` | No | `importing` while the file is read, `ready` when done, or `failed` (see `error`). |
+| `error` | `string \| null \| null` | No | Why the import failed; null otherwise. |
+| `domains` | `number \| null` | No | How many company domains the list holds. |
+| `emails` | `number \| null` | No | How many email addresses the list holds. |
+| `names` | `number \| null` | No | How many company names the list holds. |
+| `linkedin` | `number \| null` | No | How many LinkedIn profile and company page URLs the list holds. |
+| `rows_read` | `number \| null` | No | Rows read from the file so far. |
+| `rows_skipped` | `number \| null` | No | Rows with no domain, email, company name or LinkedIn URL to use. |
+| `workspace_id` | `string \| null \| null` | No | Workspace (client) it belongs to; null: the account's default workspace. Shown in the All clients view (`workspace=all`). |
+| `created_at` | `string \| null` | No | When the list was uploaded (ISO 8601, UTC). |
+| `updated_at` | `string \| null` | No | When the list last changed (ISO 8601, UTC). |
+
+
+
+---
+
+## upload
+
+`exclusions.upload`
+
+A CSV or XLSX of domains, emails, company names or LinkedIn URLs. Imported in the background; its values are stored encrypted and only ever used for your account.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.filtrat.api.exclusions.upload({
+	file: { base64: 'ZG9tYWluCmFjbWUuY29tCg==', filename: 'exclusions.csv', contentType: 'text/csv' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+| `file` | `string \| object \| custom` | Yes | CSV, TXT or XLSX file (up to 200 MB) of domains, emails, company names or LinkedIn URLs. |
+| `name` | `string` | No | Name for the list (default: the file name). |
+| `workspace_id` | `string \| null` | No | The workspace (client) it applies to; empty: every workspace |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Exclusion list ID. |
+| `name` | `string \| null` | No | The list's name. |
+| `file_name` | `string \| null` | No | Name of the uploaded file. |
+| `active` | `boolean \| null` | No | Whether the list applies: matching leads and companies are skipped by captures, email finding, scoring and exports while it is on. |
+| `status` | `string \| null` | No | `importing` while the file is read, `ready` when done, or `failed` (see `error`). |
+| `error` | `string \| null \| null` | No | Why the import failed; null otherwise. |
+| `domains` | `number \| null` | No | How many company domains the list holds. |
+| `emails` | `number \| null` | No | How many email addresses the list holds. |
+| `names` | `number \| null` | No | How many company names the list holds. |
+| `linkedin` | `number \| null` | No | How many LinkedIn profile and company page URLs the list holds. |
+| `rows_read` | `number \| null` | No | Rows read from the file so far. |
+| `rows_skipped` | `number \| null` | No | Rows with no domain, email, company name or LinkedIn URL to use. |
+| `workspace_id` | `string \| null \| null` | No | Workspace (client) it belongs to; null: the account's default workspace. Shown in the All clients view (`workspace=all`). |
+| `created_at` | `string \| null` | No | When the list was uploaded (ISO 8601, UTC). |
+| `updated_at` | `string \| null` | No | When the list last changed (ISO 8601, UTC). |
+
+
+
+---

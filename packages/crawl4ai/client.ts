@@ -96,14 +96,28 @@ export function normalizeServerUrl(raw: string | undefined): string {
 
 /** What a call needs from the endpoint context. */
 export type Crawl4aiCallContext = {
-	/** The server's API token or the Cloud API key. */
+	/** The server's API token, the Cloud API key, or Corsair's Cloud key from Hub. */
 	key: string;
-	options: { serverUrl?: string; key?: string };
+	options: { serverUrl?: string; key?: string; authType?: string };
 	keys?: {
 		get_api_key?: () => Promise<string | null | undefined>;
 		get_server_url?: () => Promise<string | null | undefined>;
 	};
 };
+
+const MANAGED_PRICING_SERVER_REFUSED =
+	"[crawl4ai] server.* operations call your own Crawl4AI server, so they can't run on Corsair's Crawl4AI Cloud key (authType 'managed_pricing'): use cloud.* operations, or connect with authType 'api_key', your server's token and its server_url";
+
+/**
+ * Under managed pricing the key is Corsair's Crawl4AI Cloud key, so only
+ * `cloud.*` runs: a `server.*` call is refused before anything is sent, and
+ * never goes to a server address.
+ */
+export function assertManagedPricingHost(operation: string | undefined): void {
+	if (operation?.startsWith('server.')) {
+		throw new Error(MANAGED_PRICING_SERVER_REFUSED);
+	}
+}
 
 /** The base URL for a `server.*` call: the serverUrl option, else the account's server_url. */
 export async function resolveServerUrl(
@@ -208,10 +222,19 @@ export async function makeCrawl4aiRequest(
 	if (!ctx.key) {
 		throw new AuthMissingError('crawl4ai', 'api_key');
 	}
-	const base =
-		options.host === 'server'
-			? await resolveServerUrl(ctx)
-			: await cloudUrlFor(ctx);
+	let base: string;
+	if (ctx.options?.authType === 'managed_pricing') {
+		// Corsair's key: the Cloud only, whatever server_url an account holds.
+		if (options.host === 'server') {
+			throw new Error(MANAGED_PRICING_SERVER_REFUSED);
+		}
+		base = CRAWL4AI_CLOUD_URL;
+	} else {
+		base =
+			options.host === 'server'
+				? await resolveServerUrl(ctx)
+				: await cloudUrlFor(ctx);
+	}
 	const config = {
 		BASE: base,
 		VERSION: '1',

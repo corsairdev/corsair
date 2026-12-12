@@ -1,0 +1,128 @@
+---
+title: "Humaans API: Time Away Periods"
+sidebarTitle: "Time Away Periods"
+description: "Humaans API reference for Time Away Periods: 1 `humaans.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Humaans API reference](/plugins/humaans/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`timeAwayPeriods.list`
+
+Returns a list of time away periods.
+
+**Risk:** `read`
+
+```ts
+await corsair.humaans.api.timeAwayPeriods.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `date` | `string` | No | Work out the period’s figures as of this date. Defaults to today. It also decides which period is current. allowance , totalAllowance and endingBalance cover the whole period, so date normally doesn’t change them. |
+| `isCurrentPeriod` | `boolean` | No | Return the current period only. |
+| `isFinalPeriod` | `boolean` | No | Return the final period only. |
+| `personId` | `string` | No | The person to filter queries by. |
+| `timeAwayTypeId` | `string` | No | If a time away type is specified, returns the periods for that type. If set to ‘all’, the response includes periods for all time away types. Defaults to pto type if no type is provided. |
+| `$limit` | `number` | No | Limit number of results. |
+| `$skip` | `number` | No | Skip the specified number of results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| null` | No | — |
+| `limit` | `number \| null` | No | — |
+| `skip` | `number \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  personId?: string | null,
+  startDate?: string | null,
+  endDate?: string | null,
+  usageEndDate?: string | null,
+  timeAwayAllocation?: {
+    id?: string | null,
+    personId?: string | null,
+    type?: string | null,
+    effectiveDate?: string | null,
+    timeAwayPolicyId?: string | null,
+    timeAwayPolicy?: {
+      id?: string | null,
+      companyId?: string | null,
+      name?: string | null,
+      timeAwayPolicyVersion?: {
+        id?: string | null,
+        bypassWorkingSchedule?: boolean | null,
+        bypassPublicHolidays?: boolean | null,
+        publicHolidayCalendarId?: string | null,
+        visibleBalances?: string[] | null,
+        rules?: {
+          timeAwayTypeId?: string | null,
+          limits?: {
+            yearlyAllowance?: number | null,
+            maxCarryOver?: number | null,
+            yearStart?: string | null,
+            yearStartType?: string | null,
+            isUnlimited?: boolean | null,
+            isProrated?: boolean | null,
+            maxBalance?: number | null,
+            preventNegativeBalance?: boolean | null,
+            maxNegativeBalance?: number | null,
+            usage?: string | null,
+            usagePeriod?: number | null,
+            carryOverUsagePeriod?: number | null,
+            roundingType?: string | null
+          } | null
+        }[] | null
+      } | null,
+      createdAt?: string | null,
+      updatedAt?: string | null
+    } | null,
+    createdAt?: string | null,
+    updatedAt?: string | null
+  } | null,
+  timeAwayTypeId?: string | null,
+  isCurrentPeriod?: boolean | null,
+  isFinalPeriod?: boolean | null,
+  hasAllocationChanged?: boolean | null,
+  isCarriedOverInFull?: boolean | null,
+  isProrated?: boolean | null,
+  accrued?: number | null,
+  allowance?: number | null,
+  fromPrevAccrualPeriod?: number | null,
+  fromPrevAccrualPeriodValidUntilDate?: string | null,
+  fromPrevAccrualPeriodExpired?: number | null,
+  carriedOver?: number | null,
+  carriedOverDate?: string | null,
+  carriedOverExpired?: number | null,
+  carryOverUsageEndDate?: string | null,
+  adjustments?: number | null,
+  adjustmentsUpcoming?: number | null,
+  used?: number | null,
+  pending?: number | null,
+  upcoming?: number | null,
+  upcomingPending?: number | null,
+  balance?: number | null,
+  endingBalance?: number | null,
+  totalAllowance?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

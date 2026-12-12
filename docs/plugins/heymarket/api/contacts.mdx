@@ -1,0 +1,1402 @@
+---
+title: "Heymarket API: Contacts"
+sidebarTitle: "Contacts"
+description: "Heymarket API reference for Contacts: 16 `heymarket.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Heymarket API reference](/plugins/heymarket/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## count
+
+`contacts.count`
+
+Get the count of all contacts from a team that would be returned with the query parameters provided.
+
+**Risk:** `read`
+
+```ts
+await corsair.heymarket.api.contacts.count({
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  archived?: boolean,
+  ascending?: boolean,
+  assigned?: number,
+  date?: string,
+  filter?: string,
+  filters?: Record<string, JsonValue>,
+  id?: number,
+  limit?: number,
+  order?: string,
+  page?: number,
+  parent_id?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `string`
+
+
+---
+
+## create
+
+`contacts.create`
+
+Create a new contact. At least one contact channel must be provided.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.heymarket.api.contacts.create({
+	body: {
+		contact_channels: [{ channel_type: 'phone', channel_id: '14155551234' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  avatar?: string,
+  custom?: Record<string, JsonValue>,
+  display_name?: string,
+  first?: string,
+  last?: string,
+  assignee_id?: number,
+  tags?: {
+    tag_id?: number
+  }[],
+  is_opted_out?: boolean,
+  email_suppressions?: number[],
+  contact_channels: {
+    channel_type: string,
+    channel_id: string,
+    channel_ids?: string[],
+    channel_handle?: string,
+    info_channel?: string
+  }[],
+  timezone?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  avatar?: string | null,
+  inbox_opt_outs?: {
+    inbox_id?: number | null,
+    set_from_contact?: boolean | null
+  }[] | null,
+  is_opted_out?: boolean | null,
+  global_opt_out?: boolean | null,
+  created?: string | null,
+  creator_id?: number | null,
+  custom?: Record<string, JsonValue> | null,
+  display_name?: string | null,
+  email?: string | null,
+  external_id?: string | null,
+  external_ref?: string | null,
+  first?: string | null,
+  id?: number | null,
+  inbox_id?: number | null,
+  last?: string | null,
+  note?: {
+    date?: string | null,
+    id?: string | null,
+    name?: string | null,
+    text?: string | null,
+    user_id?: number | null
+  }[] | null,
+  op?: string | null,
+  parent_id?: number | null,
+  phone?: string | null,
+  rev?: number | null,
+  shared?: boolean | null,
+  team_id?: number | null,
+  type?: string | null,
+  updated?: string | null,
+  assigned_user_id?: number | null,
+  tags?: any[] | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createMany
+
+`contacts.createMany`
+
+Bulk create or update contacts. Contacts with a `contact_id` will be updated; those without will be created. `is_opted_out` is applied only to contacts being created and ignored for contacts being updated; use `POST /v1/contact/set_status` to change opt-out status.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.heymarket.api.contacts.createMany({
+	body: {
+		contacts: [{
+			first: 'John',
+			last: 'Smith',
+			contact_channels: [{ channel_type: 'phone', channel_id: '14155551234' }],
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  contacts: (
+    {
+      avatar?: string,
+      custom?: Record<string, JsonValue>,
+      display_name?: string,
+      first?: string,
+      last?: string,
+      assignee_id?: number,
+      tags?: {
+        tag_id?: number
+      }[],
+      is_opted_out?: boolean,
+      email_suppressions?: number[],
+      contact_channels: {
+        channel_type: string,
+        channel_id: string,
+        channel_ids?: string[],
+        channel_handle?: string,
+        info_channel?: string
+      }[],
+      timezone?: string,
+      contact_id?: string
+    } | {
+      avatar?: string,
+      custom?: Record<string, JsonValue>,
+      display_name?: string,
+      first?: string,
+      last?: string,
+      assignee_id?: number,
+      tags?: {
+        tag_id?: number
+      }[],
+      is_opted_out?: boolean,
+      email_suppressions?: number[],
+      contact_channels?: {
+        channel_type: string,
+        channel_id: string,
+        channel_ids?: string[],
+        channel_handle?: string,
+        info_channel?: string
+      }[],
+      timezone?: string,
+      contact_id: string
+    }
+  )[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  contacts?: {
+    avatar?: string | null,
+    inbox_opt_outs?: {
+      inbox_id?: any | null,
+      set_from_contact?: any | null
+    }[] | null,
+    is_opted_out?: boolean | null,
+    global_opt_out?: boolean | null,
+    created?: string | null,
+    creator_id?: number | null,
+    custom?: Record<string, JsonValue> | null,
+    display_name?: string | null,
+    email?: string | null,
+    external_id?: string | null,
+    external_ref?: string | null,
+    first?: string | null,
+    id?: number | null,
+    inbox_id?: number | null,
+    last?: string | null,
+    note?: {
+      date?: any | null,
+      id?: any | null,
+      name?: any | null,
+      text?: any | null,
+      user_id?: any | null
+    }[] | null,
+    op?: string | null,
+    parent_id?: number | null,
+    phone?: string | null,
+    rev?: number | null,
+    shared?: boolean | null,
+    team_id?: number | null,
+    type?: string | null,
+    updated?: string | null,
+    assigned_user_id?: number | null,
+    tags?: any[] | null
+  }[] | null,
+  failed_contacts?: {
+    contact?: {
+      avatar?: string | null,
+      custom?: Record<string, JsonValue> | null,
+      display_name?: string | null,
+      first?: string | null,
+      last?: string | null,
+      assignee_id?: number | null,
+      tags?: any[] | null,
+      is_opted_out?: boolean | null,
+      email_suppressions?: any[] | null,
+      contact_channels?: any[] | null,
+      timezone?: string | null
+    } | null,
+    error?: string | null
+  }[] | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createPhone
+
+`contacts.createPhone`
+
+Create a contact in your team.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.heymarket.api.contacts.createPhone({
+	body: { phone: '12345678900' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  avatar?: string,
+  custom?: Record<string, JsonValue>,
+  display_name?: string,
+  email?: string,
+  first?: string,
+  last?: string,
+  phone: string,
+  external_id?: string,
+  type?: string,
+  timezone?: string,
+  assignee_id?: number,
+  tags?: {
+    tag_id?: number
+  }[],
+  is_opted_out?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  rev?: number | null,
+  uuid?: string | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createPhones
+
+`contacts.createPhones`
+
+Create contacts in batch, optionally overwriting any existing records. Any records that were unable to be created (or updated if overwrite = true) will be returned in the response body.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.heymarket.api.contacts.createPhones({
+	body: [{ phone: '12345678900' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `overwrite` | `boolean` | No | — |
+| `body` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  avatar?: string,
+  custom?: Record<string, JsonValue>,
+  display_name?: string,
+  email?: string,
+  first?: string,
+  last?: string,
+  phone: string,
+  external_id?: string,
+  type?: string,
+  timezone?: string,
+  assignee_id?: number,
+  tags?: {
+    tag_id?: number
+  }[],
+  is_opted_out?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  avatar?: string | null,
+  inbox_opt_outs?: {
+    inbox_id?: number | null,
+    set_from_contact?: boolean | null
+  }[] | null,
+  is_opted_out?: boolean | null,
+  global_opt_out?: boolean | null,
+  created?: string | null,
+  creator_id?: number | null,
+  custom?: Record<string, JsonValue> | null,
+  display_name?: string | null,
+  email?: string | null,
+  external_id?: string | null,
+  external_ref?: string | null,
+  first?: string | null,
+  id?: number | null,
+  inbox_id?: number | null,
+  last?: string | null,
+  note?: {
+    date?: string | null,
+    id?: string | null,
+    name?: string | null,
+    text?: string | null,
+    user_id?: number | null
+  }[] | null,
+  op?: string | null,
+  parent_id?: number | null,
+  phone?: string | null,
+  rev?: number | null,
+  shared?: boolean | null,
+  team_id?: number | null,
+  type?: string | null,
+  updated?: string | null,
+  assigned_user_id?: number | null,
+  tags?: any[] | null
+}[] | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`contacts.delete`
+
+Delete a contact by their UUID.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.heymarket.api.contacts.delete({ contactID: '122e4567-e89b-42d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactID` | `string` | Yes | — |
+
+
+
+**Output:** `string \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+string | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteById
+
+`contacts.deleteById`
+
+Delete a Contact by its ID.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.heymarket.api.contacts.deleteById({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output:** `string \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+string | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteMany
+
+`contacts.deleteMany`
+
+Bulk delete contacts by their IDs. Provide an `id` channel type in `contact_channels` with a list of contact UUIDs in `channel_ids`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.heymarket.api.contacts.deleteMany({
+	body: {
+		contact_channels: [{
+			channel_type: 'id',
+			channel_ids: ['122e4567-e89b-42d3-a456-426614174000'],
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  contact_channels: {
+    channel_type: id,
+    channel_ids: string[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `string \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+string | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`contacts.get`
+
+Retrieve a contact by their UUID.
+
+**Risk:** `read`
+
+```ts
+await corsair.heymarket.api.contacts.get({ contactID: '122e4567-e89b-42d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactID` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `avatar` | `string \| null` | No | — |
+| `inbox_opt_outs` | `object[] \| null` | No | — |
+| `is_opted_out` | `boolean \| null` | No | — |
+| `global_opt_out` | `boolean \| null` | No | — |
+| `created` | `string \| null` | No | — |
+| `creator_id` | `number \| null` | No | — |
+| `custom` | `Record<string, JsonValue> \| null` | No | — |
+| `display_name` | `string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `external_id` | `string \| null` | No | — |
+| `external_ref` | `string \| null` | No | — |
+| `first` | `string \| null` | No | — |
+| `id` | `number \| null` | No | — |
+| `inbox_id` | `number \| null` | No | — |
+| `last` | `string \| null` | No | — |
+| `note` | `object[] \| null` | No | — |
+| `op` | `string \| null` | No | — |
+| `parent_id` | `number \| null` | No | — |
+| `phone` | `string \| null` | No | — |
+| `rev` | `number \| null` | No | — |
+| `shared` | `boolean \| null` | No | — |
+| `team_id` | `number \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `updated` | `string \| null` | No | — |
+| `assigned_user_id` | `number \| null` | No | — |
+| `tags` | `any[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="inbox_opt_outs full type">
+
+```text
+{
+  inbox_id?: number | null,
+  set_from_contact?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="note full type">
+
+```text
+{
+  date?: string | null,
+  id?: string | null,
+  name?: string | null,
+  text?: string | null,
+  user_id?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getById
+
+`contacts.getById`
+
+Get a Contact by its ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.heymarket.api.contacts.getById({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `avatar` | `string \| null` | No | — |
+| `inbox_opt_outs` | `object[] \| null` | No | — |
+| `is_opted_out` | `boolean \| null` | No | — |
+| `global_opt_out` | `boolean \| null` | No | — |
+| `created` | `string \| null` | No | — |
+| `creator_id` | `number \| null` | No | — |
+| `custom` | `Record<string, JsonValue> \| null` | No | — |
+| `display_name` | `string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `external_id` | `string \| null` | No | — |
+| `external_ref` | `string \| null` | No | — |
+| `first` | `string \| null` | No | — |
+| `id` | `number \| null` | No | — |
+| `inbox_id` | `number \| null` | No | — |
+| `last` | `string \| null` | No | — |
+| `note` | `object[] \| null` | No | — |
+| `op` | `string \| null` | No | — |
+| `parent_id` | `number \| null` | No | — |
+| `phone` | `string \| null` | No | — |
+| `rev` | `number \| null` | No | — |
+| `shared` | `boolean \| null` | No | — |
+| `team_id` | `number \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `updated` | `string \| null` | No | — |
+| `assigned_user_id` | `number \| null` | No | — |
+| `tags` | `any[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="inbox_opt_outs full type">
+
+```text
+{
+  inbox_id?: number | null,
+  set_from_contact?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="note full type">
+
+```text
+{
+  date?: string | null,
+  id?: string | null,
+  name?: string | null,
+  text?: string | null,
+  user_id?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`contacts.list`
+
+Fetch a paginated list of contacts.
+
+**Risk:** `read`
+
+```ts
+await corsair.heymarket.api.contacts.list({
+	body: { limit: 20 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  limit?: number,
+  page?: number,
+  date?: string,
+  ascending?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  avatar?: string | null,
+  inbox_opt_outs?: {
+    inbox_id?: number | null,
+    set_from_contact?: boolean | null
+  }[] | null,
+  is_opted_out?: boolean | null,
+  global_opt_out?: boolean | null,
+  created?: string | null,
+  creator_id?: number | null,
+  custom?: Record<string, JsonValue> | null,
+  display_name?: string | null,
+  email?: string | null,
+  external_id?: string | null,
+  external_ref?: string | null,
+  first?: string | null,
+  id?: number | null,
+  inbox_id?: number | null,
+  last?: string | null,
+  note?: {
+    date?: string | null,
+    id?: string | null,
+    name?: string | null,
+    text?: string | null,
+    user_id?: number | null
+  }[] | null,
+  op?: string | null,
+  parent_id?: number | null,
+  phone?: string | null,
+  rev?: number | null,
+  shared?: boolean | null,
+  team_id?: number | null,
+  type?: string | null,
+  updated?: string | null,
+  assigned_user_id?: number | null,
+  tags?: any[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listByCursor
+
+`contacts.listByCursor`
+
+Get all the contacts for a team. Requires paginating to fetch all.
+Sending a request with empty JSON body will return the 30 most recent Contacts.
+
+**Risk:** `read`
+
+```ts
+await corsair.heymarket.api.contacts.listByCursor({
+	body: { limit: 20 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  archived?: boolean,
+  ascending?: boolean,
+  assigned?: number,
+  date?: string,
+  filter?: string,
+  filters?: Record<string, JsonValue>,
+  id?: number,
+  limit?: number,
+  order?: string,
+  page?: number,
+  parent_id?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  avatar?: string | null,
+  inbox_opt_outs?: {
+    inbox_id?: number | null,
+    set_from_contact?: boolean | null
+  }[] | null,
+  is_opted_out?: boolean | null,
+  global_opt_out?: boolean | null,
+  created?: string | null,
+  creator_id?: number | null,
+  custom?: Record<string, JsonValue> | null,
+  display_name?: string | null,
+  email?: string | null,
+  external_id?: string | null,
+  external_ref?: string | null,
+  first?: string | null,
+  id?: number | null,
+  inbox_id?: number | null,
+  last?: string | null,
+  note?: {
+    date?: string | null,
+    id?: string | null,
+    name?: string | null,
+    text?: string | null,
+    user_id?: number | null
+  }[] | null,
+  op?: string | null,
+  parent_id?: number | null,
+  phone?: string | null,
+  rev?: number | null,
+  shared?: boolean | null,
+  team_id?: number | null,
+  type?: string | null,
+  updated?: string | null,
+  assigned_user_id?: number | null,
+  tags?: any[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## lookup
+
+`contacts.lookup`
+
+Fetch a contact by phone number, or by the combination of `type` and `external_id`.
+
+**Risk:** `read`
+
+```ts
+await corsair.heymarket.api.contacts.lookup({
+	body: { phone: '14155551234' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  phone?: string,
+  external_id?: string,
+  type?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `avatar` | `string \| null` | No | — |
+| `inbox_opt_outs` | `object[] \| null` | No | — |
+| `is_opted_out` | `boolean \| null` | No | — |
+| `global_opt_out` | `boolean \| null` | No | — |
+| `created` | `string \| null` | No | — |
+| `creator_id` | `number \| null` | No | — |
+| `custom` | `Record<string, JsonValue> \| null` | No | — |
+| `display_name` | `string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `external_id` | `string \| null` | No | — |
+| `external_ref` | `string \| null` | No | — |
+| `first` | `string \| null` | No | — |
+| `id` | `number \| null` | No | — |
+| `inbox_id` | `number \| null` | No | — |
+| `last` | `string \| null` | No | — |
+| `note` | `object[] \| null` | No | — |
+| `op` | `string \| null` | No | — |
+| `parent_id` | `number \| null` | No | — |
+| `phone` | `string \| null` | No | — |
+| `rev` | `number \| null` | No | — |
+| `shared` | `boolean \| null` | No | — |
+| `team_id` | `number \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `updated` | `string \| null` | No | — |
+| `assigned_user_id` | `number \| null` | No | — |
+| `tags` | `any[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="inbox_opt_outs full type">
+
+```text
+{
+  inbox_id?: number | null,
+  set_from_contact?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="note full type">
+
+```text
+{
+  date?: string | null,
+  id?: string | null,
+  name?: string | null,
+  text?: string | null,
+  user_id?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`contacts.search`
+
+Search contacts by channel value (phone, email, etc.) or by a structured filter grammar.
+`contact_channels` and `filters` are mutually exclusive search modes; supplying both is
+rejected with `contact_channels_and_filters`.
+
+**Risk:** `read`
+
+```ts
+await corsair.heymarket.api.contacts.search({
+	body: {
+		contact_channels: [{
+			channel_type: 'phone',
+			channel_ids: ['15105553344'],
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  contact_channels?: {
+    channel_type?: string,
+    channel_ids: string[]
+  }[],
+  filters?: {
+    match?: all | any,
+    conditions: (
+      {
+        field: string,
+        op: string,
+        value?: string,
+        values?: string[],
+        gte?: string,
+        lte?: string,
+        ids?: number[],
+        include_empty?: boolean
+      } | {
+        match?: all | any,
+        conditions: {
+          field: string,
+          op: string,
+          value?: string,
+          values?: string[],
+          gte?: string,
+          lte?: string,
+          ids?: number[],
+          include_empty?: boolean
+        }[]
+      }
+    )[],
+    timezone?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  avatar?: string | null,
+  inbox_opt_outs?: {
+    inbox_id?: any | null,
+    set_from_contact?: any | null
+  }[] | null,
+  is_opted_out?: boolean | null,
+  global_opt_out?: boolean | null,
+  created?: string | null,
+  creator_id?: number | null,
+  custom?: Record<string, JsonValue> | null,
+  display_name?: string | null,
+  email?: string | null,
+  external_id?: string | null,
+  external_ref?: string | null,
+  first?: string | null,
+  id?: number | null,
+  inbox_id?: number | null,
+  last?: string | null,
+  note?: {
+    date?: any | null,
+    id?: any | null,
+    name?: any | null,
+    text?: any | null,
+    user_id?: any | null
+  }[] | null,
+  op?: string | null,
+  parent_id?: number | null,
+  phone?: string | null,
+  rev?: number | null,
+  shared?: boolean | null,
+  team_id?: number | null,
+  type?: string | null,
+  updated?: string | null,
+  assigned_user_id?: number | null,
+  tags?: any[] | null
+}[] | {
+  contacts?: {
+    avatar?: string | null,
+    inbox_opt_outs?: any[] | null,
+    is_opted_out?: boolean | null,
+    global_opt_out?: boolean | null,
+    created?: string | null,
+    creator_id?: number | null,
+    custom?: Record<string, JsonValue> | null,
+    display_name?: string | null,
+    email?: string | null,
+    external_id?: string | null,
+    external_ref?: string | null,
+    first?: string | null,
+    id?: number | null,
+    inbox_id?: number | null,
+    last?: string | null,
+    note?: any[] | null,
+    op?: string | null,
+    parent_id?: number | null,
+    phone?: string | null,
+    rev?: number | null,
+    shared?: boolean | null,
+    team_id?: number | null,
+    type?: string | null,
+    updated?: string | null,
+    assigned_user_id?: number | null,
+    tags?: any[] | null
+  }[] | null,
+  total?: number | null,
+  resolved_filters?: {
+  } | null,
+  truncated?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`contacts.update`
+
+Update an existing contact by their UUID.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.heymarket.api.contacts.update({
+	contactID: '122e4567-e89b-42d3-a456-426614174000',
+	body: { display_name: 'John Smith' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactID` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  avatar?: string,
+  contact_channels?: {
+    channel_type: string,
+    channel_id: string,
+    channel_ids?: string[],
+    channel_handle?: string,
+    info_channel?: string
+  }[],
+  custom?: Record<string, JsonValue>,
+  display_name?: string,
+  first?: string,
+  last?: string,
+  assignee_id?: number,
+  tags?: {
+    tag_id?: number
+  }[],
+  is_opted_out?: boolean,
+  email_suppressions?: number[],
+  timezone?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  avatar?: string | null,
+  inbox_opt_outs?: {
+    inbox_id?: number | null,
+    set_from_contact?: boolean | null
+  }[] | null,
+  is_opted_out?: boolean | null,
+  global_opt_out?: boolean | null,
+  created?: string | null,
+  creator_id?: number | null,
+  custom?: Record<string, JsonValue> | null,
+  display_name?: string | null,
+  email?: string | null,
+  external_id?: string | null,
+  external_ref?: string | null,
+  first?: string | null,
+  id?: number | null,
+  inbox_id?: number | null,
+  last?: string | null,
+  note?: {
+    date?: string | null,
+    id?: string | null,
+    name?: string | null,
+    text?: string | null,
+    user_id?: number | null
+  }[] | null,
+  op?: string | null,
+  parent_id?: number | null,
+  phone?: string | null,
+  rev?: number | null,
+  shared?: boolean | null,
+  team_id?: number | null,
+  type?: string | null,
+  updated?: string | null,
+  assigned_user_id?: number | null,
+  tags?: any[] | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateById
+
+`contacts.updateById`
+
+Update a Contact by its ID.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.heymarket.api.contacts.updateById({
+	id: 1,
+	body: { phone: '12345678900' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `overwrite` | `boolean` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  avatar?: string,
+  custom?: Record<string, JsonValue>,
+  display_name?: string,
+  email?: string,
+  first?: string,
+  last?: string,
+  phone: string,
+  external_id?: string,
+  type?: string,
+  timezone?: string,
+  assignee_id?: number,
+  tags?: {
+    tag_id?: number
+  }[],
+  is_opted_out?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  rev?: number | null,
+  uuid?: string | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
