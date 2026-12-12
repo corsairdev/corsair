@@ -1,4 +1,4 @@
-import { cleanFinlightError } from './privacy';
+import { cleanFinlightError, protectFinlightWebhook } from './privacy';
 
 it('redacts unsent email addresses and phone numbers', () => {
 	const reason = cleanFinlightError(
@@ -26,4 +26,17 @@ it('bounds work for a large error message', () => {
 	expect(performance.now() - start).toBeLessThan(
 		process.env.CI ? 10_000 : 2_000,
 	);
+});
+
+it('removes a signed link embedded in prose and preserves surrounding article data', () => {
+	expect(
+		protectFinlightWebhook({
+			summary:
+				'Read https://example.test/story?token=mock-private for details.',
+			link: 'https://example.test/story?code=public',
+		}),
+	).toEqual({
+		summary: 'Read [REDACTED] for details.',
+		link: 'https://example.test/story?code=public',
+	});
 });
