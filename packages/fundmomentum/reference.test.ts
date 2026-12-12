@@ -345,6 +345,49 @@ it('saves the new signing secret without returning it and uses the correct tenan
 	}
 });
 
+it('keeps the replacement secret when deletion by URL is still in flight', async () => {
+	const db = createTestDatabase();
+	try {
+		await createIntegrationAndAccount(db.db, 'fundmomentum', 'alpha');
+		const corsair = createCorsair({
+			plugins: [fundmomentum({ permissions: { mode: 'open' } })],
+			database: db.db,
+			multiTenancy: true,
+			kek: Buffer.alloc(32, 77).toString('base64'),
+		});
+		const { api, keys } = corsair.withTenant('alpha').fundmomentum;
+		await keys.issue_new_dek();
+		await keys.set_api_key(KEY);
+		const wire = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(
+				Response.json({ subscription_id: 'sub_old', secret: 'old-secret' }),
+			)
+			.mockImplementationOnce(async (_address, init) => {
+				await api.subscriptions.create({ url: URL });
+				const { url } = JSON.parse(String(init?.body));
+				return Response.json({ deleted: url, deleted_count: 1 });
+			})
+			.mockResolvedValueOnce(
+				Response.json({ subscription_id: 'sub_new', secret: 'new-secret' }),
+			)
+			.mockImplementationOnce(async (_address, init) => {
+				const { url } = JSON.parse(String(init?.body));
+				return Response.json({ deleted: url, deleted_count: 1 });
+			});
+		await api.subscriptions.create({ url: URL });
+		await api.subscriptions.delete({ url: URL });
+		const callback = JSON.parse(String(wire.mock.calls[2]?.[1]?.body)).url;
+		expect(JSON.parse((await keys.get_webhook_secrets()) ?? '{}')).toEqual({
+			closes: { id: 'sub_new', secret: 'new-secret', url: callback },
+		});
+		await api.subscriptions.delete({ url: URL });
+		expect(JSON.parse((await keys.get_webhook_secrets()) ?? '{}')).toEqual({});
+	} finally {
+		db.cleanup();
+	}
+});
+
 it('accepts a Hub-verified close whose stripped signature is absent', async () => {
 	const corsair = createCorsair({ plugins: [fundmomentum()] });
 	await expect(

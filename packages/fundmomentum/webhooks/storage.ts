@@ -201,18 +201,20 @@ export async function unsubscribe(
 	}
 	const id = target.subscription_id;
 	const selected = id ?? url;
+	const storedId =
+		id ?? Object.values(current).find((item) => item.url === url)?.id;
 	const result = await request(id ? { subscription_id: id } : { url });
 	const parsed = deletion.safeParse(result);
 	if (!parsed.success || !selected || parsed.data.deleted !== selected)
 		throw new Error(
 			'Fund Momentum did not confirm deletion for this subscription',
 		);
-	await account.update((latest) =>
-		Object.fromEntries(
-			Object.entries(latest).filter(([, item]) =>
-				id ? item.id !== id : item.url !== url,
+	if (storedId) {
+		await account.update((latest) =>
+			Object.fromEntries(
+				Object.entries(latest).filter(([, item]) => item.id !== storedId),
 			),
-		),
-	);
+		);
+	}
 	return result;
 }
