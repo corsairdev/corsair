@@ -1,0 +1,2727 @@
+{
+  "source": "https://api.opoint.com/schema/",
+  "fetched": "2026-12-12",
+  "operations": [
+    {
+      "id": "account.getUsage",
+      "method": "GET",
+      "path": "/customers/self/usage/",
+      "tag": "customers",
+      "summary": "Read account usage",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "delivery": {
+            "type": "string",
+            "enum": ["safefeed", "search", "storedsearch"],
+            "description": "Default: search",
+            "x-corsair-in": "query"
+          },
+          "from": {
+            "type": "string",
+            "description": "Start date (YYYY-MM-DD, inclusive), default 14 days ago",
+            "x-corsair-in": "query"
+          },
+          "only_totals": {
+            "type": "boolean",
+            "description": "If true, omit per-entity breakdown and return totals only",
+            "x-corsair-in": "query"
+          },
+          "to": {
+            "type": "string",
+            "description": "End date (YYYY-MM-DD, exclusive), default tomorrow",
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "$ref": "CustomerUsageResponse"
+      }
+    },
+    {
+      "id": "safeFeeds.get",
+      "method": "GET",
+      "path": "/safefeeds/{id}/",
+      "tag": "safefeeds",
+      "summary": "Retrieve a safefeed",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["id"]
+      },
+      "output": {
+        "$ref": "Safefeed"
+      }
+    },
+    {
+      "id": "safeFeeds.getStats",
+      "method": "GET",
+      "path": "/safefeeds/{id}/stats/",
+      "tag": "safefeeds",
+      "summary": "Retrieve request logs statistics for the safefeed",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "end_time": {
+            "type": "integer",
+            "x-corsair-in": "query"
+          },
+          "id": {
+            "type": "integer",
+            "x-corsair-in": "path"
+          },
+          "start_time": {
+            "type": "integer",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["id", "start_time", "end_time"]
+      },
+      "output": {
+        "$ref": "SafefeedStats"
+      }
+    },
+    {
+      "id": "safeFeeds.list",
+      "method": "GET",
+      "path": "/safefeeds/",
+      "tag": "safefeeds",
+      "summary": "List available safefeeds",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "type": "array",
+        "items": {
+          "$ref": "Safefeed"
+        }
+      }
+    },
+    {
+      "id": "safeFeeds.listCheckpoints",
+      "method": "GET",
+      "path": "/safefeeds/{id}/lastids/",
+      "tag": "safefeeds",
+      "summary": "Retrieve named lastids for the safefeed",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["id"]
+      },
+      "output": {
+        "type": "array",
+        "items": {
+          "$ref": "SafefeedLastId"
+        }
+      }
+    },
+    {
+      "id": "safeFeeds.listLogs",
+      "method": "GET",
+      "path": "/safefeeds/{id}/logs/",
+      "tag": "safefeeds",
+      "summary": "Retrieve request logs for the safefeed",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "end_time": {
+            "type": "integer",
+            "x-corsair-in": "query"
+          },
+          "id": {
+            "type": "integer",
+            "x-corsair-in": "path"
+          },
+          "limit": {
+            "type": "integer",
+            "x-corsair-in": "query"
+          },
+          "offset": {
+            "type": "integer",
+            "x-corsair-in": "query"
+          },
+          "start_time": {
+            "type": "integer",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["id", "start_time", "end_time"]
+      },
+      "output": {
+        "$ref": "SafefeedLogResponse"
+      }
+    },
+    {
+      "id": "safeFeeds.pull",
+      "method": "GET",
+      "path": "/safefeeds/{id}/feed/",
+      "tag": "safefeeds",
+      "summary": "Retrieve articles from the safefeed",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "doc_format": {
+            "type": "string",
+            "enum": ["json"],
+            "default": "json",
+            "x-corsair-in": "query"
+          },
+          "format": {
+            "type": "string",
+            "enum": ["json"],
+            "default": "json",
+            "x-corsair-in": "query"
+          },
+          "id": {
+            "type": "integer",
+            "x-corsair-in": "path"
+          },
+          "lastid": {
+            "description": "A SafeFeed checkpoint, or ? for the initial checkpoint.",
+            "x-corsair-in": "query",
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^(\\?|[0-9]+)$"
+              },
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            ]
+          },
+          "num_art": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5000,
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["id", "lastid"]
+      },
+      "output": {
+        "$ref": "SearchResult"
+      }
+    },
+    {
+      "id": "storedSearches.create",
+      "method": "POST",
+      "path": "/storedsearch/",
+      "tag": "storedsearch",
+      "summary": "Create stored search",
+      "request": "json",
+      "response": "json",
+      "serverSetFields": ["id", "last_new_article"],
+      "input": {
+        "type": "object",
+        "properties": {
+          "search": {
+            "type": "string",
+            "description": "The search string, in the same syntax as the search API."
+          },
+          "access_group": {
+            "allOf": [
+              {
+                "$ref": "AccessGroup"
+              }
+            ],
+            "description": "Limits the stored search to some of your access groups, i.e. the content it can match. Without it, all of your access groups are used."
+          },
+          "max_age": {
+            "type": "integer",
+            "default": 345600,
+            "description": "Seconds back to search when get_old_articles is set."
+          },
+          "get_old_articles": {
+            "type": "boolean",
+            "default": false,
+            "description": "Also retrieve articles from the past, up to 25 000, going max_age seconds back."
+          },
+          "use_syndicates": {
+            "type": "boolean",
+            "description": "Whether to also return generated syndicate articles."
+          }
+        },
+        "required": ["search"]
+      },
+      "output": {
+        "$ref": "StoredSearchDetail"
+      }
+    },
+    {
+      "id": "storedSearches.createMany",
+      "method": "POST",
+      "path": "/storedsearch/create_many/",
+      "tag": "storedsearch",
+      "summary": "Create multiple stored searches",
+      "request": "json",
+      "response": "json",
+      "bodyField": "searches",
+      "input": {
+        "type": "object",
+        "properties": {
+          "searches": {
+            "type": "array",
+            "items": {
+              "$ref": "StoredSearchDetail"
+            },
+            "x-corsair-in": "rawBody"
+          }
+        },
+        "required": ["searches"],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "array",
+        "items": {
+          "$ref": "StoredSearchDetail"
+        }
+      }
+    },
+    {
+      "id": "storedSearches.delete",
+      "method": "DELETE",
+      "path": "/storedsearch/{id}/",
+      "tag": "storedsearch",
+      "summary": "Delete stored search",
+      "request": "none",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "The stored search's id.",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["id"]
+      }
+    },
+    {
+      "id": "storedSearches.get",
+      "method": "GET",
+      "path": "/storedsearch/{id}/",
+      "tag": "storedsearch",
+      "summary": "Retrieve stored search",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "The stored search's id.",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["id"]
+      },
+      "output": {
+        "$ref": "StoredSearchDetail"
+      }
+    },
+    {
+      "id": "storedSearches.list",
+      "method": "GET",
+      "path": "/storedsearch/",
+      "tag": "storedsearch",
+      "summary": "List stored searches",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "default": 500,
+            "description": "Maximum number of items to return",
+            "x-corsair-in": "query"
+          },
+          "offset": {
+            "type": "integer",
+            "default": 0,
+            "description": "Number of items to skip",
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "type": "array",
+        "items": {
+          "$ref": "StoredSearch"
+        }
+      }
+    },
+    {
+      "id": "storedSearches.pull",
+      "method": "GET",
+      "path": "/storedsearch/feed/",
+      "tag": "storedsearch",
+      "summary": "Stored search feed",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "equalgroup": {
+            "type": "boolean",
+            "default": false,
+            "description": "Include equal group IDs",
+            "x-corsair-in": "query"
+          },
+          "format": {
+            "type": "string",
+            "enum": ["json"],
+            "default": "json",
+            "description": "Response format",
+            "x-corsair-in": "query"
+          },
+          "from": {
+            "type": "integer",
+            "description": "Start of the time window (Unix timestamp)",
+            "x-corsair-in": "query"
+          },
+          "id": {
+            "type": "string",
+            "description": "Comma-separated list of stored search IDs to include. If omitted, all active stored searches are used.",
+            "x-corsair-in": "query"
+          },
+          "ignore_use_id_site": {
+            "type": "boolean",
+            "description": "Retain the original source instead of the parent source. If omitted, uses the requesting user's IGNORE_USE_ID_SITE setting.",
+            "x-corsair-in": "query"
+          },
+          "interval": {
+            "type": "integer",
+            "default": 900,
+            "description": "Time interval in seconds (30-1800). Set to 0 when using explicit 'to'.",
+            "x-corsair-in": "query",
+            "anyOf": [
+              {
+                "type": "integer",
+                "enum": [0]
+              },
+              {
+                "type": "integer",
+                "minimum": 30,
+                "maximum": 1800
+              }
+            ]
+          },
+          "matches": {
+            "type": "boolean",
+            "default": false,
+            "description": "Include highlighted match data",
+            "x-corsair-in": "query"
+          },
+          "num_art": {
+            "type": "integer",
+            "default": 25000,
+            "description": "Maximum number of articles to return",
+            "x-corsair-in": "query"
+          },
+          "readership": {
+            "type": "boolean",
+            "default": false,
+            "description": "Include readership data",
+            "x-corsair-in": "query"
+          },
+          "textrazor": {
+            "type": "integer",
+            "description": "TextRazor enrichment level",
+            "x-corsair-in": "query"
+          },
+          "to": {
+            "type": "integer",
+            "description": "End of the time window (Unix timestamp). If omitted, calculated from 'from' + interval.",
+            "x-corsair-in": "query"
+          },
+          "topics": {
+            "type": "boolean",
+            "default": false,
+            "description": "Include topic/subject data",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["from"]
+      },
+      "output": {
+        "$ref": "SearchResult"
+      }
+    },
+    {
+      "id": "storedSearches.replace",
+      "method": "PUT",
+      "path": "/storedsearch/{id}/",
+      "tag": "storedsearch",
+      "summary": "Update stored search",
+      "request": "json",
+      "response": "json",
+      "serverSetFields": ["id", "last_new_article"],
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "The stored search's id.",
+            "x-corsair-in": "path"
+          },
+          "search": {
+            "type": "string",
+            "description": "The search string, in the same syntax as the search API."
+          },
+          "access_group": {
+            "allOf": [
+              {
+                "$ref": "AccessGroup"
+              }
+            ],
+            "description": "Limits the stored search to some of your access groups, i.e. the content it can match. Without it, all of your access groups are used."
+          },
+          "max_age": {
+            "type": "integer",
+            "default": 345600,
+            "description": "Seconds back to search when get_old_articles is set."
+          },
+          "get_old_articles": {
+            "type": "boolean",
+            "default": false,
+            "description": "Also retrieve articles from the past, up to 25 000, going max_age seconds back."
+          },
+          "use_syndicates": {
+            "type": "boolean",
+            "description": "Whether to also return generated syndicate articles."
+          }
+        },
+        "required": ["id", "search"]
+      },
+      "output": {
+        "$ref": "StoredSearchDetail"
+      }
+    },
+    {
+      "id": "storedSearches.update",
+      "method": "PATCH",
+      "path": "/storedsearch/{id}/",
+      "tag": "storedsearch",
+      "summary": "Partially update stored search",
+      "request": "json",
+      "response": "json",
+      "serverSetFields": ["id", "last_new_article"],
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "The stored search's id.",
+            "x-corsair-in": "path"
+          },
+          "search": {
+            "type": "string",
+            "description": "The search string, in the same syntax as the search API."
+          },
+          "access_group": {
+            "allOf": [
+              {
+                "$ref": "AccessGroup"
+              }
+            ],
+            "description": "Limits the stored search to some of your access groups, i.e. the content it can match. Without it, all of your access groups are used."
+          },
+          "max_age": {
+            "type": "integer",
+            "default": 345600,
+            "description": "Seconds back to search when get_old_articles is set."
+          },
+          "get_old_articles": {
+            "type": "boolean",
+            "default": false,
+            "description": "Also retrieve articles from the past, up to 25 000, going max_age seconds back."
+          },
+          "use_syndicates": {
+            "type": "boolean",
+            "description": "Whether to also return generated syndicate articles."
+          }
+        },
+        "required": ["id"]
+      },
+      "output": {
+        "$ref": "StoredSearchPatch"
+      }
+    }
+  ],
+  "definitions": {
+    "AccessGroup": {
+      "type": "object",
+      "properties": {
+        "access_groups": {
+          "type": "array",
+          "items": {
+            "$ref": "AccessInfo"
+          }
+        },
+        "sites": {
+          "type": "array",
+          "items": {
+            "$ref": "AccessInfo"
+          }
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "$ref": "AccessInfo"
+          }
+        }
+      },
+      "required": ["access_groups", "sites", "sources"]
+    },
+    "AccessInfo": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "value": {
+          "type": "integer"
+        }
+      },
+      "required": ["enabled", "name", "value"]
+    },
+    "AlmostIdentical": {
+      "type": "object",
+      "properties": {
+        "id_site": {
+          "type": "integer"
+        },
+        "id_article": {
+          "type": "integer"
+        },
+        "sim": {
+          "type": "integer",
+          "description": "Similarity score. Higher is more similar."
+        }
+      },
+      "required": ["id_article", "id_site", "sim"]
+    },
+    "ArticleReadership": {
+      "type": "object",
+      "properties": {
+        "value": {
+          "type": "integer",
+          "description": "Estimated number of readers of the article so far."
+        },
+        "DeltaPValue": {
+          "type": "integer",
+          "description": "Predicted additional readers in the next hour."
+        },
+        "ExpectedPValue": {
+          "type": "integer",
+          "description": "Predicted number of people that will eventually read the article."
+        },
+        "StdExpectedPValue": {
+          "type": "integer",
+          "description": "Standard deviation of ExpectedPValue."
+        },
+        "P": {
+          "type": "number",
+          "description": "Estimated fraction of the site's readers having read the article so far."
+        },
+        "DeltaP": {
+          "type": "number",
+          "description": "Predicted fraction of the site's readers that will read the article in the next hour."
+        },
+        "ExpectedP": {
+          "type": "number",
+          "description": "Predicted fraction of the site's readers that will eventually read the article."
+        },
+        "StdExpectedP": {
+          "type": "number",
+          "description": "Standard deviation of ExpectedP."
+        }
+      }
+    },
+    "Body": {
+      "type": "object",
+      "properties": {
+        "text": {
+          "type": "string"
+        },
+        "matches": {
+          "type": "boolean",
+          "description": "Whether search matches are highlighted in this field."
+        },
+        "readmore": {
+          "type": "boolean"
+        },
+        "truncated": {
+          "type": "boolean",
+          "description": "Whether the field was truncated."
+        }
+      }
+    },
+    "CustomerUsageResponse": {
+      "type": "object",
+      "properties": {
+        "delivery": {
+          "type": "string"
+        },
+        "totals": {
+          "$ref": "UsageDataPoint"
+        },
+        "deliveries": {
+          "type": "array",
+          "items": {
+            "$ref": "UsageDelivery"
+          }
+        },
+        "caps": {
+          "type": "array",
+          "items": {
+            "$ref": "TokenCap"
+          },
+          "description": "Monthly search token caps (customers/self/usage/ only)"
+        },
+        "translation_quotas": {
+          "type": "array",
+          "items": {
+            "$ref": "TranslationQuota"
+          },
+          "description": "Machine translation quotas; a user's own quota is used before the customer's"
+        }
+      },
+      "required": ["delivery", "totals"]
+    },
+    "Debug": {
+      "type": "object",
+      "properties": {
+        "count": {
+          "type": "integer",
+          "description": "Number of lines."
+        },
+        "lines": {
+          "type": "array",
+          "items": {
+            "$ref": "DebugLine"
+          }
+        }
+      }
+    },
+    "DebugLine": {
+      "type": "object",
+      "properties": {
+        "state": {
+          "type": "integer",
+          "description": "1 if the line had an error, 0 otherwise."
+        },
+        "query": {
+          "type": "string",
+          "description": "What the query was interpreted as, if the line had errors corrected."
+        }
+      },
+      "required": ["state"]
+    },
+    "Document": {
+      "type": "object",
+      "description": "A single article/document in the search response.",
+      "properties": {
+        "id_site": {
+          "type": "integer",
+          "description": "Id of the site the article was published on."
+        },
+        "id_article": {
+          "type": "integer",
+          "description": "Site-specific article id, unique within each site."
+        },
+        "position": {
+          "type": "integer",
+          "description": "Index of the document in the result list (one-based)."
+        },
+        "unix_timestamp": {
+          "type": "integer",
+          "description": "Unix timestamp of when the article was published: usually when Opoint first found it. Use this as the article time."
+        },
+        "publish_time": {
+          "type": "integer",
+          "description": "Unix timestamp of the publish time the publisher claims for the article. Missing when no publish time is known."
+        },
+        "publish_time_trusted": {
+          "type": "boolean",
+          "description": "Whether publish_time is trusted. Only present together with publish_time."
+        },
+        "stimestamp": {
+          "type": "integer",
+          "description": "Internal: the article time stored in reverse, 2147483647 minus unix_timestamp, so that newest sorts first. Use unix_timestamp instead."
+        },
+        "stimestamp_index": {
+          "type": "integer",
+          "description": "Internal timestamp, only returned to Opoint's own portal. Ignore it."
+        },
+        "header": {
+          "allOf": [
+            {
+              "$ref": "Header"
+            }
+          ],
+          "description": "The articles header. Does not contain HTML."
+        },
+        "summary": {
+          "allOf": [
+            {
+              "$ref": "Summary"
+            }
+          ],
+          "description": "The articles lede. Does not contain HTML. If the article has no lede, the start of the body text is moved here. To stop that, set the do_not_move_to_summary parameter, or ask Solutions to turn it off for your user."
+        },
+        "body": {
+          "allOf": [
+            {
+              "$ref": "Body"
+            }
+          ],
+          "description": "The articles body text. Typically contains HTML."
+        },
+        "author": {
+          "type": "string",
+          "description": "The articles authors."
+        },
+        "word_count": {
+          "type": "integer"
+        },
+        "short_header": {
+          "$ref": "ShortField"
+        },
+        "short_summary": {
+          "$ref": "ShortField"
+        },
+        "short_body": {
+          "$ref": "ShortField"
+        },
+        "translated_header": {
+          "allOf": [
+            {
+              "$ref": "DocumentTranslatedHeader"
+            }
+          ],
+          "description": "The articles header manually translated."
+        },
+        "manual_summary": {
+          "allOf": [
+            {
+              "$ref": "DocumentTranslatedHeader"
+            }
+          ],
+          "description": "A manually written summary of the article."
+        },
+        "extract": {
+          "type": "boolean",
+          "description": "Whether text is an extract or not."
+        },
+        "matches": {
+          "type": "array",
+          "items": {
+            "$ref": "DocumentMatchesItem"
+          },
+          "description": "List of search matches"
+        },
+        "quotes": {
+          "allOf": [
+            {
+              "$ref": "Quotes"
+            }
+          ],
+          "description": "Text surrounding search matches."
+        },
+        "matches_table": {
+          "allOf": [
+            {
+              "$ref": "MatchTable"
+            }
+          ],
+          "description": "Table of the terms that matched in the article, when main.matches is set."
+        },
+        "first_source": {
+          "allOf": [
+            {
+              "$ref": "FirstSource"
+            }
+          ],
+          "description": "Information about the source the article was first observed on."
+        },
+        "sources": {
+          "allOf": [
+            {
+              "$ref": "Sources"
+            }
+          ],
+          "description": "Information about sources the article was observed on."
+        },
+        "topics": {
+          "type": "array",
+          "items": {
+            "$ref": "DocumentTopicsItem"
+          },
+          "description": "Information about the articles subjects, such as language, country and the medium it was published in. Articles are assigned subjects based on the site and source it was found."
+        },
+        "topics_and_entities": {
+          "allOf": [
+            {
+              "$ref": "TopicsAndEntities"
+            }
+          ],
+          "description": "Topics and entities found in the article."
+        },
+        "iptc_topics": {
+          "type": "array",
+          "items": {
+            "$ref": "OurIptcTopic"
+          },
+          "description": "IPTC Media Topics from our own model, best first, parents included, as asked for in params.iptc_topics, when the licence includes topics. Searchable with iptc: (iptc:20000390, iptc:main/20000390). Not topics_and_entities.topics, which are Textrazor's."
+        },
+        "genres": {
+          "type": "array",
+          "items": {
+            "$ref": "Genre"
+          },
+          "description": "The article's genre from our own model, best first, as asked for in params.iptc_topics, when the licence includes topics. Searchable with iptc:genre/<name> (iptc:genre/opinion)."
+        },
+        "language": {
+          "$ref": "Language"
+        },
+        "countryname": {
+          "type": "string"
+        },
+        "countrycode": {
+          "type": "string"
+        },
+        "local_time": {
+          "allOf": [
+            {
+              "$ref": "LocalTime"
+            }
+          ],
+          "description": "unix_timestamp as ISO 8601, in Norwegian time (Europe/Oslo)."
+        },
+        "local_rcf822_time": {
+          "allOf": [
+            {
+              "$ref": "Rfc822Time"
+            }
+          ],
+          "description": "unix_timestamp as RFC 822, in Norwegian time (Europe/Oslo)."
+        },
+        "timezone": {
+          "type": "string",
+          "description": "The site's time zone."
+        },
+        "orig_url": {
+          "type": "string",
+          "description": "URL where the article was found."
+        },
+        "url_common": {
+          "type": "string",
+          "description": "Domain name of the site where the article was found."
+        },
+        "url": {
+          "type": "string",
+          "description": "Link to tool displaying the crawled article."
+        },
+        "articleimages": {
+          "allOf": [
+            {
+              "$ref": "DocumentArticleimages"
+            }
+          ],
+          "description": "The articles images."
+        },
+        "caption": {
+          "allOf": [
+            {
+              "$ref": "TextField"
+            }
+          ],
+          "description": "All the images' captions concatenated."
+        },
+        "screenshots": {
+          "type": "array",
+          "items": {
+            "$ref": "Screenshot"
+          }
+        },
+        "articlemedia": {
+          "type": "array",
+          "items": {
+            "$ref": "DocumentArticlemediaItem"
+          },
+          "description": "The articles multimedia content."
+        },
+        "playlength": {
+          "type": "integer",
+          "description": "Length of timemap, if present, in seconds."
+        },
+        "pdf_file": {
+          "allOf": [
+            {
+              "$ref": "PdfFile"
+            }
+          ],
+          "description": "Data about print content."
+        },
+        "mediatype": {
+          "allOf": [
+            {
+              "$ref": "MediaType"
+            }
+          ],
+          "description": "Description of the origin of the article"
+        },
+        "similarweb": {
+          "allOf": [
+            {
+              "$ref": "Similarweb"
+            }
+          ],
+          "description": "Readership estimates for the site and the article, with the readership parameter. Only present if there is data for the article."
+        },
+        "site_rank": {
+          "$ref": "SiteRank"
+        },
+        "identical_documents": {
+          "allOf": [
+            {
+              "$ref": "DocumentIdenticalDocuments"
+            }
+          ],
+          "description": "Collection of identical and almost identical documents."
+        },
+        "almost_identical": {
+          "allOf": [
+            {
+              "$ref": "AlmostIdentical"
+            }
+          ],
+          "description": "Similarity information about the almost identical documents. The documents themselves are added to the @doc/identical_documents field."
+        },
+        "equalgroup": {
+          "type": "integer",
+          "description": "OGAE group id."
+        },
+        "version_number": {
+          "type": "integer",
+          "description": "Which version of the article this is: 1 if it has never been updated. With the include_previous_versions parameter."
+        },
+        "last_update": {
+          "allOf": [
+            {
+              "$ref": "LastUpdate"
+            }
+          ],
+          "description": "The latest update of the article, if it has been updated. With the include_previous_versions parameter."
+        },
+        "previous_versions": {
+          "allOf": [
+            {
+              "$ref": "PreviousVersions"
+            }
+          ],
+          "description": "All earlier versions of the article. With include_previous_versions set to 2."
+        },
+        "sort_group_ref": {
+          "type": "integer",
+          "description": "Reference to categorization group."
+        },
+        "list_states": {
+          "type": "array",
+          "items": {
+            "$ref": "ListState"
+          },
+          "description": "List of states that the articles is in per each profile"
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "$ref": "Tag"
+          },
+          "description": "For Opoint's portal: the tags the article has. Ignore it."
+        },
+        "linkobs": {
+          "$ref": "Linkobs"
+        },
+        "internal_search_reply": {
+          "allOf": [
+            {
+              "$ref": "InternalSearchReply"
+            }
+          ],
+          "description": "Internal debugging data. Ignore it."
+        },
+        "hidden": {
+          "type": "boolean",
+          "description": "Internal: whether the article is hidden in Opoint's portal."
+        },
+        "exist_in_basket": {
+          "type": "string",
+          "description": "For Opoint's portal: the ids of the tags the article has. Ignore it."
+        },
+        "compare": {
+          "type": "integer"
+        },
+        "distribute_conditions": {
+          "type": "string",
+          "description": "Internal: no_deep_link when the source doesn't allow linking directly to its articles, otherwise empty."
+        },
+        "circulation": {
+          "type": "integer"
+        },
+        "adprice": {
+          "type": "integer"
+        },
+        "reach": {
+          "type": "integer"
+        },
+        "tracking": {
+          "allOf": [
+            {
+              "$ref": "Tracking"
+            }
+          ],
+          "description": "/** If the document is a tracking match, details about the upload it matched and additional data regarding the relationship between the upload and the document."
+        },
+        "icon": {
+          "type": "string"
+        },
+        "active": {
+          "type": "boolean"
+        },
+        "monitor_start": {
+          "type": "string"
+        },
+        "monitor_end": {
+          "type": "string"
+        },
+        "stored_search_id": {
+          "type": "integer",
+          "description": "Id of the stored search the article matched, if requested through the StoredSearch feed."
+        },
+        "profile_id": {
+          "type": "integer"
+        },
+        "profile_name": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id_article",
+        "id_site",
+        "position",
+        "stimestamp",
+        "unix_timestamp"
+      ]
+    },
+    "DocumentArticleimages": {
+      "type": "object",
+      "properties": {
+        "count": {
+          "type": "integer",
+          "description": "Number of images, that is the length of articleimage."
+        },
+        "articleimage": {
+          "type": "array",
+          "items": {
+            "$ref": "DocumentArticleimagesArticleimageItem"
+          },
+          "description": "Data about each image. An image can have a caption but no url."
+        }
+      },
+      "required": ["articleimage", "count"]
+    },
+    "DocumentArticleimagesArticleimageItem": {
+      "type": "object",
+      "properties": {
+        "url": {
+          "type": "string",
+          "description": "URL of the image."
+        },
+        "caption": {
+          "$ref": "TextField"
+        }
+      }
+    },
+    "DocumentArticlemediaItem": {
+      "type": "object",
+      "properties": {
+        "url": {
+          "type": "string"
+        },
+        "localurl": {
+          "type": "string"
+        },
+        "thumbnail": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string"
+        }
+      }
+    },
+    "DocumentIdenticalDocuments": {
+      "type": "object",
+      "properties": {
+        "cnt": {
+          "type": "integer",
+          "description": "Number of identical documents, that is the length of document."
+        },
+        "document": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": {}
+          },
+          "description": "The identical documents, with the fields set by the identical parameter."
+        }
+      },
+      "required": ["cnt", "document"]
+    },
+    "DocumentMatchesItem": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string",
+          "description": "Text that was matched. If wildcards are used this contains the actual word or phrase matched."
+        },
+        "color": {
+          "type": "integer"
+        },
+        "play_offset": {
+          "type": "integer",
+          "description": "Offset of match in video or radio clip, in seconds."
+        }
+      }
+    },
+    "DocumentSource": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "description": "Id of the source."
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the source."
+        },
+        "sitename": {
+          "type": "string",
+          "description": "Name of the site."
+        },
+        "url": {
+          "type": "string",
+          "description": "URL of the source."
+        },
+        "siteurl": {
+          "type": "string",
+          "description": "URL of the site."
+        },
+        "linktype_max": {
+          "type": "integer"
+        },
+        "linktype_now": {
+          "type": "integer"
+        }
+      },
+      "required": ["id", "name", "sitename", "siteurl", "url"]
+    },
+    "DocumentTopicsItem": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "description": "Subject id."
+        },
+        "text": {
+          "type": "string",
+          "description": "Subject name."
+        },
+        "linktype_max": {
+          "type": "integer"
+        },
+        "linktype_now": {
+          "type": "integer"
+        },
+        "metacat": {
+          "type": "integer",
+          "description": "Meta category, an integer representing the type of the subject."
+        },
+        "metacat_level": {
+          "type": "integer",
+          "description": "Meta category abstraction level, ordered from 0 and up."
+        }
+      },
+      "required": ["id", "text"]
+    },
+    "DocumentTranslatedHeader": {
+      "type": "object",
+      "properties": {
+        "text": {
+          "type": "string"
+        },
+        "matches": {
+          "type": "boolean",
+          "description": "Whether search matches are highlighted in this field."
+        },
+        "language": {
+          "type": "string"
+        }
+      }
+    },
+    "Entities": {
+      "type": "object",
+      "description": "Entities found in the article: locations, organizations and persons.",
+      "properties": {
+        "location": {
+          "type": "array",
+          "items": {
+            "$ref": "Entity"
+          },
+          "description": "Locations."
+        },
+        "organization": {
+          "type": "array",
+          "items": {
+            "$ref": "Entity"
+          },
+          "description": "Organizations."
+        },
+        "person": {
+          "type": "array",
+          "items": {
+            "$ref": "Entity"
+          },
+          "description": "Persons."
+        }
+      }
+    },
+    "Entity": {
+      "type": "object",
+      "properties": {
+        "entity": {
+          "type": "string",
+          "description": "Name of the entity."
+        },
+        "wikidata_id": {
+          "type": "string",
+          "description": "Id in the Wikidata knowledge graph."
+        },
+        "crunchbase": {
+          "type": "string",
+          "description": "Name in the Crunchbase platform."
+        },
+        "permid": {
+          "type": "string",
+          "description": "Refinitiv (Thomson Reuters) Open PermID, which identifies organizations, instruments, funds, issuers and people."
+        },
+        "lei": {
+          "type": "string",
+          "description": "Legal Entity Identifier: a 20-character international identifier of legal entities that engage in financial transactions."
+        },
+        "figi": {
+          "type": "string",
+          "description": "Financial Instrument Global Identifier (formerly Bloomberg Global Identifier), an open standard identifier of financial instruments."
+        },
+        "confidence_score": {
+          "type": "number",
+          "description": "Confidence score for the entity recognition."
+        },
+        "relevance_score": {
+          "type": "number",
+          "description": "How relevant the entity is to the article."
+        },
+        "sentiment": {
+          "type": "string"
+        }
+      },
+      "required": ["entity"]
+    },
+    "FirstSource": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "description": "Id of the source."
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the source."
+        },
+        "sitename": {
+          "type": "string",
+          "description": "Name of the site."
+        },
+        "url": {
+          "type": "string",
+          "description": "URL of the source."
+        },
+        "siteurl": {
+          "type": "string",
+          "description": "URL of the site."
+        }
+      },
+      "required": ["id", "name", "sitename", "siteurl", "url"]
+    },
+    "Genre": {
+      "type": "object",
+      "properties": {
+        "genre": {
+          "type": "string",
+          "description": "The kind of article, from IPTC's genres (Current, Opinion, Analysis, Review, Press_Release, ...) and our own (MarketResearchReport, AutomatedFinance, AutomatedSports)."
+        },
+        "score": {
+          "type": "number",
+          "description": "0..1"
+        }
+      },
+      "required": ["genre", "score"]
+    },
+    "Header": {
+      "type": "object",
+      "properties": {
+        "text": {
+          "type": "string"
+        },
+        "matches": {
+          "type": "boolean",
+          "description": "Whether search matches are highlighted in this field."
+        },
+        "compare": {
+          "type": "integer",
+          "description": "Edit distance between compare_header parameter and the header text."
+        }
+      }
+    },
+    "InternalSearchReply": {
+      "type": "object",
+      "properties": {
+        "id_site": {
+          "type": "integer"
+        },
+        "id_article": {
+          "type": "integer"
+        },
+        "text": {
+          "type": "string"
+        }
+      },
+      "required": ["id_article", "id_site", "text"]
+    },
+    "IptcTopic": {
+      "type": "object",
+      "properties": {
+        "label": {
+          "type": "string",
+          "description": "IPTC Media Topic name, hierarchically structured with > separators."
+        },
+        "mediatopic_id": {
+          "type": "string",
+          "description": "IPTC Media Code."
+        },
+        "score": {
+          "type": "number",
+          "description": "Confidence score for the topic."
+        }
+      },
+      "required": ["label", "mediatopic_id", "score"]
+    },
+    "Language": {
+      "type": "object",
+      "properties": {
+        "encoding": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string"
+        }
+      },
+      "required": ["encoding", "text"]
+    },
+    "LastUpdate": {
+      "type": "object",
+      "properties": {
+        "unix_timestamp": {
+          "type": "integer",
+          "description": "Unix timestamp of when the latest update was made."
+        },
+        "tokens_added": {
+          "type": "integer",
+          "description": "Words added by the latest update."
+        },
+        "tokens_removed": {
+          "type": "integer",
+          "description": "Words removed by the latest update."
+        },
+        "tokens_common": {
+          "type": "integer",
+          "description": "Words the latest update kept from the version before."
+        }
+      },
+      "required": [
+        "tokens_added",
+        "tokens_common",
+        "tokens_removed",
+        "unix_timestamp"
+      ]
+    },
+    "LinkobSource": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer"
+        },
+        "depth": {
+          "type": "integer"
+        },
+        "name": {
+          "type": "string"
+        },
+        "obs": {
+          "$ref": "Observation"
+        }
+      }
+    },
+    "Linkobs": {
+      "type": "object",
+      "properties": {
+        "cnt": {
+          "type": "integer"
+        },
+        "source": {
+          "$ref": "LinkobSource"
+        }
+      },
+      "required": ["cnt"]
+    },
+    "ListState": {
+      "type": "object",
+      "properties": {
+        "id_list": {
+          "type": "integer"
+        },
+        "state": {
+          "type": "integer"
+        },
+        "state_name": {
+          "type": "string"
+        }
+      },
+      "required": ["id_list", "state"]
+    },
+    "LocalTime": {
+      "type": "object",
+      "properties": {
+        "text": {
+          "type": "string",
+          "description": "ISO 8601 formatted time."
+        },
+        "GMT": {
+          "type": "integer"
+        }
+      },
+      "required": ["GMT", "text"]
+    },
+    "MatchItem": {
+      "type": "object",
+      "properties": {
+        "rowspan": {
+          "type": "integer"
+        },
+        "colspan": {
+          "type": "integer"
+        },
+        "type": {
+          "type": "string"
+        },
+        "color": {
+          "type": "integer"
+        },
+        "active": {
+          "type": "boolean"
+        },
+        "length": {
+          "type": "integer"
+        },
+        "removed": {
+          "type": "integer"
+        },
+        "text": {
+          "type": "string"
+        }
+      }
+    },
+    "MatchTable": {
+      "type": "object",
+      "properties": {
+        "rows": {
+          "type": "integer",
+          "description": "Number of rows."
+        },
+        "columns": {
+          "type": "integer",
+          "description": "Number of columns."
+        },
+        "row": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "MatchItem"
+            }
+          },
+          "description": "The rows, each a list of the terms in it."
+        }
+      }
+    },
+    "MaybeSearchResponse": {
+      "$ref": "SearchResponse"
+    },
+    "MediaType": {
+      "type": "object",
+      "properties": {
+        "timemap": {
+          "type": "boolean",
+          "description": "Whether timemap is present."
+        },
+        "duration": {
+          "type": "integer",
+          "description": "Length of timemap in seconds."
+        },
+        "clip": {
+          "type": "boolean"
+        },
+        "hastext": {
+          "type": "boolean"
+        },
+        "haslogo": {
+          "type": "boolean"
+        },
+        "paywall": {
+          "type": "boolean",
+          "description": "Whether article was fetched from behind a paywall."
+        },
+        "fulltext": {
+          "type": "boolean"
+        },
+        "text": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "clip",
+        "fulltext",
+        "haslogo",
+        "hastext",
+        "paywall",
+        "text",
+        "timemap"
+      ]
+    },
+    "MissingFieldsEnum": {
+      "enum": ["textrazor", "sentiment", "readership"],
+      "type": "string",
+      "description": "* `textrazor` - textrazor * `sentiment` - sentiment * `readership` - readership"
+    },
+    "Observation": {
+      "type": "object",
+      "description": "Single link observation.",
+      "properties": {
+        "level": {
+          "type": "string"
+        },
+        "images": {
+          "type": "object",
+          "additionalProperties": {}
+        }
+      }
+    },
+    "OurIptcTopic": {
+      "type": "object",
+      "properties": {
+        "mediatopic_id": {
+          "type": "string",
+          "description": "IPTC Media Topic code, eight digits (20000390)."
+        },
+        "label": {
+          "type": "string",
+          "description": "The topic's English name (IPTC's)."
+        },
+        "parent": {
+          "type": "string",
+          "description": "The parent topic's code; absent at the top level."
+        },
+        "level": {
+          "type": "integer",
+          "description": "Depth in the IPTC tree, 1 at the top."
+        },
+        "score": {
+          "type": "number",
+          "description": "0..1: how much the article is about it. A parent scores its best child's score or its own."
+        },
+        "main": {
+          "type": "boolean",
+          "description": "A main topic of the article (score 0.7 or more), not a side topic."
+        }
+      },
+      "required": ["main", "mediatopic_id", "score"]
+    },
+    "PdfFile": {
+      "type": "object",
+      "properties": {
+        "all": {
+          "type": "string"
+        },
+        "args": {
+          "type": "string"
+        },
+        "pdf_parts": {
+          "type": "array",
+          "items": {
+            "$ref": "PdfPart"
+          }
+        }
+      },
+      "required": ["all", "args", "pdf_parts"]
+    },
+    "PdfPart": {
+      "type": "object",
+      "properties": {
+        "pages": {
+          "type": "integer"
+        },
+        "args": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string"
+        }
+      },
+      "required": ["args", "pages", "text"]
+    },
+    "PreviousVersions": {
+      "type": "object",
+      "properties": {
+        "cnt": {
+          "type": "integer",
+          "description": "Number of previous versions."
+        },
+        "version": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": {}
+          },
+          "description": "The previous versions, newest first, with the same fields as the article itself."
+        }
+      },
+      "required": ["cnt", "version"]
+    },
+    "Quote": {
+      "type": "object",
+      "properties": {
+        "matches": {
+          "type": "boolean"
+        },
+        "text": {
+          "type": "string"
+        }
+      },
+      "required": ["text"]
+    },
+    "Quotes": {
+      "type": "object",
+      "properties": {
+        "quote": {
+          "$ref": "Quote"
+        }
+      }
+    },
+    "Rfc822Time": {
+      "type": "object",
+      "properties": {
+        "text": {
+          "type": "string",
+          "description": "RFC 822 formatted time."
+        }
+      },
+      "required": ["text"]
+    },
+    "Safefeed": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "readOnly": true
+        },
+        "list": {
+          "type": "integer"
+        },
+        "name": {
+          "type": "string",
+          "readOnly": true
+        },
+        "user": {
+          "type": "integer"
+        },
+        "playback": {
+          "type": "integer",
+          "maximum": 2147483647,
+          "minimum": -2147483648
+        },
+        "client_name": {
+          "type": "string",
+          "maxLength": 255
+        },
+        "extra_searchd_options": {
+          "type": ["string", "null"],
+          "maxLength": 255
+        },
+        "filters": {
+          "type": ["string", "null"],
+          "maxLength": 255
+        },
+        "transform_file": {
+          "type": "string",
+          "maxLength": 255
+        },
+        "postprocess_file": {
+          "type": ["string", "null"],
+          "maxLength": 255
+        },
+        "sleep": {
+          "type": ["integer", "null"],
+          "maximum": 2147483647,
+          "minimum": -2147483648
+        },
+        "id_log": {
+          "type": ["integer", "null"],
+          "maximum": 2147483647,
+          "minimum": -2147483648
+        },
+        "expected_rate": {
+          "type": ["number", "null"]
+        },
+        "rate_limit": {
+          "type": ["string", "null"],
+          "maxLength": 255
+        },
+        "active": {
+          "type": ["boolean", "null"]
+        }
+      },
+      "required": [
+        "client_name",
+        "id",
+        "list",
+        "name",
+        "playback",
+        "transform_file",
+        "user"
+      ]
+    },
+    "SafefeedLastId": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "lastid": {
+          "type": "integer"
+        }
+      },
+      "required": ["lastid", "name"]
+    },
+    "SafefeedLogResponse": {
+      "type": "object",
+      "properties": {
+        "count": {
+          "type": "integer"
+        },
+        "results": {
+          "type": "array",
+          "items": {
+            "$ref": "SafefeedRequestLog"
+          }
+        }
+      },
+      "required": ["count", "results"]
+    },
+    "SafefeedRequestLog": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "readOnly": true
+        },
+        "request_time": {
+          "type": "integer",
+          "maximum": 9223372036854775807,
+          "minimum": -9223372036854775808
+        },
+        "response_time": {
+          "type": "integer",
+          "maximum": 2147483647,
+          "minimum": -2147483648
+        },
+        "searchd_time": {
+          "type": "integer",
+          "maximum": 2147483647,
+          "minimum": -2147483648
+        },
+        "ip": {
+          "type": ["string", "null"],
+          "maxLength": 32
+        },
+        "articles_requested": {
+          "type": "integer"
+        },
+        "articles_returned": {
+          "type": "integer",
+          "maximum": 65535,
+          "minimum": 0
+        },
+        "doc_format": {
+          "type": ["string", "null"],
+          "maxLength": 32
+        },
+        "dry_run": {
+          "type": "boolean"
+        }
+      },
+      "required": ["articles_requested", "id", "response_time", "searchd_time"]
+    },
+    "SafefeedStats": {
+      "type": "object",
+      "properties": {
+        "requests": {
+          "type": "integer"
+        },
+        "articles_requested": {
+          "type": "integer"
+        },
+        "articles_returned": {
+          "type": "integer"
+        },
+        "last_pulled": {
+          "type": "integer"
+        },
+        "last_available": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "articles_requested",
+        "articles_returned",
+        "last_available",
+        "last_pulled",
+        "requests"
+      ]
+    },
+    "Screenshot": {
+      "type": "object",
+      "properties": {
+        "id_type": {
+          "type": "integer"
+        },
+        "width": {
+          "type": "integer"
+        },
+        "height": {
+          "type": "integer"
+        },
+        "text": {
+          "type": "string",
+          "description": "URL of the screenshot."
+        }
+      },
+      "required": ["height", "id_type", "text", "width"]
+    },
+    "SearchError": {
+      "type": "object",
+      "description": "Error response from searchd.",
+      "properties": {
+        "response_code": {
+          "type": "integer"
+        },
+        "host": {
+          "type": "string"
+        },
+        "compiledate": {
+          "type": "string"
+        },
+        "errors": {
+          "type": "string",
+          "description": "Why the search failed, for instance a search term that couldn't be parsed."
+        }
+      },
+      "required": ["compiledate", "errors", "host"]
+    },
+    "SearchMatch": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string"
+        },
+        "color": {
+          "type": "integer"
+        },
+        "text": {
+          "type": "string"
+        }
+      }
+    },
+    "SearchResponse": {
+      "type": "object",
+      "description": "Successful search response from searchd.",
+      "properties": {
+        "documents": {
+          "type": "integer",
+          "description": "Number of documents in the result."
+        },
+        "response_code": {
+          "type": "integer",
+          "description": "200 for a successful search."
+        },
+        "generated_timestamp": {
+          "type": "integer",
+          "description": "Unix timestamp of when the response was generated."
+        },
+        "cache": {
+          "type": "boolean",
+          "description": "Whether the result was served from the cache."
+        },
+        "error": {
+          "type": "string",
+          "description": "Error message, when part of the search failed but a result was still returned."
+        },
+        "nofreesearch": {
+          "type": "boolean",
+          "description": "True when the user's licence doesn't allow free searching."
+        },
+        "missing_fields": {
+          "type": "array",
+          "items": {
+            "$ref": "MissingFieldsEnum"
+          },
+          "description": "Data that was asked for but couldn't be added to the result, with the textrazor parameter."
+        },
+        "document": {
+          "type": "array",
+          "items": {
+            "$ref": "Document"
+          },
+          "description": "Articles matching the search."
+        },
+        "debug": {
+          "allOf": [
+            {
+              "$ref": "Debug"
+            }
+          ],
+          "description": "Corrections to the search term. Whenever there are minor mistakes in the search term, e.g. a missing closing quote, the parser attempts to correct them, and reports it here."
+        },
+        "first_timestamp": {
+          "type": "integer",
+          "description": "Unix timestamp of the newest matching document in the response."
+        },
+        "last_timestamp": {
+          "type": "integer",
+          "description": "Unix timestamp of the oldest matching document in the response."
+        },
+        "context": {
+          "type": "string",
+          "description": "Pagination cursor. Pass to the context parameter to fetch the next page. Empty string means no more results."
+        },
+        "search_start": {
+          "type": "integer",
+          "description": "Unix timestamp a new search can start from to get newer content. Can be passed as the oldest parameter."
+        },
+        "range_count": {
+          "type": "integer",
+          "description": "Estimate of total matching documents in the range."
+        },
+        "range_start": {
+          "type": "integer",
+          "description": "Unix timestamp of the start of the range used for range_count."
+        },
+        "range_end": {
+          "type": "integer",
+          "description": "0 means the end of the range is now."
+        },
+        "range_id": {
+          "type": "string",
+          "description": "Id of the preset time range used, if any."
+        },
+        "subquery_counts": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "description": "With count_subqueries: the number of articles in the range matching each subquery, by subquery id."
+        },
+        "count": {
+          "type": "integer",
+          "description": "Not the number of matching documents; see range_count for that."
+        },
+        "cacheage": {
+          "type": "integer",
+          "description": "-1 if the result wasn't served from the cache."
+        },
+        "cputime": {
+          "type": "integer",
+          "description": "Time the search took, in milliseconds."
+        },
+        "host": {
+          "type": "string",
+          "description": "Server having processed the request."
+        },
+        "compiledate": {
+          "type": "string",
+          "description": "Build date of the search server."
+        },
+        "branch": {
+          "type": "string",
+          "description": "Release name of the search server. Currently always NOT ACTIVE."
+        },
+        "notimeout": {
+          "type": "boolean",
+          "description": "Always true."
+        },
+        "wikinames": {
+          "type": "object",
+          "additionalProperties": {},
+          "description": "Mapping of wikidata ids to wikidata names."
+        },
+        "wikidescriptions": {
+          "type": "object",
+          "additionalProperties": {},
+          "description": "Mapping of wikidata ids to wikidata descriptions."
+        },
+        "wikiwebsites": {
+          "type": "object",
+          "additionalProperties": {},
+          "description": "Mapping of wikidata ids to wikidata website urls."
+        },
+        "entityinfo": {
+          "type": "object",
+          "additionalProperties": {},
+          "description": "With params.entities: facts about the entities our NER found and the entity linker linked, by their id_entity (the \"e\" in each entity's ids): label, desc, kind, country, wiki (Wikidata id), listings (home listings: ticker, code, mic) and lei."
+        },
+        "search_matches": {
+          "type": "array",
+          "items": {
+            "$ref": "SearchMatch"
+          },
+          "description": "The terms of the search that matched, when main.matches is set."
+        },
+        "matches_table": {
+          "allOf": [
+            {
+              "$ref": "MatchTable"
+            }
+          ],
+          "description": "Table of the matching terms, when main.matches is set."
+        },
+        "watch_changes": {
+          "type": "array",
+          "items": {
+            "$ref": "WatchChange"
+          },
+          "description": "With watch_id: the watched profiles that have new articles."
+        },
+        "watch_id": {
+          "type": "integer",
+          "description": "Id of watch process."
+        },
+        "sort_groups": {
+          "allOf": [
+            {
+              "$ref": "SortGroup"
+            }
+          ],
+          "description": "The groups the documents are sorted into with the categories parameter. Each document refers to its group in sort_group_ref."
+        },
+        "currency": {
+          "type": "string",
+          "description": "Currency code for monetary values in the response."
+        },
+        "netsprintindextimer": {
+          "type": "integer",
+          "description": "Time spent searching the index, in milliseconds."
+        },
+        "num_found": {
+          "type": "integer",
+          "description": "Site searches only: the number of sites found."
+        },
+        "queue_empty": {
+          "type": "boolean",
+          "description": "SafeFeed only: true when the response has fewer articles than num_art asked for, i.e. there are no more waiting right now. When false, request the next batch right away."
+        },
+        "expected_rate": {
+          "type": ["number", "null"],
+          "description": "SafeFeed only: the expected rate of new articles in the feed, if one is configured."
+        },
+        "covered": {
+          "type": "integer",
+          "description": "StoredSearch feed only: the number of seconds the request covered."
+        },
+        "next_from": {
+          "type": "integer",
+          "description": "StoredSearch feed only: Unix timestamp to pass as from in the next request. Set when interval is used, not with to."
+        }
+      },
+      "required": ["document", "documents", "first_timestamp", "last_timestamp"]
+    },
+    "SearchResult": {
+      "type": "object",
+      "description": "Top-level search result wrapper. The searchresult field contains either a successful SearchResponse or a SearchError.",
+      "properties": {
+        "searchresult": {
+          "allOf": [
+            {
+              "$ref": "MaybeSearchResponse"
+            }
+          ],
+          "description": "The search result. Contains either a successful response with documents, or an error."
+        }
+      },
+      "required": ["searchresult"]
+    },
+    "SentimentEnum": {
+      "enum": ["Positive", "Negative", "Neutral"],
+      "type": "string",
+      "description": "* `Positive` - Positive * `Negative` - Negative * `Neutral` - Neutral"
+    },
+    "ShortField": {
+      "type": "object",
+      "properties": {
+        "text": {
+          "type": "string"
+        },
+        "matches": {
+          "type": "boolean",
+          "description": "Whether search matches are highlighted in this field."
+        },
+        "length": {
+          "type": "integer"
+        },
+        "removed": {
+          "type": "integer"
+        }
+      }
+    },
+    "Similarweb": {
+      "type": "object",
+      "description": "Site traffic estimates. Apart from domain and the readership fields, each field is only returned with a licence for it.",
+      "properties": {
+        "domain": {
+          "type": "string",
+          "description": "The site's domain."
+        },
+        "readership": {
+          "allOf": [
+            {
+              "$ref": "SiteReadership"
+            }
+          ],
+          "description": "Site level readership estimates."
+        },
+        "article_readership": {
+          "allOf": [
+            {
+              "$ref": "ArticleReadership"
+            }
+          ],
+          "description": "Article level readership estimates."
+        }
+      }
+    },
+    "SiteRank": {
+      "type": "object",
+      "properties": {
+        "rank_global": {
+          "type": "integer"
+        },
+        "rank_country": {
+          "type": "integer"
+        }
+      }
+    },
+    "SiteReadership": {
+      "type": "object",
+      "properties": {
+        "P": {
+          "type": "number"
+        },
+        "value": {
+          "type": "integer"
+        }
+      }
+    },
+    "SortGroup": {
+      "type": "object",
+      "properties": {
+        "group": {
+          "type": "integer",
+          "description": "Group id. 0 for articles not matching any group."
+        },
+        "weight": {
+          "type": "integer"
+        },
+        "count": {
+          "type": "integer",
+          "description": "Number of articles in group."
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the group."
+        }
+      },
+      "required": ["group"]
+    },
+    "Sources": {
+      "type": "object",
+      "properties": {
+        "source": {
+          "$ref": "DocumentSource"
+        }
+      }
+    },
+    "StoredSearch": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "readOnly": true,
+          "description": "The stored search's id, given as stored_search_id in the feed."
+        },
+        "search": {
+          "type": "string",
+          "description": "The search string, in the same syntax as the search API."
+        },
+        "last_new_article": {
+          "type": "integer",
+          "readOnly": true,
+          "description": "Unix timestamp of the last new article found for the search."
+        },
+        "max_age": {
+          "type": "integer",
+          "default": 345600,
+          "description": "Seconds back to search when get_old_articles is set."
+        },
+        "get_old_articles": {
+          "type": "boolean",
+          "default": false,
+          "description": "Also retrieve articles from the past, up to 25 000, going max_age seconds back."
+        },
+        "use_syndicates": {
+          "type": "boolean",
+          "description": "Whether to also return generated syndicate articles."
+        }
+      },
+      "required": ["id", "last_new_article", "search"]
+    },
+    "StoredSearchDetail": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "readOnly": true,
+          "description": "The stored search's id, given as stored_search_id in the feed."
+        },
+        "search": {
+          "type": "string",
+          "description": "The search string, in the same syntax as the search API."
+        },
+        "last_new_article": {
+          "type": "integer",
+          "readOnly": true,
+          "description": "Unix timestamp of the last new article found for the search."
+        },
+        "access_group": {
+          "allOf": [
+            {
+              "$ref": "AccessGroup"
+            }
+          ],
+          "description": "Limits the stored search to some of your access groups, i.e. the content it can match. Without it, all of your access groups are used."
+        },
+        "max_age": {
+          "type": "integer",
+          "default": 345600,
+          "description": "Seconds back to search when get_old_articles is set."
+        },
+        "get_old_articles": {
+          "type": "boolean",
+          "default": false,
+          "description": "Also retrieve articles from the past, up to 25 000, going max_age seconds back."
+        },
+        "use_syndicates": {
+          "type": "boolean",
+          "description": "Whether to also return generated syndicate articles."
+        }
+      },
+      "required": ["id", "last_new_article", "search"]
+    },
+    "StoredSearchPatch": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "readOnly": true,
+          "description": "The stored search's id, given as stored_search_id in the feed."
+        },
+        "search": {
+          "type": "string",
+          "description": "The search string, in the same syntax as the search API."
+        },
+        "last_new_article": {
+          "type": "integer",
+          "readOnly": true,
+          "description": "Unix timestamp of the last new article found for the search."
+        },
+        "access_group": {
+          "allOf": [
+            {
+              "$ref": "AccessGroup"
+            }
+          ],
+          "description": "Limits the stored search to some of your access groups, i.e. the content it can match. Without it, all of your access groups are used."
+        },
+        "max_age": {
+          "type": "integer",
+          "default": 345600,
+          "description": "Seconds back to search when get_old_articles is set."
+        },
+        "get_old_articles": {
+          "type": "boolean",
+          "default": false,
+          "description": "Also retrieve articles from the past, up to 25 000, going max_age seconds back."
+        },
+        "use_syndicates": {
+          "type": "boolean",
+          "description": "Whether to also return generated syndicate articles."
+        }
+      },
+      "required": ["id", "last_new_article"]
+    },
+    "Summary": {
+      "type": "object",
+      "properties": {
+        "text": {
+          "type": "string"
+        },
+        "matches": {
+          "type": "boolean",
+          "description": "Whether search matches are highlighted in this field."
+        },
+        "compare": {
+          "type": "integer",
+          "description": "Edit distance between compare_text parameter and the combined summary and body text."
+        },
+        "truncated": {
+          "type": "boolean",
+          "description": "Whether the field was truncated."
+        }
+      }
+    },
+    "Tag": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer"
+        },
+        "is_owner": {
+          "type": "integer"
+        },
+        "sent": {
+          "type": "integer"
+        },
+        "set": {
+          "type": "integer"
+        },
+        "equal_sent": {
+          "type": "integer"
+        },
+        "weight": {
+          "type": "integer"
+        }
+      },
+      "required": ["equal_sent", "id", "is_owner", "sent", "set", "weight"]
+    },
+    "TextField": {
+      "type": "object",
+      "properties": {
+        "text": {
+          "type": "string"
+        },
+        "matches": {
+          "type": "boolean",
+          "description": "Whether search matches are highlighted in this field."
+        }
+      }
+    },
+    "TokenCap": {
+      "type": "object",
+      "properties": {
+        "id_user": {
+          "type": "integer",
+          "description": "User the cap is set on"
+        },
+        "username": {
+          "type": ["string", "null"],
+          "description": "Username of id_user"
+        },
+        "users": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "description": "Users whose usage counts towards the cap"
+        },
+        "cap": {
+          "type": "integer",
+          "description": "Search tokens allowed per calendar month"
+        },
+        "tokens": {
+          "type": "integer",
+          "description": "Search tokens used this month"
+        },
+        "from_ts": {
+          "type": "integer",
+          "description": "Unix timestamp (UTC) of the start of this month (inclusive)"
+        },
+        "to_ts": {
+          "type": "integer",
+          "description": "Unix timestamp (UTC) of the start of next month (exclusive)"
+        }
+      },
+      "required": ["cap", "from_ts", "id_user", "to_ts", "tokens", "users"]
+    },
+    "TopicsAndEntities": {
+      "type": "object",
+      "properties": {
+        "topics": {
+          "type": "array",
+          "items": {
+            "$ref": "IptcTopic"
+          },
+          "description": "IPTC Media Topics found in the article."
+        },
+        "entities": {
+          "allOf": [
+            {
+              "$ref": "Entities"
+            }
+          ],
+          "description": "Entities found in the article: locations, organizations and persons."
+        },
+        "sentiment": {
+          "allOf": [
+            {
+              "$ref": "SentimentEnum"
+            }
+          ],
+          "description": "Overall sentiment of the article. * `Positive` - Positive * `Negative` - Negative * `Neutral` - Neutral"
+        },
+        "sentiment_score": {
+          "type": "number",
+          "description": "Aggregated sentiment score from -1.0 to 1.0."
+        }
+      }
+    },
+    "Tracking": {
+      "type": "object",
+      "description": "If the document is a tracking match, details about the upload it matched and additional data regarding the relationship between the upload and the document.",
+      "properties": {
+        "partner_article_id": {
+          "type": "string",
+          "description": "Partner specific id of the upload the document matched."
+        },
+        "percent_of_match": {
+          "type": "integer",
+          "maximum": 100,
+          "minimum": 0,
+          "description": "A percentage estimate of how much of the matching article that stems from the uploaded article."
+        },
+        "percent_used": {
+          "type": "integer",
+          "maximum": 100,
+          "minimum": 0,
+          "description": "A percentage estimate of how much of the uploaded article that were referenced in the matching article."
+        },
+        "score": {
+          "type": "integer",
+          "description": "Tracking score, a measure of how likely it is that the document is linked to the uploaded article."
+        }
+      },
+      "required": [
+        "partner_article_id",
+        "percent_of_match",
+        "percent_used",
+        "score"
+      ]
+    },
+    "TranslationQuota": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "allOf": [
+            {
+              "$ref": "TranslationQuotaTypeEnum"
+            }
+          ],
+          "description": "A quota shared by the customer, or one set on a user * `customer` - customer * `user` - user"
+        },
+        "id": {
+          "type": "integer",
+          "description": "id_customer or id_user"
+        },
+        "username": {
+          "type": ["string", "null"],
+          "description": "The user's username; null for the customer quota"
+        },
+        "quota": {
+          "type": "integer",
+          "description": "Characters allowed"
+        },
+        "used": {
+          "type": "integer",
+          "description": "Characters translated so far"
+        },
+        "left": {
+          "type": "integer",
+          "description": "Characters left, never below 0"
+        }
+      },
+      "required": ["id", "left", "quota", "type", "used", "username"]
+    },
+    "TranslationQuotaTypeEnum": {
+      "enum": ["customer", "user"],
+      "type": "string",
+      "description": "* `customer` - customer * `user` - user"
+    },
+    "UsageDataPoint": {
+      "type": "object",
+      "properties": {
+        "from_ts": {
+          "type": "integer",
+          "description": "Unix timestamp (UTC) of interval start (inclusive)"
+        },
+        "to_ts": {
+          "type": "integer",
+          "description": "Unix timestamp (UTC) of interval end (exclusive)"
+        },
+        "requests": {
+          "type": "integer"
+        },
+        "articles": {
+          "type": "integer"
+        },
+        "tokens": {
+          "type": "integer"
+        },
+        "ratio": {
+          "type": "number",
+          "description": "Articles per request"
+        },
+        "gaps": {
+          "type": "integer",
+          "description": "Safefeed only: missing articles in expected sequence"
+        },
+        "overlaps": {
+          "type": "integer",
+          "description": "Safefeed only: duplicate articles delivered"
+        },
+        "anomaly_scores": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "number"
+          },
+          "description": "Per-metric anomaly scores; only present when the anomalies param is used"
+        }
+      },
+      "required": [
+        "articles",
+        "from_ts",
+        "ratio",
+        "requests",
+        "to_ts",
+        "tokens"
+      ]
+    },
+    "UsageDelivery": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string"
+        },
+        "id": {
+          "type": "integer"
+        },
+        "username": {
+          "type": ["string", "null"],
+          "description": "The user, or for a safefeed its owner (customers/self/usage/ only)"
+        },
+        "data": {
+          "type": "array",
+          "items": {
+            "$ref": "UsageDataPoint"
+          }
+        }
+      },
+      "required": ["data", "id", "type"]
+    },
+    "WatchChange": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "description": "Id of the watched profile."
+        },
+        "cnt": {
+          "type": "integer",
+          "description": "Number of new articles for it."
+        }
+      },
+      "required": ["cnt", "id"]
+    }
+  }
+}
