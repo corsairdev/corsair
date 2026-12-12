@@ -35,6 +35,10 @@ export async function requestLinkedPulse(
 		throw new Error(`LinkedPulse did not return a response. ${uncertain}`);
 	});
 	const raw = await response.text().catch(() => undefined);
+	if (response.ok && raw === undefined)
+		throw new Error(
+			`LinkedPulse response body could not be read. ${uncertain}`,
+		);
 	let value: unknown;
 	if (raw?.trim()) {
 		try {
@@ -60,7 +64,9 @@ export async function requestLinkedPulse(
 	const reason = text(nested?.reason ?? details?.reason);
 	const requestId = text(nested?.request_id ?? details?.request_id);
 	const note =
-		response.status === 502 || response.status === 504 ? uncertain : undefined;
+		raw === undefined || response.status === 502 || response.status === 504
+			? uncertain
+			: undefined;
 	const description = [
 		code,
 		message,

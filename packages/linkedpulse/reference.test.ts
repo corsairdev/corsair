@@ -124,17 +124,23 @@ it('retains the provider reason for an empty detail and checks the empty key bra
 });
 
 it('reports ambiguous, empty, and malformed analysis responses without replaying them', async () => {
+	const unreadable = new Response(null, { status: 503 });
+	jest
+		.spyOn(unreadable, 'text')
+		.mockRejectedValueOnce(new Error('Connection closed'));
 	mockFetch()
 		.mockResolvedValueOnce(new Response(null, { status: 504 }))
 		.mockResolvedValueOnce(new Response(null, { status: 200 }))
 		.mockResolvedValueOnce(Response.json({ ok: true }))
-		.mockRejectedValueOnce(new Error('Socket closed'));
+		.mockRejectedValueOnce(new Error('Socket closed'))
+		.mockResolvedValueOnce(unreadable);
 	const run = () => api().activity.intelligence({ linkedin_url: profile });
 	await expect(run()).rejects.toThrow('completed or billed');
 	await expect(run()).rejects.toThrow('empty response');
 	await expect(run()).rejects.toThrow('invalid result');
 	await expect(run()).rejects.toThrow('completed or billed');
-	expect(fetch).toHaveBeenCalledTimes(4);
+	await expect(run()).rejects.toThrow(/HTTP 503.*completed or billed/);
+	expect(fetch).toHaveBeenCalledTimes(5);
 });
 
 it('rejects an unrelated host before submitting a paid analysis', async () => {
@@ -142,6 +148,9 @@ it('rejects an unrelated host before submitting a paid analysis', async () => {
 		api().activity.check({
 			linkedin_url: 'https://linkedin.com.example.test/in/example',
 		}),
+	).rejects.toThrow('public LinkedIn profile');
+	await expect(
+		api().activity.check({ linkedin_url: 'not-a-url' }),
 	).rejects.toThrow('public LinkedIn profile');
 	expect(fetch).not.toHaveBeenCalled();
 });

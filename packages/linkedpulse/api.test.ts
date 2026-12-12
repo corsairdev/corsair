@@ -17,5 +17,5 @@ if (!key || !profile)
 		await expect(
 			app.linkedpulse.api.activity.check({ linkedin_url: profile! }),
 		).resolves.toMatchObject({ result: expect.any(Object) });
-	});
+	}, 130_000);
 });

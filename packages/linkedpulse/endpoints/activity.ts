@@ -5,7 +5,12 @@ import type { LinkedpulseContext } from '../index';
 
 export const input = z.strictObject({
 	linkedin_url: z.url({ protocol: /^https$/ }).refine((value) => {
-		const url = new URL(value);
+		let url: URL;
+		try {
+			url = new URL(value);
+		} catch {
+			return false;
+		}
 		return (
 			(url.hostname === 'linkedin.com' ||
 				url.hostname.endsWith('.linkedin.com')) &&
