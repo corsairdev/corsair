@@ -10,7 +10,6 @@ export type ClientGuide = {
 	note?: string;
 };
 
-/** One client at a time: its steps, and the exact text to copy. WAI-ARIA tabs: arrows, Home and End move selection and focus. */
 export function ClientTabs({ clients }: { clients: readonly ClientGuide[] }) {
 	const [at, setAt] = useState(0);
 	const [status, setStatus] = useState<{ id: string; text: string } | null>(
@@ -59,7 +58,6 @@ export function ClientTabs({ clients }: { clients: readonly ClientGuide[] }) {
 		} catch {
 			text = 'Copy failed';
 		}
-		// A copy that finishes after the reader switched tabs says nothing.
 		if (activeId.current !== id) return;
 		window.clearTimeout(timer.current);
 		setStatus({ id, text });
