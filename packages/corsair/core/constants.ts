@@ -175,6 +175,7 @@ export const BaseProviders = [
 	'brex',
 	'brightdata',
 	'browseai',
+	'browseract',
 	'browserbase',
 	'browserless',
 	'browsertool',
@@ -1512,6 +1513,7 @@ export const ProviderDisplayNames = {
 	brex: 'Brex',
 	brightdata: 'Bright Data',
 	browseai: 'Browse AI',
+	browseract: 'BrowserAct',
 	browserbase: 'Browserbase',
 	browserless: 'Browserless',
 	browsertool: 'Browser Tool',
@@ -2856,6 +2858,7 @@ export type AllProviders =
 	| 'brex'
 	| 'brightdata'
 	| 'browseai'
+	| 'browseract'
 	| 'browserbase'
 	| 'browserless'
 	| 'browsertool'
