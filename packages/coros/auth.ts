@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { AuthMissingError } from 'corsair/core';
 import { z } from 'zod';
 import { providerError, readBody, send, storedKey } from './client';
@@ -93,6 +94,22 @@ export function corosCredentials(key: string) {
 	return { origin: hosts[environment], openId, token };
 }
 
+const extension = z.tuple([z.string(), z.number().finite()]);
+
+function grantFingerprint(parts: readonly (string | undefined)[]) {
+	return createHash('sha256').update(JSON.stringify(parts)).digest('hex');
+}
+
+function renewalExpiry(value: string | undefined, fingerprint: string) {
+	if (!value) return 0;
+	try {
+		const [grant, expiry] = extension.parse(JSON.parse(value));
+		return grant === fingerprint ? expiry : 0;
+	} catch {
+		return 0;
+	}
+}
+
 export async function buildCorosKey(
 	ctx: CorosKeyBuilderContext,
 	options: CorosPluginOptions,
@@ -100,56 +117,77 @@ export async function buildCorosKey(
 	const keys = ctx.keys;
 	const defaults =
 		(ctx.tenantId ?? 'default') === 'default' ? options : undefined;
-	const [savedEnv, savedId, savedAccess, expiry, refresh] = await Promise.all([
-		storedKey(() => keys?.get_environment()),
-		storedKey(() => keys?.get_open_id()),
-		storedKey(() => keys?.get_access_token()),
-		storedKey(() => keys?.get_expires_at()),
-		storedKey(() => keys?.get_refresh_token()),
-	]);
-	const env = environmentSchema.parse(
-		savedEnv ?? defaults?.environment ?? 'production',
-	);
-	const openId = savedId ?? defaults?.openId;
-	const token = savedAccess ?? defaults?.key;
-	if (!openId || !token) throw new AuthMissingError('coros', 'oauth_2');
-	const bind = (access: string) => JSON.stringify([env, openId, access]);
-	if (!savedAccess || !expiry || Number(expiry) > Date.now() / 1000 + 60)
-		return bind(token);
-	if (!keys || !refresh) throw new AuthMissingError('coros', 'oauth_2');
+	const readGrant = async () => {
+		const [savedEnv, savedId, savedAccess, expiry, refresh, renewal] =
+			await Promise.all([
+				storedKey(() => keys?.get_environment()),
+				storedKey(() => keys?.get_open_id()),
+				storedKey(() => keys?.get_access_token()),
+				storedKey(() => keys?.get_expires_at()),
+				storedKey(() => keys?.get_refresh_token()),
+				storedKey(() => keys?.get_grant_renewal()),
+			]);
+		// The OAuth entry point uses the integration's configured environment
+		// for every named account. An explicit saved setting takes priority.
+		const environment = environmentSchema.parse(
+			savedEnv ?? options.environment ?? 'production',
+		);
+		const openId = savedId ?? defaults?.openId;
+		const token = savedAccess ?? defaults?.key;
+		if (!openId || !token) throw new AuthMissingError('coros', 'oauth_2');
+		const fingerprint = grantFingerprint([environment, openId, token, refresh]);
+		const fresh =
+			!savedAccess ||
+			!expiry ||
+			Math.max(Number(expiry) || 0, renewalExpiry(renewal, fingerprint)) >
+				Date.now() / 1000 + 60;
+		return {
+			key: JSON.stringify([environment, openId, token]),
+			environment,
+			refresh,
+			fingerprint,
+			fresh,
+		};
+	};
+	const initial = await readGrant();
+	if (initial.fresh) return initial.key;
+	if (!keys || !initial.refresh) throw new AuthMissingError('coros', 'oauth_2');
+
 	const extend = async () => {
-		const [current, currentExpiry, currentRefresh, app] = await Promise.all([
-			storedKey(() => keys.get_access_token()),
-			storedKey(() => keys.get_expires_at()),
-			storedKey(() => keys.get_refresh_token()),
-			keys.get_integration_credentials().catch((error: unknown) => {
+		const current = await readGrant();
+		if (current.fresh) return current.key;
+		const app = await keys
+			.get_integration_credentials()
+			.catch((error: unknown) => {
 				if (error instanceof Error && /no DEK found/i.test(error.message))
 					return null;
 				throw error;
-			}),
-		]);
-		if (!current) throw new AuthMissingError('coros', 'oauth_2');
-		if (currentExpiry && Number(currentExpiry) > Date.now() / 1000 + 60)
-			return bind(current);
+			});
 		const clientId = app?.client_id ?? defaults?.clientId;
 		const clientSecret = app?.client_secret ?? defaults?.clientSecret;
-		if (!clientId || !clientSecret || !currentRefresh)
+		if (!clientId || !clientSecret || !current.refresh)
 			throw new AuthMissingError('coros', 'oauth_2');
 		const raw = await tokenRequest(
-			{ clientId, clientSecret, environment: env },
+			{ clientId, clientSecret, environment: current.environment },
 			'/oauth2/refresh-token',
-			{
-				grant_type: 'refresh_token',
-				refresh_token: currentRefresh,
-			},
+			{ grant_type: 'refresh_token', refresh_token: current.refresh },
 		);
 		if (!refreshResult.safeParse(raw).success)
 			throw new Error('COROS could not extend the access token');
-		// COROS extends the current token and confirms it with result 0000.
-		await keys.set_expires_at(
-			String(Math.floor(Date.now() / 1000) + 30 * 24 * 60 * 60),
+		const latest = await readGrant();
+		if (latest.fingerprint !== current.fingerprint) {
+			if (latest.fresh) return latest.key;
+			throw new Error('COROS connection changed during token renewal');
+		}
+		// Renewals are bound to the grant. A reconnect can race with this
+		// write without transferring the old token's expiry to a new token.
+		await keys.set_grant_renewal(
+			JSON.stringify([
+				current.fingerprint,
+				Math.floor(Date.now() / 1000) + 30 * 24 * 60 * 60,
+			]),
 		);
-		return bind(current);
+		return current.key;
 	};
 	return keys.single_flight
 		? keys.single_flight('coros:refresh', extend)

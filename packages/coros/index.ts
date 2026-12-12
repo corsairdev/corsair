@@ -55,6 +55,7 @@ export const corosAuthConfig = {
 		account: [
 			'open_id',
 			'environment',
+			'grant_renewal',
 			'workout_webhook_client_id',
 			'workout_webhook_secret',
 			'daily_webhook_client_id',

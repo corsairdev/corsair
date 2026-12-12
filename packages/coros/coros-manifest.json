@@ -134,7 +134,7 @@
                       "type": "string"
                     },
                     "calorie": {
-                      "type": "integer"
+                      "type": "number"
                     },
                     "step": {
                       "type": "integer"
@@ -433,13 +433,29 @@
               "failIdList": {
                 "type": "array",
                 "items": {
-                  "type": "integer"
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^-?\\d+$"
+                    },
+                    {
+                      "type": "integer"
+                    }
+                  ]
                 }
               },
               "successIdList": {
                 "type": "array",
                 "items": {
-                  "type": "integer"
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^-?\\d+$"
+                    },
+                    {
+                      "type": "integer"
+                    }
+                  ]
                 }
               }
             }
@@ -493,8 +509,7 @@
                   "type": "object",
                   "properties": {
                     "Description": {
-                      "type": "string",
-                      "minLength": 1
+                      "type": "string"
                     },
                     "LastModifiedDate": {
                       "type": "string",
@@ -586,7 +601,15 @@
               "deletedIds": {
                 "type": "array",
                 "items": {
-                  "type": "integer"
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^-?\\d+$"
+                    },
+                    {
+                      "type": "integer"
+                    }
+                  ]
                 }
               }
             }
@@ -610,8 +633,7 @@
             "type": "object",
             "properties": {
               "Description": {
-                "type": "string",
-                "minLength": 1
+                "type": "string"
               },
               "LastModifiedDate": {
                 "type": "string",
@@ -782,13 +804,13 @@
                   "type": "integer"
                 },
                 "calorie": {
-                  "type": "integer"
+                  "type": "number"
                 },
                 "deviceName": {
                   "type": "string"
                 },
                 "distance": {
-                  "type": "integer"
+                  "type": "number"
                 },
                 "duration": {
                   "type": "integer"
@@ -967,8 +989,7 @@
           "minLength": 1
         },
         "Description": {
-          "type": "string",
-          "minLength": 1
+          "type": "string"
         },
         "Ftp": {
           "type": "number"
@@ -994,18 +1015,36 @@
           "additionalProperties": false
         },
         "Rest": {
-          "type": "object",
-          "properties": {
-            "Unit": {
-              "type": "string",
-              "minLength": 1
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "Unit": {
+                  "type": "string",
+                  "enum": ["EndManually"]
+                },
+                "Value": {
+                  "type": "number"
+                }
+              },
+              "required": ["Unit"],
+              "additionalProperties": false
             },
-            "Value": {
-              "type": "number"
+            {
+              "type": "object",
+              "properties": {
+                "Unit": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "Value": {
+                  "type": "number"
+                }
+              },
+              "required": ["Unit", "Value"],
+              "additionalProperties": false
             }
-          },
-          "required": ["Unit", "Value"],
-          "additionalProperties": false
+          ]
         },
         "Type": {
           "type": "string",
@@ -1019,6 +1058,9 @@
                 "Unit": {
                   "type": "string",
                   "minLength": 1
+                },
+                "Value": {
+                  "type": "number"
                 },
                 "MinValue": {
                   "type": "number"
@@ -1039,6 +1081,9 @@
                     "type": "string",
                     "minLength": 1
                   },
+                  "Value": {
+                    "type": "number"
+                  },
                   "MinValue": {
                     "type": "number"
                   },
@@ -1046,7 +1091,7 @@
                     "type": "number"
                   }
                 },
-                "required": [],
+                "required": ["Unit"],
                 "additionalProperties": false
               }
             }

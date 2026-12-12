@@ -41,19 +41,26 @@ export type CorosTrainingStepInput = {
 		Unit: string;
 		Value: number;
 	};
-	Rest?: {
-		Unit: string;
-		Value: number;
-	};
+	Rest?:
+		| {
+				Unit: 'EndManually';
+				Value?: number;
+		  }
+		| {
+				Unit: string;
+				Value: number;
+		  };
 	Type?: string;
 	IntensityTarget?:
 		| {
 				Unit: string;
+				Value?: number;
 				MinValue?: number;
 				MaxValue?: number;
 		  }
 		| Array<{
-				Unit?: string;
+				Unit: string;
+				Value?: number;
 				MinValue?: number;
 				MaxValue?: number;
 		  }>;
@@ -141,171 +148,149 @@ export type CorosOperationInputs = {
 };
 
 export type CorosOperationOutputs = {
-	'account.getBinding':
-		| {
-				data?: {
-					bindState?: number | null;
-				} | null;
-				message?: string | null;
-				result?: string | null;
-		  }
-		| { ok: true; status: number; body?: unknown };
-	'account.getProfile':
-		| {
-				data?: {
-					nick?: string | null;
-					openId?: string | null;
-					profilePhoto?: string | null;
-					runCalorie?: string | null;
-					runDistance?: string | null;
-					runTotalTime?: string | null;
-					isGray?: boolean | null;
-				} | null;
-				message?: string | null;
-				result?: string | null;
-		  }
-		| { ok: true; status: number; body?: unknown };
-	'daily.list':
-		| {
-				data?: {
-					dailyList?: Array<{
-						happenDay?: number | null;
-						sleepStartTime?: string | null;
-						sleepEndTime?: string | null;
-						calorie?: number | null;
-						step?: number | null;
-						rhr?: number | null;
-						hrvList?: Array<{
-							hrv?: number | null;
-							hr?: number | null;
-							timestamp?: number | null;
-						}> | null;
-						ppgHrv?: number | null;
-						sleepAvgHr?: number | null;
-						sleepDuration?: number | null;
-						mainSleep?: {
-							startTime?: string | null;
-							endTime?: string | null;
-							sleepDuration?: number | null;
-							awakeTime?: number | null;
-							deepTime?: number | null;
-							lightTime?: number | null;
-							remTime?: number | null;
-							awakeRatio?: number | null;
-							deepRatio?: number | null;
-							lightRatio?: number | null;
-							remRatio?: number | null;
-							stages?: Array<{
-								startTimestamp?: number | null;
-								duration?: number | null;
-								type?: number | null;
-							}> | null;
-						} | null;
-						napList?: Array<{
-							startTime?: string | null;
-							endTime?: string | null;
-							sleepDuration?: number | null;
-							awakeTime?: number | null;
-							deepTime?: number | null;
-							lightTime?: number | null;
-							remTime?: number | null;
-							awakeRatio?: number | null;
-							deepRatio?: number | null;
-							lightRatio?: number | null;
-							remRatio?: number | null;
-							stages?: Array<{
-								startTimestamp?: number | null;
-								duration?: number | null;
-								type?: number | null;
-							}> | null;
-						}> | null;
+	'account.getBinding': {
+		data?: {
+			bindState?: number | null;
+		} | null;
+		message?: string | null;
+		result?: string | null;
+	};
+	'account.getProfile': {
+		data?: {
+			nick?: string | null;
+			openId?: string | null;
+			profilePhoto?: string | null;
+			runCalorie?: string | null;
+			runDistance?: string | null;
+			runTotalTime?: string | null;
+			isGray?: boolean | null;
+		} | null;
+		message?: string | null;
+		result?: string | null;
+	};
+	'daily.list': {
+		data?: {
+			dailyList?: Array<{
+				happenDay?: number | null;
+				sleepStartTime?: string | null;
+				sleepEndTime?: string | null;
+				calorie?: number | null;
+				step?: number | null;
+				rhr?: number | null;
+				hrvList?: Array<{
+					hrv?: number | null;
+					hr?: number | null;
+					timestamp?: number | null;
+				}> | null;
+				ppgHrv?: number | null;
+				sleepAvgHr?: number | null;
+				sleepDuration?: number | null;
+				mainSleep?: {
+					startTime?: string | null;
+					endTime?: string | null;
+					sleepDuration?: number | null;
+					awakeTime?: number | null;
+					deepTime?: number | null;
+					lightTime?: number | null;
+					remTime?: number | null;
+					awakeRatio?: number | null;
+					deepRatio?: number | null;
+					lightRatio?: number | null;
+					remRatio?: number | null;
+					stages?: Array<{
+						startTimestamp?: number | null;
+						duration?: number | null;
+						type?: number | null;
 					}> | null;
 				} | null;
-				message?: string | null;
-				result?: string | null;
-		  }
-		| { ok: true; status: number; body?: unknown };
-	'routes.upload':
-		| {
-				message?: string | null;
-				result?: string | null;
-		  }
-		| { ok: true; status: number; body?: unknown };
-	'training.deleteScheduleWorkouts':
-		| {
-				data?: {
-					failIdList?: Array<number> | null;
-					successIdList?: Array<number> | null;
-				} | null;
-				message?: string | null;
-				result?: string | null;
-		  }
-		| { ok: true; status: number; body?: unknown };
-	'training.pushSchedule':
-		| {
-				message?: string | null;
-				result?: string | null;
-				data?: {
-					startDate?: number | null;
-					endDate?: number | null;
-					deletedIds?: Array<number> | null;
-				} | null;
-		  }
-		| { ok: true; status: number; body?: unknown };
-	'training.pushWorkout':
-		| {
-				message?: string | null;
-				result?: string | null;
-		  }
-		| { ok: true; status: number; body?: unknown };
-	'workouts.getUpload':
-		| {
-				data?: {
-					status?: number | null;
-					uploadId?: (string | number) | null;
-				} | null;
-				message?: string | null;
-				result?: string | null;
-		  }
-		| { ok: true; status: number; body?: unknown };
-	'workouts.list':
-		| {
-				data?: Array<{
-					mode?: number | null;
-					avgFrequency?: number | null;
-					avgSpeed?: number | null;
-					calorie?: number | null;
-					deviceName?: string | null;
-					distance?: number | null;
-					duration?: number | null;
-					endTime?: number | null;
-					labelId?: string | null;
-					subMode?: number | null;
-					startTime?: number | null;
-					step?: number | null;
-					startTimezone?: number | null;
-					endTimezone?: number | null;
+				napList?: Array<{
+					startTime?: string | null;
+					endTime?: string | null;
+					sleepDuration?: number | null;
+					awakeTime?: number | null;
+					deepTime?: number | null;
+					lightTime?: number | null;
+					remTime?: number | null;
+					awakeRatio?: number | null;
+					deepRatio?: number | null;
+					lightRatio?: number | null;
+					remRatio?: number | null;
+					stages?: Array<{
+						startTimestamp?: number | null;
+						duration?: number | null;
+						type?: number | null;
+					}> | null;
 				}> | null;
-				message?: string | null;
-				result?: string | null;
-		  }
-		| { ok: true; status: number; body?: unknown };
-	'workouts.startUpload':
-		| {
-				data?: Array<{
-					uploadId?: (string | number) | null;
-				}> | null;
-				message?: string | null;
-				result?: string | null;
-		  }
-		| { ok: true; status: number; body?: unknown };
-	'workouts.upload':
-		| {
-				data?: Array<{
-					labelId?: (string | number) | null;
-				}> | null;
-				message?: string | null;
-				result?: string | null;
-		  }
-		| { ok: true; status: number; body?: unknown };
+			}> | null;
+		} | null;
+		message?: string | null;
+		result?: string | null;
+	};
+	'routes.upload': {
+		message?: string | null;
+		result?: string | null;
+	};
+	'training.deleteScheduleWorkouts': {
+		data?: {
+			failIdList?: Array<string | number> | null;
+			successIdList?: Array<string | number> | null;
+		} | null;
+		message?: string | null;
+		result?: string | null;
+	};
+	'training.pushSchedule': {
+		message?: string | null;
+		result?: string | null;
+		data?: {
+			startDate?: number | null;
+			endDate?: number | null;
+			deletedIds?: Array<string | number> | null;
+		} | null;
+	};
+	'training.pushWorkout': {
+		message?: string | null;
+		result?: string | null;
+	};
+	'workouts.getUpload': {
+		data?: {
+			status?: number | null;
+			uploadId?: (string | number) | null;
+		} | null;
+		message?: string | null;
+		result?: string | null;
+	};
+	'workouts.list': {
+		data?: Array<{
+			mode?: number | null;
+			avgFrequency?: number | null;
+			avgSpeed?: number | null;
+			calorie?: number | null;
+			deviceName?: string | null;
+			distance?: number | null;
+			duration?: number | null;
+			endTime?: number | null;
+			labelId?: string | null;
+			subMode?: number | null;
+			startTime?: number | null;
+			step?: number | null;
+			startTimezone?: number | null;
+			endTimezone?: number | null;
+		}> | null;
+		message?: string | null;
+		result?: string | null;
+	};
+	'workouts.startUpload': {
+		data?: Array<{
+			uploadId?: (string | number) | null;
+		}> | null;
+		message?: string | null;
+		result?: string | null;
+	};
+	'workouts.upload': {
+		data?: Array<{
+			labelId?: (string | number) | null;
+		}> | null;
+		message?: string | null;
+		result?: string | null;
+	};
 };

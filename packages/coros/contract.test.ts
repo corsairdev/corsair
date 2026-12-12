@@ -67,10 +67,12 @@ it.each(fixtures)(
 			expect(headers.get('Content-Type')).toBe(media);
 			expect(form.get('token')).toBe(key);
 			expect(form.get('openId')).toBe(openId);
-			for (const [name, field] of Object.entries(body ?? {}))
-				expect(form.get(name)).toBe(
-					typeof field === 'object' ? JSON.stringify(field) : String(field),
-				);
+			for (const [name, field] of Object.entries(body ?? {})) {
+				const value = form.get(name);
+				if (typeof field === 'object')
+					expect(JSON.parse(String(value))).toEqual(field);
+				else expect(value).toBe(String(field));
+			}
 		} else {
 			expect(options?.body).toBeUndefined();
 			expect(query.searchParams.get('openId')).toBe(openId);
@@ -210,6 +212,7 @@ it('extends the saved access token when the refresh returns only the documented 
 		const fetch = jest
 			.spyOn(globalThis, 'fetch')
 			.mockResolvedValueOnce(response({ result: '0000', message: 'OK' }))
+			.mockResolvedValueOnce(response())
 			.mockResolvedValueOnce(response());
 		await expect(corsair.coros.api.account.getBinding({})).resolves.toEqual(ok);
 		expect(String(fetch.mock.calls[0]?.[0])).toBe(
@@ -224,9 +227,10 @@ it('extends the saved access token when the refresh returns only the documented 
 			refresh_token: 'mock-refresh',
 		});
 		expect(await keys.get_access_token()).toBe(key);
-		expect(Number(await keys.get_expires_at())).toBeGreaterThan(
-			Date.now() / 1000,
-		);
+		expect(await keys.get_expires_at()).toBe('1');
+		await expect(corsair.coros.api.account.getBinding({})).resolves.toEqual(ok);
+		expect(fetch).toHaveBeenCalledTimes(3);
+		expect(String(fetch.mock.calls[2]?.[0])).toContain('/coros/bindState');
 	} finally {
 		db.cleanup();
 	}
@@ -257,6 +261,112 @@ it('clears a rejected stored token after a write without resending it', async ()
 		).rejects.toMatchObject({ status: 401 });
 		expect(await keys.get_access_token()).toBeNull();
 		expect(fetch).toHaveBeenCalledTimes(1);
+	} finally {
+		db.cleanup();
+	}
+});
+
+it('accepts fractional activities and daily measurements', async () => {
+	const mockFetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			response({ ...ok, data: { dailyList: [{ calorie: 42.5 }] } }),
+		)
+		.mockResolvedValueOnce(
+			response({
+				...ok,
+				data: [{ calorie: 42.5, distance: 1000.5 }],
+			}),
+		);
+	const range = { startDate: '20261101', endDate: '20261102' };
+	await expect(
+		createCorosOperation('daily.list')(ctx, range),
+	).resolves.toMatchObject({
+		data: { dailyList: [{ calorie: 42.5 }] },
+	});
+	await expect(
+		createCorosOperation('workouts.list')(ctx, range),
+	).resolves.toMatchObject({
+		data: [{ calorie: 42.5, distance: 1000.5 }],
+	});
+	expect(mockFetch).toHaveBeenCalledTimes(2);
+});
+
+it('preserves large deletion identifiers in successful results', async () => {
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			new Response(
+				'{"message":"OK","result":"0000","data":{"successIdList":[9007199254740997],"failIdList":[]}}',
+			),
+		);
+	await expect(
+		createCorosOperation('training.deleteScheduleWorkouts')(ctx, {
+			workoutIds: ['9007199254740997'],
+		}),
+	).resolves.toMatchObject({ data: { successIdList: ['9007199254740997'] } });
+});
+
+it('routes a named OAuth connection to its configured test host', async () => {
+	const db = createTestDatabase();
+	try {
+		await createIntegrationAndAccount(db.db, 'coros', 'sandbox-runner');
+		const corsair = createCorsair({
+			plugins: [coros({ environment: 'test' })],
+			database: db.db,
+			kek: '0123456789abcdef0123456789abcdef',
+			multiTenancy: true,
+		});
+		const named = corsair.withTenant('sandbox-runner').coros;
+		await named.keys.issue_new_dek();
+		await named.keys.set_access_token(key);
+		await named.keys.set_open_id(openId);
+		const fetch = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(response());
+		await expect(named.api.account.getBinding({})).resolves.toEqual(ok);
+		expect(new URL(String(fetch.mock.calls[0]?.[0])).hostname).toBe(
+			'opentest.coros.com',
+		);
+	} finally {
+		db.cleanup();
+	}
+});
+
+it('does not write the old grant expiry when a reconnect wins during refresh', async () => {
+	const db = createTestDatabase();
+	try {
+		await createIntegrationAndAccount(db.db, 'coros', 'default');
+		const corsair = createCorsair({
+			plugins: [
+				coros({ clientId: 'sample-app', clientSecret: 'mock-client-secret' }),
+			],
+			database: db.db,
+			kek: '0123456789abcdef0123456789abcdef',
+		});
+		const keys = corsair.coros.keys;
+		await keys.issue_new_dek();
+		await keys.set_open_id(openId);
+		await keys.set_access_token(key);
+		await keys.set_refresh_token('old-refresh');
+		await keys.set_expires_at('1');
+		const newExpiry = String(Math.floor(Date.now() / 1000) + 500);
+		const fetch = jest
+			.spyOn(globalThis, 'fetch')
+			.mockImplementationOnce(async () => {
+				await keys.set_access_token('new-grant');
+				await keys.set_refresh_token('new-refresh');
+				await keys.set_open_id('new-runner');
+				await keys.set_expires_at(newExpiry);
+				return response({ result: '0000' });
+			})
+			.mockResolvedValueOnce(response());
+		await expect(corsair.coros.api.account.getBinding({})).resolves.toEqual(ok);
+		expect(await keys.get_expires_at()).toBe(newExpiry);
+		expect(await keys.get_grant_renewal()).toBeNull();
+		const request = new URL(String(fetch.mock.calls[1]?.[0]));
+		expect(request.searchParams.get('token')).toBe('new-grant');
+		expect(request.searchParams.get('openId')).toBe('new-runner');
 	} finally {
 		db.cleanup();
 	}

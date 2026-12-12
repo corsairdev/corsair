@@ -7,7 +7,8 @@ beforeEach(() => {
 	if (
 		basename(expect.getState().testPath) === 'api.test.ts' &&
 		process.env.COROS_LIVE === '1' &&
-		process.env.COROS_API_KEY
+		process.env.COROS_ACCESS_TOKEN &&
+		process.env.COROS_OPEN_ID
 	) {
 		return;
 	}
