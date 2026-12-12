@@ -36,7 +36,7 @@ export async function leadfeederRequest<T>(args: {
 	query?: Record<string, string | undefined>;
 	body?: Record<string, unknown>;
 }): Promise<T> {
-	if (!args.key.trim() || /[\r\n]/.test(args.key)) {
+	if (!args.key.trim() || /[\u0000-\u001f\u007f]/.test(args.key)) {
 		throw new AuthMissingError('leadfeeder', 'api_key');
 	}
 	const query = clean(args.query);
@@ -206,14 +206,28 @@ export function projectFeeds(body: unknown): {
 	};
 }
 
+function hostOf(value: unknown): string | undefined {
+	const url = str(value);
+	if (!url) return undefined;
+	try {
+		return new URL(url).hostname.replace(/^www\./, '') || undefined;
+	} catch {
+		return undefined;
+	}
+}
+
 export function projectCompany(body: unknown): {
 	company?: string;
 	domain?: string;
 } {
 	const row = record(body);
-	const nested = record(row?.company) ?? collect(body)[0];
+	const related = record(
+		record(record(record(row?.data)?.relationships)?.company)?.attributes,
+	);
+	const nested = related ?? record(row?.company) ?? collect(body)[0];
 	const company = str(nested?.name) ?? str(nested?.company_name);
-	const domain = str(nested?.domain) ?? str(nested?.website);
+	const domain =
+		str(nested?.domain) ?? str(nested?.website) ?? hostOf(nested?.url);
 	return {
 		...(company ? { company } : {}),
 		...(domain ? { domain } : {}),
@@ -225,7 +239,11 @@ export function projectTracker(body: unknown): {
 	status?: string;
 } {
 	const row = collect(body)[0];
-	const script = str(row?.script) ?? str(row?.html) ?? str(row?.snippet);
+	const script =
+		str(record(row?.script)?.html) ??
+		str(row?.script) ??
+		str(row?.html) ??
+		str(row?.snippet);
 	return {
 		...(script ? { script } : {}),
 		...(str(row?.status) ? { status: str(row?.status) } : {}),

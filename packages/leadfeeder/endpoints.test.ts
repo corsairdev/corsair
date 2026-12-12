@@ -101,11 +101,22 @@ describe('leadfeeder endpoints', () => {
 
 	it('enriches a company and drops contact fields', async () => {
 		mockRequest.mockResolvedValue({
-			company: {
-				name: 'Acme',
-				domain: 'acme.com',
-				email: 'ada@example.com',
+			data: {
+				type: 'enriched_ip',
+				id: '8888',
+				attributes: { ip_address: '8.8.8.8', company_type: 'company' },
+				relationships: {
+					company: {
+						id: '1',
+						attributes: {
+							name: 'Acme',
+							url: 'https://www.acme.com/welcome',
+							emails: ['ada@example.com'],
+						},
+					},
+				},
 			},
+			meta: { num_results: 1 },
 		});
 		const result = await calls().companies.enrich(ctx(), {
 			account_id: 'acc1',
@@ -135,7 +146,10 @@ describe('leadfeeder endpoints', () => {
 	it('reads the tracking script', async () => {
 		mockRequest.mockResolvedValue({
 			data: {
-				attributes: { script: '<script></script>', status: 'receiving_data' },
+				attributes: {
+					script: { hash: 'a1b2', html: '<script></script>' },
+					status: 'receiving_data',
+				},
 			},
 		});
 		const result = await calls().tracker.get(ctx(), { account_id: 'acc1' });
@@ -198,5 +212,15 @@ describe('leadfeeder endpoints', () => {
 		expect(api.url).toBe('');
 		expect(api.body).toBeUndefined();
 		expect(JSON.stringify(api.request)).not.toContain('test-key');
+	});
+
+	it('rejects a key with control characters before sending it', async () => {
+		await expect(
+			calls().accounts.list(
+				{ key: 'test-key\u0000', options: {} } as never,
+				{},
+			),
+		).rejects.toThrow('api_key');
+		expect(mockRequest).not.toHaveBeenCalled();
 	});
 });
