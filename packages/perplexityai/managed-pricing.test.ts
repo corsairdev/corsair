@@ -383,8 +383,10 @@ describe('perplexityai error handlers', () => {
 			status: 429,
 			body: {
 				error: {
+					// No type or code: the quota notice in the message is the only
+					// signal, so the 1,001 row checks that spent_quota alone keeps
+					// the body.
 					message: `${'x'.repeat(padding)} monthly quota exhausted`,
-					type: 'rate_limit_exceeded',
 				},
 			},
 			headers: { 'retry-after': '1' },
