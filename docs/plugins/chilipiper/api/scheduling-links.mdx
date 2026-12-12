@@ -1,0 +1,2219 @@
+---
+title: "Chili Piper API: Scheduling Links"
+sidebarTitle: "Scheduling Links"
+description: "Chili Piper API reference for Scheduling Links: 20 `chilipiper.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Chili Piper API reference](/plugins/chilipiper/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createAdminOneOnOne
+
+`schedulingLinks.createAdminOneOnOne`
+
+[operation: scheduling-link-create-admin-one-on-one] MUTATING — has external side effects Create an admin one-on-one scheduling link with a single fixed host. Creates an admin (one-on-one) scheduling link — each booking gets a single fixed host, drawn from the sharedWith scope. - slug: URL slug (lowercase letters, digits, hyphens, underscores). - sharedWith (opt): who can host, &#123;type: "Workspace"&#125; (default) or &#123;type: "Teams", teamIds&#125;. - hostMeetingLimit (opt): defaults to NoMeetingLimit; caps meetings booked through this link per host — &#123;type: "NoMeetingLimit"&#125; or &#123;type: "SetMeetingLimit", maximumMeetingsCount, reset&#125;; reset is one of: &#123;type: "Daily", every, startsOn, resetLocalTime: "00:00", timezone&#125; &#123;type: "Weekly", every, startsOn, resetDayOfWeek: "MONDAY".."SUNDAY", timezone&#125; &#123;type: "Monthly", every, startsOn, resetDay: 1..28, timezone&#125; Note: every is the period length (1 = every day/week/month); startsOn (a date) anchors multi-period cycles. → &#123;workspaceId, linkId, name, slug, meetingTypeIds, bookingUrl (null), bookingUrlTemplate, hostMeetingLimit?: &#123;type: "NoMeetingLimit"&#125;|&#123;type: "SetMeetingLimit", maximumMeetingsCount, reset: &#123;type: "Daily"|"Weekly"|"Monthly", every, startsOn, timezone, resetLocalTime?, resetDayOfWeek?, resetDay?&#125;&#125;&#125; Note: bookingUrl is null — replace &#123;userSlug&#125; in bookingUrlTemplate with a host's slug, or list with hostUserId. see: scheduling-link-list-admin-one-on-one (browse existing).
+
+**Risk:** `write`
+
+```ts
+await corsair.chilipiper.api.schedulingLinks.createAdminOneOnOne({
+	workspaceId: '123e4567-e89b-12d3-a456-426614174000',
+	name: 'Inbound routing',
+	slug: 'example',
+	meetingTypeIds: ['example'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `slug` | `string` | Yes | URL slug for the link's public booking page; must be unique within the workspace. |
+| `meetingTypeIds` | `string[]` | Yes | Meeting types offered on this link. |
+| `sharedWith` | `object` | No | — |
+| `hostMeetingLimit` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="sharedWith full type">
+
+```text
+{
+  teamIds?: string[],
+  type: Teams
+} | {
+  type: Workspace
+}
+```
+</Accordion>
+
+<Accordion title="hostMeetingLimit full type">
+
+```text
+{
+  type: NoMeetingLimit
+} | {
+  maximumMeetingsCount: number,
+  reset: {
+    every: number,
+    startsOn: string,
+    resetLocalTime: string,
+    timezone: string,
+    type: Daily
+  } | {
+    every: number,
+    startsOn: string,
+    resetDay: number,
+    timezone: string,
+    type: Monthly
+  } | {
+    every: number,
+    startsOn: string,
+    resetDayOfWeek: MONDAY | TUESDAY | WEDNESDAY | THURSDAY | FRIDAY | SATURDAY | SUNDAY,
+    timezone: string,
+    type: Weekly
+  },
+  type: SetMeetingLimit
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  workspaceId?: string | null,
+  linkId?: string | null,
+  name?: string | null,
+  slug?: string | null,
+  meetingTypeIds?: string[] | null,
+  bookingUrl?: string | null,
+  bookingUrlTemplate?: string | null,
+  hostMeetingLimit?: {
+    type?: string | null
+  } | {
+    maximumMeetingsCount?: number | null,
+    reset?: {
+      every?: number | null,
+      startsOn?: string | null,
+      resetLocalTime?: string | null,
+      timezone?: string | null,
+      type?: string | null
+    } | {
+      every?: number | null,
+      startsOn?: string | null,
+      resetDay?: number | null,
+      timezone?: string | null,
+      type?: string | null
+    } | {
+      every?: number | null,
+      startsOn?: string | null,
+      resetDayOfWeek?: string | null,
+      timezone?: string | null,
+      type?: string | null
+    } | null,
+    type?: string | null
+  } | null
+} | {
+  success: true
+} | {
+  success: true,
+  unconfirmedResponse: true,
+  rawResponse?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createGroup
+
+`schedulingLinks.createGroup`
+
+[operation: scheduling-link-create-group] MUTATING — has external side effects Create a group scheduling link (fixed host plus additional members). Creates a group scheduling link — a meeting with a fixed host plus additional members. Offered slots are the intersection of the host and required members' availability; optional members are invited but do not gate availability. - slug: URL slug (lowercase letters, digits, hyphens, underscores). - hostUserId: the host user; use user-find. - sharedWith (opt): sharing scope, &#123;type: "Workspace"&#125; (default) or &#123;type: "Teams", teamIds&#125;. - hostMeetingLimit (opt): defaults to NoMeetingLimit; caps meetings booked through this link per host — &#123;type: "NoMeetingLimit"&#125; or &#123;type: "SetMeetingLimit", maximumMeetingsCount, reset&#125;; reset is one of: &#123;type: "Daily", every, startsOn, resetLocalTime: "00:00", timezone&#125; &#123;type: "Weekly", every, startsOn, resetDayOfWeek: "MONDAY".."SUNDAY", timezone&#125; &#123;type: "Monthly", every, startsOn, resetDay: 1..28, timezone&#125; Note: every is the period length (1 = every day/week/month); startsOn (a date) anchors multi-period cycles. → &#123;workspaceId, linkId, name, slug, meetingTypeIds, bookingUrl, hostMeetingLimit?: &#123;type: "NoMeetingLimit"&#125;|&#123;type: "SetMeetingLimit", maximumMeetingsCount, reset: &#123;type: "Daily"|"Weekly"|"Monthly", every, startsOn, timezone, resetLocalTime?, resetDayOfWeek?, resetDay?&#125;&#125;&#125; see: user-find (resolve user ids), scheduling-link-list-group (browse existing).
+
+**Risk:** `write`
+
+```ts
+await corsair.chilipiper.api.schedulingLinks.createGroup({
+	workspaceId: '123e4567-e89b-12d3-a456-426614174000',
+	name: 'Inbound routing',
+	slug: 'example',
+	meetingTypeIds: ['example'],
+	hostUserId: '123e4567-e89b-12d3-a456-426614174000',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `slug` | `string` | Yes | URL slug for the link's public booking page; must be unique within the workspace. |
+| `meetingTypeIds` | `string[]` | Yes | Meeting types offered on this link. |
+| `hostUserId` | `string` | Yes | — |
+| `requiredMemberIds` | `string[]` | No | Users who must attend; availability is the intersection of all required members. |
+| `optionalMemberIds` | `string[]` | No | Users invited but not required for availability. |
+| `sharedWith` | `object` | No | — |
+| `hostMeetingLimit` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="sharedWith full type">
+
+```text
+{
+  teamIds?: string[],
+  type: Teams
+} | {
+  type: Workspace
+}
+```
+</Accordion>
+
+<Accordion title="hostMeetingLimit full type">
+
+```text
+{
+  type: NoMeetingLimit
+} | {
+  maximumMeetingsCount: number,
+  reset: {
+    every: number,
+    startsOn: string,
+    resetLocalTime: string,
+    timezone: string,
+    type: Daily
+  } | {
+    every: number,
+    startsOn: string,
+    resetDay: number,
+    timezone: string,
+    type: Monthly
+  } | {
+    every: number,
+    startsOn: string,
+    resetDayOfWeek: MONDAY | TUESDAY | WEDNESDAY | THURSDAY | FRIDAY | SATURDAY | SUNDAY,
+    timezone: string,
+    type: Weekly
+  },
+  type: SetMeetingLimit
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  workspaceId?: string | null,
+  linkId?: string | null,
+  name?: string | null,
+  slug?: string | null,
+  meetingTypeIds?: string[] | null,
+  bookingUrl?: string | null,
+  hostMeetingLimit?: {
+    type?: string | null
+  } | {
+    maximumMeetingsCount?: number | null,
+    reset?: {
+      every?: number | null,
+      startsOn?: string | null,
+      resetLocalTime?: string | null,
+      timezone?: string | null,
+      type?: string | null
+    } | {
+      every?: number | null,
+      startsOn?: string | null,
+      resetDay?: number | null,
+      timezone?: string | null,
+      type?: string | null
+    } | {
+      every?: number | null,
+      startsOn?: string | null,
+      resetDayOfWeek?: string | null,
+      timezone?: string | null,
+      type?: string | null
+    } | null,
+    type?: string | null
+  } | null
+} | {
+  success: true
+} | {
+  success: true,
+  unconfirmedResponse: true,
+  rawResponse?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createInitSimple
+
+`schedulingLinks.createInitSimple`
+
+[operation: scheduling-link-init] MUTATING — has external side effects Open a booking session from a scheduling link and return its slots. Opens a booking session from a scheduling link and returns its available slots. Phase 1 of the two-phase booking flow: call this, then scheduling-link-schedule to book one of the returned slots. It queries live attendee availability and stores the resulting slots in a short-lived session — it books nothing. - link (req): identifies the link, discriminated by `type` (get ids from the scheduling-link-list-* tools): &#123;type: "Personal", meetingTypeId, userId&#125; &#123;type: "Admin", linkId, userId&#125; &#123;type: "RoundRobin", linkId&#125; &#123;type: "Group", linkId&#125; &#123;type: "Ownership", linkId&#125; - guestEmail (opt): required for Ownership links, to resolve the guest's CRM owner. - interval (req): availability window, &#123;startsAt: ISO-8601, duration: e.g. "7 days"&#125;. - meetingTypeOverride (opt): per-booking override of the meeting type's fixed length (e.g. book a 30-min type as 15 min); each field is an optional duration string like "15 minutes", omit to keep the type default. Note: the override is persisted on the session, so scheduling-link-schedule books at the same overridden length. The availability service validates bounds (min/max, buffers vs working hours). → &#123;routeId, meetingTypeRef, duration, locations, startTimes: [&#123;startTime, attendees&#125;], failures, formFields: [&#123;reference, requirement, dataType&#125;]&#125; Note: formFields lists every guest-form input scheduling-link-schedule expects; each `reference` is the exact key to use in `formData`. `requirement` is `Required | Optional | Hidden{value}` (Hidden values must be echoed back, not prompted for). `dataType` is `ShortText | LongText | Email | Phone | Number | Date | DateTime | TrueFalse | Picklist{values} | RadioButton{values} | Checkbox{values}`. ⚠ the session has a TTL — if scheduling-link-schedule is not called before it expires, call scheduling-link-init again see: scheduling-link-schedule (phase 2), scheduling-link-list-personal, scheduling-link-list-round-robin, scheduling-link-list-admin-one-on-one, scheduling-link-list-group, scheduling-link-list-ownership.
+
+**Risk:** `write`
+
+```ts
+await corsair.chilipiper.api.schedulingLinks.createInitSimple({
+	link: { linkId: '123e4567-e89b-12d3-a456-426614174000', userId: '123e4567-e89b-12d3-a456-426614174000', type: 'Admin' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `link` | `object` | Yes | — |
+| `interval` | `object` | No | — |
+| `meetingTypeId` | `string` | No | Meeting type to book when the link offers several; required when the link is ambiguous. |
+| `guestEmail` | `string` | No | Email of the booking guest, used for CRM ownership lookup and pre-fill. |
+| `guestTimezone` | `string` | No | Guest's timezone, used to render slot times. |
+| `bookerId` | `string` | No | Internal user booking on the guest's behalf, if any. An MCP session without the Super Admin role always books as itself: omit this field, or set it to your own user id. |
+| `outputs` | `object[]` | No | Which availability output formats to return. |
+| `meetingTypeOverride` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="link full type">
+
+```text
+{
+  linkId: string,
+  userId: string,
+  type: Admin
+} | {
+  linkId: string,
+  type: Group
+} | {
+  linkId: string,
+  type: Ownership
+} | {
+  meetingTypeId: string,
+  userId: string,
+  type: Personal
+} | {
+  linkId: string,
+  type: RoundRobin
+}
+```
+</Accordion>
+
+<Accordion title="interval full type">
+
+```text
+{
+  startsAt: string,
+  duration: string
+}
+```
+</Accordion>
+
+<Accordion title="outputs full type">
+
+```text
+(
+  {
+    type: SingleUseLink
+  } | {
+    type: StartTimes
+  } | {
+    slotCount?: number,
+    slots?: string[],
+    type: SuggestedTimes
+  }
+)[]
+```
+</Accordion>
+
+<Accordion title="meetingTypeOverride full type">
+
+```text
+{
+  meetingDurationOverride?: string,
+  beforeBufferDurationOverride?: string,
+  afterBufferDurationOverride?: string,
+  availabilityIncrementOverride?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  routeId?: string | null,
+  meetingTypeRef?: {
+    id?: string | null,
+    timestamp?: string | null
+  } | null,
+  duration?: string | null,
+  locations?: {
+    default?: {
+      index?: number | null,
+      type?: string | null
+    } | {
+      index?: number | null,
+      type?: string | null
+    } | {
+      index?: number | null,
+      value?: string | null,
+      type?: string | null
+    } | {
+      index?: number | null,
+      host?: string | null,
+      type?: string | null
+    } | {
+      index?: number | null,
+      host?: string | null,
+      type?: string | null
+    } | {
+      index?: number | null,
+      host?: string | null,
+      type?: string | null
+    } | {
+      index?: number | null,
+      host?: string | null,
+      type?: string | null
+    } | {
+      index?: number | null,
+      host?: string | null,
+      type?: string | null
+    } | {
+      index?: number | null,
+      host?: string | null,
+      type?: string | null
+    } | {
+      index?: number | null,
+      host?: string | null,
+      type?: string | null
+    } | {
+      index?: number | null,
+      host?: string | null,
+      type?: string | null
+    } | null,
+    others?: (
+      {
+        index?: number | null,
+        type?: string | null
+      } | {
+        index?: number | null,
+        type?: string | null
+      } | {
+        index?: number | null,
+        value?: string | null,
+        type?: string | null
+      } | {
+        index?: number | null,
+        host?: string | null,
+        type?: string | null
+      } | {
+        index?: number | null,
+        host?: string | null,
+        type?: string | null
+      } | {
+        index?: number | null,
+        host?: string | null,
+        type?: string | null
+      } | {
+        index?: number | null,
+        host?: string | null,
+        type?: string | null
+      } | {
+        index?: number | null,
+        host?: string | null,
+        type?: string | null
+      } | {
+        index?: number | null,
+        host?: string | null,
+        type?: string | null
+      } | {
+        index?: number | null,
+        host?: string | null,
+        type?: string | null
+      } | {
+        index?: number | null,
+        host?: string | null,
+        type?: string | null
+      }
+    )[] | null
+  } | null,
+  startTimes?: {
+    startTime?: string | null,
+    attendees?: (
+      {
+        userId?: string | null,
+        required?: boolean | null,
+        type?: string | null
+      } | {
+        userId?: string | null,
+        teamId?: string | null,
+        required?: boolean | null,
+        type?: string | null
+      } | {
+        distributionId?: string | null,
+        userIds?: string[] | null,
+        required?: boolean | null,
+        type?: string | null
+      } | {
+        userId?: string | null,
+        required?: boolean | null,
+        type?: string | null
+      } | {
+        distributionId?: string | null,
+        userId?: string | null,
+        required?: boolean | null,
+        type?: string | null
+      }
+    )[] | null
+  }[] | null,
+  failures?: Record<string, {
+    type?: string | null
+  } | {
+    type?: string | null
+  } | {
+    type?: string | null
+  }> | null,
+  suggestedTimesWidget?: {
+    html?: string | null,
+    slotIds?: string[] | null
+  } | null,
+  singleUseLink?: {
+    url?: string | null
+  } | null,
+  formFields?: {
+    reference?: string | null,
+    requirement?: {
+      value?: string | null,
+      type?: string | null
+    } | {
+      type?: string | null
+    } | {
+      type?: string | null
+    } | null,
+    dataType?: {
+      values?: string[] | null,
+      type?: string | null
+    } | {
+      type?: string | null
+    } | {
+      type?: string | null
+    } | {
+      type?: string | null
+    } | {
+      type?: string | null
+    } | {
+      type?: string | null
+    } | {
+      type?: string | null
+    } | {
+      values?: string[] | null,
+      type?: string | null
+    } | {
+      values?: string[] | null,
+      type?: string | null
+    } | {
+      type?: string | null
+    } | {
+      type?: string | null
+    } | null
+  }[] | null
+} | {
+  success: true
+} | {
+  success: true,
+  unconfirmedResponse: true,
+  rawResponse?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createListAdminOneOnOne
+
+`schedulingLinks.createListAdminOneOnOne`
+
+[operation: scheduling-link-list-admin-one-on-one] READ-ONLY List admin one-on-one scheduling links (single fixed host). Lists admin (one-on-one) scheduling links — admin-provisioned links that each book with a single fixed host (no round-robin). All filters are optional; omit them all for org-wide results. - hostUserId (opt): return bookingUrl for this host. Admin one-on-one URLs are per host (/shared/ / ); the host should be in the link's sharedWith scope. → &#123;links: [&#123;workspaceId, linkId, name, slug, meetingTypeIds, bookingUrl (opt), bookingUrlTemplate, hostMeetingLimit?: &#123;type: "NoMeetingLimit"&#125;|&#123;type: "SetMeetingLimit", maximumMeetingsCount, reset: &#123;type: "Daily"|"Weekly"|"Monthly", every, startsOn, timezone, resetLocalTime?, resetDayOfWeek?, resetDay?&#125;&#125;&#125;]&#125; Note: bookingUrl is set only with hostUserId (null otherwise). Otherwise replace &#123;userSlug&#125; in bookingUrlTemplate with a host's slug (user-read / user-find). see: workspace-list (find workspaceIds), scheduling-link-init (book via linkId).
+
+**Risk:** `read`
+
+```ts
+await corsair.chilipiper.api.schedulingLinks.createListAdminOneOnOne({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filterWorkspaceIds` | `string[]` | No | Restrict to links in these workspaces; omit for all accessible workspaces. |
+| `filterLinkSlugs` | `string[]` | No | Restrict to links with these slugs. |
+| `filterMeetingTypeId` | `string[]` | No | Restrict to links offering any of these meeting types. |
+| `hostUserId` | `string` | No | Build each bookingUrl for this host (admin one-on-one URLs embed the host's user slug). The user should be in the link's sharedWith scope; this is not checked. Omit to get bookingUrlTemplate only. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  links?: {
+    workspaceId?: string | null,
+    linkId?: string | null,
+    name?: string | null,
+    slug?: string | null,
+    meetingTypeIds?: string[] | null,
+    bookingUrl?: string | null,
+    bookingUrlTemplate?: string | null,
+    hostMeetingLimit?: {
+      type?: string | null
+    } | {
+      maximumMeetingsCount?: number | null,
+      reset?: {
+        every?: number | null,
+        startsOn?: string | null,
+        resetLocalTime?: string | null,
+        timezone?: string | null,
+        type?: string | null
+      } | {
+        every?: number | null,
+        startsOn?: string | null,
+        resetDay?: number | null,
+        timezone?: string | null,
+        type?: string | null
+      } | {
+        every?: number | null,
+        startsOn?: string | null,
+        resetDayOfWeek?: string | null,
+        timezone?: string | null,
+        type?: string | null
+      } | null,
+      type?: string | null
+    } | null
+  }[] | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createListGroup
+
+`schedulingLinks.createListGroup`
+
+[operation: scheduling-link-list-group] READ-ONLY List group scheduling links (a fixed set of multiple attendees). Lists group scheduling links — meetings with a fixed set of multiple attendees, each independently required or optional. The invite goes to everyone, but offered slots are the intersection of the required attendees' availability only. Attendees can be specific users or picked round-robin at book time. All filters are optional; omit them all for org-wide results. → &#123;links: [&#123;workspaceId, linkId, name, slug, meetingTypeIds, bookingUrl, hostMeetingLimit?: &#123;type: "NoMeetingLimit"&#125;|&#123;type: "SetMeetingLimit", maximumMeetingsCount, reset: &#123;type: "Daily"|"Weekly"|"Monthly", every, startsOn, timezone, resetLocalTime?, resetDayOfWeek?, resetDay?&#125;&#125;&#125;]&#125; see: workspace-list (find workspaceIds), scheduling-link-init (book via linkId).
+
+**Risk:** `read`
+
+```ts
+await corsair.chilipiper.api.schedulingLinks.createListGroup({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filterWorkspaceIds` | `string[]` | No | Restrict to links in these workspaces; omit for all accessible workspaces. |
+| `filterLinkSlugs` | `string[]` | No | Restrict to links with these slugs. |
+| `filterMeetingTypeId` | `string[]` | No | Restrict to links offering any of these meeting types. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  links?: {
+    workspaceId?: string | null,
+    linkId?: string | null,
+    name?: string | null,
+    slug?: string | null,
+    meetingTypeIds?: string[] | null,
+    bookingUrl?: string | null,
+    hostMeetingLimit?: {
+      type?: string | null
+    } | {
+      maximumMeetingsCount?: number | null,
+      reset?: {
+        every?: number | null,
+        startsOn?: string | null,
+        resetLocalTime?: string | null,
+        timezone?: string | null,
+        type?: string | null
+      } | {
+        every?: number | null,
+        startsOn?: string | null,
+        resetDay?: number | null,
+        timezone?: string | null,
+        type?: string | null
+      } | {
+        every?: number | null,
+        startsOn?: string | null,
+        resetDayOfWeek?: string | null,
+        timezone?: string | null,
+        type?: string | null
+      } | null,
+      type?: string | null
+    } | null
+  }[] | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createListOwnership
+
+`schedulingLinks.createListOwnership`
+
+[operation: scheduling-link-list-ownership] READ-ONLY List ownership scheduling links (routes to the guest's CRM owner). Lists ownership scheduling links — links that route each booking to the guest's CRM account owner (lead or contact owner), resolved at book time, which is why scheduling-link-init requires guestEmail. A link may add fixed or round-robin assignees and reference distributions as assignees, as a fallback when no owner matches, or both. All filters are optional; omit them all for org-wide results. - filterDistributionIds (opt): matches links referencing any of these distributions (as assignee, fallback, or both); use distribution-list. → &#123;links: [&#123;workspaceId, linkId, name, slug, meetingTypeIds, ownership, distribution, pageConfig, sharedWith, bookingUrl&#125;]&#125; see: distribution-list (find distributionIds), workspace-list (find workspaceIds), scheduling-link-init (book via linkId, guestEmail required).
+
+**Risk:** `read`
+
+```ts
+await corsair.chilipiper.api.schedulingLinks.createListOwnership({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filterWorkspaceIds` | `string[]` | No | Restrict to links in these workspaces; omit for all accessible workspaces. |
+| `filterLinkSlugs` | `string[]` | No | Restrict to links with these slugs. |
+| `filterMeetingTypeId` | `string[]` | No | Restrict to links offering any of these meeting types. |
+| `filterDistributionIds` | `string[]` | No | Restrict to links backed by any of these distributions. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  links?: {
+    workspaceId?: string | null,
+    linkId?: string | null,
+    name?: string | null,
+    slug?: string | null,
+    meetingTypeIds?: string[] | null,
+    ownership?: {
+      ownershipSettings?: {
+        strategies?: (
+          {
+            distributionId?: string | null,
+            required?: boolean | null,
+            type?: string | null
+          } | {
+            ruleId?: string | null,
+            scheduleWithTeamMember?: string | null,
+            required?: boolean | null,
+            type?: string | null
+          }
+        )[] | null,
+        type?: string | null
+      } | {
+        rule?: {
+          ownershipObject?: string[] | null,
+          teamId?: string | null,
+          type?: string | null
+        } | {
+          ownershipObject?: string[] | null,
+          teamId?: string | null,
+          type?: string | null
+        } | null,
+        scheduleWithTeamMember?: string | null,
+        required?: boolean | null,
+        type?: string | null
+      } | null,
+      host?: {
+        distributionId?: string | null,
+        type?: string | null
+      } | {
+        ruleId?: string | null,
+        type?: string | null
+      } | {
+        type?: string | null
+      } | {
+        type?: string | null
+      } | null,
+      bookerInvitation?: {
+        type?: string | null
+      } | {
+        autoDeclineOnBookersBehalf?: boolean | null,
+        required?: boolean | null,
+        type?: string | null
+      } | null,
+      alwaysInvitedUsers?: {
+        userId?: string | null,
+        optional?: boolean | null
+      }[] | null
+    } | null,
+    distribution?: {
+      assignments?: {
+        distributionId?: string | null,
+        required?: boolean | null,
+        members?: {
+          email?: string | null,
+          id?: string | null,
+          name?: string | null,
+          slug?: string | null
+        }[] | null
+      }[] | null,
+      host?: {
+        distributionId?: string | null,
+        type?: string | null
+      } | {
+        type?: string | null
+      } | null,
+      bookerInvitation?: {
+        type?: string | null
+      } | {
+        autoDeclineOnBookersBehalf?: boolean | null,
+        required?: boolean | null,
+        type?: string | null
+      } | null,
+      alwaysInvitedUsers?: {
+        userId?: string | null,
+        optional?: boolean | null
+      }[] | null
+    } | null,
+    pageConfig?: {
+      title?: string | null
+    } | null,
+    sharedWith?: {
+      teamIds?: string[] | null,
+      type?: string | null
+    } | {
+      type?: string | null
+    } | null,
+    bookingUrl?: string | null
+  }[] | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createListRoundRobin
+
+`schedulingLinks.createListRoundRobin`
+
+[operation: scheduling-link-list-round-robin] READ-ONLY List round-robin scheduling links (distribution-backed booking URLs). Lists round-robin scheduling links — booking URLs backed by a distribution, so each booking is assigned round-robin across the distribution's members. All filters are optional; omit them all for org-wide results. → &#123;links: [&#123;workspaceId, distributionId, linkId, name, slug, meetingTypeIds, members, assignments, bookingUrl&#125;]&#125; see: distribution-list (find distributionIds), workspace-list (find workspaceIds), scheduling-link-list-personal (per-user links).
+
+**Risk:** `read`
+
+```ts
+await corsair.chilipiper.api.schedulingLinks.createListRoundRobin({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filterWorkspaceIds` | `string[]` | No | Restrict to links in these workspaces; omit for all accessible workspaces. |
+| `filterLinkSlugs` | `string[]` | No | Restrict to links with these slugs. |
+| `filterMeetingTypeId` | `string[]` | No | Restrict to links offering any of these meeting types. |
+| `filterDistributionIds` | `string[]` | No | Restrict to links backed by any of these distributions. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  links?: {
+    workspaceId?: string | null,
+    distributionId?: string | null,
+    linkId?: string | null,
+    name?: string | null,
+    slug?: string | null,
+    meetingTypeIds?: string[] | null,
+    members?: {
+      email?: string | null,
+      id?: string | null,
+      name?: string | null,
+      slug?: string | null
+    }[] | null,
+    assignments?: {
+      distributionId?: string | null,
+      required?: boolean | null,
+      members?: {
+        email?: string | null,
+        id?: string | null,
+        name?: string | null,
+        slug?: string | null
+      }[] | null
+    }[] | null,
+    bookingUrl?: string | null
+  }[] | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createOwnership
+
+`schedulingLinks.createOwnership`
+
+[operation: scheduling-link-create-ownership] MUTATING — has external side effects Create an ownership scheduling link routing to the guest's CRM owner. Creates an ownership scheduling link — routes each booking to the guest's CRM account owner, with a distribution-backed round-robin fallback when no owner matches. - slug: URL slug (lowercase letters, digits, hyphens, underscores). - ownership: owner-routing config, &#123;ownershipSettings, host, bookerInvitation, alwaysInvitedUsers&#125;. - distribution: round-robin fallback config, &#123;assignments: [&#123;distributionId, required&#125;], host, bookerInvitation, alwaysInvitedUsers&#125;. - pageConfig (opt): &#123;title?&#125;. sharedWith (opt): &#123;type: "Workspace"&#125; (default) or &#123;type: "Teams", teamIds&#125;. Note: the ownership/distribution shapes mirror the scheduling-link-list-ownership response, except assignments here are lean &#123;distributionId, required&#125; — do not send the read-side members field (members are resolved from the distribution by the backend). → &#123;workspaceId, linkId, name, slug, meetingTypeIds, ownership, distribution, pageConfig, sharedWith, bookingUrl&#125; see: scheduling-link-list-ownership (browse existing for the exact ownership/distribution shape), distribution-list (find distributionIds).
+
+**Risk:** `write`
+
+```ts
+await corsair.chilipiper.api.schedulingLinks.createOwnership({
+	workspaceId: '123e4567-e89b-12d3-a456-426614174000',
+	name: 'Inbound routing',
+	slug: 'example',
+	meetingTypeIds: ['example'],
+	ownership: {
+		ownershipSettings: {
+			strategies: [{ distributionId: 'example', required: true, type: 'DistributionBasedRouting' }],
+			type: 'WithMixedRouting',
+		},
+		host: { distributionId: '123e4567-e89b-12d3-a456-426614174000', type: 'AssigneeFromDistribution' },
+		bookerInvitation: { type: 'DoNotInvite' },
+	},
+	distribution: {
+		assignments: [{ distributionId: '123e4567-e89b-12d3-a456-426614174000', required: true }],
+		host: { distributionId: '123e4567-e89b-12d3-a456-426614174000', type: 'AssigneeFromDistribution' },
+		bookerInvitation: { type: 'DoNotInvite' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `slug` | `string` | Yes | URL slug for the link's public booking page; must be unique within the workspace. |
+| `meetingTypeIds` | `string[]` | Yes | Meeting types offered on this link. |
+| `ownership` | `object` | Yes | — |
+| `distribution` | `object` | Yes | — |
+| `sharedWith` | `object` | No | — |
+| `pageConfig` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="ownership full type">
+
+```text
+{
+  ownershipSettings: {
+    strategies: (
+      {
+        distributionId: string,
+        required: boolean,
+        type: DistributionBasedRouting
+      } | {
+        ruleId: string,
+        scheduleWithTeamMember: OwnerOnly | AllowWithAny,
+        required: boolean,
+        type: RuleBasedRouting
+      }
+    )[],
+    type: WithMixedRouting
+  } | {
+    rule: {
+      ownershipObject: (Contact | Company)[],
+      teamId: string,
+      type: HubspotSimpleRule
+    } | {
+      ownershipObject: (Lead | Contact | Account)[],
+      teamId: string,
+      type: SalesforceSimpleRule
+    },
+    scheduleWithTeamMember: OwnerOnly | AllowWithAny,
+    required: boolean,
+    type: WithSimpleRule
+  },
+  host: {
+    distributionId: string,
+    type: AssigneeFromDistribution
+  } | {
+    ruleId: string,
+    type: AssigneeFromOwnershipRule
+  } | {
+    type: AssigneeFromSimpleRule
+  } | {
+    type: BookerIfExists
+  },
+  bookerInvitation: {
+    type: DoNotInvite
+  } | {
+    autoDeclineOnBookersBehalf: boolean,
+    required: boolean,
+    type: Invite
+  },
+  alwaysInvitedUsers?: {
+    userId: string,
+    optional: boolean
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="distribution full type">
+
+```text
+{
+  assignments: {
+    distributionId: string,
+    required: boolean
+  }[],
+  host: {
+    distributionId: string,
+    type: AssigneeFromDistribution
+  } | {
+    type: BookerIfExists
+  },
+  bookerInvitation: {
+    type: DoNotInvite
+  } | {
+    autoDeclineOnBookersBehalf: boolean,
+    required: boolean,
+    type: Invite
+  },
+  alwaysInvitedUsers?: {
+    userId: string,
+    optional: boolean
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="sharedWith full type">
+
+```text
+{
+  teamIds?: string[],
+  type: Teams
+} | {
+  type: Workspace
+}
+```
+</Accordion>
+
+<Accordion title="pageConfig full type">
+
+```text
+{
+  title?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  workspaceId?: string | null,
+  linkId?: string | null,
+  name?: string | null,
+  slug?: string | null,
+  meetingTypeIds?: string[] | null,
+  ownership?: {
+    ownershipSettings?: {
+      strategies?: (
+        {
+          distributionId?: string | null,
+          required?: boolean | null,
+          type?: string | null
+        } | {
+          ruleId?: string | null,
+          scheduleWithTeamMember?: string | null,
+          required?: boolean | null,
+          type?: string | null
+        }
+      )[] | null,
+      type?: string | null
+    } | {
+      rule?: {
+        ownershipObject?: string[] | null,
+        teamId?: string | null,
+        type?: string | null
+      } | {
+        ownershipObject?: string[] | null,
+        teamId?: string | null,
+        type?: string | null
+      } | null,
+      scheduleWithTeamMember?: string | null,
+      required?: boolean | null,
+      type?: string | null
+    } | null,
+    host?: {
+      distributionId?: string | null,
+      type?: string | null
+    } | {
+      ruleId?: string | null,
+      type?: string | null
+    } | {
+      type?: string | null
+    } | {
+      type?: string | null
+    } | null,
+    bookerInvitation?: {
+      type?: string | null
+    } | {
+      autoDeclineOnBookersBehalf?: boolean | null,
+      required?: boolean | null,
+      type?: string | null
+    } | null,
+    alwaysInvitedUsers?: {
+      userId?: string | null,
+      optional?: boolean | null
+    }[] | null
+  } | null,
+  distribution?: {
+    assignments?: {
+      distributionId?: string | null,
+      required?: boolean | null,
+      members?: {
+        email?: string | null,
+        id?: string | null,
+        name?: string | null,
+        slug?: string | null
+      }[] | null
+    }[] | null,
+    host?: {
+      distributionId?: string | null,
+      type?: string | null
+    } | {
+      type?: string | null
+    } | null,
+    bookerInvitation?: {
+      type?: string | null
+    } | {
+      autoDeclineOnBookersBehalf?: boolean | null,
+      required?: boolean | null,
+      type?: string | null
+    } | null,
+    alwaysInvitedUsers?: {
+      userId?: string | null,
+      optional?: boolean | null
+    }[] | null
+  } | null,
+  pageConfig?: {
+    title?: string | null
+  } | null,
+  sharedWith?: {
+    teamIds?: string[] | null,
+    type?: string | null
+  } | {
+    type?: string | null
+  } | null,
+  bookingUrl?: string | null
+} | {
+  success: true
+} | {
+  success: true,
+  unconfirmedResponse: true,
+  rawResponse?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createRoundRobin
+
+`schedulingLinks.createRoundRobin`
+
+[operation: scheduling-link-create-round-robin] MUTATING — has external side effects Create a round-robin scheduling link backed by distributions. Creates a round-robin scheduling link — bookings are distributed across the backing distributions' members. Each distribution is a required assignee and the first one supplies the host. - slug: URL slug (lowercase letters, digits, hyphens, underscores). - distributionIds: one or more distributions; use distribution-list. - sharedWith (opt): sharing scope, &#123;type: "Workspace"&#125; (default) or &#123;type: "Teams", teamIds&#125;. → &#123;workspaceId, linkId, name, slug, meetingTypeIds, assignments, bookingUrl&#125; see: distribution-list (find distributionIds), scheduling-link-list-round-robin (browse existing).
+
+**Risk:** `write`
+
+```ts
+await corsair.chilipiper.api.schedulingLinks.createRoundRobin({
+	workspaceId: '123e4567-e89b-12d3-a456-426614174000',
+	name: 'Inbound routing',
+	slug: 'example',
+	meetingTypeIds: ['example'],
+	distributionIds: ['example'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `slug` | `string` | Yes | URL slug for the link's public booking page; must be unique within the workspace. |
+| `meetingTypeIds` | `string[]` | Yes | Meeting types offered on this link. |
+| `distributionIds` | `string[]` | Yes | Distributions across which bookings are round-robined; the first listed is used as the round-robin host. |
+| `sharedWith` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="sharedWith full type">
+
+```text
+{
+  teamIds?: string[],
+  type: Teams
+} | {
+  type: Workspace
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  workspaceId?: string | null,
+  distributionId?: string | null,
+  linkId?: string | null,
+  name?: string | null,
+  slug?: string | null,
+  meetingTypeIds?: string[] | null,
+  members?: {
+    email?: string | null,
+    id?: string | null,
+    name?: string | null,
+    slug?: string | null
+  }[] | null,
+  assignments?: {
+    distributionId?: string | null,
+    required?: boolean | null,
+    members?: {
+      email?: string | null,
+      id?: string | null,
+      name?: string | null,
+      slug?: string | null
+    }[] | null
+  }[] | null,
+  bookingUrl?: string | null
+} | {
+  success: true
+} | {
+  success: true,
+  unconfirmedResponse: true,
+  rawResponse?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createRoutingForceScheduleSimple
+
+`schedulingLinks.createRoutingForceScheduleSimple`
+
+[operation: scheduling-link-force-schedule] MUTATING — has external side effects Force-book a meeting over busy slots, bypassing all availability checks. ⚠ DANGER — restricted endpoint. Force-books a meeting into a session opened by scheduling-link-init, bypassing ALL availability checks (busy/tentative calendar events, working hours, minimum notice, and the applicable booking range) AND overbooking a slot already taken by an existing Chili Piper meeting on the host's calendar (it will double-book the host over another CP meeting). It is gated by its own scheduling-links.force-schedule permission (separate from scheduling-links.schedule) — grant it only to tokens that genuinely need to overbook. Intended for internal reps booking over their own busy calendars via a back-office/CRM command center — NOT for guest-facing flows. Only Personal and Admin (one-on-one) single-host links are supported; round-robin, group, and ownership links are rejected. `startTime` may be ANY time (it does not have to be one of the slots init returned, and it is not validated against availability), so double-check it before calling. - routeId (req): from a scheduling-link-init response. - startTime (req): the arbitrary time to book, ISO-8601. Booked as-is with no availability validation. - formData / additionalGuests / location: same as scheduling-link-schedule. → Success&#123;meetingId&#125; or Failure&#123;reason&#125; ⚠ this creates a real calendar event over whatever is already there and sends invites immediately — to undo, call meeting-cancel. Force-booked meetings are recorded for audit. see: scheduling-link-init (mandatory prerequisite), scheduling-link-schedule (the normal, availability-checked booking flow), meeting-cancel (undo).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.chilipiper.api.schedulingLinks.createRoutingForceScheduleSimple({ routeId: '123e4567-e89b-12d3-a456-426614174000', startTime: '2026-04-14T17:00:00Z', guestEmail: 'lead@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `routeId` | `string` | Yes | — |
+| `startTime` | `string` | Yes | Chosen slot start time; must match one returned by the init call. |
+| `guestEmail` | `string` | Yes | — |
+| `location` | `object` | No | — |
+| `guestTimezone` | `string` | No | Guest's timezone. |
+| `guestCrmId` | `string` | No | Optional CRM record id to associate the booking with. |
+| `formData` | `Record<string, string>` | No | — |
+| `additionalGuests` | `object[]` | No | Extra guests to add to the invite. Invited by email only; their calendar availability is NOT checked. |
+| `meetingNotifications` | `SendNotifications \| DoNotSendNotifications` | No | Controls whether Chili Piper sends its internal 'meeting booked' notifications (email + Slack) to the assigned rep/host and other internal attendees for this booking. Set to DoNotSendNotifications to suppress them (e.g. when booking many occurrences at once). Guest calendar invites are unaffected. Defaults to sending. |
+
+<AccordionGroup>
+<Accordion title="location full type">
+
+```text
+{
+  value?: string,
+  type: AskTheGuest
+} | {
+  type: CalendarPlatformConference
+} | {
+  value?: string,
+  type: DefinedInMeetingType
+} | {
+  host: Host | AssigneeIfExists | BookerIfExists,
+  type: GoToMeetingLink
+} | {
+  host: Host | AssigneeIfExists | BookerIfExists,
+  type: GongLink
+} | {
+  host: Host | AssigneeIfExists | BookerIfExists,
+  type: HostsDefaultConferenceDetails
+} | {
+  host: Host | AssigneeIfExists | BookerIfExists,
+  type: HostsDefaultPhysicalLocation
+} | {
+  host: Host | AssigneeIfExists | BookerIfExists,
+  type: RingCentralLink
+} | {
+  host: Host | AssigneeIfExists | BookerIfExists,
+  type: TeamsMeetingLink
+} | {
+  host: Host | AssigneeIfExists | BookerIfExists,
+  type: WebexLink
+} | {
+  host: Host | AssigneeIfExists | BookerIfExists,
+  type: ZoomOneTimeLink
+}
+```
+</Accordion>
+
+<Accordion title="additionalGuests full type">
+
+```text
+{
+  email: string,
+  required?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  meetingId?: string | null
+} | {
+  success: true
+} | {
+  success: true,
+  unconfirmedResponse: true,
+  rawResponse?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createRoutingScheduleSimple
+
+`schedulingLinks.createRoutingScheduleSimple`
+
+[operation: scheduling-link-schedule] MUTATING — has external side effects Book a meeting into a session opened by scheduling-link-init. Books a meeting into a session opened by scheduling-link-init. Phase 2 of the two-phase flow: creates the calendar events and sends confirmations. `routeId` and `startTime` must come from the init response — startTime must be one of the slots init returned. - formData (opt): guest form answers keyed by the `reference`s from init's formFields — DataFields&#123;values&#125; for team links, Mixed&#123;fieldValues, questionValues&#125; for personal links. - additionalGuests (opt): extra invitees beyond the primary guest, [&#123;email, required?&#125;]; `required` defaults to true, set false to invite as an optional attendee. Each is added to the calendar invite as an external attendee. Note: additionalGuests are invited by email only — their calendar availability is NOT checked (only the link hosts' is). - location (opt) overrides the session's default meeting location. → Success&#123;meetingId&#125; or Failure&#123;reason&#125; ⚠ calendar invites are sent immediately — to undo, call meeting-cancel. An expired session fails the call — re-run scheduling-link-init. see: scheduling-link-init (mandatory prerequisite), meeting-get (view booked meeting).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.chilipiper.api.schedulingLinks.createRoutingScheduleSimple({ routeId: '123e4567-e89b-12d3-a456-426614174000', startTime: '2026-04-14T17:00:00Z', guestEmail: 'lead@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `routeId` | `string` | Yes | — |
+| `startTime` | `string` | Yes | Chosen slot start time; must match one returned by the init call. |
+| `guestEmail` | `string` | Yes | — |
+| `location` | `object` | No | — |
+| `guestTimezone` | `string` | No | Guest's timezone. |
+| `guestCrmId` | `string` | No | Optional CRM record id to associate the booking with. |
+| `formData` | `Record<string, string>` | No | — |
+| `additionalGuests` | `object[]` | No | Extra guests to add to the invite. Invited by email only; their calendar availability is NOT checked. |
+| `meetingNotifications` | `SendNotifications \| DoNotSendNotifications` | No | Controls whether Chili Piper sends its internal 'meeting booked' notifications (email + Slack) to the assigned rep/host and other internal attendees for this booking. Set to DoNotSendNotifications to suppress them (e.g. when booking many occurrences at once). Guest calendar invites are unaffected. Defaults to sending. |
+
+<AccordionGroup>
+<Accordion title="location full type">
+
+```text
+{
+  value?: string,
+  type: AskTheGuest
+} | {
+  type: CalendarPlatformConference
+} | {
+  value?: string,
+  type: DefinedInMeetingType
+} | {
+  host: Host | AssigneeIfExists | BookerIfExists,
+  type: GoToMeetingLink
+} | {
+  host: Host | AssigneeIfExists | BookerIfExists,
+  type: GongLink
+} | {
+  host: Host | AssigneeIfExists | BookerIfExists,
+  type: HostsDefaultConferenceDetails
+} | {
+  host: Host | AssigneeIfExists | BookerIfExists,
+  type: HostsDefaultPhysicalLocation
+} | {
+  host: Host | AssigneeIfExists | BookerIfExists,
+  type: RingCentralLink
+} | {
+  host: Host | AssigneeIfExists | BookerIfExists,
+  type: TeamsMeetingLink
+} | {
+  host: Host | AssigneeIfExists | BookerIfExists,
+  type: WebexLink
+} | {
+  host: Host | AssigneeIfExists | BookerIfExists,
+  type: ZoomOneTimeLink
+}
+```
+</Accordion>
+
+<Accordion title="additionalGuests full type">
+
+```text
+{
+  email: string,
+  required?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  meetingId?: string | null
+} | {
+  success: true
+} | {
+  success: true,
+  unconfirmedResponse: true,
+  rawResponse?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteAdminOneOnOne
+
+`schedulingLinks.deleteAdminOneOnOne`
+
+[operation: scheduling-link-delete-admin-one-on-one] MUTATING — DESTRUCTIVE Delete an admin one-on-one scheduling link by id. Deletes an admin (one-on-one) scheduling link by id. - linkId (req): the admin link's id ⚠ irreversible via API; the booking URL stops working immediately see: scheduling-link-list-admin-one-on-one (confirm the id before deleting).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.chilipiper.api.schedulingLinks.deleteAdminOneOnOne({ linkId: '123e4567-e89b-12d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `linkId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ChiliPiper accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteGroup
+
+`schedulingLinks.deleteGroup`
+
+[operation: scheduling-link-delete-group] MUTATING — DESTRUCTIVE Delete a group scheduling link by id. Deletes a group scheduling link by id. - linkId (req): the group link's id ⚠ irreversible via API; the booking URL stops working immediately see: scheduling-link-list-group (confirm the id before deleting).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.chilipiper.api.schedulingLinks.deleteGroup({ linkId: '123e4567-e89b-12d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `linkId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ChiliPiper accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteOwnership
+
+`schedulingLinks.deleteOwnership`
+
+[operation: scheduling-link-delete-ownership] MUTATING — DESTRUCTIVE Delete an ownership scheduling link by id. Deletes an ownership scheduling link by id. - linkId (req): the ownership link's id ⚠ irreversible via API; the booking URL stops working immediately see: scheduling-link-list-ownership (confirm the id before deleting).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.chilipiper.api.schedulingLinks.deleteOwnership({ linkId: '123e4567-e89b-12d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `linkId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ChiliPiper accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteRoundRobin
+
+`schedulingLinks.deleteRoundRobin`
+
+[operation: scheduling-link-delete-round-robin] MUTATING — DESTRUCTIVE Delete a round-robin scheduling link by id. Deletes a round-robin scheduling link by id. - linkId (req): the round-robin link's id ⚠ irreversible via API; the booking URL stops working immediately see: scheduling-link-list-round-robin (confirm the id before deleting).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.chilipiper.api.schedulingLinks.deleteRoundRobin({ linkId: '123e4567-e89b-12d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `linkId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ChiliPiper accepted the call; it answered with no body. |
+
+
+
+---
+
+## listPersonal
+
+`schedulingLinks.listPersonal`
+
+[operation: scheduling-link-list-personal-v2] READ-ONLY List a user's own personal scheduling links. Lists a user's own personal scheduling links (their individual booking URLs, not team/distribution-backed ones). Use scheduling-link-list-round-robin and the other list-* tools for team links. → &#123;links: [&#123;slug, meetingTypeId, meetingTypeName, bookingUrl&#125;]&#125; see: user-find (resolve userId), scheduling-link-list-round-robin (team/distribution-backed links).
+
+**Risk:** `read`
+
+```ts
+await corsair.chilipiper.api.schedulingLinks.listPersonal({ userId: '123e4567-e89b-12d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  links?: {
+    slug?: string | null,
+    meetingTypeId?: string | null,
+    meetingTypeName?: string | null,
+    bookingUrl?: string | null
+  }[] | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateAdminOneOnOne
+
+`schedulingLinks.updateAdminOneOnOne`
+
+[operation: scheduling-link-update-admin-one-on-one] MUTATING — DESTRUCTIVE, IDEMPOTENT, has external side effects Update an admin one-on-one scheduling link. Patches an admin (one-on-one) scheduling link. Send only the fields you want to change; omitted fields keep their current value. - hostMeetingLimit (opt): omit to keep the current limit; NoMeetingLimit removes it; caps meetings booked through this link per host — &#123;type: "NoMeetingLimit"&#125; or &#123;type: "SetMeetingLimit", maximumMeetingsCount, reset&#125;; reset is one of: &#123;type: "Daily", every, startsOn, resetLocalTime: "00:00", timezone&#125; &#123;type: "Weekly", every, startsOn, resetDayOfWeek: "MONDAY".."SUNDAY", timezone&#125; &#123;type: "Monthly", every, startsOn, resetDay: 1..28, timezone&#125; Note: every is the period length (1 = every day/week/month); startsOn (a date) anchors multi-period cycles. → &#123;workspaceId, linkId, name, slug, meetingTypeIds, bookingUrl (null), bookingUrlTemplate, hostMeetingLimit?: &#123;type: "NoMeetingLimit"&#125;|&#123;type: "SetMeetingLimit", maximumMeetingsCount, reset: &#123;type: "Daily"|"Weekly"|"Monthly", every, startsOn, timezone, resetLocalTime?, resetDayOfWeek?, resetDay?&#125;&#125;&#125; Note: bookingUrl is null — replace &#123;userSlug&#125; in bookingUrlTemplate with a host's slug, or list with hostUserId. ⚠ takes effect immediately see: scheduling-link-list-admin-one-on-one (find a linkId).
+
+**Risk:** `write`
+
+```ts
+await corsair.chilipiper.api.schedulingLinks.updateAdminOneOnOne({ linkId: '123e4567-e89b-12d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `linkId` | `string` | Yes | — |
+| `name` | `string` | No | — |
+| `slug` | `string` | No | New URL slug; must be unique within the workspace. |
+| `meetingTypeIds` | `string[]` | No | Replacement set of meeting types offered on this link. |
+| `sharedWith` | `object` | No | — |
+| `hostMeetingLimit` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="sharedWith full type">
+
+```text
+{
+  teamIds?: string[],
+  type: Teams
+} | {
+  type: Workspace
+}
+```
+</Accordion>
+
+<Accordion title="hostMeetingLimit full type">
+
+```text
+{
+  type: NoMeetingLimit
+} | {
+  maximumMeetingsCount: number,
+  reset: {
+    every: number,
+    startsOn: string,
+    resetLocalTime: string,
+    timezone: string,
+    type: Daily
+  } | {
+    every: number,
+    startsOn: string,
+    resetDay: number,
+    timezone: string,
+    type: Monthly
+  } | {
+    every: number,
+    startsOn: string,
+    resetDayOfWeek: MONDAY | TUESDAY | WEDNESDAY | THURSDAY | FRIDAY | SATURDAY | SUNDAY,
+    timezone: string,
+    type: Weekly
+  },
+  type: SetMeetingLimit
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  workspaceId?: string | null,
+  linkId?: string | null,
+  name?: string | null,
+  slug?: string | null,
+  meetingTypeIds?: string[] | null,
+  bookingUrl?: string | null,
+  bookingUrlTemplate?: string | null,
+  hostMeetingLimit?: {
+    type?: string | null
+  } | {
+    maximumMeetingsCount?: number | null,
+    reset?: {
+      every?: number | null,
+      startsOn?: string | null,
+      resetLocalTime?: string | null,
+      timezone?: string | null,
+      type?: string | null
+    } | {
+      every?: number | null,
+      startsOn?: string | null,
+      resetDay?: number | null,
+      timezone?: string | null,
+      type?: string | null
+    } | {
+      every?: number | null,
+      startsOn?: string | null,
+      resetDayOfWeek?: string | null,
+      timezone?: string | null,
+      type?: string | null
+    } | null,
+    type?: string | null
+  } | null
+} | {
+  success: true
+} | {
+  success: true,
+  unconfirmedResponse: true,
+  rawResponse?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateGroup
+
+`schedulingLinks.updateGroup`
+
+[operation: scheduling-link-update-group] MUTATING — DESTRUCTIVE, IDEMPOTENT, has external side effects Update a group scheduling link. Patches a group scheduling link. Send only the fields you want to change; omitted fields keep their current value. Passing requiredMemberIds or optionalMemberIds replaces that member list wholesale. - hostMeetingLimit (opt): omit to keep the current limit; NoMeetingLimit removes it; caps meetings booked through this link per host — &#123;type: "NoMeetingLimit"&#125; or &#123;type: "SetMeetingLimit", maximumMeetingsCount, reset&#125;; reset is one of: &#123;type: "Daily", every, startsOn, resetLocalTime: "00:00", timezone&#125; &#123;type: "Weekly", every, startsOn, resetDayOfWeek: "MONDAY".."SUNDAY", timezone&#125; &#123;type: "Monthly", every, startsOn, resetDay: 1..28, timezone&#125; Note: every is the period length (1 = every day/week/month); startsOn (a date) anchors multi-period cycles. → &#123;workspaceId, linkId, name, slug, meetingTypeIds, bookingUrl, hostMeetingLimit?: &#123;type: "NoMeetingLimit"&#125;|&#123;type: "SetMeetingLimit", maximumMeetingsCount, reset: &#123;type: "Daily"|"Weekly"|"Monthly", every, startsOn, timezone, resetLocalTime?, resetDayOfWeek?, resetDay?&#125;&#125;&#125; ⚠ takes effect immediately see: user-find (resolve user ids), scheduling-link-list-group (find a linkId).
+
+**Risk:** `write`
+
+```ts
+await corsair.chilipiper.api.schedulingLinks.updateGroup({ linkId: '123e4567-e89b-12d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `linkId` | `string` | Yes | — |
+| `name` | `string` | No | — |
+| `slug` | `string` | No | New URL slug; must be unique within the workspace. |
+| `meetingTypeIds` | `string[]` | No | Replacement set of meeting types offered on this link. |
+| `hostUserId` | `string` | No | New fixed host for meetings booked through this link. |
+| `requiredMemberIds` | `string[]` | No | Replacement required members; supplying members replaces the full member set. |
+| `optionalMemberIds` | `string[]` | No | Replacement optional members. |
+| `sharedWith` | `object` | No | — |
+| `hostMeetingLimit` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="sharedWith full type">
+
+```text
+{
+  teamIds?: string[],
+  type: Teams
+} | {
+  type: Workspace
+}
+```
+</Accordion>
+
+<Accordion title="hostMeetingLimit full type">
+
+```text
+{
+  type: NoMeetingLimit
+} | {
+  maximumMeetingsCount: number,
+  reset: {
+    every: number,
+    startsOn: string,
+    resetLocalTime: string,
+    timezone: string,
+    type: Daily
+  } | {
+    every: number,
+    startsOn: string,
+    resetDay: number,
+    timezone: string,
+    type: Monthly
+  } | {
+    every: number,
+    startsOn: string,
+    resetDayOfWeek: MONDAY | TUESDAY | WEDNESDAY | THURSDAY | FRIDAY | SATURDAY | SUNDAY,
+    timezone: string,
+    type: Weekly
+  },
+  type: SetMeetingLimit
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  workspaceId?: string | null,
+  linkId?: string | null,
+  name?: string | null,
+  slug?: string | null,
+  meetingTypeIds?: string[] | null,
+  bookingUrl?: string | null,
+  hostMeetingLimit?: {
+    type?: string | null
+  } | {
+    maximumMeetingsCount?: number | null,
+    reset?: {
+      every?: number | null,
+      startsOn?: string | null,
+      resetLocalTime?: string | null,
+      timezone?: string | null,
+      type?: string | null
+    } | {
+      every?: number | null,
+      startsOn?: string | null,
+      resetDay?: number | null,
+      timezone?: string | null,
+      type?: string | null
+    } | {
+      every?: number | null,
+      startsOn?: string | null,
+      resetDayOfWeek?: string | null,
+      timezone?: string | null,
+      type?: string | null
+    } | null,
+    type?: string | null
+  } | null
+} | {
+  success: true
+} | {
+  success: true,
+  unconfirmedResponse: true,
+  rawResponse?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateOwnership
+
+`schedulingLinks.updateOwnership`
+
+[operation: scheduling-link-update-ownership] MUTATING — DESTRUCTIVE, IDEMPOTENT, has external side effects Update an ownership scheduling link. Patches an ownership scheduling link. Send only the fields you want to change; omitted fields keep their current value. Passing ownership or distribution replaces that whole config block. As on create, distribution assignments are lean &#123;distributionId, required&#125; — no members field. → &#123;workspaceId, linkId, name, slug, meetingTypeIds, ownership, distribution, pageConfig, sharedWith, bookingUrl&#125; ⚠ takes effect immediately see: scheduling-link-list-ownership (find a linkId and inspect current config).
+
+**Risk:** `write`
+
+```ts
+await corsair.chilipiper.api.schedulingLinks.updateOwnership({ linkId: '123e4567-e89b-12d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `linkId` | `string` | Yes | — |
+| `name` | `string` | No | — |
+| `slug` | `string` | No | New URL slug; must be unique within the workspace. |
+| `meetingTypeIds` | `string[]` | No | Replacement set of meeting types offered on this link. |
+| `ownership` | `object` | No | — |
+| `distribution` | `object` | No | — |
+| `sharedWith` | `object` | No | — |
+| `pageConfig` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="ownership full type">
+
+```text
+{
+  ownershipSettings: {
+    strategies: (
+      {
+        distributionId: string,
+        required: boolean,
+        type: DistributionBasedRouting
+      } | {
+        ruleId: string,
+        scheduleWithTeamMember: OwnerOnly | AllowWithAny,
+        required: boolean,
+        type: RuleBasedRouting
+      }
+    )[],
+    type: WithMixedRouting
+  } | {
+    rule: {
+      ownershipObject: (Contact | Company)[],
+      teamId: string,
+      type: HubspotSimpleRule
+    } | {
+      ownershipObject: (Lead | Contact | Account)[],
+      teamId: string,
+      type: SalesforceSimpleRule
+    },
+    scheduleWithTeamMember: OwnerOnly | AllowWithAny,
+    required: boolean,
+    type: WithSimpleRule
+  },
+  host: {
+    distributionId: string,
+    type: AssigneeFromDistribution
+  } | {
+    ruleId: string,
+    type: AssigneeFromOwnershipRule
+  } | {
+    type: AssigneeFromSimpleRule
+  } | {
+    type: BookerIfExists
+  },
+  bookerInvitation: {
+    type: DoNotInvite
+  } | {
+    autoDeclineOnBookersBehalf: boolean,
+    required: boolean,
+    type: Invite
+  },
+  alwaysInvitedUsers?: {
+    userId: string,
+    optional: boolean
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="distribution full type">
+
+```text
+{
+  assignments: {
+    distributionId: string,
+    required: boolean
+  }[],
+  host: {
+    distributionId: string,
+    type: AssigneeFromDistribution
+  } | {
+    type: BookerIfExists
+  },
+  bookerInvitation: {
+    type: DoNotInvite
+  } | {
+    autoDeclineOnBookersBehalf: boolean,
+    required: boolean,
+    type: Invite
+  },
+  alwaysInvitedUsers?: {
+    userId: string,
+    optional: boolean
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="sharedWith full type">
+
+```text
+{
+  teamIds?: string[],
+  type: Teams
+} | {
+  type: Workspace
+}
+```
+</Accordion>
+
+<Accordion title="pageConfig full type">
+
+```text
+{
+  title?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  workspaceId?: string | null,
+  linkId?: string | null,
+  name?: string | null,
+  slug?: string | null,
+  meetingTypeIds?: string[] | null,
+  ownership?: {
+    ownershipSettings?: {
+      strategies?: (
+        {
+          distributionId?: string | null,
+          required?: boolean | null,
+          type?: string | null
+        } | {
+          ruleId?: string | null,
+          scheduleWithTeamMember?: string | null,
+          required?: boolean | null,
+          type?: string | null
+        }
+      )[] | null,
+      type?: string | null
+    } | {
+      rule?: {
+        ownershipObject?: string[] | null,
+        teamId?: string | null,
+        type?: string | null
+      } | {
+        ownershipObject?: string[] | null,
+        teamId?: string | null,
+        type?: string | null
+      } | null,
+      scheduleWithTeamMember?: string | null,
+      required?: boolean | null,
+      type?: string | null
+    } | null,
+    host?: {
+      distributionId?: string | null,
+      type?: string | null
+    } | {
+      ruleId?: string | null,
+      type?: string | null
+    } | {
+      type?: string | null
+    } | {
+      type?: string | null
+    } | null,
+    bookerInvitation?: {
+      type?: string | null
+    } | {
+      autoDeclineOnBookersBehalf?: boolean | null,
+      required?: boolean | null,
+      type?: string | null
+    } | null,
+    alwaysInvitedUsers?: {
+      userId?: string | null,
+      optional?: boolean | null
+    }[] | null
+  } | null,
+  distribution?: {
+    assignments?: {
+      distributionId?: string | null,
+      required?: boolean | null,
+      members?: {
+        email?: string | null,
+        id?: string | null,
+        name?: string | null,
+        slug?: string | null
+      }[] | null
+    }[] | null,
+    host?: {
+      distributionId?: string | null,
+      type?: string | null
+    } | {
+      type?: string | null
+    } | null,
+    bookerInvitation?: {
+      type?: string | null
+    } | {
+      autoDeclineOnBookersBehalf?: boolean | null,
+      required?: boolean | null,
+      type?: string | null
+    } | null,
+    alwaysInvitedUsers?: {
+      userId?: string | null,
+      optional?: boolean | null
+    }[] | null
+  } | null,
+  pageConfig?: {
+    title?: string | null
+  } | null,
+  sharedWith?: {
+    teamIds?: string[] | null,
+    type?: string | null
+  } | {
+    type?: string | null
+  } | null,
+  bookingUrl?: string | null
+} | {
+  success: true
+} | {
+  success: true,
+  unconfirmedResponse: true,
+  rawResponse?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateRoundRobin
+
+`schedulingLinks.updateRoundRobin`
+
+[operation: scheduling-link-update-round-robin] MUTATING — DESTRUCTIVE, IDEMPOTENT, has external side effects Update a round-robin scheduling link. Patches a round-robin scheduling link. Send only the fields you want to change; omitted fields keep their current value. Passing distributionIds replaces the backing distributions (the first becomes the host). → &#123;workspaceId, linkId, name, slug, meetingTypeIds, assignments, bookingUrl&#125; ⚠ takes effect immediately see: scheduling-link-list-round-robin (find a linkId).
+
+**Risk:** `write`
+
+```ts
+await corsair.chilipiper.api.schedulingLinks.updateRoundRobin({ linkId: '123e4567-e89b-12d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `linkId` | `string` | Yes | — |
+| `name` | `string` | No | — |
+| `slug` | `string` | No | New URL slug; must be unique within the workspace. |
+| `meetingTypeIds` | `string[]` | No | Replacement set of meeting types offered on this link. |
+| `distributionIds` | `string[]` | No | Replacement distributions; the first listed is used as the round-robin host. |
+| `sharedWith` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="sharedWith full type">
+
+```text
+{
+  teamIds?: string[],
+  type: Teams
+} | {
+  type: Workspace
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  workspaceId?: string | null,
+  distributionId?: string | null,
+  linkId?: string | null,
+  name?: string | null,
+  slug?: string | null,
+  meetingTypeIds?: string[] | null,
+  members?: {
+    email?: string | null,
+    id?: string | null,
+    name?: string | null,
+    slug?: string | null
+  }[] | null,
+  assignments?: {
+    distributionId?: string | null,
+    required?: boolean | null,
+    members?: {
+      email?: string | null,
+      id?: string | null,
+      name?: string | null,
+      slug?: string | null
+    }[] | null
+  }[] | null,
+  bookingUrl?: string | null
+} | {
+  success: true
+} | {
+  success: true,
+  unconfirmedResponse: true,
+  rawResponse?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

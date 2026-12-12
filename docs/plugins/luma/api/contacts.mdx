@@ -1,0 +1,316 @@
+---
+title: "Luma API: Contacts"
+sidebarTitle: "Contacts"
+description: "Luma API reference for Contacts: 5 `luma.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Luma API reference](/plugins/luma/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## block
+
+`contacts.block`
+
+Block a contact so they can’t follow your calendar or join its events.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.luma.api.contacts.block({
+	body: { contact_id: 'contact-example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `calendarId` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  contact_id?: string,
+  email?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## import
+
+`contacts.import`
+
+Import contacts to your calendar to easily invite them to events and send them newsletters.
+
+**Risk:** `write`
+
+```ts
+await corsair.luma.api.contacts.import({
+	body: {
+		contacts: [{ email: 'sample@example.com' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `calendarId` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  contacts: {
+    email: string,
+    name?: string | null
+  }[],
+  tags?: string[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`contacts.list`
+
+List Contacts in Luma.
+
+**Risk:** `read`
+
+```ts
+await corsair.luma.api.contacts.list({ pagination_cursor: 'cursor-2', pagination_limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `calendarId` | `string` | No | — |
+| `query` | `string \| null` | No | — |
+| `tags` | `string[] \| null` | No | — |
+| `calendar_membership_tier_id` | `string \| null` | No | — |
+| `membership_status` | `approved \| pending \| approved-pending-payment \| declined \| null` | No | — |
+| `pagination_cursor` | `string` | No | — |
+| `pagination_limit` | `number` | No | — |
+| `sort_column` | `created_at \| event_checked_in_count \| event_approved_count \| name \| revenue_usd_cents` | No | — |
+| `sort_direction` | `asc \| desc \| asc nulls last \| desc nulls last` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  entries?: {
+    id?: string | null,
+    user_id?: string | null,
+    created_at?: string | null,
+    event_approved_count?: number | null,
+    event_checked_in_count?: number | null,
+    revenue_usd_cents?: number | null,
+    tags?: {
+      id?: any | null,
+      name?: any | null
+    }[] | null,
+    membership?: {
+      status?: any | null,
+      calendar_membership_tier_id?: any | null,
+      registration_answers?: any | null
+    } | null | null,
+    name?: string | null | null,
+    avatar_url?: string | null,
+    email?: string | null,
+    first_name?: string | null | null,
+    last_name?: string | null | null
+  }[] | null,
+  has_more?: boolean | null,
+  next_cursor?: string | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## remove
+
+`contacts.remove`
+
+Remove a contact from your calendar.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.luma.api.contacts.remove({
+	body: { contact_id: 'contact-example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `calendarId` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  contact_id?: string,
+  email?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## restore
+
+`contacts.restore`
+
+Restore a blocked or removed contact, returning them to your active contacts.
+
+**Risk:** `write`
+
+```ts
+await corsair.luma.api.contacts.restore({
+	body: { contact_id: 'contact-example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `calendarId` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  contact_id?: string,
+  email?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

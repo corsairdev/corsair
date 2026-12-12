@@ -1,0 +1,343 @@
+---
+title: "Holded API: Recurring Invoices"
+sidebarTitle: "Recurring Invoices"
+description: "Holded API reference for Recurring Invoices: 7 `holded.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Holded API reference](/plugins/holded/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createInvoiceRecurring
+
+`recurringInvoices.createInvoiceRecurring`
+
+Required permission: `sales:invoices.write` Creates a new recurring invoice template. A recurring invoice automatically generates invoices at the specified interval. You must provide a `contact_id`, `items`, and a `periodicity` value. The `periodicity` controls how often invoices are generated (e.g. `monthly`, `yearly`). The response returns the new recurring invoice `id`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.holded.api.recurringInvoices.createInvoiceRecurring({
+	contact_id: '507f1f77bcf86cd799439011',
+	items: [{}],
+	periodicity: 'example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_id` | `string` | Yes | Identifier of an existing contact |
+| `contact_name` | `string` | No | Name of the contact |
+| `periodicity` | `string` | Yes | Recurrence interval. Accepted values: `daily` (d), `weekly` (w), `biweekly` (bw), `monthly` (m), `bimonthly` (bm), `quarterly` (q), `half-yearly` (ba), `yearly` (a) |
+| `convert_automatically` | `boolean` | No | Whether to automatically convert occurrences into invoices |
+| `due_days` | `number \| null` | No | Number of days after the invoice date that payment is due |
+| `contact_payment_day` | `number \| null` | No | Day of the month on which the contact pays |
+| `end_date` | `string \| null` | No | Date on which the recurrence ends (inclusive). ISO 8601 format (YYYY-MM-DD) |
+| `description` | `string \| null` | No | Free-text description |
+| `date` | `string` | No | Start date / first invoice date. ISO 8601 format (YYYY-MM-DD) |
+| `notes` | `string \| null` | No | Internal notes visible only to your team |
+| `default_taxes` | `boolean` | No | When true, a line with no taxes of its own, not linked to a catalog product or service, for a contact without default taxes takes the account's default taxes: its sales taxes on a sales document, its purchases taxes on a purchase document. When false or omitted, such a line is created untaxed. |
+| `body` | `string \| null` | No | Rich-text content printed on the generated invoices |
+| `language` | `string \| null` | No | ISO 639-1 language code |
+| `currency` | `string \| null` | No | ISO 4217 currency code |
+| `currency_change` | `number \| null` | No | Exchange rate when currency differs from account currency |
+| `items` | `object[]` | Yes | Line items for the recurring invoice |
+| `tags` | `string[]` | No | Tags to attach |
+| `number_line_id` | `string \| null` | No | Identifier of the numbering series to use |
+| `discount` | `number \| null` | No | Global discount percentage |
+| `design_id` | `string \| null` | No | Identifier of the design template to apply to the document |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  name?: string,
+  type?: product | service | title | null,
+  description?: string | null,
+  product_id?: string | null,
+  variant_id?: string | null,
+  service_id?: string | null,
+  units?: number | null,
+  price?: number | string | null,
+  discount?: number | null,
+  taxes?: string[] | null,
+  tags?: string[] | null,
+  sku?: string | null,
+  account?: string | null,
+  project_id?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteInvoiceRecurring
+
+`recurringInvoices.deleteInvoiceRecurring`
+
+Required permission: `sales:invoices.write` Permanently deletes a recurring invoice. This action cannot be undone. Deleting a recurring invoice will stop future invoice generation. Already-created invoices from this recurring template are not affected.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.holded.api.recurringInvoices.deleteInvoiceRecurring({ invoiceRecurringId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoiceRecurringId` | `string` | Yes | Recurring invoice ID (24-char hex ObjectId) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Holded accepted the call. |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## getInvoiceRecurring
+
+`recurringInvoices.getInvoiceRecurring`
+
+Required permission: `sales:invoices.read` Retrieves the full details of a single recurring invoice by its unique identifier.
+
+**Risk:** `read`
+
+```ts
+await corsair.holded.api.recurringInvoices.getInvoiceRecurring({ invoiceRecurringId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoiceRecurringId` | `string` | Yes | Recurring invoice ID (24-char hex ObjectId) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Holded accepted the call. |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## getRecurringSchedule
+
+`recurringInvoices.getRecurringSchedule`
+
+Required permission: `sales:invoices.read` Returns the occurrence schedule for a recurring invoice, including past converted, skipped, and future pending dates.
+
+**Risk:** `read`
+
+```ts
+await corsair.holded.api.recurringInvoices.getRecurringSchedule({ invoiceRecurringId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoiceRecurringId` | `string` | Yes | Recurring invoice ID (24-char hex ObjectId) |
+| `until` | `string` | No | Upper date boundary (YYYY-MM-DD). Defaults to one year from today. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Holded accepted the call. |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## listInvoiceRecurrings
+
+`recurringInvoices.listInvoiceRecurrings`
+
+Required permission: `sales:invoices.read` Returns a paginated list of recurring invoices in your account. Results are cursor-paginated: the response includes a `cursor` value and a `has_more` boolean. Pass the `cursor` to the next request to fetch the following page.
+
+**Risk:** `read`
+
+```ts
+await corsair.holded.api.recurringInvoices.listInvoiceRecurrings({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Maximum number of recurring invoices to return per page. Defaults to 50, maximum 200. |
+| `cursor` | `string` | No | Pagination cursor returned by the previous response. Omit to start from the first page. |
+| `contact_id` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Holded accepted the call. |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## skipRecurringOccurrence
+
+`recurringInvoices.skipRecurringOccurrence`
+
+Required permission: `sales:invoices.write` Marks a specific occurrence date of a recurring invoice as skipped so it will not be converted to an invoice.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.holded.api.recurringInvoices.skipRecurringOccurrence({ invoiceRecurringId: '507f1f77bcf86cd799439011', date: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoiceRecurringId` | `string` | Yes | Recurring invoice ID (24-char hex ObjectId) |
+| `date` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Holded accepted the call. |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## updateInvoiceRecurring
+
+`recurringInvoices.updateInvoiceRecurring`
+
+Required permission: `sales:invoices.write` Updates an existing recurring invoice, including its document fields (items, description, contact, date, tags, etc.) and its recurrence configuration (periodicity, convert_automatically, due_days, end_date, contact_payment_day). This is a partial update — only the fields you include in the request body will be changed. Changing the recurrence configuration only affects future occurrences; invoices already generated are not modified.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.holded.api.recurringInvoices.updateInvoiceRecurring({ invoiceRecurringId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoiceRecurringId` | `string` | Yes | Recurring invoice ID (24-char hex ObjectId) |
+| `contact_id` | `string` | No | Identifier of an existing contact |
+| `contact_name` | `string` | No | Name of the contact |
+| `periodicity` | `string` | No | Recurrence interval. Accepted values: `daily` (d), `weekly` (w), `biweekly` (bw), `monthly` (m), `bimonthly` (bm), `quarterly` (q), `half-yearly` (ba), `yearly` (a) |
+| `convert_automatically` | `boolean` | No | Whether to automatically convert occurrences into invoices |
+| `due_days` | `number \| null` | No | Number of days after the invoice date that payment is due |
+| `contact_payment_day` | `number \| null` | No | Day of the month on which the contact pays |
+| `end_date` | `string \| null` | No | Date on which the recurrence ends (inclusive). ISO 8601 format (YYYY-MM-DD) |
+| `description` | `string \| null` | No | Free-text description |
+| `date` | `string` | No | Start date in ISO 8601 format (YYYY-MM-DD) |
+| `notes` | `string \| null` | No | Internal notes visible only to your team |
+| `body` | `string \| null` | No | Rich-text content printed on generated invoices |
+| `language` | `string \| null` | No | ISO 639-1 language code |
+| `currency` | `string \| null` | No | ISO 4217 currency code |
+| `currency_change` | `number \| null` | No | Exchange rate when currency differs from account currency |
+| `items` | `object[]` | No | Line items for the recurring invoice |
+| `tags` | `string[]` | No | Tags to attach |
+| `number_line_id` | `string \| null` | No | Identifier of the numbering series to use |
+| `discount` | `number \| null` | No | Global discount percentage |
+| `design_id` | `string \| null` | No | Identifier of the design template to apply to the document |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  name?: string,
+  type?: product | shipping | title | rounding | refund | ecotax | wrapping | service | null,
+  description?: string | null,
+  product_id?: string | null,
+  variant_id?: string | null,
+  service_id?: string | null,
+  units?: number | null,
+  price?: number | string | null,
+  discount?: number | null,
+  taxes?: string[] | null,
+  tags?: string[] | null,
+  sku?: string | null,
+  account?: string | null,
+  project_id?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

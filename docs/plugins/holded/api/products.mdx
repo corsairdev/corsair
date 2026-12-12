@@ -1,0 +1,994 @@
+---
+title: "Holded API: Products"
+sidebarTitle: "Products"
+description: "Holded API reference for Products: 12 `holded.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Holded API reference](/plugins/holded/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`products.create`
+
+Required permission: `inventory:products.write` Creates a new product in your catalog. Products track inventory, pricing, and tax configuration. They can be physical goods with stock tracking or non-stockable items. The response returns the new product `id`. You can then use this ID when adding line items to invoices, sales orders, and other documents.
+
+**Risk:** `write`
+
+```ts
+await corsair.holded.api.products.create({
+	name: 'example',
+	kind: 'simple',
+	has_stock: true,
+	for_sale: true,
+	for_purchase: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Product name |
+| `kind` | `simple \| lots \| pack \| variants \| serialnumbers` | Yes | Product kind: 'simple' for standard products, 'variants' for products with attributes (color/size), 'lots' for batch-tracked products, 'serialnumbers' for individually tracked products, 'pack' for product bundles. |
+| `description` | `string \| null` | No | Product description |
+| `sku` | `string \| null` | No | Stock keeping unit code |
+| `barcode` | `string \| null` | No | Barcode value |
+| `price` | `string \| null` | No | Unit sale price as a decimal string |
+| `cost` | `string \| null` | No | Unit cost price as a decimal string |
+| `purchase_price` | `string \| null` | No | Unit purchase price as a decimal string |
+| `tags` | `string[] \| null` | No | List of tag names |
+| `taxes` | `string[] \| null` | No | Tax keys applied to this product. Accepts the human tax name (e.g. "IVA 21%") or the internal key (e.g. "s_iva_21"); resolved automatically. |
+| `stock` | `number \| null` | No | Initial stock quantity |
+| `weight` | `number \| null` | No | Weight in account default unit |
+| `has_stock` | `boolean` | Yes | Whether stock tracking is enabled |
+| `for_sale` | `boolean` | Yes | Whether the product is available for sale |
+| `for_purchase` | `boolean` | Yes | Whether the product is available for purchase |
+| `variants` | `object[] \| null` | No | Variants of the product (for variants, lots and serial numbers product types). |
+| `pack_items` | `object[] \| null` | No | Items included in this pack product. |
+| `attributes` | `object[] \| null` | No | Product attributes (account-level custom fields such as "Material"). `id` must be an attribute of the account. |
+| `show_start_date` | `boolean \| null` | No | Show lot start date in documents. Only for LOTS products. |
+| `show_end_date` | `boolean \| null` | No | Show lot end date in documents. Only for LOTS products. |
+| `warehouse_id` | `string \| null` | No | Default warehouse identifier for this product |
+| `sales_channel_id` | `string \| null` | No | Id of an active sales accounting account of this account, as GET /api/v2/sales-channels lists them. Its account number, sent as a string, is also accepted and stored as the id. An invalid value returns 400; an unknown, archived or non-sales account returns 422. |
+| `exp_account_id` | `string \| null` | No | Id of an active expenses accounting account of this account, as GET /api/v2/expenses-accounts lists them. Its account number, sent as a string, is also accepted and stored as the id. An invalid value returns 400; an unknown, archived or non-expenses account returns 422. |
+
+<AccordionGroup>
+<Accordion title="variants full type">
+
+```text
+{
+  sku?: string | null,
+  barcode?: string | null,
+  price?: string | null,
+  cost?: string | null,
+  purchase_price?: string | null,
+  stock?: number | null,
+  description?: string | null,
+  weight?: number | null,
+  factory_code?: string | null,
+  archived?: boolean | null,
+  lot_number?: string | null,
+  start_date?: string | null,
+  end_date?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pack_items full type">
+
+```text
+{
+  product_selection?: string,
+  units?: number
+}[] | null
+```
+</Accordion>
+
+<Accordion title="attributes full type">
+
+```text
+{
+  id: string,
+  value: string
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`products.delete`
+
+Required permission: `inventory:products.write` Permanently deletes a product from your catalog. This action cannot be undone. Products referenced in existing documents will retain the product name in line items but lose the live association. Stock records for this product are also removed.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.holded.api.products.delete({ productId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productId` | `string` | Yes | Product ID (24-char hex ObjectId) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Holded accepted the call. |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## get
+
+`products.get`
+
+Required permission: `inventory:products.read` Retrieves the full details of a single product by its unique identifier. The response includes variants, stock levels across warehouses, custom fields, tax configuration, and pricing information.
+
+**Risk:** `read`
+
+```ts
+await corsair.holded.api.products.get({ productId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productId` | `string` | Yes | Product ID (24-char hex ObjectId) |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  kind?: string | null,
+  name?: string | null,
+  description?: string | null | null,
+  type_id?: string | null | null,
+  price?: string | null | null,
+  taxes?: string[] | null,
+  total?: string | null | null,
+  has_stock?: boolean | null,
+  stock?: string | null,
+  barcode?: string | null | null,
+  sku?: string | null | null,
+  cost?: string | null | null,
+  purchase_price?: string | null | null,
+  weight?: string | null | null,
+  tags?: string[] | null,
+  category_id?: string | null | null,
+  factory_code?: string | null | null,
+  for_sale?: boolean | null,
+  for_purchase?: boolean | null,
+  sales_channel_id?: string | null | null,
+  exp_account_id?: string | null | null,
+  warehouse_id?: string | null | null,
+  archived?: boolean | null,
+  purchase_taxes?: string[] | null,
+  min_stock?: string | null | null,
+  min_stock_alarm?: boolean | null,
+  in_pos?: boolean | null,
+  supplier_id?: string | null | null,
+  translations?: {
+  }[] | null,
+  rates?: {
+    id?: string | null,
+    subtotal?: string | null,
+    taxes?: string[] | null
+  }[] | null,
+  attributes?: {
+    id?: string | null,
+    name?: string | null,
+    value?: string | null
+  }[] | null,
+  variants?: {
+    id?: string | null,
+    sku?: string | null | null,
+    barcode?: string | null | null,
+    price?: string | null | null,
+    cost?: string | null | null,
+    purchase_price?: string | null | null,
+    stock?: string | null | null,
+    description?: string | null | null,
+    weight?: string | null | null,
+    factory_code?: string | null | null,
+    archived?: boolean | null,
+    options?: {
+      name?: string | null,
+      value?: string | null,
+      originId?: string | null | null
+    }[] | null,
+    category_fields?: {
+      id?: string | null,
+      name?: string | null,
+      value?: string | null
+    }[] | null,
+    sales_rates?: {
+      id?: string | null,
+      subtotal?: string | null,
+      taxes?: string[] | null
+    }[] | null
+  }[] | null,
+  pack_items?: {
+    product_selection?: string | null,
+    units?: string | null
+  }[] | null | null,
+  stocks?: {
+    warehouse_id?: string | null,
+    stock?: string | null,
+    variant_id?: string | null | null
+  }[] | null,
+  image?: {
+    id?: string | null,
+    position?: number | null,
+    description?: string | null | null,
+    url?: string | null | null,
+    sizes?: {
+      original?: {
+        url?: string | null,
+        width?: number | null,
+        height?: number | null
+      } | null | null,
+      large?: {
+        url?: string | null,
+        width?: number | null,
+        height?: number | null
+      } | null | null,
+      medium?: {
+        url?: string | null,
+        width?: number | null,
+        height?: number | null
+      } | null | null,
+      small?: {
+        url?: string | null,
+        width?: number | null,
+        height?: number | null
+      } | null | null,
+      thumbnail?: {
+        url?: string | null,
+        width?: number | null,
+        height?: number | null
+      } | null | null
+    } | null
+  } | null | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getProductImage
+
+`products.getProductImage`
+
+Required permission: `inventory:products.read` Retrieves a single image from a product by its image identifier. The response includes the image URL, available sizes with dimensions, position, and description.
+
+**Risk:** `read`
+
+```ts
+await corsair.holded.api.products.getProductImage({ productId: '507f1f77bcf86cd799439011', imageId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productId` | `string` | Yes | Product ID (24-char hex ObjectId) |
+| `imageId` | `string` | Yes | Image ID (24-char hex ObjectId) |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  position?: number | null,
+  description?: string | null | null,
+  url?: string | null | null,
+  sizes?: {
+    original?: {
+      url?: string | null,
+      width?: number | null,
+      height?: number | null
+    } | null | null,
+    large?: {
+      url?: string | null,
+      width?: number | null,
+      height?: number | null
+    } | null | null,
+    medium?: {
+      url?: string | null,
+      width?: number | null,
+      height?: number | null
+    } | null | null,
+    small?: {
+      url?: string | null,
+      width?: number | null,
+      height?: number | null
+    } | null | null,
+    thumbnail?: {
+      url?: string | null,
+      width?: number | null,
+      height?: number | null
+    } | null | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getProductMainImage
+
+`products.getProductMainImage`
+
+Required permission: `inventory:products.read` Retrieves the main (first) image of a product. Returns 404 if the product has no images.
+
+**Risk:** `read`
+
+```ts
+await corsair.holded.api.products.getProductMainImage({ productId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productId` | `string` | Yes | Product ID (24-char hex ObjectId) |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  position?: number | null,
+  description?: string | null | null,
+  url?: string | null | null,
+  sizes?: {
+    original?: {
+      url?: string | null,
+      width?: number | null,
+      height?: number | null
+    } | null | null,
+    large?: {
+      url?: string | null,
+      width?: number | null,
+      height?: number | null
+    } | null | null,
+    medium?: {
+      url?: string | null,
+      width?: number | null,
+      height?: number | null
+    } | null | null,
+    small?: {
+      url?: string | null,
+      width?: number | null,
+      height?: number | null
+    } | null | null,
+    thumbnail?: {
+      url?: string | null,
+      width?: number | null,
+      height?: number | null
+    } | null | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getProductStock
+
+`products.getProductStock`
+
+Required permission: `inventory:products.read` Returns the stock availability of a product, broken down into total, available, reserved and in-transit quantities across all warehouses, plus the physical stock stored in each warehouse. Reserved stock represents units committed to pending sales orders. In-transit stock represents units incoming from purchase orders. Available stock equals total minus reserved.
+
+**Risk:** `read`
+
+```ts
+await corsair.holded.api.products.getProductStock({ productId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productId` | `string` | Yes | Product ID (24-char hex ObjectId) |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  product_id?: string | null,
+  has_stock?: boolean | null,
+  total?: string | null,
+  available?: string | null,
+  reserved?: string | null,
+  in_transit?: string | null,
+  warehouses?: {
+    warehouse_id?: string | null,
+    stock?: string | null,
+    variants?: {
+      variant_id?: string | null,
+      stock?: string | null
+    }[] | null
+  }[] | null,
+  variants?: {
+    variant_id?: string | null,
+    total?: string | null,
+    available?: string | null,
+    reserved?: string | null,
+    in_transit?: string | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getProductStockTransit
+
+`products.getProductStockTransit`
+
+Required permission: `inventory:products.read` Returns the stock in transit for a product, including per-document movement details. Each movement represents a document (purchase order, sales order or production order) that affects the product's transit stock. Incoming movements come from purchase orders. Compromised movements come from sales or production orders. For pack products, the response aggregates transit data from all component products.
+
+**Risk:** `read`
+
+```ts
+await corsair.holded.api.products.getProductStockTransit({ productId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productId` | `string` | Yes | Product ID (24-char hex ObjectId) |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  product_id?: string | null,
+  in_transit?: string | null,
+  compromised?: string | null,
+  movements?: {
+    document_id?: string | null,
+    document_type?: string | null,
+    movement_type?: string | null,
+    total?: string | null,
+    date?: string | null,
+    variants?: {
+      variant_id?: string | null | null,
+      virtual?: string | null,
+      real?: string | null,
+      transit?: string | null
+    }[] | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`products.list`
+
+Required permission: `inventory:products.read` Returns a cursor-paginated list of products in your catalog. Default page size is 50, configurable up to 200 with `limit`. Pass the returned `cursor` value to retrieve the next page. Provide `name` to return only products whose name matches, searched across your whole catalog. Pagination works the same way (`cursor` + `limit`).
+
+**Risk:** `read`
+
+```ts
+await corsair.holded.api.products.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | Search products by name across your whole catalog. Optional. |
+| `cursor` | `string` | No | Opaque cursor for pagination |
+| `limit` | `number` | No | Number of products per page. Defaults to 50, maximum 200. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  items?: {
+    id?: string | null,
+    kind?: string | null,
+    name?: string | null,
+    description?: string | null | null,
+    type_id?: string | null | null,
+    price?: string | null | null,
+    taxes?: string[] | null,
+    total?: string | null | null,
+    has_stock?: boolean | null,
+    stock?: string | null,
+    barcode?: string | null | null,
+    sku?: string | null | null,
+    cost?: string | null | null,
+    purchase_price?: string | null | null,
+    weight?: string | null | null,
+    tags?: string[] | null,
+    category_id?: string | null | null,
+    factory_code?: string | null | null,
+    for_sale?: boolean | null,
+    for_purchase?: boolean | null,
+    sales_channel_id?: string | null | null,
+    exp_account_id?: string | null | null,
+    warehouse_id?: string | null | null,
+    archived?: boolean | null,
+    purchase_taxes?: string[] | null,
+    min_stock?: string | null | null,
+    min_stock_alarm?: boolean | null,
+    in_pos?: boolean | null,
+    supplier_id?: string | null | null,
+    translations?: {
+    }[] | null,
+    rates?: {
+      id?: string | null,
+      subtotal?: string | null,
+      taxes?: string[] | null
+    }[] | null,
+    attributes?: {
+      id?: string | null,
+      name?: string | null,
+      value?: string | null
+    }[] | null,
+    variants?: {
+      id?: string | null,
+      sku?: string | null | null,
+      barcode?: string | null | null,
+      price?: string | null | null,
+      cost?: string | null | null,
+      purchase_price?: string | null | null,
+      stock?: string | null | null,
+      description?: string | null | null,
+      weight?: string | null | null,
+      factory_code?: string | null | null,
+      archived?: boolean | null,
+      options?: {
+        name?: string | null,
+        value?: string | null,
+        originId?: string | null | null
+      }[] | null,
+      category_fields?: {
+        id?: string | null,
+        name?: string | null,
+        value?: string | null
+      }[] | null,
+      sales_rates?: {
+        id?: string | null,
+        subtotal?: string | null,
+        taxes?: string[] | null
+      }[] | null
+    }[] | null,
+    pack_items?: {
+      product_selection?: string | null,
+      units?: string | null
+    }[] | null | null,
+    stocks?: {
+      warehouse_id?: string | null,
+      stock?: string | null,
+      variant_id?: string | null | null
+    }[] | null,
+    image?: {
+      id?: string | null,
+      position?: number | null,
+      description?: string | null | null,
+      url?: string | null | null,
+      sizes?: {
+        original?: {
+          url?: string | null,
+          width?: number | null,
+          height?: number | null
+        } | null | null,
+        large?: {
+          url?: string | null,
+          width?: number | null,
+          height?: number | null
+        } | null | null,
+        medium?: {
+          url?: string | null,
+          width?: number | null,
+          height?: number | null
+        } | null | null,
+        small?: {
+          url?: string | null,
+          width?: number | null,
+          height?: number | null
+        } | null | null,
+        thumbnail?: {
+          url?: string | null,
+          width?: number | null,
+          height?: number | null
+        } | null | null
+      } | null
+    } | null | null
+  }[] | null,
+  cursor?: string | null | null,
+  has_more?: boolean | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listProductImages
+
+`products.listProductImages`
+
+Required permission: `inventory:products.read` Retrieves the list of all images associated with a product. Each image includes its URL, available sizes (original, large, medium, small, thumbnail), position in the gallery, and description.
+
+**Risk:** `read`
+
+```ts
+await corsair.holded.api.products.listProductImages({ productId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productId` | `string` | Yes | Product ID (24-char hex ObjectId) |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  items?: {
+    id?: string | null,
+    position?: number | null,
+    description?: string | null | null,
+    url?: string | null | null,
+    sizes?: {
+      original?: {
+        url?: string | null,
+        width?: number | null,
+        height?: number | null
+      } | null | null,
+      large?: {
+        url?: string | null,
+        width?: number | null,
+        height?: number | null
+      } | null | null,
+      medium?: {
+        url?: string | null,
+        width?: number | null,
+        height?: number | null
+      } | null | null,
+      small?: {
+        url?: string | null,
+        width?: number | null,
+        height?: number | null
+      } | null | null,
+      thumbnail?: {
+        url?: string | null,
+        width?: number | null,
+        height?: number | null
+      } | null | null
+    } | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`products.update`
+
+Required permission: `inventory:products.write` Replaces all mutable fields of an existing product. This is a full replacement — any field you omit will be reset to its default value. To avoid accidentally clearing data, first fetch the product with GET, modify the fields you need, and send back the full object. Stock levels are managed separately via the stock endpoint.
+
+**Risk:** `write`
+
+```ts
+await corsair.holded.api.products.update({
+	productId: '507f1f77bcf86cd799439011',
+	name: 'example',
+	for_sale: true,
+	for_purchase: true,
+	archived: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productId` | `string` | Yes | Product ID (24-char hex ObjectId) |
+| `name` | `string` | Yes | Product name |
+| `description` | `string \| null` | No | Product description |
+| `sku` | `string \| null` | No | Stock keeping unit code |
+| `barcode` | `string \| null` | No | Barcode value |
+| `price` | `string \| null` | No | Unit sale price as a decimal string |
+| `cost` | `string \| null` | No | Unit cost price as a decimal string |
+| `purchase_price` | `string \| null` | No | Unit purchase price as a decimal string |
+| `weight` | `number \| null` | No | Weight in account default unit |
+| `tags` | `string[] \| null` | No | List of tag names |
+| `taxes` | `string[] \| null` | No | Tax keys applied to this product. Accepts the human tax name (e.g. "IVA 21%") or the internal key (e.g. "s_iva_21"); resolved automatically. |
+| `for_sale` | `boolean` | Yes | Whether the product is available for sale |
+| `for_purchase` | `boolean` | Yes | Whether the product is available for purchase |
+| `archived` | `boolean` | Yes | Whether the product is archived |
+| `variants` | `object[] \| null` | No | Variants of the product (for variants, lots and serial numbers product types). Sending this field replaces all existing variants. |
+| `pack_items` | `object[] \| null` | No | Items included in this pack product. Sending this field replaces all existing pack items. |
+| `attributes` | `object[] \| null` | No | Product attributes (account-level custom fields such as "Material"). `id` must be an attribute of the account. Sending this field replaces all existing attribute values. |
+| `show_start_date` | `boolean \| null` | No | Show lot start date in documents. Only for LOTS products. |
+| `show_end_date` | `boolean \| null` | No | Show lot end date in documents. Only for LOTS products. |
+| `warehouse_id` | `string \| null` | No | Default warehouse identifier for this product |
+| `sales_channel_id` | `string \| null` | No | Id of an active sales accounting account of this account, as GET /api/v2/sales-channels lists them. Its account number, sent as a string, is also accepted and stored as the id. An invalid value returns 400; an unknown, archived or non-sales account returns 422. |
+| `exp_account_id` | `string \| null` | No | Id of an active expenses accounting account of this account, as GET /api/v2/expenses-accounts lists them. Its account number, sent as a string, is also accepted and stored as the id. An invalid value returns 400; an unknown, archived or non-expenses account returns 422. |
+
+<AccordionGroup>
+<Accordion title="variants full type">
+
+```text
+{
+  id?: string,
+  sku?: string | null,
+  barcode?: string | null,
+  price?: string | null,
+  cost?: string | null,
+  purchase_price?: string | null,
+  stock?: number | null,
+  description?: string | null,
+  weight?: number | null,
+  factory_code?: string | null,
+  archived?: boolean | null,
+  lot_number?: string | null,
+  start_date?: string | null,
+  end_date?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pack_items full type">
+
+```text
+{
+  product_selection?: string,
+  units?: number
+}[] | null
+```
+</Accordion>
+
+<Accordion title="attributes full type">
+
+```text
+{
+  id: string,
+  value: string
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateProductStock
+
+`products.updateProductStock`
+
+Required permission: `inventory:products.write` Adjusts the stock level of a product in a specific warehouse. You can set an absolute value or apply a relative adjustment. Stock changes are recorded as movements for traceability. If the product has variants, you must specify the variant ID.
+
+**Risk:** `write`
+
+```ts
+await corsair.holded.api.products.updateProductStock({ productId: '507f1f77bcf86cd799439011', warehouse_id: 'example', stock_variation: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productId` | `string` | Yes | Product ID (24-char hex ObjectId) |
+| `warehouse_id` | `string` | Yes | Warehouse ID |
+| `variant_id` | `string \| null` | No | Variant ID (null for simple products) |
+| `stock_variation` | `number` | Yes | Stock quantity to add (positive) or remove (negative) |
+| `description` | `string \| null` | No | Reason for stock change |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Holded accepted the call. |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## uploadProductImage
+
+`products.uploadProductImage`
+
+Required permission: `inventory:products.write` Uploads an image and associates it with the specified product. Send the file as `multipart/form-data` using the `file` field. Allowed image types: jpeg, png, gif. Maximum 200 images per product.
+
+**Risk:** `write`
+
+```ts
+await corsair.holded.api.products.uploadProductImage({
+	productId: '507f1f77bcf86cd799439011',
+	file: { base64: 'SGVsbG8gZnJvbSBDb3JzYWly', filename: 'notes.txt', contentType: 'text/plain' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productId` | `string` | Yes | Product ID (24-char hex ObjectId) |
+| `file` | `string \| object \| custom` | Yes | Image file (jpeg, png, gif) |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

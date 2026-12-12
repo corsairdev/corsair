@@ -1,0 +1,315 @@
+---
+title: "Holded API: Accounting"
+sidebarTitle: "Accounting"
+description: "Holded API reference for Accounting: 6 `holded.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Holded API reference](/plugins/holded/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createAccountingAccount
+
+`accounting.createAccountingAccount`
+
+Required permission: `accounting:chart-of-accounts.write` Creates a new accounting account in your chart of accounts. Accounting accounts categorize financial transactions for reporting and comply with your country's accounting plan. The response returns the new account `id`. Provide `number` to assign a specific account number. Provide `prefix` alone to auto-assign the next available number within that group. AI assistant note: `prefix` is the chart-of-accounts GROUP code (1–4 digits), NOT the full account number. To create an account with a specific number, use the `number` field and set `prefix` to the group it belongs to (the leading digits of the number, e.g. for number 70000013 use prefix 7000).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.holded.api.accounting.createAccountingAccount({ prefix: 1, name: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `prefix` | `number` | Yes | Chart-of-accounts group code (1–4 digits). The full account number is auto-assigned within this group when `number` is absent. Must be 1–4 digits. |
+| `number` | `number \| null` | No | Exact account number to assign (e.g. 70000013). Must start with `prefix`. When provided the number is used as-is and must be unique; otherwise the next available number in the group is assigned. |
+| `name` | `string` | Yes | Display name for the accounting account |
+| `description` | `string \| null` | No | Optional description of the account purpose |
+| `color` | `string \| null` | No | Hex color code for UI display |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createLedgerEntry
+
+`accounting.createLedgerEntry`
+
+Required permission: `accounting:daily-ledger.write` Creates a new ledger entry (journal entry) in your accounting books. Each entry records a debit and credit for double-entry bookkeeping. Ledger entries are the foundation of your accounting — every financial transaction ultimately maps to one or more entries. The response returns the new entry identifier.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.holded.api.accounting.createLedgerEntry({
+	date: 'example',
+	lines: [{ account: 1, debit: 'example', credit: 'example' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `date` | `string` | Yes | Ledger entry date in ISO 8601 format |
+| `notes` | `string \| null` | No | Free-text notes for the ledger entry |
+| `contact_id` | `string \| null` | No | Contact identifier linked to this entry |
+| `lines` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="lines full type">
+
+```text
+{
+  account: number,
+  description?: string | null,
+  debit: string,
+  credit: string,
+  tags?: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteLedgerEntry
+
+`accounting.deleteLedgerEntry`
+
+Required permission: `accounting:daily-ledger.write` Permanently deletes a ledger entry (asiento contable) — the journal entry with all its debit/credit lines. This action cannot be undone. Use when the user wants to remove or cancel an accounting entry (eliminar asiento, borrar asiento contable). Deletion is blocked if the entry is linked to a non-cancelled approved document, has reconciled (dotted) lines, falls in a locked accounting period, or is a closing/regularization entry of an already-closed fiscal year.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.holded.api.accounting.deleteLedgerEntry({ ledgerEntryId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ledgerEntryId` | `string` | Yes | Ledger entry ID (24-char hex ObjectId) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Holded accepted the call. |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## getLedgerEntry
+
+`accounting.getLedgerEntry`
+
+Required permission: `accounting:daily-ledger.read` Retrieves a single ledger entry (asiento contable) by its ID, including every debit/credit line that makes up the entry.
+
+**Risk:** `read`
+
+```ts
+await corsair.holded.api.accounting.getLedgerEntry({ ledgerEntryId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ledgerEntryId` | `string` | Yes | Ledger entry ID (24-char hex ObjectId) |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  date?: string | null,
+  type?: string | null | null,
+  entry_number?: number | null | null,
+  doc_description?: string | null | null,
+  notes?: string | null | null,
+  contact_id?: string | null | null,
+  lines?: {
+    line?: number | null,
+    account?: number | null,
+    description?: string | null | null,
+    debit?: string | null,
+    credit?: string | null,
+    tags?: string[] | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listAccountingAccounts
+
+`accounting.listAccountingAccounts`
+
+Required permission: `accounting:chart-of-accounts.read` Returns the list of all accounting accounts in your chart of accounts. The response includes each account's number, name, and group. Use this endpoint to discover available accounts before creating ledger entries.
+
+**Risk:** `read`
+
+```ts
+await corsair.holded.api.accounting.listAccountingAccounts({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `archived` | `boolean` | No | Include archived accounts when true |
+| `start_date` | `string` | No | Filter accounts with activity from this date (YYYY-MM-DD) |
+| `end_date` | `string` | No | Filter accounts with activity up to this date (YYYY-MM-DD) |
+| `include_empty` | `boolean` | No | Include accounts with no transactions when true |
+| `text` | `string` | No | Case-insensitive partial search on account name or number |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  items?: {
+    id?: string | null,
+    color?: string | null | null,
+    number?: number | null,
+    name?: string | null,
+    description?: string | null,
+    group?: string | null | null,
+    debit?: string | null,
+    credit?: string | null,
+    balance?: string | null,
+    archived?: boolean | null,
+    non_deductible?: boolean | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listLedgerEntries
+
+`accounting.listLedgerEntries`
+
+Required permission: `accounting:daily-ledger.read` Returns a paginated list of ledger entries in your accounting books. Results are cursor-paginated: the response includes a `cursor` value and a `has_more` boolean. Default page size is 50, configurable up to 200 with `limit`.
+
+**Risk:** `read`
+
+```ts
+await corsair.holded.api.accounting.listLedgerEntries({ start_date: 'example', end_date: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_date` | `string` | Yes | Filter entries from this date onward |
+| `end_date` | `string` | Yes | Filter entries up to and including this date |
+| `cursor` | `string` | No | Opaque cursor for pagination |
+| `limit` | `number` | No | Maximum number of ledger entries to return per page. Defaults to 50, maximum 200. |
+| `account` | `number` | No | Filter entries by accounting account number (e.g. 70500001). Returns only entries posted to this exact account. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  items?: {
+    id?: string | null,
+    entry_number?: number | null,
+    line?: number | null,
+    date?: string | null,
+    type?: string | null | null,
+    description?: string | null,
+    doc_description?: string | null | null,
+    account?: number | null,
+    debit?: string | null,
+    credit?: string | null,
+    tags?: string[] | null,
+    checked?: boolean | null
+  }[] | null,
+  cursor?: string | null | null,
+  has_more?: boolean | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

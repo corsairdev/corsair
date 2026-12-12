@@ -1,0 +1,1100 @@
+{
+  "id": "payfit",
+  "displayName": "PayFit",
+  "description": "Read PayFit payroll and contract data, manage absences and collaborators, and receive signed payroll events.",
+  "npmPackageName": "@corsair-dev/payfit",
+  "authTypes": ["oauth_2"],
+  "defaultAuthType": "oauth_2",
+  "counts": {
+    "api": 27,
+    "webhooks": 3,
+    "db": 0
+  },
+  "category": "hr",
+  "auth": [
+    {
+      "authType": "oauth_2",
+      "integrationFields": ["client_id", "client_secret", "redirect_url"],
+      "accountFields": [
+        "access_token",
+        "refresh_token",
+        "expires_at",
+        "scope",
+        "webhook_signature",
+        "company_id"
+      ]
+    }
+  ],
+  "api": [
+    {
+      "path": "payfit.api.absences.create",
+      "shortPath": "absences.create",
+      "description": "Creates a validated absence for a collaborator in a company and returns the new absence ID.  **Required scopes**: *time:write*.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "companyId",
+            "optional": false,
+            "type": "string",
+            "description": "The id of the company"
+          },
+          {
+            "key": "contractId",
+            "optional": false,
+            "type": "string",
+            "description": "Contract ID of the absence owner."
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "fr_conges_payes | fr_rtt | fr_repos | fr_sans_solde | fr_teletravail | fr_ecole | fr_maladie_ordinaire | fr_mariage_salarie | fr_pacs_salarie | fr_mariage_enfant | fr_mariage_frere_ou_soeur | fr_mariage_beau_frere_ou_belle_soeur | fr_mariage_ascendant | fr_mariage_petit_enfant | fr_deces_beau_pere_ou_belle_mere | fr_deces_conjoint | fr_deces_enfant | fr_deces_frere_ou_soeur | fr_deces_grand_parent | fr_deces_pere_ou_mere | fr_deces_beau_frere_ou_belle_soeur | fr_deces_gendre_ou_belle_fille | fr_deces_petit_enfant | fr_demenagement | fr_echographie_prenatale | fr_conjoint_malade_ou_hospitalise | fr_handicap_enfant | fr_examen_professionnel_formation_continue | fr_appel_preparation_defense | fr_ceremonie_enfant_communion_solennelle | fr_demarches_adoption | es_huelga | es_permiso_por_convenio_no_remunerado | es_permiso_parental | es_vacaciones | es_teletrabajo | es_descanso_horas_extras | es_descanso_por_festivo_trabajado | es_visita_medica | es_permiso_por_matrimonio | es_deber_inexcusable | es_examenes_prenatales | es_tecnicas_de_preparacion_al_parto | es_adopcion | es_mudanza | es_permiso_por_examenes | es_permiso_por_formacion | es_asuntos_propios | es_jornada_de_licencia | es_lactancia_acumulada | es_prematuros_hospitalizados | es_permiso_especial_fuerza_mayor | es_otro_asunto_personal | es_fallecimiento_pariente_de_primer_grado_de_consanguinidad | es_fallecimiento_pariente_de_segundo_grado_de_consanguinidad | es_hospitalizacion_de_un_familiar | es_intervencion_quirurgica_sin_hospitalizacion | es_accidente_o_enfermedad_grave | es_permiso_asistencia_a_matrimonio | es_fallecimiento_pariente_de_tercer_grado_de_consanguinidad | es_otro_asunto_familiar | es_permiso_por_horas | uk_annual_leave | uk_remote | uk_sick_leave | uk_unpaid_leave | uk_compassionate_leave | uk_custom_leave_1 | uk_custom_leave_2 | uk_custom_leave_3 | uk_custom_leave_4 | uk_custom_leave_5",
+            "description": "Type of absence to create."
+          },
+          {
+            "key": "startDate",
+            "optional": false,
+            "type": "{ date: string, moment: beginning-of-day | middle-of-day | end-of-day }",
+            "description": "Date and moment of the day when the absence starts."
+          },
+          {
+            "key": "endDate",
+            "optional": false,
+            "type": "{ date: string, moment: beginning-of-day | middle-of-day | end-of-day }",
+            "description": "Date and moment of the day when the absence ends."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { id?: string | null }"
+      }
+    },
+    {
+      "path": "payfit.api.absences.delete",
+      "shortPath": "absences.delete",
+      "description": "Cancels an existing absence in a company.  **Required scopes**: *time:write*.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "companyId",
+            "optional": false,
+            "type": "string",
+            "description": "The id of the company"
+          },
+          {
+            "key": "absenceId",
+            "optional": false,
+            "type": "string",
+            "description": "The ID of the absence."
+          },
+          {
+            "key": "comment",
+            "optional": true,
+            "type": "string",
+            "description": "Optional comment recorded on the absence cancellation."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ok",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "body",
+            "optional": true,
+            "type": "any"
+          }
+        ]
+      }
+    },
+    {
+      "path": "payfit.api.absences.list",
+      "shortPath": "absences.list",
+      "description": "Returns the absences in a company. This list is paginated. The output can be filtered given some fields like contractId. By default, only approved absences are returned, but this can be changed by setting `status` filter.  **Required scopes**: *time:read*.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "companyId",
+            "optional": false,
+            "type": "string",
+            "description": "The id of the company"
+          },
+          {
+            "key": "nextPageToken",
+            "optional": true,
+            "type": "string",
+            "description": "The encoded pagination token"
+          },
+          {
+            "key": "maxResults",
+            "optional": true,
+            "type": "string",
+            "description": "Allows to define the maximum number of items to fetch at once. (Max: 50, Default: 10)"
+          },
+          {
+            "key": "contractId",
+            "optional": true,
+            "type": "string",
+            "description": "Filter by contractId."
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string",
+            "description": "Filter by status. Defaults to `approved`. Multiple statuses can be provided, separated by commas, for example `status=approved,pending_approval`. If `all` is provided, all absences will be returned, regardless of their status. Possible statuses are: - approved - pending_approval - declined - cancelled - pending_cancellation"
+          },
+          {
+            "key": "beginDate",
+            "optional": true,
+            "type": "string",
+            "description": "Defines the minimal begin date of absences to fetch. Every absences with params.beginDate <= absences.endDate will be included."
+          },
+          {
+            "key": "endDate",
+            "optional": true,
+            "type": "string",
+            "description": "Defines the maximal end date of absences to fetch. Every absences with params.endDate >= absences.startDate will be included."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { absences?: { id?: string | null, contractId?: string | null, startDate?: { date?: string | null, moment?: string | null } | null, endDate?: { date?: string | null, moment?: string | null } | null, type?: string | null, status?: string | null }[] | null, meta?: { nextPageToken?: string | null | null, count?: number | null | null } | null }"
+      }
+    },
+    {
+      "path": "payfit.api.accounting.list",
+      "shortPath": "accounting.list",
+      "description": "Only available for FR. Returns accounting data of the company for a given month. For French companies, the data returned is the same than the one in the automatic accounting exports, so the company accounting exports have to be configured properly in order to get details by analytical code, and by employee.  **Required scopes**: *accounting:read*.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "companyId",
+            "optional": false,
+            "type": "string",
+            "description": "The id of the company"
+          },
+          {
+            "key": "date",
+            "optional": false,
+            "type": "string",
+            "description": "The month to fetch the data for. This must be in the format YYYYMM, January being the month \"01\"."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { operationDate?: string | null, analyticCodes?: { type?: string | null | null, code?: string | null | null, value?: string | null | null }[] | null, employeeFullName?: string | null | null, contractId?: string | null | null, accountId?: string | null, accountName?: string | null, debit?: number | null | null, credit?: number | null | null }[]"
+      }
+    },
+    {
+      "path": "payfit.api.billingDeclarations.create",
+      "shortPath": "billingDeclarations.create",
+      "description": "Create declaration on a partner company for billing. (Only for partners)  **Required scopes**: None.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "companyId",
+            "optional": false,
+            "type": "string",
+            "description": "The id of the company"
+          },
+          {
+            "key": "monthOfApplication",
+            "optional": false,
+            "type": "string",
+            "description": "The month of declaration application. This must be in the format YYYYMM, January being the month \"01\"."
+          },
+          {
+            "key": "quantityByProducts",
+            "optional": true,
+            "type": "{ productName: string, quantity: number }[]",
+            "description": "Quantity for each product."
+          },
+          {
+            "key": "employeesByProducts",
+            "optional": true,
+            "type": "{ productName: string, numberOfEmployees: number }[]",
+            "description": "Number of employees in the company per product."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ok",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "body",
+            "optional": true,
+            "type": "any"
+          }
+        ]
+      }
+    },
+    {
+      "path": "payfit.api.collaborators.create",
+      "shortPath": "collaborators.create",
+      "description": "Create a collaborator and return its ID. The created collaborator won't have a contract, and therefore won't appear in the collaborators list in the PayFit app. In order to create a contract, use the create contract endpoint.  **Required scopes**: *collaborators:write*.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "companyId",
+            "optional": false,
+            "type": "string",
+            "description": "The id of the company"
+          },
+          {
+            "key": "firstName",
+            "optional": false,
+            "type": "string",
+            "description": "First name of the employee."
+          },
+          {
+            "key": "lastName",
+            "optional": false,
+            "type": "string",
+            "description": "Last name of the employee."
+          },
+          {
+            "key": "otherName",
+            "optional": true,
+            "type": "string",
+            "description": "Additional name information of an employee. In France it can be the \"nom d'usage\", in Spain it can be the \"segundo apellido\", in UK it can be the \"middle name\"."
+          },
+          {
+            "key": "personalEmail",
+            "optional": false,
+            "type": "string",
+            "description": "Personal email of the employee."
+          },
+          {
+            "key": "socialSecurityNumber",
+            "optional": true,
+            "type": "string",
+            "description": "Social security number of the employee. Length allowed by country: GB: 12, ES: 14, FR: 15"
+          },
+          {
+            "key": "personalAddress",
+            "optional": true,
+            "type": "{ streetNumber: number, addressFirstLine: string, addressSecondLine?: string, city: string, state?: string, postCode: string, country: AD | AE | AF | AG | AI | AL | AM | AN | AO | AQ | AR | AS | AT | AU | AW | AX | AZ | BA | BB | BD | BE | BF | BG | BH | BI | BJ | BL | BM | BN | BO | BQ | BR | BS | BT | BU | BV | BW | BY | BZ | CA | CC | CD | CF | CG | CH | CI | CK | CL | CM | CN | CO | CR | CS | CU | CV | CW | CX | CY | CZ | DD | DE | DJ | DK | DM | DO | DZ | EC | EE | EG | EH | ER | ES | ET | FI | FJ | FK | FM | FO | FQ | FR | GA | GB | GD | GE | GF | GG | GH | GI | GL | GM | GN | GP | GQ | GR | GS | GT | GU | GW | GY | HK | HM | HN | HR | HT | HU | HV | ID | IE | IL | IM | IN | IO | IQ | IR | IS | IT | JE | JM | JO | JP | JT | KE | KG | KH | KI | KM | KN | KP | KR | KW | KY | KZ | LA | LB | LC | LI | LK | LR | LS | LT | LU | LV | LY | MA | MC | MD | ME | MF | MG | MH | MI | MK | ML | MM | MN | MO | MP | MQ | MR | MS | MT | MU | MV | MW | MX | MY | MZ | NA | NC | NE | NF | NG | NH | NI | NL | NO | NP | NQ | NR | NT | NU | NZ | OM | PA | PC | PE | PF | PG | PH | PK | PL | PM | PN | PR | PS | PT | PU | PW | PY | PZ | QA | RE | RH | RO | RS | RU | RW | SA | SB | SC | SD | SE | SG | SH | SI | SJ | SK | SL | SM | SN | SO | SR | SS | ST | SU | SV | SX | SY | SZ | TC | TD | TF | TG | TH | TJ | TK | TL | TM | TN | TO | TP | TR | TT | TV | TW | TZ | UA | UG | UM | US | UY | UZ | VA | VC | VD | VE | VG | VI | VN | VU | WF | WK | WS | XK | YD | YE | YT | YU | ZA | ZM | ZR | ZW }",
+            "description": "Personal address of the employee."
+          },
+          {
+            "key": "birthInformation",
+            "optional": true,
+            "type": "{ birthDate: string, birthPlace?: string, birthCountry?: AD | AE | AF | AG | AI | AL | AM | AN | AO | AQ | AR | AS | AT | AU | AW | AX | AZ | BA | BB | BD | BE | BF | BG | BH | BI | BJ | BL | BM | BN | BO | BQ | BR | BS | BT | BU | BV | BW | BY | BZ | CA | CC | CD | CF | CG | CH | CI | CK | CL | CM | CN | CO | CR | CS | CU | CV | CW | CX | CY | CZ | DD | DE | DJ | DK | DM | DO | DZ | EC | EE | EG | EH | ER | ES | ET | FI | FJ | FK | FM | FO | FQ | FR | GA | GB | GD | GE | GF | GG | GH | GI | GL | GM | GN | GP | GQ | GR | GS | GT | GU | GW | GY | HK | HM | HN | HR | HT | HU | HV | ID | IE | IL | IM | IN | IO | IQ | IR | IS | IT | JE | JM | JO | JP | JT | KE | KG | KH | KI | KM | KN | KP | KR | KW | KY | KZ | LA | LB | LC | LI | LK | LR | LS | LT | LU | LV | LY | MA | MC | MD | ME | MF | MG | MH | MI | MK | ML | MM | MN | MO | MP | MQ | MR | MS | MT | MU | MV | MW | MX | MY | MZ | NA | NC | NE | NF | NG | NH | NI | NL | NO | NP | NQ | NR | NT | NU | NZ | OM | PA | PC | PE | PF | PG | PH | PK | PL | PM | PN | PR | PS | PT | PU | PW | PY | PZ | QA | RE | RH | RO | RS | RU | RW | SA | SB | SC | SD | SE | SG | SH | SI | SJ | SK | SL | SM | SN | SO | SR | SS | ST | SU | SV | SX | SY | SZ | TC | TD | TF | TG | TH | TJ | TK | TL | TM | TN | TO | TP | TR | TT | TV | TW | TZ | UA | UG | UM | US | UY | UZ | VA | VC | VD | VE | VG | VI | VN | VU | WF | WK | WS | XK | YD | YE | YT | YU | ZA | ZM | ZR | ZW }",
+            "description": "Birth information of the employee."
+          },
+          {
+            "key": "personalPhoneNumber",
+            "optional": true,
+            "type": "string",
+            "description": "Personal phone number of the employee."
+          },
+          {
+            "key": "numberOfChildren",
+            "optional": true,
+            "type": "number",
+            "description": "The number of children must be an integer between 0 and 20."
+          },
+          {
+            "key": "gender",
+            "optional": true,
+            "type": "MALE | FEMALE",
+            "description": "Gender of the employee."
+          },
+          {
+            "key": "inviteCollaborator",
+            "optional": true,
+            "type": "boolean",
+            "description": "Reserved for internal use. Do not use this field; omit it or set it to false."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { collaboratorId?: string | null }"
+      }
+    },
+    {
+      "path": "payfit.api.collaborators.get",
+      "shortPath": "collaborators.get",
+      "description": "Returns the collaborator by ID.  **Required scopes**: *collaborators:read*.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "companyId",
+            "optional": false,
+            "type": "string",
+            "description": "The id of the company"
+          },
+          {
+            "key": "collaboratorId",
+            "optional": false,
+            "type": "string",
+            "description": "The id of collaborator to fetch"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { id?: string | null, matricule?: string | null | null, firstName?: string | null, lastName?: string | null, secondLastName?: string | null | null, birthName?: string | null | null, birthDate?: string | null | null, startDateInCompany?: string | null | null, annualGrossSalary?: number | null | null, terminationDate?: string | null | null, gender?: string | null | null, nationality?: string | null | null, countryOfBirth?: string | null | null, nationalIdentificationNumber?: string | null | null, nationalIdentificationType?: string | null | null, socialSecurityNumber?: string | null | null, temporaryTechnicalNumber?: string | null | null, bic?: string | null | null, iban?: string | null | null, emails?: { email?: string | null, type?: string | null }[] | null, phoneNumbers?: { phoneNumber?: string | null, type?: string | null }[] | null, addresses?: { address?: string | null, postcode?: string | null, city?: string | null, country?: string | null, type?: string | null }[] | null, managerId?: string | null | null, teamName?: string | null | null, contracts?: { id?: string | null, startDate?: string | null | null, endDate?: string | null | null, status?: string | null }[] | null }"
+      }
+    },
+    {
+      "path": "payfit.api.collaborators.list",
+      "shortPath": "collaborators.list",
+      "description": "Returns the collaborators of the company. This list is paginated. The output can be filtered given some fields. ⚠️ Pay attention that only collaborators with a working agreement will be returned.  **Required scopes**: *collaborators:read*.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "companyId",
+            "optional": false,
+            "type": "string",
+            "description": "The id of the company"
+          },
+          {
+            "key": "nextPageToken",
+            "optional": true,
+            "type": "string",
+            "description": "The encoded pagination token"
+          },
+          {
+            "key": "maxResults",
+            "optional": true,
+            "type": "string",
+            "description": "Allows to define the maximum number of items to fetch at once. (Max: 50, Default: 10)"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string",
+            "description": "Filter by email. Important note: only emails in the collaborator's contracts are used for the search, so you can't filter by the login email."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { collaborators?: { id?: string | null, matricule?: string | null | null, firstName?: string | null, lastName?: string | null, secondLastName?: string | null | null, birthName?: string | null | null, birthDate?: string | null | null, startDateInCompany?: string | null | null, annualGrossSalary?: number | null | null, terminationDate?: string | null | null, gender?: string | null | null, nationality?: string | null | null, countryOfBirth?: string | null | null, nationalIdentificationNumber?: string | null | null, nationalIdentificationType?: string | null | null, socialSecurityNumber?: string | null | null, temporaryTechnicalNumber?: string | null | null, bic?: string | null | null, iban?: string | null | null, emails?: { email?: string | null, type?: string | null }[] | null, phoneNumbers?: { phoneNumber?: string | null, type?: string | null }[] | null, addresses?: { address?: string | null, postcode?: string | null, city?: string | null, country?: string | null, type?: string | null }[] | null, managerId?: string | null | null, teamName?: string | null | null, contracts?: { id?: string | null, startDate?: string | null | null, endDate?: string | null | null, status?: string | null }[] | null }[] | null, meta?: { nextPageToken?: string | null | null, count?: number | null | null } | null }"
+      }
+    },
+    {
+      "path": "payfit.api.companies.get",
+      "shortPath": "companies.get",
+      "description": "Returns the basic information of the company.  **Required scopes**: None.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "companyId",
+            "optional": false,
+            "type": "string",
+            "description": "The id of the company"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { id?: string | null, name?: string | null, country?: string | null, identificationNumber?: string | null, address?: string | null, city?: string | null, postalCode?: string | null, nbActiveContracts?: number | null }"
+      }
+    },
+    {
+      "path": "payfit.api.companies.getFrench",
+      "shortPath": "companies.getFrench",
+      "description": "Returns the basic information of the company with french specific data.  **Required scopes**: None.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "companyId",
+            "optional": false,
+            "type": "string",
+            "description": "The id of the company"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { id?: string | null, name?: string | null, country?: string | null, identificationNumber?: string | null, address?: string | null, city?: string | null, postalCode?: string | null, nbActiveContracts?: number | null, siren?: string | null, siret?: string | null, healthInsuranceProrationMethod?: string | null | null }"
+      }
+    },
+    {
+      "path": "payfit.api.contracts.create",
+      "shortPath": "contracts.create",
+      "description": "Create a basic contract on a collaborator and return its ID. Important notes: 1. **Contract completion**: the created contract won't be finalized, and the employee won't be available for payroll while their information is not set by an admin in the PayFit app. 2. **Multiple Contracts**: While it is technically possible to create multiple contracts for an employee, it is strongly recommended to avoid this during the initialization phase. It will be difficult for the HR manager to identify which contract needs to be updated. We encourage implementing a control to prevent initializing a new contract if one is already in progress. If your use case requires multiple contracts, proceed with caution and ensure proper identification and management. 3. **Country availability**: Currently, this functionality is only available for France. It will be made available for Spain and the United Kingdom in the future.  **Required scopes**: *collaborators:contracts:write*.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "companyId",
+            "optional": false,
+            "type": "string",
+            "description": "The id of the company"
+          },
+          {
+            "key": "collaboratorId",
+            "optional": false,
+            "type": "string",
+            "description": "The id of the collaborator"
+          },
+          {
+            "key": "jobTitle",
+            "optional": false,
+            "type": "string",
+            "description": "Job title on the contract."
+          },
+          {
+            "key": "startDate",
+            "optional": false,
+            "type": "string",
+            "description": "Start date of a contract in the format YYYY-MM-DD."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | {}"
+      }
+    },
+    {
+      "path": "payfit.api.contracts.get",
+      "shortPath": "contracts.get",
+      "description": "Returns a contract information by ID.  **Required scopes**: *contracts:read*.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "companyId",
+            "optional": false,
+            "type": "string",
+            "description": "The id of the company"
+          },
+          {
+            "key": "contractId",
+            "optional": false,
+            "type": "string",
+            "description": "The id of the contract"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { standardWeeklyHours?: number | null | null, fullTimeEquivalent?: number | null | null, isFullTime?: boolean | null | null, contractId?: string | null, companyId?: string | null, startDate?: string | null | null, endDate?: string | null | null, probationEndDate?: string | null | null, jobName?: string | null | null, status?: string | null, collaboratorId?: string | null }"
+      }
+    },
+    {
+      "path": "payfit.api.contracts.getFrench",
+      "shortPath": "contracts.getFrench",
+      "description": "Returns a contract information by ID with french specific data.  **Required scopes**: *contracts:read*.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "companyId",
+            "optional": false,
+            "type": "string",
+            "description": "The id of the company"
+          },
+          {
+            "key": "contractId",
+            "optional": false,
+            "type": "string",
+            "description": "The id of the contract"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { standardWeeklyHours?: number | null | null, fullTimeEquivalent?: number | null | null, isFullTime?: boolean | null | null, contractId?: string | null, companyId?: string | null, startDate?: string | null | null, endDate?: string | null | null, probationEndDate?: string | null | null, jobName?: string | null | null, status?: string | null, collaboratorId?: string | null, natureContratDsn?: string | null | null, motifRuptureDeContratDsn?: string | null | null, statutConventionnelDsn?: string | null | null, idcc?: string | null | null, healthInsuranceContractIds?: string[] | null | null, providentFundContractIds?: string[] | null | null, estCadreDirigeant?: boolean | null, workingTimeModality?: string | null | null }"
+      }
+    },
+    {
+      "path": "payfit.api.contracts.list",
+      "shortPath": "contracts.list",
+      "description": "Returns all Contracts. This list is paginated.  **Required scopes**: *contracts:read*.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "companyId",
+            "optional": false,
+            "type": "string",
+            "description": "The id of the company"
+          },
+          {
+            "key": "nextPageToken",
+            "optional": true,
+            "type": "string",
+            "description": "The encoded pagination token"
+          },
+          {
+            "key": "maxResults",
+            "optional": true,
+            "type": "string",
+            "description": "Allows to define the maximum number of items to fetch at once. (Max: 50, Default: 10)"
+          },
+          {
+            "key": "includeInProgressContracts",
+            "optional": true,
+            "type": "string",
+            "description": "Allow to returns the in progress contracts (or in creation)"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { contracts?: { standardWeeklyHours?: number | null | null, fullTimeEquivalent?: number | null | null, isFullTime?: boolean | null | null, contractId?: string | null, companyId?: string | null, startDate?: string | null | null, endDate?: string | null | null, probationEndDate?: string | null | null, jobName?: string | null | null, status?: string | null, collaboratorId?: string | null, firstName?: string | null, lastName?: string | null, birthName?: string | null, birthDate?: string | null | null, contactEmail?: string | null | null, address?: string | null | null, city?: string | null | null, postalCode?: string | null | null }[] | null, meta?: { nextPageToken?: string | null | null, count?: number | null | null } | null }"
+      }
+    },
+    {
+      "path": "payfit.api.contracts.listFrench",
+      "shortPath": "contracts.listFrench",
+      "description": "Returns all Contracts with french specific data. This list is paginated.  **Required scopes**: *contracts:read*.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "companyId",
+            "optional": false,
+            "type": "string",
+            "description": "The id of the company"
+          },
+          {
+            "key": "nextPageToken",
+            "optional": true,
+            "type": "string",
+            "description": "The encoded pagination token"
+          },
+          {
+            "key": "maxResults",
+            "optional": true,
+            "type": "string",
+            "description": "Allows to define the maximum number of items to fetch at once. (Max: 50, Default: 10)"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "securite-sociale[]",
+            "description": "Deprecated. The groups of fields to include in the response, in addition to the default fields. | Possible values are \"securite-sociale\" (it will require the `collaborators:social-security:read` oauth scope)"
+          },
+          {
+            "key": "includeInProgressContracts",
+            "optional": true,
+            "type": "string",
+            "description": "Allow to returns the in progress contracts (or in creation)"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { contracts?: { standardWeeklyHours?: number | null | null, fullTimeEquivalent?: number | null | null, isFullTime?: boolean | null | null, contractId?: string | null, companyId?: string | null, startDate?: string | null | null, endDate?: string | null | null, probationEndDate?: string | null | null, jobName?: string | null | null, status?: string | null, collaboratorId?: string | null, firstName?: string | null, lastName?: string | null, birthName?: string | null, birthDate?: string | null | null, contactEmail?: string | null | null, address?: string | null | null, city?: string | null | null, postalCode?: string | null | null, natureContratDsn?: string | null | null, motifRuptureDeContratDsn?: string | null | null, statutConventionnelDsn?: string | null | null, idcc?: string | null | null, healthInsuranceContractIds?: string[] | null | null, providentFundContractIds?: string[] | null | null, estCadreDirigeant?: boolean | null, workingTimeModality?: string | null | null, numeroTechniqueTemporaire?: string | null | null, numeroSecuriteSociale?: string | null | null }[] | null, meta?: { nextPageToken?: string | null | null, count?: number | null | null } | null }"
+      }
+    },
+    {
+      "path": "payfit.api.contractTime.list",
+      "shortPath": "contractTime.list",
+      "description": "Returns the worked time for every contract for the given pay period. This list is paginated.  **Required scopes**: *time:read*.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "companyId",
+            "optional": false,
+            "type": "string",
+            "description": "The id of the company"
+          },
+          {
+            "key": "nextPageToken",
+            "optional": true,
+            "type": "string",
+            "description": "The encoded pagination token"
+          },
+          {
+            "key": "maxResults",
+            "optional": true,
+            "type": "string",
+            "description": "Allows to define the maximum number of items to fetch at once. (Max: 50, Default: 10)"
+          },
+          {
+            "key": "date",
+            "optional": false,
+            "type": "string",
+            "description": "The month to fetch the data for. This must be in the format YYYYMM, January being the month \"01\"."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { contracts?: { effectiveWorkedTime?: number | null | null, payedWorkedTime?: number | null | null, workTimeUnit?: string | null | null, contractId?: string | null }[] | null, meta?: { nextPageToken?: string | null | null, count?: number | null | null } | null }"
+      }
+    },
+    {
+      "path": "payfit.api.healthInsurance.regularize",
+      "shortPath": "healthInsurance.regularize",
+      "description": "In case an affiliation was applied too late in PayFit, a regularization can be requested. Note: this endpoint is only available for PayFit partners  **Required scopes**: *health-insurance:write*.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "companyId",
+            "optional": false,
+            "type": "string",
+            "description": "The id of the company"
+          },
+          {
+            "key": "contractId",
+            "optional": false,
+            "type": "string",
+            "description": "The id of the contract"
+          },
+          {
+            "key": "healthInsuranceContractIds",
+            "optional": false,
+            "type": "string[]"
+          },
+          {
+            "key": "effectiveDate",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ok",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "body",
+            "optional": true,
+            "type": "any"
+          }
+        ]
+      }
+    },
+    {
+      "path": "payfit.api.healthInsurance.updateAffiliation",
+      "shortPath": "healthInsurance.updateAffiliation",
+      "description": "Allows the affiliation of an health insurance to an employee contract.  **Required scopes**: *health-insurance:write*.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "companyId",
+            "optional": false,
+            "type": "string",
+            "description": "The id of the company"
+          },
+          {
+            "key": "contractId",
+            "optional": false,
+            "type": "string",
+            "description": "The id of the contract"
+          },
+          {
+            "key": "healthInsuranceContractIds",
+            "optional": false,
+            "type": "string[]"
+          },
+          {
+            "key": "employeeIsExempted",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether the employee is exempted from health insurance"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ok",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "body",
+            "optional": true,
+            "type": "any"
+          }
+        ]
+      }
+    },
+    {
+      "path": "payfit.api.healthInsuranceContracts.list",
+      "shortPath": "healthInsuranceContracts.list",
+      "description": "Returns all Health Insurance contracts.  **Required scopes**: *health-insurance:read*.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "companyId",
+            "optional": false,
+            "type": "string",
+            "description": "The id of the company"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { contracts?: { idContrat?: string | null, refContrat?: string | null | null, codePopulation?: string | null | null, codeOption?: string | null | null, affiliatedContractIds?: string[] | null, modeCalculCotisation?: string | null | null, baseDeCotisation?: string | null | null, tauxCotisationPatronale?: number | null | null, tauxCotisationSalariale?: number | null | null }[] | null }"
+      }
+    },
+    {
+      "path": "payfit.api.incomeTaxDocuments.list",
+      "shortPath": "incomeTaxDocuments.list",
+      "description": "Returns all the documents related to income taxes (P45, P60, P11D). This endpoint should only be used for UK companies.  **Required scopes**: *contracts:payslips:read*.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "companyId",
+            "optional": false,
+            "type": "string",
+            "description": "The id of the company"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { documents?: { documentId?: string | null, createdAt?: string | null, contractId?: string | null, type?: string | null, year?: string | null, month?: string | null, documentUrl?: string | null }[] | null }"
+      }
+    },
+    {
+      "path": "payfit.api.mealVouchers.list",
+      "shortPath": "mealVouchers.list",
+      "description": "Returns all Collaborators Meal Vouchers for a given month. Only available for french companies.  **Required scopes**: *collaborators:meal-vouchers:read*.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "companyId",
+            "optional": false,
+            "type": "string",
+            "description": "The id of the company"
+          },
+          {
+            "key": "date",
+            "optional": false,
+            "type": "string",
+            "description": "The month to fetch the data for. This must be in the format YYYYMM, January being the month \"01\"."
+          },
+          {
+            "key": "nextPageToken",
+            "optional": true,
+            "type": "string",
+            "description": "The encoded pagination token"
+          },
+          {
+            "key": "maxResults",
+            "optional": true,
+            "type": "string",
+            "description": "Allows to define the maximum number of items to fetch at once. (Max: 50, Default: 10)"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { mealVouchers?: { collaboratorId?: string | null, vouchersCount?: number | null, voucherAmount?: number | null, dayOffEligibility?: boolean | null, voucherCompanyPartAmount?: number | null, voucherEmployeePartAmount?: number | null }[] | null, meta?: { nextPageToken?: string | null | null, count?: number | null | null } | null }"
+      }
+    },
+    {
+      "path": "payfit.api.netPay.get",
+      "shortPath": "netPay.get",
+      "description": "Returns the sum of available current payslip preview net pay values for the collaborator's active contracts in the company's open pay period. Values from other periods are excluded. Missing values contribute zero. A valid value of zero is returned as zero. Past or definitive payslips are not used. Supported countries are France, Spain and Great Britain. Currency is derived from the country. Preview amounts reflect values at the time of the request and may change before payroll is finalized.  **Required scopes**: *contracts:compensation:read*.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "companyId",
+            "optional": false,
+            "type": "string",
+            "description": "The id of the company"
+          },
+          {
+            "key": "collaboratorId",
+            "optional": false,
+            "type": "string",
+            "description": "The ID of the collaborator."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { amount?: number | null, currency?: string | null, payPeriod?: string | null }"
+      }
+    },
+    {
+      "path": "payfit.api.payrollStatus.get",
+      "shortPath": "payrollStatus.get",
+      "description": "Returns the payroll status on a given pay period.  **Required scopes**: None.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "companyId",
+            "optional": false,
+            "type": "string",
+            "description": "The id of the company"
+          },
+          {
+            "key": "date",
+            "optional": false,
+            "type": "string",
+            "description": "The month to fetch the data for. This must be in the format YYYYMM, January being the month \"01\"."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { status?: string | null, executionEndDate?: string | null | null }"
+      }
+    },
+    {
+      "path": "payfit.api.payslips.list",
+      "shortPath": "payslips.list",
+      "description": "Returns all the payslips of a collaborator by ID.  **Required scopes**: *contracts:payslips:read*.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "companyId",
+            "optional": false,
+            "type": "string",
+            "description": "The id of the company"
+          },
+          {
+            "key": "collaboratorId",
+            "optional": false,
+            "type": "string",
+            "description": "The id of collaborator to fetch payslips"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { payslips?: { year?: string | null, month?: string | null, contractId?: string | null, payslipId?: string | null, payslipUrl?: string | null }[] | null }"
+      }
+    },
+    {
+      "path": "payfit.api.pensionDocuments.list",
+      "shortPath": "pensionDocuments.list",
+      "description": "Returns the all documents related to auto enrolment. This endpoint should only be used for UK companies.  **Required scopes**: *pension:read*.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "companyId",
+            "optional": false,
+            "type": "string",
+            "description": "The id of the company"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { documents?: { documentId?: string | null, createdAt?: string | null, contractId?: string | null, year?: string | null, month?: string | null, documentUrl?: string | null }[] | null }"
+      }
+    },
+    {
+      "path": "payfit.api.providentFund.updateAffiliation",
+      "shortPath": "providentFund.updateAffiliation",
+      "description": "Allows the affiliation of a provident fund to an employee contract.  **Required scopes**: *health-insurance:write*.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "companyId",
+            "optional": false,
+            "type": "string",
+            "description": "The id of the company"
+          },
+          {
+            "key": "contractId",
+            "optional": false,
+            "type": "string",
+            "description": "The id of the contract"
+          },
+          {
+            "key": "providentFundContractIds",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ok",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "body",
+            "optional": true,
+            "type": "any"
+          }
+        ]
+      }
+    },
+    {
+      "path": "payfit.api.providentFundContracts.list",
+      "shortPath": "providentFundContracts.list",
+      "description": "Returns all Provident Fund contracts.  **Required scopes**: *health-insurance:read*.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "companyId",
+            "optional": false,
+            "type": "string",
+            "description": "The id of the company"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { contracts?: { idContrat?: string | null, refContrat?: string | null | null, codePopulation?: string | null | null, codeOption?: string | null | null, affiliatedContractIds?: string[] | null, modeCalculCotisation?: string | null | null, baseDeCotisation?: string | null | null }[] | null }"
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "payfit.webhooks.integration.activated",
+      "shortPath": "integration.activated",
+      "description": "A PayFit company activates the integration.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "integration.activated"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ companyId: string, effectiveDate: string }"
+          }
+        ]
+      },
+      "usageExample": "payfit({\n    webhookHooks: {\n        integration: {\n            activated: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "payfit.webhooks.integration.deactivated",
+      "shortPath": "integration.deactivated",
+      "description": "A PayFit company deactivates the integration.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "integration.deactivated"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ companyId: string, effectiveDate: string }"
+          }
+        ]
+      },
+      "usageExample": "payfit({\n    webhookHooks: {\n        integration: {\n            deactivated: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "payfit.webhooks.payroll.run",
+      "shortPath": "payroll.run",
+      "description": "A payroll run completes for the PayFit company.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "payroll.run"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ companyId: string, effectiveDate: string, payrollMonth: string }"
+          }
+        ]
+      },
+      "usageExample": "payfit({\n    webhookHooks: {\n        payroll: {\n            run: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": []
+}

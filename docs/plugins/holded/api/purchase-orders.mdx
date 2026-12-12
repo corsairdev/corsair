@@ -1,0 +1,798 @@
+---
+title: "Holded API: Purchase Orders"
+sidebarTitle: "Purchase Orders"
+description: "Holded API reference for Purchase Orders: 14 `holded.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Holded API reference](/plugins/holded/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## approve
+
+`purchaseOrders.approve`
+
+Required permission: `inventory:purchase-orders.write` Approves the purchase order by setting the approval date.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.holded.api.purchaseOrders.approve({ purchaseOrderId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `purchaseOrderId` | `string` | Yes | Purchase Order ID (24-char hex ObjectId) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Holded accepted the call. |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## attachPurchaseOrderFile
+
+`purchaseOrders.attachPurchaseOrderFile`
+
+Required permission: `inventory:purchase-orders.write` Attaches a file to a purchase order. Send the file as `multipart/form-data`. Maximum file size is 10 MB.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.holded.api.purchaseOrders.attachPurchaseOrderFile({
+	purchaseOrderId: '507f1f77bcf86cd799439011',
+	file: { base64: 'SGVsbG8gZnJvbSBDb3JzYWly', filename: 'notes.txt', contentType: 'text/plain' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `purchaseOrderId` | `string` | Yes | Purchase Order ID (24-char hex ObjectId) |
+| `file` | `string \| object \| custom` | Yes | The file to attach |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## create
+
+`purchaseOrders.create`
+
+Required permission: `inventory:purchase-orders.write` Creates a new purchase order for a supplier. Purchase orders formalize your intent to buy goods or services before the supplier issues an invoice — use them to control procurement and track expected deliveries. You must provide a `contact_id` referring to an existing contact. Include line items in the `items` array. The response returns the new purchase order `id`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.holded.api.purchaseOrders.create({
+	contact_id: '507f1f77bcf86cd799439011',
+	items: [{}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_id` | `string` | Yes | Identifier of an existing contact |
+| `contact_name` | `string` | No | Name of the contact |
+| `description` | `string \| null` | No | Free-text description |
+| `date` | `string` | No | Issue date in ISO 8601 format. Accepts date (YYYY-MM-DD) or datetime (e.g. 2026-01-15T00:00:00+00:00) |
+| `due_date` | `string \| null` | No | Payment due date in ISO 8601 format. Accepts date (YYYY-MM-DD) or datetime (e.g. 2026-01-15T00:00:00+00:00) |
+| `notes` | `string \| null` | No | Internal notes visible only to your team |
+| `default_taxes` | `boolean` | No | When true, a line with no taxes of its own, not linked to a catalog product or service, for a contact without default taxes takes the account's default taxes: its sales taxes on a sales document, its purchases taxes on a purchase document. When false or omitted, such a line is created untaxed. |
+| `language` | `string \| null` | No | ISO 639-1 language code |
+| `currency` | `string \| null` | No | ISO 4217 currency code |
+| `currency_change` | `number \| null` | No | Exchange rate |
+| `items` | `object[]` | Yes | Line items to include |
+| `tags` | `string[]` | No | Tags to attach |
+| `custom_fields` | `object[]` | No | Custom field values |
+| `number` | `string \| null` | No | Custom document number (e.g. the supplier's order reference). |
+| `warehouse_id` | `string \| null` | No | Identifier of the warehouse |
+| `discount` | `number \| null` | No | Global discount percentage |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  name?: string,
+  type?: product | title | service | null,
+  description?: string | null,
+  product_id?: string | null,
+  variant_id?: string | null,
+  service_id?: string | null,
+  units?: number | null,
+  price?: number | string | null,
+  discount?: number | null,
+  taxes?: string[] | null,
+  sku?: string | null,
+  account?: string | null,
+  project_id?: string | null,
+  unit_type?: string | null,
+  supplied?: boolean | null
+}[]
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  field?: string,
+  value?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`purchaseOrders.delete`
+
+Required permission: `inventory:purchase-orders.write` Permanently deletes a purchase order. This action cannot be undone. The document number will not be reused.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.holded.api.purchaseOrders.delete({ purchaseOrderId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `purchaseOrderId` | `string` | Yes | Purchase Order ID (24-char hex ObjectId) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Holded accepted the call. |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## get
+
+`purchaseOrders.get`
+
+Required permission: `inventory:purchase-orders.read` Retrieves the full details of a single purchase order by its unique identifier. The response includes line items, delivery tracking information, custom fields, and pipeline stage.
+
+**Risk:** `read`
+
+```ts
+await corsair.holded.api.purchaseOrders.get({ purchaseOrderId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `purchaseOrderId` | `string` | Yes | Purchase Order ID (24-char hex ObjectId) |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  document_number?: string | null | null,
+  contact_id?: string | null | null,
+  contact_name?: string | null | null,
+  description?: string | null | null,
+  date?: string | null | null,
+  due_date?: string | null | null,
+  subtotal?: string | null,
+  discount?: string | null,
+  total?: string | null,
+  tax?: string | null,
+  currency?: string | null,
+  currency_change?: string | null,
+  status?: string | null,
+  tags?: string[] | null,
+  pipeline_id?: string | null | null,
+  lines?: {
+    line_id?: string | null | null,
+    name?: string | null,
+    description?: string | null,
+    price?: string | null,
+    units?: string | null,
+    discount?: string | null,
+    tax?: string | null,
+    taxes?: string[] | null,
+    tags?: string[] | null,
+    product_id?: string | null | null,
+    variant_id?: string | null | null,
+    service_id?: string | null | null,
+    sku?: string | null | null,
+    weight?: string | null,
+    cost_price?: string | null | null,
+    account?: string | null | null,
+    project_id?: string | null | null,
+    retention?: string | null,
+    unit_type?: string | null | null,
+    supplied?: boolean | null
+  }[] | null,
+  notes?: string | null | null,
+  language?: string | null | null,
+  accounting_date?: string | null | null,
+  approved_at?: string | null | null,
+  draft?: boolean | null | null,
+  custom_fields?: {
+    field?: string | null,
+    value?: string | null
+  }[] | null,
+  projects_summary?: {
+    project_id?: string | null,
+    amount?: string | null
+  }[] | null,
+  warehouse_id?: string | null | null,
+  shipping?: string | null | null,
+  shipping_data?: string | null | null,
+  shipping_address?: {
+    type?: string | null,
+    name?: string | null | null,
+    family_name?: string | null | null,
+    organization?: string | null | null,
+    address_line_1?: string | null | null,
+    address_line_2?: string | null | null,
+    city?: string | null | null,
+    postal_code?: string | null | null,
+    province?: string | null | null,
+    country?: string | null | null,
+    country_code?: string | null | null,
+    email?: string | null | null,
+    phone?: string | null | null,
+    mobile?: string | null | null,
+    contact_address_id?: string | null | null,
+    full_address?: string | null | null
+  } | null | null,
+  tracking_key?: string | null | null,
+  tracking_name?: string | null | null,
+  tracking_number?: string | null | null,
+  pickup_date?: string | null | null,
+  delivery_date?: string | null | null,
+  internal_notes?: string | null | null,
+  from?: {
+    id?: string | null,
+    doc_type?: string | null
+  } | null | null,
+  to?: {
+    id?: string | null,
+    doc_type?: string | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getPurchaseOrderAttachment
+
+`purchaseOrders.getPurchaseOrderAttachment`
+
+Required permission: `inventory:purchase-orders.read` Downloads a specific attachment from a purchase order. The response contains the raw binary content of the file.
+
+**Risk:** `read`
+
+```ts
+await corsair.holded.api.purchaseOrders.getPurchaseOrderAttachment({ purchaseOrderId: '507f1f77bcf86cd799439011', attachmentId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `purchaseOrderId` | `string` | Yes | Purchase Order ID (24-char hex ObjectId) |
+| `attachmentId` | `string` | Yes | Attachment identifier (filename) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## getPurchaseOrderPdf
+
+`purchaseOrders.getPurchaseOrderPdf`
+
+Required permission: `inventory:purchase-orders.read` Downloads the purchase order as a PDF file. The response Content-Type is `application/pdf`.
+
+**Risk:** `read`
+
+```ts
+await corsair.holded.api.purchaseOrders.getPurchaseOrderPdf({ purchaseOrderId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `purchaseOrderId` | `string` | Yes | Purchase Order ID (24-char hex ObjectId) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## getPurchaseOrderReceivedItems
+
+`purchaseOrders.getPurchaseOrderReceivedItems`
+
+Required permission: `inventory:purchase-orders.read` Returns the items that have already been received for this purchase order. The response includes received quantities and pending quantities for each line item, so you can track receipt progress.
+
+**Risk:** `read`
+
+```ts
+await corsair.holded.api.purchaseOrders.getPurchaseOrderReceivedItems({ purchaseOrderId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `purchaseOrderId` | `string` | Yes | Purchase Order ID (24-char hex ObjectId) |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  items?: {
+    sku?: string | null,
+    name?: string | null,
+    total?: number | null,
+    received?: number | null,
+    pending?: number | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`purchaseOrders.list`
+
+Required permission: `inventory:purchase-orders.read` Returns a paginated list of purchase orders in your account. Results are cursor-paginated: the response includes a `cursor` value and a `has_more` boolean. Pass the `cursor` to the next request to fetch the following page.
+
+**Risk:** `read`
+
+```ts
+await corsair.holded.api.purchaseOrders.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Maximum number of purchase orders to return per page. Defaults to 50, maximum 200. |
+| `cursor` | `string` | No | Pagination cursor returned by the previous response. Omit to start from the first page. |
+| `contact_id` | `string` | No | Filter by contact identifier |
+| `status` | `pending \| completed \| partial \| cancelled \| failed \| overdue` | No | Filter by payment status |
+| `start_date` | `string` | No | Return only purchase orders issued on or after this date. Accepts ISO 8601 datetime or date only (YYYY-MM-DD) |
+| `end_date` | `string` | No | Return only purchase orders issued on or before this date. Accepts ISO 8601 datetime or date only (YYYY-MM-DD). A date without a time (YYYY-MM-DD) includes that whole day; a value with a time is applied exactly as sent. |
+| `sort` | `date \| -date \| dueDate \| -dueDate \| total \| -total` | No | Sort field and direction. Prefix with - for descending order. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  items?: {
+    id?: string | null,
+    document_number?: string | null | null,
+    contact_id?: string | null | null,
+    contact_name?: string | null | null,
+    description?: string | null | null,
+    date?: string | null | null,
+    due_date?: string | null | null,
+    subtotal?: string | null,
+    discount?: string | null,
+    total?: string | null,
+    tax?: string | null,
+    currency?: string | null,
+    currency_change?: string | null,
+    status?: string | null,
+    tags?: string[] | null,
+    pipeline_id?: string | null | null,
+    lines?: {
+      line_id?: string | null | null,
+      name?: string | null,
+      description?: string | null,
+      price?: string | null,
+      units?: string | null,
+      discount?: string | null,
+      tax?: string | null,
+      taxes?: string[] | null,
+      tags?: string[] | null,
+      product_id?: string | null | null,
+      variant_id?: string | null | null,
+      service_id?: string | null | null,
+      sku?: string | null | null,
+      weight?: string | null,
+      cost_price?: string | null | null,
+      account?: string | null | null,
+      project_id?: string | null | null,
+      retention?: string | null,
+      unit_type?: string | null | null,
+      supplied?: boolean | null
+    }[] | null
+  }[] | null,
+  has_more?: boolean | null,
+  cursor?: string | null | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listPurchaseOrderAttachments
+
+`purchaseOrders.listPurchaseOrderAttachments`
+
+Required permission: `inventory:purchase-orders.read` Returns the list of files attached to a purchase order. Each attachment includes its identifier, file name, and size.
+
+**Risk:** `read`
+
+```ts
+await corsair.holded.api.purchaseOrders.listPurchaseOrderAttachments({ purchaseOrderId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `purchaseOrderId` | `string` | Yes | Purchase Order ID (24-char hex ObjectId) |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  items?: {
+  }[] | null,
+  cursor?: string | null | null,
+  has_more?: boolean | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## receive
+
+`purchaseOrders.receive`
+
+Required permission: `inventory:purchase-orders.write` Registers the receipt of units for a purchase order. Internally creates a linked purchase shipment (albarán de compra) and updates the purchase order's pending units accordingly. Provide the lines you want to receive in the `items` array. Each item references an existing purchase order line by `line_id` together with the `units` being received. Partial reception is supported: any line of the purchase order that is not listed in `items` remains untouched and pending, and you can call this endpoint again later to receive the remaining units.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.holded.api.purchaseOrders.receive({
+	purchaseOrderId: '507f1f77bcf86cd799439011',
+	items: [{ line_id: 'example', units: 1 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `purchaseOrderId` | `string` | Yes | Purchase Order ID (24-char hex ObjectId) |
+| `items` | `object[]` | Yes | Lines being received. Each item must reference an existing purchase order line. |
+| `date` | `string \| null` | No | Reception date in ISO 8601 format (YYYY-MM-DD). Defaults to today. |
+| `warehouse_id` | `string \| null` | No | Warehouse where the units are received. Defaults to the purchase order warehouse. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  line_id: string,
+  units: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## send
+
+`purchaseOrders.send`
+
+Required permission: `inventory:purchase-orders.write` Sends the purchase order by email to the supplier, with an optional custom subject and message; without them, the template configured in your account settings is used. Leave `emails` out to send it to the addresses on the document's contact, as the app's send dialog fills them in; if the contact has none, the request is refused.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.holded.api.purchaseOrders.send({ purchaseOrderId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `purchaseOrderId` | `string` | Yes | Purchase Order ID (24-char hex ObjectId) |
+| `emails` | `string[] \| null` | No | List of recipient email addresses. Leave it out to send to the email addresses on the document's contact; an empty list is refused. |
+| `subject` | `string \| null` | No | Custom email subject line |
+| `message` | `string \| null` | No | Custom email body message |
+| `mail_template_id` | `string \| null` | No | Identifier of the email template to use |
+| `cc` | `string[] \| null` | No | List of CC email addresses |
+| `bcc` | `string[] \| null` | No | List of BCC email addresses |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Holded accepted the call. |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## setPurchaseOrderPipeline
+
+`purchaseOrders.setPurchaseOrderPipeline`
+
+Required permission: `inventory:purchase-orders.write` Moves the purchase order to a specific pipeline stage. You must provide the `pipeline_id` of the target stage.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.holded.api.purchaseOrders.setPurchaseOrderPipeline({ purchaseOrderId: '507f1f77bcf86cd799439011', pipeline_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `purchaseOrderId` | `string` | Yes | Purchase Order ID (24-char hex ObjectId) |
+| `pipeline_id` | `string` | Yes | Identifier of the pipeline stage |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Holded accepted the call. |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## update
+
+`purchaseOrders.update`
+
+Required permission: `inventory:purchase-orders.write` Replaces all mutable fields of an existing purchase order. This is a full replacement — any field you omit will be reset to its default value. First fetch the purchase order with GET, modify the fields you need, and send back the full object.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.holded.api.purchaseOrders.update({ purchaseOrderId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `purchaseOrderId` | `string` | Yes | Purchase Order ID (24-char hex ObjectId) |
+| `number` | `string \| null` | No | Custom document number (e.g. the supplier's order reference). |
+| `date` | `string` | No | Issue date in ISO 8601 format. Accepts date (YYYY-MM-DD) or datetime (e.g. 2026-01-15T00:00:00+00:00) |
+| `due_date` | `string \| null` | No | Payment due date in ISO 8601 format. Accepts date (YYYY-MM-DD) or datetime (e.g. 2026-01-15T00:00:00+00:00) |
+| `items` | `object[]` | No | Line items to include |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  name?: string,
+  type?: product | shipping | title | rounding | refund | ecotax | wrapping | service | null,
+  description?: string | null,
+  product_id?: string | null,
+  variant_id?: string | null,
+  units?: number | null,
+  price?: number | string | null,
+  discount?: number | null,
+  taxes?: string[] | null,
+  sku?: string | null,
+  account?: string | null,
+  project_id?: string | null,
+  unit_type?: string | null,
+  supplied?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

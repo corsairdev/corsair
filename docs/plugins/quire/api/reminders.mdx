@@ -1,0 +1,1006 @@
+---
+title: "Quire API: Reminders"
+sidebarTitle: "Reminders"
+description: "Quire API reference for Reminders: 9 `quire.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Quire API reference](/plugins/quire/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`reminders.create`
+
+Creates a reminder on the given task, or under the given project, organization, folder or smart folder. What a reminder on a task fires from depends on the task: one with a start or due date supplies the time — its due date, or its start date if it has no due date — so send `leads` alone. Sending `when` or `recurrence` then is rejected with `400`, since they would be ignored. On a task with neither date, `when` is required. Without a task, `when` is required: the reminder has no other time to fire from. A guest can't create one: a reminder takes write access, which a guest lacks, so `403`. Examples: - `POST /reminder/task/{taskOid}` with `{"leads": [{"days": 1, "at": "09:00"}]}` — on a task with a due date, notifies you at 9:00 the day before it is due. - `POST /reminder/project/-` with `{"when": "2027-01-15T09:00:00.000Z", "name": "Pay the bill"}` — notifies you at that time, as a personal reminder.
+
+**Risk:** `write`
+
+```ts
+await corsair.quire.api.reminders.create({ ownerType: 'task', ownerOid: 'ownerType', when: '2027-01-15T09:00:00.000Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ownerType` | `string` | Yes | What the reminder belongs to: `project`, `organization`, `folder`, `smart-folder`, or `task`. **Always required**; it doesn't default to `project`. With `task`, the reminder is attached to that task and belongs to the task's project. A reminder cannot be moved to another task afterwards, and the task is chosen here rather than in the body — there is no `task` field to send. |
+| `ownerOid` | `string` | Yes | OID of what the reminder belongs to — a project, organization, folder, smart folder, or task, per `ownerType`. Pass `-` with `ownerType` `project` for My Tasks, i.e. a personal reminder, visible to nobody else. |
+| `return` | `full \| compact` | No | (Optional) Response shape: - `full` (default): the full reminder record. - `compact`: the OID only (`{"oid": "…"}`). Saves payload, tokens, and a server-side reload + render, so prefer it when you only need the OID to chain follow-up calls. Any other value returns `400 Bad Request`. |
+| `when` | `string` | No | When this reminder fires (UTC, ISO 8601). A plain instant — there is no all-day reminder, so a bare date is midnight UTC. Required for a reminder that has no task, or whose task has neither a start nor a due date. Rejected with `400` when the task already has a start or due date: the reminder then fires from the task's own schedule, and a `when` of its own would be ignored. Send `leads` alone in that case. |
+| `recurrence` | `object` | No | — |
+| `leads` | `object[]` | No | (Optional) When to notify before the fire time, one notification each. Omit it for a single notification at the fire time, which is the default (`[{"minutes": 0}]`). Each entry is an object naming exactly one of `minutes` (an absolute offset) and `days` (calendar days, so a lead spanning a daylight-saving transition keeps its wall-clock time), the latter taking an optional `at` clock. Neither may be negative — a lead counts back from the fire time, and nothing fires after it — nor exceed 10,000 days ahead of it, and there may be at most 30 of them. |
+| `name` | `string` | No | (Optional) Text to show instead of the default message. Only inline Markdown applies: `bold`, `*italic*`, `~~strikethrough~~`, `` `code` `` and links; anything else, such as a list or a heading, stays literal text. At most 1,280 characters, not counting the markup (`400` otherwise). |
+| `partner` | `string` | No | (Optional) OID of the external team to share this reminder with; it then reaches every member of the project and of that team. Only a project's reminder can carry one, and it cannot be combined with a `members` list (`[]` included) — both are `400`. Without a task, it must be one of the project's external teams (`400` otherwise). On a reminder attached to a task, it must be the team the task is shared with — the task's `partner`, or the nearest parent task's if it has none — or be omitted; any other value, and any value for a task not shared with a team, is `400`. An external team member shares a reminder with every member only through their own team. With `members` null, they must set `partner` to one of their teams; on a reminder attached to a task, that is the task's team. Otherwise `400` says what to send, as it does for a team of the project that isn't theirs. Sharing with a team is part of Shared reminders, which needs the Premium plan or above (`402` otherwise). Settable only when creating the reminder. |
+| `members` | `string[]` | No | (Optional) Users who can see this reminder, and the only ones it notifies. Each entry is a user ID, OID, or email, or `"me"` for the authenticated user. - Omit the field — only the authenticated user. This is the default, except with `partner`: then every member of the project and of that team. - Pass null — every member of the owner. An external team member must also set `partner` to one of their teams. - Pass `[]` — only the owner's admins. - Pass a list — only those users. &gt; Unlike a work's `members`, omitting the field does not mean every member: pass `null` explicitly for that. Omitting it without `partner`, or naming only yourself (such as `["me"]`), keeps the reminder yours; anything else shares it — the Shared reminders feature, which needs the Premium plan or above (`402` otherwise). Rejected with `400` when a listed user is not a member of the owner, when a non-empty list does not include the authenticated user, or when `partner` is also set. On a reminder attached to a task, every listed user must also be able to see the task (`400` naming those who can't): a project member sees every task, but an external team member only the tasks shared with their team. A guest sees only the reminders naming them, and creates none (`403`: a reminder takes write access). Settable only when creating the reminder. It cannot be changed afterwards, so recreate the reminder to change who can see it. A personal reminder (created under `-`) is always its owner's alone, so no one else can be named. |
+
+<AccordionGroup>
+<Accordion title="recurrence full type">
+
+```text
+{
+  freq?: daily | weekly | monthly | yearly,
+  interval?: number,
+  byweekday?: number[],
+  byweekno?: number,
+  bydayno?: number,
+  bymonth?: number,
+  dupsubtasks?: boolean,
+  sincelatest?: boolean,
+  until?: string
+}
+```
+</Accordion>
+
+<Accordion title="leads full type">
+
+```text
+{
+  minutes?: number,
+  days?: number,
+  at?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  oid?: string | null,
+  task?: {
+    url?: string | null,
+    id?: number | null,
+    name?: string | null,
+    oid?: string | null
+  } | null,
+  when?: string | null,
+  recurrence?: {
+    seriesId?: string | null,
+    freq?: string | null,
+    interval?: number | null,
+    byweekday?: number[] | null,
+    byweekno?: number | null,
+    bydayno?: number | null,
+    bymonth?: number | null,
+    dupsubtasks?: boolean | null,
+    sincelatest?: boolean | null,
+    until?: string | null
+  } | null,
+  leads?: {
+    minutes?: number | null,
+    days?: number | null,
+    at?: string | null
+  }[] | null,
+  nameText?: string | null,
+  nameHtml?: string | null,
+  name?: string | null,
+  partner?: {
+    color?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null,
+  members?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  }[] | null,
+  owner?: {
+    type?: string | null,
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null,
+  url?: string | null,
+  createdAt?: string | null,
+  createdBy?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any,
+  responseUnrecognized?: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createById
+
+`reminders.createById`
+
+Creates a reminder under the given project, organization, folder or smart folder (by ID). Without a task, `when` is required: the reminder has no other time to fire from. &gt; For a reminder on a task, use `POST /reminder/id/task/{projectId}/{taskId}` — a task ID is unique only within its project, so it needs both. A guest can't create one: a reminder takes write access, which a guest lacks, so `403`. Example: `POST /reminder/id/project/my_project` with `{"when": "2027-01-15T09:00:00.000Z", "name": "Pay the bill"}` — notifies you at that time.
+
+**Risk:** `write`
+
+```ts
+await corsair.quire.api.reminders.createById({ ownerType: 'project', ownerId: 'my_project', when: '2027-01-15T09:00:00.000Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ownerType` | `string` | Yes | What the reminder belongs to: `project`, `organization`, `folder`, or `smart-folder`. Always required. |
+| `ownerId` | `string` | Yes | ID of what the reminder belongs to. Pass `-` with `ownerType` `project` for My Tasks, i.e. a personal reminder, visible to nobody else. |
+| `return` | `full \| compact` | No | (Optional) Response shape: - `full` (default): the full reminder record. - `compact`: the OID only (`{"oid": "…"}`). Saves payload, tokens, and a server-side reload + render, so prefer it when you only need the OID to chain follow-up calls. Any other value returns `400 Bad Request`. |
+| `when` | `string` | No | When this reminder fires (UTC, ISO 8601). A plain instant — there is no all-day reminder, so a bare date is midnight UTC. Required for a reminder that has no task, or whose task has neither a start nor a due date. Rejected with `400` when the task already has a start or due date: the reminder then fires from the task's own schedule, and a `when` of its own would be ignored. Send `leads` alone in that case. |
+| `recurrence` | `object` | No | — |
+| `leads` | `object[]` | No | (Optional) When to notify before the fire time, one notification each. Omit it for a single notification at the fire time, which is the default (`[{"minutes": 0}]`). Each entry is an object naming exactly one of `minutes` (an absolute offset) and `days` (calendar days, so a lead spanning a daylight-saving transition keeps its wall-clock time), the latter taking an optional `at` clock. Neither may be negative — a lead counts back from the fire time, and nothing fires after it — nor exceed 10,000 days ahead of it, and there may be at most 30 of them. |
+| `name` | `string` | No | (Optional) Text to show instead of the default message. Only inline Markdown applies: `bold`, `*italic*`, `~~strikethrough~~`, `` `code` `` and links; anything else, such as a list or a heading, stays literal text. At most 1,280 characters, not counting the markup (`400` otherwise). |
+| `partner` | `string` | No | (Optional) OID of the external team to share this reminder with; it then reaches every member of the project and of that team. Only a project's reminder can carry one, and it cannot be combined with a `members` list (`[]` included) — both are `400`. Without a task, it must be one of the project's external teams (`400` otherwise). On a reminder attached to a task, it must be the team the task is shared with — the task's `partner`, or the nearest parent task's if it has none — or be omitted; any other value, and any value for a task not shared with a team, is `400`. An external team member shares a reminder with every member only through their own team. With `members` null, they must set `partner` to one of their teams; on a reminder attached to a task, that is the task's team. Otherwise `400` says what to send, as it does for a team of the project that isn't theirs. Sharing with a team is part of Shared reminders, which needs the Premium plan or above (`402` otherwise). Settable only when creating the reminder. |
+| `members` | `string[]` | No | (Optional) Users who can see this reminder, and the only ones it notifies. Each entry is a user ID, OID, or email, or `"me"` for the authenticated user. - Omit the field — only the authenticated user. This is the default, except with `partner`: then every member of the project and of that team. - Pass null — every member of the owner. An external team member must also set `partner` to one of their teams. - Pass `[]` — only the owner's admins. - Pass a list — only those users. &gt; Unlike a work's `members`, omitting the field does not mean every member: pass `null` explicitly for that. Omitting it without `partner`, or naming only yourself (such as `["me"]`), keeps the reminder yours; anything else shares it — the Shared reminders feature, which needs the Premium plan or above (`402` otherwise). Rejected with `400` when a listed user is not a member of the owner, when a non-empty list does not include the authenticated user, or when `partner` is also set. On a reminder attached to a task, every listed user must also be able to see the task (`400` naming those who can't): a project member sees every task, but an external team member only the tasks shared with their team. A guest sees only the reminders naming them, and creates none (`403`: a reminder takes write access). Settable only when creating the reminder. It cannot be changed afterwards, so recreate the reminder to change who can see it. A personal reminder (created under `-`) is always its owner's alone, so no one else can be named. |
+
+<AccordionGroup>
+<Accordion title="recurrence full type">
+
+```text
+{
+  freq?: daily | weekly | monthly | yearly,
+  interval?: number,
+  byweekday?: number[],
+  byweekno?: number,
+  bydayno?: number,
+  bymonth?: number,
+  dupsubtasks?: boolean,
+  sincelatest?: boolean,
+  until?: string
+}
+```
+</Accordion>
+
+<Accordion title="leads full type">
+
+```text
+{
+  minutes?: number,
+  days?: number,
+  at?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  oid?: string | null,
+  task?: {
+    url?: string | null,
+    id?: number | null,
+    name?: string | null,
+    oid?: string | null
+  } | null,
+  when?: string | null,
+  recurrence?: {
+    seriesId?: string | null,
+    freq?: string | null,
+    interval?: number | null,
+    byweekday?: number[] | null,
+    byweekno?: number | null,
+    bydayno?: number | null,
+    bymonth?: number | null,
+    dupsubtasks?: boolean | null,
+    sincelatest?: boolean | null,
+    until?: string | null
+  } | null,
+  leads?: {
+    minutes?: number | null,
+    days?: number | null,
+    at?: string | null
+  }[] | null,
+  nameText?: string | null,
+  nameHtml?: string | null,
+  name?: string | null,
+  partner?: {
+    color?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null,
+  members?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  }[] | null,
+  owner?: {
+    type?: string | null,
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null,
+  url?: string | null,
+  createdAt?: string | null,
+  createdBy?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any,
+  responseUnrecognized?: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createForTaskById
+
+`reminders.createForTaskById`
+
+Creates a reminder on the given task. The reminder belongs to that task's project. What a reminder on a task fires from depends on the task: one with a start or due date supplies the time — its due date, or its start date if it has no due date — so send `leads` alone. Sending `when` or `recurrence` then is rejected with `400`, since they would be ignored. On a task with neither date, `when` is required. A guest can't create one: a reminder takes write access, which a guest lacks, so `403`. Example: `POST /reminder/id/task/my_project/42` with `{"leads": [{"days": 1, "at": "09:00"}]}` — on a task with a due date, notifies you at 9:00 the day before it is due.
+
+**Risk:** `write`
+
+```ts
+await corsair.quire.api.reminders.createForTaskById({ projectId: 'my_project', taskId: 42, when: '2027-01-15T09:00:00.000Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | ID of the project the task belongs to. |
+| `taskId` | `number` | Yes | ID of the task, an integer unique within its project. |
+| `return` | `full \| compact` | No | (Optional) Response shape: - `full` (default): the full reminder record. - `compact`: the OID only (`{"oid": "…"}`). Saves payload, tokens, and a server-side reload + render, so prefer it when you only need the OID to chain follow-up calls. Any other value returns `400 Bad Request`. |
+| `when` | `string` | No | When this reminder fires (UTC, ISO 8601). A plain instant — there is no all-day reminder, so a bare date is midnight UTC. Required for a reminder that has no task, or whose task has neither a start nor a due date. Rejected with `400` when the task already has a start or due date: the reminder then fires from the task's own schedule, and a `when` of its own would be ignored. Send `leads` alone in that case. |
+| `recurrence` | `object` | No | — |
+| `leads` | `object[]` | No | (Optional) When to notify before the fire time, one notification each. Omit it for a single notification at the fire time, which is the default (`[{"minutes": 0}]`). Each entry is an object naming exactly one of `minutes` (an absolute offset) and `days` (calendar days, so a lead spanning a daylight-saving transition keeps its wall-clock time), the latter taking an optional `at` clock. Neither may be negative — a lead counts back from the fire time, and nothing fires after it — nor exceed 10,000 days ahead of it, and there may be at most 30 of them. |
+| `name` | `string` | No | (Optional) Text to show instead of the default message. Only inline Markdown applies: `bold`, `*italic*`, `~~strikethrough~~`, `` `code` `` and links; anything else, such as a list or a heading, stays literal text. At most 1,280 characters, not counting the markup (`400` otherwise). |
+| `partner` | `string` | No | (Optional) OID of the external team to share this reminder with; it then reaches every member of the project and of that team. Only a project's reminder can carry one, and it cannot be combined with a `members` list (`[]` included) — both are `400`. Without a task, it must be one of the project's external teams (`400` otherwise). On a reminder attached to a task, it must be the team the task is shared with — the task's `partner`, or the nearest parent task's if it has none — or be omitted; any other value, and any value for a task not shared with a team, is `400`. An external team member shares a reminder with every member only through their own team. With `members` null, they must set `partner` to one of their teams; on a reminder attached to a task, that is the task's team. Otherwise `400` says what to send, as it does for a team of the project that isn't theirs. Sharing with a team is part of Shared reminders, which needs the Premium plan or above (`402` otherwise). Settable only when creating the reminder. |
+| `members` | `string[]` | No | (Optional) Users who can see this reminder, and the only ones it notifies. Each entry is a user ID, OID, or email, or `"me"` for the authenticated user. - Omit the field — only the authenticated user. This is the default, except with `partner`: then every member of the project and of that team. - Pass null — every member of the owner. An external team member must also set `partner` to one of their teams. - Pass `[]` — only the owner's admins. - Pass a list — only those users. &gt; Unlike a work's `members`, omitting the field does not mean every member: pass `null` explicitly for that. Omitting it without `partner`, or naming only yourself (such as `["me"]`), keeps the reminder yours; anything else shares it — the Shared reminders feature, which needs the Premium plan or above (`402` otherwise). Rejected with `400` when a listed user is not a member of the owner, when a non-empty list does not include the authenticated user, or when `partner` is also set. On a reminder attached to a task, every listed user must also be able to see the task (`400` naming those who can't): a project member sees every task, but an external team member only the tasks shared with their team. A guest sees only the reminders naming them, and creates none (`403`: a reminder takes write access). Settable only when creating the reminder. It cannot be changed afterwards, so recreate the reminder to change who can see it. A personal reminder (created under `-`) is always its owner's alone, so no one else can be named. |
+
+<AccordionGroup>
+<Accordion title="recurrence full type">
+
+```text
+{
+  freq?: daily | weekly | monthly | yearly,
+  interval?: number,
+  byweekday?: number[],
+  byweekno?: number,
+  bydayno?: number,
+  bymonth?: number,
+  dupsubtasks?: boolean,
+  sincelatest?: boolean,
+  until?: string
+}
+```
+</Accordion>
+
+<Accordion title="leads full type">
+
+```text
+{
+  minutes?: number,
+  days?: number,
+  at?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  oid?: string | null,
+  task?: {
+    url?: string | null,
+    id?: number | null,
+    name?: string | null,
+    oid?: string | null
+  } | null,
+  when?: string | null,
+  recurrence?: {
+    seriesId?: string | null,
+    freq?: string | null,
+    interval?: number | null,
+    byweekday?: number[] | null,
+    byweekno?: number | null,
+    bydayno?: number | null,
+    bymonth?: number | null,
+    dupsubtasks?: boolean | null,
+    sincelatest?: boolean | null,
+    until?: string | null
+  } | null,
+  leads?: {
+    minutes?: number | null,
+    days?: number | null,
+    at?: string | null
+  }[] | null,
+  nameText?: string | null,
+  nameHtml?: string | null,
+  name?: string | null,
+  partner?: {
+    color?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null,
+  members?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  }[] | null,
+  owner?: {
+    type?: string | null,
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null,
+  url?: string | null,
+  createdAt?: string | null,
+  createdBy?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any,
+  responseUnrecognized?: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`reminders.delete`
+
+Deletes the reminder with the given OID. Unlike a task or a sublist, a reminder is not moved to the trash and cannot be restored. &gt; Note: Returns `204 No Content` regardless of whether the reminder exists.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.quire.api.reminders.delete({ oid: 'YxjapXXRCOYxoaiCT4tT3OQm' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `oid` | `string` | Yes | OID of the reminder to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+| `responseUnrecognized` | `true` | No | — |
+
+
+
+---
+
+## get
+
+`reminders.get`
+
+Returns the reminder with the given OID. &gt; A reminder has no ID of its own, so this is the only way to fetch one; the `/id/` forms address its owner, not the reminder.
+
+**Risk:** `read`
+
+```ts
+await corsair.quire.api.reminders.get({ oid: 'YxjapXXRCOYxoaiCT4tT3OQm' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `oid` | `string` | Yes | OID of the reminder. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  oid?: string | null,
+  task?: {
+    url?: string | null,
+    id?: number | null,
+    name?: string | null,
+    oid?: string | null
+  } | null,
+  when?: string | null,
+  recurrence?: {
+    seriesId?: string | null,
+    freq?: string | null,
+    interval?: number | null,
+    byweekday?: number[] | null,
+    byweekno?: number | null,
+    bydayno?: number | null,
+    bymonth?: number | null,
+    dupsubtasks?: boolean | null,
+    sincelatest?: boolean | null,
+    until?: string | null
+  } | null,
+  leads?: {
+    minutes?: number | null,
+    days?: number | null,
+    at?: string | null
+  }[] | null,
+  nameText?: string | null,
+  nameHtml?: string | null,
+  name?: string | null,
+  partner?: {
+    color?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null,
+  members?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  }[] | null,
+  owner?: {
+    type?: string | null,
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null,
+  url?: string | null,
+  createdAt?: string | null,
+  createdBy?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any,
+  responseUnrecognized?: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listByOwner
+
+`reminders.listByOwner`
+
+Returns the reminders the caller can see under the given owner. A project's list includes the reminders on its tasks, not only the task-less ones; narrow it with `timing` and `status`. Reminders on a task that is in the trash are left out, since there is nothing to act on while it is there; they come back if the task is restored, and stay reachable by OID meanwhile. For a single task's, use `ownerType` `task`. A guest sees only the reminders naming them. A visitor of a public project who is not a member sees none, as in the project view.
+
+**Risk:** `read`
+
+```ts
+await corsair.quire.api.reminders.listByOwner({ ownerType: 'project', ownerOid: 'ownerType', limit: '100' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ownerType` | `string` | Yes | What the reminder belongs to: `project`, `organization`, `folder`, `smart-folder`, or `task`. **Always required**; it doesn't default to `project`. With `task`, the reminder is attached to that task and belongs to the task's project. A reminder cannot be moved to another task afterwards, and the task is chosen here rather than in the body — there is no `task` field to send. |
+| `ownerOid` | `string` | Yes | OID of what the reminder belongs to — a project, organization, folder, smart folder, or task, per `ownerType`. Pass `-` with `ownerType` `project` for My Tasks, i.e. a personal reminder, visible to nobody else. |
+| `limit` | `string` | No | (Optional) Page size, 1..1000. Omit it to return every reminder in one bare array, which is the default; pass `no` to ask for that explicitly. With `?limit=N`, the **last** item of the response carries an extra `cursor` field when more reminders remain; pass it back as `?cursor=` for the next page. The last page carries none, which is how you know you are done. Nothing carries one in an unpaginated response. |
+| `cursor` | `string` | No | (Optional) Resume after this item. Pass the `cursor` of the last item of the previous page, verbatim. Reminders are ordered by `oid`. That order is stable, but it is **not** chronological — do not read it as oldest-first, and sort by the field you care about after fetching. |
+| `timing` | `standalone \| anchored` | No | (Optional) Lists only the reminders that fire: - `standalone`: at their own `when` — those with no task, or on a task with neither a start nor a due date. - `anchored`: from their task's due date, or its start date if it has no due date. Their `when` is omitted. Omit it to list both. `?timing=standalone&status=active` lists the reminders still to fire at a time of their own, e.g. to sync them to a calendar. |
+| `status` | `active \| all` | No | (Optional) Which reminders to list: - `active`: only those with a notification still to come — not one whose notifications are all past, nor one on a completed or archived task. - `all` (default): every reminder. A page still holds `limit` reminders while that many remain. |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  oid?: string | null,
+  task?: {
+    url?: string | null,
+    id?: number | null,
+    name?: string | null,
+    oid?: string | null
+  } | null,
+  when?: string | null,
+  recurrence?: {
+    seriesId?: string | null,
+    freq?: string | null,
+    interval?: number | null,
+    byweekday?: number[] | null,
+    byweekno?: number | null,
+    bydayno?: number | null,
+    bymonth?: number | null,
+    dupsubtasks?: boolean | null,
+    sincelatest?: boolean | null,
+    until?: string | null
+  } | null,
+  leads?: {
+    minutes?: number | null,
+    days?: number | null,
+    at?: string | null
+  }[] | null,
+  nameText?: string | null,
+  nameHtml?: string | null,
+  name?: string | null,
+  partner?: {
+    color?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null,
+  members?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  }[] | null,
+  owner?: {
+    type?: string | null,
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null,
+  url?: string | null,
+  createdAt?: string | null,
+  createdBy?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null
+}[] | {
+  success: true,
+  status: number,
+  body?: any,
+  responseUnrecognized?: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listByOwnerById
+
+`reminders.listByOwnerById`
+
+Returns the reminders the caller can see under the given owner (by ID). A project's list includes the reminders on its tasks, not only the task-less ones; narrow it with `timing` and `status`. Reminders on a task that is in the trash are left out, since there is nothing to act on while it is there; they come back if the task is restored, and stay reachable by OID meanwhile. &gt; For a single task's reminders, use `GET /reminder/list/id/task/{projectId}/{taskId}`. A guest sees only the reminders naming them. A visitor of a public project who is not a member sees none, as in the project view.
+
+**Risk:** `read`
+
+```ts
+await corsair.quire.api.reminders.listByOwnerById({ ownerType: 'project', ownerId: 'my_project', limit: '100' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ownerType` | `string` | Yes | What the reminders belong to: `project`, `organization`, `folder`, or `smart-folder`. Always required. |
+| `ownerId` | `string` | Yes | ID of what the reminders belong to. Pass `-` with `ownerType` `project` for My Tasks. |
+| `limit` | `string` | No | (Optional) Page size, 1..1000. Omit it to return every reminder in one bare array, which is the default; pass `no` to ask for that explicitly. With `?limit=N`, the **last** item of the response carries an extra `cursor` field when more reminders remain; pass it back as `?cursor=` for the next page. The last page carries none, which is how you know you are done. Nothing carries one in an unpaginated response. |
+| `cursor` | `string` | No | (Optional) Resume after this item. Pass the `cursor` of the last item of the previous page, verbatim. Reminders are ordered by `oid`. That order is stable, but it is **not** chronological — do not read it as oldest-first, and sort by the field you care about after fetching. |
+| `timing` | `standalone \| anchored` | No | (Optional) Lists only the reminders that fire: - `standalone`: at their own `when` — those with no task, or on a task with neither a start nor a due date. - `anchored`: from their task's due date, or its start date if it has no due date. Their `when` is omitted. Omit it to list both. `?timing=standalone&status=active` lists the reminders still to fire at a time of their own, e.g. to sync them to a calendar. |
+| `status` | `active \| all` | No | (Optional) Which reminders to list: - `active`: only those with a notification still to come — not one whose notifications are all past, nor one on a completed or archived task. - `all` (default): every reminder. A page still holds `limit` reminders while that many remain. |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  oid?: string | null,
+  task?: {
+    url?: string | null,
+    id?: number | null,
+    name?: string | null,
+    oid?: string | null
+  } | null,
+  when?: string | null,
+  recurrence?: {
+    seriesId?: string | null,
+    freq?: string | null,
+    interval?: number | null,
+    byweekday?: number[] | null,
+    byweekno?: number | null,
+    bydayno?: number | null,
+    bymonth?: number | null,
+    dupsubtasks?: boolean | null,
+    sincelatest?: boolean | null,
+    until?: string | null
+  } | null,
+  leads?: {
+    minutes?: number | null,
+    days?: number | null,
+    at?: string | null
+  }[] | null,
+  nameText?: string | null,
+  nameHtml?: string | null,
+  name?: string | null,
+  partner?: {
+    color?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null,
+  members?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  }[] | null,
+  owner?: {
+    type?: string | null,
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null,
+  url?: string | null,
+  createdAt?: string | null,
+  createdBy?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null
+}[] | {
+  success: true,
+  status: number,
+  body?: any,
+  responseUnrecognized?: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listByTaskById
+
+`reminders.listByTaskById`
+
+Returns the reminders the caller can see on the given task. A guest sees only the reminders naming them. A visitor of a public project who is not a member sees none, as in the project view.
+
+**Risk:** `read`
+
+```ts
+await corsair.quire.api.reminders.listByTaskById({ projectId: 'my_project', taskId: 42, limit: '100' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | ID of the project the task belongs to. |
+| `taskId` | `number` | Yes | ID of the task, an integer unique within its project. |
+| `limit` | `string` | No | (Optional) Page size, 1..1000. Omit it to return every reminder in one bare array, which is the default; pass `no` to ask for that explicitly. With `?limit=N`, the **last** item of the response carries an extra `cursor` field when more reminders remain; pass it back as `?cursor=` for the next page. The last page carries none, which is how you know you are done. Nothing carries one in an unpaginated response. |
+| `cursor` | `string` | No | (Optional) Resume after this item. Pass the `cursor` of the last item of the previous page, verbatim. Reminders are ordered by `oid`. That order is stable, but it is **not** chronological — do not read it as oldest-first, and sort by the field you care about after fetching. |
+| `timing` | `standalone \| anchored` | No | (Optional) Lists only the reminders that fire: - `standalone`: at their own `when` — those with no task, or on a task with neither a start nor a due date. - `anchored`: from their task's due date, or its start date if it has no due date. Their `when` is omitted. Omit it to list both. `?timing=standalone&status=active` lists the reminders still to fire at a time of their own, e.g. to sync them to a calendar. |
+| `status` | `active \| all` | No | (Optional) Which reminders to list: - `active`: only those with a notification still to come — not one whose notifications are all past, nor one on a completed or archived task. - `all` (default): every reminder. A page still holds `limit` reminders while that many remain. |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  oid?: string | null,
+  task?: {
+    url?: string | null,
+    id?: number | null,
+    name?: string | null,
+    oid?: string | null
+  } | null,
+  when?: string | null,
+  recurrence?: {
+    seriesId?: string | null,
+    freq?: string | null,
+    interval?: number | null,
+    byweekday?: number[] | null,
+    byweekno?: number | null,
+    bydayno?: number | null,
+    bymonth?: number | null,
+    dupsubtasks?: boolean | null,
+    sincelatest?: boolean | null,
+    until?: string | null
+  } | null,
+  leads?: {
+    minutes?: number | null,
+    days?: number | null,
+    at?: string | null
+  }[] | null,
+  nameText?: string | null,
+  nameHtml?: string | null,
+  name?: string | null,
+  partner?: {
+    color?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null,
+  members?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  }[] | null,
+  owner?: {
+    type?: string | null,
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null,
+  url?: string | null,
+  createdAt?: string | null,
+  createdBy?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null
+}[] | {
+  success: true,
+  status: number,
+  body?: any,
+  responseUnrecognized?: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`reminders.update`
+
+Updates the reminder with the given OID. Only `when`, `recurrence`, `leads` and `name` can be changed. What the reminder belongs to, the task it is attached to, its `members` and its `partner` are all fixed when it is created — recreate the reminder to change any of them.
+
+**Risk:** `write`
+
+```ts
+await corsair.quire.api.reminders.update({ oid: 'YxjapXXRCOYxoaiCT4tT3OQm', when: '2027-03-20T18:30:00.000Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `oid` | `string` | Yes | OID of the reminder to update. |
+| `return` | `full \| compact` | No | (Optional) Response shape: - `full` (default): the full reminder record. - `compact`: the OID only (`{"oid": "…"}`). Saves payload, tokens, and a server-side reload + render, so prefer it when you only need the OID to chain follow-up calls. Any other value returns `400 Bad Request`. |
+| `when` | `string \| null` | No | (Optional) When this reminder fires (UTC, ISO 8601). Rejected with `400` on a reminder whose task has a start or due date — it fires from the task's schedule, so a `when` of its own would be ignored — and also when set to null on one that has no other time to fire from. |
+| `recurrence` | `object` | No | — |
+| `leads` | `object[]` | No | (Optional) When to notify before the fire time, one notification each. Replaces the current list. Each entry is an object naming exactly one of `minutes` (an absolute offset) and `days` (calendar days, so a lead spanning a daylight-saving transition keeps its wall-clock time), the latter taking an optional `at` clock. Neither may be negative — a lead counts back from the fire time, and nothing fires after it — nor exceed 10,000 days ahead of it, and there may be at most 30 of them. |
+| `name` | `string \| null` | No | (Optional) Text to show instead of the default message. Pass null to fall back to the default. Only inline Markdown applies: `bold`, `*italic*`, `~~strikethrough~~`, `` `code` `` and links; anything else, such as a list or a heading, stays literal text. At most 1,280 characters, not counting the markup (`400` otherwise). |
+
+<AccordionGroup>
+<Accordion title="recurrence full type">
+
+```text
+{
+  freq?: daily | weekly | monthly | yearly,
+  interval?: number,
+  byweekday?: number[],
+  byweekno?: number,
+  bydayno?: number,
+  bymonth?: number,
+  dupsubtasks?: boolean,
+  sincelatest?: boolean,
+  until?: string
+}
+```
+</Accordion>
+
+<Accordion title="leads full type">
+
+```text
+{
+  minutes?: number,
+  days?: number,
+  at?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  oid?: string | null,
+  task?: {
+    url?: string | null,
+    id?: number | null,
+    name?: string | null,
+    oid?: string | null
+  } | null,
+  when?: string | null,
+  recurrence?: {
+    seriesId?: string | null,
+    freq?: string | null,
+    interval?: number | null,
+    byweekday?: number[] | null,
+    byweekno?: number | null,
+    bydayno?: number | null,
+    bymonth?: number | null,
+    dupsubtasks?: boolean | null,
+    sincelatest?: boolean | null,
+    until?: string | null
+  } | null,
+  leads?: {
+    minutes?: number | null,
+    days?: number | null,
+    at?: string | null
+  }[] | null,
+  nameText?: string | null,
+  nameHtml?: string | null,
+  name?: string | null,
+  partner?: {
+    color?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null,
+  members?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  }[] | null,
+  owner?: {
+    type?: string | null,
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null,
+  url?: string | null,
+  createdAt?: string | null,
+  createdBy?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any,
+  responseUnrecognized?: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

@@ -1,0 +1,381 @@
+---
+title: "Quire API: Organizations"
+sidebarTitle: "Organizations"
+description: "Quire API reference for Organizations: 5 `quire.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Quire API reference](/plugins/quire/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`organizations.get`
+
+Returns the complete organization record for the given OID.
+
+**Risk:** `read`
+
+```ts
+await corsair.quire.api.organizations.get({ oid: 'YxjapXXRCOYxoaiCT4tT3OQm' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `oid` | `string` | Yes | Organization OID. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  url?: string | null,
+  email?: string | null,
+  nameText?: string | null,
+  nameHtml?: string | null,
+  name?: string | null,
+  id?: string | null,
+  website?: string | null,
+  description?: string | null,
+  descriptionHtml?: string | null,
+  descriptionText?: string | null,
+  image?: string | null,
+  iconColor?: string | null,
+  oid?: string | null,
+  subscription?: {
+    due?: string | null,
+    expired?: boolean | null,
+    plan?: string | null
+  } | null,
+  editedAt?: string | null,
+  followers?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  }[] | null,
+  createdAt?: string | null,
+  createdBy?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any,
+  responseUnrecognized?: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getById
+
+`organizations.getById`
+
+Returns the complete organization record for the given ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.quire.api.organizations.getById({ id: 'my_org' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Organization ID. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  url?: string | null,
+  email?: string | null,
+  nameText?: string | null,
+  nameHtml?: string | null,
+  name?: string | null,
+  id?: string | null,
+  website?: string | null,
+  description?: string | null,
+  descriptionHtml?: string | null,
+  descriptionText?: string | null,
+  image?: string | null,
+  iconColor?: string | null,
+  oid?: string | null,
+  subscription?: {
+    due?: string | null,
+    expired?: boolean | null,
+    plan?: string | null
+  } | null,
+  editedAt?: string | null,
+  followers?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  }[] | null,
+  createdAt?: string | null,
+  createdBy?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any,
+  responseUnrecognized?: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`organizations.list`
+
+Returns organization records that the current user can authorize for this application, or already has authorized.
+
+**Risk:** `read`
+
+```ts
+await corsair.quire.api.organizations.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  url?: string | null,
+  email?: string | null,
+  nameText?: string | null,
+  nameHtml?: string | null,
+  name?: string | null,
+  id?: string | null,
+  website?: string | null,
+  description?: string | null,
+  descriptionHtml?: string | null,
+  descriptionText?: string | null,
+  image?: string | null,
+  iconColor?: string | null,
+  oid?: string | null,
+  editedAt?: string | null,
+  followers?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  }[] | null,
+  createdAt?: string | null,
+  createdBy?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null
+}[] | {
+  success: true,
+  status: number,
+  body?: any,
+  responseUnrecognized?: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`organizations.update`
+
+Updates an existing organization and returns the complete updated record. Omitted body fields are left unchanged. Who may change what: `name` and `description` need an admin of the organization, and an app with the *Manage profiles* permission. `followers`, `addFollowers` and `removeFollowers` need edit access to the organization itself (being a member of one of its projects isn't enough), and an app with the *Manage tasks* permission — even for only `"me"`: unlike a project, an organization can't be followed with read access. A body mixing them needs the rights of each; otherwise `403`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.quire.api.organizations.update({ oid: 'YxjapXXRCOYxoaiCT4tT3OQm', description: '**Great** organization to start with.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `oid` | `string` | Yes | Organization OID. |
+| `return` | `full \| compact` | No | (Optional) Response shape: `full` (default) for the full organization record, or `compact` for just `{"oid": …, "id": …}`. Any other value returns `400 Bad Request`. |
+| `description` | `string` | No | (Optional) New description for this organization (Markdown supported). An embedded `data:` image is rejected — upload the image as an attachment instead. Needs an admin of the organization. |
+| `followers` | `string[]` | No | (Optional) Followers to replace the current followers of this organization (OID, ID, or email). This replaces all existing followers. To modify incrementally, use `addFollowers` or `removeFollowers`. Accepts the same special values as `addFollowers`: `"me"` (the current user) and `"app"` / `"app\|team"` / `"app\|team\|channel"` / `"app\|/path"` (the application). Needs edit access to the organization, even for only `"me"`: unlike a project, an organization can't be followed with read access. |
+| `addFollowers` | `string[]` | No | (Optional) Followers to add to this organization (OID, ID, or email). Special values: - "me": the current user follows the organization - "app": the application follows (receives notifications) App follower syntax: - `app\|team` or `app\|team\|channel` - `app\|/path` → appended to the hook URL when invoking the registered hook. Example: hook `https://super.app/hooks/standard` + follower `app\|/soc1/33456/a7` → `https://super.app/hooks/standard/soc1/33456/a7` Needs edit access to the organization, even for only `"me"`: unlike a project, an organization can't be followed with read access. |
+| `removeFollowers` | `string[]` | No | (Optional) Followers to remove from this organization (OID, ID, or email). Accepts the same special values as `addFollowers`: `"me"` (the current user) and `"app"` / `"app\|team"` / `"app\|team\|channel"` / `"app\|/path"` (the application). Needs edit access to the organization, even for only `"me"`: unlike a project, an organization can't be followed with read access. |
+| `name` | `string` | No | (Optional) New display name for this organization (Markdown supported). Needs an admin of the organization. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  url?: string | null,
+  email?: string | null,
+  nameText?: string | null,
+  nameHtml?: string | null,
+  name?: string | null,
+  id?: string | null,
+  website?: string | null,
+  description?: string | null,
+  descriptionHtml?: string | null,
+  descriptionText?: string | null,
+  image?: string | null,
+  iconColor?: string | null,
+  oid?: string | null,
+  editedAt?: string | null,
+  followers?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  }[] | null,
+  createdAt?: string | null,
+  createdBy?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any,
+  responseUnrecognized?: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateById
+
+`organizations.updateById`
+
+Updates an existing organization and returns the complete updated record. Omitted body fields are left unchanged. Who may change what: `name` and `description` need an admin of the organization, and an app with the *Manage profiles* permission. `followers`, `addFollowers` and `removeFollowers` need edit access to the organization itself (being a member of one of its projects isn't enough), and an app with the *Manage tasks* permission — even for only `"me"`: unlike a project, an organization can't be followed with read access. A body mixing them needs the rights of each; otherwise `403`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.quire.api.organizations.updateById({ id: 'my_org', description: '**Great** organization to start with.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Organization ID. |
+| `return` | `full \| compact` | No | (Optional) Response shape: `full` (default) for the full organization record, or `compact` for just `{"oid": …, "id": …}`. Any other value returns `400 Bad Request`. |
+| `description` | `string` | No | (Optional) New description for this organization (Markdown supported). An embedded `data:` image is rejected — upload the image as an attachment instead. Needs an admin of the organization. |
+| `followers` | `string[]` | No | (Optional) Followers to replace the current followers of this organization (OID, ID, or email). This replaces all existing followers. To modify incrementally, use `addFollowers` or `removeFollowers`. Accepts the same special values as `addFollowers`: `"me"` (the current user) and `"app"` / `"app\|team"` / `"app\|team\|channel"` / `"app\|/path"` (the application). Needs edit access to the organization, even for only `"me"`: unlike a project, an organization can't be followed with read access. |
+| `addFollowers` | `string[]` | No | (Optional) Followers to add to this organization (OID, ID, or email). Special values: - "me": the current user follows the organization - "app": the application follows (receives notifications) App follower syntax: - `app\|team` or `app\|team\|channel` - `app\|/path` → appended to the hook URL when invoking the registered hook. Example: hook `https://super.app/hooks/standard` + follower `app\|/soc1/33456/a7` → `https://super.app/hooks/standard/soc1/33456/a7` Needs edit access to the organization, even for only `"me"`: unlike a project, an organization can't be followed with read access. |
+| `removeFollowers` | `string[]` | No | (Optional) Followers to remove from this organization (OID, ID, or email). Accepts the same special values as `addFollowers`: `"me"` (the current user) and `"app"` / `"app\|team"` / `"app\|team\|channel"` / `"app\|/path"` (the application). Needs edit access to the organization, even for only `"me"`: unlike a project, an organization can't be followed with read access. |
+| `name` | `string` | No | (Optional) New display name for this organization (Markdown supported). Needs an admin of the organization. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  url?: string | null,
+  email?: string | null,
+  nameText?: string | null,
+  nameHtml?: string | null,
+  name?: string | null,
+  id?: string | null,
+  website?: string | null,
+  description?: string | null,
+  descriptionHtml?: string | null,
+  descriptionText?: string | null,
+  image?: string | null,
+  iconColor?: string | null,
+  oid?: string | null,
+  editedAt?: string | null,
+  followers?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  }[] | null,
+  createdAt?: string | null,
+  createdBy?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any,
+  responseUnrecognized?: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

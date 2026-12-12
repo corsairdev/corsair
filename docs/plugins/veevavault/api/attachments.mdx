@@ -1,0 +1,338 @@
+---
+title: "Veeva Vault API: Attachments"
+sidebarTitle: "Attachments"
+description: "Veeva Vault API reference for Attachments: 7 `veevavault.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Veeva Vault API reference](/plugins/veevavault/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`attachments.create`
+
+Create Document Attachment.
+
+**Risk:** `write`
+
+```ts
+await corsair.veevavault.api.attachments.create({
+	doc_id: 42,
+	file: { base64: 'UGxhbm5pbmcgbm90ZXMK', filename: 'agenda.txt', contentType: 'text/plain' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `doc_id` | `number` | Yes | — |
+| `file` | `string \| object \| custom` | Yes | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+| `description` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `responseStatus` | `string \| null` | No | — |
+| `data` | `any \| null` | No | — |
+| `responseDetails` | `object \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+| `status` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="responseDetails full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`attachments.delete`
+
+Delete Single Document Attachment.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.veevavault.api.attachments.delete({ doc_id: 42, attachment_id: 3 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `doc_id` | `number` | Yes | — |
+| `attachment_id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `responseStatus` | `string \| null` | No | — |
+| `data` | `any \| null` | No | — |
+| `responseDetails` | `object \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+| `status` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="responseDetails full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## download
+
+`attachments.download`
+
+Download Document Attachment. Returns up to 25 MiB of file content.
+
+**Risk:** `read`
+
+```ts
+await corsair.veevavault.api.attachments.download({ doc_id: 42, attachment_id: 3 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `doc_id` | `number` | Yes | — |
+| `attachment_id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## get
+
+`attachments.get`
+
+Retrieve Document Attachment Metadata.
+
+**Risk:** `read`
+
+```ts
+await corsair.veevavault.api.attachments.get({ doc_id: 42, attachment_id: 3 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `doc_id` | `number` | Yes | — |
+| `attachment_id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `responseStatus` | `string \| null` | No | — |
+| `data` | `any \| null` | No | — |
+| `responseDetails` | `object \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+| `status` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="responseDetails full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`attachments.list`
+
+Retrieve Document Attachments.
+
+**Risk:** `read`
+
+```ts
+await corsair.veevavault.api.attachments.list({ doc_id: 42 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `doc_id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `responseStatus` | `string \| null` | No | — |
+| `data` | `any \| null` | No | — |
+| `responseDetails` | `object \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+| `status` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="responseDetails full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listForVersion
+
+`attachments.listForVersion`
+
+Retrieve Document Version Attachments.
+
+**Risk:** `read`
+
+```ts
+await corsair.veevavault.api.attachments.listForVersion({ doc_id: 42, major_version: 1, minor_version: 0 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `doc_id` | `number` | Yes | — |
+| `major_version` | `number` | Yes | — |
+| `minor_version` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `responseStatus` | `string \| null` | No | — |
+| `data` | `any \| null` | No | — |
+| `responseDetails` | `object \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+| `status` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="responseDetails full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`attachments.update`
+
+Update Document Attachment Description.
+
+**Risk:** `write`
+
+```ts
+await corsair.veevavault.api.attachments.update({ doc_id: 42, attachment_id: 3, description: 'Signed copy' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `doc_id` | `number` | Yes | — |
+| `attachment_id` | `number` | Yes | — |
+| `description` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `responseStatus` | `string \| null` | No | — |
+| `data` | `any \| null` | No | — |
+| `responseDetails` | `object \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+| `status` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="responseDetails full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

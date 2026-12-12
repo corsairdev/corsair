@@ -1,0 +1,2105 @@
+{
+  "id": "luma",
+  "displayName": "Luma",
+  "description": "Manage events, guests, ticket types, and calendar subscriptions.",
+  "npmPackageName": "@corsair-dev/luma",
+  "authTypes": ["api_key"],
+  "counts": {
+    "api": 73,
+    "webhooks": 11,
+    "db": 0
+  },
+  "docsUrl": "https://docs.luma.com/reference/getting-started-with-your-api",
+  "category": "marketing",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": [
+        "api_key",
+        "webhook_signature",
+        "webhook_route",
+        "calendar_id"
+      ]
+    }
+  ],
+  "api": [
+    {
+      "path": "luma.api.admins.add",
+      "shortPath": "admins.add",
+      "description": "Add admins to the calendar.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "calendarId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ emails: string[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ entries?: { id?: string | null, name?: string | null | null, avatar_url?: string | null, email?: string | null, first_name?: string | null | null, last_name?: string | null | null }[] | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "luma.api.admins.list",
+      "shortPath": "admins.list",
+      "description": "List all admins for the calendar.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "calendarId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ entries?: { id?: string | null, name?: string | null | null, avatar_url?: string | null, email?: string | null, first_name?: string | null | null, last_name?: string | null | null }[] | null, has_more?: boolean | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "luma.api.apiKeys.getSelf",
+      "shortPath": "apiKeys.getSelf",
+      "description": "Get the API key making the request: what it can access, the calendar this request acts on, and who its requests act as.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "calendarId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | null, name?: string | null | null, scope?: { type?: string | null, calendar?: { id?: string | null, name?: string | null, is_personal?: boolean | null } | null } | { type?: string | null, organization?: { id?: string | null, name?: string | null } | null } | null, calendar?: { id?: string | null, name?: string | null, is_personal?: boolean | null } | null | null, acting_user?: { id?: string | null, name?: string | null | null, avatar_url?: string | null } | null | null, created_at?: string | null, last_used_at?: string | null | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "luma.api.blasts.create",
+      "shortPath": "blasts.create",
+      "description": "Email a message to an event's guests now, or at `scheduled_for`.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "calendarId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ event_id: string, recipient_groups?: { status: approved | checked_in | pending_approval | waitlist | invited, event_ticket_type_id?: string | null }[], scheduled_for?: string, subject?: string | null, content_md: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | null, event_id?: string | null, subject?: string | null | null, content_md?: string | null, status?: string | null, scheduled_for?: string | null, sent_at?: string | null | null, recipient_groups?: { status?: string | null, event_ticket_type_id?: string | null | null }[] | null, recipient_count?: number | null, email_open_count?: number | null, sender?: { type?: string | null, name?: string | null | null } | null, can_edit?: boolean | null, can_reschedule?: boolean | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "luma.api.blasts.delete",
+      "shortPath": "blasts.delete",
+      "description": "Delete Blast in Luma.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "calendarId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ blast_id: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{} | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "luma.api.blasts.get",
+      "shortPath": "blasts.get",
+      "description": "Get Blast in Luma.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "calendarId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "blast_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | null, event_id?: string | null, subject?: string | null | null, content_md?: string | null, status?: string | null, scheduled_for?: string | null, sent_at?: string | null | null, recipient_groups?: { status?: string | null, event_ticket_type_id?: string | null | null }[] | null, recipient_count?: number | null, email_open_count?: number | null, sender?: { type?: string | null, name?: string | null | null } | null, can_edit?: boolean | null, can_reschedule?: boolean | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "luma.api.blasts.list",
+      "shortPath": "blasts.list",
+      "description": "List the blasts (emails to guests) on an event, newest first.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "calendarId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "event_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ entries?: { id?: string | null, event_id?: string | null, subject?: string | null | null, content_md?: string | null, status?: string | null, scheduled_for?: string | null, sent_at?: string | null | null, recipient_groups?: { status?: any | null, event_ticket_type_id?: any | null }[] | null, recipient_count?: number | null, email_open_count?: number | null, sender?: { type?: string | null, name?: string | null | null } | null, can_edit?: boolean | null, can_reschedule?: boolean | null }[] | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "luma.api.blasts.update",
+      "shortPath": "blasts.update",
+      "description": "Update Blast in Luma.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "calendarId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ blast_id: string, recipient_groups?: { status: approved | checked_in | pending_approval | waitlist | invited, event_ticket_type_id?: string | null }[], scheduled_for?: string, subject?: string | null, content_md?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | null, event_id?: string | null, subject?: string | null | null, content_md?: string | null, status?: string | null, scheduled_for?: string | null, sent_at?: string | null | null, recipient_groups?: { status?: string | null, event_ticket_type_id?: string | null | null }[] | null, recipient_count?: number | null, email_open_count?: number | null, sender?: { type?: string | null, name?: string | null | null } | null, can_edit?: boolean | null, can_reschedule?: boolean | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "luma.api.calendarCoupons.create",
+      "shortPath": "calendarCoupons.create",
+      "description": "Create a coupon that can be applied to any event that is managed by the calendar.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "calendarId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ code: string, remaining_count?: number, valid_start_at?: string | null, valid_end_at?: string | null, discount: { discount_type: percent, percent_off: number } | { discount_type: amount, cents_off: number, currency: solana_sol | solana_usdc | aed | afn | all | amd | ang | aoa | ars | aud | awg | azn | bam | bbd | bdt | bgn | bhd | bif | bmd | bnd | bob | brl | bsd | bwp | byn | bzd | cad | cdf | chf | clp | cny | cop | crc | cve | czk | djf | dkk | dop | dzd | egp | etb | eur | fjd | fkp | gbp | gel | ghs | gip | gmd | gnf | gtq | gyd | hkd | hnl | htg | huf | idr | ils | inr | isk | jmd | jod | jpy | kes | kgs | khr | kmf | krw | kwd | kyd | kzt | lak | lbp | lkr | lrd | lsl | mad | mdl | mga | mkd | mmk | mnt | mop | mur | mvr | mwk | mxn | myr | mzn | nad | ngn | nio | nok | npr | nzd | omr | pab | pen | pgk | php | pkr | pln | pyg | qar | ron | rsd | rub | rwf | sar | sbd | scr | sek | sgd | shp | sle | sos | srd | std | szl | thb | tjs | tnd | top | try | ttd | twd | tzs | uah | ugx | usd | uyu | uzs | vnd | vuv | wst | xaf | xcd | xof | xpf | yer | zar | zmw } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | null, code?: string | null, remaining_count?: number | null, valid_start_at?: string | null | null, valid_end_at?: string | null | null, percent_off?: number | null | null, cents_off?: number | null | null, currency?: string | null | null, event_ticket_type_id?: string | null | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "luma.api.calendarCoupons.list",
+      "shortPath": "calendarCoupons.list",
+      "description": "List all coupons that have been created for a calendar.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "calendarId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "pagination_cursor",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "pagination_limit",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ entries?: { id?: string | null, code?: string | null, remaining_count?: number | null, valid_start_at?: string | null | null, valid_end_at?: string | null | null, percent_off?: number | null | null, cents_off?: number | null | null, currency?: string | null | null, event_ticket_type_id?: string | null | null }[] | null, has_more?: boolean | null, next_cursor?: string | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "luma.api.calendarCoupons.update",
+      "shortPath": "calendarCoupons.update",
+      "description": "Update Coupon in Luma.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "calendarId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ code: string, remaining_count?: number, valid_start_at?: string | null, valid_end_at?: string | null }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{} | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "luma.api.calendarEvents.add",
+      "shortPath": "calendarEvents.add",
+      "description": "Add or submit an existing event (on Luma or on an external platform) to the Luma calendar.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "calendarId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ platform: external, submission_mode?: auto | pending, url: string, name: string, start_at: string, duration_interval: string, timezone: string, geo_address_json?: { type: manual, address: string } | { type: google, place_id: string, description?: string | null } | { type: lookup, query: string, description?: string | null } | null, host?: string | null } | { platform: luma, submission_mode?: auto | pending, event_id?: string, event_api_id?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | null, status?: string | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "luma.api.calendarEvents.approve",
+      "shortPath": "calendarEvents.approve",
+      "description": "Approve a pending event submission on your calendar.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "calendarId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ calendar_event_id: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{} | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "luma.api.calendarEvents.list",
+      "shortPath": "calendarEvents.list",
+      "description": "Every event and API key on Luma is managed by a [Luma Calendar](https://help.luma.com/p/luma-calendar-overview).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "calendarId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "before",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "after",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "pagination_cursor",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "pagination_limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "platforms",
+            "optional": true,
+            "type": "(luma | external)[]"
+          },
+          {
+            "key": "sort_column",
+            "optional": true,
+            "type": "start_at"
+          },
+          {
+            "key": "sort_direction",
+            "optional": true,
+            "type": "asc | desc | asc nulls last | desc nulls last"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "approved | pending"
+          },
+          {
+            "key": "access",
+            "optional": true,
+            "type": "(manage | view)[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ entries?: { tags?: any[] | null, submitted_by?: any | null }[] | null, has_more?: boolean | null, next_cursor?: string | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "luma.api.calendarEvents.lookup",
+      "shortPath": "calendarEvents.lookup",
+      "description": "See if an event already exists on the calendar.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "calendarId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "platform",
+            "optional": true,
+            "type": "external | luma"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "event_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "event_api_id",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ event?: { id?: string | null, status?: string | null, submitted_by?: { id?: any | null, name?: any | null, avatar_url?: any | null, email?: any | null, first_name?: any | null, last_name?: any | null } | null | null } | null | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "luma.api.calendarEvents.reject",
+      "shortPath": "calendarEvents.reject",
+      "description": "Reject a pending event submission on your calendar.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "calendarId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ calendar_event_id: string, message?: string, notify_submitter?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{} | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "luma.api.calendars.get",
+      "shortPath": "calendars.get",
+      "description": "Get information about the calendar.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "calendarId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | null, launch_status?: string | null, tint_color?: string | null | null, name?: string | null, slug?: string | null | null, avatar_url?: string | null | null, url?: string | null, description?: string | null | null, social_image_url?: string | null | null, cover_image_url?: string | null | null, is_personal?: boolean | null, location?: { city?: string | null, region?: string | null | null, country?: string | null | null, country_code?: string | null | null, timezone?: string | null } | null | null, coordinate?: { longitude?: number | null, latitude?: number | null } | null | null, instagram_handle?: string | null | null, twitter_handle?: string | null | null, youtube_handle?: string | null | null, tiktok_handle?: string | null | null, linkedin_handle?: string | null | null, website?: string | null | null, event_defaults?: { visibility?: string | null, show_guest_list?: boolean | null, feedback_email?: { enabled?: boolean | null } | null } | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "luma.api.calendars.update",
+      "shortPath": "calendars.update",
+      "description": "Update a calendar's settings.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "calendarId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ calendar_id: string, name?: string, launch_status?: launched | coming-soon | archived, slug?: string, description?: string, avatar_url?: string, tint_color?: string, website?: string | null, instagram_handle?: string | null, twitter_handle?: string | null, youtube_handle?: string | null, tiktok_handle?: string | null, linkedin_handle?: string | null, location?: { type: google, place_id: string } | { type: lookup, query: string } | null, event_defaults?: { visibility?: public | members-only | private, show_guest_list?: boolean, feedback_email?: { enabled: boolean } } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | null, launch_status?: string | null, tint_color?: string | null | null, name?: string | null, slug?: string | null | null, avatar_url?: string | null | null, url?: string | null, description?: string | null | null, social_image_url?: string | null | null, cover_image_url?: string | null | null, is_personal?: boolean | null, location?: { city?: string | null, region?: string | null | null, country?: string | null | null, country_code?: string | null | null, timezone?: string | null } | null | null, coordinate?: { longitude?: number | null, latitude?: number | null } | null | null, instagram_handle?: string | null | null, twitter_handle?: string | null | null, youtube_handle?: string | null | null, tiktok_handle?: string | null | null, linkedin_handle?: string | null | null, website?: string | null | null, event_defaults?: { visibility?: string | null, show_guest_list?: boolean | null, feedback_email?: { enabled?: boolean | null } | null } | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "luma.api.contacts.block",
+      "shortPath": "contacts.block",
+      "description": "Block a contact so they can’t follow your calendar or join its events.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "calendarId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ contact_id?: string, email?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{} | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "luma.api.contacts.import",
+      "shortPath": "contacts.import",
+      "description": "Import contacts to your calendar to easily invite them to events and send them newsletters.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "calendarId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ contacts: { email: string, name?: string | null }[], tags?: string[] | null }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{} | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "luma.api.contacts.list",
+      "shortPath": "contacts.list",
+      "description": "List Contacts in Luma.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "calendarId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "calendar_membership_tier_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "membership_status",
+            "optional": true,
+            "type": "approved | pending | approved-pending-payment | declined | null"
+          },
+          {
+            "key": "pagination_cursor",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "pagination_limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "sort_column",
+            "optional": true,
+            "type": "created_at | event_checked_in_count | event_approved_count | name | revenue_usd_cents"
+          },
+          {
+            "key": "sort_direction",
+            "optional": true,
+            "type": "asc | desc | asc nulls last | desc nulls last"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ entries?: { id?: string | null, user_id?: string | null, created_at?: string | null, event_approved_count?: number | null, event_checked_in_count?: number | null, revenue_usd_cents?: number | null, tags?: { id?: any | null, name?: any | null }[] | null, membership?: { status?: any | null, calendar_membership_tier_id?: any | null, registration_answers?: any | null } | null | null, name?: string | null | null, avatar_url?: string | null, email?: string | null, first_name?: string | null | null, last_name?: string | null | null }[] | null, has_more?: boolean | null, next_cursor?: string | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "luma.api.contacts.remove",
+      "shortPath": "contacts.remove",
+      "description": "Remove a contact from your calendar.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "calendarId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ contact_id?: string, email?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{} | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "luma.api.contacts.restore",
+      "shortPath": "contacts.restore",
+      "description": "Restore a blocked or removed contact, returning them to your active contacts.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "calendarId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ contact_id?: string, email?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{} | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "luma.api.contactTags.apply",
+      "shortPath": "contactTags.apply",
+      "description": "Apply a tag to existing calendar contacts.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "calendarId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ tag: string, user_ids?: string[], emails?: string[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ applied_count?: number | null, skipped_count?: number | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "luma.api.contactTags.create",
+      "shortPath": "contactTags.create",
+      "description": "Create Contact Tag in Luma.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "calendarId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string, color?: cranberry | barney | red | green | blue | purple | yellow | orange | null }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "luma.api.contactTags.delete",
+      "shortPath": "contactTags.delete",
+      "description": "Delete Contact Tag in Luma.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "calendarId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ tag_id: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{} | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "luma.api.contactTags.list",
+      "shortPath": "contactTags.list",
+      "description": "List Contact Tags in Luma.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "calendarId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ entries?: { id?: string | null, name?: string | null, color?: string | null }[] | null, has_more?: boolean | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "luma.api.contactTags.unapply",
+      "shortPath": "contactTags.unapply",
+      "description": "Unapply a tag from calendar contacts.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "calendarId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ tag: string, user_ids?: string[], emails?: string[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ removed_count?: number | null, skipped_count?: number | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "luma.api.contactTags.update",
+      "shortPath": "contactTags.update",
+      "description": "Update Contact Tag in Luma.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "calendarId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ tag_id: string, name?: string, color?: cranberry | barney | red | green | blue | purple | yellow | orange }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{} | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "luma.api.coupons.create",
+      "shortPath": "coupons.create",
+      "description": "Create a coupon that can be applied when a guest is registering for an event.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "calendarId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ code: string, remaining_count?: number, valid_start_at?: string | null, valid_end_at?: string | null, discount: { discount_type: percent, percent_off: number } | { discount_type: amount, cents_off: number, currency: solana_sol | solana_usdc | aed | afn | all | amd | ang | aoa | ars | aud | awg | azn | bam | bbd | bdt | bgn | bhd | bif | bmd | bnd | bob | brl | bsd | bwp | byn | bzd | cad | cdf | chf | clp | cny | cop | crc | cve | czk | djf | dkk | dop | dzd | egp | etb | eur | fjd | fkp | gbp | gel | ghs | gip | gmd | gnf | gtq | gyd | hkd | hnl | htg | huf | idr | ils | inr | isk | jmd | jod | jpy | kes | kgs | khr | kmf | krw | kwd | kyd | kzt | lak | lbp | lkr | lrd | lsl | mad | mdl | mga | mkd | mmk | mnt | mop | mur | mvr | mwk | mxn | myr | mzn | nad | ngn | nio | nok | npr | nzd | omr | pab | pen | pgk | php | pkr | pln | pyg | qar | ron | rsd | rub | rwf | sar | sbd | scr | sek | sgd | shp | sle | sos | srd | std | szl | thb | tjs | tnd | top | try | ttd | twd | tzs | uah | ugx | usd | uyu | uzs | vnd | vuv | wst | xaf | xcd | xof | xpf | yer | zar | zmw }, event_id: string, event_ticket_type_id?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | null, code?: string | null, remaining_count?: number | null, valid_start_at?: string | null | null, valid_end_at?: string | null | null, percent_off?: number | null | null, cents_off?: number | null | null, currency?: string | null | null, event_ticket_type_id?: string | null | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "luma.api.coupons.list",
+      "shortPath": "coupons.list",
+      "description": "List all coupons that have been created for an event.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "calendarId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "event_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "pagination_cursor",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "pagination_limit",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ entries?: { id?: string | null, code?: string | null, remaining_count?: number | null, valid_start_at?: string | null | null, valid_end_at?: string | null | null, percent_off?: number | null | null, cents_off?: number | null | null, currency?: string | null | null, event_ticket_type_id?: string | null | null }[] | null, has_more?: boolean | null, next_cursor?: string | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "luma.api.coupons.update",
+      "shortPath": "coupons.update",
+      "description": "Update Coupon in Luma.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "calendarId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ event_id: string, code: string, remaining_count?: number, valid_start_at?: string | null, valid_end_at?: string | null }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{} | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "luma.api.entities.lookup",
+      "shortPath": "entities.lookup",
+      "description": "Look up an event or calendar by its slug, Luma URL, or permanent public path such as `event/evt-...`, `e/evt-...`, or `calendar/cal-...`.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "calendarId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "slug",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ entity?: { type?: string | null, calendar?: { id?: any | null, name?: any | null, slug?: any | null, avatar_url?: any | null } | null } | { type?: string | null, event?: { id?: any | null, name?: any | null, slug?: any | null, cover_url?: any | null, start_at?: any | null, end_at?: any | null } | null } | null | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "luma.api.events.cancel",
+      "shortPath": "events.cancel",
+      "description": "Permanently cancel an event, notify guests, and refund paid guests when requested.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "calendarId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ event_id: string, should_refund?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{} | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "luma.api.events.create",
+      "shortPath": "events.create",
+      "description": "Events created with a team calendar or organization API key have no host, so no one hosting the event gets notified about registrations (guests still get their confirmations).",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "calendarId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ confirmation_email_md?: string, pending_approval_email_md?: string, declined_email_md?: string, can_register_for_multiple_tickets?: boolean, cover_url?: string, create_meeting?: zoom | google-meet, meeting_owner_email?: string, description_md?: string, end_at?: string, font?: alternate | alverata | avant-garde | beaufort | berkeley | blithe | caslon | degular | departure | factoria | futura | garamond | geist-mono | google | ivy-mode | ivy-presto | museo | neuzeit | new-spirit | poster | roc-grotesk | season | snpro | strenuous | pearl | null, geo_address_json?: { type: manual, address: string } | { type: google, place_id: string, description?: string | null } | { type: lookup, query: string, description?: string | null }, location_visibility?: public | guests-only, max_capacity?: number | null, meeting_url?: string, name: string, name_requirement?: full-name | first-last, phone_number_requirement?: optional | required | null, registration_open?: boolean, registration_questions?: ({ id: string, label: string, required: boolean, source?: { type: calendar, calendar_api_id: string, question_id: string } | null, question_type: agree-check } | { id: string, label: string, required: boolean, source?: { type: calendar, calendar_api_id: string, question_id: string } | null, question_type: company, collect_job_title?: boolean | null, job_title_label?: string | null } | { id: string, label: string, required: boolean, source?: { type: calendar, calendar_api_id: string, question_id: string } | null, question_type: github } | { id: string, label: string, required: boolean, source?: { type: calendar, calendar_api_id: string, question_id: string } | null, question_type: instagram } | { id: string, label: string, required: boolean, source?: { type: calendar, calendar_api_id: string, question_id: string } | null, question_type: linkedin } | { id: string, label: string, required: boolean, source?: { type: calendar, calendar_api_id: string, question_id: string } | null, question_type: phone-number } | { id: string, label: string, required: boolean, source?: { type: calendar, calendar_api_id: string, question_id: string } | null, question_type: select, options: string[], multiple?: boolean | null } | { id: string, label: string, required: boolean, source?: { type: calendar, calendar_api_id: string, question_id: string } | null, question_type: telegram } | { id: string, label: string, required: boolean, source?: { type: calendar, calendar_api_id: string, question_id: string } | null, question_type: text, multiline?: boolean | null } | { id: string, label: string, required: boolean, source?: { type: calendar, calendar_api_id: string, question_id: string } | null, question_type: twitter } | { id: string, label: string, required: boolean, source?: { type: calendar, calendar_api_id: string, question_id: string } | null, question_type: url } | { id: string, label: string, required: boolean, source?: { type: calendar, calendar_api_id: string, question_id: string } | null, question_type: youtube } | { id: string, label: string, required: boolean, question_type: terms, terms: { content_type: text, content_md: string, collect_signature: boolean, require_review?: boolean } | { content_type: link, url: string, collect_signature: boolean } })[], reminders_disabled?: boolean, feedback_email?: { enabled: boolean, delay?: string }, show_guest_list?: boolean, slug?: string, start_at: string, theme?: standard | cross | diamond | falling-leaves | fireworks | floral | grain-dark | grain-light | grid | bats | holiday-diwali | holiday-foliage | holiday-hanukkah | lights | holiday-pie | holiday-santa | holiday-sweater | holiday-turkey | hypnotic | ascii-dark | ascii-light | celebrate-dark | celebrate-light | clouds | impressionist | starry | aurora | rain-dark | rain-light | arcade | seaside-dark | seaside-light | glow-dark | glow-light | paper-dark | paper-light | tiles-dark | tiles-light | rothko-dark | rothko-light | riso-dark | riso-light | pegboard-dark | pegboard-light | glass-dark | glass-light | knit-dark | knit-light | denim-dark | denim-light | banknote-dark | banknote-light | blueprint-dark | blueprint-light | life | matrix | particles-bokeh | particles-champagne | plus | iridescent-dark | iridescent-light | polkadot | pool-dark | pool-light | snake | blocks | snow-dark | snow-light | space-war | sunny-shades | tamagotchi | warp | wave | zigzag, timezone: string, tint_color?: string, visibility?: public | members-only | private, waitlist_status?: disabled | enabled, ticket_types?: { name: string, require_approval?: boolean, is_hidden?: boolean, description?: string | null, valid_start_at?: string | string | null, valid_end_at?: string | string | null, max_capacity?: number | null, max_per_guest?: number | null, tint_color?: string | null, type: free | paid, cents?: number | null, currency?: string | null, is_flexible?: boolean, min_cents?: number | null }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "luma.api.events.get",
+      "shortPath": "events.get",
+      "description": "Return details about an event.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "calendarId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "event_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ platform?: string | null, meeting_url?: string | null, id?: string | null, user_id?: string | null | null, calendar_id?: string | null, start_at?: string | null, duration_interval?: string | null, end_at?: string | null, created_at?: string | null, timezone?: string | null, name?: string | null, cover_url?: string | null, url?: string | null, visibility?: string | null, location_type?: string | null, location_visibility?: string | null, waitlist_status?: string | null, registration_open?: boolean | null, require_approval?: boolean | null, spots_remaining?: number | null | null, display_price?: { amount?: number | null, currency?: string | null, is_flexible?: boolean | null } | null | null, access?: string | null, geo_address_json?: { address?: string | null, city?: string | null | null, region?: string | null | null, country?: string | null | null, city_state?: string | null | null, full_address?: string | null | null, google_maps_place_id?: string | null | null, apple_maps_place_id?: string | null | null, description?: string | null | null } | null | null, coordinate?: { longitude?: number | null, latitude?: number | null } | null | null, description?: string | null, description_md?: string | null, hosts?: { id?: string | null, name?: string | null | null, avatar_url?: string | null }[] | null } | { platform?: string | null, id?: string | null, user_id?: string | null | null, created_by_api_key_id?: string | null | null, calendar_id?: string | null, start_at?: string | null, duration_interval?: string | null, end_at?: string | null, created_at?: string | null, timezone?: string | null, name?: string | null, geo_address_json?: { address?: string | null, city?: string | null | null, region?: string | null | null, country?: string | null | null, city_state?: string | null | null, full_address?: string | null | null, google_maps_place_id?: string | null | null, apple_maps_place_id?: string | null | null, description?: string | null | null } | null | null, coordinate?: { longitude?: number | null, latitude?: number | null } | null | null, meeting_url?: string | null | null, location_type?: string | null, location_visibility?: string | null, cover_url?: string | null, registration_questions?: ({ id?: any | null, label?: any | null, required?: any | null, source?: any | null, question_type?: any | null } | { id?: any | null, label?: any | null, required?: any | null, source?: any | null, question_type?: any | null, collect_job_title?: any | null, job_title_label?: any | null } | { id?: any | null, label?: any | null, required?: any | null, source?: any | null, question_type?: any | null, options?: any | null, multiple?: any | null } | { id?: any | null, label?: any | null, required?: any | null, source?: any | null, question_type?: any | null, multiline?: any | null } | { id?: any | null, label?: any | null, required?: any | null, question_type?: any | null, terms?: any | null })[] | null, url?: string | null, visibility?: string | null, waitlist_status?: string | null, registration_open?: boolean | null, require_approval?: boolean | null, max_capacity?: number | null | null, can_register_for_multiple_tickets?: boolean | null, spots_remaining?: number | null | null, display_price?: { amount?: number | null, currency?: string | null, is_flexible?: boolean | null } | null | null, feedback_email?: { enabled?: boolean | null, delay?: string | null } | null, name_requirement?: string | null, phone_number_requirement?: string | null | null, reminders_disabled?: boolean | null, show_guest_list?: boolean | null, access?: string | null, description?: string | null, description_md?: string | null, confirmation_email_md?: string | null, pending_approval_email_md?: string | null, declined_email_md?: string | null, hosts?: { id?: string | null, email?: string | null, name?: string | null | null, first_name?: string | null | null, last_name?: string | null | null, avatar_url?: string | null }[] | null, guest_counts?: { approved?: { guests?: number | null, tickets?: number | null } | null, pending_approval?: { guests?: number | null, tickets?: number | null } | null, waitlist?: { guests?: number | null, tickets?: number | null } | null, invited?: { guests?: number | null, tickets?: number | null } | null, declined?: { guests?: number | null, tickets?: number | null } | null, checked_in?: { guests?: number | null, tickets?: number | null } | null } | null, tax_config?: { tax_percent?: number | null, tax_name?: string | null } | null | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "luma.api.events.update",
+      "shortPath": "events.update",
+      "description": "Update an event. Changes to the time or location can notify guests.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "calendarId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ event_id: string, suppress_email?: boolean, suppress_notifications?: boolean, tax_config?: { tax_percent: number, tax_name: string } | null, confirmation_email_md?: string, pending_approval_email_md?: string, declined_email_md?: string, can_register_for_multiple_tickets?: boolean, cover_url?: string, create_meeting?: zoom | google-meet, meeting_owner_email?: string, description_md?: string, end_at?: string, font?: alternate | alverata | avant-garde | beaufort | berkeley | blithe | caslon | degular | departure | factoria | futura | garamond | geist-mono | google | ivy-mode | ivy-presto | museo | neuzeit | new-spirit | poster | roc-grotesk | season | snpro | strenuous | pearl | null, geo_address_json?: { type: manual, address: string } | { type: google, place_id: string, description?: string | null } | { type: lookup, query: string, description?: string | null }, location_visibility?: public | guests-only, max_capacity?: number | null, meeting_url?: string, name?: string, name_requirement?: full-name | first-last, phone_number_requirement?: optional | required | null, registration_open?: boolean, registration_questions?: ({ id: string, label: string, required: boolean, source?: { type: calendar, calendar_api_id: string, question_id: string } | null, question_type: agree-check } | { id: string, label: string, required: boolean, source?: { type: calendar, calendar_api_id: string, question_id: string } | null, question_type: company, collect_job_title?: boolean | null, job_title_label?: string | null } | { id: string, label: string, required: boolean, source?: { type: calendar, calendar_api_id: string, question_id: string } | null, question_type: github } | { id: string, label: string, required: boolean, source?: { type: calendar, calendar_api_id: string, question_id: string } | null, question_type: instagram } | { id: string, label: string, required: boolean, source?: { type: calendar, calendar_api_id: string, question_id: string } | null, question_type: linkedin } | { id: string, label: string, required: boolean, source?: { type: calendar, calendar_api_id: string, question_id: string } | null, question_type: phone-number } | { id: string, label: string, required: boolean, source?: { type: calendar, calendar_api_id: string, question_id: string } | null, question_type: select, options: string[], multiple?: boolean | null } | { id: string, label: string, required: boolean, source?: { type: calendar, calendar_api_id: string, question_id: string } | null, question_type: telegram } | { id: string, label: string, required: boolean, source?: { type: calendar, calendar_api_id: string, question_id: string } | null, question_type: text, multiline?: boolean | null } | { id: string, label: string, required: boolean, source?: { type: calendar, calendar_api_id: string, question_id: string } | null, question_type: twitter } | { id: string, label: string, required: boolean, source?: { type: calendar, calendar_api_id: string, question_id: string } | null, question_type: url } | { id: string, label: string, required: boolean, source?: { type: calendar, calendar_api_id: string, question_id: string } | null, question_type: youtube } | { id: string, label: string, required: boolean, question_type: terms, terms: { content_type: text, content_md: string, collect_signature: boolean, require_review?: boolean } | { content_type: link, url: string, collect_signature: boolean } })[], reminders_disabled?: boolean, feedback_email?: { enabled: boolean, delay?: string }, show_guest_list?: boolean, slug?: string, start_at?: string, theme?: standard | cross | diamond | falling-leaves | fireworks | floral | grain-dark | grain-light | grid | bats | holiday-diwali | holiday-foliage | holiday-hanukkah | lights | holiday-pie | holiday-santa | holiday-sweater | holiday-turkey | hypnotic | ascii-dark | ascii-light | celebrate-dark | celebrate-light | clouds | impressionist | starry | aurora | rain-dark | rain-light | arcade | seaside-dark | seaside-light | glow-dark | glow-light | paper-dark | paper-light | tiles-dark | tiles-light | rothko-dark | rothko-light | riso-dark | riso-light | pegboard-dark | pegboard-light | glass-dark | glass-light | knit-dark | knit-light | denim-dark | denim-light | banknote-dark | banknote-light | blueprint-dark | blueprint-light | life | matrix | particles-bokeh | particles-champagne | plus | iridescent-dark | iridescent-light | polkadot | pool-dark | pool-light | snake | blocks | snow-dark | snow-light | space-war | sunny-shades | tamagotchi | warp | wave | zigzag, timezone?: string, tint_color?: string, visibility?: public | members-only | private, waitlist_status?: disabled | enabled }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{} | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "luma.api.eventTags.apply",
+      "shortPath": "eventTags.apply",
+      "description": "Apply a tag to events on the calendar, including external events.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "calendarId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ tag: string, event_ids: string[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ applied_count?: number | null, skipped_count?: number | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "luma.api.eventTags.create",
+      "shortPath": "eventTags.create",
+      "description": "Create an event tag on the calendar.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "calendarId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string, color?: cranberry | barney | red | green | blue | purple | yellow | orange | null }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "luma.api.eventTags.delete",
+      "shortPath": "eventTags.delete",
+      "description": "Delete Event Tag in Luma.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "calendarId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ tag_id: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{} | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "luma.api.eventTags.list",
+      "shortPath": "eventTags.list",
+      "description": "List Event Tags in Luma.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "calendarId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ entries?: { id?: string | null, name?: string | null, color?: string | null }[] | null, has_more?: boolean | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "luma.api.eventTags.unapply",
+      "shortPath": "eventTags.unapply",
+      "description": "Unapply a tag from events on the calendar, including external events.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "calendarId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ tag: string, event_ids: string[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ removed_count?: number | null, skipped_count?: number | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "luma.api.eventTags.update",
+      "shortPath": "eventTags.update",
+      "description": "Update Event Tag in Luma.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "calendarId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ tag_id: string, name?: string, color?: cranberry | barney | red | green | blue | purple | yellow | orange }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{} | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "luma.api.guests.add",
+      "shortPath": "guests.add",
+      "description": "Add guests to the event.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "calendarId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ event_id: string, guests: { email: string, name?: string | null, registration_answers?: { question_id: string, value: string | boolean | string[] | { company?: string | null, job_title?: string | null } }[] | null }[], ticket?: { event_ticket_type_id: string } | null, tickets?: { event_ticket_type_id: string }[] | null, approval_status?: approved | pending_approval | waitlist | null, notify_guests?: boolean | null, send_email?: boolean | null }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ skipped?: { email?: string | null }[] | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "luma.api.guests.get",
+      "shortPath": "guests.get",
+      "description": "Get detailed information for an event guest by looking them up by their ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "calendarId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "event_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | null, user_id?: string | null, user_email?: string | null, user_name?: string | null | null, user_first_name?: string | null | null, user_last_name?: string | null | null, approval_status?: string | null, invited_at?: string | null | null, joined_at?: string | null | null, registered_at?: string | null | null, registration_answers?: ({ label?: any | null, question_id?: any | null, value?: any | null, question_type?: any | null } | { label?: any | null, question_id?: any | null, job_title_label?: any | null, value?: any | null, question_type?: any | null } | { label?: any | null, question_id?: any | null, value?: any | null, question_type?: any | null, multiple?: any | null } | { label?: any | null, question_id?: any | null, value?: any | null, question_type?: any | null, multiline?: any | null })[] | null | null, utm_source?: string | null | null, attribution_params?: Record<string, string> | null | null, event_tickets?: { id?: string | null, amount?: number | null, amount_discount?: number | null, amount_tax?: number | null, currency?: string | null | null, checked_in_at?: string | null | null, event_ticket_type_id?: string | null, is_captured?: boolean | null, name?: string | null }[] | null, event_ticket_orders?: { id?: string | null, amount?: number | null, amount_discount?: number | null, amount_tax?: number | null, currency?: string | null | null, coupon_info?: { api_id?: any | null, percent_off?: any | null, cents_off?: any | null, currency?: any | null, code?: any | null } | null | null, is_captured?: boolean | null, amount_refunded?: number | null }[] | null, is_ticket_key_invalidated?: boolean | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "luma.api.guests.list",
+      "shortPath": "guests.list",
+      "description": "Get list of guests who have registered or been invited to an event.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "calendarId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "event_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "approval_status",
+            "optional": true,
+            "type": "approved | session | pending_approval | invited | declined | waitlist"
+          },
+          {
+            "key": "pagination_cursor",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "pagination_limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "sort_column",
+            "optional": true,
+            "type": "name | email | created_at | registered_at | checked_in_at"
+          },
+          {
+            "key": "sort_direction",
+            "optional": true,
+            "type": "asc | desc | asc nulls last | desc nulls last"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ entries?: { id?: string | null, user_id?: string | null, user_email?: string | null, user_name?: string | null | null, user_first_name?: string | null | null, user_last_name?: string | null | null, approval_status?: string | null, invited_at?: string | null | null, joined_at?: string | null | null, registered_at?: string | null | null, registration_answers?: any[] | null | null, utm_source?: string | null | null, attribution_params?: Record<string, any> | null | null, event_tickets?: { id?: any | null, amount?: any | null, amount_discount?: any | null, amount_tax?: any | null, currency?: any | null, checked_in_at?: any | null, event_ticket_type_id?: any | null, is_captured?: any | null, name?: any | null }[] | null }[] | null, has_more?: boolean | null, next_cursor?: string | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "luma.api.guests.sendInvites",
+      "shortPath": "guests.sendInvites",
+      "description": "Send guests an invite to an event.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "calendarId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ event_id: string, guests: { email: string, name?: string | null }[], message?: string | null }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ skipped?: { email?: string | null }[] | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "luma.api.guests.updateStatus",
+      "shortPath": "guests.updateStatus",
+      "description": "Update a guest’s status.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "calendarId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ event_id: string, guest_id: string, status: approved | declined | pending_approval | waitlist, should_refund?: boolean, notify_guest?: boolean | null, send_email?: boolean | null, message?: string | null }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{} | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "luma.api.guests.updateTickets",
+      "shortPath": "guests.updateTickets",
+      "description": "Add or remove tickets from an existing guest.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "calendarId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ event_id: string, guest_id: string, ticket_ids_to_remove?: string[], should_refund?: boolean | null, tickets_to_add?: { event_ticket_type_id: string }[], notify_guest?: boolean | null, send_email?: boolean | null }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ refunds?: { event_ticket_order_id?: string | null, amount?: number | null, currency?: string | null }[] | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "luma.api.hosts.add",
+      "shortPath": "hosts.add",
+      "description": "Add a host to an event and send a calendar invitation.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "calendarId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ event_id: string, email: string, access_level?: none | check-in | manager | null, is_visible?: boolean, name?: string, position?: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{} | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "luma.api.hosts.remove",
+      "shortPath": "hosts.remove",
+      "description": "Remove a host from an event.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "calendarId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ event_id: string, email: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{} | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "luma.api.hosts.update",
+      "shortPath": "hosts.update",
+      "description": "Update a host's permissions, visibility, or display order on an event.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "calendarId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ event_id: string, email: string, access_level?: none | check-in | manager, is_visible?: boolean, position?: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{} | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "luma.api.images.search",
+      "shortPath": "images.search",
+      "description": "Search Luma’s gallery of stock event cover images by keyword.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "calendarId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "query",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "pagination_cursor",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "pagination_limit",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ entries?: { id?: string | null, image_url?: string | null, description?: string | null | null, tags?: string[] | null, colors?: any[] | null | null }[] | null, has_more?: boolean | null, next_cursor?: string | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "luma.api.membershipMembers.add",
+      "shortPath": "membershipMembers.add",
+      "description": "Add a user to a membership tier and send its welcome email.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "calendarId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ email: string, membership_tier_id: string, registration_answers?: ({ label: string, question_id: string, value: boolean, question_type: agree-check } | { label: string, question_id: string, job_title_label?: string | null, value: { company?: string | null, job_title?: string | null }, question_type: company } | { label: string, question_id: string, value: string | null, question_type: phone-number } | { label: string, question_id: string, value: string | null, question_type: select, multiple?: false | null } | { label: string, question_id: string, value: string[] | null, question_type: select, multiple: true } | { label: string, question_id: string, value: string | true | null, question_type: terms } | { label: string, question_id: string, value: string | null, question_type: github | instagram | linkedin | telegram | text | twitter | youtube, multiline?: boolean | null } | { label: string, question_id: string, value: string | null, question_type: url })[], skip_payment?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ membership_id?: string | null, status?: string | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "luma.api.membershipMembers.updateStatus",
+      "shortPath": "membershipMembers.updateStatus",
+      "description": "Update a member's membership status.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "calendarId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ user_id: string, status: approved | declined }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{} | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "luma.api.membershipTiers.list",
+      "shortPath": "membershipTiers.list",
+      "description": "List the calendar's membership tiers, including hidden ones (see is_hidden).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "calendarId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "pagination_cursor",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "pagination_limit",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ entries?: { id?: string | null, name?: string | null, description?: string | null | null, tint_color?: string | null, access_info?: { type?: any | null, require_approval?: any | null } | { type?: any | null, amount?: any | null, currency?: any | null, require_approval?: any | null } | { type?: any | null, currency?: any | null, stripe_account_id?: any | null, stripe_product_id?: any | null, stripe_monthly_price_id?: any | null, amount_monthly?: any | null, stripe_yearly_price_id?: any | null, amount_yearly?: any | null, require_approval?: any | null } | null, is_hidden?: boolean | null, registration_questions?: any[] | null }[] | null, has_more?: boolean | null, next_cursor?: string | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "luma.api.organizationAdmins.list",
+      "shortPath": "organizationAdmins.list",
+      "description": "List all admins for the organization.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "calendarId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ entries?: { id?: string | null, name?: string | null | null, avatar_url?: string | null, email?: string | null, first_name?: string | null | null, last_name?: string | null | null, api_id?: string | null }[] | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "luma.api.organizationCalendars.create",
+      "shortPath": "organizationCalendars.create",
+      "description": "Create a new calendar within the organization.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "calendarId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string, slug?: string, description?: string, avatar_url?: string, tint_color?: string, launch_status?: launched | coming-soon | archived, website?: string | null, instagram_handle?: string | null, twitter_handle?: string | null, youtube_handle?: string | null, tiktok_handle?: string | null, linkedin_handle?: string | null, location?: { type: google, place_id: string } | { type: lookup, query: string } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | null, launch_status?: string | null, tint_color?: string | null | null, name?: string | null, slug?: string | null | null, avatar_url?: string | null | null, url?: string | null, description?: string | null | null, social_image_url?: string | null | null, cover_image_url?: string | null | null, is_personal?: boolean | null, location?: { city?: string | null, region?: string | null | null, country?: string | null | null, country_code?: string | null | null, timezone?: string | null } | null | null, coordinate?: { longitude?: number | null, latitude?: number | null } | null | null, instagram_handle?: string | null | null, twitter_handle?: string | null | null, youtube_handle?: string | null | null, tiktok_handle?: string | null | null, linkedin_handle?: string | null | null, website?: string | null | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "luma.api.organizationCalendars.list",
+      "shortPath": "organizationCalendars.list",
+      "description": "List all calendars belonging to the organization.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "calendarId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "pagination_cursor",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "pagination_limit",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ entries?: { id?: string | null, launch_status?: string | null, tint_color?: string | null | null, name?: string | null, slug?: string | null | null, avatar_url?: string | null | null, url?: string | null, description?: string | null | null, social_image_url?: string | null | null, cover_image_url?: string | null | null, is_personal?: boolean | null, location?: { city?: any | null, region?: any | null, country?: any | null, country_code?: any | null, timezone?: any | null } | null | null, coordinate?: { longitude?: any | null, latitude?: any | null } | null | null, instagram_handle?: string | null | null, twitter_handle?: string | null | null, youtube_handle?: string | null | null, tiktok_handle?: string | null | null, linkedin_handle?: string | null | null, website?: string | null | null }[] | null, has_more?: boolean | null, next_cursor?: string | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "luma.api.organizationEvents.list",
+      "shortPath": "organizationEvents.list",
+      "description": "List all events across all calendars belonging to the organization.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "calendarId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "before",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "after",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "pagination_cursor",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "pagination_limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "sort_direction",
+            "optional": true,
+            "type": "asc | desc | asc nulls last | desc nulls last"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ entries?: { platform?: string | null, id?: string | null, user_id?: string | null | null, created_by_api_key_id?: string | null | null, calendar_id?: string | null, start_at?: string | null, duration_interval?: string | null, end_at?: string | null, created_at?: string | null, timezone?: string | null, name?: string | null, geo_address_json?: { address?: any | null, city?: any | null, region?: any | null, country?: any | null, city_state?: any | null, full_address?: any | null, google_maps_place_id?: any | null, apple_maps_place_id?: any | null, description?: any | null } | null | null, coordinate?: { longitude?: any | null, latitude?: any | null } | null | null, meeting_url?: string | null | null, location_type?: string | null, location_visibility?: string | null, cover_url?: string | null, registration_questions?: any[] | null, url?: string | null, visibility?: string | null, waitlist_status?: string | null, registration_open?: boolean | null, require_approval?: boolean | null, max_capacity?: number | null | null, can_register_for_multiple_tickets?: boolean | null, spots_remaining?: number | null | null, display_price?: { amount?: any | null, currency?: any | null, is_flexible?: any | null } | null | null, feedback_email?: { enabled?: boolean | null, delay?: string | null } | null, name_requirement?: string | null, phone_number_requirement?: string | null | null, reminders_disabled?: boolean | null, show_guest_list?: boolean | null, api_id?: string | null, user_api_id?: string | null | null, calendar_api_id?: string | null, zoom_meeting_url?: string | null | null, geo_latitude?: string | null | null, geo_longitude?: string | null | null, managing_calendars?: { id?: any | null, launch_status?: any | null, tint_color?: any | null, name?: any | null, slug?: any | null, avatar_url?: any | null, url?: any | null, description?: any | null, social_image_url?: any | null, cover_image_url?: any | null, is_personal?: any | null, location?: any | null, coordinate?: any | null, instagram_handle?: any | null, twitter_handle?: any | null, youtube_handle?: any | null, tiktok_handle?: any | null, linkedin_handle?: any | null, website?: any | null, status?: any | null }[] | null }[] | null, has_more?: boolean | null, next_cursor?: string | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "luma.api.organizationEvents.transferCalendar",
+      "shortPath": "organizationEvents.transferCalendar",
+      "description": "Transfer an event from its current managing calendar to a different calendar within the organization.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "calendarId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ event_id: string, calendar_id: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{} | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "luma.api.places.search",
+      "shortPath": "places.search",
+      "description": "Search Google Maps for a place and get up to 5 candidates.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "calendarId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "query",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ entries?: { place_id?: string | null, name?: string | null | null, full_address?: string | null | null, coordinate?: { longitude?: any | null, latitude?: any | null } | null | null }[] | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "luma.api.ticketTypes.create",
+      "shortPath": "ticketTypes.create",
+      "description": "Create a new ticket type for an event.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "calendarId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ event_id: string, name: string, require_approval?: boolean, is_hidden?: boolean, description?: string | null, valid_start_at?: string | string | null, valid_end_at?: string | string | null, max_capacity?: number | null, max_per_guest?: number | null, tint_color?: string | null, type: free | paid, cents?: number | null, currency?: string | null, is_flexible?: boolean, min_cents?: number | null }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ name?: string | null, require_approval?: boolean | null, is_hidden?: boolean | null, description?: string | null | null, valid_start_at?: string | null | null, valid_end_at?: string | null | null, max_capacity?: number | null | null, max_per_guest?: number | null | null, tint_color?: string | null | null, type?: string | null, cents?: number | null | null, currency?: string | null | null, is_flexible?: boolean | null, min_cents?: number | null | null, id?: string | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "luma.api.ticketTypes.delete",
+      "shortPath": "ticketTypes.delete",
+      "description": "Soft delete a ticket type.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "calendarId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ event_ticket_type_id: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{} | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "luma.api.ticketTypes.get",
+      "shortPath": "ticketTypes.get",
+      "description": "Get a single ticket type by ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "calendarId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "event_ticket_type_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ name?: string | null, require_approval?: boolean | null, is_hidden?: boolean | null, description?: string | null | null, valid_start_at?: string | null | null, valid_end_at?: string | null | null, max_capacity?: number | null | null, max_per_guest?: number | null | null, tint_color?: string | null | null, type?: string | null, cents?: number | null | null, currency?: string | null | null, is_flexible?: boolean | null, min_cents?: number | null | null, id?: string | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "luma.api.ticketTypes.list",
+      "shortPath": "ticketTypes.list",
+      "description": "List all ticket types for an event.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "calendarId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "event_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "include_hidden",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ entries?: { name?: string | null, require_approval?: boolean | null, is_hidden?: boolean | null, description?: string | null | null, valid_start_at?: any | null | null, valid_end_at?: any | null | null, max_capacity?: number | null | null, max_per_guest?: number | null | null, tint_color?: string | null | null, type?: string | null, cents?: number | null | null, currency?: string | null | null, is_flexible?: boolean | null, min_cents?: number | null | null, id?: string | null }[] | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "luma.api.ticketTypes.update",
+      "shortPath": "ticketTypes.update",
+      "description": "Update an existing ticket type configuration.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "calendarId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ event_ticket_type_id: string, name?: string, require_approval?: boolean, is_hidden?: boolean, description?: string | null, valid_start_at?: string | string | null, valid_end_at?: string | string | null, max_capacity?: number | null, max_per_guest?: number | null, tint_color?: string | null, type?: free | paid, cents?: number | null, currency?: string | null, is_flexible?: boolean, min_cents?: number | null }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ name?: string | null, require_approval?: boolean | null, is_hidden?: boolean | null, description?: string | null | null, valid_start_at?: string | null | null, valid_end_at?: string | null | null, max_capacity?: number | null | null, max_per_guest?: number | null | null, tint_color?: string | null | null, type?: string | null, cents?: number | null | null, currency?: string | null | null, is_flexible?: boolean | null, min_cents?: number | null | null, id?: string | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "luma.api.users.getSelf",
+      "shortPath": "users.getSelf",
+      "description": "Deprecated for API keys: returns the user who created the key, who isn’t necessarily the one acting.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "calendarId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | null, name?: string | null | null, avatar_url?: string | null, email?: string | null, first_name?: string | null | null, last_name?: string | null | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "luma.api.webhooks.create",
+      "shortPath": "webhooks.create",
+      "description": "Create a new webhook endpoint to receive event notifications.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "calendarId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ url: string, event_types: (* | calendar.event.added | calendar.event.submitted | calendar.person.subscribed | calendar.person.unsubscribed | event.canceled | event.created | event.updated | guest.registered | guest.refunded | guest.updated | ticket.registered)[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | null, url?: string | null, event_types?: string[] | null, status?: string | null, created_at?: string | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "luma.api.webhooks.delete",
+      "shortPath": "webhooks.delete",
+      "description": "Delete a webhook endpoint.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "calendarId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ id: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{} | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "luma.api.webhooks.get",
+      "shortPath": "webhooks.get",
+      "description": "Get details about a specific webhook endpoint.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "calendarId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | null, url?: string | null, event_types?: string[] | null, status?: string | null, created_at?: string | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "luma.api.webhooks.list",
+      "shortPath": "webhooks.list",
+      "description": "List all webhook endpoints for the calendar.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "calendarId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "pagination_cursor",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "pagination_limit",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ entries?: { id?: string | null, url?: string | null, event_types?: string[] | null, status?: string | null, created_at?: string | null }[] | null, has_more?: boolean | null, next_cursor?: string | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "luma.api.webhooks.update",
+      "shortPath": "webhooks.update",
+      "description": "Update a webhook endpoint's event types or status (active/paused).",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "calendarId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ id: string, event_types?: (* | calendar.event.added | calendar.event.submitted | calendar.person.subscribed | calendar.person.unsubscribed | event.canceled | event.created | event.updated | guest.registered | guest.refunded | guest.updated | ticket.registered)[], status?: active | paused }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | null, url?: string | null, event_types?: string[] | null, status?: string | null, created_at?: string | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "luma.webhooks.audience.subscribed",
+      "shortPath": "audience.subscribed",
+      "payload": {
+        "kind": "inline",
+        "type": "unknown"
+      },
+      "usageExample": "luma({\n    webhookHooks: {\n        audience: {\n            subscribed: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "luma.webhooks.audience.unsubscribed",
+      "shortPath": "audience.unsubscribed",
+      "payload": {
+        "kind": "inline",
+        "type": "unknown"
+      },
+      "usageExample": "luma({\n    webhookHooks: {\n        audience: {\n            unsubscribed: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "luma.webhooks.calendarEvents.added",
+      "shortPath": "calendarEvents.added",
+      "payload": {
+        "kind": "inline",
+        "type": "unknown"
+      },
+      "usageExample": "luma({\n    webhookHooks: {\n        calendarEvents: {\n            added: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "luma.webhooks.calendarEvents.submitted",
+      "shortPath": "calendarEvents.submitted",
+      "payload": {
+        "kind": "inline",
+        "type": "unknown"
+      },
+      "usageExample": "luma({\n    webhookHooks: {\n        calendarEvents: {\n            submitted: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "luma.webhooks.events.canceled",
+      "shortPath": "events.canceled",
+      "payload": {
+        "kind": "inline",
+        "type": "unknown"
+      },
+      "usageExample": "luma({\n    webhookHooks: {\n        events: {\n            canceled: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "luma.webhooks.events.created",
+      "shortPath": "events.created",
+      "payload": {
+        "kind": "inline",
+        "type": "unknown"
+      },
+      "usageExample": "luma({\n    webhookHooks: {\n        events: {\n            created: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "luma.webhooks.events.updated",
+      "shortPath": "events.updated",
+      "payload": {
+        "kind": "inline",
+        "type": "unknown"
+      },
+      "usageExample": "luma({\n    webhookHooks: {\n        events: {\n            updated: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "luma.webhooks.guests.refunded",
+      "shortPath": "guests.refunded",
+      "payload": {
+        "kind": "inline",
+        "type": "unknown"
+      },
+      "usageExample": "luma({\n    webhookHooks: {\n        guests: {\n            refunded: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "luma.webhooks.guests.registered",
+      "shortPath": "guests.registered",
+      "payload": {
+        "kind": "inline",
+        "type": "unknown"
+      },
+      "usageExample": "luma({\n    webhookHooks: {\n        guests: {\n            registered: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "luma.webhooks.guests.updated",
+      "shortPath": "guests.updated",
+      "payload": {
+        "kind": "inline",
+        "type": "unknown"
+      },
+      "usageExample": "luma({\n    webhookHooks: {\n        guests: {\n            updated: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "luma.webhooks.tickets.registered",
+      "shortPath": "tickets.registered",
+      "payload": {
+        "kind": "inline",
+        "type": "unknown"
+      },
+      "usageExample": "luma({\n    webhookHooks: {\n        tickets: {\n            registered: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": []
+}

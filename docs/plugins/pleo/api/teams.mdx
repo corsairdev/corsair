@@ -1,0 +1,357 @@
+---
+title: "Pleo API: Teams"
+sidebarTitle: "Teams"
+description: "Pleo API reference for Teams: 7 `pleo.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Pleo API reference](/plugins/pleo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addMembers
+
+`teams.addMembers`
+
+Use this endpoint to add one or more Employees to a Team. An Employee can only be an active member of one Team at a time, so adding an Employee who is already a member of this Team or a different Team does not move them; it returns a per-employee failure with error 'EMPLOYEE_ALREADY_IN_TEAM' for that Employee.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pleo.api.teams.addMembers({
+	teamId: '123e4567-e89b-12d3-a456-426614174000',
+	employeeIds: ['123e4567-e89b-12d3-a456-426614174000'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamId` | `string` | Yes | Enter the team ID. |
+| `employeeIds` | `string[]` | Yes | IDs of the Employees to add to the Team. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    employeeId?: string | null,
+    error?: string | null,
+    success?: boolean | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## create
+
+`teams.create`
+
+Use this endpoint to create a new team for the company or organisation the access token is scoped to. If organizationId is supplied, it takes precedence and the access token must be scoped to that organisation. Otherwise, companyId is used if supplied (the access token must have access to that company), defaulting to the company the access token is scoped to if neither is supplied. Team names must be unique (case-insensitive) within the company and its organisation.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pleo.api.teams.create({ name: 'Engineering' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `string` | No | External ID of the Team |
+| `companyId` | `string` | No | ID of the Company to create the Team under. Defaults to the company the access token is scoped to if omitted. Ignored if organizationId is provided. |
+| `name` | `string` | Yes | Name of the Team |
+| `organizationId` | `string` | No | ID of the Organisation to create the Team under. The access token must be scoped to this organisation. Takes precedence over companyId if both are provided. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    code?: string | null,
+    companyId?: string | null,
+    createdAt?: string | null,
+    employees?: string[] | null,
+    id?: string | null,
+    name?: string | null,
+    organizationId?: string | null,
+    updatedAt?: string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`teams.delete`
+
+Use this endpoint to delete a specific team by its teamId.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pleo.api.teams.delete({ teamId: '123e4567-e89b-12d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamId` | `string` | Yes | Enter the team ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Pleo accepted the call. |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## get
+
+`teams.get`
+
+Use this endpoint to fetch a specific team by teamId.
+
+**Risk:** `read`
+
+```ts
+await corsair.pleo.api.teams.get({ teamId: '123e4567-e89b-12d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamId` | `string` | Yes | Enter the team ID. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    code?: string | null,
+    companyId?: string | null,
+    createdAt?: string | null,
+    employees?: string[] | null,
+    id?: string | null,
+    name?: string | null,
+    organizationId?: string | null,
+    updatedAt?: string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`teams.list`
+
+Use this endpoint to search for teams belonging to a company or an organisation. If employeeId or teamId are provided, the results are further filtered to teams matching those ids.
+
+**Risk:** `read`
+
+```ts
+await corsair.pleo.api.teams.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `string` | No | Enter the company ID of the teams you are searching for. Ensure that the access token used for authentication has the correct permissions to search for teams in the given company. |
+| `organizationId` | `string` | No | Enter the organisation ID of the teams you are searching for. Ensure that the access token used for authentication has the correct permissions to search for teams in the given organisation. |
+| `employeeId` | `string[]` | No | Search for teams that have the given Employee IDs as members. |
+| `teamId` | `string[]` | No | Search for teams with the given Team IDs. |
+| `includeCompanyTeams` | `boolean` | No | When used along side organizationId, returns all teams in the organisation and all companies in the organisation. |
+| `query` | `string` | No | Filter teams by a partial match on the team name. |
+| `includeTotal` | `boolean` | No | Whether to include the total count of teams matching the search in the response. |
+| `before` | `string` | No | Lower bound of the page of data to return (cannot be used together with [after] or [offset]). |
+| `after` | `string` | No | Upper bound of the page of data to return (cannot be used together with [before] or [offset]). |
+| `offset` | `number` | No | Offset of the page of data to return (cannot be used together with [before] or [after]). |
+| `limit` | `number` | No | The maximum amount of items to return. |
+| `sorting_keys` | `string[]` | No | The keys to sort the results by. |
+| `sorting_order` | `(ASC \| ASC_NULLS_FIRST \| ASC_NULLS_LAST \| DESC \| DESC_NULLS_FIRST \| DESC_NULLS_LAST)[]` | No | The order to sort the results by. Must be the same length as [sortingKeys]; one order per key. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    code?: string | null,
+    companyId?: string | null,
+    createdAt?: string | null,
+    employees?: string[] | null,
+    id?: string | null,
+    name?: string | null,
+    organizationId?: string | null,
+    updatedAt?: string | null
+  }[] | null,
+  pagination?: {
+    currentRequestPagination?: {
+      after?: string | null,
+      before?: string | null,
+      limit?: number | null,
+      offset?: number | null,
+      parameters?: Record<string, string[]> | null,
+      sortingKeys?: string[] | null,
+      sortingOrder?: string[] | null
+    } | null,
+    endCursor?: string | null,
+    hasNextPage?: boolean | null,
+    hasPreviousPage?: boolean | null,
+    startCursor?: string | null,
+    total?: number | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## removeMember
+
+`teams.removeMember`
+
+Use this endpoint to remove an Employee from a Team. If the Employee is not currently a member of the Team, no changes are made, and the call returns '200 OK' with 'false' in the body instead of an error.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pleo.api.teams.removeMember({ teamId: '123e4567-e89b-12d3-a456-426614174000', employeeId: 'e3118b03-691c-4bd4-944e-1a9c1f1031b7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamId` | `string` | Yes | Enter the team ID. |
+| `employeeId` | `string` | Yes | Enter the employee ID. |
+
+
+
+**Output:** `boolean \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+boolean | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`teams.update`
+
+Use this endpoint to update a Team's name and/or code. Both fields are optional. Any field you leave out of the request stays unchanged. To clear the code, send an empty string (""). Leaving out the code field, or sending it as null, also leaves the code unchanged.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pleo.api.teams.update({ teamId: '123e4567-e89b-12d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamId` | `string` | Yes | Enter the team ID. |
+| `code` | `string` | No | External ID of the Team. Set to an empty string ("") to delete the code. Omit the field, or send null, to leave the current code unchanged. |
+| `name` | `string` | No | Name of the Team. Omit to leave the current name unchanged. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    code?: string | null,
+    companyId?: string | null,
+    createdAt?: string | null,
+    employees?: string[] | null,
+    id?: string | null,
+    name?: string | null,
+    organizationId?: string | null,
+    updatedAt?: string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

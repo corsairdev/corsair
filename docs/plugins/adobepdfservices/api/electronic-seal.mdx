@@ -1,0 +1,242 @@
+---
+title: "Adobe PDF Services API: Electronic Seal"
+sidebarTitle: "Electronic Seal"
+description: "Adobe PDF Services API reference for Electronic Seal: 2 `adobepdfservices.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Adobe PDF Services API reference](/plugins/adobepdfservices/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getStatus
+
+`electronicSeal.getStatus`
+
+Read the electronic seal job status and result.
+
+**Risk:** `read`
+
+```ts
+await corsair.adobepdfservices.api.electronicSeal.getStatus({ jobID: '00000000-0000-4000-8000-000000000034' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobID` | `string` | Yes | Job ID of the request |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null
+} | {
+  status?: string | null,
+  asset?: {
+    metadata?: {
+      size?: number | null,
+      type?: string | null
+    } | null,
+    assetID?: string | null
+  } | null
+} | {
+  status?: string | null,
+  asset?: {
+    metadata?: {
+      size?: number | null,
+      type?: string | null
+    } | null,
+    assetID?: string | null
+  } | null
+} | {
+  status?: string | null
+} | {
+  status?: string | null,
+  error?: {
+    status?: number | null,
+    code?: string | null,
+    message?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## submit
+
+`electronicSeal.submit`
+
+PDF Electronic Seal Operation. Submitting consumes Adobe Document Transactions.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.adobepdfservices.api.electronicSeal.submit({
+	job: {
+		inputDocumentAssetID: 'urn:aaid:AS:UE1:00000000-0000-4000-8000-000000000021',
+		sealOptions: {
+			signatureFormat: 'PKCS7',
+			sealFieldOptions: { fieldName: 'Seal' },
+			cscCredentialOptions: {
+				credentialId: 'mock-credential',
+				providerName: 'Example Provider',
+				authorizationContext: { accessToken: 'example-value' },
+				credentialAuthParameters: { pin: '123456' },
+			},
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="job full type">
+
+```text
+{
+  inputDocumentAssetID: string,
+  sealImageAssetID?: string,
+  sealOptions: {
+    signatureFormat?: PADES | PKCS7,
+    documentLevelPermission?: NO_CHANGES_ALLOWED | FORM_FILLING | FORM_FILLING_AND_ANNOTATIONS,
+    cscCredentialOptions: {
+      providerName: string,
+      credentialId: string,
+      authorizationContext: {
+        tokenType?: string,
+        accessToken: string
+      },
+      credentialAuthParameters: {
+        pin: string
+      }
+    },
+    tsaOptions?: {
+      url: string,
+      credentialAuthParameters?: {
+        username: string,
+        password: string
+      }
+    },
+    sealFieldOptions: {
+      visible?: boolean,
+      location?: {
+        top: number,
+        left: number,
+        right: number,
+        bottom: number
+      },
+      fieldName: string,
+      pageNumber?: number
+    },
+    sealAppearanceOptions?: {
+      displayOptions?: string[]
+    }
+  },
+  notifiers?: {
+    type: CALLBACK,
+    data: {
+      url: string,
+      headers?: Record<string, string>
+    }
+  }[]
+} | {
+  inputs: {
+    document: {
+      uri: string,
+      storage?: S3 | SHAREPOINT | DROPBOX | BLOB
+    },
+    sealImage?: {
+      uri: string,
+      storage?: S3 | SHAREPOINT | DROPBOX | BLOB
+    }
+  },
+  output?: {
+    uri?: string,
+    storage?: S3 | SHAREPOINT | DROPBOX | BLOB
+  },
+  params: {
+    sealOptions: {
+      signatureFormat?: PADES | PKCS7,
+      documentLevelPermission?: NO_CHANGES_ALLOWED | FORM_FILLING | FORM_FILLING_AND_ANNOTATIONS,
+      cscCredentialOptions: {
+        providerName: string,
+        credentialId: string,
+        authorizationContext: {
+          tokenType?: string,
+          accessToken: string
+        },
+        credentialAuthParameters: {
+          pin: string
+        }
+      },
+      tsaOptions?: {
+        url: string,
+        credentialAuthParameters?: {
+          username: string,
+          password: string
+        }
+      },
+      sealFieldOptions: {
+        visible?: boolean,
+        location?: {
+          top: number,
+          left: number,
+          right: number,
+          bottom: number
+        },
+        fieldName: string,
+        pageNumber?: number
+      },
+      sealAppearanceOptions?: {
+        displayOptions?: string[]
+      }
+    }
+  },
+  notifiers?: {
+    type: CALLBACK,
+    data: {
+      url: string,
+      headers?: Record<string, string>
+    }
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  jobID: string,
+  status: number
+} | {
+  status: number,
+  responseUnrecognized: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

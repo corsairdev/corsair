@@ -1,0 +1,4793 @@
+{
+  "id": "tempo",
+  "displayName": "Tempo Timesheets",
+  "description": "Manage Tempo Timesheets Cloud worklogs, approvals, teams, accounts and schedules.",
+  "npmPackageName": "@corsair-dev/tempo",
+  "authTypes": ["api_key", "oauth_2"],
+  "defaultAuthType": "api_key",
+  "counts": {
+    "api": 138,
+    "webhooks": 1,
+    "db": 0
+  },
+  "category": "hr",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": [
+        "api_key",
+        "webhook_signature",
+        "region",
+        "webhook_tenant_id"
+      ]
+    },
+    {
+      "authType": "oauth_2",
+      "integrationFields": ["client_id", "client_secret", "redirect_url"],
+      "accountFields": [
+        "access_token",
+        "refresh_token",
+        "expires_at",
+        "scope",
+        "webhook_signature",
+        "region",
+        "webhook_tenant_id"
+      ]
+    }
+  ],
+  "api": [
+    {
+      "path": "tempo.api.accountCategories.create",
+      "shortPath": "accountCategories.create",
+      "description": "Creates a new Category using the provided input and returns the newly created Category.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "key",
+            "optional": false,
+            "type": "string",
+            "description": "A set of characters that uniquely identify the category"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "The name of the category"
+          },
+          {
+            "key": "typeName",
+            "optional": true,
+            "type": "BILLABLE | CAPITALIZED | INTERNAL | OPERATIONAL",
+            "description": "The type of the category"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { id?: number | null, key?: string | null, name?: string | null, self?: string | null, type?: { name?: string | null } | null }"
+      }
+    },
+    {
+      "path": "tempo.api.accountCategories.delete",
+      "shortPath": "accountCategories.delete",
+      "description": "Deletes the Category for the given key.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "key",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ok",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "body",
+            "optional": true,
+            "type": "any"
+          }
+        ]
+      }
+    },
+    {
+      "path": "tempo.api.accountCategories.get",
+      "shortPath": "accountCategories.get",
+      "description": "Retrieves an existing Category for the given key.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "key",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { id?: number | null, key?: string | null, name?: string | null, self?: string | null, type?: { name?: string | null } | null }"
+      }
+    },
+    {
+      "path": "tempo.api.accountCategories.list",
+      "shortPath": "accountCategories.list",
+      "description": "Retrieves a Category for the given id, or retrieves a list of all Categories if id is not provided. If the Category with the given id is not found, an empty list is returned.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { metadata?: { count?: number | null } | null, results?: { id?: number | null, key?: string | null, name?: string | null, self?: string | null, type?: { name?: string | null } | null }[] | null, self?: string | null }"
+      }
+    },
+    {
+      "path": "tempo.api.accountCategories.update",
+      "shortPath": "accountCategories.update",
+      "description": "Updates the Category for the given key using the provided input and returns the updated Category.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "key",
+            "optional": false,
+            "type": "string",
+            "description": "A set of characters that uniquely identify the category to be updated"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "The name of the category"
+          },
+          {
+            "key": "typeName",
+            "optional": true,
+            "type": "BILLABLE | CAPITALIZED | INTERNAL | OPERATIONAL",
+            "description": "The type of the category"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { id?: number | null, key?: string | null, name?: string | null, self?: string | null, type?: { name?: string | null } | null }"
+      }
+    },
+    {
+      "path": "tempo.api.accountCategoryTypes.list",
+      "shortPath": "accountCategoryTypes.list",
+      "description": "Retrieves a list of all Category Types.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { metadata?: { count?: number | null } | null, results?: { name?: string | null }[] | null, self?: string | null }"
+      }
+    },
+    {
+      "path": "tempo.api.accountLinks.create",
+      "shortPath": "accountLinks.create",
+      "description": "Creates a new Account Link using the provided input and returns the newly created Account Link.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "accountKey",
+            "optional": false,
+            "type": "string",
+            "description": "A set of character that uniquely identify an `Account`"
+          },
+          {
+            "key": "default",
+            "optional": true,
+            "type": "boolean",
+            "description": "An optional boolean to indicate if the account link is the default for the project"
+          },
+          {
+            "key": "scopeId",
+            "optional": false,
+            "type": "number",
+            "description": "The id of the scope"
+          },
+          {
+            "key": "scopeType",
+            "optional": false,
+            "type": "PROJECT",
+            "description": "The type of scope the `Account` is linked to"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { account?: { self?: string | null } | null, default?: boolean | null, id?: number | null, scope?: { id?: number | null, self?: string | null, type?: string | null } | null, self?: string | null }"
+      }
+    },
+    {
+      "path": "tempo.api.accountLinks.delete",
+      "shortPath": "accountLinks.delete",
+      "description": "Deletes an existing Account Link for the given id.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number",
+            "description": "An integer uniquely identifying the `AccountLink`"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ok",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "body",
+            "optional": true,
+            "type": "any"
+          }
+        ]
+      }
+    },
+    {
+      "path": "tempo.api.accountLinks.get",
+      "shortPath": "accountLinks.get",
+      "description": "Retrieves an existing Account Link for the given id.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number",
+            "description": "An integer uniquely identifying the `AccountLink`"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { account?: { self?: string | null } | null, default?: boolean | null, id?: number | null, scope?: { id?: number | null, self?: string | null, type?: string | null } | null, self?: string | null }"
+      }
+    },
+    {
+      "path": "tempo.api.accountLinks.listByProject",
+      "shortPath": "accountLinks.listByProject",
+      "description": "Retrieves an existing Account Link for the given Project id.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "includeGlobalAccounts",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { metadata?: { count?: number | null } | null, results?: { account?: { self?: string | null } | null, default?: boolean | null, id?: number | null, scope?: { id?: number | null, self?: string | null, type?: string | null } | null, self?: string | null }[] | null, self?: string | null }"
+      }
+    },
+    {
+      "path": "tempo.api.accountLinks.setDefault",
+      "shortPath": "accountLinks.setDefault",
+      "description": "Sets an existing Account Link as the default for the project.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number",
+            "description": "An integer uniquely identifying the `AccountLink`"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ok",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "body",
+            "optional": true,
+            "type": "any"
+          }
+        ]
+      }
+    },
+    {
+      "path": "tempo.api.accounts.create",
+      "shortPath": "accounts.create",
+      "description": "Creates a new Account using the provided input and returns the newly created Account.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "categoryKey",
+            "optional": true,
+            "type": "string",
+            "description": "A set of characters that uniquely identify a category"
+          },
+          {
+            "key": "contactAccountId",
+            "optional": true,
+            "type": "string",
+            "description": "'accountId' of the contact, if the contact is a registered Jira user"
+          },
+          {
+            "key": "customerKey",
+            "optional": true,
+            "type": "string",
+            "description": "A set of characters that uniquely identify a customer"
+          },
+          {
+            "key": "externalContactName",
+            "optional": true,
+            "type": "string",
+            "description": "Name of the contact, if the contact is not a registered Jira user"
+          },
+          {
+            "key": "global",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "key",
+            "optional": false,
+            "type": "string",
+            "description": "A set of character that uniquely identify the account"
+          },
+          {
+            "key": "leadAccountId",
+            "optional": false,
+            "type": "string",
+            "description": "'accountId' of the lead on the account"
+          },
+          {
+            "key": "monthlyBudget",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the account"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "CLOSED | OPEN | ARCHIVED",
+            "description": "The status of the account"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { category?: { id?: number | null, key?: string | null, name?: string | null, self?: string | null, type?: { name?: string | null } | null } | null, contact?: { accountId?: string | null, self?: string | null, type?: string | null } | { displayName?: string | null, type?: string | null } | null, customer?: { id?: number | null, key?: string | null, name?: string | null, self?: string | null } | null, global?: boolean | null, id?: number | null, key?: string | null, lead?: { accountId?: string | null, self?: string | null } | null, links?: { self?: string | null } | null, monthlyBudget?: number | null, name?: string | null, self?: string | null, status?: string | null }"
+      }
+    },
+    {
+      "path": "tempo.api.accounts.delete",
+      "shortPath": "accounts.delete",
+      "description": "Deletes an existing Account for the given key.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "key",
+            "optional": false,
+            "type": "string",
+            "description": "A set of character that uniquely identify the Account"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ok",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "body",
+            "optional": true,
+            "type": "any"
+          }
+        ]
+      }
+    },
+    {
+      "path": "tempo.api.accounts.get",
+      "shortPath": "accounts.get",
+      "description": "Retrieves an existing Account for the given id.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number",
+            "description": "An integer uniquely identifies the Account"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { category?: { id?: number | null, key?: string | null, name?: string | null, self?: string | null, type?: { name?: string | null } | null } | null, contact?: { accountId?: string | null, self?: string | null, type?: string | null } | { displayName?: string | null, type?: string | null } | null, customer?: { id?: number | null, key?: string | null, name?: string | null, self?: string | null } | null, global?: boolean | null, id?: number | null, key?: string | null, lead?: { accountId?: string | null, self?: string | null } | null, links?: { self?: string | null } | null, monthlyBudget?: number | null, name?: string | null, self?: string | null, status?: string | null }"
+      }
+    },
+    {
+      "path": "tempo.api.accounts.list",
+      "shortPath": "accounts.list",
+      "description": "Retrieves a list of OPEN and CLOSED Accounts.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Skip over a number of elements by specifying an offset value for the query"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Limit the number of elements on the response"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { metadata?: { count?: number | null, limit?: number | null, next?: string | null, offset?: number | null, previous?: string | null } | null, results?: { category?: { id?: number | null, key?: string | null, name?: string | null, self?: string | null, type?: { name?: string | null } | null } | null, contact?: { accountId?: string | null, self?: string | null, type?: string | null } | { displayName?: string | null, type?: string | null } | null, customer?: { id?: number | null, key?: string | null, name?: string | null, self?: string | null } | null, global?: boolean | null, id?: number | null, key?: string | null, lead?: { accountId?: string | null, self?: string | null } | null, links?: { self?: string | null } | null, monthlyBudget?: number | null, name?: string | null, self?: string | null, status?: string | null }[] | null, self?: string | null }"
+      }
+    },
+    {
+      "path": "tempo.api.accounts.listLinks",
+      "shortPath": "accounts.listLinks",
+      "description": "Retrieves a list of all existing links associated to the provided Account.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Skip over a number of elements by specifying an offset value for the query"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Limit the number of elements on the response"
+          },
+          {
+            "key": "key",
+            "optional": false,
+            "type": "string",
+            "description": "A set of character that uniquely identify the Account"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { metadata?: { count?: number | null, limit?: number | null, next?: string | null, offset?: number | null, previous?: string | null } | null, results?: { account?: { self?: string | null } | null, default?: boolean | null, id?: number | null, scope?: { id?: number | null, self?: string | null, type?: string | null } | null, self?: string | null }[] | null, self?: string | null }"
+      }
+    },
+    {
+      "path": "tempo.api.accounts.search",
+      "shortPath": "accounts.search",
+      "description": "Retrieves a list of existing Accounts that matches the given search parameters.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Skip over a number of elements by specifying an offset value for the query"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Limit the number of elements on the response"
+          },
+          {
+            "key": "global",
+            "optional": true,
+            "type": "boolean",
+            "description": "An optional boolean to indicate if the account should be global or not"
+          },
+          {
+            "key": "ids",
+            "optional": true,
+            "type": "number[]",
+            "description": "A list of `Account` ids"
+          },
+          {
+            "key": "keys",
+            "optional": true,
+            "type": "string[]",
+            "description": "A list of `Account` keys"
+          },
+          {
+            "key": "statuses",
+            "optional": true,
+            "type": "OPEN | CLOSED | ARCHIVED",
+            "description": "A list of `Account` statuses"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { metadata?: { count?: number | null, limit?: number | null, next?: string | null, offset?: number | null, previous?: string | null } | null, results?: { category?: { id?: number | null, key?: string | null, name?: string | null, self?: string | null, type?: { name?: string | null } | null } | null, contact?: { accountId?: string | null, self?: string | null, type?: string | null } | { displayName?: string | null, type?: string | null } | null, customer?: { id?: number | null, key?: string | null, name?: string | null, self?: string | null } | null, global?: boolean | null, id?: number | null, key?: string | null, lead?: { accountId?: string | null, self?: string | null } | null, links?: { self?: string | null } | null, monthlyBudget?: number | null, name?: string | null, self?: string | null, status?: string | null }[] | null, self?: string | null }"
+      }
+    },
+    {
+      "path": "tempo.api.accounts.update",
+      "shortPath": "accounts.update",
+      "description": "Updates an existing Account for the given key using the provided input and returns the updated Account.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "key",
+            "optional": false,
+            "type": "string",
+            "description": "A set of character that uniquely identify the account to be updated"
+          },
+          {
+            "key": "categoryKey",
+            "optional": true,
+            "type": "string",
+            "description": "A set of characters that uniquely identify a category"
+          },
+          {
+            "key": "contactAccountId",
+            "optional": true,
+            "type": "string",
+            "description": "'accountId' of the contact, if the contact is a registered Jira user"
+          },
+          {
+            "key": "customerKey",
+            "optional": true,
+            "type": "string",
+            "description": "A set of characters that uniquely identify a customer"
+          },
+          {
+            "key": "externalContactName",
+            "optional": true,
+            "type": "string",
+            "description": "Name of the contact, if the contact is not a registered Jira user"
+          },
+          {
+            "key": "global",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "leadAccountId",
+            "optional": false,
+            "type": "string",
+            "description": "'accountId' of the lead on the account"
+          },
+          {
+            "key": "monthlyBudget",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the account"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "CLOSED | OPEN | ARCHIVED",
+            "description": "The status of the account"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { category?: { id?: number | null, key?: string | null, name?: string | null, self?: string | null, type?: { name?: string | null } | null } | null, contact?: { accountId?: string | null, self?: string | null, type?: string | null } | { displayName?: string | null, type?: string | null } | null, customer?: { id?: number | null, key?: string | null, name?: string | null, self?: string | null } | null, global?: boolean | null, id?: number | null, key?: string | null, lead?: { accountId?: string | null, self?: string | null } | null, links?: { self?: string | null } | null, monthlyBudget?: number | null, name?: string | null, self?: string | null, status?: string | null }"
+      }
+    },
+    {
+      "path": "tempo.api.auditEvents.search",
+      "shortPath": "auditEvents.search",
+      "description": "Retrieves a list of audit logs matching the specified search parameters.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "nextPageToken",
+            "optional": true,
+            "type": "string",
+            "description": "The token for a page to fetch. The 'nextPageToken' is not required when fetching the first page"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "The maximum number of items to return per page"
+          },
+          {
+            "key": "action",
+            "optional": true,
+            "type": "(Created | Deleted | Updated | Synced)[]",
+            "description": "A list of actions performed on the entities you wish to retrieve the audit log events for"
+          },
+          {
+            "key": "author",
+            "optional": true,
+            "type": "string[]",
+            "description": "A list of Jira user accounts who performed action on the entities you wish to retrieve the audit log events for"
+          },
+          {
+            "key": "entityType",
+            "optional": true,
+            "type": "(account | accountcategory | accountlink | allocation | bulkeditworklog | customer | customfieldconfiguration | flexplan | globalconfiguration | holiday | holidaymembership | holidayscheme | internalissue | issuetypecategory | iterationcycle | jiraissueviewconfiguration | oauthapp | period | periodconfiguration | permissiongroup | planapproval | program | project | role | skill | skillassignment | storypointscheme | team | teamcadence | teamlink | teammembership | teamstorypointscheme | tenantpreference | workattribute | workload | workloadmembership | worklog)[]",
+            "description": "A list of entity types you wish to retrieve the audit log events for"
+          },
+          {
+            "key": "from",
+            "optional": false,
+            "type": "string",
+            "description": "This is a date time in ISO 8601 format to retrieve the audit log events from. The date must be within the last 180 days."
+          },
+          {
+            "key": "to",
+            "optional": true,
+            "type": "string",
+            "description": "The end date time in ISO 8601 format to retrieve the audit log events that are equal to or earlier than this date time"
+          },
+          {
+            "key": "worker",
+            "optional": true,
+            "type": "string[]",
+            "description": "A list of Jira user accounts who are either the 'worker' of a worklog or the 'assignee' of a plan. This parameter applies only to 'worklog' and 'allocation' entity types"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { metadata?: { limit?: number | null, nextPageToken?: string | null, nextPageUrl?: string | null } | null, results?: { action?: string | null, author?: string | null, changes?: { field?: string | null, new?: string | null | null, previous?: string | null | null }[] | null, entityId?: string | null, entityType?: string | null, parentId?: string | null, timestamp?: string | null, worker?: string | null }[] | null, self?: string | null }"
+      }
+    },
+    {
+      "path": "tempo.api.customers.create",
+      "shortPath": "customers.create",
+      "description": "Creates a new Customer using the provided input and returns the newly created Customer.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "key",
+            "optional": false,
+            "type": "string",
+            "description": "The key of the `Customer`"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "The name of the `Customer`"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { id?: number | null, key?: string | null, name?: string | null, self?: string | null }"
+      }
+    },
+    {
+      "path": "tempo.api.customers.customerAccounts",
+      "shortPath": "customers.customerAccounts",
+      "description": "Retrieves a list of Accounts associated with the given Customer.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Skip over a number of elements by specifying an offset value for the query"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Limit the number of elements on the response"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number",
+            "description": "An integer uniquely identifying the customer"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { metadata?: { count?: number | null, limit?: number | null, next?: string | null, offset?: number | null, previous?: string | null } | null, results?: { category?: { id?: number | null, key?: string | null, name?: string | null, self?: string | null, type?: { name?: string | null } | null } | null, contact?: { accountId?: string | null, self?: string | null, type?: string | null } | { displayName?: string | null, type?: string | null } | null, customer?: { id?: number | null, key?: string | null, name?: string | null, self?: string | null } | null, global?: boolean | null, id?: number | null, key?: string | null, lead?: { accountId?: string | null, self?: string | null } | null, links?: { self?: string | null } | null, monthlyBudget?: number | null, name?: string | null, self?: string | null, status?: string | null }[] | null, self?: string | null }"
+      }
+    },
+    {
+      "path": "tempo.api.customers.delete",
+      "shortPath": "customers.delete",
+      "description": "Deletes the Customer with the given key.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "key",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ok",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "body",
+            "optional": true,
+            "type": "any"
+          }
+        ]
+      }
+    },
+    {
+      "path": "tempo.api.customers.get",
+      "shortPath": "customers.get",
+      "description": "Retrieves an existing Customer for the given id.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { id?: number | null, key?: string | null, name?: string | null, self?: string | null }"
+      }
+    },
+    {
+      "path": "tempo.api.customers.list",
+      "shortPath": "customers.list",
+      "description": "Retrieves a list of all Customers.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Skip over a number of elements by specifying an offset value for the query"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Limit the number of elements on the response"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { metadata?: { count?: number | null, limit?: number | null, next?: string | null, offset?: number | null, previous?: string | null } | null, results?: { id?: number | null, key?: string | null, name?: string | null, self?: string | null }[] | null, self?: string | null }"
+      }
+    },
+    {
+      "path": "tempo.api.customers.search",
+      "shortPath": "customers.search",
+      "description": "Retrieves a list of existing Customers that matches the given search parameters.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Skip over a number of elements by specifying an offset value for the query"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Limit the number of elements on the response"
+          },
+          {
+            "key": "ids",
+            "optional": true,
+            "type": "number[]",
+            "description": "A list of `Customer` ids"
+          },
+          {
+            "key": "keys",
+            "optional": true,
+            "type": "string[]",
+            "description": "A list of `Customer` keys"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { metadata?: { count?: number | null, limit?: number | null, next?: string | null, offset?: number | null, previous?: string | null } | null, results?: { id?: number | null, key?: string | null, name?: string | null, self?: string | null }[] | null, self?: string | null }"
+      }
+    },
+    {
+      "path": "tempo.api.customers.update",
+      "shortPath": "customers.update",
+      "description": "Updates the Customer with the given key using the provided input and returns the updated Customer.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "key",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "The name of the `Customer`"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { id?: number | null, key?: string | null, name?: string | null, self?: string | null }"
+      }
+    },
+    {
+      "path": "tempo.api.globalConfigurations.list",
+      "shortPath": "globalConfigurations.list",
+      "description": "Retrieves the Global Configurations.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { allowLoggingOnClosedAccount?: boolean | null, approvalPeriod?: string | null, approvalWeekStart?: number | null, maxHoursPerDayPerUser?: number | null, numberOfDaysAllowedIntoFuture?: number | null, planApprovalEnabled?: boolean | null, remainingEstimateOptional?: boolean | null, startAndEndTimesEnabled?: boolean | null, startAndEndTimesForPlanningEnabled?: boolean | null, weekStart?: number | null, worklogDescriptionOptional?: boolean | null }"
+      }
+    },
+    {
+      "path": "tempo.api.holidays.create",
+      "shortPath": "holidays.create",
+      "description": "Add a holiday using the provided input.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "schemeId",
+            "optional": false,
+            "type": "string",
+            "description": "The id of the Scheme"
+          },
+          {
+            "key": "date",
+            "optional": false,
+            "type": "string",
+            "description": "The date of the `Holiday`"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string",
+            "description": "The description of the `Holiday`"
+          },
+          {
+            "key": "durationSeconds",
+            "optional": false,
+            "type": "number",
+            "description": "The duration in seconds of the `Holiday`"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "The name of the `Holiday`"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "FIXED | FLOATING",
+            "description": "The type of the `Holiday`"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { date?: string | null, description?: string | null, durationSeconds?: number | null, id?: number | null, name?: string | null, schemeId?: number | null, self?: string | null, type?: string | null }"
+      }
+    },
+    {
+      "path": "tempo.api.holidays.delete",
+      "shortPath": "holidays.delete",
+      "description": "Delete a holiday with the given id.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "schemeId",
+            "optional": false,
+            "type": "string",
+            "description": "The id of the Scheme"
+          },
+          {
+            "key": "holidayId",
+            "optional": false,
+            "type": "string",
+            "description": "The id of the holiday"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ok",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "body",
+            "optional": true,
+            "type": "any"
+          }
+        ]
+      }
+    },
+    {
+      "path": "tempo.api.holidays.get",
+      "shortPath": "holidays.get",
+      "description": "Get holiday information.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "schemeId",
+            "optional": false,
+            "type": "string",
+            "description": "The id of the holiday scheme"
+          },
+          {
+            "key": "holidayId",
+            "optional": false,
+            "type": "string",
+            "description": "The id of the holiday"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { date?: string | null, description?: string | null, durationSeconds?: number | null, id?: number | null, name?: string | null, schemeId?: number | null, self?: string | null, type?: string | null }"
+      }
+    },
+    {
+      "path": "tempo.api.holidays.list",
+      "shortPath": "holidays.list",
+      "description": "List all floating holidays of a given scheme.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "schemeId",
+            "optional": false,
+            "type": "string",
+            "description": "The id of the Scheme"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { metadata?: { count?: number | null } | null, results?: { date?: string | null, description?: string | null, durationSeconds?: number | null, id?: number | null, name?: string | null, schemeId?: number | null, self?: string | null, type?: string | null }[] | null, self?: string | null }"
+      }
+    },
+    {
+      "path": "tempo.api.holidays.listByScheme",
+      "shortPath": "holidays.listByScheme",
+      "description": "List all holidays of a given scheme and year.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "schemeId",
+            "optional": false,
+            "type": "string",
+            "description": "The id of the Scheme"
+          },
+          {
+            "key": "year",
+            "optional": true,
+            "type": "number",
+            "description": "Year for holidays to be retrieved for. Returns holidays for current year if omitted."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { metadata?: { count?: number | null } | null, results?: { date?: string | null, description?: string | null, durationSeconds?: number | null, id?: number | null, name?: string | null, schemeId?: number | null, self?: string | null, type?: string | null }[] | null, self?: string | null }"
+      }
+    },
+    {
+      "path": "tempo.api.holidays.update",
+      "shortPath": "holidays.update",
+      "description": "Update a holiday with the given id using the provided input.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "schemeId",
+            "optional": false,
+            "type": "string",
+            "description": "The id of the Scheme"
+          },
+          {
+            "key": "holidayId",
+            "optional": false,
+            "type": "string",
+            "description": "The id of the holiday"
+          },
+          {
+            "key": "date",
+            "optional": false,
+            "type": "string",
+            "description": "The date of the `Holiday`"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string",
+            "description": "The description of the `Holiday`"
+          },
+          {
+            "key": "durationSeconds",
+            "optional": false,
+            "type": "number",
+            "description": "The duration in seconds of the `Holiday`"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "The name of the `Holiday`"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "FIXED | FLOATING",
+            "description": "The type of the `Holiday`"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { date?: string | null, description?: string | null, durationSeconds?: number | null, id?: number | null, name?: string | null, schemeId?: number | null, self?: string | null, type?: string | null }"
+      }
+    },
+    {
+      "path": "tempo.api.holidaySchemes.assignMembers",
+      "shortPath": "holidaySchemes.assignMembers",
+      "description": "Assign a holiday scheme with the given id to members using the provided input.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "schemeId",
+            "optional": false,
+            "type": "string",
+            "description": "The id of the Scheme"
+          },
+          {
+            "key": "accountIds",
+            "optional": true,
+            "type": "string[]",
+            "description": "A list of account ids"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ok",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "body",
+            "optional": true,
+            "type": "any"
+          }
+        ]
+      }
+    },
+    {
+      "path": "tempo.api.holidaySchemes.create",
+      "shortPath": "holidaySchemes.create",
+      "description": "Add holiday scheme of a given input.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string",
+            "description": "The description of the `Holiday Scheme`"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "The name of the `Holiday Scheme`"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { defaultScheme?: boolean | null, description?: string | null, id?: number | null, memberCount?: number | null, name?: string | null, self?: string | null }"
+      }
+    },
+    {
+      "path": "tempo.api.holidaySchemes.delete",
+      "shortPath": "holidaySchemes.delete",
+      "description": "Delete a holiday scheme with the given id.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "schemeId",
+            "optional": false,
+            "type": "string",
+            "description": "The id of the Scheme"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ok",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "body",
+            "optional": true,
+            "type": "any"
+          }
+        ]
+      }
+    },
+    {
+      "path": "tempo.api.holidaySchemes.get",
+      "shortPath": "holidaySchemes.get",
+      "description": "Get an user scheme with the given id.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "accountId",
+            "optional": false,
+            "type": "string",
+            "description": "A unique identifier of the user in Jira"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { defaultScheme?: boolean | null, description?: string | null, id?: number | null, memberCount?: number | null, name?: string | null, self?: string | null }"
+      }
+    },
+    {
+      "path": "tempo.api.holidaySchemes.holidayScheme",
+      "shortPath": "holidaySchemes.holidayScheme",
+      "description": "Get Holiday scheme of a given scheme id.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "schemeId",
+            "optional": false,
+            "type": "string",
+            "description": "The id of the Scheme"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { defaultScheme?: boolean | null, description?: string | null, id?: number | null, memberCount?: number | null, name?: string | null, self?: string | null }"
+      }
+    },
+    {
+      "path": "tempo.api.holidaySchemes.list",
+      "shortPath": "holidaySchemes.list",
+      "description": "List all holiday schemes.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { metadata?: { count?: number | null } | null, results?: { defaultScheme?: boolean | null, description?: string | null, id?: number | null, memberCount?: number | null, name?: string | null, self?: string | null }[] | null, self?: string | null }"
+      }
+    },
+    {
+      "path": "tempo.api.holidaySchemes.listMembers",
+      "shortPath": "holidaySchemes.listMembers",
+      "description": "Get holiday scheme members with the given id.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Skip over a number of elements by specifying an offset value for the query"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Limit the number of elements on the response"
+          },
+          {
+            "key": "schemeId",
+            "optional": false,
+            "type": "string",
+            "description": "The id of the Scheme"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { metadata?: { count?: number | null, limit?: number | null, next?: string | null, offset?: number | null, previous?: string | null } | null, results?: { accountId?: string | null, self?: string | null }[] | null, self?: string | null }"
+      }
+    },
+    {
+      "path": "tempo.api.holidaySchemes.searchMembers",
+      "shortPath": "holidaySchemes.searchMembers",
+      "description": "Retrieves members for multiple Holiday Schemes in a single request as a flat list. This is more efficient than making individual calls for each scheme.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum number of results on each page."
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Number of skipped results."
+          },
+          {
+            "key": "schemeIds",
+            "optional": false,
+            "type": "number[]",
+            "description": "A list of Holiday Scheme IDs to search for members"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { metadata?: { count?: number | null, limit?: number | null, offset?: number | null } | null, results?: { member?: { accountId?: string | null, self?: string | null } | null, schemeId?: number | null }[] | null }"
+      }
+    },
+    {
+      "path": "tempo.api.holidaySchemes.setDefault",
+      "shortPath": "holidaySchemes.setDefault",
+      "description": "Set the default holiday scheme.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "schemeId",
+            "optional": false,
+            "type": "string",
+            "description": "The id of the Scheme"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { defaultScheme?: boolean | null, description?: string | null, id?: number | null, memberCount?: number | null, name?: string | null, self?: string | null }"
+      }
+    },
+    {
+      "path": "tempo.api.holidaySchemes.update",
+      "shortPath": "holidaySchemes.update",
+      "description": "Update a holiday scheme with the given id using the provided input.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "schemeId",
+            "optional": false,
+            "type": "string",
+            "description": "The id of the Scheme"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string",
+            "description": "The description of the `Holiday Scheme`"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "The name of the `Holiday Scheme`"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { defaultScheme?: boolean | null, description?: string | null, id?: number | null, memberCount?: number | null, name?: string | null, self?: string | null }"
+      }
+    },
+    {
+      "path": "tempo.api.periods.list",
+      "shortPath": "periods.list",
+      "description": "Retrieves a list of all Periods for the given date range.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "from",
+            "optional": false,
+            "type": "string",
+            "description": "The start date in format yyyy-mm-dd"
+          },
+          {
+            "key": "to",
+            "optional": false,
+            "type": "string",
+            "description": "The end date in format yyyy-mm-dd"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { periods?: { from?: string | null, to?: string | null }[] | null }"
+      }
+    },
+    {
+      "path": "tempo.api.permissionRoles.create",
+      "shortPath": "permissionRoles.create",
+      "description": "Creates a new editable Permission Role using the provided input and returns the newly created Permission Role.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "accessEntityIds",
+            "optional": true,
+            "type": "number[]",
+            "description": "A list of access entity ids"
+          },
+          {
+            "key": "accessType",
+            "optional": false,
+            "type": "TEAM | GLOBAL",
+            "description": "The type of the `PermissionRole` which can be `TEAM` or `GLOBAL`. `GLOBAL` permission roles don't have entities."
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the permission role"
+          },
+          {
+            "key": "permissionKeys",
+            "optional": true,
+            "type": "string[]",
+            "description": "A list of permission keys"
+          },
+          {
+            "key": "permittedAccountIds",
+            "optional": true,
+            "type": "string[]",
+            "description": "A list of permitted account ids"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { accessEntities?: { id?: number | null, self?: string | null }[] | null, accessType?: string | null, editable?: boolean | null, id?: number | null, name?: string | null, permissions?: { key?: string | null }[] | null, permittedUsers?: { accountId?: string | null, self?: string | null }[] | null, self?: string | null }"
+      }
+    },
+    {
+      "path": "tempo.api.permissionRoles.delete",
+      "shortPath": "permissionRoles.delete",
+      "description": "Deletes an editable Permission Role.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ok",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "body",
+            "optional": true,
+            "type": "any"
+          }
+        ]
+      }
+    },
+    {
+      "path": "tempo.api.permissionRoles.get",
+      "shortPath": "permissionRoles.get",
+      "description": "Retrieves a Permission Role for the given id.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "ID of the permission role"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { accessEntities?: { id?: number | null, self?: string | null }[] | null, accessType?: string | null, editable?: boolean | null, id?: number | null, name?: string | null, permissions?: { key?: string | null }[] | null, permittedUsers?: { accountId?: string | null, self?: string | null }[] | null, self?: string | null }"
+      }
+    },
+    {
+      "path": "tempo.api.permissionRoles.globalPermissionRoles",
+      "shortPath": "permissionRoles.globalPermissionRoles",
+      "description": "Retrieves the Global Permission Roles.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Skip over a number of elements by specifying an offset value for the query"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Limit the number of elements on the response"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { metadata?: { count?: number | null, limit?: number | null, next?: string | null, offset?: number | null, previous?: string | null } | null, results?: { accessEntities?: { id?: number | null, self?: string | null }[] | null, accessType?: string | null, editable?: boolean | null, id?: number | null, name?: string | null, permissions?: { key?: string | null }[] | null, permittedUsers?: { accountId?: string | null, self?: string | null }[] | null, self?: string | null }[] | null, self?: string | null }"
+      }
+    },
+    {
+      "path": "tempo.api.permissionRoles.list",
+      "shortPath": "permissionRoles.list",
+      "description": "Retrieves a list of the Permission Roles for a given Team if ID is informed, or retrieves a list of all Permission Roles.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Skip over a number of elements by specifying an offset value for the query"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Limit the number of elements on the response"
+          },
+          {
+            "key": "teamId",
+            "optional": true,
+            "type": "string",
+            "description": "An ID that uniquely identifies the Team for which you want to retrieve Permissions"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { metadata?: { count?: number | null, limit?: number | null, next?: string | null, offset?: number | null, previous?: string | null } | null, results?: { accessEntities?: { id?: number | null, self?: string | null }[] | null, accessType?: string | null, editable?: boolean | null, id?: number | null, name?: string | null, permissions?: { key?: string | null }[] | null, permittedUsers?: { accountId?: string | null, self?: string | null }[] | null, self?: string | null }[] | null, self?: string | null }"
+      }
+    },
+    {
+      "path": "tempo.api.permissionRoles.update",
+      "shortPath": "permissionRoles.update",
+      "description": "Updates a Permission Role for the given id using the provided input and returns the updated Permission Role. Only editable roles can be updated.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "accessEntityIds",
+            "optional": true,
+            "type": "number[]",
+            "description": "A list of access entity ids"
+          },
+          {
+            "key": "accessType",
+            "optional": false,
+            "type": "TEAM | GLOBAL",
+            "description": "The type of the `PermissionRole` which can be `TEAM` or `GLOBAL`. `GLOBAL` permission roles don't have entities."
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the permission role"
+          },
+          {
+            "key": "permissionKeys",
+            "optional": true,
+            "type": "string[]",
+            "description": "A list of permission keys"
+          },
+          {
+            "key": "permittedAccountIds",
+            "optional": true,
+            "type": "string[]",
+            "description": "A list of permitted account ids"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { accessEntities?: { id?: number | null, self?: string | null }[] | null, accessType?: string | null, editable?: boolean | null, id?: number | null, name?: string | null, permissions?: { key?: string | null }[] | null, permittedUsers?: { accountId?: string | null, self?: string | null }[] | null, self?: string | null }"
+      }
+    },
+    {
+      "path": "tempo.api.programs.create",
+      "shortPath": "programs.create",
+      "description": "Creates a new Program using the provided input and returns the newly created Program.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "managerAccountId",
+            "optional": true,
+            "type": "string",
+            "description": "The key of the Manager Account"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the Program"
+          },
+          {
+            "key": "teamIds",
+            "optional": true,
+            "type": "number[]",
+            "description": "The list of keys of Teams associated to the `Program`"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { id?: number | null, manager?: { accountId?: string | null, self?: string | null } | null, name?: string | null, self?: string | null, teams?: { self?: string | null, values?: { id?: number | null, name?: string | null, self?: string | null }[] | null } | null }"
+      }
+    },
+    {
+      "path": "tempo.api.programs.delete",
+      "shortPath": "programs.delete",
+      "description": "Deletes an existing Program for the given id.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ok",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "body",
+            "optional": true,
+            "type": "any"
+          }
+        ]
+      }
+    },
+    {
+      "path": "tempo.api.programs.get",
+      "shortPath": "programs.get",
+      "description": "Retrieves an existing Program for the given id.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { id?: number | null, manager?: { accountId?: string | null, self?: string | null } | null, name?: string | null, self?: string | null, teams?: { self?: string | null, values?: { id?: number | null, name?: string | null, self?: string | null }[] | null } | null }"
+      }
+    },
+    {
+      "path": "tempo.api.programs.list",
+      "shortPath": "programs.list",
+      "description": "Retrieves a list of all Programs.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { metadata?: { count?: number | null } | null, results?: { id?: number | null, manager?: { accountId?: string | null, self?: string | null } | null, name?: string | null, self?: string | null, teams?: { self?: string | null, values?: { id?: number | null, name?: string | null, self?: string | null }[] | null } | null }[] | null, self?: string | null }"
+      }
+    },
+    {
+      "path": "tempo.api.programs.listTeams",
+      "shortPath": "programs.listTeams",
+      "description": "Retrieves a list of Teams associated with the given Program.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { metadata?: { count?: number | null } | null, results?: { id?: number | null, name?: string | null, self?: string | null }[] | null, self?: string | null }"
+      }
+    },
+    {
+      "path": "tempo.api.programs.update",
+      "shortPath": "programs.update",
+      "description": "Updates an existing Program for the given id using the provided input and returns the updated Program.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "managerAccountId",
+            "optional": true,
+            "type": "string",
+            "description": "The key of the Manager Account"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the Program"
+          },
+          {
+            "key": "teamIds",
+            "optional": true,
+            "type": "number[]",
+            "description": "The list of keys of Teams associated to the `Program`"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { id?: number | null, manager?: { accountId?: string | null, self?: string | null } | null, name?: string | null, self?: string | null, teams?: { self?: string | null, values?: { id?: number | null, name?: string | null, self?: string | null }[] | null } | null }"
+      }
+    },
+    {
+      "path": "tempo.api.roles.create",
+      "shortPath": "roles.create",
+      "description": "Creates a new Role and returns the newly created Role.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "The name of the `Role`"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { default?: boolean | null, id?: number | null, name?: string | null, self?: string | null }"
+      }
+    },
+    {
+      "path": "tempo.api.roles.defaultRole",
+      "shortPath": "roles.defaultRole",
+      "description": "Retrieves the default Role.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { default?: boolean | null, id?: number | null, name?: string | null, self?: string | null }"
+      }
+    },
+    {
+      "path": "tempo.api.roles.delete",
+      "shortPath": "roles.delete",
+      "description": "Deletes an existing Role for the given id.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "An id that uniquely identifies the Role"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ok",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "body",
+            "optional": true,
+            "type": "any"
+          }
+        ]
+      }
+    },
+    {
+      "path": "tempo.api.roles.get",
+      "shortPath": "roles.get",
+      "description": "Retrieves an existing Role for the given id.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "An id that uniquely identifies the Role"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { default?: boolean | null, id?: number | null, name?: string | null, self?: string | null }"
+      }
+    },
+    {
+      "path": "tempo.api.roles.list",
+      "shortPath": "roles.list",
+      "description": "Retrieves a list of all Roles.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { metadata?: { count?: number | null } | null, results?: { default?: boolean | null, id?: number | null, name?: string | null, self?: string | null }[] | null, self?: string | null }"
+      }
+    },
+    {
+      "path": "tempo.api.roles.update",
+      "shortPath": "roles.update",
+      "description": "Updates an existing Role for the given id with the given parameters.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "An id that uniquely identifies the Role"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "The name of the `Role`"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { default?: boolean | null, id?: number | null, name?: string | null, self?: string | null }"
+      }
+    },
+    {
+      "path": "tempo.api.skillAssignments.createMany",
+      "shortPath": "skillAssignments.createMany",
+      "description": "Assigns a list of Skills for the given Resource using the provided input and returns a list of the Resource's assigned Skills.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "assigneeId",
+            "optional": false,
+            "type": "string",
+            "description": "A set of characters that uniquely identify a resource"
+          },
+          {
+            "key": "assigneeType",
+            "optional": false,
+            "type": "USER | GENERIC",
+            "description": "A string that identify the resource type"
+          },
+          {
+            "key": "skillIds",
+            "optional": true,
+            "type": "number[]",
+            "description": "A list of `Skill` ids"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { id?: number | null, name?: string | null, self?: string | null }[]"
+      }
+    },
+    {
+      "path": "tempo.api.skillAssignments.delete",
+      "shortPath": "skillAssignments.delete",
+      "description": "Deletes an existing Skill for the given Resource.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "assigneeId",
+            "optional": false,
+            "type": "string",
+            "description": "A string that uniquely identifies the resource"
+          },
+          {
+            "key": "assigneeType",
+            "optional": false,
+            "type": "string",
+            "description": "A string that identifies the resource type, which can be USER or GENERIC"
+          },
+          {
+            "key": "skillId",
+            "optional": false,
+            "type": "number",
+            "description": "An id that uniquely identify the Skill"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ok",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "body",
+            "optional": true,
+            "type": "any"
+          }
+        ]
+      }
+    },
+    {
+      "path": "tempo.api.skillAssignments.get",
+      "shortPath": "skillAssignments.get",
+      "description": "Retrieves a list of Skill Assignments for the given Resource.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "assigneeId",
+            "optional": false,
+            "type": "string",
+            "description": "A string that uniquely identifies the resource"
+          },
+          {
+            "key": "assigneeType",
+            "optional": false,
+            "type": "string",
+            "description": "A string that identifies the resource type, which can be USER or GENERIC"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { id?: number | null, name?: string | null, self?: string | null }[]"
+      }
+    },
+    {
+      "path": "tempo.api.skillAssignments.replace",
+      "shortPath": "skillAssignments.replace",
+      "description": "Replaces Skills for the given Resource using the provided input and returns a list of the Resource's assigned Skills.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "assigneeId",
+            "optional": false,
+            "type": "string",
+            "description": "A set of characters that uniquely identify a resource"
+          },
+          {
+            "key": "assigneeType",
+            "optional": false,
+            "type": "USER | GENERIC",
+            "description": "A string that identify the resource type"
+          },
+          {
+            "key": "skillIds",
+            "optional": true,
+            "type": "number[]",
+            "description": "A list of `Skill` ids"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { id?: number | null, name?: string | null, self?: string | null }[]"
+      }
+    },
+    {
+      "path": "tempo.api.skillAssignments.search",
+      "shortPath": "skillAssignments.search",
+      "description": "Retrieves a list of Skill Assignments for the given Resources.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "assignees",
+            "optional": false,
+            "type": "{ assigneeId: string, assigneeType: USER | GENERIC }[]",
+            "description": "List of assignees to fetch skill assignments for"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { metadata?: { count?: number | null, limit?: number | null, next?: string | null, offset?: number | null, previous?: string | null } | null, results?: { assigneeId?: string | null, assigneeType?: string | null, self?: string | null, skills?: { id?: number | null, name?: string | null, self?: string | null }[] | null }[] | null, self?: string | null }"
+      }
+    },
+    {
+      "path": "tempo.api.skills.create",
+      "shortPath": "skills.create",
+      "description": "Creates a new Skill using the provided input and returns the newly created Skill.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the `Skill`"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { id?: number | null, name?: string | null, self?: string | null }"
+      }
+    },
+    {
+      "path": "tempo.api.skills.delete",
+      "shortPath": "skills.delete",
+      "description": "Deletes an existing Skill for the given id.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number",
+            "description": "An id that uniquely identifies the Skill"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ok",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "body",
+            "optional": true,
+            "type": "any"
+          }
+        ]
+      }
+    },
+    {
+      "path": "tempo.api.skills.get",
+      "shortPath": "skills.get",
+      "description": "Retrieves an existing Skill for the given id.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number",
+            "description": "An id that uniquely identifies the Skill"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { id?: number | null, name?: string | null, self?: string | null }"
+      }
+    },
+    {
+      "path": "tempo.api.skills.list",
+      "shortPath": "skills.list",
+      "description": "Retrieves a list of existing Skills that matches the given search parameters.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number[]",
+            "description": "Ids of the Skills you want to retrieve"
+          },
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string",
+            "description": "A query to be used for string matching against name of Skills"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Skip over a number of elements by specifying an offset value for the query"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Limit the number of elements on the response"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { metadata?: { count?: number | null, limit?: number | null, next?: string | null, offset?: number | null, previous?: string | null } | null, results?: { id?: number | null, name?: string | null, self?: string | null }[] | null, self?: string | null }"
+      }
+    },
+    {
+      "path": "tempo.api.skills.update",
+      "shortPath": "skills.update",
+      "description": "Updates an existing Skill for the given id using the provided input and returns the updated Skill.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number",
+            "description": "An id that uniquely identifies the Skill"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the `Skill`"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { id?: number | null, name?: string | null, self?: string | null }"
+      }
+    },
+    {
+      "path": "tempo.api.subscriptions.delete",
+      "shortPath": "subscriptions.delete",
+      "description": "Deletes an existing Subscription for the given id.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "An id that uniquely identifies the subscription"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ok",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "body",
+            "optional": true,
+            "type": "any"
+          }
+        ]
+      }
+    },
+    {
+      "path": "tempo.api.subscriptions.get",
+      "shortPath": "subscriptions.get",
+      "description": "Retrieves an existing Subscription for the given id.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "An id that uniquely identifies the subscription"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { active?: boolean | null, createdAt?: string | null, description?: string | null, event?: string | null, id?: string | null, name?: string | null, self?: string | null, sharedSecret?: string | null, updatedAt?: string | null, url?: string | null }"
+      }
+    },
+    {
+      "path": "tempo.api.subscriptions.list",
+      "shortPath": "subscriptions.list",
+      "description": "Retrieves a list of Subscriptions.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { metadata?: { count?: number | null } | null, results?: { active?: boolean | null, createdAt?: string | null, description?: string | null, event?: string | null, id?: string | null, name?: string | null, self?: string | null, sharedSecret?: string | null, updatedAt?: string | null, url?: string | null }[] | null, self?: string | null }"
+      }
+    },
+    {
+      "path": "tempo.api.subscriptions.refresh",
+      "shortPath": "subscriptions.refresh",
+      "description": "Reactivates the webhook if it's inactive.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "An id that uniquely identifies the subscription"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ok",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "body",
+            "optional": true,
+            "type": "any"
+          }
+        ]
+      }
+    },
+    {
+      "path": "tempo.api.teamLinks.create",
+      "shortPath": "teamLinks.create",
+      "description": "Creates a new Team Link using the provided input and returns the newly created Team Link.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "scopeId",
+            "optional": false,
+            "type": "number",
+            "description": "The id of the scope"
+          },
+          {
+            "key": "scopeType",
+            "optional": false,
+            "type": "PROJECT",
+            "description": "The type of scope of the `Team Link`"
+          },
+          {
+            "key": "teamId",
+            "optional": false,
+            "type": "number",
+            "description": "The id of the `Team Link`"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { id?: number | null, scope?: { id?: number | null, self?: string | null, type?: string | null } | null, self?: string | null, team?: { administrative?: boolean | null, id?: number | null, lead?: { accountId?: string | null, self?: string | null } | null, links?: { self?: string | null } | null, members?: { self?: string | null, teamMembers?: { accountId?: string | null, memberships?: { commitment?: number | null, endDate?: string | null, id?: number | null, role?: { id?: number | null, name?: string | null, self?: string | null } | null, startDate?: string | null }[] | null, self?: string | null }[] | null } | null, name?: string | null, permissions?: { self?: string | null } | null, program?: { id?: number | null, name?: string | null, self?: string | null } | null, public?: boolean | null, self?: string | null, status?: string | null, summary?: string | null } | null }"
+      }
+    },
+    {
+      "path": "tempo.api.teamLinks.delete",
+      "shortPath": "teamLinks.delete",
+      "description": "Deletes an existing Team Link for the given id.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "linkId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ok",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "body",
+            "optional": true,
+            "type": "any"
+          }
+        ]
+      }
+    },
+    {
+      "path": "tempo.api.teamLinks.get",
+      "shortPath": "teamLinks.get",
+      "description": "Retrieves an existing Team Link for the given id.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "linkId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { id?: number | null, scope?: { id?: number | null, self?: string | null, type?: string | null } | null, self?: string | null, team?: { administrative?: boolean | null, id?: number | null, lead?: { accountId?: string | null, self?: string | null } | null, links?: { self?: string | null } | null, members?: { self?: string | null, teamMembers?: { accountId?: string | null, memberships?: { commitment?: number | null, endDate?: string | null, id?: number | null, role?: { id?: number | null, name?: string | null, self?: string | null } | null, startDate?: string | null }[] | null, self?: string | null }[] | null } | null, name?: string | null, permissions?: { self?: string | null } | null, program?: { id?: number | null, name?: string | null, self?: string | null } | null, public?: boolean | null, self?: string | null, status?: string | null, summary?: string | null } | null }"
+      }
+    },
+    {
+      "path": "tempo.api.teamLinks.listByProject",
+      "shortPath": "teamLinks.listByProject",
+      "description": "Retrieves an existing Team Link for the given Project id.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { metadata?: { count?: number | null } | null, results?: { id?: number | null, scope?: { id?: number | null, self?: string | null, type?: string | null } | null, self?: string | null, team?: { administrative?: boolean | null, id?: number | null, lead?: { accountId?: string | null, self?: string | null } | null, links?: { self?: string | null } | null, members?: { self?: string | null, teamMembers?: { accountId?: string | null, memberships?: { commitment?: number | null, endDate?: string | null, id?: number | null, role?: { id?: number | null, name?: string | null, self?: string | null } | null, startDate?: string | null }[] | null, self?: string | null }[] | null } | null, name?: string | null, permissions?: { self?: string | null } | null, program?: { id?: number | null, name?: string | null, self?: string | null } | null, public?: boolean | null, self?: string | null, status?: string | null, summary?: string | null } | null }[] | null, self?: string | null }"
+      }
+    },
+    {
+      "path": "tempo.api.teamMemberships.create",
+      "shortPath": "teamMemberships.create",
+      "description": "Creates a new Membership using the provided input and returns the newly created Membership.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "accountId",
+            "optional": false,
+            "type": "string",
+            "description": "The account id of the `Member`"
+          },
+          {
+            "key": "commitmentPercent",
+            "optional": true,
+            "type": "number",
+            "description": "The percentage of the `Commitment`"
+          },
+          {
+            "key": "from",
+            "optional": true,
+            "type": "string",
+            "description": "The start date of the `Membership`"
+          },
+          {
+            "key": "roleId",
+            "optional": true,
+            "type": "number",
+            "description": "The role id of the `Member`"
+          },
+          {
+            "key": "teamId",
+            "optional": false,
+            "type": "number",
+            "description": "The id of the `Team`"
+          },
+          {
+            "key": "to",
+            "optional": true,
+            "type": "string",
+            "description": "The end date of the `Membership`"
+          },
+          {
+            "key": "useInclusiveEndDate",
+            "optional": true,
+            "type": "boolean",
+            "description": "For backwards compatibility reasons the `to` (end date) field is exclusive, meaning that it represents the day after the last day of the membership. Set this param to true if you want to use an inclusive end date instead."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { commitmentPercent?: number | null, from?: string | null, id?: number | null, inclusiveTo?: string | null, member?: { accountId?: string | null, self?: string | null } | null, role?: { id?: number | null, name?: string | null, self?: string | null } | null, self?: string | null, team?: { id?: number | null, name?: string | null, self?: string | null } | null, to?: string | null }"
+      }
+    },
+    {
+      "path": "tempo.api.teamMemberships.delete",
+      "shortPath": "teamMemberships.delete",
+      "description": "Deletes an existing Membership for the given id.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ok",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "body",
+            "optional": true,
+            "type": "any"
+          }
+        ]
+      }
+    },
+    {
+      "path": "tempo.api.teamMemberships.get",
+      "shortPath": "teamMemberships.get",
+      "description": "Retrieves an existing Membership for the given id.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { commitmentPercent?: number | null, from?: string | null, id?: number | null, inclusiveTo?: string | null, member?: { accountId?: string | null, self?: string | null } | null, role?: { id?: number | null, name?: string | null, self?: string | null } | null, self?: string | null, team?: { id?: number | null, name?: string | null, self?: string | null } | null, to?: string | null }"
+      }
+    },
+    {
+      "path": "tempo.api.teamMemberships.listByTeam",
+      "shortPath": "teamMemberships.listByTeam",
+      "description": "Retrieves a list of all the Memberships for the given Team.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "teamId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { metadata?: { count?: number | null } | null, results?: { commitmentPercent?: number | null, from?: string | null, id?: number | null, inclusiveTo?: string | null, member?: { accountId?: string | null, self?: string | null } | null, role?: { id?: number | null, name?: string | null, self?: string | null } | null, self?: string | null, team?: { id?: number | null, name?: string | null, self?: string | null } | null, to?: string | null }[] | null, self?: string | null }"
+      }
+    },
+    {
+      "path": "tempo.api.teamMemberships.search",
+      "shortPath": "teamMemberships.search",
+      "description": "Retrieves a list of existing Team Memberships that matches the search parameters.Inactive memberships will also be included in the list.Only teams that the user can view will be accounted.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Skip over a number of elements by specifying an offset value for the query"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Limit the number of elements on the response"
+          },
+          {
+            "key": "accountIds",
+            "optional": true,
+            "type": "string[]",
+            "description": "A list of Jira account ids"
+          },
+          {
+            "key": "roleIds",
+            "optional": true,
+            "type": "number[]",
+            "description": "A list of Tempo role ids"
+          },
+          {
+            "key": "teamIds",
+            "optional": true,
+            "type": "number[]",
+            "description": "A list of Tempo team ids"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { metadata?: { count?: number | null, limit?: number | null, next?: string | null, offset?: number | null, previous?: string | null } | null, results?: { commitmentPercent?: number | null, from?: string | null, id?: number | null, inclusiveTo?: string | null, member?: { accountId?: string | null, self?: string | null } | null, role?: { id?: number | null, name?: string | null, self?: string | null } | null, self?: string | null, team?: { id?: number | null, name?: string | null, self?: string | null } | null, to?: string | null }[] | null, self?: string | null }"
+      }
+    },
+    {
+      "path": "tempo.api.teamMemberships.update",
+      "shortPath": "teamMemberships.update",
+      "description": "Updates an existing Membership using the provided input and returns the updated Membership.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "commitmentPercent",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "from",
+            "optional": true,
+            "type": "string",
+            "description": "The start date of the `Membership`"
+          },
+          {
+            "key": "roleId",
+            "optional": true,
+            "type": "number",
+            "description": "The Role Id of the `Membership`"
+          },
+          {
+            "key": "to",
+            "optional": true,
+            "type": "string",
+            "description": "The end date of the `Membership`"
+          },
+          {
+            "key": "useInclusiveEndDate",
+            "optional": true,
+            "type": "boolean",
+            "description": "For backwards compatibility reasons the `to` (end date) field is exclusive, meaning that it represents the day after the last day of the membership. Set this param to true if you want to use an inclusive end date instead."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { commitmentPercent?: number | null, from?: string | null, id?: number | null, inclusiveTo?: string | null, member?: { accountId?: string | null, self?: string | null } | null, role?: { id?: number | null, name?: string | null, self?: string | null } | null, self?: string | null, team?: { id?: number | null, name?: string | null, self?: string | null } | null, to?: string | null }"
+      }
+    },
+    {
+      "path": "tempo.api.teams.create",
+      "shortPath": "teams.create",
+      "description": "Creates a new Team using the provided input and returns the newly created Team.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "administrative",
+            "optional": true,
+            "type": "boolean",
+            "description": "Determine if this is an administrative team"
+          },
+          {
+            "key": "leadAccountId",
+            "optional": true,
+            "type": "string",
+            "description": "The id of Lead Account related to the `Team`"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "The `Team` name"
+          },
+          {
+            "key": "programId",
+            "optional": true,
+            "type": "number",
+            "description": "The id of program related to the `Team`"
+          },
+          {
+            "key": "public",
+            "optional": true,
+            "type": "boolean",
+            "description": "Determine if this entity could be public"
+          },
+          {
+            "key": "summary",
+            "optional": true,
+            "type": "string",
+            "description": "The summary of the `Team`"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { administrative?: boolean | null, id?: number | null, lead?: { accountId?: string | null, self?: string | null } | null, links?: { self?: string | null } | null, members?: { self?: string | null, teamMembers?: { accountId?: string | null, memberships?: { commitment?: number | null, endDate?: string | null, id?: number | null, role?: { id?: number | null, name?: string | null, self?: string | null } | null, startDate?: string | null }[] | null, self?: string | null }[] | null } | null, name?: string | null, permissions?: { self?: string | null } | null, program?: { id?: number | null, name?: string | null, self?: string | null } | null, public?: boolean | null, self?: string | null, status?: string | null, summary?: string | null }"
+      }
+    },
+    {
+      "path": "tempo.api.teams.delete",
+      "shortPath": "teams.delete",
+      "description": "Deletes the Team for the given id.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "An id that uniquely identifies the Team."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ok",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "body",
+            "optional": true,
+            "type": "any"
+          }
+        ]
+      }
+    },
+    {
+      "path": "tempo.api.teams.get",
+      "shortPath": "teams.get",
+      "description": "Retrieves an existing Team for the given id.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "An id that uniquely identifies the Team."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { administrative?: boolean | null, id?: number | null, lead?: { accountId?: string | null, self?: string | null } | null, links?: { self?: string | null } | null, members?: { self?: string | null, teamMembers?: { accountId?: string | null, memberships?: { commitment?: number | null, endDate?: string | null, id?: number | null, role?: { id?: number | null, name?: string | null, self?: string | null } | null, startDate?: string | null }[] | null, self?: string | null }[] | null } | null, name?: string | null, permissions?: { self?: string | null } | null, program?: { id?: number | null, name?: string | null, self?: string | null } | null, public?: boolean | null, self?: string | null, status?: string | null, summary?: string | null }"
+      }
+    },
+    {
+      "path": "tempo.api.teams.list",
+      "shortPath": "teams.list",
+      "description": "Retrieves a list of all existing Teams.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Skip over a number of elements by specifying an offset value for the query."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Limit the number of elements on the response."
+          },
+          {
+            "key": "teamMembers",
+            "optional": true,
+            "type": "string[]",
+            "description": "Jira user account ids of the user team members you want to get teams for."
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string",
+            "description": "The name of the teams you are looking for."
+          },
+          {
+            "key": "teamIds",
+            "optional": true,
+            "type": "number[]",
+            "description": "The ids of the teams you want to retrieve."
+          },
+          {
+            "key": "includeMemberships",
+            "optional": true,
+            "type": "boolean",
+            "description": "Include team members with their memberships in the response."
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string",
+            "description": "Filter teams by status (`ACTIVE`, `ARCHIVED`, or `ALL`)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { metadata?: { count?: number | null, limit?: number | null, next?: string | null, offset?: number | null, previous?: string | null } | null, results?: { administrative?: boolean | null, id?: number | null, lead?: { accountId?: string | null, self?: string | null } | null, links?: { self?: string | null } | null, members?: { self?: string | null, teamMembers?: { accountId?: string | null, memberships?: { commitment?: number | null, endDate?: string | null, id?: number | null, role?: { id?: number | null, name?: string | null, self?: string | null } | null, startDate?: string | null }[] | null, self?: string | null }[] | null } | null, name?: string | null, permissions?: { self?: string | null } | null, program?: { id?: number | null, name?: string | null, self?: string | null } | null, public?: boolean | null, self?: string | null, status?: string | null, summary?: string | null }[] | null, self?: string | null }"
+      }
+    },
+    {
+      "path": "tempo.api.teams.listLinks",
+      "shortPath": "teams.listLinks",
+      "description": "Retrieves a list of all Links for the given Team.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "An id that uniquely identifies the Team."
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Skip over a number of elements by specifying an offset value for the query."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Limit the number of elements on the response."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { metadata?: { count?: number | null, limit?: number | null, next?: string | null, offset?: number | null, previous?: string | null } | null, results?: { id?: number | null, scope?: { id?: number | null, self?: string | null, type?: string | null } | null, self?: string | null, team?: { administrative?: boolean | null, id?: number | null, lead?: { accountId?: string | null, self?: string | null } | null, links?: { self?: string | null } | null, members?: { self?: string | null, teamMembers?: { accountId?: string | null, memberships?: { commitment?: number | null, endDate?: string | null, id?: number | null, role?: { id?: number | null, name?: string | null, self?: string | null } | null, startDate?: string | null }[] | null, self?: string | null }[] | null } | null, name?: string | null, permissions?: { self?: string | null } | null, program?: { id?: number | null, name?: string | null, self?: string | null } | null, public?: boolean | null, self?: string | null, status?: string | null, summary?: string | null } | null }[] | null, self?: string | null }"
+      }
+    },
+    {
+      "path": "tempo.api.teams.listMembers",
+      "shortPath": "teams.listMembers",
+      "description": "Retrieves a list of users with their active membership. Meaning that they are currently (today) members of this team via said membership.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { metadata?: { count?: number | null, limit?: number | null, next?: string | null, offset?: number | null, previous?: string | null } | null, results?: { member?: { accountId?: string | null, self?: string | null } | null, memberships?: { active?: { commitmentPercent?: number | null, from?: string | null, id?: number | null, inclusiveTo?: string | null, member?: { self?: string | null } | null, role?: { id?: number | null, name?: string | null, self?: string | null } | null, self?: string | null, team?: { self?: string | null } | null, to?: string | null } | null, self?: string | null } | null, team?: { self?: string | null } | null }[] | null, self?: string | null }"
+      }
+    },
+    {
+      "path": "tempo.api.teams.update",
+      "shortPath": "teams.update",
+      "description": "Updates a team. Archiving it ends active memberships and deletes future memberships.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "An id that uniquely identifies the Team."
+          },
+          {
+            "key": "administrative",
+            "optional": true,
+            "type": "boolean",
+            "description": "Determine if this is an administrative team"
+          },
+          {
+            "key": "leadAccountId",
+            "optional": true,
+            "type": "string",
+            "description": "The id of Lead Account related to the `Team`"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "The `Team` name"
+          },
+          {
+            "key": "programId",
+            "optional": true,
+            "type": "number",
+            "description": "The id of program related to the `Team`"
+          },
+          {
+            "key": "public",
+            "optional": true,
+            "type": "boolean",
+            "description": "Determine if this entity could be public"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string",
+            "description": "The status of the `Team`. Setting status to `ARCHIVED` ends all active and future memberships: active memberships have their end date set to yesterday, and future memberships are deleted. Archived teams and their data (e.g. memberships) cannot be edited. An archived team can be restored by setting status back to `ACTIVE`."
+          },
+          {
+            "key": "summary",
+            "optional": true,
+            "type": "string",
+            "description": "The summary of the `Team`"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { administrative?: boolean | null, id?: number | null, lead?: { accountId?: string | null, self?: string | null } | null, links?: { self?: string | null } | null, members?: { self?: string | null, teamMembers?: { accountId?: string | null, memberships?: { commitment?: number | null, endDate?: string | null, id?: number | null, role?: { id?: number | null, name?: string | null, self?: string | null } | null, startDate?: string | null }[] | null, self?: string | null }[] | null } | null, name?: string | null, permissions?: { self?: string | null } | null, program?: { id?: number | null, name?: string | null, self?: string | null } | null, public?: boolean | null, self?: string | null, status?: string | null, summary?: string | null }"
+      }
+    },
+    {
+      "path": "tempo.api.timesheetApprovals.approve",
+      "shortPath": "timesheetApprovals.approve",
+      "description": "Approves a Timesheet for the given User in the given period and returns the approved Timesheet.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "accountId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "from",
+            "optional": false,
+            "type": "string",
+            "description": "The Start Date in format yyyy-mm-dd"
+          },
+          {
+            "key": "to",
+            "optional": true,
+            "type": "string",
+            "description": "The End Date in format yyyy-mm-dd"
+          },
+          {
+            "key": "comment",
+            "optional": true,
+            "type": "string",
+            "description": "A comment about the timesheet"
+          },
+          {
+            "key": "reviewerAccountId",
+            "optional": true,
+            "type": "string",
+            "description": "Deprecated. The Account id of the reviewer. This field is ignored for this action and will be removed in a future version"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { actions?: { approve?: { self?: string | null } | null, recall?: { self?: string | null } | null, reject?: { self?: string | null } | null, reopen?: { self?: string | null } | null, submit?: { self?: string | null } | null } | null, period?: { from?: string | null, to?: string | null } | null, requiredSeconds?: number | null, reviewer?: { accountId?: string | null, self?: string | null } | null, self?: string | null, status?: { actor?: { accountId?: string | null, self?: string | null } | null, comment?: string | null, key?: string | null, requiredSecondsAtSubmit?: number | null, timeSpentSecondsAtSubmit?: number | null, updatedAt?: string | null } | null, timeSpentSeconds?: number | null, user?: { accountId?: string | null, self?: string | null } | null, worklogs?: { self?: string | null } | null }"
+      }
+    },
+    {
+      "path": "tempo.api.timesheetApprovals.list",
+      "shortPath": "timesheetApprovals.list",
+      "description": "Retrieves a list of all Timesheets within past 12 months waiting for approval where the user is a reviewer.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { metadata?: { count?: number | null } | null, results?: { actions?: { approve?: { self?: string | null } | null, recall?: { self?: string | null } | null, reject?: { self?: string | null } | null, reopen?: { self?: string | null } | null, submit?: { self?: string | null } | null } | null, period?: { from?: string | null, to?: string | null } | null, requiredSeconds?: number | null, reviewer?: { accountId?: string | null, self?: string | null } | null, self?: string | null, status?: { actor?: { accountId?: string | null, self?: string | null } | null, comment?: string | null, key?: string | null, requiredSecondsAtSubmit?: number | null, timeSpentSecondsAtSubmit?: number | null, updatedAt?: string | null } | null, timeSpentSeconds?: number | null, user?: { accountId?: string | null, self?: string | null } | null, worklogs?: { self?: string | null } | null }[] | null, self?: string | null }"
+      }
+    },
+    {
+      "path": "tempo.api.timesheetApprovals.listByTeam",
+      "shortPath": "timesheetApprovals.listByTeam",
+      "description": "Retrieves the current Timesheet Approval for a Team in the given period.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "teamId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "from",
+            "optional": false,
+            "type": "string",
+            "description": "The Start Date in format yyyy-mm-dd"
+          },
+          {
+            "key": "to",
+            "optional": true,
+            "type": "string",
+            "description": "The End Date in format yyyy-mm-dd"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { metadata?: { count?: number | null } | null, results?: { actions?: { approve?: { self?: string | null } | null, recall?: { self?: string | null } | null, reject?: { self?: string | null } | null, reopen?: { self?: string | null } | null, submit?: { self?: string | null } | null } | null, period?: { from?: string | null, to?: string | null } | null, requiredSeconds?: number | null, reviewer?: { accountId?: string | null, self?: string | null } | null, self?: string | null, status?: { actor?: { accountId?: string | null, self?: string | null } | null, comment?: string | null, key?: string | null, requiredSecondsAtSubmit?: number | null, timeSpentSecondsAtSubmit?: number | null, updatedAt?: string | null } | null, timeSpentSeconds?: number | null, user?: { accountId?: string | null, self?: string | null } | null, worklogs?: { self?: string | null } | null }[] | null, self?: string | null }"
+      }
+    },
+    {
+      "path": "tempo.api.timesheetApprovals.listByUser",
+      "shortPath": "timesheetApprovals.listByUser",
+      "description": "Retrieves the current Timesheet approval for a User in the given period.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "accountId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "from",
+            "optional": false,
+            "type": "string",
+            "description": "The Start Date in format yyyy-mm-dd"
+          },
+          {
+            "key": "to",
+            "optional": true,
+            "type": "string",
+            "description": "The End Date in format yyyy-mm-dd"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { actions?: { approve?: { self?: string | null } | null, recall?: { self?: string | null } | null, reject?: { self?: string | null } | null, reopen?: { self?: string | null } | null, submit?: { self?: string | null } | null } | null, period?: { from?: string | null, to?: string | null } | null, requiredSeconds?: number | null, reviewer?: { accountId?: string | null, self?: string | null } | null, self?: string | null, status?: { actor?: { accountId?: string | null, self?: string | null } | null, comment?: string | null, key?: string | null, requiredSecondsAtSubmit?: number | null, timeSpentSecondsAtSubmit?: number | null, updatedAt?: string | null } | null, timeSpentSeconds?: number | null, user?: { accountId?: string | null, self?: string | null } | null, worklogs?: { self?: string | null } | null }"
+      }
+    },
+    {
+      "path": "tempo.api.timesheetApprovals.recall",
+      "shortPath": "timesheetApprovals.recall",
+      "description": "Recalls a Timesheet for the given User in the given period and returns the recalled Timesheet.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "accountId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "from",
+            "optional": false,
+            "type": "string",
+            "description": "The Start Date in format yyyy-mm-dd"
+          },
+          {
+            "key": "to",
+            "optional": true,
+            "type": "string",
+            "description": "The End Date in format yyyy-mm-dd"
+          },
+          {
+            "key": "comment",
+            "optional": true,
+            "type": "string",
+            "description": "A comment about the timesheet"
+          },
+          {
+            "key": "reviewerAccountId",
+            "optional": true,
+            "type": "string",
+            "description": "Deprecated. The Account id of the reviewer. This field is ignored for this action and will be removed in a future version"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { actions?: { approve?: { self?: string | null } | null, recall?: { self?: string | null } | null, reject?: { self?: string | null } | null, reopen?: { self?: string | null } | null, submit?: { self?: string | null } | null } | null, period?: { from?: string | null, to?: string | null } | null, requiredSeconds?: number | null, reviewer?: { accountId?: string | null, self?: string | null } | null, self?: string | null, status?: { actor?: { accountId?: string | null, self?: string | null } | null, comment?: string | null, key?: string | null, requiredSecondsAtSubmit?: number | null, timeSpentSecondsAtSubmit?: number | null, updatedAt?: string | null } | null, timeSpentSeconds?: number | null, user?: { accountId?: string | null, self?: string | null } | null, worklogs?: { self?: string | null } | null }"
+      }
+    },
+    {
+      "path": "tempo.api.timesheetApprovals.reject",
+      "shortPath": "timesheetApprovals.reject",
+      "description": "Rejects a Timesheet for the given User in the given period and returns the rejected Timesheet.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "accountId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "from",
+            "optional": false,
+            "type": "string",
+            "description": "The Start Date in format yyyy-mm-dd"
+          },
+          {
+            "key": "to",
+            "optional": true,
+            "type": "string",
+            "description": "The End Date in format yyyy-mm-dd"
+          },
+          {
+            "key": "comment",
+            "optional": true,
+            "type": "string",
+            "description": "A comment about the timesheet"
+          },
+          {
+            "key": "reviewerAccountId",
+            "optional": true,
+            "type": "string",
+            "description": "Deprecated. The Account id of the reviewer. This field is ignored for this action and will be removed in a future version"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { actions?: { approve?: { self?: string | null } | null, recall?: { self?: string | null } | null, reject?: { self?: string | null } | null, reopen?: { self?: string | null } | null, submit?: { self?: string | null } | null } | null, period?: { from?: string | null, to?: string | null } | null, requiredSeconds?: number | null, reviewer?: { accountId?: string | null, self?: string | null } | null, self?: string | null, status?: { actor?: { accountId?: string | null, self?: string | null } | null, comment?: string | null, key?: string | null, requiredSecondsAtSubmit?: number | null, timeSpentSecondsAtSubmit?: number | null, updatedAt?: string | null } | null, timeSpentSeconds?: number | null, user?: { accountId?: string | null, self?: string | null } | null, worklogs?: { self?: string | null } | null }"
+      }
+    },
+    {
+      "path": "tempo.api.timesheetApprovals.reopen",
+      "shortPath": "timesheetApprovals.reopen",
+      "description": "Reopens a Timesheet for the given User in the given period and returns the reopened Timesheet.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "accountId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "from",
+            "optional": false,
+            "type": "string",
+            "description": "The Start Date in format yyyy-mm-dd"
+          },
+          {
+            "key": "to",
+            "optional": true,
+            "type": "string",
+            "description": "The End Date in format yyyy-mm-dd"
+          },
+          {
+            "key": "comment",
+            "optional": true,
+            "type": "string",
+            "description": "A comment about the timesheet"
+          },
+          {
+            "key": "reviewerAccountId",
+            "optional": true,
+            "type": "string",
+            "description": "Deprecated. The Account id of the reviewer. This field is ignored for this action and will be removed in a future version"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { actions?: { approve?: { self?: string | null } | null, recall?: { self?: string | null } | null, reject?: { self?: string | null } | null, reopen?: { self?: string | null } | null, submit?: { self?: string | null } | null } | null, period?: { from?: string | null, to?: string | null } | null, requiredSeconds?: number | null, reviewer?: { accountId?: string | null, self?: string | null } | null, self?: string | null, status?: { actor?: { accountId?: string | null, self?: string | null } | null, comment?: string | null, key?: string | null, requiredSecondsAtSubmit?: number | null, timeSpentSecondsAtSubmit?: number | null, updatedAt?: string | null } | null, timeSpentSeconds?: number | null, user?: { accountId?: string | null, self?: string | null } | null, worklogs?: { self?: string | null } | null }"
+      }
+    },
+    {
+      "path": "tempo.api.timesheetApprovals.search",
+      "shortPath": "timesheetApprovals.search",
+      "description": "Retrieves Timesheet Approval Logs for users.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "nextPageToken",
+            "optional": true,
+            "type": "string",
+            "description": "The token for a page to fetch. The 'nextPageToken' is not required when fetching the first page"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Limit the number of elements on the response"
+          },
+          {
+            "key": "updatedFrom",
+            "optional": true,
+            "type": "string",
+            "description": "Retrieve results that have been updated from this date(e.g \"2023-11-16\") or date time (e.g \"2023-11-06T16:48:59Z\"). The 'updatedFrom' must be within past 2 years"
+          },
+          {
+            "key": "userAccountIds",
+            "optional": true,
+            "type": "string[]",
+            "description": "Account ids of the users you want to search approval logs for"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { metadata?: { limit?: number | null, nextPageToken?: string | null, nextPageUrl?: string | null } | null, results?: { period?: { from?: string | null, to?: string | null } | null, reviewer?: { accountId?: string | null, self?: string | null } | null, status?: { actor?: { accountId?: string | null, self?: string | null } | null, comment?: string | null, key?: string | null, requiredSecondsAtSubmit?: number | null, timeSpentSecondsAtSubmit?: number | null, updatedAt?: string | null } | null, user?: { accountId?: string | null, self?: string | null } | null }[] | null, self?: string | null }"
+      }
+    },
+    {
+      "path": "tempo.api.timesheetApprovals.submit",
+      "shortPath": "timesheetApprovals.submit",
+      "description": "Submits a Timesheet for the given User in the given period and returns the submitted Timesheet.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "accountId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "from",
+            "optional": false,
+            "type": "string",
+            "description": "The Start Date in format yyyy-mm-dd"
+          },
+          {
+            "key": "to",
+            "optional": true,
+            "type": "string",
+            "description": "The End Date in format yyyy-mm-dd"
+          },
+          {
+            "key": "comment",
+            "optional": true,
+            "type": "string",
+            "description": "A comment about the timesheet"
+          },
+          {
+            "key": "reviewerAccountId",
+            "optional": true,
+            "type": "string",
+            "description": "The Account id of the reviewer"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { actions?: { approve?: { self?: string | null } | null, recall?: { self?: string | null } | null, reject?: { self?: string | null } | null, reopen?: { self?: string | null } | null, submit?: { self?: string | null } | null } | null, period?: { from?: string | null, to?: string | null } | null, requiredSeconds?: number | null, reviewer?: { accountId?: string | null, self?: string | null } | null, self?: string | null, status?: { actor?: { accountId?: string | null, self?: string | null } | null, comment?: string | null, key?: string | null, requiredSecondsAtSubmit?: number | null, timeSpentSecondsAtSubmit?: number | null, updatedAt?: string | null } | null, timeSpentSeconds?: number | null, user?: { accountId?: string | null, self?: string | null } | null, worklogs?: { self?: string | null } | null }"
+      }
+    },
+    {
+      "path": "tempo.api.timesheetApprovals.timesheetReviewersForUser",
+      "shortPath": "timesheetApprovals.timesheetReviewersForUser",
+      "description": "Retrieves a list of the Timesheet reviewers for the given User.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "accountId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { metadata?: { count?: number | null } | null, results?: { accountId?: string | null, self?: string | null }[] | null, self?: string | null }"
+      }
+    },
+    {
+      "path": "tempo.api.userSchedules.get",
+      "shortPath": "userSchedules.get",
+      "description": "Retrieves Schedule for the given User.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "accountId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "from",
+            "optional": false,
+            "type": "string",
+            "description": "The start date in format yyyy-mm-dd"
+          },
+          {
+            "key": "to",
+            "optional": false,
+            "type": "string",
+            "description": "The end date in format yyyy-mm-dd"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { metadata?: { count?: number | null } | null, results?: { date?: string | null, holiday?: { date?: string | null, description?: string | null, durationSeconds?: number | null, id?: number | null, name?: string | null, schemeId?: number | null, self?: string | null, type?: string | null } | null, requiredSeconds?: number | null, type?: string | null }[] | null, self?: string | null }"
+      }
+    },
+    {
+      "path": "tempo.api.userSchedules.list",
+      "shortPath": "userSchedules.list",
+      "description": "Retrieves the Schedule of the logged-in User.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "from",
+            "optional": false,
+            "type": "string",
+            "description": "The start date in format yyyy-mm-dd"
+          },
+          {
+            "key": "to",
+            "optional": false,
+            "type": "string",
+            "description": "The end date in format yyyy-mm-dd"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { metadata?: { count?: number | null } | null, results?: { date?: string | null, holiday?: { date?: string | null, description?: string | null, durationSeconds?: number | null, id?: number | null, name?: string | null, schemeId?: number | null, self?: string | null, type?: string | null } | null, requiredSeconds?: number | null, type?: string | null }[] | null, self?: string | null }"
+      }
+    },
+    {
+      "path": "tempo.api.workAttributes.create",
+      "shortPath": "workAttributes.create",
+      "description": "Creates a new Work Attribute using the provided input and returns the newly created Work Attribute.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "clientSecret",
+            "optional": true,
+            "type": "string",
+            "description": "This field is only relevant when type is `DYNAMIC_DROPDOWN`. It should include at least one number, one uppercase letter, one lowercase letter, and one special character. Refer to [Validation using client secret](https://apidocs.tempo.io/#tag/Validation-using-client-secret) document for more details."
+          },
+          {
+            "key": "externalUrl",
+            "optional": true,
+            "type": "string",
+            "description": "This field is only relevant when type is `DYNAMIC_DROPDOWN`. The external URL for retrieving dynamic data."
+          },
+          {
+            "key": "key",
+            "optional": false,
+            "type": "string",
+            "description": "The key of the `WorkAttribute`"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "The name of the `WorkAttribute`"
+          },
+          {
+            "key": "required",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether this `WorkAttribute` is required. If not provided, the default value is `false`"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "ACCOUNT | CHECKBOX | INPUT_FIELD | INPUT_NUMERIC | STATIC_LIST",
+            "description": "The type of the `WorkAttribute`"
+          },
+          {
+            "key": "values",
+            "optional": true,
+            "type": "string[]",
+            "description": "Only relevant when type is `STATIC_LIST`. These values are immutable. Their UI representation can be looked up in the `names` object below"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { key?: string | null, name?: string | null, names?: Record<string, string> | null, required?: boolean | null, self?: string | null, type?: string | null, values?: string[] | null }"
+      }
+    },
+    {
+      "path": "tempo.api.workAttributes.delete",
+      "shortPath": "workAttributes.delete",
+      "description": "Deletes an existing Work Attribute for the given key.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "key",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ok",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "body",
+            "optional": true,
+            "type": "any"
+          }
+        ]
+      }
+    },
+    {
+      "path": "tempo.api.workAttributes.get",
+      "shortPath": "workAttributes.get",
+      "description": "Retrieves an existing Work Attribute for the given key.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "key",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { key?: string | null, name?: string | null, names?: Record<string, string> | null, required?: boolean | null, self?: string | null, type?: string | null, values?: string[] | null }"
+      }
+    },
+    {
+      "path": "tempo.api.workAttributes.list",
+      "shortPath": "workAttributes.list",
+      "description": "Retrieves a list of all Work Attributes.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Skip over a number of elements by specifying an offset value for the query"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Limit the number of elements on the response"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { metadata?: { count?: number | null, limit?: number | null, next?: string | null, offset?: number | null, previous?: string | null } | null, results?: { key?: string | null, name?: string | null, names?: Record<string, string> | null, required?: boolean | null, self?: string | null, type?: string | null, values?: string[] | null }[] | null, self?: string | null }"
+      }
+    },
+    {
+      "path": "tempo.api.workAttributes.update",
+      "shortPath": "workAttributes.update",
+      "description": "Updates an existing Work Attribute for the given key using the provided input and returns the updated Work Attribute.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "key",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "clientSecret",
+            "optional": true,
+            "type": "string",
+            "description": "This field is only relevant when type is `DYNAMIC_DROPDOWN`. It should include at least one number, one uppercase letter, one lowercase letter, and one special character. Refer to [Validation using client secret](https://apidocs.tempo.io/#tag/Validation-using-client-secret) document for more details."
+          },
+          {
+            "key": "externalUrl",
+            "optional": true,
+            "type": "string",
+            "description": "This field is only relevant when type is `DYNAMIC_DROPDOWN`. The external URL for retrieving dynamic data."
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "The name of the `WorkAttribute`"
+          },
+          {
+            "key": "required",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether this `WorkAttribute` is required. If not provided, the default value is `false`"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "ACCOUNT | CHECKBOX | INPUT_FIELD | INPUT_NUMERIC | STATIC_LIST",
+            "description": "The type of the `WorkAttribute`"
+          },
+          {
+            "key": "values",
+            "optional": true,
+            "type": "string[]",
+            "description": "Only relevant when type is `STATIC_LIST`. These values are immutable. Their UI representation can be looked up in the `names` object below"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { key?: string | null, name?: string | null, names?: Record<string, string> | null, required?: boolean | null, self?: string | null, type?: string | null, values?: string[] | null }"
+      }
+    },
+    {
+      "path": "tempo.api.workloadSchemes.assignMembers",
+      "shortPath": "workloadSchemes.assignMembers",
+      "description": "Adds a list of Users to the given Workload Scheme using the provided input.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "ID of the workload scheme"
+          },
+          {
+            "key": "accountIds",
+            "optional": false,
+            "type": "string[]",
+            "description": "The list of account ids in the workload scheme"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ok",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "body",
+            "optional": true,
+            "type": "any"
+          }
+        ]
+      }
+    },
+    {
+      "path": "tempo.api.workloadSchemes.create",
+      "shortPath": "workloadSchemes.create",
+      "description": "Creates a new Workload Scheme using the provided input and returns the newly created Workload Scheme.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "days",
+            "optional": true,
+            "type": "{ day: MONDAY | TUESDAY | WEDNESDAY | THURSDAY | FRIDAY | SATURDAY | SUNDAY, requiredSeconds: number }[]",
+            "description": "The list of days and their required hours in the workload scheme. This list must be unique and contains all weekdays [Monday, Tuesday, Wednesday, Thursday, Friday, Saturday, Sunday]"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string",
+            "description": "The description of the workload scheme"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "The name of the workload scheme"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { days?: { day?: string | null, requiredSeconds?: number | null }[] | null, defaultScheme?: boolean | null, description?: string | null, id?: number | null, memberCount?: number | null, name?: string | null, self?: string | null }"
+      }
+    },
+    {
+      "path": "tempo.api.workloadSchemes.delete",
+      "shortPath": "workloadSchemes.delete",
+      "description": "Deletes a Workload Scheme for the given id.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "ID of the workload scheme"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ok",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "body",
+            "optional": true,
+            "type": "any"
+          }
+        ]
+      }
+    },
+    {
+      "path": "tempo.api.workloadSchemes.get",
+      "shortPath": "workloadSchemes.get",
+      "description": "Retrieves an existing Workload Scheme for the given User.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "accountId",
+            "optional": false,
+            "type": "string",
+            "description": "A unique identifier of the user in Jira"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { days?: { day?: string | null, requiredSeconds?: number | null }[] | null, defaultScheme?: boolean | null, description?: string | null, id?: number | null, memberCount?: number | null, name?: string | null, self?: string | null }"
+      }
+    },
+    {
+      "path": "tempo.api.workloadSchemes.list",
+      "shortPath": "workloadSchemes.list",
+      "description": "Retrieves a list of all Workload Schemes.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Skip over a number of elements by specifying an offset value for the query"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Limit the number of elements on the response"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { metadata?: { count?: number | null, limit?: number | null, next?: string | null, offset?: number | null, previous?: string | null } | null, results?: { days?: { day?: string | null, requiredSeconds?: number | null }[] | null, defaultScheme?: boolean | null, description?: string | null, id?: number | null, memberCount?: number | null, name?: string | null, self?: string | null }[] | null, self?: string | null }"
+      }
+    },
+    {
+      "path": "tempo.api.workloadSchemes.listMembers",
+      "shortPath": "workloadSchemes.listMembers",
+      "description": "Retrieves a list of all the Members for the given Workload Scheme. To retrieve members for multiple schemes in a single request, use POST /workload-schemes/members/search instead.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Skip over a number of elements by specifying an offset value for the query"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Limit the number of elements on the response"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "ID of the workload scheme"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { metadata?: { count?: number | null, limit?: number | null, next?: string | null, offset?: number | null, previous?: string | null } | null, results?: { accountId?: string | null, self?: string | null }[] | null, self?: string | null }"
+      }
+    },
+    {
+      "path": "tempo.api.workloadSchemes.searchMembers",
+      "shortPath": "workloadSchemes.searchMembers",
+      "description": "Retrieves members for multiple Workload Schemes in a single request. This is more efficient than making individual calls for each scheme.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum number of results on each page."
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Number of skipped results."
+          },
+          {
+            "key": "schemeIds",
+            "optional": false,
+            "type": "number[]",
+            "description": "List of Workload Scheme IDs to search for members"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { metadata?: { count?: number | null, limit?: number | null, offset?: number | null } | null, results?: { member?: { accountId?: string | null, self?: string | null } | null, schemeId?: number | null }[] | null }"
+      }
+    },
+    {
+      "path": "tempo.api.workloadSchemes.setDefault",
+      "shortPath": "workloadSchemes.setDefault",
+      "description": "Sets the given Workload Scheme as default.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "ID of the workload scheme"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { days?: { day?: string | null, requiredSeconds?: number | null }[] | null, defaultScheme?: boolean | null, description?: string | null, id?: number | null, memberCount?: number | null, name?: string | null, self?: string | null }"
+      }
+    },
+    {
+      "path": "tempo.api.workloadSchemes.update",
+      "shortPath": "workloadSchemes.update",
+      "description": "Updates an existing Workload Scheme for the given id using the provided input and returns the updated Workload Scheme.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "ID of the workload scheme"
+          },
+          {
+            "key": "days",
+            "optional": true,
+            "type": "{ day: MONDAY | TUESDAY | WEDNESDAY | THURSDAY | FRIDAY | SATURDAY | SUNDAY, requiredSeconds: number }[]",
+            "description": "The list of days and their required hours in the workload scheme. This list must be unique and contains all weekdays [Monday, Tuesday, Wednesday, Thursday, Friday, Saturday, Sunday]"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string",
+            "description": "The description of the workload scheme"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "The name of the workload scheme"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { days?: { day?: string | null, requiredSeconds?: number | null }[] | null, defaultScheme?: boolean | null, description?: string | null, id?: number | null, memberCount?: number | null, name?: string | null, self?: string | null }"
+      }
+    },
+    {
+      "path": "tempo.api.workloadSchemes.workloadSchemeById",
+      "shortPath": "workloadSchemes.workloadSchemeById",
+      "description": "Retrieves an existing Workload Scheme for the given id.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "ID of the workload scheme"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { days?: { day?: string | null, requiredSeconds?: number | null }[] | null, defaultScheme?: boolean | null, description?: string | null, id?: number | null, memberCount?: number | null, name?: string | null, self?: string | null }"
+      }
+    },
+    {
+      "path": "tempo.api.worklogAttributeValues.createMany",
+      "shortPath": "worklogAttributeValues.createMany",
+      "description": "Note: This API only supports creating new Work Attribute values. Work Attribute values can only be updated as part of the Worklog.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": true,
+            "type": "{ attributeValues: { key: string, value?: string }[], tempoWorklogId: number }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ok",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "body",
+            "optional": true,
+            "type": "any"
+          }
+        ]
+      }
+    },
+    {
+      "path": "tempo.api.worklogAttributeValues.search",
+      "shortPath": "worklogAttributeValues.search",
+      "description": "Retrieves a list of existing Work Attribute values that matches the given worklog ids.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tempoWorklogIds",
+            "optional": true,
+            "type": "number[]",
+            "description": "Ids of the worklogs you want to search work attribute values for"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { tempoWorklogId?: number | null, workAttributeValues?: { key?: string | null, value?: string | null }[] | null }[]"
+      }
+    },
+    {
+      "path": "tempo.api.worklogs.create",
+      "shortPath": "worklogs.create",
+      "description": "Creates a new Worklog using the provided input and returns the newly created Worklog.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "attributes",
+            "optional": true,
+            "type": "{ key: string, value?: string }[]",
+            "description": "The list of work attribute of this `Worklog`"
+          },
+          {
+            "key": "authorAccountId",
+            "optional": false,
+            "type": "string",
+            "description": "The Account id of the user author"
+          },
+          {
+            "key": "billableSeconds",
+            "optional": true,
+            "type": "number",
+            "description": "The amount of seconds billable"
+          },
+          {
+            "key": "bypassPeriodClosuresAndApprovals",
+            "optional": true,
+            "type": "boolean",
+            "description": "Bypass period closures and approvals. If the value is 'true' and the period is closed, the worklog will be created. You need the Tempo Administrator permission and Override Mode enabled."
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string",
+            "description": "The description of the `Worklog`"
+          },
+          {
+            "key": "issueId",
+            "optional": false,
+            "type": "number",
+            "description": "The id of the issue associated to this worklog"
+          },
+          {
+            "key": "remainingEstimateSeconds",
+            "optional": true,
+            "type": "number",
+            "description": "The total amount of estimated remaining seconds`"
+          },
+          {
+            "key": "startDate",
+            "optional": false,
+            "type": "string",
+            "description": "The start date of the `Worklog`"
+          },
+          {
+            "key": "startTime",
+            "optional": true,
+            "type": "string",
+            "description": "The start time of the `Worklog`"
+          },
+          {
+            "key": "timeSpentSeconds",
+            "optional": false,
+            "type": "number",
+            "description": "The total amount of time spent in seconds`"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { attributes?: { self?: string | null, values?: { key?: string | null, value?: string | null }[] | null } | null, author?: { accountId?: string | null, self?: string | null } | null, billableSeconds?: number | null, createdAt?: string | null, description?: string | null, issue?: { id?: number | null, self?: string | null } | null, self?: string | null, startDate?: string | null, startDateTimeUtc?: string | null, startTime?: string | null, tempoWorklogId?: number | null, timeSpentSeconds?: number | null, updatedAt?: string | null }"
+      }
+    },
+    {
+      "path": "tempo.api.worklogs.createMany",
+      "shortPath": "worklogs.createMany",
+      "description": "Bulk creates a list of new Worklogs.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "issueId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "items",
+            "optional": true,
+            "type": "{ attributes?: { key: string, value?: string }[], authorAccountId: string, billableSeconds?: number, description?: string, startDate: string, startTime?: string, timeSpentSeconds: number }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { attributes?: { self?: string | null, values?: { key?: string | null, value?: string | null }[] | null } | null, author?: { accountId?: string | null, self?: string | null } | null, billableSeconds?: number | null, createdAt?: string | null, description?: string | null, issue?: { id?: number | null, self?: string | null } | null, self?: string | null, startDate?: string | null, startDateTimeUtc?: string | null, startTime?: string | null, tempoWorklogId?: number | null, timeSpentSeconds?: number | null, updatedAt?: string | null }[]"
+      }
+    },
+    {
+      "path": "tempo.api.worklogs.delete",
+      "shortPath": "worklogs.delete",
+      "description": "Deletes an existing Worklog for the given id.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "bypassPeriodClosuresAndApprovals",
+            "optional": true,
+            "type": "boolean",
+            "description": "Bypass period closures and approvals. If the value is 'true' and the worklog is approved or from a closed period, the worklog will be deleted. You need the Tempo Administrator permission and Override Mode enabled."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ok",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "body",
+            "optional": true,
+            "type": "any"
+          }
+        ]
+      }
+    },
+    {
+      "path": "tempo.api.worklogs.get",
+      "shortPath": "worklogs.get",
+      "description": "Retrieves an existing Worklog for the given id.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { attributes?: { self?: string | null, values?: { key?: string | null, value?: string | null }[] | null } | null, author?: { accountId?: string | null, self?: string | null } | null, billableSeconds?: number | null, createdAt?: string | null, description?: string | null, issue?: { id?: number | null, self?: string | null } | null, self?: string | null, startDate?: string | null, startDateTimeUtc?: string | null, startTime?: string | null, tempoWorklogId?: number | null, timeSpentSeconds?: number | null, updatedAt?: string | null }"
+      }
+    },
+    {
+      "path": "tempo.api.worklogs.list",
+      "shortPath": "worklogs.list",
+      "description": "Retrieves a list of Worklogs that matches the given search parameters.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "projectId",
+            "optional": true,
+            "type": "number[]",
+            "description": "Retrieve only worklogs for the given project ids"
+          },
+          {
+            "key": "issueId",
+            "optional": true,
+            "type": "number[]",
+            "description": "Retrieve only worklogs for the given issue ids"
+          },
+          {
+            "key": "from",
+            "optional": true,
+            "type": "string",
+            "description": "Retrieve results starting with this date"
+          },
+          {
+            "key": "to",
+            "optional": true,
+            "type": "string",
+            "description": "Retrieve results up to and including this date"
+          },
+          {
+            "key": "updatedFrom",
+            "optional": true,
+            "type": "string",
+            "description": "Retrieve results that have been updated from this date(e.g \"2023-11-16\") or date time (e.g \"2023-11-06T16:48:59Z\")"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Skip over a number of elements by specifying an offset value for the query"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Limit the number of elements on the response"
+          },
+          {
+            "key": "orderBy",
+            "optional": true,
+            "type": "ID | START_DATE_TIME | UPDATED",
+            "description": "Order results by the specified field descending. If no order is specified, results will by default be ordered by START_DATE_TIME and ID ascending"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { metadata?: { count?: number | null, limit?: number | null, next?: string | null, offset?: number | null, previous?: string | null } | null, results?: { attributes?: { self?: string | null, values?: { key?: string | null, value?: string | null }[] | null } | null, author?: { accountId?: string | null, self?: string | null } | null, billableSeconds?: number | null, createdAt?: string | null, description?: string | null, issue?: { id?: number | null, self?: string | null } | null, self?: string | null, startDate?: string | null, startDateTimeUtc?: string | null, startTime?: string | null, tempoWorklogId?: number | null, timeSpentSeconds?: number | null, updatedAt?: string | null }[] | null, self?: string | null }"
+      }
+    },
+    {
+      "path": "tempo.api.worklogs.listByAccount",
+      "shortPath": "worklogs.listByAccount",
+      "description": "Retrieves a list of all Worklogs associated to the given Account key that matches the search parameters.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "accountKey",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "from",
+            "optional": true,
+            "type": "string",
+            "description": "Retrieve results starting with this date"
+          },
+          {
+            "key": "to",
+            "optional": true,
+            "type": "string",
+            "description": "Retrieve results up to and including this date"
+          },
+          {
+            "key": "updatedFrom",
+            "optional": true,
+            "type": "string",
+            "description": "Retrieve results that have been updated from this date(e.g \"2023-11-16\") or date time (e.g \"2023-11-06T16:48:59Z\")"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Skip over a number of elements by specifying an offset value for the query"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Limit the number of elements on the response"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { metadata?: { count?: number | null, limit?: number | null, next?: string | null, offset?: number | null, previous?: string | null } | null, results?: { attributes?: { self?: string | null, values?: { key?: string | null, value?: string | null }[] | null } | null, author?: { accountId?: string | null, self?: string | null } | null, billableSeconds?: number | null, createdAt?: string | null, description?: string | null, issue?: { id?: number | null, self?: string | null } | null, self?: string | null, startDate?: string | null, startDateTimeUtc?: string | null, startTime?: string | null, tempoWorklogId?: number | null, timeSpentSeconds?: number | null, updatedAt?: string | null }[] | null, self?: string | null }"
+      }
+    },
+    {
+      "path": "tempo.api.worklogs.listByIssue",
+      "shortPath": "worklogs.listByIssue",
+      "description": "Retrieves a list of all Worklogs associated to the given Issue id that matches the search parameters.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "issueId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "from",
+            "optional": true,
+            "type": "string",
+            "description": "Retrieve results starting with this date"
+          },
+          {
+            "key": "to",
+            "optional": true,
+            "type": "string",
+            "description": "Retrieve results up to and including this date"
+          },
+          {
+            "key": "updatedFrom",
+            "optional": true,
+            "type": "string",
+            "description": "Retrieve results that have been updated from this date(e.g \"2023-11-16\") or date time (e.g \"2023-11-06T16:48:59Z\")"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Skip over a number of elements by specifying an offset value for the query"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Limit the number of elements on the response"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { metadata?: { count?: number | null, limit?: number | null, next?: string | null, offset?: number | null, previous?: string | null } | null, results?: { attributes?: { self?: string | null, values?: { key?: string | null, value?: string | null }[] | null } | null, author?: { accountId?: string | null, self?: string | null } | null, billableSeconds?: number | null, createdAt?: string | null, description?: string | null, issue?: { id?: number | null, self?: string | null } | null, self?: string | null, startDate?: string | null, startDateTimeUtc?: string | null, startTime?: string | null, tempoWorklogId?: number | null, timeSpentSeconds?: number | null, updatedAt?: string | null }[] | null, self?: string | null }"
+      }
+    },
+    {
+      "path": "tempo.api.worklogs.listByProject",
+      "shortPath": "worklogs.listByProject",
+      "description": "Retrieves a list of all Worklogs associated to the given projectId that matches the search parameters.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "projectId",
+            "optional": false,
+            "type": "number",
+            "description": "Id of the project you want to retrieve Worklogs for"
+          },
+          {
+            "key": "from",
+            "optional": true,
+            "type": "string",
+            "description": "Retrieve results starting with this date"
+          },
+          {
+            "key": "to",
+            "optional": true,
+            "type": "string",
+            "description": "Retrieve results up to and including this date"
+          },
+          {
+            "key": "updatedFrom",
+            "optional": true,
+            "type": "string",
+            "description": "Retrieve results that have been updated from this date(e.g \"2023-11-16\") or date time (e.g \"2023-11-06T16:48:59Z\")"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Skip over a number of elements by specifying an offset value for the query"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Limit the number of elements on the response"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { metadata?: { count?: number | null, limit?: number | null, next?: string | null, offset?: number | null, previous?: string | null } | null, results?: { attributes?: { self?: string | null, values?: { key?: string | null, value?: string | null }[] | null } | null, author?: { accountId?: string | null, self?: string | null } | null, billableSeconds?: number | null, createdAt?: string | null, description?: string | null, issue?: { id?: number | null, self?: string | null } | null, self?: string | null, startDate?: string | null, startDateTimeUtc?: string | null, startTime?: string | null, tempoWorklogId?: number | null, timeSpentSeconds?: number | null, updatedAt?: string | null }[] | null, self?: string | null }"
+      }
+    },
+    {
+      "path": "tempo.api.worklogs.listByTeam",
+      "shortPath": "worklogs.listByTeam",
+      "description": "Retrieve a list of all Worklogs associated to the given Team id that matches the search parameters.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "teamId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "from",
+            "optional": true,
+            "type": "string",
+            "description": "Retrieve results starting with this date"
+          },
+          {
+            "key": "to",
+            "optional": true,
+            "type": "string",
+            "description": "Retrieve results up to and including this date"
+          },
+          {
+            "key": "updatedFrom",
+            "optional": true,
+            "type": "string",
+            "description": "Retrieve results that have been updated from this date(e.g \"2023-11-16\") or date time (e.g \"2023-11-06T16:48:59Z\")"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Skip over a number of elements by specifying an offset value for the query"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Limit the number of elements on the response"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { metadata?: { count?: number | null, limit?: number | null, next?: string | null, offset?: number | null, previous?: string | null } | null, results?: { attributes?: { self?: string | null, values?: { key?: string | null, value?: string | null }[] | null } | null, author?: { accountId?: string | null, self?: string | null } | null, billableSeconds?: number | null, createdAt?: string | null, description?: string | null, issue?: { id?: number | null, self?: string | null } | null, self?: string | null, startDate?: string | null, startDateTimeUtc?: string | null, startTime?: string | null, tempoWorklogId?: number | null, timeSpentSeconds?: number | null, updatedAt?: string | null }[] | null, self?: string | null }"
+      }
+    },
+    {
+      "path": "tempo.api.worklogs.listByUser",
+      "shortPath": "worklogs.listByUser",
+      "description": "Retrieves a list of all Worklogs associated to the given User that matches the search parameters.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "accountId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "from",
+            "optional": true,
+            "type": "string",
+            "description": "Retrieve results starting with this date"
+          },
+          {
+            "key": "to",
+            "optional": true,
+            "type": "string",
+            "description": "Retrieve results up to and including this date"
+          },
+          {
+            "key": "updatedFrom",
+            "optional": true,
+            "type": "string",
+            "description": "Retrieve results that have been updated from this date(e.g \"2023-11-16\") or date time (e.g \"2023-11-06T16:48:59Z\")"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Skip over a number of elements by specifying an offset value for the query"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Limit the number of elements on the response"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { metadata?: { count?: number | null, limit?: number | null, next?: string | null, offset?: number | null, previous?: string | null } | null, results?: { attributes?: { self?: string | null, values?: { key?: string | null, value?: string | null }[] | null } | null, author?: { accountId?: string | null, self?: string | null } | null, billableSeconds?: number | null, createdAt?: string | null, description?: string | null, issue?: { id?: number | null, self?: string | null } | null, self?: string | null, startDate?: string | null, startDateTimeUtc?: string | null, startTime?: string | null, tempoWorklogId?: number | null, timeSpentSeconds?: number | null, updatedAt?: string | null }[] | null, self?: string | null }"
+      }
+    },
+    {
+      "path": "tempo.api.worklogs.mapJiraIds",
+      "shortPath": "worklogs.mapJiraIds",
+      "description": "Retrieves a list of existing Tempo Worklog ids that match the informed Jira Worklog ids. If a Tempo Worklog Id cannot be found, it will not be returned on the results.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Skip over a number of elements by specifying an offset value for the query"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Limit the number of elements on the response"
+          },
+          {
+            "key": "jiraWorklogIds",
+            "optional": false,
+            "type": "number[]",
+            "description": "A list of Jira Worklog ids you want to retrieve the respective Tempo Worklog ids"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { metadata?: { count?: number | null, limit?: number | null, next?: string | null, offset?: number | null, previous?: string | null } | null, results?: { jiraWorklogId?: number | null, tempoWorklogId?: number | null }[] | null, self?: string | null }"
+      }
+    },
+    {
+      "path": "tempo.api.worklogs.mapTempoIds",
+      "shortPath": "worklogs.mapTempoIds",
+      "description": "Retrieves a list of existing Jira Worklog ids that match the informed Tempo Worklog ids. If a Jira Worklog Id cannot be found, it will not be returned on the results.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Skip over a number of elements by specifying an offset value for the query"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Limit the number of elements on the response"
+          },
+          {
+            "key": "tempoWorklogIds",
+            "optional": false,
+            "type": "number[]",
+            "description": "A list of Tempo Worklog ids you want to retrieve the respective Jira Worklog ids"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { metadata?: { count?: number | null, limit?: number | null, next?: string | null, offset?: number | null, previous?: string | null } | null, results?: { jiraWorklogId?: number | null, tempoWorklogId?: number | null }[] | null, self?: string | null }"
+      }
+    },
+    {
+      "path": "tempo.api.worklogs.search",
+      "shortPath": "worklogs.search",
+      "description": "Retrieves a list of existing Worklogs that matches the given search parameters.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Skip over a number of elements by specifying an offset value for the query"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Limit the number of elements on the response"
+          },
+          {
+            "key": "authorIds",
+            "optional": true,
+            "type": "string[]",
+            "description": "Ids of the authors you want to search worklogs for."
+          },
+          {
+            "key": "from",
+            "optional": true,
+            "type": "string",
+            "description": "Retrieve worklogs starting with this date."
+          },
+          {
+            "key": "issueIds",
+            "optional": true,
+            "type": "number[]",
+            "description": "Ids of the issues you want to search worklogs for"
+          },
+          {
+            "key": "orderBy",
+            "optional": true,
+            "type": "{ field: ID | START_DATE_TIME | UPDATED, order: ASC | DESC }[]",
+            "description": "Order results by the specified criteria. If no order is specified, results will by default be ordered by START_DATE_TIME(ASC) and ID(ASC)"
+          },
+          {
+            "key": "projectIds",
+            "optional": true,
+            "type": "number[]",
+            "description": "Ids of the projects you want to search worklogs for"
+          },
+          {
+            "key": "to",
+            "optional": true,
+            "type": "string",
+            "description": "Retrieve worklogs that ends up to and including this date."
+          },
+          {
+            "key": "updatedFrom",
+            "optional": true,
+            "type": "string",
+            "description": "Retrieve results that have been updated from this date(e.g \"2023-11-16\") or date time (e.g \"2023-11-06T16:48:59Z\")"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { metadata?: { count?: number | null, limit?: number | null, next?: string | null, offset?: number | null, previous?: string | null } | null, results?: { attributes?: { self?: string | null, values?: { key?: string | null, value?: string | null }[] | null } | null, author?: { accountId?: string | null, self?: string | null } | null, billableSeconds?: number | null, createdAt?: string | null, description?: string | null, issue?: { id?: number | null, self?: string | null } | null, self?: string | null, startDate?: string | null, startDateTimeUtc?: string | null, startTime?: string | null, tempoWorklogId?: number | null, timeSpentSeconds?: number | null, updatedAt?: string | null }[] | null, self?: string | null }"
+      }
+    },
+    {
+      "path": "tempo.api.worklogs.update",
+      "shortPath": "worklogs.update",
+      "description": "Updates an existing Worklog for the given id using the provided input and returns the updated Worklog.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "attributes",
+            "optional": true,
+            "type": "{ key: string, value?: string }[]",
+            "description": "The list of work attribute of this `Worklog`"
+          },
+          {
+            "key": "authorAccountId",
+            "optional": false,
+            "type": "string",
+            "description": "The Account id of the user author"
+          },
+          {
+            "key": "billableSeconds",
+            "optional": true,
+            "type": "number",
+            "description": "The amount of seconds billable"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string",
+            "description": "The description of the `Worklog`"
+          },
+          {
+            "key": "remainingEstimateSeconds",
+            "optional": true,
+            "type": "number",
+            "description": "The total amount of estimated remaining seconds`"
+          },
+          {
+            "key": "startDate",
+            "optional": false,
+            "type": "string",
+            "description": "The start date of the `Worklog`"
+          },
+          {
+            "key": "startTime",
+            "optional": true,
+            "type": "string",
+            "description": "The start time of the `Worklog`"
+          },
+          {
+            "key": "timeSpentSeconds",
+            "optional": false,
+            "type": "number",
+            "description": "The total amount of time spent in seconds`"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { attributes?: { self?: string | null, values?: { key?: string | null, value?: string | null }[] | null } | null, author?: { accountId?: string | null, self?: string | null } | null, billableSeconds?: number | null, createdAt?: string | null, description?: string | null, issue?: { id?: number | null, self?: string | null } | null, self?: string | null, startDate?: string | null, startDateTimeUtc?: string | null, startTime?: string | null, tempoWorklogId?: number | null, timeSpentSeconds?: number | null, updatedAt?: string | null }"
+      }
+    },
+    {
+      "path": "tempo.api.worklogs.workAttributeValueForWorklog",
+      "shortPath": "worklogs.workAttributeValueForWorklog",
+      "description": "Retrieves a specific Work Attribute value using the provided key, for the given Worklog.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "key",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { key?: string | null, value?: string | null }"
+      }
+    },
+    {
+      "path": "tempo.api.worklogs.workAttributeValuesForWorklog",
+      "shortPath": "worklogs.workAttributeValuesForWorklog",
+      "description": "Retrieves a list of all Work Attribute values for the given Worklog.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { metadata?: { count?: number | null } | null, results?: { key?: string | null, value?: string | null }[] | null, self?: string | null }"
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "tempo.webhooks.events.receive",
+      "shortPath": "events.receive",
+      "description": "Receive signed Tempo worklog, team, workload, holiday and plan notifications.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "eventId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "eventType",
+            "optional": false,
+            "type": "worklog.created | worklog.updated | worklog.deleted | plan.created | plan.updated | plan.deleted | team.memberships.created | team.memberships.updated | team.memberships.deleted | team.created | team.updated | team.deleted | team.archived | team.unarchived | workload.scheme.created | workload.scheme.updated | workload.scheme.deleted | workload.scheme.users.moved | users.working.days.updated | holiday.created | holiday.deleted | holiday.updated | holiday.scheme.deleted | holiday.scheme.created | holiday.scheme.updated | plan.issue.sync.config.updated | flexplan.created | flexplan.updated | flexplan.deleted"
+          },
+          {
+            "key": "payload",
+            "optional": false,
+            "type": "{}"
+          }
+        ]
+      },
+      "usageExample": "tempo({\n    webhookHooks: {\n        events: {\n            receive: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": []
+}

@@ -1,0 +1,379 @@
+---
+title: "HitPay API: Beneficiaries"
+sidebarTitle: "Beneficiaries"
+description: "HitPay API reference for Beneficiaries: 6 `hitpay.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [HitPay API reference](/plugins/hitpay/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`beneficiaries.create`
+
+A beneficiary is a person or business receiving the funds. HitPay currently supports local beneficiaries, enabling payouts within the same country and region.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hitpay.api.beneficiaries.create({
+	country: 'sg',
+	transfer_method: 'bank_transfer',
+	currency: 'sgd',
+	holder_type: 'individual',
+	holder_name: 'Example Payee',
+	account_number: '0000000000',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `country` | `sg \| bd \| ph` | Yes | Beneficiary bank country/region |
+| `transfer_method` | `bank_transfer \| upay \| bkash \| tap` | Yes | The transfer method needs to be specified to ensure that accurate banking details are captured and validated for the specified transfer method. This is required for timely and accurate delivery of funds to the beneficiary account |
+| `transfer_type` | `local` | No | — |
+| `currency` | `sgd \| bdt \| string \| php` | Yes | — |
+| `holder_type` | `individual` | Yes | The Holder Type |
+| `holder_name` | `string` | Yes | The Holder Name |
+| `bank_swift_code` | `string` | No | It's bank swift code. To obtain a list of supported SWIFT codes, call `Get the API schema` API with the following parameters: `country: sg`, currency: `sgd`,transfer_method: `bank_transfer`, transfer_type: `local` and holder_type: `individual`. |
+| `account_number` | `string` | Yes | The account number |
+| `nickname` | `string` | No | Nickname |
+| `remark` | `string` | No | Remark |
+| `is_favourite` | `boolean \| boolean` | No | — |
+| `email` | `string` | No | Email address |
+| `bank_id` | `string \| string` | No | — |
+| `bank_routing_number` | `string` | No | Bank Rounting Number |
+| `district` | `string` | No | District |
+| `address` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="address full type">
+
+```text
+{
+  street: string,
+  postcode: string,
+  city: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `any \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+any | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`beneficiaries.delete`
+
+Permanently removes the specified beneficiary from the business account.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hitpay.api.beneficiaries.delete({ beneficiary_id: '9a12fab4-d112-48af-9d6b-050d650b0a25' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `beneficiary_id` | `string` | Yes | The Beneficiary id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | HitPay accepted the call; it answered with no body. |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## get
+
+`beneficiaries.get`
+
+Get a beneficiary by ID. The operation is scoped to the business authenticated by the API key.
+
+**Risk:** `read`
+
+```ts
+await corsair.hitpay.api.beneficiaries.get({ beneficiary_id: '9a12fab4-d112-48af-9d6b-050d650b0a25' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `beneficiary_id` | `string` | Yes | The Beneficiary id |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  status?: string | null,
+  country?: string | null,
+  currency?: string | null,
+  transfer_method?: string | null,
+  transfer_type?: string | null,
+  nickname?: string | null,
+  remark?: string | null,
+  holder_name?: string | null,
+  holder_type?: string | null,
+  bank_branch_code?: string | null,
+  account_number?: string | null,
+  bank_name?: string | null,
+  bank_id?: string | null,
+  email?: string | null,
+  bank_swift_code?: string | null,
+  is_favourite?: boolean | null,
+  created_by?: {
+    id?: string | null,
+    display_name?: string | null,
+    first_name?: string | null,
+    last_name?: string | null
+  } | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  deleted_at?: string | null | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getSchema
+
+`beneficiaries.getSchema`
+
+This API returns a dynamic schema that depends on the values of certain parameters. The schema contains the fields and validation rules for each payment scenario. A payment scenario is a combination of these parameters:country, transfer_method,transfer_type, currency, holder_type and bank_swift_code. To get the final schema, you need to submit the field values and re-render the form multiple times until all the fields are completed. For example, if you submit only the country parameter, the API will return a schema with the fields for country and transfer_method. If you submit the country and transfer_method parameters, the API will return a schema with the fields for country, transfer_method, currency, and so on.
+
+**Risk:** `read`
+
+```ts
+await corsair.hitpay.api.beneficiaries.getSchema({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `country` | `string` | No | 2-letter ISO 3166-1 country code |
+| `transfer_method` | `string` | No | The transfer method needs to be specified to ensure that accurate banking details are captured and validated for the specified transfer method. This is required for timely and accurate delivery of funds to the beneficiary account |
+| `transfer_type` | `string` | No | The transfer type needs to be specified to ensure that accurate banking details are captured and validated for the specified transfer method. This is required for timely and accurate delivery of funds to the beneficiary account |
+| `currency` | `string` | No | It is beneficiary bank account currency |
+| `holder_type` | `individual \| company` | No | The type of the account holder. Individual is for personal accounts, and company is for business accounts. |
+| `bank_swift_code` | `string` | No | The bank swift code is a unique identifier for a specific bank. |
+
+
+
+**Output:** `any \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+any | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`beneficiaries.list`
+
+Get list of beneficiaries. The operation is scoped to the business authenticated by the API key.
+
+**Risk:** `read`
+
+```ts
+await corsair.hitpay.api.beneficiaries.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number from the pagination links. |
+| `query` | `string` | No | Search by holder name / nickname |
+| `per_page` | `number` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    status?: string | null,
+    country?: string | null,
+    currency?: string | null,
+    transfer_method?: string | null,
+    transfer_type?: string | null,
+    nickname?: string | null,
+    remark?: string | null | null,
+    holder_name?: string | null,
+    holder_type?: string | null,
+    bank_branch_code?: string | null,
+    account_number?: string | null,
+    bank_name?: string | null,
+    bank_id?: string | null,
+    email?: string | null,
+    bank_swift_code?: string | null,
+    is_favourite?: boolean | null,
+    created_by?: {
+      id?: string | null,
+      display_name?: string | null,
+      first_name?: string | null,
+      last_name?: string | null
+    } | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    deleted_at?: string | null | null
+  }[] | null,
+  links?: {
+    first?: string | null,
+    last?: string | null,
+    prev?: any | null,
+    next?: string | null
+  } | null,
+  meta?: {
+    current_page?: number | null,
+    from?: number | null,
+    last_page?: number | null,
+    links?: {
+      url?: string | null,
+      label?: string | null,
+      active?: boolean | null
+    }[] | null,
+    path?: string | null,
+    per_page?: number | null,
+    to?: number | null,
+    total?: number | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`beneficiaries.update`
+
+we only accept to update nickname, remark and is_favourite fields.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hitpay.api.beneficiaries.update({ beneficiary_id: '9a12fab4-d112-48af-9d6b-050d650b0a25' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `beneficiary_id` | `string` | Yes | The Beneficiary id |
+| `nickname` | `string` | No | — |
+| `remark` | `string` | No | — |
+| `is_favourite` | `true \| false` | No | Set to true to mark this beneficiary as favourite |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  status?: string | null,
+  country?: string | null,
+  currency?: string | null,
+  transfer_method?: string | null,
+  transfer_type?: string | null,
+  nickname?: string | null,
+  remark?: string | null,
+  holder_name?: string | null,
+  holder_type?: string | null,
+  bank_branch_code?: string | null,
+  account_number?: string | null,
+  bank_name?: string | null,
+  bank_id?: string | null,
+  email?: string | null,
+  bank_swift_code?: string | null,
+  is_favourite?: boolean | null,
+  created_by?: {
+    id?: string | null,
+    display_name?: string | null,
+    first_name?: string | null,
+    last_name?: string | null
+  } | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  deleted_at?: string | null | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

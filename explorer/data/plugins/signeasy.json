@@ -1,0 +1,3724 @@
+{
+  "id": "signeasy",
+  "displayName": "Signeasy",
+  "description": "Manage Signeasy envelopes, original files, templates and signature requests.",
+  "npmPackageName": "@corsair-dev/signeasy",
+  "authTypes": ["api_key"],
+  "defaultAuthType": "api_key",
+  "counts": {
+    "api": 60,
+    "webhooks": 10,
+    "db": 0
+  },
+  "category": "files",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature", "owner_user_id"]
+    }
+  ],
+  "api": [
+    {
+      "path": "signeasy.api.embeddedRequests.cancel",
+      "shortPath": "embeddedRequests.cancel",
+      "description": "Cancel an embedded sending envelope that's still out for signature.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pending_file_id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string",
+            "description": "A cancellation message. The message will be associated with the cancelled envelope."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "Signeasy accepted the call."
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "body",
+            "optional": true,
+            "type": "any"
+          }
+        ]
+      }
+    },
+    {
+      "path": "signeasy.api.embeddedRequests.download",
+      "shortPath": "embeddedRequests.download",
+      "description": "Download a pending embedded sending envelope as a PDF.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pending_file_id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text."
+          }
+        ]
+      }
+    },
+    {
+      "path": "signeasy.api.embeddedRequests.get",
+      "shortPath": "embeddedRequests.get",
+      "description": "Get the status and details of one envelope sent through embedded sending. Use the `pending_file_id` from Fetch embedded sending URL.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pending_file_id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "aadhaar_enabled",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "created_time",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "envelope_size",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "has_markers",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "is_envelope",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "is_in_person",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "is_ordered",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "last_modified_time",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "logo",
+            "optional": true,
+            "type": "any | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "next",
+            "optional": true,
+            "type": "any | null"
+          },
+          {
+            "key": "owner_company",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "owner_email",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "owner_first_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "owner_last_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "owner_user_id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "recipients",
+            "optional": true,
+            "type": "{ created_time?: number | null, email?: string | null, first_name?: string | null, last_modified_time?: number | null, last_name?: string | null, order_id?: number | null, recipient_id?: number | null, recipient_user_id?: number | null, status?: string | null }[] | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "signeasy.api.embeddedRequests.list",
+      "shortPath": "embeddedRequests.list",
+      "description": "List the embedded sending envelopes that are still waiting on signatures. This list comes back a page at a time, newest first. You get up to 100 results per page. Set `size` for smaller pages. Use `offset` to get the next page, and keep going while `has_more` is `true`. Use size, offset and order to page through up to 100 results at a time. The count is the number returned on this page.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "How many results to skip. Add the `count` of the page you just got to fetch the next one."
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number",
+            "description": "How many results to return, up to 100. Anything above 100 is treated as 100."
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "desc | asc",
+            "description": "`desc` for newest first or `asc` for oldest first."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "any"
+      }
+    },
+    {
+      "path": "signeasy.api.embeddedRequests.remind",
+      "shortPath": "embeddedRequests.remind",
+      "description": "Email a reminder to the signers who haven't signed an embedded sending envelope yet. It only works when `embedded_signing` is `false`. This operation may send email to the recipients.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pending_file_id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "Signeasy accepted the call."
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "body",
+            "optional": true,
+            "type": "any"
+          }
+        ]
+      }
+    },
+    {
+      "path": "signeasy.api.envelopes.cancel",
+      "shortPath": "envelopes.cancel",
+      "description": "Cancel an envelope that's still out for signature.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pending_file_id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string",
+            "description": "A cancellation message. The message will be associated with the cancelled envelope."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "Signeasy accepted the call."
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "body",
+            "optional": true,
+            "type": "any"
+          }
+        ]
+      }
+    },
+    {
+      "path": "signeasy.api.envelopes.create",
+      "shortPath": "envelopes.create",
+      "description": "Send one or more originals and templates to up to 45 signers in a single envelope. Place fields exactly where you need them. And set `embedded_signing` to `true` if you want signers to sign inside your own app. To hide Download or Reassign from your signers, add `disabled_signer_actions`. The request sends an envelope or signature request and can consume one production envelope from the account allowance.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "embedded_signing",
+            "optional": false,
+            "type": "boolean",
+            "description": "Setting this to `true` will **create** an envelope that you can embed into your product. Setting this to `false` will **create** an envelope and **send** a signature request via email to the specified recipients."
+          },
+          {
+            "key": "is_ordered",
+            "optional": false,
+            "type": "boolean",
+            "description": "When set to `true` the recipients will sign the documents in the specified order. The order is the order of the `recipients` list. Must be `true` when a field's `fillable_by.recipients` lets an earlier signer pre-fill it."
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string",
+            "description": "The message you provide here will be displayed in the signing interface to the signers along with the document."
+          },
+          {
+            "key": "sources",
+            "optional": false,
+            "type": "{ id: number, type: string, source_id: number, name?: string }[]",
+            "description": "A collection of document objects with arbitrary metadata to be used to create the envelope."
+          },
+          {
+            "key": "recipients",
+            "optional": false,
+            "type": "{ email: string, first_name: string, last_name?: string, recipient_id: number, recipient_type?: string, group?: { name: string, members: { email: string, first_name: string, last_name?: string }[], signing_rule: string }, authentication?: { type: phone, method: sms, country_code: string, number: string } }[]",
+            "description": "A collection of recipient objects to be used to create the envelope. Recipient emails on reserved test domains such as `example.com` are rejected with `422 signer_email_rejected_as_spam`, so use a real inbox you control when testing."
+          },
+          {
+            "key": "cc",
+            "optional": true,
+            "type": "{ email: string }[]",
+            "description": "A collection of email objects to be copied (CC) about the signature request."
+          },
+          {
+            "key": "recipient_role_mapping",
+            "optional": true,
+            "type": "{ source_id: number, role_id: number, recipient_id: number }[]",
+            "description": "A collection of objects with the template source, role, and the recipient email mapped."
+          },
+          {
+            "key": "fields_payload",
+            "optional": true,
+            "type": "{ recipient_id: number, source_id: number, type: signature | initials | stamp | date | name | text | email | radio | checkbox | combobox, required: boolean, page_number: string | number, additional_info?: { format?: string, options?: string[] }, position?: { mode: string, x?: number, y?: number, height: number, width: number, text?: string, xOffset?: number, yOffset?: number }, radio_positions?: { mode: string, x?: number, y?: number, height: number, width: number, text?: string, xOffset?: number, yOffset?: number, selected?: boolean | 1 }[], editable?: boolean, label?: string, fillable_by?: { sender?: boolean, recipients?: number[] }, prefill_value?: string }[]",
+            "description": "Programmatically place fields on the documents based on x-y coordinates or a reference text."
+          },
+          {
+            "key": "merge_fields",
+            "optional": true,
+            "type": "{ label: string, value: string, source_id: number, font_size?: number }[]",
+            "description": "Values for a template's merge fields. Each value fills the template field with the same `label`, and the signer can't change it. Available on the **API Intermediate Plan** and the **API Advanced Plan**, and in any sandbox app."
+          },
+          {
+            "key": "signature_panel_types",
+            "optional": true,
+            "type": "string[]",
+            "description": "Can be a combination of `\"draw\"`, `\"upload\"`, `\"type\"`. Based on what is specified, the signature panel will be displayed to the signers at the time of signing. In some countries eSignature laws only allow users to sign documents with a pen or stylus, and they don't accept other forms like typed signatures generated by Signeasy or uploaded images from the user’s device. For such cases, you can specify the panel types you want on your document."
+          },
+          {
+            "key": "initial_panel_types",
+            "optional": true,
+            "type": "string[]",
+            "description": "Can be a combination of `\"draw\"`, `\"upload\"`, `\"type\"`. Based on what is specified, the initial panel will be displayed to the signers at the time of signing."
+          },
+          {
+            "key": "request_info",
+            "optional": true,
+            "type": "Record<string, string>",
+            "description": "Define custom metadata specific to you, which will be returned as-is in the webhook payload. Add any key value pairs (max up to 50)."
+          },
+          {
+            "key": "disabled_signer_actions",
+            "optional": true,
+            "type": "(download | reassign)[]",
+            "description": "Actions to hide from the more actions menu (⋯) your signers see on the signing page. Accepts `download` and `reassign`. Send a list, even for one action. Values it doesn't know are ignored."
+          },
+          {
+            "key": "attachments",
+            "optional": true,
+            "type": "{ recipient_id: number, message?: string, files: { label: string, required: boolean }[] }[]",
+            "description": "Request attachments from the signers."
+          },
+          {
+            "key": "expires_at",
+            "optional": true,
+            "type": "string",
+            "description": "The date the envelope expires, in `YYYY-MM-DD`. Its `expiry_time` is set to 23:59:59 UTC on that day, so the earliest date you can send is tomorrow in UTC. The envelope can stay open for up to 11 hours after its `expiry_time`. Leave it out and the envelope expires 365 days after you create it."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: number | null, recipients?: { recipient_id?: string | number | null, email?: string | null, first_name?: string | null, last_name?: string | null }[] | null } | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "signeasy.api.envelopes.downloadMerged",
+      "shortPath": "envelopes.downloadMerged",
+      "description": "Download every document in a pending envelope as one merged PDF, in the order you added them.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pending_file_id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text."
+          }
+        ]
+      }
+    },
+    {
+      "path": "signeasy.api.envelopes.downloadSplit",
+      "shortPath": "envelopes.downloadSplit",
+      "description": "Download the documents in a pending envelope as a ZIP, with each document as its own PDF.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pending_file_id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text."
+          }
+        ]
+      }
+    },
+    {
+      "path": "signeasy.api.envelopes.get",
+      "shortPath": "envelopes.get",
+      "description": "Get the status, recipients, sources, and expiry of one envelope. Use the `id` you got back when you created it.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pending_file_id",
+            "optional": false,
+            "type": "number",
+            "description": "The id returned back from the API request when an envelope is sent out for signature."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "owner_user_id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null",
+            "description": "The envelope's status, such as `incomplete` while signers are pending or `expired` once it has expired."
+          },
+          {
+            "key": "created_time",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "last_modified_time",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "owner_email",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "owner_first_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "owner_last_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "owner_company",
+            "optional": true,
+            "type": "any | null"
+          },
+          {
+            "key": "next",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "is_ordered",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "is_envelope",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "has_markers",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "aadhaar_enabled",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "expiry_time",
+            "optional": true,
+            "type": "number | null",
+            "description": "When the envelope expires, as a Unix timestamp. That's 365 days after it was created unless you set `expires_at`. For up to 11 hours after this time, the envelope can still show as `incomplete` and still be signed. Once it expires, `status` is `expired`, the envelope drops out of Fetch all envelopes, and signing links open a page saying it has expired."
+          },
+          {
+            "key": "signer_verification",
+            "optional": true,
+            "type": "any | null"
+          },
+          {
+            "key": "recipients",
+            "optional": true,
+            "type": "{ recipient_id?: number | null, recipient_user_id?: number | null, first_name?: string | null, last_name?: string | null, email?: string | null, status?: string | null, order_id?: number | null, last_modified_time?: number | null, phone_number?: string | null, country_code?: string | null, 2fa_enable?: boolean | null, otp_type?: any | null, verification_time?: any | null, verification_status?: number | null, created_time?: number | null, decline_message?: string | null, group_id?: number | null }[] | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "subject",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "is_readonly",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "is_in_person",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "public_link",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "is_embedded_signing",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "envelope_size",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "has_radio_buttons",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "cc",
+            "optional": true,
+            "type": "{ email?: string | null }[] | null"
+          },
+          {
+            "key": "is_need_your_action",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "is_waiting_for_others",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "sources",
+            "optional": true,
+            "type": "{ id?: number | null, name?: string | null, type?: string | null }[] | null"
+          },
+          {
+            "key": "request_info",
+            "optional": true,
+            "type": "{} | null",
+            "description": "Custom metadata specific to you, returned as-is from the request."
+          },
+          {
+            "key": "has_attachments",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Indicates whether the envelope has requested attachments from recipients."
+          },
+          {
+            "key": "attachments",
+            "optional": true,
+            "type": "{ recipient_id?: number | null, message?: string | null, files?: { request_id?: number | null, label?: string | null, required?: string | null, filename?: string | null, id?: number | null, status?: string | null, size_in_bytes?: number | null }[] | null }[] | null",
+            "description": "The list of file attachments requested from recipients."
+          },
+          {
+            "key": "recipient_groups",
+            "optional": true,
+            "type": "{ name?: string | null, group_id?: number | null, state?: string | null }[] | null",
+            "description": "The list of recipient groups used for group-based signing."
+          }
+        ]
+      }
+    },
+    {
+      "path": "signeasy.api.envelopes.getFields",
+      "shortPath": "envelopes.getFields",
+      "description": "> 📘 Advanced Plan > > Field data extraction is available only on the API Advanced Plan. Get every field on an envelope with the value its signer entered, the recipient who owns it, and any value that was pre-filled into it. It works at every status, from the moment you send the envelope to after it's signed, so you can read the first signer's values before the last signer finishes. Use the envelope's `id`. For older envelopes whose `signed_file_id` is different, that ID works too, and `id` in the response is always the `pending_file_id`. Webhooks don't carry field values. When `rs.signed` or `rs.completed` arrives, call this endpoint with the envelope's ID. The top-level `status` tells you whether the values are final. They are once it's `complete`. You get every field in one call, in document order (by source, then page, then top to bottom). There's no pagination. | `state` | What it means | | :--- | :--- | | `pending` | The field's recipient hasn't finished. `value` is `null`, and any pre-filled value is in `prefill`. | | `filled` | The recipient finished, and the field has a value. | | `skipped` | The recipient finished and left an optional field empty. `value` is `null`. A checkbox is never skipped. | Every value is a string or `null`. | Field type | `value` once filled | | :--- | :--- | | `text`, `name`, `email`, `title` | The text the signer entered. A number typed into a text field is still a string. | | `date` | The date as the signer saw it, such as `\"11/12/26\"`. `additional_info.format` names the format, such as `MM/DD/YY`. | | `checkbox` | `\"true\"` or `\"false\"`. Compare with `\"true\"`, because `\"false\"` is a non-empty string. | | `combobox` | The option the signer picked, one of the strings in `options`. | | `radio` | The picked button's position in `radio_positions`, counting from 1, such as `\"2\"`. That button has `selected` set to `true`. | | `signature`, `initials`, `stamp` | `\"applied\"` | `prefill` lists every value the field held before its recipient finished, oldest first. `prefilled_by.type` is `sender` for `prefill_value` on create, or `recipient` for an earlier signer named in `fillable_by.recipients`, with that signer's `recipient_id`. The last entry is what the recipient saw, so compare it with `value` to see whether they changed it. Only `text`, `checkbox`, and `combobox` fields can be pre-filled, so every other type has an empty `prefill`. To read one recipient's values when `rs.signed` arrives, pass their `recipient_id`. You get the fields they own. A value they pre-filled for a later signer sits in that signer's field, under `prefill`, so it isn't in the filtered result. Template merge fields aren't returned, because their values are written into the document when you send it. A `name` or `email` field sent without a `label` comes back labeled `Name` or `Email`. A draft from embedded sending that hasn't been sent yet returns `status` `draft_unmerged` and no fields. > 🚧 Known issues > > Recipient groups. Each group field comes back once for every member of the group, with that member's `recipient_id` and its own `field_id`. Once one member signs, the other members' copies stay `pending` with a `null` value, even after the envelope is `complete`. Read the copy that belongs to the member whose `status` is `finalized`. A fix is planned. > > Radio groups. `radio_positions` can come back in a different order from the one you sent on create. `value` counts from the order in this response, so match the picked button by its `x` and `y`, or by `selected`.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pending_file_id",
+            "optional": false,
+            "type": "number",
+            "description": "The envelope's `id`, as returned when you created it."
+          },
+          {
+            "key": "recipient_id",
+            "optional": true,
+            "type": "number",
+            "description": "Return only this recipient's fields. Use a `recipient_id` from `recipients`. For a recipient group, use a member's `recipient_id`, since a group's ID returns 400. Send one ID. If you repeat the parameter, only the first one is used."
+          },
+          {
+            "key": "types",
+            "optional": true,
+            "type": "string",
+            "description": "Return only these field types, as a comma-separated list such as `text,checkbox,combobox`. Use lowercase type names: `signature`, `initials`, `stamp`, `date`, `name`, `email`, `title`, `text`, `checkbox`, `combobox`, and `radio`. Any other value returns 400."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | null",
+            "description": "The envelope's `pending_file_id`."
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null",
+            "description": "The envelope's status, such as `incomplete`, `complete`, `canceled`, `declined`, or `expired`. The values are final once it's `complete`."
+          },
+          {
+            "key": "completed_at",
+            "optional": true,
+            "type": "number | null",
+            "description": "When the last recipient finished, as a Unix timestamp. `null` until then."
+          },
+          {
+            "key": "sources",
+            "optional": true,
+            "type": "{ source_id?: number | null, source_type?: string | null, name?: string | null }[] | null",
+            "description": "The documents in the envelope."
+          },
+          {
+            "key": "recipients",
+            "optional": true,
+            "type": "{ recipient_id?: number | null, email?: string | null, first_name?: string | null, last_name?: string | null, order_id?: number | null, group_id?: number | null, status?: string | null, completed_at?: number | null }[] | null",
+            "description": "Everyone who signs. Each member of a recipient group has their own entry with the group's `group_id`."
+          },
+          {
+            "key": "recipient_groups",
+            "optional": true,
+            "type": "{ group_id?: number | null, name?: string | null, state?: string | null }[] | null",
+            "description": "The recipient groups. An empty array when there are none."
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "{ field_id?: string | null, label?: string | null, type?: string | null, state?: string | null, value?: string | null, prefill?: { value?: string | null, prefilled_by?: { type?: string | null, recipient_id?: number | null } | null }[] | null, recipient_id?: number | null, source_id?: number | null, page_number?: number | null, required?: boolean | null, options?: string[] | null, additional_info?: { format?: string | null } | null, position?: { mode?: string | null, x?: number | null, y?: number | null, width?: number | null, height?: number | null } | null, radio_positions?: { mode?: string | null, x?: number | null, y?: number | null, width?: number | null, height?: number | null, selected?: boolean | null }[] | null }[] | null",
+            "description": "Every field, in document order."
+          }
+        ]
+      }
+    },
+    {
+      "path": "signeasy.api.envelopes.list",
+      "shortPath": "envelopes.list",
+      "description": "List the envelopes that are still waiting on signatures, whether you sent them or need to sign them. This list comes back a page at a time, newest first. You get up to 100 results per page. Set `size` for smaller pages. Use `offset` to get the next page, and keep going while `has_more` is `true`. Use size, offset and order to page through up to 100 results at a time. The count is the number returned on this page.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "include_expired",
+            "optional": true,
+            "type": "boolean",
+            "description": "Set to `true` to add expired envelopes to the list."
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "How many results to skip. Add the `count` of the page you just got to fetch the next one."
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number",
+            "description": "How many results to return, up to 100. Anything above 100 is treated as 100."
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "desc | asc",
+            "description": "`desc` for newest first or `asc` for oldest first."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | null",
+            "description": "The number of results on this page, not the total."
+          },
+          {
+            "key": "files",
+            "optional": true,
+            "type": "{ aadhaar_enabled?: number | null, created_time?: number | null, envelope_size?: number | null, has_markers?: number | null, id?: number | null, is_envelope?: number | null, is_in_person?: number | null, is_ordered?: number | null, last_modified_time?: number | null, logo?: any | null, name?: string | null, next?: number | null, owner_company?: string | null, owner_email?: string | null, owner_first_name?: string | null, owner_last_name?: string | null, owner_user_id?: number | null, recipients?: { created_time?: number | null, email?: string | null, first_name?: string | null, last_modified_time?: number | null, last_name?: string | null, order_id?: number | null, recipient_id?: number | null, recipient_user_id?: number | null, status?: string | null }[] | null, status?: string | null }[] | null"
+          },
+          {
+            "key": "has_more",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Whether another page is available."
+          }
+        ]
+      }
+    },
+    {
+      "path": "signeasy.api.envelopes.reactivate",
+      "shortPath": "envelopes.reactivate",
+      "description": "Bring an expired envelope back so its signers can finish. Send the new expiry date in `expires_at`. You get a 204 with no body. The envelope keeps its ID, its `status` goes back to `incomplete`, and it shows up in Fetch all envelopes again. It works on envelopes sent by email with Create or send an envelope (`POST /rs/envelope`). Embedded signing envelopes, and envelopes sent with `POST /rs`, return 403. Pending, completed, and canceled envelopes return 400. For up to 11 hours after its `expiry_time`, an envelope can still count as pending and return 400. You can't edit signers on an expired envelope. Reactivate it first, then use Edit signer details. Reactivating an expired envelope is available only on the API Advanced Plan. Reach support or sales for more details. This operation may send email to the recipients.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pending_file_id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "expires_at",
+            "optional": false,
+            "type": "string",
+            "description": "The new expiry date, in `YYYY-MM-DD`. The envelope's `expiry_time` becomes 23:59:59 UTC on that day. It has to be after today in UTC."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "Signeasy accepted the call."
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "body",
+            "optional": true,
+            "type": "any"
+          }
+        ]
+      }
+    },
+    {
+      "path": "signeasy.api.envelopes.remind",
+      "shortPath": "envelopes.remind",
+      "description": "Email a reminder to the signers who haven't signed yet. It only works on envelopes created with `embedded_signing` set to `false`. This operation may send email to the recipients.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pending_file_id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "Signeasy accepted the call."
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "body",
+            "optional": true,
+            "type": "any"
+          }
+        ]
+      }
+    },
+    {
+      "path": "signeasy.api.envelopes.updateSigners",
+      "shortPath": "envelopes.updateSigners",
+      "description": "Fix a signer's email or name on a pending envelope without sending it again. You aren't charged for another envelope, and the audit trail records the change. The old signer's signing link stops working. Send one object for each signer you're changing. All four fields are required, so send the current name even when only the email changes. It works on any pending envelope, including ones sent without fields. An expired envelope returns 403, so reactivate it first. Wait about five minutes between edits to the same envelope. This operation may send email to the recipients.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pending_file_id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "signers",
+            "optional": false,
+            "type": "{ old_email: string, new_email: string, old_name: string, new_name: string }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "any | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "signeasy.api.originals.delete",
+      "shortPath": "originals.delete",
+      "description": "Delete an original. There's no undo, so download a copy first if you might need it.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "original_file_id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "Signeasy accepted the call."
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "body",
+            "optional": true,
+            "type": "any"
+          }
+        ]
+      }
+    },
+    {
+      "path": "signeasy.api.originals.download",
+      "shortPath": "originals.download",
+      "description": "Download an original. It always comes back as a PDF, whatever format you uploaded.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "original_file_id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text."
+          }
+        ]
+      }
+    },
+    {
+      "path": "signeasy.api.originals.get",
+      "shortPath": "originals.get",
+      "description": "Get the name and timestamps of one original by its ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "original_file_id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "created_time",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "last_modified_time",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "signeasy.api.originals.list",
+      "shortPath": "originals.list",
+      "description": "List every original in the account, with each file's ID, name, and timestamps.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "files",
+            "optional": true,
+            "type": "{ created_time?: number | null, id?: number | null, last_modified_time?: number | null, name?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "signeasy.api.originals.upload",
+      "shortPath": "originals.upload",
+      "description": "Upload a document as an original so you can send it for signature or sign it yourself. Send it as `multipart/form-data`, up to 25 MB. The `id` you get back is what the envelope endpoints take as a source. An empty file returns 400 `empty_file`. A file named `.pdf` that isn't a valid PDF returns 400 `invalid_file`. A corrupted file in another format can still return 500. A password-protected PDF uploads, but you can't send it, so remove the password first.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "file",
+            "optional": false,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string } | custom",
+            "description": "The file object of the source document. The maximum file size per document is 25 MB. Please use multipart form upload. Base64 upload is not supported."
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "The name with the **correct extension** of the source document. As a security measure the `/, :, *, \\, <, >, |` characters are not allowed in the `name` property in the API request."
+          },
+          {
+            "key": "rename_if_exists",
+            "optional": false,
+            "type": "boolean",
+            "description": "If this is set to `true` and a request is made, if a document with the same name exists already, the current file in the request will be renamed."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ created_time?: number | null, id?: number | null, last_modified_time?: number | null, name?: string | null } | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "signeasy.api.selfSignedDocuments.delete",
+      "shortPath": "selfSignedDocuments.delete",
+      "description": "Delete a self signed document. There's no undo, so download it first if you need a copy.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "signed_file_id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "Signeasy accepted the call."
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "body",
+            "optional": true,
+            "type": "any"
+          }
+        ]
+      }
+    },
+    {
+      "path": "signeasy.api.selfSignedDocuments.download",
+      "shortPath": "selfSignedDocuments.download",
+      "description": "Download a self signed document as a PDF.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "signed_file_id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text."
+          }
+        ]
+      }
+    },
+    {
+      "path": "signeasy.api.selfSignedDocuments.downloadCertificate",
+      "shortPath": "selfSignedDocuments.downloadCertificate",
+      "description": "Download the audit trail certificate of a self signed document as a PDF.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "signed_file_id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text."
+          }
+        ]
+      }
+    },
+    {
+      "path": "signeasy.api.selfSignedDocuments.get",
+      "shortPath": "selfSignedDocuments.get",
+      "description": "Get the details of one self signed document by its `signed_file_id`.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "signed_file_id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "aadhaar_enabled",
+            "optional": true,
+            "type": "any | null"
+          },
+          {
+            "key": "checksum",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_time",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "fa_aadhaar_enabled",
+            "optional": true,
+            "type": "any | null"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "last_modified_time",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "pending_file",
+            "optional": true,
+            "type": "any | null"
+          },
+          {
+            "key": "public_identifier",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "signeasy.api.selfSignedDocuments.list",
+      "shortPath": "selfSignedDocuments.list",
+      "description": "List every document you've signed yourself through embedded self signing. This list comes back a page at a time, newest first. You get up to 100 results per page. Set `size` for smaller pages. Use `offset` to get the next page, and keep going while `has_more` is `true`. Use size, offset and order to page through up to 100 results at a time. The count is the number returned on this page.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "How many results to skip. Add the `count` of the page you just got to fetch the next one."
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number",
+            "description": "How many results to return, up to 100. Anything above 100 is treated as 100."
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "desc | asc",
+            "description": "`desc` for newest first or `asc` for oldest first."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "any"
+      }
+    },
+    {
+      "path": "signeasy.api.signatureRequests.cancel",
+      "shortPath": "signatureRequests.cancel",
+      "description": "Cancel an envelope without fields that's still out for signature.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pending_file_id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string",
+            "description": "A cancellation message. The message will be associated with the cancelled envelope."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "Signeasy accepted the call."
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "body",
+            "optional": true,
+            "type": "any"
+          }
+        ]
+      }
+    },
+    {
+      "path": "signeasy.api.signatureRequests.create",
+      "shortPath": "signatureRequests.create",
+      "description": "Send an original for signature without placing any fields. Signers can sign anywhere on the document. Use it when you don't know where the signatures go. The request sends an envelope or signature request and can consume one production envelope from the account allowance.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "original_file_id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "recipients",
+            "optional": false,
+            "type": "{ email: string, first_name: string, last_name: string }[]",
+            "description": "A collection of recipient objects. Recipient emails on reserved test domains such as `example.com` are rejected with `422 signer_email_rejected_as_spam`, so use a real inbox you control when testing."
+          },
+          {
+            "key": "cc",
+            "optional": true,
+            "type": "{ email: string }[]"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "embedded_signing",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "is_ordered",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "expires_at",
+            "optional": true,
+            "type": "string",
+            "description": "The date the envelope expires, in `YYYY-MM-DD`. Its `expiry_time` is set to 23:59:59 UTC on that day, so the earliest date you can send is tomorrow in UTC. The envelope can stay open for up to 11 hours after its `expiry_time`. Leave it out and the envelope expires 365 days after you create it."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ pending_file_id?: number | null } | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "signeasy.api.signatureRequests.download",
+      "shortPath": "signatureRequests.download",
+      "description": "Download a pending envelope without fields as a PDF.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pending_file_id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text."
+          }
+        ]
+      }
+    },
+    {
+      "path": "signeasy.api.signatureRequests.get",
+      "shortPath": "signatureRequests.get",
+      "description": "Get the status and details of one envelope without fields.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pending_file_id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "aadhaar_enabled",
+            "optional": true,
+            "type": "any | null"
+          },
+          {
+            "key": "created_time",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "has_markers",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "is_in_person",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "is_ordered",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "last_modified_time",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "logo",
+            "optional": true,
+            "type": "any | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "next",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "owner_company",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "owner_email",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "owner_first_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "owner_last_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "owner_user_id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "recipients",
+            "optional": true,
+            "type": "{ created_time?: number | null, email?: string | null, first_name?: string | null, last_modified_time?: number | null, last_name?: string | null, order_id?: number | null, recipient_id?: number | null, recipient_user_id?: number | null, status?: string | null }[] | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "signeasy.api.signatureRequests.list",
+      "shortPath": "signatureRequests.list",
+      "description": "List your envelopes without fields that are still pending. This list comes back a page at a time, newest first. You get up to 100 results per page. Set `size` for smaller pages. Use `offset` to get the next page, and keep going while `has_more` is `true`. Use size, offset and order to page through up to 100 results at a time. The count is the number returned on this page.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "How many results to skip. Add the `count` of the page you just got to fetch the next one."
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number",
+            "description": "How many results to return, up to 100. Anything above 100 is treated as 100."
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "desc | asc",
+            "description": "`desc` for newest first or `asc` for oldest first."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "any"
+      }
+    },
+    {
+      "path": "signeasy.api.signatureRequests.remind",
+      "shortPath": "signatureRequests.remind",
+      "description": "Email a reminder to the signers who haven't signed yet. It only works on envelopes created with `embedded_signing` set to `false`. This operation may send email to the recipients.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pending_file_id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "Signeasy accepted the call."
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "body",
+            "optional": true,
+            "type": "any"
+          }
+        ]
+      }
+    },
+    {
+      "path": "signeasy.api.signedDocuments.delete",
+      "shortPath": "signedDocuments.delete",
+      "description": "Delete a signed envelope without fields. There's no undo, so download it first if you need a copy.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "signed_file_id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "Signeasy accepted the call."
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "body",
+            "optional": true,
+            "type": "any"
+          }
+        ]
+      }
+    },
+    {
+      "path": "signeasy.api.signedDocuments.download",
+      "shortPath": "signedDocuments.download",
+      "description": "Download a signed envelope without fields as a PDF.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "signed_file_id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text."
+          }
+        ]
+      }
+    },
+    {
+      "path": "signeasy.api.signedDocuments.downloadBundle",
+      "shortPath": "signedDocuments.downloadBundle",
+      "description": "Download the signed documents of an envelope in one call. Pick merged or split with `type`, and choose whether to add the audit trail certificate and the signers' attachments. Attachments are only available on the Advanced plan.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "signed_file_id",
+            "optional": false,
+            "type": "number",
+            "description": "The ID of the completed envelope. It's `signed_file_id` in the `rs.completed` webhook payload."
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "merged | split",
+            "description": "`merged` returns one PDF with the documents (and the audit trail when `include_certificate` is true). `split` returns a ZIP with separate files."
+          },
+          {
+            "key": "include_certificate",
+            "optional": false,
+            "type": "boolean",
+            "description": "Set `true` to include the audit trail certificate."
+          },
+          {
+            "key": "include_attachments",
+            "optional": true,
+            "type": "boolean",
+            "description": "If the envelope has an attachment requested from the recipients, include `true` or `false` to download it."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text."
+          }
+        ]
+      }
+    },
+    {
+      "path": "signeasy.api.signedDocuments.downloadCertificate",
+      "shortPath": "signedDocuments.downloadCertificate",
+      "description": "Download the audit trail certificate of a signed envelope without fields as a PDF.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "signed_file_id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text."
+          }
+        ]
+      }
+    },
+    {
+      "path": "signeasy.api.signedDocuments.get",
+      "shortPath": "signedDocuments.get",
+      "description": "Get the details of one signed envelope without fields, using its `signed_file_id`.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "signed_file_id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "aadhaar_enabled",
+            "optional": true,
+            "type": "any | null"
+          },
+          {
+            "key": "checksum",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_time",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "fa_aadhaar_enabled",
+            "optional": true,
+            "type": "any | null"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "last_modified_time",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "pending_file",
+            "optional": true,
+            "type": "{ created_time?: number | null, has_markers?: number | null, id?: number | null, is_in_person?: number | null, is_ordered?: number | null, last_modified_time?: number | null, name?: string | null, next?: number | null, owner_company?: any | null, owner_email?: string | null, owner_first_name?: string | null, owner_last_name?: string | null, recipients?: { created_time?: number | null, email?: string | null, first_name?: string | null, last_modified_time?: number | null, last_name?: string | null, order_id?: number | null, recipient_id?: number | null, recipient_user_id?: number | null, status?: string | null }[] | null, status?: string | null } | null"
+          },
+          {
+            "key": "public_identifier",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "signeasy.api.signedDocuments.list",
+      "shortPath": "signedDocuments.list",
+      "description": "List the envelopes without fields that have been fully signed. This list comes back a page at a time, newest first. You get up to 100 results per page. Set `size` for smaller pages. Use `offset` to get the next page, and keep going while `has_more` is `true`. Use size, offset and order to page through up to 100 results at a time. The count is the number returned on this page.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "How many results to skip. Add the `count` of the page you just got to fetch the next one."
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number",
+            "description": "How many results to return, up to 100. Anything above 100 is treated as 100."
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "desc | asc",
+            "description": "`desc` for newest first or `asc` for oldest first."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "any"
+      }
+    },
+    {
+      "path": "signeasy.api.signedEmbeddedRequests.delete",
+      "shortPath": "signedEmbeddedRequests.delete",
+      "description": "Delete a signed envelope. There's no undo, so download it first if you need a copy.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "signed_file_id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "Signeasy accepted the call."
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "body",
+            "optional": true,
+            "type": "any"
+          }
+        ]
+      }
+    },
+    {
+      "path": "signeasy.api.signedEmbeddedRequests.download",
+      "shortPath": "signedEmbeddedRequests.download",
+      "description": "Download a signed envelope as a PDF.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "signed_file_id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text."
+          }
+        ]
+      }
+    },
+    {
+      "path": "signeasy.api.signedEmbeddedRequests.downloadCertificate",
+      "shortPath": "signedEmbeddedRequests.downloadCertificate",
+      "description": "Download the audit trail certificate of a signed envelope as a PDF.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "signed_file_id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text."
+          }
+        ]
+      }
+    },
+    {
+      "path": "signeasy.api.signedEmbeddedRequests.get",
+      "shortPath": "signedEmbeddedRequests.get",
+      "description": "Get the details of one signed envelope that went out through embedded sending, using its `signed_file_id`.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "signed_file_id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "aadhaar_enabled",
+            "optional": true,
+            "type": "any | null"
+          },
+          {
+            "key": "checksum",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_time",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "fa_aadhaar_enabled",
+            "optional": true,
+            "type": "any | null"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "last_modified_time",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "pending_file",
+            "optional": true,
+            "type": "{ created_time?: number | null, has_markers?: number | null, id?: number | null, is_in_person?: number | null, is_ordered?: number | null, last_modified_time?: number | null, name?: string | null, next?: number | null, owner_company?: any | null, owner_email?: string | null, owner_first_name?: string | null, owner_last_name?: string | null, recipients?: { created_time?: number | null, email?: string | null, first_name?: string | null, last_modified_time?: number | null, last_name?: string | null, order_id?: number | null, recipient_id?: number | null, recipient_user_id?: number | null, status?: string | null }[] | null, status?: string | null } | null"
+          },
+          {
+            "key": "public_identifier",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "signeasy.api.signedEmbeddedRequests.list",
+      "shortPath": "signedEmbeddedRequests.list",
+      "description": "List the signed envelopes that went out through embedded sending. This list comes back a page at a time, newest first. You get up to 100 results per page. Set `size` for smaller pages. Use `offset` to get the next page, and keep going while `has_more` is `true`. Use size, offset and order to page through up to 100 results at a time. The count is the number returned on this page.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "How many results to skip. Add the `count` of the page you just got to fetch the next one."
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number",
+            "description": "How many results to return, up to 100. Anything above 100 is treated as 100."
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "desc | asc",
+            "description": "`desc` for newest first or `asc` for oldest first."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "any"
+      }
+    },
+    {
+      "path": "signeasy.api.signedEnvelopes.delete",
+      "shortPath": "signedEnvelopes.delete",
+      "description": "Delete a signed envelope. There's no undo, so download the documents and the certificate first.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "signed_file_id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "Signeasy accepted the call."
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "body",
+            "optional": true,
+            "type": "any"
+          }
+        ]
+      }
+    },
+    {
+      "path": "signeasy.api.signedEnvelopes.downloadCertificate",
+      "shortPath": "signedEnvelopes.downloadCertificate",
+      "description": "Download the audit trail certificate of a signed envelope as a PDF. It records who signed and when.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "signed_file_id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text."
+          }
+        ]
+      }
+    },
+    {
+      "path": "signeasy.api.signedEnvelopes.downloadRecipientAttachments",
+      "shortPath": "signedEnvelopes.downloadRecipientAttachments",
+      "description": "Download everything one signer uploaded as attachments, in a single ZIP.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "signed_file_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "recipient_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text."
+          }
+        ]
+      }
+    },
+    {
+      "path": "signeasy.api.signedEnvelopes.downloadSource",
+      "shortPath": "signedEnvelopes.downloadSource",
+      "description": "Download one document from a signed envelope as a PDF. Pass the `source_file_id` of the document you want.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "signed_file_id",
+            "optional": false,
+            "type": "number",
+            "description": "The ID of the completed envelope. Usually this is returned in the webhook as the `id` for the `rs.completed` callback event."
+          },
+          {
+            "key": "source_file_id",
+            "optional": false,
+            "type": "number",
+            "description": "The ID of the document you want, as `id` in the envelope's `sources` list from [Fetch a signed envelope](/reference/list-envelope-signed-documents-1). It's the original or template ID. The `source_id` you set when creating the envelope won't work here."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text."
+          }
+        ]
+      }
+    },
+    {
+      "path": "signeasy.api.signedEnvelopes.get",
+      "shortPath": "signedEnvelopes.get",
+      "description": "Get the details of one signed envelope by its `signed_file_id`. The top-level fields describe the signed document. `envelope` holds the signature request it came from, with its status, sources, and recipients. `envelope.id` is that request's `pending_file_id`, which still works with Fetch an envelope. It's often the same number as `signed_file_id`, but older envelopes have different IDs.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "signed_file_id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "aadhaar_enabled",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "checksum",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_time",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "fa_aadhaar_enabled",
+            "optional": true,
+            "type": "any | null"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "last_modified_time",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "pending_file",
+            "optional": true,
+            "type": "{ created_time?: number | null, envelope_size?: number | null, has_markers?: number | null, id?: number | null, is_envelope?: number | null, is_in_person?: number | null, is_ordered?: number | null, last_modified_time?: number | null, name?: string | null, next?: number | null, owner_company?: string | null, owner_email?: string | null, owner_first_name?: string | null, owner_last_name?: string | null, recipients?: { created_time?: number | null, email?: string | null, first_name?: string | null, last_modified_time?: number | null, last_name?: string | null, order_id?: number | null, recipient_id?: number | null, recipient_user_id?: number | null, status?: string | null }[] | null, sources?: { id?: number | null, name?: string | null, type?: string | null }[] | null, status?: string | null } | null"
+          },
+          {
+            "key": "public_identifier",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "signeasy.api.signedEnvelopes.getByPendingId",
+      "shortPath": "signedEnvelopes.getByPendingId",
+      "description": "Find the signed envelope for a pending envelope ID. The `id` in the response is the `signed_file_id` that the download and certificate endpoints need.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pending_file_id",
+            "optional": false,
+            "type": "number",
+            "description": "Please note, the pending file ID is provided as a response to a successful creation of an envelope."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pending_file",
+            "optional": true,
+            "type": "{ cc?: { email?: string | null }[] | null, owner_email?: string | null, created_time?: number | null, envelope_info?: { count?: number | null, page_no_end?: number | null, document_reference_id?: string | null, name?: string | null, file_type?: string | null, order?: number | null, pageNos?: number[] | null, original_id?: number | null, page_no_start?: number | null }[] | null, last_modified_time?: number | null, message?: string | null, public_link?: string | null, subject?: string | null, owner_first_name?: string | null, is_embedded_signing?: number | null, id?: number | null, is_envelope?: number | null, owner_last_name?: string | null, next?: number | null, envelope_size?: number | null, is_in_person?: number | null, aadhaar_enabled?: number | null, status?: string | null, recipients?: { status?: string | null, phone_number?: string | null, first_name?: string | null, last_name?: string | null, verification_status?: number | null, order_id?: number | null, verification_time?: any | null, created_time?: number | null, recipient_user_id?: number | null, recipient_id?: number | null, country_code?: string | null, last_modified_time?: number | null, 2fa_enable?: boolean | null, email?: string | null }[] | null, is_ordered?: number | null, has_markers?: number | null, owner_user_id?: number | null, name?: string | null, is_readonly?: number | null, has_radio_buttons?: number | null, owner_company?: string | null } | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "fa_aadhaar_enabled",
+            "optional": true,
+            "type": "any | null"
+          },
+          {
+            "key": "checksum",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "last_modified_time",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "public_identifier",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_time",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "cc",
+            "optional": true,
+            "type": "{ email?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "signeasy.api.signedEnvelopes.getFields",
+      "shortPath": "signedEnvelopes.getFields",
+      "description": "> 📘 Advanced Plan > > Field data extraction is available only on the API Advanced Plan. Get the field values of a completed envelope. Once every recipient has signed, this returns exactly what [Fetch field values](ref:fetch-envelope-fields) returns, with the same parameters and rules. It takes the `signed_file_id` or the `pending_file_id`. > 🚧 Returns 400 until the envelope is complete > > Before every recipient has signed, this path returns 400 `invalid_document_state`, and so does a canceled envelope. [Fetch field values](ref:fetch-envelope-fields) answers at every status, so use that one unless you only read completed envelopes. A fix that makes this path answer at every status is planned.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "signed_file_id",
+            "optional": false,
+            "type": "number",
+            "description": "The signed envelope's `signed_file_id`. The envelope's `pending_file_id` works too."
+          },
+          {
+            "key": "recipient_id",
+            "optional": true,
+            "type": "number",
+            "description": "Return only this recipient's fields. Use a `recipient_id` from `recipients`. For a recipient group, use a member's `recipient_id`, since a group's ID returns 400. Send one ID. If you repeat the parameter, only the first one is used."
+          },
+          {
+            "key": "types",
+            "optional": true,
+            "type": "string",
+            "description": "Return only these field types, as a comma-separated list such as `text,checkbox,combobox`. Use lowercase type names: `signature`, `initials`, `stamp`, `date`, `name`, `email`, `title`, `text`, `checkbox`, `combobox`, and `radio`. Any other value returns 400."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | null",
+            "description": "The envelope's `pending_file_id`."
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null",
+            "description": "The envelope's status, such as `incomplete`, `complete`, `canceled`, `declined`, or `expired`. The values are final once it's `complete`."
+          },
+          {
+            "key": "completed_at",
+            "optional": true,
+            "type": "number | null",
+            "description": "When the last recipient finished, as a Unix timestamp. `null` until then."
+          },
+          {
+            "key": "sources",
+            "optional": true,
+            "type": "{ source_id?: number | null, source_type?: string | null, name?: string | null }[] | null",
+            "description": "The documents in the envelope."
+          },
+          {
+            "key": "recipients",
+            "optional": true,
+            "type": "{ recipient_id?: number | null, email?: string | null, first_name?: string | null, last_name?: string | null, order_id?: number | null, group_id?: number | null, status?: string | null, completed_at?: number | null }[] | null",
+            "description": "Everyone who signs. Each member of a recipient group has their own entry with the group's `group_id`."
+          },
+          {
+            "key": "recipient_groups",
+            "optional": true,
+            "type": "{ group_id?: number | null, name?: string | null, state?: string | null }[] | null",
+            "description": "The recipient groups. An empty array when there are none."
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "{ field_id?: string | null, label?: string | null, type?: string | null, state?: string | null, value?: string | null, prefill?: { value?: string | null, prefilled_by?: { type?: string | null, recipient_id?: number | null } | null }[] | null, recipient_id?: number | null, source_id?: number | null, page_number?: number | null, required?: boolean | null, options?: string[] | null, additional_info?: { format?: string | null } | null, position?: { mode?: string | null, x?: number | null, y?: number | null, width?: number | null, height?: number | null } | null, radio_positions?: { mode?: string | null, x?: number | null, y?: number | null, width?: number | null, height?: number | null, selected?: boolean | null }[] | null }[] | null",
+            "description": "Every field, in document order."
+          }
+        ]
+      }
+    },
+    {
+      "path": "signeasy.api.signedEnvelopes.list",
+      "shortPath": "signedEnvelopes.list",
+      "description": "List the envelopes that have been fully signed. This list comes back a page at a time, newest first. You get up to 100 results per page. Set `size` for smaller pages. Use `offset` to get the next page, and keep going while `has_more` is `true`. Use size, offset and order to page through up to 100 results at a time. The count is the number returned on this page.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "How many results to skip. Add the `count` of the page you just got to fetch the next one."
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number",
+            "description": "How many results to return, up to 100. Anything above 100 is treated as 100."
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "desc | asc",
+            "description": "`desc` for newest first or `asc` for oldest first."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | null",
+            "description": "The number of results on this page, not the total."
+          },
+          {
+            "key": "files",
+            "optional": true,
+            "type": "{ aadhaar_enabled?: number | null, checksum?: string | null, created_time?: number | null, fa_aadhaar_enabled?: any | null, id?: number | null, last_modified_time?: number | null, name?: string | null, pending_file?: { created_time?: number | null, envelope_size?: number | null, has_markers?: number | null, id?: number | null, is_envelope?: number | null, is_in_person?: number | null, is_ordered?: number | null, last_modified_time?: number | null, name?: string | null, next?: number | null, owner_company?: string | null, owner_email?: string | null, owner_first_name?: string | null, owner_last_name?: string | null, recipients?: { created_time?: number | null, email?: string | null, first_name?: string | null, last_modified_time?: number | null, last_name?: string | null, order_id?: number | null, recipient_id?: number | null, recipient_user_id?: number | null, status?: string | null }[] | null, status?: string | null } | null, public_identifier?: string | null }[] | null"
+          },
+          {
+            "key": "has_more",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Whether another page is available."
+          }
+        ]
+      }
+    },
+    {
+      "path": "signeasy.api.signedTemplateRequests.delete",
+      "shortPath": "signedTemplateRequests.delete",
+      "description": "Delete a signed template document. There's no undo, so download it first if you need a copy.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "signed_file_id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "any | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "signeasy.api.signedTemplateRequests.download",
+      "shortPath": "signedTemplateRequests.download",
+      "description": "Download a signed template document as a PDF.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "signed_file_id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text."
+          }
+        ]
+      }
+    },
+    {
+      "path": "signeasy.api.signedTemplateRequests.downloadCertificate",
+      "shortPath": "signedTemplateRequests.downloadCertificate",
+      "description": "Download the audit trail certificate of a signed template document as a PDF.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "signed_file_id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text."
+          }
+        ]
+      }
+    },
+    {
+      "path": "signeasy.api.signedTemplateRequests.get",
+      "shortPath": "signedTemplateRequests.get",
+      "description": "Get the details of a signed document that was sent from a template, using its `signed_file_id`.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "signed_file_id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "any"
+      }
+    },
+    {
+      "path": "signeasy.api.templates.delete",
+      "shortPath": "templates.delete",
+      "description": "Delete a template. There's no undo.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "template_id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "Signeasy accepted the call."
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "body",
+            "optional": true,
+            "type": "any"
+          }
+        ]
+      }
+    },
+    {
+      "path": "signeasy.api.templates.get",
+      "shortPath": "templates.get",
+      "description": "Get the details of one template by its ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "template_id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "created_time",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "dirty",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "hash",
+            "optional": true,
+            "type": "any | null"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "is_ordered",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "is_owned",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "is_public",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "is_shared",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "link",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ fields?: { additional_info?: string | null, id?: number | null, required?: boolean | null, role_id?: number | null, sub_type?: string | null, type?: string | null }[] | null, roles?: { color?: string | null, fields?: number[] | null, id?: number | null, name?: string | null }[] | null } | null"
+          },
+          {
+            "key": "modified_time",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "signeasy.api.templates.list",
+      "shortPath": "templates.list",
+      "description": "List the templates in the account.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ created_time?: number | null, dirty?: boolean | null, hash?: any | null, id?: number | null, is_ordered?: boolean | null, is_owned?: boolean | null, is_public?: boolean | null, is_shared?: boolean | null, link?: string | null, message?: string | null, metadata?: { fields?: { additional_info?: string | null, id?: number | null, required?: boolean | null, role_id?: number | null, sub_type?: string | null, type?: string | null }[] | null, roles?: { color?: string | null, fields?: number[] | null, id?: number | null, name?: string | null }[] | null } | null, modified_time?: number | null, name?: string | null }[]"
+      }
+    },
+    {
+      "path": "signeasy.api.templates.update",
+      "shortPath": "templates.update",
+      "description": "Change a template's name, message, roles, fields, and merge fields. `is_ordered` and `roles` are required on every call.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "template_id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string",
+            "description": "The name of the source document. As a security measure the /, :, *, \\, <, >, | characters are not allowed in the name property in the API request."
+          },
+          {
+            "key": "is_ordered",
+            "optional": false,
+            "type": "boolean",
+            "description": "When set to `true` the recipients will sign the documents in the specified order. Must be `true` when a field's `fillable_by.roles` lets an earlier role pre-fill it."
+          },
+          {
+            "key": "roles",
+            "optional": false,
+            "type": "{ role_id?: number, name?: string }[]",
+            "description": "A collection of role objects to specify the role related metadata for the signer(s)."
+          },
+          {
+            "key": "fields_payload",
+            "optional": true,
+            "type": "{ role_id: number, type: string, page_number: number, position?: { mode: string, x?: number, y?: number, height: number, width: number, text?: string, xOffset?: number, yOffset?: number }, required: boolean, additional_info?: { format: string, options?: string[] }, label?: string, fillable_by?: { sender?: boolean, roles?: number[] } }[]",
+            "description": "Programmatically place fields on the documents based on x-y coordinates or a reference text."
+          },
+          {
+            "key": "merge_fields",
+            "optional": true,
+            "type": "{ page_number: number, position?: { mode: string, x?: number, y?: number, height: number, width: number, text?: string, xOffset?: number, yOffset?: number }, label: string, required: boolean }[]",
+            "description": "Merge fields for templates. Place `text` fields that only the sender fills when sending from the template. They don't belong to any role. Available on the **API Intermediate Plan** and the **API Advanced Plan**, and in any sandbox app. For a field that a role owns and can still edit, use pre-fill by sender instead (`label` and `fillable_by` in `fields_payload`)."
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string",
+            "description": "The message you provide here will be displayed in the signing interface to the signers along with the document."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ group_info?: any | null, id?: number | null, owner_user_id?: number | null, name?: string | null, metadata?: { roles?: { id?: number | null, name?: string | null, color?: string | null }[] | null, fields?: { id?: number | null, type?: string | null, sub_type?: any | null, additional_info?: any | null, required?: boolean | null, editable?: any | null, role_id?: number | null, group_id?: any | null, page_number?: number | null, position?: { x?: number | null, y?: number | null, width?: number | null, height?: number | null, mode?: any | null } | null }[] | null, merge_fields?: { id?: number | null, type?: string | null, sub_type?: any | null, additional_info?: { label?: string | null, merge_field?: boolean | null } | null, required?: boolean | null, editable?: any | null, group_id?: any | null, page_number?: number | null, position?: { x?: number | null, y?: number | null, width?: number | null, height?: number | null, mode?: string | null } | null }[] | null } | null, message?: string | null, is_ordered?: boolean | null, created_time?: number | null, modified_time?: number | null, is_shared?: boolean | null, is_owned?: boolean | null, attributes?: any | null, file_status?: string | null, is_shared_with_everyone?: boolean | null, file_content_type?: string | null } | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "signeasy.api.templates.upload",
+      "shortPath": "templates.upload",
+      "description": "Upload a document and turn it into a template. Send it as `multipart/form-data`. Then add roles and fields with Update template or the embedded template editor.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "file",
+            "optional": false,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string } | custom",
+            "description": "The file object of the source document. The maximum file size per document is 25 MB. For larger documents, the file can be gzip compressed to make the upload faster. In such cases `Content-Encoding` header value must be `gzip` for the server to recognise the compression. Any request without the `Content-Encoding` header is treated as an uncompressed file upload which may lead to a server error."
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "The name with the **correct extension** of the source document. As a security measure the `/, :, *, \\, <, >, |` characters are not allowed in the `name` property in the API request."
+          },
+          {
+            "key": "rename_if_exists",
+            "optional": false,
+            "type": "boolean",
+            "description": "If this is set to `true` and a request is made, if a document with the same name exists already, the current file in the request will be renamed."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ group_info?: any | null, id?: number | null, owner_user_id?: number | null, name?: string | null, metadata?: any | null, message?: any | null, is_ordered?: boolean | null, created_time?: number | null, modified_time?: number | null, is_shared?: boolean | null, is_owned?: boolean | null, attributes?: any | null, file_status?: string | null, is_shared_with_everyone?: boolean | null, file_content_type?: string | null } | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "signeasy.api.users.me",
+      "shortPath": "users.me",
+      "description": "Get the profile of the user the access token belongs to. It also shows the plan and how many envelope credits are left, so you can check before you send.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "first_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "last_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "company",
+            "optional": true,
+            "type": "any | null"
+          },
+          {
+            "key": "is_paid",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "email_verified",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "is_social",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "account_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "subscription_status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "billing_cycle",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "document_credits",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "envelope_credits_available",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "envelope_credits_consumed",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "grace_envelope_credits_available",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "grace_envelope_credits_consumed",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "imported_file_count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "signed_file_count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "rs_allowed",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "remaining_rs_count",
+            "optional": true,
+            "type": "any | null"
+          },
+          {
+            "key": "activation_time",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "subscription_expiry_time",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "last_modified_time",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "created_time",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "billing_subscription_id",
+            "optional": true,
+            "type": "any | null"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "signeasy.webhooks.documents.signed",
+      "shortPath": "documents.signed",
+      "description": "A user completed embedded self-signing.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: number | string, owner_user_id?: number | string, user_id?: number | string }"
+          },
+          {
+            "key": "metadata",
+            "optional": false,
+            "type": "{ event_type: document.signed, event_user_id?: number | string | null, client_id?: string | null, event_user?: string | null }"
+          },
+          {
+            "key": "request_info",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      },
+      "usageExample": "signeasy({\n    webhookHooks: {\n        documents: {\n            signed: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "signeasy.webhooks.envelopes.completed",
+      "shortPath": "envelopes.completed",
+      "description": "All required recipients finished signing.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: number | string, owner_user_id?: number | string, user_id?: number | string }"
+          },
+          {
+            "key": "metadata",
+            "optional": false,
+            "type": "{ event_type: rs.completed, event_user_id?: number | string | null, client_id?: string | null, event_user?: string | null }"
+          },
+          {
+            "key": "request_info",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      },
+      "usageExample": "signeasy({\n    webhookHooks: {\n        envelopes: {\n            completed: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "signeasy.webhooks.envelopes.declined",
+      "shortPath": "envelopes.declined",
+      "description": "A recipient declined to sign.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: number | string, owner_user_id?: number | string, user_id?: number | string }"
+          },
+          {
+            "key": "metadata",
+            "optional": false,
+            "type": "{ event_type: rs.declined, event_user_id?: number | string | null, client_id?: string | null, event_user?: string | null }"
+          },
+          {
+            "key": "request_info",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      },
+      "usageExample": "signeasy({\n    webhookHooks: {\n        envelopes: {\n            declined: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "signeasy.webhooks.envelopes.expired",
+      "shortPath": "envelopes.expired",
+      "description": "The signature request expired.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: number | string, owner_user_id?: number | string, user_id?: number | string }"
+          },
+          {
+            "key": "metadata",
+            "optional": false,
+            "type": "{ event_type: rs.expired, event_user_id?: number | string | null, client_id?: string | null, event_user?: string | null }"
+          },
+          {
+            "key": "request_info",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      },
+      "usageExample": "signeasy({\n    webhookHooks: {\n        envelopes: {\n            expired: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "signeasy.webhooks.envelopes.initiated",
+      "shortPath": "envelopes.initiated",
+      "description": "A signature request was initiated.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: number | string, owner_user_id?: number | string, user_id?: number | string }"
+          },
+          {
+            "key": "metadata",
+            "optional": false,
+            "type": "{ event_type: rs.initiated, event_user_id?: number | string | null, client_id?: string | null, event_user?: string | null }"
+          },
+          {
+            "key": "request_info",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      },
+      "usageExample": "signeasy({\n    webhookHooks: {\n        envelopes: {\n            initiated: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "signeasy.webhooks.envelopes.linkSent",
+      "shortPath": "envelopes.linkSent",
+      "description": "Signeasy emailed a signing link to a recipient.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: number | string, owner_user_id?: number | string, user_id?: number | string }"
+          },
+          {
+            "key": "metadata",
+            "optional": false,
+            "type": "{ event_type: rs.link_sent, event_user_id?: number | string | null, client_id?: string | null, event_user?: string | null }"
+          },
+          {
+            "key": "request_info",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      },
+      "usageExample": "signeasy({\n    webhookHooks: {\n        envelopes: {\n            linkSent: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "signeasy.webhooks.envelopes.reminded",
+      "shortPath": "envelopes.reminded",
+      "description": "The sender reminded one or more signers.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: number | string, owner_user_id?: number | string, user_id?: number | string }"
+          },
+          {
+            "key": "metadata",
+            "optional": false,
+            "type": "{ event_type: rs.reminded, event_user_id?: number | string | null, client_id?: string | null, event_user?: string | null }"
+          },
+          {
+            "key": "request_info",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      },
+      "usageExample": "signeasy({\n    webhookHooks: {\n        envelopes: {\n            reminded: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "signeasy.webhooks.envelopes.signed",
+      "shortPath": "envelopes.signed",
+      "description": "A recipient signed the document.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: number | string, owner_user_id?: number | string, user_id?: number | string }"
+          },
+          {
+            "key": "metadata",
+            "optional": false,
+            "type": "{ event_type: rs.signed, event_user_id?: number | string | null, client_id?: string | null, event_user?: string | null }"
+          },
+          {
+            "key": "request_info",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      },
+      "usageExample": "signeasy({\n    webhookHooks: {\n        envelopes: {\n            signed: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "signeasy.webhooks.envelopes.viewed",
+      "shortPath": "envelopes.viewed",
+      "description": "A recipient viewed their document.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: number | string, owner_user_id?: number | string, user_id?: number | string }"
+          },
+          {
+            "key": "metadata",
+            "optional": false,
+            "type": "{ event_type: rs.viewed, event_user_id?: number | string | null, client_id?: string | null, event_user?: string | null }"
+          },
+          {
+            "key": "request_info",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      },
+      "usageExample": "signeasy({\n    webhookHooks: {\n        envelopes: {\n            viewed: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "signeasy.webhooks.envelopes.voided",
+      "shortPath": "envelopes.voided",
+      "description": "The sender voided the signature request.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: number | string, owner_user_id?: number | string, user_id?: number | string }"
+          },
+          {
+            "key": "metadata",
+            "optional": false,
+            "type": "{ event_type: rs.voided, event_user_id?: number | string | null, client_id?: string | null, event_user?: string | null }"
+          },
+          {
+            "key": "request_info",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      },
+      "usageExample": "signeasy({\n    webhookHooks: {\n        envelopes: {\n            voided: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": []
+}
