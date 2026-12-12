@@ -1,0 +1,507 @@
+---
+title: "ContentDrips API reference"
+sidebarTitle: "API"
+description: "API reference for the ContentDrips plugin in Corsair: every `contentdrips.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Jobs
+
+### download
+
+`jobs.download`
+
+Download a completed graphic or a carousel page through its job ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.contentdrips.api.jobs.download({ jobId: 'cf392cd6-b1bd-4d5d-a0e4-3d0973a85708', page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string` | Yes | — |
+| `page` | `number` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  contentBase64?: string,
+  text?: string,
+  contentType: string,
+  byteLength: number,
+  filename?: string,
+  contentOmitted?: not_requested | over_limit,
+  fileId?: string
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### getResult
+
+`jobs.getResult`
+
+Read public export URLs. A protected export appears as null; download it by page with jobs.download.
+
+**Risk:** `read`
+
+```ts
+await corsair.contentdrips.api.jobs.getResult({ jobId: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  date?: string | null,
+  type?: string | null,
+  export_url?: string | (string | null)[] | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### getStatus
+
+`jobs.getStatus`
+
+Read the progress or failure reason of a render job.
+
+**Risk:** `read`
+
+```ts
+await corsair.contentdrips.api.jobs.getStatus({ jobId: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  job_id?: string | null,
+  status?: string | null,
+  completedAt?: string | null,
+  error?: string | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Queue
+
+### getStats
+
+`queue.getStats`
+
+Read total render queue counts for waiting, active, completed, and failed jobs.
+
+**Risk:** `read`
+
+```ts
+await corsair.contentdrips.api.queue.getStats({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  queue_stats?: {
+    waiting?: number | null,
+    active?: number | null,
+    completed?: number | null,
+    failed?: number | null,
+    total_processed?: number | null
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Renders
+
+### createCarousel
+
+`renders.createCarousel`
+
+Queue a template carousel in PNG or PDF. Uses one render call. Supplying ai_carousel also uses AI credits.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.contentdrips.api.renders.createCarousel({
+	body: {
+		template_id: '126149',
+		output: 'png',
+		carousel_content: {
+			intro_slide: {
+				elements: {
+					heading: { type: 'text', value: 'Three ways to grow your personal brand' },
+				},
+			},
+			slides: [{
+				elements: {
+					description: { type: 'text', value: 'Craft your unique identity and showcase your expertise' },
+				},
+			}],
+			ending_slide: {
+				elements: {
+					heading: { type: 'text', value: 'Share your thoughts in comments below' },
+				},
+			},
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  template_id: string,
+  output: png | pdf,
+  canvas_background?: {
+    type: fill,
+    color?: string
+  },
+  content_update?: (
+    {
+      label: string,
+      opacity?: string | number,
+      type: textbox,
+      value: string,
+      fontSize?: string | number,
+      fontColor?: string,
+      textboxMaxHeight?: string | number
+    } | {
+      label: string,
+      opacity?: string | number,
+      type: image,
+      value: string
+    } | {
+      label: string,
+      opacity?: string | number,
+      type: shape,
+      value?: string,
+      fill?: string
+    }
+  )[],
+  branding?: {
+    name?: string,
+    handle?: string,
+    bio?: string,
+    website_url?: string,
+    avatar_image_url?: string
+  },
+  carousel_content?: {
+    intro_slide?: {
+      elements?: Record<string, {
+        type: text,
+        value: string
+      } | {
+        type: image,
+        value: string
+      }>
+    },
+    slides?: {
+      elements?: Record<string, {
+        type: text,
+        value: string
+      } | {
+        type: image,
+        value: string
+      }>
+    }[],
+    ending_slide?: {
+      elements?: Record<string, {
+        type: text,
+        value: string
+      } | {
+        type: image,
+        value: string
+      }>
+    }
+  },
+  carousel?: {
+    intro_slide?: {
+      heading?: string | {
+        text?: string,
+        fontSize?: string | number,
+        fontColor?: string
+      },
+      description?: string | {
+        text?: string,
+        fontSize?: string | number,
+        fontColor?: string
+      },
+      image?: string | {
+        url?: string,
+        opacity?: number
+      },
+      backgroundColor?: string
+    },
+    slides?: {
+      heading?: string | {
+        text?: string,
+        fontSize?: string | number,
+        fontColor?: string
+      },
+      description?: string | {
+        text?: string,
+        fontSize?: string | number,
+        fontColor?: string
+      },
+      image?: string | {
+        url?: string,
+        opacity?: number
+      },
+      backgroundColor?: string
+    }[],
+    ending_slide?: {
+      heading?: string | {
+        text?: string,
+        fontSize?: string | number,
+        fontColor?: string
+      },
+      description?: string | {
+        text?: string,
+        fontSize?: string | number,
+        fontColor?: string
+      },
+      image?: string | {
+        url?: string,
+        opacity?: number
+      },
+      backgroundColor?: string
+    }
+  },
+  ai_carousel?: {
+    method: topic,
+    input: string
+  } | {
+    method: blog | youtube | tiktok_reel,
+    input: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  job_id?: string | null,
+  status?: string | null,
+  message?: string | null,
+  check_status_url?: string | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### createGraphic
+
+`renders.createGraphic`
+
+Queue a template graphic in PNG or PDF. Uses one render call. Read the job status and then its result using the returned job ID.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.contentdrips.api.renders.createGraphic({
+	body: {
+		template_id: '123456',
+		output: 'png',
+		content_update: [{
+			type: 'textbox',
+			label: 'quote',
+			value: 'Your inspiring quote goes here',
+			fontSize: '48',
+			fontColor: '#333333',
+			textboxMaxHeight: 300,
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  template_id: string,
+  output: png | pdf,
+  canvas_background?: {
+    type: fill,
+    color?: string
+  },
+  content_update?: (
+    {
+      label: string,
+      opacity?: string | number,
+      type: textbox,
+      value: string,
+      fontSize?: string | number,
+      fontColor?: string,
+      textboxMaxHeight?: string | number
+    } | {
+      label: string,
+      opacity?: string | number,
+      type: image,
+      value: string
+    } | {
+      label: string,
+      opacity?: string | number,
+      type: shape,
+      value?: string,
+      fill?: string
+    }
+  )[],
+  branding?: {
+    name?: string,
+    handle?: string,
+    bio?: string,
+    website_url?: string,
+    avatar_image_url?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  job_id?: string | null,
+  status?: string | null,
+  message?: string | null,
+  check_status_url?: string | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

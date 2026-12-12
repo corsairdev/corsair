@@ -1,0 +1,391 @@
+---
+title: "Orshot API: Workflows"
+sidebarTitle: "Workflows"
+description: "Orshot API reference for Workflows: 5 `orshot.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Orshot API reference](/plugins/orshot/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`workflows.create`
+
+Create a workflow programmatically
+
+Available only to Enterprise-plan workspaces and first-party clients.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.orshot.api.workflows.create({
+	body: {
+		name: 'Renders from new Drive files',
+		status: 'draft',
+		steps: [{
+			key: 'google_drive_new_file',
+			type: 'trigger',
+			config: { folderId: '', pollInterval: 10 },
+		}, {
+			key: 'render',
+			type: 'action',
+			config: {
+				templateId: '1443',
+				format: 'jpg',
+				mapping: { headline: 'name', hero_image: 'image_url' },
+			},
+		}, {
+			key: 'orshot_url',
+			type: 'destination',
+			config: {},
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  description?: string,
+  steps: {
+    key?: string,
+    type?: string,
+    config?: {
+      folderId?: string,
+      ?: JsonValue,
+      pollInterval?: number,
+      templateId?: string,
+      format?: string,
+      mapping?: {
+        headline?: string,
+        hero_image?: string
+      }
+    }
+  }[],
+  status?: string,
+  metadata?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  workflow?: {
+    id?: number | null,
+    name?: string | null,
+    status?: string | null,
+    trigger_type?: string | null,
+    required_connections?: string[] | null,
+    steps?: {
+      key?: string | null,
+      type?: string | null,
+      config?: {
+        folderId?: any | null,
+        pollInterval?: any | null,
+        templateId?: any | null,
+        format?: any | null,
+        mapping?: any | null
+      } | null
+    }[] | null,
+    schedule_config?: {
+      poll?: boolean | null,
+      frequency?: string | null,
+      intervalMinutes?: number | null
+    } | null,
+    next_run_at?: any | null,
+    created_at?: string | null
+  } | null,
+  warnings?: any[] | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`workflows.delete`
+
+Delete a workflow from your workspace
+
+Available only to Enterprise-plan workspaces and first-party clients.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.orshot.api.workflows.delete({ id: 44 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok?: boolean | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`workflows.get`
+
+Get a single workflow with its full steps
+
+Available only to Enterprise-plan workspaces and first-party clients.
+
+**Risk:** `read`
+
+```ts
+await corsair.orshot.api.workflows.get({ id: 44 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  workflow?: {
+    id?: number | null,
+    name?: string | null,
+    description?: string | null,
+    status?: string | null,
+    trigger_type?: string | null,
+    steps?: {
+      key?: string | null,
+      type?: string | null,
+      config?: {
+        folderId?: any | null,
+        pollInterval?: any | null,
+        templateId?: any | null,
+        format?: any | null,
+        mapping?: any | null
+      } | null
+    }[] | null,
+    schedule_config?: {
+      poll?: boolean | null,
+      frequency?: string | null,
+      intervalMinutes?: number | null
+    } | null,
+    next_run_at?: string | null,
+    run_count?: number | null,
+    success_count?: number | null,
+    last_run_at?: string | null,
+    last_status?: string | null,
+    required_connections?: string[] | null,
+    is_shared?: boolean | null,
+    share_slug?: any | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null,
+  compatibility?: any[] | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`workflows.list`
+
+List all workflows in your workspace
+
+Available only to Enterprise-plan workspaces and first-party clients.
+
+**Risk:** `read`
+
+```ts
+await corsair.orshot.api.workflows.list({ status: 'active', limit: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  workflows?: {
+    id?: number | null,
+    name?: string | null,
+    description?: string | null,
+    status?: string | null,
+    trigger_type?: string | null,
+    next_run_at?: string | null,
+    run_count?: number | null,
+    success_count?: number | null,
+    last_run_at?: string | null,
+    last_status?: string | null,
+    required_connections?: string[] | null,
+    template_ref?: any | null,
+    attribution?: {
+    } | null,
+    is_shared?: boolean | null,
+    share_slug?: any | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  }[] | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`workflows.update`
+
+Update a workflow's steps, status or details
+
+Available only to Enterprise-plan workspaces and first-party clients.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.orshot.api.workflows.update({
+	id: 44,
+	body: { status: 'active' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  description?: string,
+  steps?: JsonValue[],
+  status?: string,
+  metadata?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  workflow?: {
+    id?: number | null,
+    name?: string | null,
+    status?: string | null,
+    next_run_at?: string | null,
+    ...?: string | null
+  } | null,
+  warnings?: any[] | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

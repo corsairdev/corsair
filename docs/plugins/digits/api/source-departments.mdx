@@ -1,0 +1,112 @@
+---
+title: "Digits API: Source Departments"
+sidebarTitle: "Source Departments"
+description: "Digits API reference for Source Departments: 2 `digits.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Digits API reference](/plugins/digits/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`sourceDepartments.list`
+
+List the active departments saved for this source. Updates are available here immediately after a successful sync, even if they have not yet appeared in the ledger. Requires scope: `source:sync`.
+
+**Risk:** `read`
+
+```ts
+await corsair.digits.api.sourceDepartments.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entityId` | `string` | No | Entity's Digits-assigned ID, obtained from entity discovery. Required unless external_id is supplied or the token already identifies the entity. |
+| `entityExternalId` | `string` | No | Entity's caller-assigned ID in the authorizing organization's namespace. Alternative to id for organization-level tokens; not a source or transaction ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `departments` | `object[] \| null` | No | Active departments saved for this source, including updates that may not yet appear in the ledger. |
+
+<AccordionGroup>
+<Accordion title="departments full type">
+
+```text
+{
+  externalId?: string | null,
+  digitsId?: string | null,
+  name?: string | null,
+  description?: string | null,
+  parentId?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sync
+
+`sourceDepartments.sync`
+
+Sync the complete list of departments for this source, matching by external ID. Omitted departments become inactive; an empty list deactivates all departments for this source. Parent departments must be included in the same request. A successful response confirms that the departments were saved. Changes may take time to appear in the ledger. Requires scope: `source:sync`.
+
+**Risk:** `write`
+
+```ts
+await corsair.digits.api.sourceDepartments.sync({
+	departments: [{ externalId: 'example', name: 'example' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `departments` | `object[]` | Yes | Complete list of departments for this source. Omitted departments become inactive; an empty list deactivates all departments for this source. Reference departments on transactions using their external IDs. |
+| `entity` | `object` | No | Entity whose connection scopes the request. Optional unless using an organization-level token. |
+
+<AccordionGroup>
+<Accordion title="departments full type">
+
+```text
+{
+  externalId: string,
+  name: string,
+  description?: string,
+  parentId?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="entity full type">
+
+```text
+{
+  id?: string,
+  externalId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | Whether the departments were successfully saved for this source. Changes may take time to appear in the ledger. |
+
+
+
+---

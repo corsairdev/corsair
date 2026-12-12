@@ -1,0 +1,157 @@
+---
+title: "Orshot API: Render Jobs"
+sidebarTitle: "Render Jobs"
+description: "Orshot API reference for Render Jobs: 3 `orshot.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Orshot API reference](/plugins/orshot/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`renderJobs.cancel`
+
+Cancel an async render job that has not started yet. This operation can use workspace credits.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.orshot.api.renderJobs.cancel({ id: '1204' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  status?: string | null,
+  finished?: boolean | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`renderJobs.get`
+
+Poll a single async render job by id until it finalizes, then read its result or its actionable error.
+
+**Risk:** `read`
+
+```ts
+await corsair.orshot.api.renderJobs.get({ id: '1204' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  status?: string | null,
+  finished?: boolean | null,
+  result?: JsonValue | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`renderJobs.list`
+
+List your workspace's async render jobs, newest first, with optional status filter and cursor pagination.
+
+**Risk:** `read`
+
+```ts
+await corsair.orshot.api.renderJobs.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `cursor` | `number` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: number | null,
+    status?: string | null,
+    finished?: boolean | null,
+    created_at?: string | null,
+    result?: {
+    } | null
+  }[] | null,
+  pagination?: {
+    has_more?: boolean | null,
+    next_cursor?: number | null
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

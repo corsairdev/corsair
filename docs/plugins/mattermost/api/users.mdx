@@ -1,0 +1,2655 @@
+---
+title: "Mattermost API: Users"
+sidebarTitle: "Users"
+description: "Mattermost API reference for Users: 41 `mattermost.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Mattermost API reference](/plugins/mattermost/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## autocompleteUsers
+
+`users.autocompleteUsers`
+
+Get a list of users for the purpose of autocompleting based on the provided search term. Specify a combination of team_id and channel_id to filter results further.
+
+**Risk:** `read`
+
+```ts
+await corsair.mattermost.api.users.autocompleteUsers({ name: 'Autocomplete users' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | No | Team ID |
+| `channel_id` | `string` | No | Channel ID |
+| `name` | `string` | Yes | Username, nickname first name or last name |
+| `limit` | `number` | No | The maximum number of users to return in each subresult __Available as of server version 5.6. Defaults to `100` if not provided or on an earlier server version.__ |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  users?: {
+    id?: string | null,
+    create_at?: number | null,
+    update_at?: number | null,
+    delete_at?: number | null,
+    username?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    nickname?: string | null,
+    email?: string | null,
+    email_verified?: boolean | null,
+    auth_service?: string | null,
+    roles?: string | null,
+    locale?: string | null,
+    notify_props?: {
+      email?: string | null,
+      push?: string | null,
+      desktop?: string | null,
+      desktop_sound?: string | null,
+      mention_keys?: string | null,
+      channel?: string | null,
+      first_name?: string | null,
+      auto_responder_message?: string | null,
+      push_threads?: string | null,
+      comments?: string | null,
+      desktop_threads?: string | null,
+      email_threads?: string | null
+    } | null,
+    props?: {
+    } | null,
+    last_password_update?: number | null,
+    last_picture_update?: number | null,
+    failed_attempts?: number | null,
+    mfa_active?: boolean | null,
+    timezone?: {
+      useAutomaticTimezone?: string | null,
+      manualTimezone?: string | null,
+      automaticTimezone?: string | null
+    } | null,
+    terms_of_service_id?: string | null,
+    terms_of_service_create_at?: number | null
+  }[] | null,
+  out_of_channel?: {
+    id?: string | null,
+    create_at?: number | null,
+    update_at?: number | null,
+    delete_at?: number | null,
+    username?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    nickname?: string | null,
+    email?: string | null,
+    email_verified?: boolean | null,
+    auth_service?: string | null,
+    roles?: string | null,
+    locale?: string | null,
+    notify_props?: {
+      email?: string | null,
+      push?: string | null,
+      desktop?: string | null,
+      desktop_sound?: string | null,
+      mention_keys?: string | null,
+      channel?: string | null,
+      first_name?: string | null,
+      auto_responder_message?: string | null,
+      push_threads?: string | null,
+      comments?: string | null,
+      desktop_threads?: string | null,
+      email_threads?: string | null
+    } | null,
+    props?: {
+    } | null,
+    last_password_update?: number | null,
+    last_picture_update?: number | null,
+    failed_attempts?: number | null,
+    mfa_active?: boolean | null,
+    timezone?: {
+      useAutomaticTimezone?: string | null,
+      manualTimezone?: string | null,
+      automaticTimezone?: string | null
+    } | null,
+    terms_of_service_id?: string | null,
+    terms_of_service_create_at?: number | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## create
+
+`users.create`
+
+Create a new user on the system. Password is required for email login. For other authentication types such as LDAP or SAML, auth_data and auth_service fields are required.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mattermost.api.users.create({ email: 'staff@example.com', username: 'volunteer' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `t` | `string` | No | Token id from an email invitation |
+| `iid` | `string` | No | Token id from an invitation link |
+| `email` | `string` | Yes | — |
+| `username` | `string` | Yes | — |
+| `first_name` | `string` | No | — |
+| `last_name` | `string` | No | — |
+| `nickname` | `string` | No | — |
+| `position` | `string` | No | — |
+| `timezone` | `object` | No | — |
+| `auth_data` | `string` | No | Service-specific authentication data, such as email address. |
+| `auth_service` | `string` | No | The authentication service, one of "email", "gitlab", "ldap", "saml", "office365", "google", and "". |
+| `password` | `string` | No | The password used for email authentication. |
+| `locale` | `string` | No | — |
+| `props` | `object` | No | — |
+| `notify_props` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="timezone full type">
+
+```text
+{
+  useAutomaticTimezone?: string,
+  manualTimezone?: string,
+  automaticTimezone?: string
+}
+```
+</Accordion>
+
+<Accordion title="props full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="notify_props full type">
+
+```text
+{
+  email?: string,
+  push?: string,
+  desktop?: string,
+  desktop_sound?: string,
+  mention_keys?: string,
+  channel?: string,
+  first_name?: string,
+  auto_responder_message?: string,
+  push_threads?: string,
+  comments?: string,
+  desktop_threads?: string,
+  email_threads?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  create_at?: number | null,
+  update_at?: number | null,
+  delete_at?: number | null,
+  username?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  nickname?: string | null,
+  email?: string | null,
+  email_verified?: boolean | null,
+  auth_service?: string | null,
+  roles?: string | null,
+  locale?: string | null,
+  notify_props?: {
+    email?: string | null,
+    push?: string | null,
+    desktop?: string | null,
+    desktop_sound?: string | null,
+    mention_keys?: string | null,
+    channel?: string | null,
+    first_name?: string | null,
+    auto_responder_message?: string | null,
+    push_threads?: string | null,
+    comments?: string | null,
+    desktop_threads?: string | null,
+    email_threads?: string | null
+  } | null,
+  props?: {
+  } | null,
+  last_password_update?: number | null,
+  last_picture_update?: number | null,
+  failed_attempts?: number | null,
+  mfa_active?: boolean | null,
+  timezone?: {
+    useAutomaticTimezone?: string | null,
+    manualTimezone?: string | null,
+    automaticTimezone?: string | null
+  } | null,
+  terms_of_service_id?: string | null,
+  terms_of_service_create_at?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`users.delete`
+
+Deactivates the user and revokes all its sessions by archiving its user object. As of server version 5.28, optionally use the permanent=true query parameter to permanently delete the user for compliance reasons. To use this feature ServiceSettings.EnableAPIUserDeletion must be set to true in the server's configuration.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mattermost.api.users.delete({ user_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | User GUID |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  status?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteDraft
+
+`users.deleteDraft`
+
+Delete a synced draft for a channel.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mattermost.api.users.deleteDraft({ user_id: 'hawos4dqtby53pd64o4a4cmeoo', channel_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | User ID |
+| `channel_id` | `string` | Yes | Channel ID |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  status?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteDraftForThread
+
+`users.deleteDraftForThread`
+
+Delete a synced draft for a channel thread.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mattermost.api.users.deleteDraftForThread({ user_id: 'hawos4dqtby53pd64o4a4cmeoo', channel_id: 'hawos4dqtby53pd64o4a4cmeoo', thread_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | User ID |
+| `channel_id` | `string` | Yes | Channel ID |
+| `thread_id` | `string` | Yes | Root post ID of the thread |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  status?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## demoteUserToGuest
+
+`users.demoteUserToGuest`
+
+Convert a regular user into a guest. This will convert the user into a guest for the whole system while retaining their existing team and channel memberships. __Minimum server version__: 5.16.
+
+**Risk:** `write`
+
+```ts
+await corsair.mattermost.api.users.demoteUserToGuest({ user_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | User GUID |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  status?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## downloadDefaultImage
+
+`users.downloadDefaultImage`
+
+Returns the default (generated) user profile image based on user_id string parameter.
+
+**Risk:** `read`
+
+```ts
+await corsair.mattermost.api.users.downloadDefaultImage({ user_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | User GUID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## downloadProfileImage
+
+`users.downloadProfileImage`
+
+Get a user's profile image based on user_id string parameter.
+
+**Risk:** `read`
+
+```ts
+await corsair.mattermost.api.users.downloadProfileImage({ user_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | User GUID |
+| `_` | `number` | No | Not used by the server. Clients can pass in the last picture update time of the user to potentially take advantage of caching |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## get
+
+`users.get`
+
+Get a user a object. Sensitive information will be sanitized out.
+
+**Risk:** `read`
+
+```ts
+await corsair.mattermost.api.users.get({ user_id: 'me' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | User GUID. This can also be "me" which will point to the current user. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  create_at?: number | null,
+  update_at?: number | null,
+  delete_at?: number | null,
+  username?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  nickname?: string | null,
+  email?: string | null,
+  email_verified?: boolean | null,
+  auth_service?: string | null,
+  roles?: string | null,
+  locale?: string | null,
+  notify_props?: {
+    email?: string | null,
+    push?: string | null,
+    desktop?: string | null,
+    desktop_sound?: string | null,
+    mention_keys?: string | null,
+    channel?: string | null,
+    first_name?: string | null,
+    auto_responder_message?: string | null,
+    push_threads?: string | null,
+    comments?: string | null,
+    desktop_threads?: string | null,
+    email_threads?: string | null
+  } | null,
+  props?: {
+  } | null,
+  last_password_update?: number | null,
+  last_picture_update?: number | null,
+  failed_attempts?: number | null,
+  mfa_active?: boolean | null,
+  timezone?: {
+    useAutomaticTimezone?: string | null,
+    manualTimezone?: string | null,
+    automaticTimezone?: string | null
+  } | null,
+  terms_of_service_id?: string | null,
+  terms_of_service_create_at?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getAudits
+
+`users.getAudits`
+
+Get a list of audit by providing the user GUID.
+
+**Risk:** `read`
+
+```ts
+await corsair.mattermost.api.users.getAudits({ user_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | User GUID |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  create_at?: number | null,
+  user_id?: string | null,
+  action?: string | null,
+  extra_info?: string | null,
+  ip_address?: string | null,
+  session_id?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getByAuthData
+
+`users.getByAuthData`
+
+Get a user by their external auth data identifier. The value is matched against what is stored in Users.AuthData, which for most identity providers is the identifier as the provider issues it. The exception is Active Directory objectGUID: under auth_service: ldap it is stored as the LDAP filter hex-escape form (e.g. \61\14\e1\d1\c5\35\18\4a\b6\60\d6\78\50\fd\0d\5d), and under auth_service: saml it is stored as the standard Base64 of the same bytes (e.g. YRTh0cU1GEq2YNZ4UP0NXQ==). Use the form matching the user's current AuthService.
+
+**Risk:** `read`
+
+```ts
+await corsair.mattermost.api.users.getByAuthData({ value: 'volunteer' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `value` | `string` | Yes | The user's AuthData as stored in `Users.AuthData`. Must be URL-encoded; in particular, Base64 `+` characters must be sent as `%2B` so they are not decoded as spaces. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  create_at?: number | null,
+  update_at?: number | null,
+  delete_at?: number | null,
+  username?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  nickname?: string | null,
+  email?: string | null,
+  email_verified?: boolean | null,
+  auth_service?: string | null,
+  roles?: string | null,
+  locale?: string | null,
+  notify_props?: {
+    email?: string | null,
+    push?: string | null,
+    desktop?: string | null,
+    desktop_sound?: string | null,
+    mention_keys?: string | null,
+    channel?: string | null,
+    first_name?: string | null,
+    auto_responder_message?: string | null,
+    push_threads?: string | null,
+    comments?: string | null,
+    desktop_threads?: string | null,
+    email_threads?: string | null
+  } | null,
+  props?: {
+  } | null,
+  last_password_update?: number | null,
+  last_picture_update?: number | null,
+  failed_attempts?: number | null,
+  mfa_active?: boolean | null,
+  timezone?: {
+    useAutomaticTimezone?: string | null,
+    manualTimezone?: string | null,
+    automaticTimezone?: string | null
+  } | null,
+  terms_of_service_id?: string | null,
+  terms_of_service_create_at?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getByEmail
+
+`users.getByEmail`
+
+Get a user object by providing a user email. Sensitive information will be sanitized out.
+
+**Risk:** `read`
+
+```ts
+await corsair.mattermost.api.users.getByEmail({ email: 'staff@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | User Email |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  create_at?: number | null,
+  update_at?: number | null,
+  delete_at?: number | null,
+  username?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  nickname?: string | null,
+  email?: string | null,
+  email_verified?: boolean | null,
+  auth_service?: string | null,
+  roles?: string | null,
+  locale?: string | null,
+  notify_props?: {
+    email?: string | null,
+    push?: string | null,
+    desktop?: string | null,
+    desktop_sound?: string | null,
+    mention_keys?: string | null,
+    channel?: string | null,
+    first_name?: string | null,
+    auto_responder_message?: string | null,
+    push_threads?: string | null,
+    comments?: string | null,
+    desktop_threads?: string | null,
+    email_threads?: string | null
+  } | null,
+  props?: {
+  } | null,
+  last_password_update?: number | null,
+  last_picture_update?: number | null,
+  failed_attempts?: number | null,
+  mfa_active?: boolean | null,
+  timezone?: {
+    useAutomaticTimezone?: string | null,
+    manualTimezone?: string | null,
+    automaticTimezone?: string | null
+  } | null,
+  terms_of_service_id?: string | null,
+  terms_of_service_create_at?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getByGroupChannelIds
+
+`users.getByGroupChannelIds`
+
+Get an object containing a key per group channel id in the query and its value as a list of users members of that group channel. The user must be a member of the group ids in the query, or they will be omitted from the response.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mattermost.api.users.getByGroupChannelIds({
+	data: ['Get users by group channels ids'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `string[]` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  <CHANNEL_ID>?: {
+    id?: string | null,
+    create_at?: number | null,
+    update_at?: number | null,
+    delete_at?: number | null,
+    username?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    nickname?: string | null,
+    email?: string | null,
+    email_verified?: boolean | null,
+    auth_service?: string | null,
+    roles?: string | null,
+    locale?: string | null,
+    notify_props?: {
+      email?: string | null,
+      push?: string | null,
+      desktop?: string | null,
+      desktop_sound?: string | null,
+      mention_keys?: string | null,
+      channel?: string | null,
+      first_name?: string | null,
+      auto_responder_message?: string | null,
+      push_threads?: string | null,
+      comments?: string | null,
+      desktop_threads?: string | null,
+      email_threads?: string | null
+    } | null,
+    props?: {
+    } | null,
+    last_password_update?: number | null,
+    last_picture_update?: number | null,
+    failed_attempts?: number | null,
+    mfa_active?: boolean | null,
+    timezone?: {
+      useAutomaticTimezone?: string | null,
+      manualTimezone?: string | null,
+      automaticTimezone?: string | null
+    } | null,
+    terms_of_service_id?: string | null,
+    terms_of_service_create_at?: number | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getByUsername
+
+`users.getByUsername`
+
+Get a user object by providing a username. Sensitive information will be sanitized out.
+
+**Risk:** `read`
+
+```ts
+await corsair.mattermost.api.users.getByUsername({ username: 'volunteer' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string` | Yes | Username |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  create_at?: number | null,
+  update_at?: number | null,
+  delete_at?: number | null,
+  username?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  nickname?: string | null,
+  email?: string | null,
+  email_verified?: boolean | null,
+  auth_service?: string | null,
+  roles?: string | null,
+  locale?: string | null,
+  notify_props?: {
+    email?: string | null,
+    push?: string | null,
+    desktop?: string | null,
+    desktop_sound?: string | null,
+    mention_keys?: string | null,
+    channel?: string | null,
+    first_name?: string | null,
+    auto_responder_message?: string | null,
+    push_threads?: string | null,
+    comments?: string | null,
+    desktop_threads?: string | null,
+    email_threads?: string | null
+  } | null,
+  props?: {
+  } | null,
+  last_password_update?: number | null,
+  last_picture_update?: number | null,
+  failed_attempts?: number | null,
+  mfa_active?: boolean | null,
+  timezone?: {
+    useAutomaticTimezone?: string | null,
+    manualTimezone?: string | null,
+    automaticTimezone?: string | null
+  } | null,
+  terms_of_service_id?: string | null,
+  terms_of_service_create_at?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getByUsernames
+
+`users.getByUsernames`
+
+Get a list of users based on a provided list of usernames.
+
+**Risk:** `write`
+
+```ts
+await corsair.mattermost.api.users.getByUsernames({
+	data: ['Get users by usernames'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `string[]` | Yes | — |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  create_at?: number | null,
+  update_at?: number | null,
+  delete_at?: number | null,
+  username?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  nickname?: string | null,
+  email?: string | null,
+  email_verified?: boolean | null,
+  auth_service?: string | null,
+  roles?: string | null,
+  locale?: string | null,
+  notify_props?: {
+    email?: string | null,
+    push?: string | null,
+    desktop?: string | null,
+    desktop_sound?: string | null,
+    mention_keys?: string | null,
+    channel?: string | null,
+    first_name?: string | null,
+    auto_responder_message?: string | null,
+    push_threads?: string | null,
+    comments?: string | null,
+    desktop_threads?: string | null,
+    email_threads?: string | null
+  } | null,
+  props?: {
+  } | null,
+  last_password_update?: number | null,
+  last_picture_update?: number | null,
+  failed_attempts?: number | null,
+  mfa_active?: boolean | null,
+  timezone?: {
+    useAutomaticTimezone?: string | null,
+    manualTimezone?: string | null,
+    automaticTimezone?: string | null
+  } | null,
+  terms_of_service_id?: string | null,
+  terms_of_service_create_at?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getDrafts
+
+`users.getDrafts`
+
+Get synced drafts for the current user in a team.
+
+**Risk:** `read`
+
+```ts
+await corsair.mattermost.api.users.getDrafts({ user_id: 'hawos4dqtby53pd64o4a4cmeoo', team_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | User ID |
+| `team_id` | `string` | Yes | Team ID |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  create_at?: number | null,
+  update_at?: number | null,
+  delete_at?: number | null,
+  user_id?: string | null,
+  channel_id?: string | null,
+  root_id?: string | null,
+  message?: string | null,
+  type?: string | null,
+  props?: {
+  } | null,
+  file_ids?: string[] | null,
+  metadata?: {
+    embeds?: {
+      type?: string | null,
+      url?: string | null,
+      data?: {
+      } | null
+    }[] | null,
+    emojis?: {
+      id?: string | null,
+      creator_id?: string | null,
+      name?: string | null,
+      create_at?: number | null,
+      update_at?: number | null,
+      delete_at?: number | null
+    }[] | null,
+    files?: {
+      id?: string | null,
+      user_id?: string | null,
+      post_id?: string | null,
+      create_at?: number | null,
+      update_at?: number | null,
+      delete_at?: number | null,
+      name?: string | null,
+      extension?: string | null,
+      size?: number | null,
+      mime_type?: string | null,
+      width?: number | null,
+      height?: number | null,
+      has_preview_image?: boolean | null
+    }[] | null,
+    images?: {
+    } | null,
+    reactions?: {
+      user_id?: string | null,
+      post_id?: string | null,
+      emoji_name?: string | null,
+      create_at?: number | null
+    }[] | null,
+    priority?: {
+      priority?: string | null,
+      requested_ack?: boolean | null,
+      persistent_notifications?: boolean | null
+    } | null,
+    acknowledgements?: {
+      user_id?: string | null,
+      post_id?: string | null,
+      acknowledged_at?: number | null
+    }[] | null,
+    property_values?: {
+      id?: string | null,
+      target_id?: string | null,
+      target_type?: string | null,
+      group_id?: string | null,
+      field_id?: string | null,
+      value?: any | null,
+      create_at?: number | null,
+      update_at?: number | null,
+      delete_at?: number | null,
+      created_by?: string | null,
+      updated_by?: string | null
+    }[] | null,
+    property_values_unavailable?: boolean | null
+  } | null,
+  priority?: {
+    priority?: string | null,
+    requested_ack?: boolean | null,
+    persistent_notifications?: boolean | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getKnownUsers
+
+`users.getKnownUsers`
+
+Get the list of user IDs of users with any direct relationship with a user. That means any user sharing any channel, including direct and group channels.
+
+**Risk:** `read`
+
+```ts
+await corsair.mattermost.api.users.getKnownUsers({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object \| any[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | any[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getServerLimits
+
+`users.getServerLimits`
+
+Gets the server limits for the server.
+
+**Risk:** `read`
+
+```ts
+await corsair.mattermost.api.users.getServerLimits({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  maxUsersLimit?: number | null,
+  activeUserCount?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getTermsOfService
+
+`users.getTermsOfService`
+
+Will be deprecated in v6.0 Fetches user's latest terms of service action if the latest action was for acceptance. __Minimum server version__: 5.6.
+
+**Risk:** `read`
+
+```ts
+await corsair.mattermost.api.users.getTermsOfService({ user_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | User GUID |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  user_id?: string | null,
+  terms_of_service_id?: string | null,
+  create_at?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getTotalUsersStats
+
+`users.getTotalUsersStats`
+
+Get a total count of users in the system.
+
+**Risk:** `read`
+
+```ts
+await corsair.mattermost.api.users.getTotalUsersStats({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  total_users_count?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getTotalUsersStatsFiltered
+
+`users.getTotalUsersStatsFiltered`
+
+Get a count of users in the system matching the specified filters. __Minimum server version__: 5.26.
+
+**Risk:** `read`
+
+```ts
+await corsair.mattermost.api.users.getTotalUsersStatsFiltered({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `in_team` | `string` | No | The ID of the team to get user stats for. |
+| `in_channel` | `string` | No | The ID of the channel to get user stats for. |
+| `include_deleted` | `boolean` | No | If deleted accounts should be included in the count. |
+| `include_bots` | `boolean` | No | If bot accounts should be included in the count. |
+| `roles` | `string` | No | Comma separated string used to filter users based on any of the specified system roles Example: `?roles=system_admin,system_user` will include users that are either system admins or system users |
+| `channel_roles` | `string` | No | Comma separated string used to filter users based on any of the specified channel roles, can only be used in conjunction with `in_channel` Example: `?in_channel=4eb6axxw7fg3je5iyasnfudc5y&channel_roles=channel_user` will include users that are only channel users and not admins or guests |
+| `team_roles` | `string` | No | Comma separated string used to filter users based on any of the specified team roles, can only be used in conjunction with `in_team` Example: `?in_team=4eb6axxw7fg3je5iyasnfudc5y&team_roles=team_user` will include users that are only team users and not admins or guests |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  total_users_count?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getUploadsForUser
+
+`users.getUploadsForUser`
+
+Gets all the upload sessions belonging to a user. __Minimum server version__: 5.28.
+
+**Risk:** `read`
+
+```ts
+await corsair.mattermost.api.users.getUploadsForUser({ user_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | The ID of the user. This can also be "me" which will point to the current user. |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  type?: string | null,
+  create_at?: number | null,
+  user_id?: string | null,
+  channel_id?: string | null,
+  filename?: string | null,
+  file_size?: number | null,
+  file_offset?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`users.list`
+
+Get a page of a list of users. Based on query string parameters, select users from a team, channel, or select users not in a specific channel. Since server version 4.0, some basic sorting is available using the sort query parameter. Sorting is currently only supported when selecting users on a team. Some fields, like email_verified and notify_props, are only visible for the authorized user or if the authorized user has the manage_system permission.
+
+**Risk:** `read`
+
+```ts
+await corsair.mattermost.api.users.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | The page to select. |
+| `per_page` | `number` | No | — |
+| `in_team` | `string` | No | The ID of the team to get users for. |
+| `not_in_team` | `string` | No | The ID of the team to exclude users for. Must not be used with "in_team" query parameter. |
+| `in_channel` | `string` | No | The ID of the channel to get users for. |
+| `not_in_channel` | `string` | No | The ID of the channel to exclude users for. Must be used with "in_channel" query parameter. |
+| `in_group` | `string` | No | The ID of the group to get users for. Must have `manage_system` permission. |
+| `group_constrained` | `boolean` | No | When used with `not_in_channel` or `not_in_team`, returns only the users that are allowed to join the channel or team based on its group constrains. |
+| `abac_match_only` | `boolean` | No | When used with `not_in_channel`, restricts the result to users whose attributes satisfy the channel's Attribute-Based Access Control (ABAC) membership policy. On private channels with an ABAC policy this filter is always applied regardless of this parameter (hard gate). On public channels with an advisory ABAC policy the full not_in_channel candidate list is returned by default; set this to `true` to fetch only the matching subset of candidates (for example to annotate recommended members in the invite UI). __Minimum server version__: 11.8 |
+| `without_team` | `boolean` | No | Whether or not to list users that are not on any team. This option takes precendence over `in_team`, `in_channel`, and `not_in_channel`. |
+| `active` | `boolean` | No | Whether or not to list only users that are active. This option cannot be used along with the `inactive` option. |
+| `inactive` | `boolean` | No | Whether or not to list only users that are deactivated. This option cannot be used along with the `active` option. |
+| `role` | `string` | No | Returns users that have this role. |
+| `sort` | `string` | No | Sort is only available in conjunction with certain options below. The paging parameter is also always available. ##### `in_team` Can be "", "last_activity_at" or "create_at". When left blank, sorting is done by username. Note that when "last_activity_at" is specified, an additional "last_activity_at" field will be returned in the response packet. __Minimum server version__: 4.0 ##### `in_channel` Can be "", "status". When left blank, sorting is done by username. `status` will sort by User's current status (Online, Away, DND, Offline), then by Username. __Minimum server version__: 4.7 ##### `in_group` Can be "", "display_name". When left blank, sorting is done by username. `display_name` will sort alphabetically by user's display name. __Minimum server version__: 7.7 |
+| `roles` | `string` | No | Comma separated string used to filter users based on any of the specified system roles Example: `?roles=system_admin,system_user` will return users that are either system admins or system users __Minimum server version__: 5.26 |
+| `channel_roles` | `string` | No | Comma separated string used to filter users based on any of the specified channel roles, can only be used in conjunction with `in_channel` Example: `?in_channel=4eb6axxw7fg3je5iyasnfudc5y&channel_roles=channel_user` will return users that are only channel users and not admins or guests __Minimum server version__: 5.26 |
+| `team_roles` | `string` | No | Comma separated string used to filter users based on any of the specified team roles, can only be used in conjunction with `in_team` Example: `?in_team=4eb6axxw7fg3je5iyasnfudc5y&team_roles=team_user` will return users that are only team users and not admins or guests __Minimum server version__: 5.26 |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  create_at?: number | null,
+  update_at?: number | null,
+  delete_at?: number | null,
+  username?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  nickname?: string | null,
+  email?: string | null,
+  email_verified?: boolean | null,
+  auth_service?: string | null,
+  roles?: string | null,
+  locale?: string | null,
+  notify_props?: {
+    email?: string | null,
+    push?: string | null,
+    desktop?: string | null,
+    desktop_sound?: string | null,
+    mention_keys?: string | null,
+    channel?: string | null,
+    first_name?: string | null,
+    auto_responder_message?: string | null,
+    push_threads?: string | null,
+    comments?: string | null,
+    desktop_threads?: string | null,
+    email_threads?: string | null
+  } | null,
+  props?: {
+  } | null,
+  last_password_update?: number | null,
+  last_picture_update?: number | null,
+  failed_attempts?: number | null,
+  mfa_active?: boolean | null,
+  timezone?: {
+    useAutomaticTimezone?: string | null,
+    manualTimezone?: string | null,
+    automaticTimezone?: string | null
+  } | null,
+  terms_of_service_id?: string | null,
+  terms_of_service_create_at?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listByIds
+
+`users.listByIds`
+
+Get a list of users based on a provided list of user ids.
+
+**Risk:** `write`
+
+```ts
+await corsair.mattermost.api.users.listByIds({
+	data: ['Get users by ids'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `since` | `number` | No | Only return users that have been modified since the given Unix timestamp (in milliseconds). __Minimum server version__: 5.14 |
+| `data` | `string[]` | Yes | — |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  create_at?: number | null,
+  update_at?: number | null,
+  delete_at?: number | null,
+  username?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  nickname?: string | null,
+  email?: string | null,
+  email_verified?: boolean | null,
+  auth_service?: string | null,
+  roles?: string | null,
+  locale?: string | null,
+  notify_props?: {
+    email?: string | null,
+    push?: string | null,
+    desktop?: string | null,
+    desktop_sound?: string | null,
+    mention_keys?: string | null,
+    channel?: string | null,
+    first_name?: string | null,
+    auto_responder_message?: string | null,
+    push_threads?: string | null,
+    comments?: string | null,
+    desktop_threads?: string | null,
+    email_threads?: string | null
+  } | null,
+  props?: {
+  } | null,
+  last_password_update?: number | null,
+  last_picture_update?: number | null,
+  failed_attempts?: number | null,
+  mfa_active?: boolean | null,
+  timezone?: {
+    useAutomaticTimezone?: string | null,
+    manualTimezone?: string | null,
+    automaticTimezone?: string | null
+  } | null,
+  terms_of_service_id?: string | null,
+  terms_of_service_create_at?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listChannelMembersWithTeamDataForUser
+
+`users.listChannelMembersWithTeamDataForUser`
+
+Get all channel members from all teams for a user. __Minimum server version__: 6.2.0.
+
+**Risk:** `read`
+
+```ts
+await corsair.mattermost.api.users.listChannelMembersWithTeamDataForUser({ user_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | The ID of the user. This can also be "me" which will point to the current user. |
+| `page` | `number` | No | Page specifies which part of the results to return, by perPage. |
+| `per_page` | `number` | No | — |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  channel_id?: string | null,
+  user_id?: string | null,
+  roles?: string | null,
+  last_viewed_at?: number | null | null,
+  msg_count?: number | null,
+  mention_count?: number | null,
+  notify_props?: {
+    email?: string | null,
+    push?: string | null,
+    desktop?: string | null,
+    mark_unread?: string | null
+  } | null,
+  last_update_at?: number | null | null,
+  team_display_name?: string | null,
+  team_name?: string | null,
+  team_update_at?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listWithInvalidEmails
+
+`users.listWithInvalidEmails`
+
+Get users whose emails are considered invalid. It is an error to invoke this API if your team settings enable an open server.
+
+**Risk:** `read`
+
+```ts
+await corsair.mattermost.api.users.listWithInvalidEmails({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | The page to select. |
+| `per_page` | `number` | No | — |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  create_at?: number | null,
+  update_at?: number | null,
+  delete_at?: number | null,
+  username?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  nickname?: string | null,
+  email?: string | null,
+  email_verified?: boolean | null,
+  auth_service?: string | null,
+  roles?: string | null,
+  locale?: string | null,
+  notify_props?: {
+    email?: string | null,
+    push?: string | null,
+    desktop?: string | null,
+    desktop_sound?: string | null,
+    mention_keys?: string | null,
+    channel?: string | null,
+    first_name?: string | null,
+    auto_responder_message?: string | null,
+    push_threads?: string | null,
+    comments?: string | null,
+    desktop_threads?: string | null,
+    email_threads?: string | null
+  } | null,
+  props?: {
+  } | null,
+  last_password_update?: number | null,
+  last_picture_update?: number | null,
+  failed_attempts?: number | null,
+  mfa_active?: boolean | null,
+  timezone?: {
+    useAutomaticTimezone?: string | null,
+    manualTimezone?: string | null,
+    automaticTimezone?: string | null
+  } | null,
+  terms_of_service_id?: string | null,
+  terms_of_service_create_at?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## notifyAdmin
+
+`users.notifyAdmin`
+
+Save a notify-admin request for upgrade or trial flows.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mattermost.api.users.notifyAdmin({ required_feature: 'volunteer' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `trial_notification` | `boolean` | No | — |
+| `required_plan` | `string` | No | — |
+| `required_feature` | `string` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  status?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## patch
+
+`users.patch`
+
+Partially update a user by providing only the fields you want to update. Omitted fields will not be updated. The fields that can be updated are defined in the request body, all other provided fields will be ignored.
+
+**Risk:** `write`
+
+```ts
+await corsair.mattermost.api.users.patch({ email: 'staff@example.com', user_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | User GUID |
+| `email` | `string` | No | — |
+| `username` | `string` | No | — |
+| `first_name` | `string` | No | — |
+| `last_name` | `string` | No | — |
+| `nickname` | `string` | No | — |
+| `locale` | `string` | No | — |
+| `position` | `string` | No | — |
+| `timezone` | `object` | No | — |
+| `props` | `object` | No | — |
+| `notify_props` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="timezone full type">
+
+```text
+{
+  useAutomaticTimezone?: string,
+  manualTimezone?: string,
+  automaticTimezone?: string
+}
+```
+</Accordion>
+
+<Accordion title="props full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="notify_props full type">
+
+```text
+{
+  email?: string,
+  push?: string,
+  desktop?: string,
+  desktop_sound?: string,
+  mention_keys?: string,
+  channel?: string,
+  first_name?: string,
+  auto_responder_message?: string,
+  push_threads?: string,
+  comments?: string,
+  desktop_threads?: string,
+  email_threads?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  create_at?: number | null,
+  update_at?: number | null,
+  delete_at?: number | null,
+  username?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  nickname?: string | null,
+  email?: string | null,
+  email_verified?: boolean | null,
+  auth_service?: string | null,
+  roles?: string | null,
+  locale?: string | null,
+  notify_props?: {
+    email?: string | null,
+    push?: string | null,
+    desktop?: string | null,
+    desktop_sound?: string | null,
+    mention_keys?: string | null,
+    channel?: string | null,
+    first_name?: string | null,
+    auto_responder_message?: string | null,
+    push_threads?: string | null,
+    comments?: string | null,
+    desktop_threads?: string | null,
+    email_threads?: string | null
+  } | null,
+  props?: {
+  } | null,
+  last_password_update?: number | null,
+  last_picture_update?: number | null,
+  failed_attempts?: number | null,
+  mfa_active?: boolean | null,
+  timezone?: {
+    useAutomaticTimezone?: string | null,
+    manualTimezone?: string | null,
+    automaticTimezone?: string | null
+  } | null,
+  terms_of_service_id?: string | null,
+  terms_of_service_create_at?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## permanentDeleteAllUsers
+
+`users.permanentDeleteAllUsers`
+
+Permanently deletes all users and all their related information, including posts. __Minimum server version__: 5.26.0 __Local mode only__: This endpoint is only available through local mode.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mattermost.api.users.permanentDeleteAllUsers({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## promoteGuestToUser
+
+`users.promoteGuestToUser`
+
+Convert a guest into a regular user. This will convert the guest into a user for the whole system while retaining any team and channel memberships and automatically joining them to the default channels. __Minimum server version__: 5.16.
+
+**Risk:** `write`
+
+```ts
+await corsair.mattermost.api.users.promoteGuestToUser({ user_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | User GUID |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  status?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## publishUserTyping
+
+`users.publishUserTyping`
+
+Notify users in the given channel via websocket that the given user is typing. __Minimum server version__: 5.26.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mattermost.api.users.publishUserTyping({ channel_id: 'hawos4dqtby53pd64o4a4cmeoo', user_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | User GUID |
+| `channel_id` | `string` | Yes | The id of the channel to which to direct the typing event. |
+| `parent_id` | `string` | No | The optional id of the root post of the thread to which the user is replying. If unset, the typing event is directed at the entire channel. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## registerTermsOfServiceAction
+
+`users.registerTermsOfServiceAction`
+
+Records user action when they accept or decline custom terms of service. Records the action in audit table. Updates user's last accepted terms of service ID if they accepted it. __Minimum server version__: 5.4.
+
+**Risk:** `write`
+
+```ts
+await corsair.mattermost.api.users.registerTermsOfServiceAction({ serviceTermsId: 'volunteer', accepted: 'volunteer', user_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | User GUID |
+| `serviceTermsId` | `string` | Yes | terms of service ID on which the user is acting on |
+| `accepted` | `string` | Yes | true or false, indicates whether the user accepted or rejected the terms of service. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  status?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## search
+
+`users.search`
+
+Get a list of users based on search criteria provided in the request body. Searches are typically done against username, full name, nickname and email unless otherwise configured by the server.
+
+**Risk:** `write`
+
+```ts
+await corsair.mattermost.api.users.search({ term: 'volunteer' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `term` | `string` | Yes | The term to match against username, full name, nickname and email |
+| `team_id` | `string` | No | If provided, only search users on this team |
+| `not_in_team_id` | `string` | No | If provided, only search users not on this team |
+| `in_channel_id` | `string` | No | If provided, only search users in this channel |
+| `not_in_channel_id` | `string` | No | If provided, only search users not in this channel. Must specifiy `team_id` when using this option |
+| `in_group_id` | `string` | No | If provided, only search users in this group. Must have `manage_system` permission. |
+| `group_constrained` | `boolean` | No | When used with `not_in_channel_id` or `not_in_team_id`, returns only the users that are allowed to join the channel or team based on its group constrains. |
+| `allow_inactive` | `boolean` | No | When `true`, include deactivated users in the results |
+| `without_team` | `boolean` | No | Set this to `true` if you would like to search for users that are not on a team. This option takes precendence over `team_id`, `in_channel_id`, and `not_in_channel_id`. |
+| `limit` | `number` | No | The maximum number of users to return in the results __Available as of server version 5.6. Defaults to `100` if not provided or on an earlier server version.__ |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  create_at?: number | null,
+  update_at?: number | null,
+  delete_at?: number | null,
+  username?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  nickname?: string | null,
+  email?: string | null,
+  email_verified?: boolean | null,
+  auth_service?: string | null,
+  roles?: string | null,
+  locale?: string | null,
+  notify_props?: {
+    email?: string | null,
+    push?: string | null,
+    desktop?: string | null,
+    desktop_sound?: string | null,
+    mention_keys?: string | null,
+    channel?: string | null,
+    first_name?: string | null,
+    auto_responder_message?: string | null,
+    push_threads?: string | null,
+    comments?: string | null,
+    desktop_threads?: string | null,
+    email_threads?: string | null
+  } | null,
+  props?: {
+  } | null,
+  last_password_update?: number | null,
+  last_picture_update?: number | null,
+  failed_attempts?: number | null,
+  mfa_active?: boolean | null,
+  timezone?: {
+    useAutomaticTimezone?: string | null,
+    manualTimezone?: string | null,
+    automaticTimezone?: string | null
+  } | null,
+  terms_of_service_id?: string | null,
+  terms_of_service_create_at?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## setDefaultProfileImage
+
+`users.setDefaultProfileImage`
+
+Delete user's profile image and reset to default image based on user_id string parameter.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mattermost.api.users.setDefaultProfileImage({ user_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | User GUID |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  status?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## setProfileImage
+
+`users.setProfileImage`
+
+Set a user's profile image based on user_id string parameter.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mattermost.api.users.setProfileImage({
+	image: { base64: 'bmFtZSxlbWFpbAp0ZXN0LHRlc3RAZXhhbXBsZS5jb20K', filename: 'contacts.csv', contentType: 'text/csv' },
+	user_id: 'hawos4dqtby53pd64o4a4cmeoo',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | User GUID |
+| `image` | `string \| object \| custom` | Yes | The image to be uploaded |
+
+<AccordionGroup>
+<Accordion title="image full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  status?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## triggerNotifyAdminPosts
+
+`users.triggerNotifyAdminPosts`
+
+Trigger admin notification posts manually when enabled by configuration.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mattermost.api.users.triggerNotifyAdminPosts({ required_feature: 'volunteer' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `trial_notification` | `boolean` | No | — |
+| `required_plan` | `string` | No | — |
+| `required_feature` | `string` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  status?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`users.update`
+
+Update a user by providing the user object. The fields that can be updated are defined in the request body, all other provided fields will be ignored. Any fields not included in the request body will be set to null or reverted to default values.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mattermost.api.users.update({
+	id: 'hawos4dqtby53pd64o4a4cmeoo',
+	email: 'staff@example.com',
+	username: 'volunteer',
+	user_id: 'hawos4dqtby53pd64o4a4cmeoo',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | User GUID |
+| `id` | `string` | Yes | — |
+| `email` | `string` | Yes | — |
+| `username` | `string` | Yes | — |
+| `first_name` | `string` | No | — |
+| `last_name` | `string` | No | — |
+| `nickname` | `string` | No | — |
+| `locale` | `string` | No | — |
+| `position` | `string` | No | — |
+| `timezone` | `object` | No | — |
+| `props` | `object` | No | — |
+| `notify_props` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="timezone full type">
+
+```text
+{
+  useAutomaticTimezone?: string,
+  manualTimezone?: string,
+  automaticTimezone?: string
+}
+```
+</Accordion>
+
+<Accordion title="props full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="notify_props full type">
+
+```text
+{
+  email?: string,
+  push?: string,
+  desktop?: string,
+  desktop_sound?: string,
+  mention_keys?: string,
+  channel?: string,
+  first_name?: string,
+  auto_responder_message?: string,
+  push_threads?: string,
+  comments?: string,
+  desktop_threads?: string,
+  email_threads?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  create_at?: number | null,
+  update_at?: number | null,
+  delete_at?: number | null,
+  username?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  nickname?: string | null,
+  email?: string | null,
+  email_verified?: boolean | null,
+  auth_service?: string | null,
+  roles?: string | null,
+  locale?: string | null,
+  notify_props?: {
+    email?: string | null,
+    push?: string | null,
+    desktop?: string | null,
+    desktop_sound?: string | null,
+    mention_keys?: string | null,
+    channel?: string | null,
+    first_name?: string | null,
+    auto_responder_message?: string | null,
+    push_threads?: string | null,
+    comments?: string | null,
+    desktop_threads?: string | null,
+    email_threads?: string | null
+  } | null,
+  props?: {
+  } | null,
+  last_password_update?: number | null,
+  last_picture_update?: number | null,
+  failed_attempts?: number | null,
+  mfa_active?: boolean | null,
+  timezone?: {
+    useAutomaticTimezone?: string | null,
+    manualTimezone?: string | null,
+    automaticTimezone?: string | null
+  } | null,
+  terms_of_service_id?: string | null,
+  terms_of_service_create_at?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateActive
+
+`users.updateActive`
+
+Activate or deactivate a user's account. A deactivated user can't log into Mattermost or use it without being reactivated. __Since server version 4.6, users using a SSO provider to login can be activated or deactivated with this endpoint. However, if their activation status in Mattermost does not reflect their status in the SSO provider, the next synchronization or login by that user will reset the activation status to that of their account in the SSO provider. Server versions 4.5 and before do not allow activation or deactivation of SSO users from this endpoint.__.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mattermost.api.users.updateActive({ active: false, user_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | User GUID |
+| `active` | `boolean` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  status?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateAuth
+
+`users.updateAuth`
+
+Updates a user's authentication method. This can be used to change them to/from LDAP authentication for example. For auth_service set to email, omit auth_data; this clears external authentication and switches the user to email authentication. For other authentication services, auth_data must be present and non-empty. __Minimum server version__: 4.6.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mattermost.api.users.updateAuth({ auth_service: 'volunteer', user_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | User GUID |
+| `auth_data` | `string` | No | Service-specific authentication data. Required and must be non-empty for external authentication services. Omit this field when `auth_service` is `email`. |
+| `auth_service` | `string` | Yes | The authentication service such as "email", "gitlab", or "ldap". Use "email" with omitted `auth_data` to clear external authentication. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  auth_data?: string | null,
+  auth_service?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateRoles
+
+`users.updateRoles`
+
+Update a user's system-level roles. Valid user roles are "system_user", "system_admin" or both of them. Overwrites any previously assigned system-level roles.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mattermost.api.users.updateRoles({ roles: 'volunteer', user_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | User GUID |
+| `roles` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  status?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## upsertDraft
+
+`users.upsertDraft`
+
+Create or update a synced draft for the current user.
+
+**Risk:** `write`
+
+```ts
+await corsair.mattermost.api.users.upsertDraft({ channel_id: 'hawos4dqtby53pd64o4a4cmeoo', message: 'volunteer' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel_id` | `string` | Yes | — |
+| `root_id` | `string` | No | — |
+| `message` | `string` | Yes | Draft message. Set to an empty string to delete the draft. |
+| `type` | `string` | No | — |
+| `props` | `object` | No | — |
+| `file_ids` | `string[]` | No | — |
+| `priority` | `object` | No | Priority metadata associated with a post or draft. |
+
+<AccordionGroup>
+<Accordion title="props full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="priority full type">
+
+```text
+{
+  priority?: "" | important | urgent,
+  requested_ack?: boolean,
+  persistent_notifications?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  create_at?: number | null,
+  update_at?: number | null,
+  delete_at?: number | null,
+  user_id?: string | null,
+  channel_id?: string | null,
+  root_id?: string | null,
+  message?: string | null,
+  type?: string | null,
+  props?: {
+  } | null,
+  file_ids?: string[] | null,
+  metadata?: {
+    embeds?: {
+      type?: string | null,
+      url?: string | null,
+      data?: {
+      } | null
+    }[] | null,
+    emojis?: {
+      id?: string | null,
+      creator_id?: string | null,
+      name?: string | null,
+      create_at?: number | null,
+      update_at?: number | null,
+      delete_at?: number | null
+    }[] | null,
+    files?: {
+      id?: string | null,
+      user_id?: string | null,
+      post_id?: string | null,
+      create_at?: number | null,
+      update_at?: number | null,
+      delete_at?: number | null,
+      name?: string | null,
+      extension?: string | null,
+      size?: number | null,
+      mime_type?: string | null,
+      width?: number | null,
+      height?: number | null,
+      has_preview_image?: boolean | null
+    }[] | null,
+    images?: {
+    } | null,
+    reactions?: {
+      user_id?: string | null,
+      post_id?: string | null,
+      emoji_name?: string | null,
+      create_at?: number | null
+    }[] | null,
+    priority?: {
+      priority?: string | null,
+      requested_ack?: boolean | null,
+      persistent_notifications?: boolean | null
+    } | null,
+    acknowledgements?: {
+      user_id?: string | null,
+      post_id?: string | null,
+      acknowledged_at?: number | null
+    }[] | null,
+    property_values?: {
+      id?: string | null,
+      target_id?: string | null,
+      target_type?: string | null,
+      group_id?: string | null,
+      field_id?: string | null,
+      value?: any | null,
+      create_at?: number | null,
+      update_at?: number | null,
+      delete_at?: number | null,
+      created_by?: string | null,
+      updated_by?: string | null
+    }[] | null,
+    property_values_unavailable?: boolean | null
+  } | null,
+  priority?: {
+    priority?: string | null,
+    requested_ack?: boolean | null,
+    persistent_notifications?: boolean | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
