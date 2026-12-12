@@ -9,7 +9,11 @@ import {
 	makeIcypeasRequest,
 } from '../client';
 import type { IcypeasContext } from '../index';
-import { managedPricingRefusal, outOfCredits } from './managed-pricing';
+import {
+	managedLeadsPagination,
+	managedPricingRefusal,
+	outOfCredits,
+} from './managed-pricing';
 import type { IcypeasOperationDefinition } from './manifest';
 import {
 	customerMapKeys,
@@ -321,6 +325,10 @@ export function createIcypeasOperation<Id extends IcypeasOperationId>(
 		// Send what was validated, not the caller's object.
 		// `unknown` is necessary because the fields differ per operation; each was just validated.
 		const valid: Record<string, unknown> = { ...parsedInput.data };
+		const managedPagination = managed
+			? managedLeadsPagination(id, parsedInput.data)
+			: undefined;
+		if (managedPagination) valid.pagination = managedPagination;
 		const fields = icypeasInputFields(id);
 		const wireNames = new Map(fields.map((field) => [field.name, field.wire]));
 		const wire = (name: string) => wireNames.get(name) ?? name;

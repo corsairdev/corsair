@@ -162,6 +162,31 @@ describe('icypeas on managed pricing', () => {
 		}
 	});
 
+	it('sends a page size of 50 when a lead-database call leaves it out', async () => {
+		// Left out, Icypeas returns 100 rows (2 credits), seen live 2026-12-12.
+		const net = mockNetwork(() => ({ success: true, leads: [], total: 0 }));
+		const { corsair, testDb } = await createClient();
+		try {
+			await corsair.icypeas.api.people.find({ query: {} });
+			await corsair.icypeas.api.companies.find({
+				query: {},
+				pagination: { token: 'next-page' },
+			});
+			await corsair.icypeas.api.people.find({
+				query: {},
+				pagination: { token: 'next-page', size: 20 },
+			});
+			const sent = net.toProvider().map((call) => call.body.pagination);
+			expect(sent).toEqual([
+				{ size: 50 },
+				{ token: 'next-page', size: 50 },
+				{ token: 'next-page', size: 20 },
+			]);
+		} finally {
+			testDb.cleanup();
+		}
+	});
+
 	it('treats an out-of-credits answer as a failure, so it is refunded', async () => {
 		const net = mockNetwork(() => ({
 			success: true,

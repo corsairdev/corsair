@@ -70,6 +70,34 @@ export function managedPricingRefusal(
 }
 
 /**
+ * The lead-database page size a managed call sends: left out, Icypeas returns
+ * 100 rows (2 credits, seen live 2026-12-12), so an omitted size, or a page
+ * request with only a token, gets 50. Returns the pagination to send, or
+ * undefined for any other operation.
+ *
+ * unknown: the operation's parsed input; only `pagination` is read.
+ */
+export function managedLeadsPagination(
+	operation: string,
+	input: unknown,
+): Record<string, unknown> | undefined {
+	if (operation !== 'people.find' && operation !== 'companies.find') {
+		return undefined;
+	}
+	const fields =
+		input && typeof input === 'object'
+			? (input as Record<string, unknown>)
+			: {};
+	const pagination =
+		fields.pagination && typeof fields.pagination === 'object'
+			? (fields.pagination as Record<string, unknown>)
+			: {};
+	return typeof pagination.size === 'number'
+		? pagination
+		: { ...pagination, size: MANAGED_LEADS_PAGE_SIZE };
+}
+
+/**
  * A synchronous lookup that Icypeas answered with HTTP 200 but could not run
  * because the account is out of credits. On Corsair's account that is an
  * error, so the call is refunded rather than charged.
