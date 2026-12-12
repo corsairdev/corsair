@@ -510,6 +510,7 @@ export const BaseProviders = [
 	'fullenrich',
 	'fullstory',
 	'fundable',
+	'fundmomentum',
 	'fuseai',
 	'gagelist',
 	'gamma',
@@ -1895,6 +1896,7 @@ export const ProviderDisplayNames = {
 	fullenrich: 'FullEnrich',
 	fullstory: 'Fullstory',
 	fundable: 'Fundable',
+	fundmomentum: 'Fund Momentum',
 	fuseai: 'Fuse AI',
 	gagelist: 'Gagelist',
 	gamma: 'Gamma',
@@ -3287,6 +3289,7 @@ export type AllProviders =
 	| 'fullenrich'
 	| 'fullstory'
 	| 'fundable'
+	| 'fundmomentum'
 	| 'fuseai'
 	| 'gagelist'
 	| 'gamma'
