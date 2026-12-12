@@ -44,16 +44,14 @@ it('has a wire fixture for every operation and gates every delete', () => {
 it.each(fixtures)(
 	'$id sends the documented request',
 	async ({ id, method, url, media, args, body, status, response: result }) => {
-		const fetch = jest
-			.spyOn(globalThis, 'fetch')
-			.mockResolvedValueOnce(
-				id === 'jobs.downloadDocument' || id === 'contactImports.downloadSample'
-					? new Response('Detrack file', {
-							status,
-							headers: { 'Content-Type': 'application/octet-stream' },
-						})
-					: response(result, status),
-			);
+		const fetch = jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+			id === 'jobs.downloadDocument' || id === 'contactImports.downloadSample'
+				? new Response('Detrack file', {
+						status,
+						headers: { 'Content-Type': 'application/octet-stream' },
+					})
+				: response(result, status),
+		);
 		const output = await createDetrackOperation(id as DetrackOperationId)(
 			ctx,
 			args as never,
