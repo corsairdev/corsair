@@ -165,6 +165,8 @@ function diagnosticScrubber(
 					markedUntil = Math.max(markedUntil, end);
 				};
 				for (let i = 0; i < text.length; i++) {
+					if (matched >= MIN_CLIPPED_ECHO_LENGTH && text[i] !== needle[matched])
+						mark(i - matched, i);
 					while (matched && text[i] !== needle[matched])
 						matched = fallback[matched - 1] ?? 0;
 					if (text[i] === needle[matched]) matched++;

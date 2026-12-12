@@ -260,13 +260,13 @@ it('redacts a clipped private note when the error itself fits the diagnostic bud
 	const note = 'Synthetic private staff note. '.repeat(750);
 	const fetch = reply(
 		Response.json(
-			{ message: `Invalid private note: ${note.slice(0, 200)}` },
+			{ message: `Invalid private note: ${note.slice(0, 200)}...` },
 			{ status: 400 },
 		),
 	);
 	await expect(
 		api().timePunches.update({ company_id: 1, time_punch_id: 2, notes: note }),
-	).rejects.toThrow('Invalid private note: [REDACTED]');
+	).rejects.toThrow('Invalid private note: [REDACTED]...');
 	expect(fetch).toHaveBeenCalledTimes(1);
 });
 
