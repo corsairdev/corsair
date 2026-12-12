@@ -1,0 +1,413 @@
+---
+title: "Filtrat API: Capture Jobs"
+sidebarTitle: "Capture Jobs"
+description: "Filtrat API reference for Capture Jobs: 7 `filtrat.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Filtrat API reference](/plugins/filtrat/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`captureJobs.cancel`
+
+Stops it; leads already saved stay in the list.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.filtrat.api.captureJobs.cancel({ job_id: '9a0b940a-ae2d-4c82-b30c-a8039fe2018d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string` | Yes | The capture's ID. |
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The capture's ID. |
+| `list_id` | `string \| null` | No | The lead list people are saved into. |
+| `list_name` | `string \| null \| null` | No | The name of that list. |
+| `company_list_id` | `string \| null \| null` | No | The company list the people's companies are also saved to; null when none. |
+| `source_type` | `string \| null` | No | `search` (a people search), `post` (its engagers) or `event` (its attendees). |
+| `status` | `string \| null` | No | `pending`, `running`, `paused`, `completed`, `completed_with_issues` (some people couldn't be saved or email finding failed), `failed` or `cancelled`. |
+| `pause_reason` | `string \| null \| null` | No | Why the capture is paused: `daily_cap` (the account's daily LinkedIn limit), `rate_limit` (LinkedIn asked us to slow down), `account_stopped` (the account is resting after repeated limits), `account_disconnected`, `sales_nav_unavailable` (LinkedIn refuses the account's Sales Navigator searches; tried again every 3 hours), `insufficient_credits`, `between_searches` or `paused_by_user`. Null when not paused. |
+| `search_url` | `string \| null \| null` | No | The search, post or event URL the capture runs on; null for a capture from `search_filters`. |
+| `linkedin_account_id` | `string \| null` | No | The connected LinkedIn account the capture runs on. |
+| `requested_count` | `number \| null` | No | How many new people were asked for. |
+| `find_emails` | `boolean \| null` | No | Whether each person's work email is found as they are saved. |
+| `leads_saved` | `number \| null` | No | People saved to the list so far. |
+| `leads_skipped` | `number \| null` | No | People not saved: already in the list (or in your lists with `skip_existing`), without a name, or on one of your exclusion lists. |
+| `leads_skipped_excluded` | `number \| null` | No | Of `leads_skipped`, those on one of your exclusion lists. |
+| `leads_failed` | `number \| null` | No | People who couldn't be saved because of an error. |
+| `resume_at` | `string \| null \| null` | No | When a paused capture continues on its own (ISO 8601, UTC); null when it won't resume by itself or isn't paused. |
+| `error` | `string \| null \| null` | No | What went wrong, for a failed capture, or why it stopped (e.g. `Stopped by you`); null otherwise. |
+| `notice` | `string \| null \| null` | No | A note about the results, e.g. company details that couldn't all be filled today; null when none. |
+| `estimated_days` | `number \| null \| null` | No | How many days the capture is expected to take, for a capture large enough to run past the accounts' daily limits; null otherwise. |
+| `workspace_id` | `string \| null \| null` | No | Workspace (client) it belongs to; null: the account's default workspace. Shown in the All clients view (`workspace=all`). |
+| `created_at` | `string \| null` | No | When the capture was started (ISO 8601, UTC). |
+| `updated_at` | `string \| null` | No | When the capture last changed (ISO 8601, UTC). |
+
+
+
+---
+
+## create
+
+`captureJobs.create`
+
+Saves up to `requested_count` people from a Sales Navigator search (`search_url`), or the engagers of a post or event (`source_type` `post` / `event` with its URL), into a lead list (`list_id`, or `list_name` for a new one). Set `find_emails` to find their emails as they arrive. Send a unique `idempotency_key` so a retried request doesn't start a second capture. Rate limit: 5 requests a minute.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.filtrat.api.captureJobs.create({ requested_count: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string \| null` | No | A unique string per capture, instead of `idempotency_key` in the body: repeating a request with the same key returns the existing capture. |
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+| `search_url` | `string \| null` | No | Sales Navigator people search URL; for `post` / `event`, the post or event URL. |
+| `search_filters` | `object \| null` | No | Structured search filters, instead of `search_url`. |
+| `at_company_list_id` | `string \| null` | No | Run the search at this company list's companies. |
+| `per_company_max` | `number \| null` | No | At most this many people per company. |
+| `requested_count` | `number` | Yes | How many new people to save. |
+| `list_id` | `string \| null` | No | Lead list to save into. |
+| `list_name` | `string \| null` | No | Name of a new lead list to create, instead of `list_id`. |
+| `find_emails` | `boolean` | No | Find each person's work email as they are saved (20 credits per email found). |
+| `resolve_catchall` | `boolean` | No | On catch-all domains, resolve the address (+5 credits per email it finds) instead of returning the most likely address unverified. |
+| `linkedin_account_id` | `string \| null` | No | Connected account to search with (`GET /linkedin/accounts`). |
+| `idempotency_key` | `string \| null` | No | A unique string per capture: repeating a request with the same key returns the existing capture instead of starting another. |
+| `company_list_id` | `string \| null` | No | Also save the people's companies to this company list. |
+| `source_type` | `search \| post \| event \| null` | No | `search` (default), `post` (its engagers) or `event` (its attendees). |
+| `engagers` | `(commenters \| likers)[] \| null` | No | `post` only: whose people to capture, `commenters` and/or `likers`. Defaults to both. |
+| `skip_existing` | `boolean` | No | Skip people already in your lists. |
+
+<AccordionGroup>
+<Accordion title="search_filters full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The capture's ID. |
+| `list_id` | `string \| null` | No | The lead list people are saved into. |
+| `list_name` | `string \| null \| null` | No | The name of that list. |
+| `company_list_id` | `string \| null \| null` | No | The company list the people's companies are also saved to; null when none. |
+| `source_type` | `string \| null` | No | `search` (a people search), `post` (its engagers) or `event` (its attendees). |
+| `status` | `string \| null` | No | `pending`, `running`, `paused`, `completed`, `completed_with_issues` (some people couldn't be saved or email finding failed), `failed` or `cancelled`. |
+| `pause_reason` | `string \| null \| null` | No | Why the capture is paused: `daily_cap` (the account's daily LinkedIn limit), `rate_limit` (LinkedIn asked us to slow down), `account_stopped` (the account is resting after repeated limits), `account_disconnected`, `sales_nav_unavailable` (LinkedIn refuses the account's Sales Navigator searches; tried again every 3 hours), `insufficient_credits`, `between_searches` or `paused_by_user`. Null when not paused. |
+| `search_url` | `string \| null \| null` | No | The search, post or event URL the capture runs on; null for a capture from `search_filters`. |
+| `linkedin_account_id` | `string \| null` | No | The connected LinkedIn account the capture runs on. |
+| `requested_count` | `number \| null` | No | How many new people were asked for. |
+| `find_emails` | `boolean \| null` | No | Whether each person's work email is found as they are saved. |
+| `leads_saved` | `number \| null` | No | People saved to the list so far. |
+| `leads_skipped` | `number \| null` | No | People not saved: already in the list (or in your lists with `skip_existing`), without a name, or on one of your exclusion lists. |
+| `leads_skipped_excluded` | `number \| null` | No | Of `leads_skipped`, those on one of your exclusion lists. |
+| `leads_failed` | `number \| null` | No | People who couldn't be saved because of an error. |
+| `resume_at` | `string \| null \| null` | No | When a paused capture continues on its own (ISO 8601, UTC); null when it won't resume by itself or isn't paused. |
+| `error` | `string \| null \| null` | No | What went wrong, for a failed capture, or why it stopped (e.g. `Stopped by you`); null otherwise. |
+| `notice` | `string \| null \| null` | No | A note about the results, e.g. company details that couldn't all be filled today; null when none. |
+| `estimated_days` | `number \| null \| null` | No | How many days the capture is expected to take, for a capture large enough to run past the accounts' daily limits; null otherwise. |
+| `workspace_id` | `string \| null \| null` | No | Workspace (client) it belongs to; null: the account's default workspace. Shown in the All clients view (`workspace=all`). |
+| `created_at` | `string \| null` | No | When the capture was started (ISO 8601, UTC). |
+| `updated_at` | `string \| null` | No | When the capture last changed (ISO 8601, UTC). |
+
+
+
+---
+
+## get
+
+`captureJobs.get`
+
+Status and progress: people found, saved, skipped and emails found.
+
+**Risk:** `read`
+
+```ts
+await corsair.filtrat.api.captureJobs.get({ job_id: '9a0b940a-ae2d-4c82-b30c-a8039fe2018d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string` | Yes | The capture's ID. |
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The capture's ID. |
+| `list_id` | `string \| null` | No | The lead list people are saved into. |
+| `list_name` | `string \| null \| null` | No | The name of that list. |
+| `company_list_id` | `string \| null \| null` | No | The company list the people's companies are also saved to; null when none. |
+| `source_type` | `string \| null` | No | `search` (a people search), `post` (its engagers) or `event` (its attendees). |
+| `status` | `string \| null` | No | `pending`, `running`, `paused`, `completed`, `completed_with_issues` (some people couldn't be saved or email finding failed), `failed` or `cancelled`. |
+| `pause_reason` | `string \| null \| null` | No | Why the capture is paused: `daily_cap` (the account's daily LinkedIn limit), `rate_limit` (LinkedIn asked us to slow down), `account_stopped` (the account is resting after repeated limits), `account_disconnected`, `sales_nav_unavailable` (LinkedIn refuses the account's Sales Navigator searches; tried again every 3 hours), `insufficient_credits`, `between_searches` or `paused_by_user`. Null when not paused. |
+| `search_url` | `string \| null \| null` | No | The search, post or event URL the capture runs on; null for a capture from `search_filters`. |
+| `linkedin_account_id` | `string \| null` | No | The connected LinkedIn account the capture runs on. |
+| `requested_count` | `number \| null` | No | How many new people were asked for. |
+| `find_emails` | `boolean \| null` | No | Whether each person's work email is found as they are saved. |
+| `leads_saved` | `number \| null` | No | People saved to the list so far. |
+| `leads_skipped` | `number \| null` | No | People not saved: already in the list (or in your lists with `skip_existing`), without a name, or on one of your exclusion lists. |
+| `leads_skipped_excluded` | `number \| null` | No | Of `leads_skipped`, those on one of your exclusion lists. |
+| `leads_failed` | `number \| null` | No | People who couldn't be saved because of an error. |
+| `resume_at` | `string \| null \| null` | No | When a paused capture continues on its own (ISO 8601, UTC); null when it won't resume by itself or isn't paused. |
+| `error` | `string \| null \| null` | No | What went wrong, for a failed capture, or why it stopped (e.g. `Stopped by you`); null otherwise. |
+| `notice` | `string \| null \| null` | No | A note about the results, e.g. company details that couldn't all be filled today; null when none. |
+| `estimated_days` | `number \| null \| null` | No | How many days the capture is expected to take, for a capture large enough to run past the accounts' daily limits; null otherwise. |
+| `workspace_id` | `string \| null \| null` | No | Workspace (client) it belongs to; null: the account's default workspace. Shown in the All clients view (`workspace=all`). |
+| `created_at` | `string \| null` | No | When the capture was started (ISO 8601, UTC). |
+| `updated_at` | `string \| null` | No | When the capture last changed (ISO 8601, UTC). |
+
+
+
+---
+
+## list
+
+`captureJobs.list`
+
+Your captures, newest first.
+
+**Risk:** `read`
+
+```ts
+await corsair.filtrat.api.captureJobs.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | `active` (pending, running or paused), `finished`, or one status such as `completed`; empty for all. |
+| `limit` | `number` | No | How many captures to return, 1 to 100 (default 20). |
+| `offset` | `number` | No | How many captures to skip (default 0). |
+| `entity_type` | `string \| null` | No | Only lead or only company captures |
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobs` | `object[] \| null` | No | This page of captures, newest first. |
+| `total` | `number \| null` | No | Captures matching `status`, across all pages. |
+
+<AccordionGroup>
+<Accordion title="jobs full type">
+
+```text
+{
+  id?: string | null,
+  list_id?: string | null,
+  list_name?: string | null | null,
+  company_list_id?: string | null | null,
+  source_type?: string | null,
+  status?: string | null,
+  pause_reason?: string | null | null,
+  search_url?: string | null | null,
+  linkedin_account_id?: string | null,
+  requested_count?: number | null,
+  find_emails?: boolean | null,
+  leads_saved?: number | null,
+  leads_skipped?: number | null,
+  leads_skipped_excluded?: number | null,
+  leads_failed?: number | null,
+  resume_at?: string | null | null,
+  error?: string | null | null,
+  notice?: string | null | null,
+  estimated_days?: number | null | null,
+  workspace_id?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## pause
+
+`captureJobs.pause`
+
+Pause a capture in the selected Filtrat workspace.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.filtrat.api.captureJobs.pause({ job_id: '9a0b940a-ae2d-4c82-b30c-a8039fe2018d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string` | Yes | The capture's ID. |
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The capture's ID. |
+| `list_id` | `string \| null` | No | The lead list people are saved into. |
+| `list_name` | `string \| null \| null` | No | The name of that list. |
+| `company_list_id` | `string \| null \| null` | No | The company list the people's companies are also saved to; null when none. |
+| `source_type` | `string \| null` | No | `search` (a people search), `post` (its engagers) or `event` (its attendees). |
+| `status` | `string \| null` | No | `pending`, `running`, `paused`, `completed`, `completed_with_issues` (some people couldn't be saved or email finding failed), `failed` or `cancelled`. |
+| `pause_reason` | `string \| null \| null` | No | Why the capture is paused: `daily_cap` (the account's daily LinkedIn limit), `rate_limit` (LinkedIn asked us to slow down), `account_stopped` (the account is resting after repeated limits), `account_disconnected`, `sales_nav_unavailable` (LinkedIn refuses the account's Sales Navigator searches; tried again every 3 hours), `insufficient_credits`, `between_searches` or `paused_by_user`. Null when not paused. |
+| `search_url` | `string \| null \| null` | No | The search, post or event URL the capture runs on; null for a capture from `search_filters`. |
+| `linkedin_account_id` | `string \| null` | No | The connected LinkedIn account the capture runs on. |
+| `requested_count` | `number \| null` | No | How many new people were asked for. |
+| `find_emails` | `boolean \| null` | No | Whether each person's work email is found as they are saved. |
+| `leads_saved` | `number \| null` | No | People saved to the list so far. |
+| `leads_skipped` | `number \| null` | No | People not saved: already in the list (or in your lists with `skip_existing`), without a name, or on one of your exclusion lists. |
+| `leads_skipped_excluded` | `number \| null` | No | Of `leads_skipped`, those on one of your exclusion lists. |
+| `leads_failed` | `number \| null` | No | People who couldn't be saved because of an error. |
+| `resume_at` | `string \| null \| null` | No | When a paused capture continues on its own (ISO 8601, UTC); null when it won't resume by itself or isn't paused. |
+| `error` | `string \| null \| null` | No | What went wrong, for a failed capture, or why it stopped (e.g. `Stopped by you`); null otherwise. |
+| `notice` | `string \| null \| null` | No | A note about the results, e.g. company details that couldn't all be filled today; null when none. |
+| `estimated_days` | `number \| null \| null` | No | How many days the capture is expected to take, for a capture large enough to run past the accounts' daily limits; null otherwise. |
+| `workspace_id` | `string \| null \| null` | No | Workspace (client) it belongs to; null: the account's default workspace. Shown in the All clients view (`workspace=all`). |
+| `created_at` | `string \| null` | No | When the capture was started (ISO 8601, UTC). |
+| `updated_at` | `string \| null` | No | When the capture last changed (ISO 8601, UTC). |
+
+
+
+---
+
+## resume
+
+`captureJobs.resume`
+
+Resume a capture in the selected Filtrat workspace.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.filtrat.api.captureJobs.resume({ job_id: '9a0b940a-ae2d-4c82-b30c-a8039fe2018d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string` | Yes | The capture's ID. |
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The capture's ID. |
+| `list_id` | `string \| null` | No | The lead list people are saved into. |
+| `list_name` | `string \| null \| null` | No | The name of that list. |
+| `company_list_id` | `string \| null \| null` | No | The company list the people's companies are also saved to; null when none. |
+| `source_type` | `string \| null` | No | `search` (a people search), `post` (its engagers) or `event` (its attendees). |
+| `status` | `string \| null` | No | `pending`, `running`, `paused`, `completed`, `completed_with_issues` (some people couldn't be saved or email finding failed), `failed` or `cancelled`. |
+| `pause_reason` | `string \| null \| null` | No | Why the capture is paused: `daily_cap` (the account's daily LinkedIn limit), `rate_limit` (LinkedIn asked us to slow down), `account_stopped` (the account is resting after repeated limits), `account_disconnected`, `sales_nav_unavailable` (LinkedIn refuses the account's Sales Navigator searches; tried again every 3 hours), `insufficient_credits`, `between_searches` or `paused_by_user`. Null when not paused. |
+| `search_url` | `string \| null \| null` | No | The search, post or event URL the capture runs on; null for a capture from `search_filters`. |
+| `linkedin_account_id` | `string \| null` | No | The connected LinkedIn account the capture runs on. |
+| `requested_count` | `number \| null` | No | How many new people were asked for. |
+| `find_emails` | `boolean \| null` | No | Whether each person's work email is found as they are saved. |
+| `leads_saved` | `number \| null` | No | People saved to the list so far. |
+| `leads_skipped` | `number \| null` | No | People not saved: already in the list (or in your lists with `skip_existing`), without a name, or on one of your exclusion lists. |
+| `leads_skipped_excluded` | `number \| null` | No | Of `leads_skipped`, those on one of your exclusion lists. |
+| `leads_failed` | `number \| null` | No | People who couldn't be saved because of an error. |
+| `resume_at` | `string \| null \| null` | No | When a paused capture continues on its own (ISO 8601, UTC); null when it won't resume by itself or isn't paused. |
+| `error` | `string \| null \| null` | No | What went wrong, for a failed capture, or why it stopped (e.g. `Stopped by you`); null otherwise. |
+| `notice` | `string \| null \| null` | No | A note about the results, e.g. company details that couldn't all be filled today; null when none. |
+| `estimated_days` | `number \| null \| null` | No | How many days the capture is expected to take, for a capture large enough to run past the accounts' daily limits; null otherwise. |
+| `workspace_id` | `string \| null \| null` | No | Workspace (client) it belongs to; null: the account's default workspace. Shown in the All clients view (`workspace=all`). |
+| `created_at` | `string \| null` | No | When the capture was started (ISO 8601, UTC). |
+| `updated_at` | `string \| null` | No | When the capture last changed (ISO 8601, UTC). |
+
+
+
+---
+
+## retry
+
+`captureJobs.retry`
+
+Starts it again as a new capture.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.filtrat.api.captureJobs.retry({ job_id: '9a0b940a-ae2d-4c82-b30c-a8039fe2018d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string` | Yes | The ID of the failed, cancelled or `completed_with_issues` capture to run again. |
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The capture's ID. |
+| `list_id` | `string \| null` | No | The lead list people are saved into. |
+| `list_name` | `string \| null \| null` | No | The name of that list. |
+| `company_list_id` | `string \| null \| null` | No | The company list the people's companies are also saved to; null when none. |
+| `source_type` | `string \| null` | No | `search` (a people search), `post` (its engagers) or `event` (its attendees). |
+| `status` | `string \| null` | No | `pending`, `running`, `paused`, `completed`, `completed_with_issues` (some people couldn't be saved or email finding failed), `failed` or `cancelled`. |
+| `pause_reason` | `string \| null \| null` | No | Why the capture is paused: `daily_cap` (the account's daily LinkedIn limit), `rate_limit` (LinkedIn asked us to slow down), `account_stopped` (the account is resting after repeated limits), `account_disconnected`, `sales_nav_unavailable` (LinkedIn refuses the account's Sales Navigator searches; tried again every 3 hours), `insufficient_credits`, `between_searches` or `paused_by_user`. Null when not paused. |
+| `search_url` | `string \| null \| null` | No | The search, post or event URL the capture runs on; null for a capture from `search_filters`. |
+| `linkedin_account_id` | `string \| null` | No | The connected LinkedIn account the capture runs on. |
+| `requested_count` | `number \| null` | No | How many new people were asked for. |
+| `find_emails` | `boolean \| null` | No | Whether each person's work email is found as they are saved. |
+| `leads_saved` | `number \| null` | No | People saved to the list so far. |
+| `leads_skipped` | `number \| null` | No | People not saved: already in the list (or in your lists with `skip_existing`), without a name, or on one of your exclusion lists. |
+| `leads_skipped_excluded` | `number \| null` | No | Of `leads_skipped`, those on one of your exclusion lists. |
+| `leads_failed` | `number \| null` | No | People who couldn't be saved because of an error. |
+| `resume_at` | `string \| null \| null` | No | When a paused capture continues on its own (ISO 8601, UTC); null when it won't resume by itself or isn't paused. |
+| `error` | `string \| null \| null` | No | What went wrong, for a failed capture, or why it stopped (e.g. `Stopped by you`); null otherwise. |
+| `notice` | `string \| null \| null` | No | A note about the results, e.g. company details that couldn't all be filled today; null when none. |
+| `estimated_days` | `number \| null \| null` | No | How many days the capture is expected to take, for a capture large enough to run past the accounts' daily limits; null otherwise. |
+| `workspace_id` | `string \| null \| null` | No | Workspace (client) it belongs to; null: the account's default workspace. Shown in the All clients view (`workspace=all`). |
+| `created_at` | `string \| null` | No | When the capture was started (ISO 8601, UTC). |
+| `updated_at` | `string \| null` | No | When the capture last changed (ISO 8601, UTC). |
+
+
+
+---
