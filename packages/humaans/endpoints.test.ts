@@ -270,3 +270,54 @@ describe('errors', () => {
 		expect(JSON.stringify(api.request)).not.toContain(KEY);
 	});
 });
+
+it('keeps explicit null filters in document and job-role list requests', async () => {
+	for (let index = 0; index < 3; index++) reply(200, { data: [] });
+	await humaansEndpointsNested.documents.list(ctx(), { personId: null });
+	await humaansEndpointsNested.documents.list(ctx(), {
+		personId: { $ne: null },
+	});
+	await humaansEndpointsNested.jobRoles.list(ctx(), { department: null });
+	expect(calls.map(({ url }) => [...new URL(url).searchParams])).toEqual([
+		[['personId', 'null']],
+		[['personId[$ne]', 'null']],
+		[['department', 'null']],
+	]);
+});
+
+it('requires a nonempty attachment and validates document URIs', async () => {
+	const fetch = jest.spyOn(globalThis, 'fetch');
+	await expect(
+		humaansEndpointsNested.documents.create(ctx(), {
+			name: 'Synthetic',
+			fileId: '',
+		}),
+	).rejects.toThrow('fileId');
+	await expect(
+		humaansEndpointsNested.documents.update(ctx(), {
+			id: 'synthetic',
+			link: 'relative/path',
+		}),
+	).rejects.toThrow('absolute URI');
+	expect(fetch).not.toHaveBeenCalled();
+	reply(200, { id: 'synthetic' });
+	await humaansEndpointsNested.documents.update(ctx(), {
+		id: 'synthetic',
+		link: null,
+	});
+	expect(JSON.parse(String(calls[0]?.body))).toEqual({ link: null });
+});
+
+it('reports failed response streams with a write-uncertainty hint', async () => {
+	const unreadable = new Response('{}', { status: 200 });
+	jest.spyOn(unreadable, 'text').mockRejectedValueOnce(new Error(KEY));
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(unreadable);
+	await expect(
+		humaansEndpointsNested.documents.update(ctx(), {
+			id: 'synthetic',
+			name: 'Synthetic',
+		}),
+	).rejects.toThrow(
+		'Could not read Humaans documents.update response (HTTP 200). The write may already have applied.',
+	);
+});

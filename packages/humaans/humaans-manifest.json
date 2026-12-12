@@ -3631,12 +3631,15 @@
           "link": {
             "type": "string",
             "nullable": true,
-            "description": "Documents must have either a link or a file attached."
+            "description": "Documents must have either a link or a file attached.",
+            "minLength": 1,
+            "format": "uri"
           },
           "fileId": {
             "type": "string",
             "nullable": true,
-            "description": "Documents must have either a link or a file attached."
+            "description": "Documents must have either a link or a file attached.",
+            "minLength": 1
           },
           "issueDate": {
             "type": "string",
@@ -3816,10 +3819,12 @@
                 "type": "object",
                 "properties": {
                   "$eq": {
-                    "type": "string"
+                    "type": "string",
+                    "nullable": true
                   },
                   "$ne": {
-                    "type": "string"
+                    "type": "string",
+                    "nullable": true
                   },
                   "$in": {
                     "type": "array",
@@ -3837,8 +3842,9 @@
                 "additionalProperties": false
               }
             ],
-            "description": "ID of the person that this object is associated to. Pass null or no value for company documents only (personId is null). Use personId[$ne]=null for personal docs only, personId[$in][]=id for multiple.",
-            "x-corsair-in": "query"
+            "description": "Filter by person ID. Pass null or omit this filter for company documents only. Pass { $ne: null } for personal documents only.",
+            "x-corsair-in": "query",
+            "nullable": true
           },
           "createdAt": {
             "anyOf": [
@@ -8435,7 +8441,8 @@
               }
             ],
             "description": "Filter job roles by department name, or null to find roles with no department. Each role is matched against the department in effect on $asOf, or on the role’s own effectiveDate when $asOf is omitted. Use with $asOf to get current roles in a department.",
-            "x-corsair-in": "query"
+            "x-corsair-in": "query",
+            "nullable": true
           },
           "effectiveDate": {
             "anyOf": [

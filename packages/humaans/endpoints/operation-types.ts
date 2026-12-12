@@ -757,12 +757,13 @@ export type HumaansOperationInputs = {
 		id: string;
 	};
 	'documents.list': {
-		/** ID of the person that this object is associated to. Pass null or no value for company documents only (personId is null). Use personId[$ne]=null for personal docs only, personId[$in][]=id for multiple. */
+		/** Filter by person ID. Pass null or omit this filter for company documents only. Pass { $ne: null } for personal documents only. */
 		personId?:
 			| string
+			| null
 			| {
-					$eq?: string;
-					$ne?: string;
+					$eq?: string | null;
+					$ne?: string | null;
 					$in?: Array<string>;
 					$nin?: Array<string>;
 			  };
@@ -1485,7 +1486,7 @@ export type HumaansOperationInputs = {
 	};
 	'jobRoles.list': {
 		/** Filter job roles by department name, or null to find roles with no department. Each role is matched against the department in effect on $asOf, or on the role’s own effectiveDate when $asOf is omitted. Use with $asOf to get current roles in a department. */
-		department?: string | '';
+		department?: string | null;
 		/** Filter job roles by the date the role takes or took effect. Dates may be past or future. */
 		effectiveDate?:
 			| string

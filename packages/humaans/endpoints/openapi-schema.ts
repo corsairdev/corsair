@@ -54,6 +54,7 @@ function patternOf(value: unknown): RegExp | undefined {
 }
 
 /** A number written as a digit string ("100", "9.5"). */
+const URI = z.url();
 const NUMERIC_STRING = /^-?\d+(\.\d+)?$/;
 
 function withDescription(schema: z.ZodType, value: OpenApiDocument) {
@@ -304,6 +305,11 @@ function schemaFromOpenApi(
 		}
 		const pattern = strict ? patternOf(value.pattern) : undefined;
 		if (pattern) stringSchema = stringSchema.regex(pattern);
+		if (strict && value.format === 'uri')
+			stringSchema = stringSchema.refine(
+				(text) => URI.safeParse(text).success,
+				{ message: 'Expected an absolute URI' },
+			);
 		schema = stringSchema;
 		// The string member of a `["integer", "string"]` field (a page size) carries
 		// the field's range too: a digit string gets the same bounds as the number.

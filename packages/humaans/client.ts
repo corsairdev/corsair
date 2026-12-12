@@ -108,7 +108,15 @@ export async function makeHumaansRequest(
 		try {
 			body = decode(await response.text());
 		} catch {
-			body = undefined;
+			if (response.ok) {
+				const hint =
+					request.method === 'GET'
+						? ''
+						: ' The write may already have applied.';
+				throw new Error(
+					`Could not read Humaans ${id} response (HTTP ${response.status}).${hint}`,
+				);
+			}
 		}
 		if (response.ok) return { status: response.status, body };
 		const headerDelay = retryDelay(response.headers.get('Retry-After'));
