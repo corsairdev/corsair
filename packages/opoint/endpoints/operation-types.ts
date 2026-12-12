@@ -459,9 +459,7 @@ export type OpointMatchTable = {
 	row?: Array<Array<OpointMatchItem>> | null;
 };
 
-export type OpointMaybeSearchResponse =
-	| OpointSearchResponse
-	| OpointSearchError;
+export type OpointMaybeSearchResponse = OpointSearchResponse;
 
 export type OpointMediaType = {
 	/** Whether timemap is present. */
@@ -941,7 +939,7 @@ export type OpointOperationInputs = {
 		doc_format?: 'json';
 		format?: 'json';
 		id: number;
-		lastid: string;
+		lastid: string | number;
 		num_art?: number;
 	};
 	'storedSearches.create': {

@@ -461,9 +461,17 @@ function buildInputSchema(operation: OpointOperationDefinition): z.ZodType {
 	const schema = schemaFromOpenApi(operation.input, 'request', new Map());
 	// With no body every field is a path, query or header parameter, so an
 	// unknown key can only be a mistake (it would be dropped silently).
-	return operation.request === 'none' && schema instanceof z.ZodObject
-		? schema.strict()
-		: schema;
+	if (operation.request !== 'none' || !(schema instanceof z.ZodObject))
+		return schema;
+	const strict = schema.strict();
+	if (operation.id !== 'storedSearches.pull') return strict;
+	return strict.refine(
+		({ interval, to }) => interval !== 0 || typeof to === 'number',
+		{
+			path: ['interval'],
+			message: 'Interval zero requires an explicit to timestamp',
+		},
+	);
 }
 
 // `unknown` is necessary because each operation's input has its own fields.

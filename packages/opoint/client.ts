@@ -83,7 +83,12 @@ export function baseUrlOf(ctx: OpointCallContext, stored?: string): string {
 			? ctx.options.baseUrl?.trim()
 			: undefined);
 	if (!configured) return OPOINT_API_BASE;
-	const url = new URL(configured);
+	let url: URL;
+	try {
+		url = new URL(configured);
+	} catch {
+		throw new Error('Opoint baseUrl must be a valid HTTP or HTTPS URL');
+	}
 	if (
 		url.username ||
 		url.password ||
@@ -665,7 +670,8 @@ function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
 	if (sent.length === 0) return value;
 	if (depth > MAX_ERROR_DEPTH) return REDACTED;
 	if (typeof value === 'string') {
-		let text = value.slice(0, 16_384);
+		if (value.length > 16_384) return REDACTED;
+		let text = value;
 		for (const item of sent) {
 			if (!item.text) continue;
 			text = item.wholeWord
@@ -685,10 +691,9 @@ function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
 	}
 	if (typeof value === 'object' && value !== null) {
 		return Object.fromEntries(
-			Object.entries(value).map(([field, child]) => [
-				field,
-				scrubSent(child, sent, depth + 1),
-			]),
+			Object.entries(value)
+				.filter(([field]) => scrubSent(field, sent, depth + 1) === field)
+				.map(([field, child]) => [field, scrubSent(child, sent, depth + 1)]),
 		);
 	}
 	return value;

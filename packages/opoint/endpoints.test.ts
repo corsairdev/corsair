@@ -1,11 +1,6 @@
 import assert from 'node:assert/strict';
 import { ApiError } from 'corsair/http';
-import {
-	baseUrlOf,
-	OPOINT_API_BASE,
-	opointErrorMessage,
-	withoutRequestData,
-} from './client';
+import { baseUrlOf, OPOINT_API_BASE, opointErrorMessage } from './client';
 import { opointEndpointsNested } from './endpoints/catalog';
 import { opointDefinitions, opointOperations } from './endpoints/manifest';
 import { queryValue } from './endpoints/operations';

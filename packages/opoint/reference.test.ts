@@ -36,7 +36,7 @@ it('follows the SafeFeed checkpoint and pins the response to JSON', async () => 
 	expect(first).toMatchObject({ searchresult: { search_start: 7856550582 } });
 	await client.safeFeeds.pull({
 		id: STORE_ID,
-		lastid: '7856550582',
+		lastid: first.searchresult?.search_start ?? '?',
 		num_art: 500,
 	});
 	for (const [index, lastid] of [
@@ -210,8 +210,89 @@ it('scrubs punctuation and digit keys and tolerates empty echoes without changin
 it('scrubs an 80k-character vendor reason with no email in under 100 ms', () => {
 	const error = failure('a'.repeat(80_000));
 	const start = performance.now();
-	expect(
-		withoutRequestData(error, TOKEN).message.startsWith('Opoint 400: aa'),
-	).toBe(true);
+	expect(withoutRequestData(error, TOKEN).body).toEqual({
+		message: '[REDACTED]',
+	});
 	expect(performance.now() - start).toBeLessThan(process.env.CI ? 10_000 : 100);
+});
+
+it('keeps malformed proxy credentials out of URL errors', async () => {
+	const invalid = 'invalid proxy with mock-embedded-secret';
+	const error = await makeOpointRequest(
+		{ key: TOKEN, options: { baseUrl: invalid } },
+		{
+			method: 'GET',
+			path: '/safefeeds/',
+		},
+	).catch((error: Error) => error);
+	expect(error).toMatchObject({
+		message: 'Opoint baseUrl must be a valid HTTP or HTTPS URL',
+	});
+	expect(JSON.stringify(error)).not.toContain('mock-embedded-secret');
+});
+
+it('removes sent property names and drops incomplete long credential echoes', async () => {
+	const secret = 'distinctive-private-token-phrase';
+	const wire = jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		Response.json(
+			{
+				[QUERY]: 'sent key',
+				diagnostic: 'kept',
+				detail: 'x'.repeat(16_370) + secret,
+			},
+			{ status: 400 },
+		),
+	);
+	const client = createCorsair({
+		plugins: [opoint({ key: secret, permissions: { mode: 'open' } })],
+	}).opoint.api;
+	await expect(
+		client.storedSearches.create({ search: QUERY }),
+	).rejects.toMatchObject({
+		body: { diagnostic: 'kept', detail: '[REDACTED]' },
+	});
+	expect(wire).toHaveBeenCalledTimes(1);
+});
+
+it('rejects malformed feed success data and a write response that cannot be confirmed', async () => {
+	const wire = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			Response.json({
+				searchresult: {
+					...feed({ search_start: 100 }).searchresult,
+					document: 'not an array',
+				},
+			}),
+		)
+		.mockResolvedValueOnce(
+			new Response('<html>Proxy session required</html>', {
+				headers: { 'Content-type': 'text/html' },
+			}),
+		);
+	await expect(
+		api().safeFeeds.pull({ id: STORE_ID, lastid: 100 }),
+	).rejects.toThrow('did not match its documented schema');
+	await expect(
+		api().storedSearches.createMany({ searches: [{ search: QUERY }] }),
+	).rejects.toThrow('could not confirm the write result');
+	expect(wire).toHaveBeenCalledTimes(2);
+});
+
+it('accepts interval zero only with a concrete end time', async () => {
+	const wire = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json(feed({ next_from: 1767226800 })));
+	await expect(
+		api().storedSearches.pull({ from: 1767225600, interval: 0 }),
+	).rejects.toThrow('Interval zero requires an explicit to timestamp');
+	await api().storedSearches.pull({
+		from: 1767225600,
+		to: 1767226800,
+		interval: 0,
+	});
+	expect(wire).toHaveBeenCalledTimes(1);
+	expect(
+		new URL(String(wire.mock.calls[0]?.[0])).searchParams.get('interval'),
+	).toBe('0');
 });

@@ -253,11 +253,11 @@ export function createOpointOperation<Id extends OpointOperationId>(
 		// doesn't match it is an error, never replaced with a default.
 		const parsedOutput = getOpointOutputSchema(id).safeParse(response);
 		if (!parsedOutput.success) {
-			if (operation.method !== 'GET')
-				return {
-					success: true,
-					response,
-				} as unknown as OpointOperationOutputs[Id];
+			if (operation.method !== 'GET') {
+				throw new Error(
+					`Opoint ${id} could not confirm the write result: response did not match its documented schema`,
+				);
+			}
 			throw new Error(
 				`Opoint ${id} response did not match its documented schema: ${describeIssues(id, parsedOutput.error.issues, 'output', 3)}`,
 			);
