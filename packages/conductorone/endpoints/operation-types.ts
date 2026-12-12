@@ -3109,9 +3109,9 @@ export type ConductoroneC1ApiSearchV1Facets = {
 export type ConductoroneC1ApiSystemlogV1SystemLogServiceListEventsResponse = {
 	/** List contains an array of JSON OCSF events. */
 	list?: Array<Record<string, ConductoroneJsonValue>> | null;
-	/** Send this value as page_token to continue the current traversal. An empty value means there are no more pages in the traversal. */
+	/** Send this value as pageToken to continue the current traversal. An empty value means there are no more pages in the traversal. */
 	nextPageToken?: string | null;
-	/** An opaque position to save after processing this response and send as page_token on the next poll, including after an empty page. Unlike next_page_token, it does not indicate more results in the current traversal. This field may be absent when checkpoint polling is not available. */
+	/** An opaque position to save after processing this response and send as pageToken on the next poll, including after an empty page. Unlike next_page_token, it does not indicate more results in the current traversal. This field may be absent when checkpoint polling is not available. */
 	pollingCheckpoint?: string | null;
 };
 
@@ -5507,7 +5507,7 @@ export type ConductoroneOperationInputs = {
 		pageSize?: number;
 		/** The next_page_token from a previous page, or a polling_checkpoint from a previous response when resuming polling. Treat this value as opaque. */
 		pageToken?: string;
-		/** Resume the stored checkpoint for the requested direction. Omit page_token, since, until, since_event_uid, and until_event_uid when using this option. For eligible unfiltered polling, the server saves a checkpoint when it is sent back as page_token. Saved checkpoints are scoped to the… */
+		/** Resume the stored checkpoint for the requested direction. Omit pageToken, since, until, sinceEventUid, and untilEventUid when using this option. For eligible unfiltered polling, the server saves a checkpoint when it is sent back as pageToken. Saved checkpoints are scoped to the… */
 		resumeStoredCheckpoint?: boolean;
 		since?: string | null;
 		/** The sinceEventUid field. */
@@ -5845,6 +5845,11 @@ export type ConductoroneOperationOutputs = {
 	[Id in keyof ProviderOutputs]:
 		| ProviderOutputs[Id]
 		| (Id extends (typeof writeOperationIds)[number]
-				? { ok: true; status: number }
+				? {
+						ok: true;
+						status: number;
+						responseVerified?: false;
+						response?: unknown;
+					}
 				: never);
 };

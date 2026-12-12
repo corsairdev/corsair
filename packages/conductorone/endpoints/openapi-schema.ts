@@ -527,7 +527,12 @@ export function getConductoroneOutputSchema(id: string): z.ZodType {
 		schema = buildOutputSchema(operation);
 		if (writesData(id)) {
 			schema = z.union([
-				z.object({ ok: z.literal(true), status: z.number().int() }),
+				z.object({
+					ok: z.literal(true),
+					status: z.number().int(),
+					responseVerified: z.literal(false).optional(),
+					response: z.unknown().optional(),
+				}),
 				schema,
 			]);
 		}

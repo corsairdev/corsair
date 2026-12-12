@@ -319,6 +319,28 @@ describe('C1 API wire contracts', () => {
 		]);
 	});
 
+	it('reports unreadable and malformed accepted writes without inviting a replay', async () => {
+		const broken = new ReadableStream({
+			start(controller) {
+				controller.error(new Error('connection closed'));
+			},
+		});
+		jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(new Response(broken));
+		const args = { displayName: 'Service Desk' };
+		await expect(
+			conductoroneEndpointsNested.apps.create(ctx(), args),
+		).resolves.toEqual({ ok: true, status: 200, responseVerified: false });
+		reply(200, [{ password: 'mock-private-secret' }]);
+		await expect(
+			conductoroneEndpointsNested.apps.create(ctx(), args),
+		).resolves.toEqual({
+			ok: true,
+			status: 200,
+			responseVerified: false,
+			response: [{}],
+		});
+	});
+
 	it('creates an app with its JSON fields and accepts an empty delete response', async () => {
 		reply(200, {
 			app: { id: '2fCjgK8tYJxV9u8d1wupBMeXZ45', displayName: 'Service Desk' },

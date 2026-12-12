@@ -1,6 +1,10 @@
 import type { CorsairEndpoint } from 'corsair/core';
 import type { ConductoroneRequest } from '../client';
-import { makeConductoroneRequest, sanitizeResponse } from '../client';
+import {
+	makeConductoroneRequest,
+	sanitizeResponse,
+	scrubContacts,
+} from '../client';
 import type { ConductoroneContext } from '../index';
 import { writesData } from './manifest';
 import {
@@ -161,7 +165,10 @@ export function createConductoroneOperation<Id extends ConductoroneOperationId>(
 			request.body = operation.bodyField ? rawBody : body;
 		}
 
-		const { data, status } = await makeConductoroneRequest(ctx, request);
+		const { data, status, bodyReadFailed } = await makeConductoroneRequest(
+			ctx,
+			request,
+		);
 		const result = sanitizeResponse(data, ctx.key);
 		if (result === undefined && !writesData(id)) {
 			throw new Error(`ConductorOne ${id} returned an empty response body`);
@@ -170,7 +177,14 @@ export function createConductoroneOperation<Id extends ConductoroneOperationId>(
 		if (parsedOutput.success)
 			return parsedOutput.data as ConductoroneOperationOutputs[Id];
 		if (writesData(id)) {
-			return { ok: true, status } as ConductoroneOperationOutputs[Id];
+			return {
+				ok: true,
+				status,
+				...(bodyReadFailed || result !== undefined
+					? { responseVerified: false }
+					: {}),
+				...(result !== undefined ? { response: scrubContacts(result) } : {}),
+			} as ConductoroneOperationOutputs[Id];
 		}
 		throw new Error(
 			`Conductorone ${id} response did not match its documented schema: ${describeIssues(id, parsedOutput.error.issues, 'output', 3)}`,

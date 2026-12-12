@@ -95,7 +95,7 @@ export function retryAfterOf(response: Response): number | undefined {
 export async function makeConductoroneRequest(
 	ctx: ConductoroneCallContext,
 	options: ConductoroneRequest,
-): Promise<{ data: unknown; status: number }> {
+): Promise<{ data: unknown; status: number; bodyReadFailed: boolean }> {
 	const [base, token] = ctx.key.split('\n');
 	if (
 		!base ||
@@ -143,6 +143,7 @@ export async function makeConductoroneRequest(
 		}
 		if (response.status === 401)
 			await invalidateConductoroneToken(ctx.tenantId ?? 'default', token);
+		let bodyReadFailed = false;
 		const data: unknown = await response
 			.text()
 			.then((text) => {
@@ -156,9 +157,10 @@ export async function makeConductoroneRequest(
 			.catch(() => {
 				if (response.ok && options.readOnly)
 					throw new Error('Could not read the ConductorOne response body.');
+				bodyReadFailed = true;
 				return undefined;
 			});
-		if (response.ok) return { data, status: response.status };
+		if (response.ok) return { data, status: response.status, bodyReadFailed };
 		throw withoutRequestData(
 			new ApiError(
 				request,
@@ -415,11 +417,22 @@ function textOf(value: unknown): string | undefined {
 				const entry = item as Record<string, unknown>;
 				const text = textOf(entry.msg) ?? textOf(entry.message);
 				const where = Array.isArray(entry.loc)
-					? entry.loc.filter((part) => part !== 'body').join('.')
+					? entry.loc
+							.filter(
+								(part) =>
+									(typeof part === 'string' && part !== 'body') ||
+									typeof part === 'number',
+							)
+							.join('.')
 					: typeof entry.path === 'string'
 						? entry.path
 						: Array.isArray(entry.path)
-							? entry.path.join('.')
+							? entry.path
+									.filter(
+										(part) =>
+											typeof part === 'string' || typeof part === 'number',
+									)
+									.join('.')
 							: undefined;
 				return text && where ? `${where}: ${text}` : text;
 			})
@@ -708,8 +721,7 @@ function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
 				clean === field
 					? field
 					: replacementKey(result, value, () => renamed++);
-			result[name] =
-				field === 'loc' ? child : scrubSent(child, sent, depth + 1);
+			result[name] = scrubSent(child, sent, depth + 1);
 		}
 		return result;
 	}
