@@ -33,6 +33,8 @@ export type GatewayComparison = {
 	card: string;
 	metaTitle: string;
 	metaDescription: string;
+	/** Two plain sentences that answer the page's main question; shown first when set. */
+	answer?: string;
 	/** What the other product is, in a paragraph, and who should pick which. */
 	intro: string;
 	rows: CompareRow[];
@@ -71,9 +73,11 @@ export const COMPARISONS: GatewayComparison[] = [
 		url: 'https://composio.dev/for-you',
 		group: 'one-url',
 		card: 'More apps and a free team plan. No built-in file store and no routines; replaced Rube in May 2026.',
-		metaTitle: 'Corsair vs Composio: Rube alternative and SDK compared',
+		metaTitle: 'Open-source alternative to Composio: Corsair vs Composio',
 		metaDescription:
-			"Corsair's MCP gateway vs Composio For You, which replaced Rube: apps, pricing, built-in apps, routines and approvals, with sources. Then the two SDKs.",
+			'Corsair is an open-source alternative to Composio: a TypeScript SDK and MCP gateway for 1,000+ apps under Apache 2.0. Compared on license, hosting and MCP.',
+		answer:
+			"Corsair is an open-source alternative to Composio: a TypeScript SDK and MCP gateway for 1,000+ apps, licensed under Apache 2.0. Composio's SDK is open source too (MIT), so the main difference is where it runs: Corsair stores credentials in your own database and can run without any hosted service.",
 		intro:
 			"Composio For You is Composio's MCP server and CLI for people working in their own accounts, and it's where Rube's users were pointed when Rube shut down on 16 May 2026. Like Corsair it is one URL your agents share. It lists more apps and lets a small team start free. Corsair comes with its own files and memories, runs routines, and holds deletes for your approval on every plan.",
 		rows: [
@@ -151,6 +155,18 @@ export const COMPARISONS: GatewayComparison[] = [
 		},
 		faq: [
 			{
+				q: 'What is an open-source alternative to Composio?',
+				a: "Corsair. It is a TypeScript SDK and MCP gateway for 1,000+ apps, licensed under Apache 2.0. You can run it inside your own app, with credentials in your own database. Composio's SDK is open source too (MIT), so compare where each one runs, not only the license.",
+			},
+			{
+				q: 'Is Composio open source?',
+				a: 'Its SDK is. The ComposioHQ/composio repository is MIT licensed (checked 12 December 2026). Its quickstart needs a Composio API key, and its pricing page lists self-hosting only on the Enterprise plan.',
+			},
+			{
+				q: 'Is Corsair a TypeScript SDK for integrations and MCP tools?',
+				a: 'Yes. Install the corsair package and one @corsair-dev package for each app, then call every app the same typed way. The @corsair-dev/mcp package gives the same apps to an agent as MCP tools, with adapters for the Vercel AI SDK, the Anthropic SDK, OpenAI and Mastra.',
+			},
+			{
 				q: 'Is Corsair a Rube alternative?',
 				a: "Yes. Corsair's MCP gateway does what Rube did, one MCP URL for your apps in Claude, ChatGPT, Cursor and other agents, and adds built-in files and memories, routines and approvals. Rube shut down on 16 May 2026.",
 			},
@@ -182,6 +198,20 @@ export const COMPARISONS: GatewayComparison[] = [
 				url: 'https://docs.composio.dev/docs/governance/approvals',
 			},
 			{ label: 'Rube shutdown notice', url: 'https://www.rube.app/' },
+			{
+				label: 'Composio on GitHub (README and MIT license)',
+				url: 'https://github.com/ComposioHQ/composio',
+			},
+			{ label: 'Composio pricing', url: 'https://composio.dev/pricing' },
+			{
+				label: 'Corsair on GitHub (Apache 2.0 license)',
+				url: 'https://github.com/corsairdev/corsair',
+			},
+			{
+				label: 'Corsair docs: manual or Hub',
+				url: 'https://docs.corsair.dev/hub/manual-vs-hub',
+			},
+			{ label: 'corsair on npm', url: 'https://www.npmjs.com/package/corsair' },
 		],
 	},
 	{
@@ -688,3 +718,50 @@ export function vsName(c: Pick<GatewayComparison, 'name' | 'vsName'>): string {
 export function compareLogo(slug: string): string {
 	return `/compare-logos/${slug}.png`;
 }
+
+/** Facts checked on this date for the open-source table on /compare/composio. */
+export const COMPOSIO_OSS_CHECKED_LABEL = '12 December 2026';
+
+/** The open-source and SDK facts side by side, for /compare/composio. */
+export const COMPOSIO_OSS_ROWS: CompareRow[] = [
+	{
+		label: 'SDK license',
+		corsair: 'Apache 2.0, for the SDK, every app package and the MCP package.',
+		them: 'MIT, for the SDK repository.',
+	},
+	{
+		label: 'Language and package',
+		corsair:
+			'TypeScript. The corsair package on npm, plus one @corsair-dev package for each app.',
+		them: 'TypeScript (@composio/core on npm) and Python (composio on PyPI).',
+	},
+	{
+		label: 'Install',
+		corsair: 'npm install corsair @corsair-dev/github',
+		them: 'npm install @composio/core, plus a provider package for your agent framework.',
+	},
+	{
+		label: 'What the quickstart needs',
+		corsair:
+			'A Hub project key. Credentials are encrypted in your own database, and manual mode needs no key.',
+		them: 'A Composio API key from its dashboard.',
+	},
+	{
+		label: 'Self-hosting',
+		corsair:
+			'Yes. Manual mode needs no hosted service; you host the connect, OAuth callback and approval pages.',
+		them: 'Listed on the Enterprise plan only, as bring your own cloud, private VPC or self-hosted.',
+	},
+	{
+		label: 'Managed OAuth',
+		corsair:
+			'Yes, through Hub: Corsair-managed OAuth apps, or your own. Tokens are delivered to your database.',
+		them: 'Yes. Authentication is built in.',
+	},
+	{
+		label: 'MCP',
+		corsair:
+			'A hosted MCP gateway with one URL for your apps, and @corsair-dev/mcp adapters for agent frameworks.',
+		them: 'A hosted MCP endpoint for each session, and a separate MCP server for personal use.',
+	},
+];
