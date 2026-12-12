@@ -98,6 +98,9 @@ function object(value: unknown): Record<string, unknown> {
 		: {};
 }
 
+const DOCUMENT_MAX_BYTES = 50_000_000;
+
+// The provider returns either a temporary URL or an embedded file object.
 async function generatedFile(value: unknown) {
 	if (typeof value === 'string') {
 		const candidate = new URL(value);
@@ -109,11 +112,12 @@ async function generatedFile(value: unknown) {
 		)
 			throw new Error('Invalid document URL');
 		const file = await downloadPublicFile(candidate.href, {
-			maxBytes: 50_000_000,
+			maxBytes: DOCUMENT_MAX_BYTES,
 			timeoutMs: 60_000,
 		});
 		return toFileOutput(file.bytes, file.contentType, {
 			filename: file.filename,
+			maxBytes: DOCUMENT_MAX_BYTES,
 		});
 	}
 	const details = object(value);
@@ -127,9 +131,12 @@ async function generatedFile(value: unknown) {
 		typeof details.contentType === 'string' ? details.contentType : undefined;
 	const file = await resolveFileInput(
 		{ base64: details.fileContent, filename, contentType },
-		{ maxBytes: 50_000_000 },
+		{ maxBytes: DOCUMENT_MAX_BYTES },
 	);
-	return toFileOutput(file.bytes, file.contentType, { filename });
+	return toFileOutput(file.bytes, file.contentType, {
+		filename,
+		maxBytes: DOCUMENT_MAX_BYTES,
+	});
 }
 
 /**
@@ -211,6 +218,11 @@ export function createDocumenteroOperation<Id extends DocumenteroOperationId>(
 		if (id === 'documents.generate') {
 			try {
 				const file = await generatedFile(object(answer.body).data);
+				if (file.contentOmitted === 'over_limit' && !file.fileId)
+					return {
+						...receipt,
+						fileUnavailable: true,
+					} as DocumenteroOperationOutputs[Id];
 				return { ...receipt, file } as DocumenteroOperationOutputs[Id];
 			} catch {
 				// Generation already succeeded. Report that and keep the expiring link inside Corsair.

@@ -71,6 +71,7 @@ type DocumentedOutputs = {
 		outputFormats?: Record<string, DocumenteroJsonValue> | null;
 		type?: string | string[] | null;
 		properties?: Record<string, DocumenteroJsonValue> | null;
+		required?: string[] | null;
 	};
 	'templates.list':
 		| Array<{

@@ -383,3 +383,22 @@ it('cancels an oversized embedded response before reading its content', async ()
 	).resolves.toEqual({ ok: true, status: 200, fileUnavailable: true });
 	expect(cancel).toHaveBeenCalledTimes(1);
 });
+
+it('returns a generated document over the default inline size in the SDK', async () => {
+	const bytes = Buffer.alloc(1_000_000);
+	reply(200, {
+		status: 200,
+		data: {
+			fileName: 'sample.pdf',
+			contentType: 'application/pdf',
+			fileContent: bytes.toString('base64'),
+		},
+	});
+	const result = await endpointFor('documents.generate')(ctx(), {
+		document: 'sample-template',
+		data: {},
+	});
+	expect(result).toMatchObject({
+		file: { byteLength: bytes.length, contentBase64: expect.any(String) },
+	});
+});
