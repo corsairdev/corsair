@@ -13,10 +13,10 @@ pnpm add @corsair-dev/airtop
 | Operation | Operation ID | Risk | Description |
 |-----------|--------------|------|-------------|
 | `extraction.paginate` | `airtop.api.extraction.paginate` | `destructive` | Collect information across pages with optional output schema and processing limits. |
-| `extraction.query` | `airtop.api.extraction.query` | `destructive` | Ask Airtop to extract fields from the current page. |
-| `extraction.scrape` | `airtop.api.extraction.scrape` | `destructive` | Extract the title and text content from the current page. |
-| `extraction.screenshot` | `airtop.api.extraction.screenshot` | `destructive` | Capture a browser viewport screenshot with inline image data. |
-| `extraction.summarize` | `airtop.api.extraction.summarize` | `destructive` | Summarize the currently displayed page with a billed Airtop AI request. |
+| `extraction.query` | `airtop.api.extraction.query` | `read` | Ask Airtop to extract fields from the current page. |
+| `extraction.scrape` | `airtop.api.extraction.scrape` | `read` | Extract the title and text content from the current page. |
+| `extraction.screenshot` | `airtop.api.extraction.screenshot` | `read` | Capture a browser viewport screenshot with inline image data. |
+| `extraction.summarize` | `airtop.api.extraction.summarize` | `read` | Summarize the currently displayed page with a billed Airtop AI request. |
 | `sessions.create` | `airtop.api.sessions.create` | `destructive` | Start a billed browser session with a configurable inactivity timeout. |
 | `sessions.get` | `airtop.api.sessions.get` | `read` | Get a browser session’s state and usage. |
 | `sessions.list` | `airtop.api.sessions.list` | `read` | List browser sessions and return nextOffset, hasMore and the total count. |

@@ -197,7 +197,18 @@ const pageUrl = z.url({ protocol: /^https?$/ }).refine((value) => {
 	return !url.username && !url.password;
 }, 'Use a web URL without embedded credentials');
 const wait = {
-	waitUntil: z.enum(['load', 'domcontentloaded']).optional(),
+	waitUntil: z
+		.enum([
+			'load',
+			'domContentLoaded',
+			'domcontentloaded',
+			'complete',
+			'noWait',
+		])
+		.transform((value) =>
+			value === 'domcontentloaded' ? ('domContentLoaded' as const) : value,
+		)
+		.optional(),
 	waitUntilTimeoutSeconds: z.number().positive().max(120).optional(),
 };
 const webTimeout = (seconds?: number) =>
@@ -345,7 +356,7 @@ const operations = {
 	),
 	'extraction.query': operation(
 		'extraction.query',
-		'destructive',
+		'read',
 		'Ask Airtop to extract fields from the current page.',
 		z.strictObject({
 			...windowInput.shape,
@@ -390,7 +401,7 @@ const operations = {
 	),
 	'extraction.summarize': operation(
 		'extraction.summarize',
-		'destructive',
+		'read',
 		'Summarize the currently displayed page with a billed Airtop AI request.',
 		z.strictObject({
 			...windowInput.shape,
@@ -409,7 +420,7 @@ const operations = {
 	),
 	'extraction.scrape': operation(
 		'extraction.scrape',
-		'destructive',
+		'read',
 		'Extract the title and text content from the current page.',
 		z.strictObject({ ...windowInput.shape, ...budget }),
 		extraction(
@@ -429,7 +440,7 @@ const operations = {
 	),
 	'extraction.screenshot': operation(
 		'extraction.screenshot',
-		'destructive',
+		'read',
 		'Capture a browser viewport screenshot with inline image data.',
 		z.strictObject({
 			...windowInput.shape,

@@ -13,7 +13,7 @@ const PRIVATE_TEXT =
 const SIGNED_PARAM =
 	/([?&](?:token|key|api_key|access_key|signature|x-amz-[\w-]+)=)[^&#\s"'<>]+/gi;
 const SUPPORT =
-	/(?<![\w.@-])(?:support@airtop\.ai|(?:[\w-]+\.)*airtop\.ai)(?![\w.-])/gi;
+	/(?<![\w.@-])(?:support@airtop\.ai|(?:[\w-]+\.)*airtop\.ai)(?![\w-]|\.[\w-])/gi;
 const CONTROL_VALUES = new Set(['order', 'ordering']);
 
 export async function storedValue(
@@ -80,6 +80,10 @@ export function scrubErrorText(text: string, values: readonly Echo[]): string {
 	function mark(index: number, length: number, value: number) {
 		marks.fill(value, index, index + length);
 	}
+	for (const match of text.matchAll(PRIVATE_TEXT))
+		mark(match.index, match[0].length, 1);
+	for (const match of text.matchAll(SUPPORT))
+		mark(match.index, match[0].length, 0);
 	for (const { value, secret } of values) {
 		if (secret || !value || !/[\p{L}\p{N}]/u.test(value)) continue;
 		for (
@@ -96,10 +100,7 @@ export function scrubErrorText(text: string, values: readonly Echo[]): string {
 			mark(index, value.length, 1);
 		}
 	}
-	for (const match of text.matchAll(PRIVATE_TEXT))
-		mark(match.index, match[0].length, 1);
-	for (const match of text.matchAll(SUPPORT))
-		mark(match.index, match[0].length, 0);
+
 	for (const { value, secret } of values) {
 		if (!secret || !value) continue;
 		for (

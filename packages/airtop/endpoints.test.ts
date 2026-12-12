@@ -158,3 +158,43 @@ describe('Airtop HTTP API', () => {
 		});
 	});
 });
+
+it('normalizes the quick-start spelling of the window wait condition to the SDK wire value', async () => {
+	const sessionId = '6aac6f73-bd89-4a76-ab32-5a6c422e8b0b';
+	const windowId = '0334da2a-91b0-42c5-6156-76a5eba87430';
+	const fetcher = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			Response.json({ data: { success: true }, meta: {} }),
+		);
+	await expect(
+		api().windows.navigate({
+			sessionId,
+			windowId,
+			url: 'https://example.com/',
+			waitUntil: 'domcontentloaded',
+		}),
+	).resolves.toHaveProperty('data.success', true);
+	expect(JSON.parse(String(fetcher.mock.calls[0]?.[1]?.body))).toHaveProperty(
+		'waitUntil',
+		'domContentLoaded',
+	);
+});
+
+it('keeps the echoed customer hostname redacted while retaining a vendor support address', async () => {
+	const url = 'https://customer-record-742.airtop.ai/';
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			Response.json(
+				{ message: `Blocked ${url}. Ask support@airtop.ai.` },
+				{ status: 403 },
+			),
+		);
+	await expect(
+		api().windows.create({
+			sessionId: '6aac6f73-bd89-4a76-ab32-5a6c422e8b0b',
+			url,
+		}),
+	).rejects.toThrow('Blocked [REDACTED]. Ask support@airtop.ai.');
+});
