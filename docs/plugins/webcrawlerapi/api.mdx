@@ -1,0 +1,736 @@
+---
+title: "WebCrawlerAPI API reference"
+sidebarTitle: "API"
+description: "API reference for WebCrawlerAPI: every `webcrawlerapi.api.*` operation with input and output types."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Batches
+
+### cancel
+
+`batches.cancel`
+
+Cancel outstanding work in a batch scrape.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.webcrawlerapi.api.batches.cancel({ id: '6c391693-e566-4b99-97ca-5fa00032e281' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status: string
+} | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### get
+
+`batches.get`
+
+Get batch progress and one page of results. Pass next as cursor to get the following page.
+
+**Risk:** `read`
+
+```ts
+await corsair.webcrawlerapi.api.batches.get({ id: '6c391693-e566-4b99-97ca-5fa00032e281', limit: 1, cursor: 'next-page' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `limit` | `number` | No | — |
+| `cursor` | `string` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string,
+  status: string,
+  total: number,
+  completed: number,
+  failed: number,
+  canceled: number,
+  data: {
+    url: string,
+    status: string,
+    page_status_code?: number,
+    title?: string
+  }[],
+  next?: string | null
+} | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listErrors
+
+`batches.listErrors`
+
+Get failures and robot-blocked URLs from a batch scrape.
+
+**Risk:** `read`
+
+```ts
+await corsair.webcrawlerapi.api.batches.listErrors({ id: '6c391693-e566-4b99-97ca-5fa00032e281' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  errors: {
+    url: string,
+    error_code: string,
+    error_message: string
+  }[],
+  robots_blocked: string[]
+} | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### start
+
+`batches.start`
+
+Start a paid scrape across a list of explicit URLs.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.webcrawlerapi.api.batches.start({
+	urls: ['https://example.com/', 'https://example.com/docs'],
+	output_formats: ['markdown'],
+	max_concurrency: 2,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `urls` | `string[]` | Yes | — |
+| `output_formats` | `(markdown \| text \| html \| links \| cleaned \| images)[]` | No | — |
+| `main_content_only` | `boolean` | No | — |
+| `clean_selectors` | `string` | No | — |
+| `max_age` | `number` | No | — |
+| `max_concurrency` | `number` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string,
+  status_url: string,
+  invalid_urls: {
+    url: string,
+    error_code: string,
+    error_message: string
+  }[]
+} | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Jobs
+
+### cancel
+
+`jobs.cancel`
+
+Cancel a running crawl and stop queued items from incurring charges.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.webcrawlerapi.api.jobs.cancel({ id: '6c391693-e566-4b99-97ca-5fa00032e281' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  message: string
+} | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### downloadMarkdown
+
+`jobs.downloadMarkdown`
+
+Read the combined Markdown text from a completed markdown crawl.
+
+**Risk:** `read`
+
+```ts
+await corsair.webcrawlerapi.api.jobs.downloadMarkdown({ id: '6c391693-e566-4b99-97ca-5fa00032e281' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `string \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+string | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### get
+
+`jobs.get`
+
+Get a crawl job’s state and page results.
+
+**Risk:** `read`
+
+```ts
+await corsair.webcrawlerapi.api.jobs.get({ id: '6c391693-e566-4b99-97ca-5fa00032e281' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string,
+  url: string,
+  status: string,
+  finished_at?: string | null,
+  output_formats?: string[],
+  recommended_pull_delay_ms?: number,
+  job_items?: {
+    id: string,
+    original_url: string,
+    status: string,
+    page_status_code?: number,
+    title?: string
+  }[] | null
+} | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### getMarkdownLink
+
+`jobs.getMarkdownLink`
+
+Get the combined Markdown URL from a completed markdown crawl.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.webcrawlerapi.api.jobs.getMarkdownLink({ id: '6c391693-e566-4b99-97ca-5fa00032e281' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  content_url: string
+} | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listUrls
+
+`jobs.listUrls`
+
+Read URLs and path clusters from a completed crawl.
+
+**Risk:** `read`
+
+```ts
+await corsair.webcrawlerapi.api.jobs.listUrls({ id: '6c391693-e566-4b99-97ca-5fa00032e281' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  clusters: {
+    path: string,
+    size: number
+  }[],
+  urls: string[]
+} | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### start
+
+`jobs.start`
+
+Create a paid crawl with a crawl depth and page limit. The crawler respects robots.txt.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.webcrawlerapi.api.jobs.start({
+	url: 'https://example.com/',
+	items_limit: 10,
+	output_formats: ['markdown'],
+	max_depth: 2,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | — |
+| `output_formats` | `(markdown \| text \| html \| links \| cleaned)[]` | No | — |
+| `items_limit` | `number` | No | — |
+| `max_depth` | `number` | No | — |
+| `main_content_only` | `boolean` | No | — |
+| `whitelist_regexp` | `string` | No | — |
+| `blacklist_regexp` | `string` | No | — |
+| `max_age` | `number` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string
+} | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Organization
+
+### getBalance
+
+`organization.getBalance`
+
+Read the balance for the API key’s organization in US dollars.
+
+**Risk:** `read`
+
+```ts
+await corsair.webcrawlerapi.api.organization.getBalance({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  org_id: string,
+  total_balance: number
+} | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Pages
+
+### get
+
+`pages.get`
+
+Poll an asynchronous single-page scrape for its status and available content.
+
+**Risk:** `read`
+
+```ts
+await corsair.webcrawlerapi.api.pages.get({ id: '6c391693-e566-4b99-97ca-5fa00032e281' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success?: boolean,
+  status: string,
+  markdown?: string,
+  page_status_code?: number,
+  page_title?: string,
+  raw_content?: string,
+  text_content?: string,
+  cleaned_content?: string,
+  links?: string[],
+  recommended_pull_delay_ms?: number
+} | {
+  success: false,
+  error_code: string,
+  error_message: string,
+  status?: string
+} | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### getCleanMarkdown
+
+`pages.getCleanMarkdown`
+
+Get LLM-cleaned Markdown for one webpage. This is a paid request.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.webcrawlerapi.api.pages.getCleanMarkdown({ url: 'https://example.com/' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  markdown: string
+} | {
+  success: false,
+  error_code: string,
+  error_message: string,
+  status?: string
+} | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### scrape
+
+`pages.scrape`
+
+Scrape one page and wait for the selected output formats. This is a paid request.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.webcrawlerapi.api.pages.scrape({
+	url: 'https://example.com/',
+	output_formats: ['markdown', 'html', 'links'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | — |
+| `output_formats` | `(markdown \| text \| html \| links \| cleaned)[]` | No | — |
+| `main_content_only` | `boolean` | No | — |
+| `clean_selectors` | `string` | No | — |
+| `max_age` | `number` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success?: boolean,
+  status: string,
+  markdown?: string,
+  page_status_code?: number,
+  page_title?: string,
+  raw_content?: string,
+  text_content?: string,
+  cleaned_content?: string,
+  links?: string[],
+  recommended_pull_delay_ms?: number
+} | {
+  success: false,
+  error_code: string,
+  error_message: string,
+  status?: string
+} | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### start
+
+`pages.start`
+
+Start a paid asynchronous one-page scrape.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.webcrawlerapi.api.pages.start({
+	url: 'https://example.com/',
+	output_formats: ['markdown', 'html', 'links'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | — |
+| `output_formats` | `(markdown \| text \| html \| links \| cleaned)[]` | No | — |
+| `main_content_only` | `boolean` | No | — |
+| `clean_selectors` | `string` | No | — |
+| `max_age` | `number` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string
+} | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

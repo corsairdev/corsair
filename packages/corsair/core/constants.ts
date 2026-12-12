@@ -1236,6 +1236,7 @@ export const BaseProviders = [
 	'wati',
 	'wave',
 	'wealthbox',
+	'webcrawlerapi',
 	'webex',
 	'webflow',
 	'webscraperio',
@@ -2539,6 +2540,7 @@ export const ProviderDisplayNames = {
 	wati: 'Wati',
 	wave: 'Wave',
 	wealthbox: 'Wealthbox',
+	webcrawlerapi: 'WebCrawlerAPI',
 	webex: 'Webex',
 	webflow: 'Webflow',
 	webscraperio: 'WebScraper.io',
@@ -3849,6 +3851,7 @@ export type AllProviders =
 	| 'wati'
 	| 'wave'
 	| 'wealthbox'
+	| 'webcrawlerapi'
 	| 'webex'
 	| 'webflow'
 	| 'webscraperio'
