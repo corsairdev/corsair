@@ -30,8 +30,12 @@ async function multipart(
 		form.append(field, Array.isArray(value) ? value.join(',') : String(value));
 	}
 	// The official SDK appends each training file under the repeated images key.
+	let totalBytes = 0;
 	for (const image of images) {
-		const file = await resolveFileInput(image, { maxBytes: 25 * 1024 * 1024 });
+		const file = await resolveFileInput(image, { maxBytes: 10_000_000 });
+		totalBytes += file.file.size;
+		if (totalBytes > 100_000_000)
+			throw new Error('Apiframe training images exceed 100 MB combined.');
 		form.append('images', file.file);
 	}
 	return form;
@@ -63,7 +67,7 @@ export function define<S extends z.ZodRawShape, O extends z.ZodType>(
 							? 'Unknown input fields. Accepted fields: ' +
 								Object.keys(fields).join(', ') +
 								'.'
-							: `${issue.path.join('.') || 'input'}: ${issue.message}`,
+							: `${issue.path.slice(0, 2).join('.') || 'input'}: ${issue.message}`,
 					)
 					.join(' ')}`,
 			);
@@ -107,7 +111,11 @@ export function define<S extends z.ZodRawShape, O extends z.ZodType>(
 						'The provider accepted the request, but its response body could not be read. Check the provider before retrying.',
 				},
 			};
-		if (answer.value === undefined) return { ok: true, status: answer.status };
+		if (answer.value === undefined) {
+			if (method === 'GET' && answer.status !== 204)
+				throw new Error('Apiframe returned an empty response for a read.');
+			return { ok: true, status: answer.status };
+		}
 		const checked = output.safeParse(answer.value);
 		if (checked.success) return checked.data;
 		if (method !== 'GET')

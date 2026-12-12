@@ -2,6 +2,7 @@ import { createCorsair } from 'corsair/core';
 import { createIntegrationAndAccount, createTestDatabase } from 'corsair/tests';
 import cases from './fixtures.json';
 import { apiframe, apiframeEndpointSchemas } from './index';
+import { cleanVendorOutput, errorRedactor } from './privacy';
 
 const key = 'unit-apiframe-api';
 const api = () => createCorsair({ plugins: [apiframe({ key })] }).apiframe.api;
@@ -237,4 +238,64 @@ it('prefers the stored key when present and falls back to the default option oth
 	} finally {
 		db.cleanup();
 	}
+});
+
+it('redacts numeric and punctuation-only secrets from vendor text and numeric echoes', () => {
+	const scrub = errorRedactor(['87654'], {
+		options: { PIN: 63214, password: '!?%', limit: 42 },
+	});
+	expect(scrub('87654 63214 !?% %21%3F%25 42')).toBe(
+		'[REDACTED] [REDACTED] [REDACTED] %21%3F%25 42',
+	);
+	expect(scrub('echo=' + encodeURIComponent('!?%'))).toBe('echo=[REDACTED]');
+	expect(cleanVendorOutput({ result: 87654, count: 42 }, ['87654'])).toEqual({
+		result: '[REDACTED]',
+		count: 42,
+	});
+});
+
+it('rejects missing files or directions before submitting a Flux Fill job', async () => {
+	const fluxFillParams = {
+		image: 'https://example.com/source.png',
+		prompt: 'Extend the trees',
+	};
+	await expect(
+		api().images.edit({
+			body: {
+				model: 'flux-fill-pro',
+				fluxFillParams: { ...fluxFillParams, mode: 'inpaint' },
+			},
+		}),
+	).rejects.toThrow('needs a mask');
+	await expect(
+		api().images.edit({
+			body: {
+				model: 'flux-fill-pro',
+				fluxFillParams: { ...fluxFillParams, mode: 'outpaint' },
+			},
+		}),
+	).rejects.toThrow('needs a direction');
+	expect(fetch).not.toHaveBeenCalled();
+});
+
+it('keeps sanitized validation paths and private prompt echoes out of errors', async () => {
+	jest.mocked(fetch).mockResolvedValueOnce(
+		Response.json(
+			{
+				error: 'Invalid parameters',
+				details: {
+					'nanoBananaParams.prompt': [
+						'Unsupported text: A mountain landscape at dawn',
+					],
+				},
+			},
+			{ status: 422 },
+		),
+	);
+	await expect(api().images.generate({ body: input })).rejects.toMatchObject({
+		status: 422,
+		message: expect.stringContaining(
+			'nanoBananaParams.prompt: Unsupported text: [REDACTED]',
+		),
+	});
 });

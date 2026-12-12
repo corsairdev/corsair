@@ -37,6 +37,10 @@ function event<T extends string>(name: T) {
 	const schema = z.looseObject({
 		event: z.literal(name),
 		jobId: z.string().min(1),
+		status: z.string().optional(),
+		progress: z.number().min(0).max(100).optional(),
+		result: z.record(z.string(), z.json()).optional(),
+		error: z.string().nullish(),
 	});
 	const handler: CorsairWebhook<
 		ApiframeContext,

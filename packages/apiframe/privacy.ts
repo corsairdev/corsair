@@ -1,8 +1,8 @@
 const alphanumeric = /[\p{L}\p{N}]/u;
 const secretField =
-	/^(?:authorization|password|secret|token|signatures|(?:x[_-]?)?(?:api|access|secret|client|idempotency)[_-]?(?:key|token|secret)|refresh[_-]?token|client[_-]?id|share[_-]?key|signing[_-]?secret|signature|headers|input|emailAddress|ip(?:Address)?|email|phone|latitude|longitude|webhook[_-]?url)$/i;
+	/^(?:authorization|password|pin|passcode|secret|token|signatures|(?:x[_-]?)?(?:api|access|secret|client|idempotency)[_-]?(?:key|token|secret)|refresh[_-]?token|client[_-]?id|share[_-]?key|signing[_-]?secret|signature|headers|input|emailAddress|ip(?:Address)?|email|phone|latitude|longitude|webhook[_-]?url)$/i;
 const keyPattern = /\bafk_[a-z0-9_-]{8,}\b/gi;
-const email = /(?<![\w.+-])[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}/g;
+const email = /(?<![\w.+-])[\w.+-]{1,64}@[\w.-]{1,253}\.[A-Za-z]{2,63}/g;
 const phone =
 	/(?:\+\d{7,15}|(?:\+\d{1,3}[-. ]?)?(?:\(\d{3}\)[-. ]?|\d{3}[-. ])\d{3}[-. ]\d{4})\b/g;
 const vendor =
@@ -13,31 +13,41 @@ export function errorRedactor(
 	values: Record<string, unknown>,
 ) {
 	const sent = new Set<string>();
+	const secrets = new Set(credentials);
 	const add = (value: string) => {
 		if (!alphanumeric.test(value)) return;
 		sent.add(value);
 		sent.add(encodeURIComponent(value.toWellFormed()));
 		sent.add(JSON.stringify(value).slice(1, -1));
 	};
-	function visit(value: unknown, name: string) {
+	function visit(
+		value: unknown,
+		name: string,
+		secret = secretField.test(name),
+	) {
+		if (secret && (typeof value === 'number' || typeof value === 'string')) {
+			secrets.add(String(value));
+			return;
+		}
 		if (typeof value === 'string') {
 			if (
-				/^(model|style|type|method|image_format|mode|fit|material|blending_mode|decoration_method|aspect_ratio|location|source)$/.test(
+				/^(model|type|method|image_format|mode|fit|material|blending_mode|decoration_method|aspect_ratio|location|source)$/.test(
 					name,
 				)
 			)
 				return;
-			if (secretField.test(name) || value.length >= 3) add(value);
+			if (value.length >= 3) add(value);
 		} else if (Array.isArray(value)) {
-			for (const item of value) visit(item, name);
+			for (const item of value) visit(item, name, secret);
 		} else if (typeof value === 'object' && value !== null) {
-			for (const [key, item] of Object.entries(value)) visit(item, key);
+			for (const [key, item] of Object.entries(value))
+				visit(item, key, secret || secretField.test(key));
 		}
 	}
 	for (const [name, value] of Object.entries(values)) visit(value, name);
 	const privateValues = [...sent].sort((a, b) => b.length - a.length);
 	return (source: string) => {
-		const result = maskUrlSecrets(source).replace(keyPattern, '[REDACTED]');
+		const result = source;
 		const protectedParts = [...result.matchAll(vendor)].map(
 			(match) => [match.index, match.index + match[0].length] as const,
 		);
@@ -67,11 +77,11 @@ export function errorRedactor(
 		for (let index = 0; index < result.length; index++) {
 			if (protect[index]) mask[index] = 0;
 		}
-		for (const credential of credentials) {
+		for (const credential of secrets) {
 			if (!credential) continue;
 			for (const value of new Set([
 				credential,
-				encodeURIComponent(credential),
+				encodeURIComponent(credential.toWellFormed()),
 				JSON.stringify(credential).slice(1, -1),
 			])) {
 				for (
@@ -91,7 +101,7 @@ export function errorRedactor(
 			else if (!redacting) output += '[REDACTED]';
 			redacting = privateCharacter;
 		}
-		return output;
+		return maskUrlSecrets(output).replace(keyPattern, '[REDACTED]');
 	};
 }
 
@@ -109,6 +119,8 @@ export function cleanVendorOutput(
 				.map(([key, item]) => [key, cleanVendorOutput(item, credentials, key)]),
 		);
 	}
+	if (typeof value === 'number' && credentials.includes(String(value)))
+		return '[REDACTED]';
 	if (typeof value !== 'string') return value;
 	let clean = maskUrlSecrets(value).replace(keyPattern, '[REDACTED]');
 	if (!/^(?:uuid|task_id|request_id|id)$/.test(field)) {
@@ -117,7 +129,10 @@ export function cleanVendorOutput(
 	for (const credential of credentials) {
 		if (!credential) continue;
 		clean = clean.replaceAll(credential, '[REDACTED]');
-		clean = clean.replaceAll(encodeURIComponent(credential), '[REDACTED]');
+		clean = clean.replaceAll(
+			encodeURIComponent(credential.toWellFormed()),
+			'[REDACTED]',
+		);
 	}
 	return clean;
 }

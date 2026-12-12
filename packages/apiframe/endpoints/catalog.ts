@@ -1456,29 +1456,37 @@ const operations = {
 					.array(z.enum(['progress', 'completed', 'failed']))
 					.min(1)
 					.optional(),
-				fluxFillParams: z.strictObject({
-					image: z.string(),
-					prompt: z.string().min(1).max(2000),
-					mode: z.enum(['inpaint', 'outpaint']),
-					mask: z.string().optional(),
-					outpaint: z
-						.enum([
-							'Zoom out 1.5x',
-							'Zoom out 2x',
-							'Make square',
-							'Left outpaint',
-							'Right outpaint',
-							'Top outpaint',
-							'Bottom outpaint',
-						])
-						.optional(),
-					steps: z.int().min(1).max(50).optional(),
-					guidance: z.number().min(2).max(5).optional(),
-					safety_tolerance: z.int().min(1).max(6).optional(),
-					output_format: z.enum(['jpg', 'png']).optional(),
-					seed: z.int().optional(),
-					prompt_upsampling: z.boolean().optional(),
-				}),
+				fluxFillParams: z
+					.strictObject({
+						image: z.string(),
+						prompt: z.string().min(1).max(2000),
+						mode: z.enum(['inpaint', 'outpaint']),
+						mask: z.string().optional(),
+						outpaint: z
+							.enum([
+								'Zoom out 1.5x',
+								'Zoom out 2x',
+								'Make square',
+								'Left outpaint',
+								'Right outpaint',
+								'Top outpaint',
+								'Bottom outpaint',
+							])
+							.optional(),
+						steps: z.int().min(1).max(50).optional(),
+						guidance: z.number().min(2).max(5).optional(),
+						safety_tolerance: z.int().min(1).max(6).optional(),
+						output_format: z.enum(['jpg', 'png']).optional(),
+						seed: z.int().optional(),
+						prompt_upsampling: z.boolean().optional(),
+					})
+					.refine(
+						(value) =>
+							value.mode === 'inpaint'
+								? Boolean(value.mask)
+								: Boolean(value.outpaint),
+						'Inpaint needs a mask, and outpaint needs a direction.',
+					),
 			}),
 		},
 		z.looseObject({

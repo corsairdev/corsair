@@ -89,7 +89,9 @@ export async function requestApiframe(ctx: ApiframeContext, request: Request) {
 				bodyUnavailable: true,
 			};
 		}
-		throw new Error('Apiframe response body could not be read.');
+		if (response.ok)
+			throw new Error('Apiframe response body could not be read.');
+		raw = '';
 	}
 	let data: unknown;
 	if (raw.trim()) {
@@ -103,7 +105,9 @@ export async function requestApiframe(ctx: ApiframeContext, request: Request) {
 		return { status: response.status, value: cleanVendorOutput(data, [key]) };
 	const scrub = errorRedactor([key], values);
 	const text = (v: unknown) =>
-		typeof v === 'string' ? scrub(v.slice(0, 4096)) : undefined;
+		typeof v === 'string' || typeof v === 'number'
+			? scrub(String(v)).slice(0, 4096)
+			: undefined;
 	const info = record(data);
 	const error = record(info.error);
 	const bodyErrors = Array.isArray(info.errors) ? info.errors : [];
@@ -114,6 +118,16 @@ export async function requestApiframe(ctx: ApiframeContext, request: Request) {
 			message: text(item.message) ?? text(item.detail) ?? text(value),
 		};
 	});
+	const validation = Object.entries(record(info.details))
+		.slice(0, 20)
+		.flatMap(([field, reasons]) =>
+			Array.isArray(reasons)
+				? reasons.slice(0, 5).flatMap((reason) => {
+						const message = text(reason);
+						return message ? [{ field: text(field), message }] : [];
+					})
+				: [],
+		);
 	const code = text(info.error) ?? text(error.code) ?? text(info.code);
 	const message =
 		text(info.message) ??
@@ -121,10 +135,15 @@ export async function requestApiframe(ctx: ApiframeContext, request: Request) {
 		text(info.error_description) ??
 		text(data);
 	const credits = ['creditsRequired', 'creditsAvailable'].flatMap((name) =>
-		typeof info[name] === 'number' ? [`${name}=${info[name]}`] : [],
+		typeof info[name] === 'number'
+			? [`${name}=${scrub(String(info[name]))}`]
+			: [],
 	);
 	const reason = [
 		...credits,
+		...validation.map(({ field, message }) =>
+			field ? `${field}: ${message}` : message,
+		),
 		code,
 		message,
 		...details.map((item) =>
@@ -140,7 +159,7 @@ export async function requestApiframe(ctx: ApiframeContext, request: Request) {
 			statusText: '',
 			ok: false,
 			url: url.origin,
-			body: { error: { code, message }, errors: details },
+			body: { error: { code, message }, errors: details, validation },
 		},
 		`Apiframe HTTP ${response.status}${reason ? `: ${reason}` : ''}`,
 		{
