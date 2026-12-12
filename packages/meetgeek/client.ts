@@ -120,9 +120,11 @@ export async function requestMeetGeek(
 		typeof requestId === 'string' && /^[a-f0-9-]{12,64}$/i.test(requestId)
 			? text(requestId)
 			: undefined;
+	const detailReason = text(error.reason) ?? text(details.reason);
 	const reason = [
 		code,
 		message,
+		detailReason,
 		...nested,
 		correlation ? `Request ID ${correlation}` : undefined,
 	]
@@ -136,7 +138,7 @@ export async function requestMeetGeek(
 			ok: false,
 			url: url.origin,
 			body: {
-				error: { code, message },
+				error: { code, message, reason: detailReason },
 				requestId: correlation,
 				errors: nested,
 			},

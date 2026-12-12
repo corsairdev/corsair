@@ -147,7 +147,10 @@ it('keeps the error reason for empty normal and secret-shaped fields', async () 
 	jest
 		.mocked(fetch)
 		.mockResolvedValueOnce(
-			Response.json({ message: 'invalid template' }, { status: 400 }),
+			Response.json(
+				{ message: 'invalid template', reason: 'Choose an enabled template' },
+				{ status: 400 },
+			),
 		);
 	await expect(
 		api().recordings.submit({
