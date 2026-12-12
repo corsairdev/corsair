@@ -253,3 +253,25 @@ describe('errors', () => {
 		expect(JSON.stringify(api.request)).not.toContain(KEY);
 	});
 });
+
+it('encodes a required candidate ID array as repeated keys and rejects an empty array', async () => {
+	const endpoint = endpointFor('candidates.candidatesApplicationsList');
+	reply(200, []);
+	await expect(endpoint(ctx(), { candidateIds: [] })).rejects.toThrow(
+		'Invalid input',
+	);
+	await endpoint(ctx(), { candidateIds: [7, 19] });
+	expect(
+		new URL(calls[0]?.url ?? '').searchParams.getAll('candidateIds'),
+	).toEqual(['7', '19']);
+});
+
+it('writes the UDF name map as the JSON root and rejects non-string values', async () => {
+	const endpoint = endpointFor('reference.updateUDFNames');
+	reply(200, true);
+	await expect(endpoint(ctx(), { udfs: { department: 23 } })).rejects.toThrow(
+		'Invalid input',
+	);
+	await endpoint(ctx(), { udfs: { department: 'Team' } });
+	expect(JSON.parse(String(calls[0]?.body))).toEqual({ department: 'Team' });
+});

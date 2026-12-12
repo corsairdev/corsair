@@ -54,6 +54,7 @@ export type JobDivaHttpMethod = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 
 export type JobDivaRequest = {
 	method: JobDivaHttpMethod;
+	readOnly: boolean;
 	/** The route with `{name}` placeholders, filled from `pathParameters`. */
 	path: string;
 	pathParameters?: Record<string, string>;
@@ -137,8 +138,8 @@ export async function makeJobDivaRequest(
 			? { responseType: options.responseType }
 			: { requireJsonResponse: true }),
 	};
-	try {
-		return await request<unknown>(config, requestOptions, {
+	const send = () =>
+		request<unknown>(config, requestOptions, {
 			rateLimitConfig: {
 				enabled: true,
 				maxRetries: 0,
@@ -147,6 +148,23 @@ export async function makeJobDivaRequest(
 				headerNames: { retryAfter: 'Retry-After' },
 			},
 		});
+	try {
+		try {
+			return await send();
+		} catch (error) {
+			if (
+				!(error instanceof ApiError) ||
+				error.status !== 429 ||
+				!options.readOnly ||
+				error.retryAfter === undefined ||
+				!Number.isFinite(error.retryAfter) ||
+				error.retryAfter < 0 ||
+				error.retryAfter > 60_000
+			)
+				throw error;
+			await new Promise((resolve) => setTimeout(resolve, error.retryAfter));
+			return await send();
+		}
 	} catch (error) {
 		if (error instanceof ApiError) {
 			if (error.status === 401) invalidateJobDivaSession(id, session);

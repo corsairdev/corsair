@@ -151,6 +151,9 @@ describe('risk levels (R8)', () => {
 	it('marks every non-GET route other than the read POSTs as a change', () => {
 		// Routes that only read although they are not a GET (a search sent as POST).
 		const readPosts: string[] = [
+			'candidates.candidateDynamicHotlist',
+			'candidates.deletedCandidatesFromHotlist',
+			'contacts.deletedContactsFromHotlists',
 			'candidates.search',
 			'candidates.talentSearch',
 			'companies.search',

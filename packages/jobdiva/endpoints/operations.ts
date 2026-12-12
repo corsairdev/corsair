@@ -3,6 +3,7 @@ import type { BinaryResponse } from 'corsair/http';
 import type { JobDivaRequest } from '../client';
 import { makeJobDivaRequest } from '../client';
 import type { JobDivaContext } from '../index';
+import { jobdivaEndpointMeta } from './catalog';
 import {
 	getJobDivaInputSchema,
 	getJobDivaOutputSchema,
@@ -124,7 +125,7 @@ const PRIVATE_FIELD =
 const PRIVATE_LINK =
 	/[?&](?:api[-_]?key|(?:access|refresh)[-_]?token|token|sig|signature|x-amz-signature)=/i;
 
-function publicResult(value: unknown, depth = 0): unknown {
+function publicResult(value: unknown, depth = 0, userFields = false): unknown {
 	if (depth > 64) return undefined;
 	if (typeof value === 'string') {
 		return /^https:/i.test(value) && PRIVATE_LINK.test(value)
@@ -136,8 +137,11 @@ function publicResult(value: unknown, depth = 0): unknown {
 	if (!value || typeof value !== 'object') return value;
 	return Object.fromEntries(
 		Object.entries(value)
-			.filter(([key]) => !PRIVATE_FIELD.test(key))
-			.map(([key, item]) => [key, publicResult(item, depth + 1)]),
+			.filter(([key]) => userFields || !PRIVATE_FIELD.test(key))
+			.map(([key, item]) => [
+				key,
+				publicResult(item, depth + 1, key.toLowerCase() === 'udfs'),
+			]),
 	);
 }
 
@@ -196,6 +200,7 @@ export function createJobDivaOperation<Id extends JobDivaOperationId>(
 
 		const request: JobDivaRequest = {
 			method: operation.method,
+			readOnly: jobdivaEndpointMeta[id].riskLevel === 'read',
 			path: operation.path,
 			pathParameters,
 			query,

@@ -23,14 +23,14 @@ pnpm add @corsair-dev/jobdiva
 | `candidates.addCandidatesToHotlist` | `jobdiva.api.candidates.addCandidatesToHotlist` | `write` | Add Candidates To Hotlist. |
 | `candidates.addCertificationToCandidate` | `jobdiva.api.candidates.addCertificationToCandidate` | `write` | Add Certifications to Candidate. |
 | `candidates.candidateApplicationsList` | `jobdiva.api.candidates.candidateApplicationsList` | `read` | Get Candidate Application List. |
-| `candidates.candidateDynamicHotlist` | `jobdiva.api.candidates.candidateDynamicHotlist` | `write` | Get Candidate Dynamic Hotlist by Hotlist ID. |
+| `candidates.candidateDynamicHotlist` | `jobdiva.api.candidates.candidateDynamicHotlist` | `read` | Get Candidate Dynamic Hotlist by Hotlist ID. |
 | `candidates.candidatesApplicationsList` | `jobdiva.api.candidates.candidatesApplicationsList` | `read` | Get List of Candidates Applications. |
 | `candidates.create` | `jobdiva.api.candidates.create` | `write` | Create candidate for the connected JobDiva account. |
 | `candidates.createCandidateHotlist` | `jobdiva.api.candidates.createCandidateHotlist` | `write` | Create Candidate Hotlist. |
 | `candidates.createCandidateNote` | `jobdiva.api.candidates.createCandidateNote` | `write` | Create candidate note for the connected JobDiva account. |
 | `candidates.deleteCandidateNotes` | `jobdiva.api.candidates.deleteCandidateNotes` | `destructive` | Delete Candidate Notes. |
 | `candidates.deleteCandidateResume` | `jobdiva.api.candidates.deleteCandidateResume` | `destructive` | Delete Candidate Resume. |
-| `candidates.deletedCandidatesFromHotlist` | `jobdiva.api.candidates.deletedCandidatesFromHotlist` | `destructive` | Deleted Candidates From Hotlists. |
+| `candidates.deletedCandidatesFromHotlist` | `jobdiva.api.candidates.deletedCandidatesFromHotlist` | `read` | Deleted Candidates From Hotlists. |
 | `candidates.insertCandidateEmailMerge` | `jobdiva.api.candidates.insertCandidateEmailMerge` | `destructive` | Insert Candidate Email Merge. |
 | `candidates.markCandidateAsInterested` | `jobdiva.api.candidates.markCandidateAsInterested` | `destructive` | Mark Candidate as Interested. |
 | `candidates.pinUnPinCandidateNotes` | `jobdiva.api.candidates.pinUnPinCandidateNotes` | `destructive` | Pin/UnPin Candidate Notes. |
@@ -77,7 +77,7 @@ pnpm add @corsair-dev/jobdiva
 | `contacts.deleteContact` | `jobdiva.api.contacts.deleteContact` | `destructive` | Delete contact for the connected JobDiva account. |
 | `contacts.deleteContactNotes` | `jobdiva.api.contacts.deleteContactNotes` | `destructive` | Delete Contact Notes by Note IDs. |
 | `contacts.deleteContactsEmail` | `jobdiva.api.contacts.deleteContactsEmail` | `destructive` | Delete Contact Primary/Alternate Emails by Contact ID(s). |
-| `contacts.deletedContactsFromHotlists` | `jobdiva.api.contacts.deletedContactsFromHotlists` | `destructive` | Get Contacts Removed from Hotlist. |
+| `contacts.deletedContactsFromHotlists` | `jobdiva.api.contacts.deletedContactsFromHotlists` | `read` | Get Contacts Removed from Hotlist. |
 | `contacts.deleteListValueFromContactUDF` | `jobdiva.api.contacts.deleteListValueFromContactUDF` | `destructive` | Delete value from List (Multiple Selection) Contact UDF. |
 | `contacts.get` | `jobdiva.api.contacts.get` | `read` | Get Contact Data by ID. |
 | `contacts.getSocialNetworkTypes` | `jobdiva.api.contacts.getSocialNetworkTypes` | `read` | Get Social Network Types. |

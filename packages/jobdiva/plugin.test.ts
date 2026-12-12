@@ -110,7 +110,14 @@ describe('error handlers', () => {
 
 	it('retries a 5xx only for reads', async () => {
 		await expect(
-			errorHandlers.SERVER_ERROR.handler(apiError(503, 'GET')),
+			errorHandlers.SERVER_ERROR.handler(
+				apiError(503, 'GET', '/apiv2/jobdiva/MarkCandidateAsInterested'),
+			),
+		).resolves.toEqual({ maxRetries: 0 });
+		await expect(
+			errorHandlers.SERVER_ERROR.handler(
+				apiError(503, 'GET', '/apiv2/jobdiva/getDivisions'),
+			),
 		).resolves.toEqual({ maxRetries: 2, retryStrategy: 'exponential_backoff' });
 		// A route that changes data, picked by its risk level, never by its method.
 		const write = jobdivaOperations.find(

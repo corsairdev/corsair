@@ -480,7 +480,7 @@ export const jobdivaEndpointMeta = {
 		description: 'Get Candidate Application List.',
 	},
 	'candidates.candidateDynamicHotlist': {
-		riskLevel: 'write',
+		riskLevel: 'read',
 		description: 'Get Candidate Dynamic Hotlist by Hotlist ID.',
 	},
 	'candidates.candidatesApplicationsList': {
@@ -508,7 +508,7 @@ export const jobdivaEndpointMeta = {
 		description: 'Delete Candidate Resume.',
 	},
 	'candidates.deletedCandidatesFromHotlist': {
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		description: 'Deleted Candidates From Hotlists.',
 	},
 	'candidates.insertCandidateEmailMerge': {
@@ -700,7 +700,7 @@ export const jobdivaEndpointMeta = {
 		description: 'Delete value from List (Multiple Selection) Contact UDF.',
 	},
 	'contacts.deletedContactsFromHotlists': {
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		description: 'Get Contacts Removed from Hotlist.',
 	},
 	'contacts.get': {

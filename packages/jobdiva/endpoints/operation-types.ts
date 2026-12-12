@@ -1952,7 +1952,7 @@ export type JobDivaOperationInputs = {
 		submittlas?: boolean;
 		timesheets?: boolean;
 	};
-	'reference.updateUDFNames': Record<string, never>;
+	'reference.updateUDFNames': { udfs: Record<string, string> };
 	'reference.userfieldsList': Record<string, never>;
 	'starts.cancelStart': {
 		cancellationDate?: string;
