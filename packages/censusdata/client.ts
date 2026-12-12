@@ -31,19 +31,17 @@ function retryDelay(value: string | null) {
 	return Number.isFinite(delay) ? Math.max(delay, 0) : undefined;
 }
 
-function sanitize(value: unknown, key: string | undefined, depth = 0): unknown {
+function sanitize(value: unknown, depth = 0): unknown {
 	if (depth > 64) return undefined;
-	if (typeof value === 'string' && key)
-		return value.replaceAll(key, '[REDACTED]');
 	if (Array.isArray(value))
-		return value.map((item) => sanitize(item, key, depth + 1));
+		return value.map((item) => sanitize(item, depth + 1));
 	if (!value || typeof value !== 'object') return value;
 	const secret =
 		/^(?:authorization|api[-_]?key|token|(?:access|refresh)[-_]?token|secret|password|error[-_]?details)$/i;
 	return Object.fromEntries(
 		Object.entries(value)
 			.filter(([name]) => !secret.test(name))
-			.map(([name, item]) => [name, sanitize(item, key, depth + 1)]),
+			.map(([name, item]) => [name, sanitize(item, depth + 1)]),
 	);
 }
 
@@ -130,5 +128,5 @@ export async function makeCensusDataRequest(
 				: {}),
 		};
 	}
-	return sanitize(result, authenticated ? key : undefined);
+	return sanitize(result);
 }
