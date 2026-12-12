@@ -36,7 +36,7 @@ export function guardStraleHooks(hooks: Hooks): Hooks {
 		Object.entries(hooks).map(([group, actions]) => [
 			group,
 			Object.fromEntries(
-				Object.entries(actions).map(([action, hook]) => {
+				Object.entries(actions ?? {}).map(([action, hook]) => {
 					// The matching event validator checks the specific payload before this hook runs.
 					const before = hook?.before as Before | undefined;
 					const event = events[group]?.[action];
