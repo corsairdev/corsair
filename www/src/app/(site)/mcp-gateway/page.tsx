@@ -63,11 +63,11 @@ const CLIENTS = [
 		id: 'chatgpt',
 		name: 'ChatGPT',
 		steps: [
-			'Open Plugins, then +, then Add custom MCP server.',
-			'Paste your URL and set Authentication to OAuth.',
+			'Easiest: install Corsair from ChatGPT’s plugin directory.',
+			'Or add your own URL: Plugins, +, Add custom MCP server. Paste the URL and set Authentication to OAuth.',
 		],
 		code: URL_EXAMPLE,
-		note: 'Web only, on Business, Enterprise and Edu plans. Your workspace admin may need to allow it.',
+		note: 'Custom MCP servers are web only. OpenAI lists them for Business, Enterprise and Edu. Your workspace admin may need to allow it.',
 	},
 	{
 		id: 'cursor',
@@ -145,7 +145,7 @@ const FAQ: FaqItem[] = [
 	},
 	{
 		q: 'Which clients support a remote MCP URL?',
-		a: 'Claude, ChatGPT, Cursor / Grok Build, Codex and Claude Code all take a remote MCP URL, and each signs in to Corsair with OAuth. ChatGPT needs a Business, Enterprise or Edu workspace for custom servers, on the web. Other clients are covered in the setup guide.',
+		a: 'Claude, ChatGPT, Cursor / Grok Build, Codex and Claude Code all take a remote MCP URL, and each signs in to Corsair with OAuth. In ChatGPT, the plugin directory is the easiest path. OpenAI lists custom MCP servers for Business, Enterprise and Edu, on the web. Other clients are covered in the setup guide.',
 	},
 	{
 		q: 'Is it safe to connect Gmail and Slack?',

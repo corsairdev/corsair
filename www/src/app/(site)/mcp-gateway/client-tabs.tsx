@@ -13,10 +13,14 @@ export type ClientGuide = {
 /** One client at a time: its steps, and the exact text to copy. WAI-ARIA tabs: arrows, Home and End move selection and focus. */
 export function ClientTabs({ clients }: { clients: readonly ClientGuide[] }) {
 	const [at, setAt] = useState(0);
-	const [status, setStatus] = useState('');
+	const [status, setStatus] = useState<{ id: string; text: string } | null>(
+		null,
+	);
 	const tabs = useRef<(HTMLButtonElement | null)[]>([]);
 	const timer = useRef<number>(undefined);
 	const c = clients[at];
+	const activeId = useRef(c.id);
+	activeId.current = c.id;
 
 	useEffect(() => () => window.clearTimeout(timer.current), []);
 
@@ -48,15 +52,21 @@ export function ClientTabs({ clients }: { clients: readonly ClientGuide[] }) {
 
 	async function copy() {
 		if (!c.code) return;
+		const id = c.id;
 		window.clearTimeout(timer.current);
+		let text = 'Copied';
 		try {
 			await navigator.clipboard.writeText(c.code);
-			setStatus('Copied');
 		} catch {
-			setStatus('Copy failed. Select the text instead.');
+			text = 'Copy failed';
 		}
-		timer.current = window.setTimeout(() => setStatus(''), 2000);
+		// A copy that finishes after the reader switched tabs says nothing.
+		if (activeId.current !== id) return;
+		setStatus({ id, text });
+		timer.current = window.setTimeout(() => setStatus(null), 2000);
 	}
+
+	const shown = status?.id === c.id ? status.text : '';
 
 	return (
 		<div className="mg-tabs">
@@ -100,13 +110,13 @@ export function ClientTabs({ clients }: { clients: readonly ClientGuide[] }) {
 					<div className="mg-codebox">
 						<pre tabIndex={0}>{c.code}</pre>
 						<button type="button" onClick={copy}>
-							{status === 'Copied' ? 'Copied' : 'Copy'}
+							{shown || 'Copy'}
 						</button>
 					</div>
 				) : null}
 				{c.note ? <p className="mg-note">{c.note}</p> : null}
 				<span className="sr-only" role="status">
-					{status}
+					{shown}
 				</span>
 			</div>
 		</div>
