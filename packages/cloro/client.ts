@@ -131,7 +131,21 @@ export async function sendCloroRequest(
 		throw new CloroAPIError('Unknown cloro API error');
 	}
 
-	const text = await response.text();
+	// A body that fails mid-read still leaves the status and headers: a
+	// failure keeps them (and its retry handler); a success can't be parsed.
+	let text: string;
+	try {
+		text = await response.text();
+	} catch (error) {
+		if (response.ok) {
+			const reason = error instanceof Error ? error.message : String(error);
+			throw new CloroAPIError(
+				`cloro response body could not be read: ${reason}`,
+				error instanceof Error ? error : undefined,
+			);
+		}
+		text = '';
+	}
 	// unknown: parsed by the caller's zod schema, or read for an error code.
 	let parsed: unknown = text;
 	if (text) {

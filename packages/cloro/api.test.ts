@@ -562,6 +562,30 @@ describe('errors', () => {
 		expect(JSON.stringify(error.body)).not.toContain('test-key');
 	});
 
+	it('keeps the status and Retry-After when an error body fails mid-read', async () => {
+		fetchMock.mockImplementationOnce(async () => {
+			const body = new ReadableStream({
+				start(controller) {
+					controller.error(new TypeError('terminated'));
+				},
+			});
+			return new Response(body, {
+				status: 503,
+				headers: { 'Retry-After': '7' },
+			});
+		});
+
+		const error = (await (Utility.countries as AnyEndpoint)(
+			createContext(),
+			{},
+		).catch((e: Error) => e)) as CloroAPIError;
+
+		expect(error).toBeInstanceOf(CloroAPIError);
+		expect(error.status).toBe(503);
+		expect(error.retryAfter).toBe(7_000);
+		expect(errorHandlers.SERVER_ERROR.match(error)).toBe(true);
+	});
+
 	it('wraps a network failure in CloroAPIError', async () => {
 		fetchMock.mockRejectedValueOnce(new TypeError('fetch failed'));
 
