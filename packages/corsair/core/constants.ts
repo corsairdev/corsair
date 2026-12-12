@@ -50,6 +50,7 @@ export const BaseProviders = [
 	'aivoov',
 	'akta',
 	'alchemy',
+	'algodocs',
 	'algolia',
 	'alibaba',
 	'allimagesai',
@@ -1337,6 +1338,7 @@ export const ProviderDisplayNames = {
 	aivoov: 'AiVOOV',
 	akta: 'Akta',
 	alchemy: 'Alchemy',
+	algodocs: 'Algodocs',
 	algolia: 'Algolia',
 	alibaba: 'Alibaba Cloud Model Studio',
 	allimagesai: 'All Images AI',
@@ -2631,6 +2633,7 @@ export type AllProviders =
 	| 'aivoov'
 	| 'akta'
 	| 'alchemy'
+	| 'algodocs'
 	| 'algolia'
 	| 'alibaba'
 	| 'allimagesai'
