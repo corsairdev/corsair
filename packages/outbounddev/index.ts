@@ -29,7 +29,7 @@ type Plugin<T extends OutbounddevOptions> = CorsairPlugin<
 
 export type OutbounddevOptions = {
 	authType?: PickAuth<'api_key'>;
-	/** outbound.dev API key for the default tenant. */
+	/** outbound.dev API key for the unscoped default connection. */
 	key?: string;
 	hooks?: Plugin<OutbounddevOptions>['hooks'];
 	errorHandlers?: CorsairErrorHandler;
@@ -42,29 +42,14 @@ export type OutbounddevContext = CorsairPluginContext<
 	typeof authConfig
 >;
 type KeyContext = KeyBuilderContext<OutbounddevOptions, typeof authConfig> &
-	Partial<Pick<OutbounddevContext, 'database' | '$getAccountId'>>;
+	Partial<Pick<OutbounddevContext, 'database'>>;
 
-async function allowsOptionKey(ctx: KeyContext) {
+function allowsOptionKey(ctx: KeyContext) {
 	if ((ctx.tenantId ?? 'default') !== 'default') return false;
-	if (!ctx.database) return true;
-	if (!ctx.$getAccountId) return false;
-	const db = ctx.database.db;
-	const selected = await db
-		.selectFrom('corsair_accounts')
-		.select('integration_id')
-		.where('id', '=', await ctx.$getAccountId())
-		.executeTakeFirst();
-	if (!selected) return false;
-	const rows = await db
-		.selectFrom('corsair_accounts')
-		.select('config')
-		.where('integration_id', '=', selected.integration_id)
-		.where('tenant_id', '=', 'default')
-		.limit(2)
-		.execute();
-	return (
-		rows.length === 1 && !Object.hasOwn(rows[0]?.config ?? {}, 'account_ref')
-	);
+	if ('hasExplicitAccount' in ctx) return ctx.hasExplicitAccount === false;
+	// Older SDKs cannot tell an unscoped call from a selection by row ID,
+	// even when there is only one unnamed account. Allow standalone use only.
+	return !ctx.database && !ctx.keys;
 }
 
 export { OutbounddevSchema, endpointSchemas as outbounddevEndpointSchemas };
@@ -116,7 +101,7 @@ export function outbounddev<const T extends OutbounddevOptions>(
 			if (source !== 'endpoint') return '';
 			const key =
 				(await readStored(() => ctx.keys?.get_api_key())) ||
-				(options.key && (await allowsOptionKey(ctx)) ? options.key : undefined);
+				(allowsOptionKey(ctx) ? options.key : undefined);
 			if (!key) throw new AuthMissingError('outbounddev', 'api_key');
 			return key;
 		},

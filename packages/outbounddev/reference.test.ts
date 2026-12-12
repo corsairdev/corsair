@@ -1,6 +1,6 @@
 import { performance } from 'node:perf_hooks';
 import { getStructuredSchema } from 'corsair';
-import { createCorsair } from 'corsair/core';
+import { AuthMissingError, createCorsair } from 'corsair/core';
 import { createIntegrationAndAccount, createTestDatabase } from 'corsair/tests';
 import { outbounddev } from './index';
 import { cleanVendorOutput, errorRedactor } from './privacy';
@@ -210,24 +210,52 @@ it('honors Retry-After for reads while retaining the authorization header', asyn
 	).toBe(`Bearer ${key}`);
 });
 
-it('prefers a stored key and falls back to the default option', async () => {
+it('never sends the configured key for a selected sole unnamed account', async () => {
 	const { db, cleanup } = createTestDatabase();
 	try {
 		await createIntegrationAndAccount(db, 'outbounddev', 'default');
+		const provider = outbounddev({ key });
+		const build = jest.spyOn(provider, 'keyBuilder');
 		const app = createCorsair({
-			plugins: [outbounddev({ key })],
+			plugins: [provider],
 			database: db,
+			multiTenancy: true,
+			multiAccount: true,
 			kek: Buffer.alloc(32, 6).toString('base64'),
 		});
-		await app.keys.outbounddev.issue_new_dek();
+		const selected = app.withTenant('default', {
+			accounts: { outbounddev: 'outbounddev-account' },
+			connectLinks: false,
+		}).outbounddev;
+		await selected.keys.issue_new_dek();
 		mockFetch().mockImplementation(async () => Response.json({ org: {} }));
-		await app.outbounddev.api.me.get({});
-		expect(
-			new Headers(mockFetch().mock.lastCall?.[1]?.headers).get('Authorization'),
-		).toBe(`Bearer ${key}`);
-		await app.outbounddev.keys.issue_new_dek();
-		await app.outbounddev.keys.set_api_key('unit-stored-key');
-		await app.outbounddev.api.me.get({});
+		await expect(selected.api.me.get({})).rejects.toBeInstanceOf(
+			AuthMissingError,
+		);
+		expect(fetch).not.toHaveBeenCalled();
+
+		const unscoped = app.withTenant('default', {
+			connectLinks: false,
+		}).outbounddev;
+		const context = build.mock.calls[0]?.[0];
+		if (!context) throw new Error('Expected a bound key builder call');
+		if (Object.hasOwn(context, 'hasExplicitAccount')) {
+			expect(context).toMatchObject({ hasExplicitAccount: true });
+			await unscoped.api.me.get({});
+			expect(
+				new Headers(mockFetch().mock.lastCall?.[1]?.headers).get(
+					'Authorization',
+				),
+			).toBe(`Bearer ${key}`);
+		} else {
+			// Older SDKs cannot distinguish these two database-backed calls.
+			await expect(unscoped.api.me.get({})).rejects.toBeInstanceOf(
+				AuthMissingError,
+			);
+			expect(fetch).not.toHaveBeenCalled();
+		}
+		await selected.keys.set_api_key('unit-stored-key');
+		await unscoped.api.me.get({});
 		expect(
 			new Headers(mockFetch().mock.lastCall?.[1]?.headers).get('Authorization'),
 		).toBe('Bearer unit-stored-key');
