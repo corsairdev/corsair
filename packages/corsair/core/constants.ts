@@ -48,6 +48,7 @@ export const BaseProviders = [
 	'aimtell',
 	'aircall',
 	'airtable',
+	'airtop',
 	'aivoov',
 	'akta',
 	'alchemy',
@@ -1351,6 +1352,7 @@ export const ProviderDisplayNames = {
 	aimtell: 'Aimtell',
 	aircall: 'Aircall',
 	airtable: 'Airtable',
+	airtop: 'Airtop',
 	aivoov: 'AiVOOV',
 	akta: 'Akta',
 	alchemy: 'Alchemy',
@@ -2661,6 +2663,7 @@ export type AllProviders =
 	| 'aimtell'
 	| 'aircall'
 	| 'airtable'
+	| 'airtop'
 	| 'aivoov'
 	| 'akta'
 	| 'alchemy'
