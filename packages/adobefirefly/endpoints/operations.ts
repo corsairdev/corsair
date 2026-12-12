@@ -147,6 +147,36 @@ function record(value: unknown): Record<string, unknown> {
 		: {};
 }
 
+function validateCompositeSources(value: unknown): void {
+	if (Array.isArray(value)) {
+		for (const element of value) validateCompositeSources(element);
+		return;
+	}
+	for (const [field, child] of Object.entries(record(value))) {
+		if (field === 'source') {
+			const source = record(child);
+			if (Boolean(source.url) === Boolean(source.uploadId))
+				throw new Error(
+					'Adobe Firefly composite sources require exactly one URL or upload ID.',
+				);
+		} else if (child && typeof child === 'object')
+			validateCompositeSources(child);
+	}
+}
+
+function maskResultAssetUrls(value: unknown): unknown {
+	if (Array.isArray(value)) return value.map(maskResultAssetUrls);
+	if (!value || typeof value !== 'object') return value;
+	return Object.fromEntries(
+		Object.entries(value).map(([name, item]) => [
+			name,
+			/^(?:url|presigned[_-]?url)$/i.test(name) && typeof item === 'string'
+				? '[REDACTED]'
+				: maskResultAssetUrls(item),
+		]),
+	);
+}
+
 async function downloadJobOutput(raw: unknown, index: number) {
 	const result = record(record(raw).result);
 	const outputs = Array.isArray(result.outputs)
@@ -156,26 +186,38 @@ async function downloadJobOutput(raw: unknown, index: number) {
 			: [result];
 	const output = record(outputs[index]);
 	const image = record(output.image);
+	const video = record(output.video);
 	const candidate =
-		output.presignedUrl ?? image.presignedUrl ?? image.url ?? output.url;
+		output.presignedUrl ??
+		image.presignedUrl ??
+		image.url ??
+		video.presignedUrl ??
+		video.url ??
+		output.url;
 	if (typeof candidate !== 'string')
 		throw new Error(
 			'This Firefly job has no downloadable asset at that index.',
 		);
+	let asset: Awaited<ReturnType<typeof downloadPublicFile>>;
 	try {
 		const url = new URL(candidate);
 		if (url.protocol !== 'https:' || url.username || url.password || url.port)
 			throw new Error('Invalid asset URL');
-		const asset = await downloadPublicFile(url.href, {
+		asset = await downloadPublicFile(url.href, {
 			maxBytes: 100_000_000,
 			timeoutMs: 120_000,
-		});
-		return toFileOutput(asset.bytes, asset.contentType, {
-			filename: asset.filename,
 		});
 	} catch {
 		throw new Error('Could not download the completed Firefly asset.');
 	}
+	const file = toFileOutput(asset.bytes, asset.contentType, {
+		filename: asset.filename,
+	});
+	if (file.contentOmitted === 'over_limit' && !file.fileId)
+		throw new Error(
+			'The Firefly asset exceeds the inline file limit and no file store is configured.',
+		);
+	return file;
 }
 
 /**
@@ -198,6 +240,22 @@ export function createAdobeFireflyOperation<Id extends AdobeFireflyOperationId>(
 		// Send what was validated, not the caller's object.
 		// `unknown` is necessary because the fields differ per operation; each was just validated.
 		const valid: Record<string, unknown> = { ...parsedInput.data };
+		if (
+			id === 'images.generateImage5' &&
+			Array.isArray(valid.referenceBlobs) &&
+			valid.referenceBlobs.length &&
+			valid.aspectRatio !== undefined &&
+			valid.aspectRatio !== 'auto'
+		)
+			throw new Error('Image5 references require an automatic aspect ratio.');
+		if (id === 'images.preciseComposite' || id === 'images.adaptiveComposite')
+			validateCompositeSources(valid);
+		if (
+			id === 'models.list' &&
+			valid.limit !== undefined &&
+			valid.start === undefined
+		)
+			valid.start = '0';
 		const fields = adobefireflyInputFields(id);
 		const wireNames = new Map(fields.map((field) => [field.name, field.wire]));
 		const wire = (name: string) => wireNames.get(name) ?? name;
@@ -231,6 +289,9 @@ export function createAdobeFireflyOperation<Id extends AdobeFireflyOperationId>(
 			}
 		}
 
+		if (id === 'images.generateImage5') headers['x-model-version'] ??= 'image5';
+		if (id === 'videos.generate')
+			headers['x-model-version'] ??= 'video1_standard';
 		const download = query.download === true;
 		const outputIndex =
 			typeof query.output_index === 'number' ? query.output_index : 0;
@@ -275,9 +336,14 @@ export function createAdobeFireflyOperation<Id extends AdobeFireflyOperationId>(
 		const answer = await makeAdobeFireflyRequest(ctx, request);
 		const receipt = { ok: true as const, status: answer.status };
 		const credentials = parseAdobeCredential(ctx.key);
-		const raw = download
+		let raw = download
 			? await downloadJobOutput(answer.body, outputIndex)
 			: answer.body;
+		if (!download && id === 'jobs.get') {
+			const job = record(raw);
+			if (Object.hasOwn(job, 'result'))
+				raw = { ...job, result: maskResultAssetUrls(job.result) };
+		}
 		const masked = download
 			? raw
 			: [

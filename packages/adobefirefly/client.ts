@@ -131,8 +131,13 @@ export async function makeAdobeFireflyRequest(
 		if (response.ok) return { status: response.status, body: data };
 		if (response.status === 401) invalidateAdobeToken(credential.token);
 		const retry = response.headers.get('retry-after');
+		const retryDate = retry ? Date.parse(retry) : NaN;
 		const retryAfter =
-			retry && /^\d+$/.test(retry) ? Number(retry) * 1000 : undefined;
+			retry && /^\d+$/.test(retry)
+				? Number(retry) * 1000
+				: Number.isFinite(retryDate)
+					? Math.max(0, retryDate - Date.now())
+					: undefined;
 		throw withoutRequestData(
 			new ApiError(
 				{
@@ -171,7 +176,9 @@ export function maskOutput(value: unknown, key = ''): unknown {
 			try {
 				const url = new URL(text);
 				return [...url.searchParams.keys()].some((name) =>
-					/^(?:x-amz-|x-goog-|signature$|access[_-]?key$|token$)/i.test(name),
+					/^(?:x-amz-|x-goog-|signature$|sig$|access[_-]?key$|token$)/i.test(
+						name,
+					),
 				)
 					? '[REDACTED]'
 					: text;
@@ -744,12 +751,17 @@ function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
 		return value.map((item) => scrubSent(item, sent, depth + 1));
 	}
 	if (typeof value === 'object' && value !== null) {
-		return Object.fromEntries(
-			Object.entries(value).map(([field, child]) => [
-				field,
-				field === 'loc' || scrubSent(child, sent, depth + 1),
-			]),
-		);
+		const fields: Record<string, unknown> = Object.create(null);
+		let renamed = 0;
+		for (const [field, child] of Object.entries(value)) {
+			const clean = scrubSent(field, sent, depth + 1);
+			const name =
+				clean === field
+					? field
+					: replacementKey(fields, value, () => renamed++);
+			fields[name] = scrubSent(child, sent, depth + 1);
+		}
+		return fields;
 	}
 	return value;
 }

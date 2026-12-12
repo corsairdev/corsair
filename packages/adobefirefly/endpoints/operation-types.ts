@@ -106,12 +106,10 @@ export type AdobeFireflyImageRefInput = {
 };
 
 /** The image source. Exactly one of `url` or `uploadId` must be provided in the request. */
-export type AdobeFireflyImageSourceInput = {
-	/** If this object represents a file in our S3 temp storage system, the ID for that file. */
-	uploadId?: string;
-	/** Pre-signed URL of the image from a supported domain. [See Allowed storage domains](https://github.com/your-repo/your-project/blob/main/src/pages/getting-started/usage-notes/index.md#allowed-storage-domains) for the current list. */
-	url?: string;
-};
+/** A composite source selects exactly one uploaded asset or URL. */
+export type AdobeFireflyImageSourceInput =
+	| { uploadId: string; url?: never }
+	| { url: string; uploadId?: never };
 
 export type AdobeFireflyInputImageV3Input = {
 	/** This is a deprecated property. Use <code>mask</code> instead. */

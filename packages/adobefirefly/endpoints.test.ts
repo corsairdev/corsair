@@ -1,6 +1,12 @@
 import assert from 'node:assert/strict';
 import { createCorsair } from 'corsair/core';
-import { ApiError } from 'corsair/http';
+import { ApiError, downloadPublicFile } from 'corsair/http';
+
+jest.mock('corsair/http', () => ({
+	...jest.requireActual('corsair/http'),
+	downloadPublicFile: jest.fn(),
+}));
+
 import { ADOBEFIREFLY_API_BASE, adobefireflyErrorMessage } from './client';
 import { adobefireflyEndpointsNested } from './endpoints/catalog';
 import {
@@ -414,4 +420,89 @@ it('masks digit-only API credentials and preserves an ordinary numeric value', a
 		message: 'AdobeFirefly 403: Rejected [REDACTED]',
 		body: { data: ['[REDACTED]', 250] },
 	});
+});
+
+it('supplies the required Image5 and video model headers', async () => {
+	reply(200, { jobId: 'image-1' });
+	await endpointFor('images.generateImage5')(ctx(), {
+		prompt: 'A scene',
+		aspectRatio: '16:9',
+	});
+	reply(202, { jobId: 'video-1' });
+	await endpointFor('videos.generate')(ctx(), { prompt: 'A moving scene' });
+	expect(calls.map((entry) => entry.headers['x-model-version'])).toEqual([
+		'image5',
+		'video1_standard',
+	]);
+});
+
+it('rejects reference images with a fixed ratio before contacting Adobe', async () => {
+	await expect(
+		endpointFor('images.generateImage5')(ctx(), {
+			prompt: 'A scene',
+			aspectRatio: '16:9',
+			referenceBlobs: [{ source: { uploadId: 'upload-1' } }],
+		}),
+	).rejects.toThrow(/automatic aspect ratio/);
+	expect(calls).toHaveLength(0);
+});
+
+it('validates composite source locators before contacting Adobe', async () => {
+	const background = {
+		image: { source: { uploadId: 'background-upload' } },
+		fillAreaMask: { source: { uploadId: 'mask-upload' } },
+	};
+	await expect(
+		endpointFor('images.preciseComposite')(ctx(), {
+			background,
+			object: { image: { source: {} } },
+		}),
+	).rejects.toThrow(/exactly one URL or upload ID/);
+	expect(calls).toHaveLength(0);
+});
+
+it('downloads an asset from the published video result shape', async () => {
+	const url = 'https://storage.example.test/video.mp4?sig=hidden';
+	const result = {
+		jobId: 'urn:ff:jobs:example',
+		status: 'succeeded',
+		result: { outputs: [{ video: { url }, seed: 1 }] },
+	};
+	reply(200, result);
+	jest.mocked(downloadPublicFile).mockResolvedValueOnce({
+		url,
+		bytes: new Uint8Array([1, 2, 3]),
+		contentType: 'video/mp4',
+		filename: 'sample.mp4',
+	} as Awaited<ReturnType<typeof downloadPublicFile>>);
+	await expect(
+		endpointFor('jobs.get')(ctx(), {
+			jobId: 'urn:ff:jobs:example',
+			download: true,
+		}),
+	).resolves.toEqual({
+		contentBase64: 'AQID',
+		contentType: 'video/mp4',
+		filename: 'sample.mp4',
+		byteLength: 3,
+	});
+	expect(jest.mocked(downloadPublicFile).mock.calls[0]?.[0]).toBe(url);
+	reply(200, result);
+	const summary = await endpointFor('jobs.get')(ctx(), {
+		jobId: 'urn:ff:jobs:example',
+	});
+	expect(JSON.stringify(summary)).not.toContain('sig=hidden');
+});
+
+it('masks keys containing an echoed API token from provider errors', async () => {
+	reply(403, {
+		message: 'Request rejected',
+		reason: 'policy',
+		nested: { [KEY]: 'echo', safe: 1 },
+	});
+	const error = await endpointFor('images.generate')(ctx(), {
+		prompt: 'A sample scene',
+	}).catch((value: unknown) => value);
+	expect(JSON.stringify(error)).not.toContain(KEY);
+	expect(error).toMatchObject({ body: { nested: { safe: 1 } } });
 });

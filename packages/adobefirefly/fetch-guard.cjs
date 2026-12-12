@@ -6,7 +6,8 @@ beforeEach(() => {
 	unexpectedFetch = undefined;
 	if (
 		basename(expect.getState().testPath) === 'api.test.ts' &&
-		process.env.ADOBEFIREFLY_API_KEY
+		process.env.ADOBEFIREFLY_CLIENT_ID &&
+		process.env.ADOBEFIREFLY_CLIENT_SECRET
 	) {
 		return;
 	}
