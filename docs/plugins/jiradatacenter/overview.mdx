@@ -1,0 +1,129 @@
+---
+title: "Jira Data Center plugin"
+sidebarTitle: "Overview"
+description: "Manage issues, comments, worklogs, and project metadata on your Jira Data Center instance."
+---
+
+Use **Jira Data Center** through Corsair: one client, typed API calls.
+
+Create a Jira personal access token and configure your HTTPS instance base URL with its context path, such as https://jira.example.com/jira. Jira Data Center 8.14 or later supports PATs. For Jira Cloud, see the [Jira plugin](/plugins/jira).
+
+**What you get:**
+
+- 33 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/jiradatacenter better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/jiradatacenter better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/jiradatacenter better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/jiradatacenter better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { jiradatacenter } from '@corsair-dev/jiradatacenter';
+
+export const corsair = createCorsair({
+	plugins: [
+		jiradatacenter(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+Auth methods depend on how you configure `jiradatacenter({ ... })` — check the plugin source `*PluginOptions` type.
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'jiradatacenter',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Find issues by JQL**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.jiradatacenter.api.issues.search({
+	jql: 'project = DEMO ORDER BY created DESC',
+	startAt: 0,
+	maxResults: 20,
+	fields: ['summary', 'status'],
+});
+```
+
+
+**Create a Jira issue**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.jiradatacenter.api.issues.create({
+	fields: {
+		project: { key: 'DEMO' },
+		issuetype: { name: 'Task' },
+		summary: 'Write sample release notes',
+		description: 'Draft the release notes.',
+	},
+});
+```
+
+
+See the full list on the [API](/plugins/jiradatacenter/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/jiradatacenter/api">
+    Every `jiradatacenter.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>
