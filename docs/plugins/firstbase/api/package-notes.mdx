@@ -1,0 +1,143 @@
+---
+title: "Firstbase API: Package Notes"
+sidebarTitle: "Package Notes"
+description: "Firstbase API reference for Package Notes: 1 `firstbase.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Firstbase API reference](/plugins/firstbase/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## update
+
+`packageNotes.update`
+
+Partially update a single note attached to a package. Modifiable fields: `note`, `active`. Setting `active=false` soft-deletes the note. The response includes the full package view plus its `notes` collection (upsert semantics surfaced via the refreshed `notes` array).
+
+**Risk:** `write`
+
+```ts
+await corsair.firstbase.api.packageNotes.update({ slug: 'equipment-package', noteId: '9c3efafb-101b-4279-a080-74d9ca231598', active: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `slug` | `string` | Yes | — |
+| `noteId` | `string` | Yes | — |
+| `note` | `string` | No | Package note text |
+| `active` | `boolean` | No | Set to false to deactivate the note. Must be a boolean if present; null is invalid. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier of the package |
+| `name` | `string \| null` | No | Display name of the package |
+| `automaticOrder` | `boolean \| null` | No | When true, assigning this package can trigger automatic equipment ordering |
+| `approvalRequired` | `boolean \| null` | No | When true, orders from this package require admin approval |
+| `requireJustification` | `boolean \| null` | No | When true, requesters must provide a justification when ordering |
+| `slug` | `string \| null` | No | URL-safe unique identifier for the package |
+| `active` | `boolean \| null` | No | Whether the package is active |
+| `skuIds` | `string[] \| null` | No | SKU UUIDs included in this package |
+| `assignedTo` | `object \| null` | No | People assigned to a package |
+| `notes` | `object[] \| null` | No | Instructions for the package (called notes in the API). |
+| `deliverySetting` | `string \| null` | No | Where package equipment should be delivered |
+| `defaultOfficeId` | `string \| null` | No | Default office UUID used when the delivery setting targets an office |
+| `regions` | `object[] \| null` | No | Regions stored on this package. Persisted in `package_region` rows and maintained when the package's SKU lines change — not derived at read time. |
+| `skuLines` | `object[] \| null` | No | Category SKU lines with per-SKU region scoping |
+| `rules` | `object[] \| null` | No | Category quantity rules for the package |
+| `bundleLines` | `object[] \| null` | No | Bundle references attached to this package |
+| `usedEquipmentPreferences` | `object[] \| null` | No | Used-equipment preferences per category |
+
+<AccordionGroup>
+<Accordion title="assignedTo full type">
+
+```text
+{
+  people?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="notes full type">
+
+```text
+{
+  id?: string | null,
+  note?: string | null,
+  active?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="regions full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  code?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="skuLines full type">
+
+```text
+{
+  skuId?: string | null,
+  vendorCode?: string | null,
+  vendorSku?: string | null,
+  regions?: {
+    id?: string | null,
+    name?: string | null,
+    code?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="rules full type">
+
+```text
+{
+  id?: string | null,
+  category_code?: string | null,
+  quantity?: number | null,
+  optional?: boolean | null,
+  allowed_product_ids?: string[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="bundleLines full type">
+
+```text
+{
+  productGroupId?: string | null,
+  friendlyId?: string | null,
+  name?: string | null,
+  sortOrder?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="usedEquipmentPreferences full type">
+
+```text
+{
+  categoryCode?: string | null,
+  preference?: string | null,
+  inStockOnly?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

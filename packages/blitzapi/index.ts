@@ -11,6 +11,10 @@ import type {
 	RequiredPluginEndpointMeta,
 } from 'corsair/core';
 import { AuthMissingError } from 'corsair/core';
+import {
+	createManagedPricingCredentialCache,
+	resolveManagedPricingApiKey,
+} from 'corsair/hub';
 import { tryGetStoredKey } from './client';
 import {
 	blitzapiEndpointSchemas,
@@ -25,7 +29,11 @@ import { errorHandlers } from './error-handlers';
 import { BlitzApiSchema } from './schema';
 
 export type BlitzApiPluginOptions = {
-	authType?: PickAuth<'api_key'>;
+	/**
+	 * `managed_pricing` runs searches and enrichment on Corsair's BlitzAPI key,
+	 * billed in Corsair credits by the records each call returns.
+	 */
+	authType?: PickAuth<'api_key' | 'managed_pricing'>;
 	/** BlitzAPI key from the vendor dashboard. */
 	key?: string;
 	hooks?: InternalBlitzApiPlugin['hooks'];
@@ -72,6 +80,8 @@ const blitzapiEndpointMeta =
 
 const defaultAuthType = 'api_key' as const;
 
+const blitzapiManagedPricingCache = createManagedPricingCredentialCache();
+
 export type BaseBlitzApiPlugin<T extends BlitzApiPluginOptions> = CorsairPlugin<
 	'blitzapi',
 	typeof BlitzApiSchema,
@@ -95,6 +105,11 @@ export function blitzapi<const T extends BlitzApiPluginOptions>(
 		...incomingOptions,
 		authType: incomingOptions.authType ?? defaultAuthType,
 	};
+	if (options.authType === 'managed_pricing' && options.key) {
+		throw new Error(
+			"blitzapi: `key` can't be used with authType 'managed_pricing', which runs on Corsair's BlitzAPI key. Drop `key`, or use authType 'api_key' to call BlitzAPI with your own key.",
+		);
+	}
 	return {
 		id: 'blitzapi',
 		schema: BlitzApiSchema,
@@ -131,6 +146,13 @@ export function blitzapi<const T extends BlitzApiPluginOptions>(
 				return '';
 			if ((ctx.tenantId ?? 'default') === 'default' && options.key)
 				return options.key;
+			if (ctx.authType === 'managed_pricing') {
+				return resolveManagedPricingApiKey(ctx, {
+					plugin: 'blitzapi',
+					cache: blitzapiManagedPricingCache,
+					operation: ctx.meteredOperationId,
+				});
+			}
 
 			// No key configured: AuthMissingError makes core ask the tenant to connect.
 			const storedKey = await tryGetStoredKey(() => ctx.keys?.get_api_key());
