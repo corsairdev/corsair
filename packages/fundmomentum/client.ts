@@ -93,7 +93,9 @@ export function baseUrlOf(
 			? ctx.options.baseUrl?.trim()
 			: undefined);
 	if (!configured) return FUNDMOMENTUM_API_BASE;
-	const url = new URL(configured);
+	const url = URL.parse(configured);
+	if (!url)
+		throw new Error('Fund Momentum baseUrl must be a valid HTTP or HTTPS URL');
 	if (
 		url.username ||
 		url.password ||
@@ -156,6 +158,11 @@ export async function makeFundmomentumRequest(
 ): Promise<unknown> {
 	if (!ctx.key && !options.allowMissingKey) {
 		throw new AuthMissingError('fundmomentum', 'api_key');
+	}
+	if (ctx.key && !/^[!-~]+$/.test(ctx.key)) {
+		throw new Error(
+			'Fund Momentum API key contains characters invalid in an HTTP header',
+		);
 	}
 	const base = baseUrlOf(
 		ctx,

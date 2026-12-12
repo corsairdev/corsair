@@ -475,3 +475,21 @@ it('drops a private credential echoed as an error property name', () => {
 		error: { message: 'Invalid callback' },
 	});
 });
+
+it('rejects invalid key characters before initializing HTTP headers', async () => {
+	const wire = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json({}));
+	await expect(
+		makeFundmomentumRequest(
+			{ key: 'mock-invalid\nsecond-line', options: {} },
+			{
+				method: 'GET',
+				path: '/_api/v1/usage',
+			},
+		),
+	).rejects.toThrow(
+		'Fund Momentum API key contains characters invalid in an HTTP header',
+	);
+	expect(wire).not.toHaveBeenCalled();
+});
