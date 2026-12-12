@@ -1,7 +1,9 @@
 import { createCorsair } from 'corsair/core';
+import { setFileSink } from 'corsair/http';
 import { createIntegrationAndAccount, createTestDatabase } from 'corsair/tests';
 import cases from './fixtures.json';
 import { orshot, orshotEndpointSchemas } from './index';
+import { cleanVendorOutput, errorRedactor } from './privacy';
 
 const key = 'unit-orshot-credential';
 const client = () => createCorsair({ plugins: [orshot({ key })] }).orshot;
@@ -115,7 +117,10 @@ it('reads a binary render as a file', async () => {
 	const result = await client().api.renders.create({
 		body: { templateId: 101, response: { type: 'binary', format: 'png' } },
 	});
-	expect(JSON.stringify(result)).toContain('image/png');
+	expect(result).toMatchObject({
+		contentType: 'image/png',
+		contentBase64: 'iVBORw==',
+	});
 });
 
 it('deletes a specified template, with no body and an empty success result', async () => {
@@ -221,4 +226,101 @@ it('uses the default option with database keys present and empty, then prefers s
 	} finally {
 		db.cleanup();
 	}
+});
+
+it('sends supported dimensions and custom template fields without rewriting them', async () => {
+	jest.mocked(fetch).mockResolvedValueOnce(
+		Response.json({
+			data: { content: 'https://storage.orshot.com/render.png' },
+		}),
+	);
+	const body = {
+		templateId: 101,
+		modifications: {
+			headline_custom: 'Spring launch',
+			subtitle_color: '#ffffff',
+		},
+		response: { type: 'url' as const, format: 'png', width: 1200, height: 630 },
+	};
+	await client().api.renders.create({ body });
+	expect(JSON.parse(String(getCall()[1]?.body))).toEqual(body);
+});
+
+it('pages through real message objects and forwards the send idempotency key', async () => {
+	const incoming = {
+		id: 901,
+		direction: 'in',
+		text: 'Question',
+		attachments: [],
+	};
+	const sent = { id: 902, direction: 'out', text: 'Response', attachments: [] };
+	jest
+		.mocked(fetch)
+		.mockResolvedValueOnce(
+			Response.json({ data: [incoming], nextCursor: 'message-next' }),
+		)
+		.mockResolvedValueOnce(Response.json({ data: [sent] }));
+	const api = client().api.messages;
+	await expect(
+		api.list({ id: '77', limit: 4, cursor: 'message-last' }),
+	).resolves.toEqual({ data: [incoming], nextCursor: 'message-next' });
+	const query = new URL(String(getCall()[0])).searchParams;
+	expect(Object.fromEntries(query)).toEqual({
+		cursor: 'message-last',
+		limit: '4',
+	});
+	await expect(
+		api.send({
+			id: '77',
+			'Idempotency-Key': 'retry-marker',
+			body: { text: 'Response' },
+		}),
+	).resolves.toEqual({ data: [sent] });
+	expect(new Headers(getCall()[1]?.headers).get('Idempotency-Key')).toBe(
+		'retry-marker',
+	);
+});
+
+it('hands large binary renders to the configured file sink', async () => {
+	const media = new Uint8Array(710_000).fill(7);
+	const sink = jest.fn(() => 'render-file');
+	setFileSink(() => sink);
+	try {
+		jest
+			.mocked(fetch)
+			.mockResolvedValueOnce(
+				new Response(media, { headers: { 'Content-Type': 'image/png' } }),
+			);
+		await expect(
+			client().api.renders.create({
+				body: { templateId: 101, response: { type: 'binary', format: 'png' } },
+			}),
+		).resolves.toMatchObject({
+			fileId: 'render-file',
+			byteLength: media.byteLength,
+		});
+		expect(sink).toHaveBeenCalledWith(
+			expect.objectContaining({ bytes: Buffer.from(media) }),
+		);
+	} finally {
+		setFileSink(() => undefined);
+	}
+});
+
+it('redacts numeric and punctuation credentials without rewriting binary data', () => {
+	const scrub = errorRedactor(['87654'], {
+		options: { PIN: 63214, password: '!?%', limit: 42 },
+	});
+	expect(scrub('87654 63214 !?% 42')).toBe(
+		'[REDACTED] [REDACTED] [REDACTED] 42',
+	);
+	expect(
+		cleanVendorOutput(
+			{
+				content: 'data:image/png;base64,AA+1234567890=',
+				signingSecret: 'secret',
+			},
+			[],
+		),
+	).toEqual({ content: 'data:image/png;base64,AA+1234567890=' });
 });

@@ -17,7 +17,7 @@ Read and answer direct messages on Instagram, Messenger, WhatsApp, TikTok and Te
 **Risk:** `read`
 
 ```ts
-await corsair.orshot.api.messages.list({ id: '1204' });
+await corsair.orshot.api.messages.list({ id: '1204', limit: 25 });
 ```
 
 **Input**
@@ -25,6 +25,8 @@ await corsair.orshot.api.messages.list({ id: '1204' });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `id` | `string` | Yes | — |
+| `limit` | `number` | No | — |
+| `cursor` | `string` | No | — |
 
 
 
@@ -37,23 +39,17 @@ await corsair.orshot.api.messages.list({ id: '1204' });
 {
   data?: {
     id?: number | null,
-    platform?: string | null,
-    accountId?: number | null,
-    participant?: {
+    direction?: string | null,
+    text?: string | null,
+    attachments?: any[] | null,
+    sender?: {
       id?: string | null,
       username?: string | null,
       name?: string | null,
       avatar?: string | null
     } | null,
-    preview?: string | null,
-    state?: string | null,
-    unreadCount?: number | null,
-    lastMessageAt?: string | null,
-    replyWindow?: {
-      open?: boolean | null,
-      endsAt?: string | null,
-      reason?: string | null
-    } | null
+    sentAt?: string | null,
+    sentBy?: any | null
   }[] | null,
   nextCursor?: any | null
 } | {
@@ -82,7 +78,7 @@ Read and answer direct messages on Instagram, Messenger, WhatsApp, TikTok and Te
 ```ts
 await corsair.orshot.api.messages.send({
 	id: '1204',
-	body: { text: 'Example' },
+	body: { text: 'Thanks for reaching out.' },
 });
 ```
 
@@ -91,6 +87,7 @@ await corsair.orshot.api.messages.send({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `id` | `string` | Yes | — |
+| `Idempotency-Key` | `string` | No | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -100,7 +97,7 @@ await corsair.orshot.api.messages.send({
 {
   text?: string,
   attachmentUrl?: string,
-  attachmentType?: string
+  attachmentType?: image | video | file
 }
 ```
 </Accordion>
@@ -117,25 +114,21 @@ await corsair.orshot.api.messages.send({
 {
   data?: {
     id?: number | null,
-    platform?: string | null,
-    accountId?: number | null,
-    participant?: {
-      id?: string | null,
-      username?: string | null,
-      name?: string | null,
-      avatar?: string | null
-    } | null,
-    preview?: string | null,
+    direction?: string | null,
+    text?: string | null,
+    attachments?: any[] | null,
+    sentAt?: string | null,
+    sentBy?: string | null
+  }[] | null,
+  conversation?: {
+    id?: number | null,
     state?: string | null,
-    unreadCount?: number | null,
-    lastMessageAt?: string | null,
     replyWindow?: {
       open?: boolean | null,
       endsAt?: string | null,
       reason?: string | null
     } | null
-  }[] | null,
-  nextCursor?: any | null
+  } | null
 } | {
   ok: true,
   status: number

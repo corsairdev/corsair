@@ -1,5 +1,5 @@
 import { setTimeout as delay } from 'node:timers/promises';
-import { ApiError, FILE_OUTPUT_MAX_BYTES, toFileOutput } from 'corsair/http';
+import { ApiError, toFileOutput } from 'corsair/http';
 import type { OrshotContext } from './index';
 import { cleanVendorOutput, errorRedactor } from './privacy';
 
@@ -99,7 +99,7 @@ export async function requestOrshot(ctx: OrshotContext, request: Request) {
 				const { value, done } = await reader.read();
 				if (done) break;
 				size += value.byteLength;
-				if (size > FILE_OUTPUT_MAX_BYTES) {
+				if (size > 25 * 1024 * 1024) {
 					await reader.cancel();
 					return {
 						status: response.status,
@@ -118,16 +118,27 @@ export async function requestOrshot(ctx: OrshotContext, request: Request) {
 		} catch {
 			return {
 				status: response.status,
-				value: {
-					message:
-						'Orshot completed the render. The response file could not be read.',
-				},
+				value: undefined,
+				bodyUnavailable: true,
 			};
 		} finally {
 			reader.releaseLock();
 		}
 	}
-	const raw = await response.text().catch(() => '');
+	let raw: string;
+	try {
+		raw = await response.text();
+	} catch {
+		if (response.ok && method !== 'GET') {
+			return {
+				status: response.status,
+				value: undefined,
+				bodyUnavailable: true,
+			};
+		}
+		if (response.ok) throw new Error('Orshot response body could not be read.');
+		raw = '';
+	}
 	let data: unknown;
 	if (raw.trim()) {
 		try {
@@ -140,7 +151,9 @@ export async function requestOrshot(ctx: OrshotContext, request: Request) {
 		return { status: response.status, value: cleanVendorOutput(data, [key]) };
 	const scrub = errorRedactor([key], values);
 	const text = (v: unknown) =>
-		typeof v === 'string' ? scrub(v.slice(0, 4096)) : undefined;
+		typeof v === 'string' || typeof v === 'number'
+			? scrub(String(v)).slice(0, 4096)
+			: undefined;
 	const info = record(data);
 	const error = record(info.error);
 	const bodyErrors = Array.isArray(info.errors) ? info.errors : [];

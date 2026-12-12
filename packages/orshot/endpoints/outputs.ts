@@ -3036,6 +3036,88 @@ export const output86 = z.looseObject({
 export const output87 = z.looseObject({
 	data: z
 		.looseObject({
+			open: z.number().nullish(),
+			byKind: z
+				.looseObject({
+					comment: z.number().nullish(),
+					mention: z.number().nullish(),
+					review: z.number().nullish(),
+				})
+				.nullish(),
+			byAccount: z
+				.array(
+					z.looseObject({
+						accountId: z.number().nullish(),
+						platform: z.string().nullish(),
+						open: z.number().nullish(),
+					}),
+				)
+				.nullish(),
+		})
+		.nullish(),
+});
+export const output88 = z.looseObject({
+	data: z
+		.looseObject({
+			id: z.number().nullish(),
+			kind: z.string().nullish(),
+			platform: z.string().nullish(),
+			accountId: z.number().nullish(),
+			text: z.string().nullish(),
+			author: z
+				.looseObject({
+					id: z.string().nullish(),
+					username: z.string().nullish(),
+					name: z.string().nullish(),
+					avatar: z.string().nullish(),
+				})
+				.nullish(),
+			isOwn: z.boolean().nullish(),
+			rating: z.unknown().nullish(),
+			permalink: z.string().nullish(),
+			state: z.string().nullish(),
+			liked: z.boolean().nullish(),
+			postId: z.number().nullish(),
+			providerPostId: z.string().nullish(),
+			parentId: z.unknown().nullish(),
+			createdAt: z.string().nullish(),
+			answeredAt: z.unknown().nullish(),
+			can: z
+				.looseObject({
+					reply: z.boolean().nullish(),
+					attach: z.boolean().nullish(),
+					privateReply: z.boolean().nullish(),
+					hide: z.boolean().nullish(),
+					like: z.boolean().nullish(),
+					delete: z.boolean().nullish(),
+				})
+				.nullish(),
+		})
+		.nullish(),
+});
+export const output89 = z.looseObject({ success: z.boolean().nullish() });
+export const output90 = z.looseObject({
+	data: z
+		.looseObject({
+			id: z.number().nullish(),
+			state: z.string().nullish(),
+			answeredAt: z.string().nullish(),
+			'...': z.string().nullish(),
+		})
+		.nullish(),
+	reply: z
+		.looseObject({
+			id: z.number().nullish(),
+			isOwn: z.boolean().nullish(),
+			parentId: z.string().nullish(),
+			text: z.string().nullish(),
+			'...': z.string().nullish(),
+		})
+		.nullish(),
+});
+export const output91 = z.looseObject({
+	data: z
+		.looseObject({
 			id: z.string().nullish(),
 			object: z.string().nullish(),
 			status: z.string().nullish(),
@@ -3050,7 +3132,7 @@ export const output87 = z.looseObject({
 		})
 		.nullish(),
 });
-export const output88 = z.looseObject({
+export const output92 = z.looseObject({
 	data: z
 		.looseObject({
 			id: z.string().nullish(),
@@ -3082,7 +3164,7 @@ export const output88 = z.looseObject({
 		})
 		.nullish(),
 });
-export const output89 = z.looseObject({
+export const output93 = z.looseObject({
 	data: z
 		.array(
 			z.looseObject({
@@ -3113,10 +3195,88 @@ export const output89 = z.looseObject({
 		.nullish(),
 	nextCursor: z.unknown().nullish(),
 });
-export const output90 = z.looseObject({
+export const output94 = z.looseObject({
+	data: z
+		.looseObject({
+			id: z.number().nullish(),
+			platform: z.string().nullish(),
+			accountId: z.number().nullish(),
+			participant: z
+				.looseObject({
+					id: z.string().nullish(),
+					username: z.string().nullish(),
+					name: z.string().nullish(),
+					avatar: z.string().nullish(),
+				})
+				.nullish(),
+			preview: z.string().nullish(),
+			state: z.string().nullish(),
+			unreadCount: z.number().nullish(),
+			lastMessageAt: z.string().nullish(),
+			replyWindow: z
+				.looseObject({
+					open: z.boolean().nullish(),
+					endsAt: z.string().nullish(),
+					reason: z.string().nullish(),
+				})
+				.nullish(),
+		})
+		.nullish(),
+});
+export const output95 = z.looseObject({
+	data: z
+		.array(
+			z.looseObject({
+				id: z.number().nullish(),
+				direction: z.string().nullish(),
+				text: z.string().nullish(),
+				attachments: z.array(z.unknown()).nullish(),
+				sender: z
+					.looseObject({
+						id: z.string().nullish(),
+						username: z.string().nullish(),
+						name: z.string().nullish(),
+						avatar: z.string().nullish(),
+					})
+					.nullish(),
+				sentAt: z.string().nullish(),
+				sentBy: z.unknown().nullish(),
+			}),
+		)
+		.nullish(),
+	nextCursor: z.unknown().nullish(),
+});
+export const output96 = z.looseObject({
+	data: z
+		.array(
+			z.looseObject({
+				id: z.number().nullish(),
+				direction: z.string().nullish(),
+				text: z.string().nullish(),
+				attachments: z.array(z.unknown()).nullish(),
+				sentAt: z.string().nullish(),
+				sentBy: z.string().nullish(),
+			}),
+		)
+		.nullish(),
+	conversation: z
+		.looseObject({
+			id: z.number().nullish(),
+			state: z.string().nullish(),
+			replyWindow: z
+				.looseObject({
+					open: z.boolean().nullish(),
+					endsAt: z.string().nullish(),
+					reason: z.string().nullish(),
+				})
+				.nullish(),
+		})
+		.nullish(),
+});
+export const output97 = z.looseObject({
 	data: z.looseObject({ success: z.boolean().nullish() }).nullish(),
 });
-export const output91 = z.looseObject({
+export const output98 = z.looseObject({
 	data: z
 		.looseObject({
 			id: z.number().nullish(),
@@ -3147,7 +3307,7 @@ export const output91 = z.looseObject({
 		})
 		.nullish(),
 });
-export const output92 = z.looseObject({
+export const output99 = z.looseObject({
 	data: z
 		.looseObject({
 			post: z
@@ -3188,7 +3348,7 @@ export const output92 = z.looseObject({
 		})
 		.nullish(),
 });
-export const output93 = z.looseObject({
+export const output100 = z.looseObject({
 	data: z
 		.looseObject({
 			post: z
@@ -3216,7 +3376,7 @@ export const output93 = z.looseObject({
 		})
 		.nullish(),
 });
-export const output94 = z.looseObject({
+export const output101 = z.looseObject({
 	data: z
 		.array(
 			z.looseObject({
@@ -3252,7 +3412,7 @@ export const output94 = z.looseObject({
 		})
 		.nullish(),
 });
-export const output95 = z.looseObject({
+export const output102 = z.looseObject({
 	data: z
 		.looseObject({
 			post_id: z.number().nullish(),
@@ -3273,7 +3433,7 @@ export const output95 = z.looseObject({
 		})
 		.nullish(),
 });
-export const output96 = z.looseObject({
+export const output103 = z.looseObject({
 	success: z.boolean().nullish(),
 	template: z
 		.looseObject({
@@ -3285,7 +3445,7 @@ export const output96 = z.looseObject({
 		})
 		.nullish(),
 });
-export const output97 = z.looseObject({
+export const output104 = z.looseObject({
 	id: z.number().nullish(),
 	created_at: z.string().nullish(),
 	workspace_id: z.number().nullish(),
@@ -3325,7 +3485,7 @@ export const output97 = z.looseObject({
 		)
 		.nullish(),
 });
-export const output98 = z.looseObject({
+export const output105 = z.looseObject({
 	data: z
 		.array(
 			z.looseObject({
@@ -3378,18 +3538,17 @@ export const output98 = z.looseObject({
 		})
 		.nullish(),
 });
-export const output99 = z.looseObject({
+export const output106 = z.looseObject({
 	success: z.boolean().nullish(),
 	template_id: z.number().nullish(),
 	folder_id: z.number().nullish(),
 });
-export const output100 = z.looseObject({ success: z.boolean().nullish() });
-export const output101 = z.looseObject({
+export const output107 = z.looseObject({
 	folder: z
 		.looseObject({ id: z.number().nullish(), name: z.string().nullish() })
 		.nullish(),
 });
-export const output102 = z.looseObject({
+export const output108 = z.looseObject({
 	folders: z
 		.array(
 			z.looseObject({
@@ -3402,7 +3561,7 @@ export const output102 = z.looseObject({
 		)
 		.nullish(),
 });
-export const output103 = z.looseObject({
+export const output109 = z.looseObject({
 	folder: z
 		.looseObject({
 			id: z.number().nullish(),
@@ -3412,7 +3571,7 @@ export const output103 = z.looseObject({
 		})
 		.nullish(),
 });
-export const output104 = z.looseObject({
+export const output110 = z.looseObject({
 	enabled: z.boolean().nullish(),
 	allow_duplication: z.boolean().nullish(),
 	share_url: z.string().nullish(),
@@ -3423,7 +3582,7 @@ export const output104 = z.looseObject({
 		.nullish(),
 	created_at: z.string().nullish(),
 });
-export const output105 = z.looseObject({
+export const output111 = z.looseObject({
 	success: z.boolean().nullish(),
 	version: z
 		.looseObject({
@@ -3438,7 +3597,7 @@ export const output105 = z.looseObject({
 		})
 		.nullish(),
 });
-export const output106 = z.looseObject({
+export const output112 = z.looseObject({
 	template_id: z.number().nullish(),
 	total: z.number().nullish(),
 	named: z.number().nullish(),
@@ -3489,11 +3648,11 @@ export const output106 = z.looseObject({
 		)
 		.nullish(),
 });
-export const output107 = z.looseObject({
+export const output113 = z.looseObject({
 	success: z.boolean().nullish(),
 	id: z.number().nullish(),
 });
-export const output108 = z.looseObject({
+export const output114 = z.looseObject({
 	version: z
 		.looseObject({
 			id: z.number().nullish(),
@@ -3523,7 +3682,7 @@ export const output108 = z.looseObject({
 		})
 		.nullish(),
 });
-export const output109 = z.looseObject({
+export const output115 = z.looseObject({
 	success: z.boolean().nullish(),
 	version: z
 		.looseObject({
@@ -3535,7 +3694,7 @@ export const output109 = z.looseObject({
 		})
 		.nullish(),
 });
-export const output110 = z.looseObject({
+export const output116 = z.looseObject({
 	success: z.boolean().nullish(),
 	template: z
 		.looseObject({
@@ -3554,7 +3713,7 @@ export const output110 = z.looseObject({
 		})
 		.nullish(),
 });
-export const output111 = z.looseObject({
+export const output117 = z.looseObject({
 	success: z.boolean().nullish(),
 	template: z
 		.looseObject({
@@ -3582,7 +3741,7 @@ export const output111 = z.looseObject({
 		})
 		.nullish(),
 });
-export const output112 = z.looseObject({
+export const output118 = z.looseObject({
 	workflow: z
 		.looseObject({
 			id: z.number().nullish(),
@@ -3620,7 +3779,7 @@ export const output112 = z.looseObject({
 		.nullish(),
 	warnings: z.array(z.unknown()).nullish(),
 });
-export const output113 = z.looseObject({
+export const output119 = z.looseObject({
 	workflows: z
 		.array(
 			z.looseObject({
@@ -3645,8 +3804,8 @@ export const output113 = z.looseObject({
 		)
 		.nullish(),
 });
-export const output114 = z.looseObject({ ok: z.boolean().nullish() });
-export const output115 = z.looseObject({
+export const output120 = z.looseObject({ ok: z.boolean().nullish() });
+export const output121 = z.looseObject({
 	workflow: z
 		.looseObject({
 			id: z.number().nullish(),
@@ -3692,7 +3851,7 @@ export const output115 = z.looseObject({
 		.nullish(),
 	compatibility: z.array(z.unknown()).nullish(),
 });
-export const output116 = z.looseObject({
+export const output122 = z.looseObject({
 	workflow: z
 		.looseObject({
 			id: z.number().nullish(),
@@ -3704,7 +3863,7 @@ export const output116 = z.looseObject({
 		.nullish(),
 	warnings: z.array(z.unknown()).nullish(),
 });
-export const output117 = z.looseObject({
+export const output123 = z.looseObject({
 	run: z
 		.looseObject({
 			id: z.number().nullish(),
@@ -3742,11 +3901,11 @@ export const output117 = z.looseObject({
 		)
 		.nullish(),
 });
-export const output118 = z.looseObject({
+export const output124 = z.looseObject({
 	runId: z.number().nullish(),
 	status: z.string().nullish(),
 });
-export const output119 = z.looseObject({
+export const output125 = z.looseObject({
 	runs: z
 		.array(
 			z.looseObject({
@@ -3767,14 +3926,14 @@ export const output119 = z.looseObject({
 		)
 		.nullish(),
 });
-export const output120 = z.looseObject({
+export const output126 = z.looseObject({
 	enabled: z.boolean().nullish(),
 	slug: z.string().nullish(),
 	includeTemplate: z.boolean().nullish(),
 	url: z.string().nullish(),
 	embed_url: z.string().nullish(),
 });
-export const output121 = z.looseObject({
+export const output127 = z.looseObject({
 	data: z
 		.looseObject({
 			id: z.number().nullish(),
@@ -3787,7 +3946,7 @@ export const output121 = z.looseObject({
 		})
 		.nullish(),
 });
-export const output122 = z.looseObject({
+export const output128 = z.looseObject({
 	data: z
 		.looseObject({
 			updated: z.array(z.string()).nullish(),
@@ -3797,7 +3956,7 @@ export const output122 = z.looseObject({
 		})
 		.nullish(),
 });
-export const output123 = z.looseObject({
+export const output129 = z.looseObject({
 	data: z
 		.array(
 			z.looseObject({
@@ -3832,7 +3991,7 @@ export const output123 = z.looseObject({
 		})
 		.nullish(),
 });
-export const output124 = z.looseObject({
+export const output130 = z.looseObject({
 	data: z
 		.array(
 			z.looseObject({
@@ -3845,7 +4004,7 @@ export const output124 = z.looseObject({
 		)
 		.nullish(),
 });
-export const output125 = z.looseObject({
+export const output131 = z.looseObject({
 	data: z
 		.looseObject({
 			id: z.string().nullish(),
@@ -3856,7 +4015,7 @@ export const output125 = z.looseObject({
 		})
 		.nullish(),
 });
-export const output126 = z.looseObject({
+export const output132 = z.looseObject({
 	data: z.array(z.unknown()).nullish(),
 	next_cursor: z.unknown().nullish(),
 });
