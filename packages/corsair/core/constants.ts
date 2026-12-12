@@ -706,6 +706,7 @@ export const BaseProviders = [
 	'kickbox',
 	'kintone',
 	'kit',
+	'kittai',
 	'klaviyo',
 	'klazify',
 	'kling',
@@ -2104,6 +2105,7 @@ export const ProviderDisplayNames = {
 	kickbox: 'Kickbox',
 	kintone: 'Kintone',
 	kit: 'Kit',
+	kittai: 'Kitt AI',
 	klaviyo: 'Klaviyo',
 	klazify: 'Klazify',
 	kling: 'Kling',
@@ -3509,6 +3511,7 @@ export type AllProviders =
 	| 'kickbox'
 	| 'kintone'
 	| 'kit'
+	| 'kittai'
 	| 'klaviyo'
 	| 'klazify'
 	| 'kling'
