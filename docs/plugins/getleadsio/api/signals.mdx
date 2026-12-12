@@ -1,0 +1,760 @@
+---
+title: "GetLeads.io API: Signals"
+sidebarTitle: "Signals"
+description: "GetLeads.io API reference for Signals: 10 `getleadsio.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [GetLeads.io API reference](/plugins/getleadsio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createKeyword
+
+`signals.createKeyword`
+
+Finds posts mentioning the keyword twice a week. By default, review and select posts manually. A relevance rule automatically queues eligible matches and takes precedence over auto_scrape. Posts are scraped once they are 3 days old. Matches already older give their first leads within about an hour, newer ones 3 days after they are published.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.getleadsio.api.signals.createKeyword({ keyword: 'cold email' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `keyword` | `string` | Yes | — |
+| `auto_scrape` | `boolean` | No | — |
+| `posted_within` | `24h \| week \| month` | No | — |
+| `relevance_check` | `string` | No | — |
+| `labels` | `string[]` | No | — |
+| `webhook_url` | `string` | No | A public https URL that receives this signal's new leads once an hour. Left out, the account's default webhook is used (PUT /api/v1/signals/webhook). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `signal` | `object \| null` | No | — |
+| `created` | `boolean \| null` | No | — |
+| `first_check` | `object \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="signal full type">
+
+```text
+{
+  signal_id?: string | null,
+  labels?: string[] | null,
+  active?: boolean | null,
+  created_at?: string | null,
+  last_checked_at?: string | null | null,
+  next_check_at?: string | null | null,
+  last_check_error?: string | null | null,
+  webhook_url?: string | null | null,
+  paused_reason?: string | null | null,
+  type?: string | null,
+  profile_url?: string | null,
+  display_name?: string | null | null,
+  tracked_from?: string | null,
+  backfill?: boolean | null
+} | {
+  signal_id?: string | null,
+  labels?: string[] | null,
+  active?: boolean | null,
+  created_at?: string | null,
+  last_checked_at?: string | null | null,
+  next_check_at?: string | null | null,
+  last_check_error?: string | null | null,
+  webhook_url?: string | null | null,
+  paused_reason?: string | null | null,
+  type?: string | null,
+  keyword?: string | null,
+  posted_within?: string | null,
+  relevance_check?: string | null | null,
+  auto_scrape?: boolean | null,
+  mode?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="first_check full type">
+
+```text
+{
+  posts_found?: number | null,
+  posts_listed?: number | null,
+  posts_queued?: number | null,
+  posts_rejected?: number | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createProfile
+
+`signals.createProfile`
+
+Watches one personal LinkedIn profile. Its new posts are found twice a week and the people who like or comment become leads. Optional backfill includes up to ten recent posts. Posts are scraped once they are 3 days old. With backfill, the first leads arrive within about an hour; without it, none until the person next posts, then 3 days.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.getleadsio.api.signals.createProfile({ linkedin_profile_url: 'https://www.linkedin.com/in/sam-example/' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `linkedin_profile_url` | `string` | Yes | — |
+| `backfill` | `boolean` | No | — |
+| `labels` | `string[]` | No | — |
+| `webhook_url` | `string` | No | A public https URL that receives this signal's new leads once an hour. Left out, the account's default webhook is used (PUT /api/v1/signals/webhook). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `signal` | `object \| null` | No | — |
+| `created` | `boolean \| null` | No | — |
+| `first_check` | `object \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="signal full type">
+
+```text
+{
+  signal_id?: string | null,
+  labels?: string[] | null,
+  active?: boolean | null,
+  created_at?: string | null,
+  last_checked_at?: string | null | null,
+  next_check_at?: string | null | null,
+  last_check_error?: string | null | null,
+  webhook_url?: string | null | null,
+  paused_reason?: string | null | null,
+  type?: string | null,
+  profile_url?: string | null,
+  display_name?: string | null | null,
+  tracked_from?: string | null,
+  backfill?: boolean | null
+} | {
+  signal_id?: string | null,
+  labels?: string[] | null,
+  active?: boolean | null,
+  created_at?: string | null,
+  last_checked_at?: string | null | null,
+  next_check_at?: string | null | null,
+  last_check_error?: string | null | null,
+  webhook_url?: string | null | null,
+  paused_reason?: string | null | null,
+  type?: string | null,
+  keyword?: string | null,
+  posted_within?: string | null,
+  relevance_check?: string | null | null,
+  auto_scrape?: boolean | null,
+  mode?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="first_check full type">
+
+```text
+{
+  posts_found?: number | null,
+  posts_listed?: number | null,
+  posts_queued?: number | null,
+  posts_rejected?: number | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`signals.delete`
+
+Posts not yet scraped come off the queue. Leads it found are kept and still listed by its ID.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.getleadsio.api.signals.delete({ id: 'kw_0123456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `posts_unqueued` | `number \| null` | No | — |
+
+
+
+---
+
+## get
+
+`signals.get`
+
+Get one signal for the authenticated GetLeads account.
+
+**Risk:** `read`
+
+```ts
+await corsair.getleadsio.api.signals.get({ id: 'kw_0123456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `signal` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="signal full type">
+
+```text
+{
+  signal_id?: string | null,
+  labels?: string[] | null,
+  active?: boolean | null,
+  created_at?: string | null,
+  last_checked_at?: string | null | null,
+  next_check_at?: string | null | null,
+  last_check_error?: string | null | null,
+  webhook_url?: string | null | null,
+  paused_reason?: string | null | null,
+  type?: string | null,
+  profile_url?: string | null,
+  display_name?: string | null | null,
+  tracked_from?: string | null,
+  backfill?: boolean | null
+} | {
+  signal_id?: string | null,
+  labels?: string[] | null,
+  active?: boolean | null,
+  created_at?: string | null,
+  last_checked_at?: string | null | null,
+  next_check_at?: string | null | null,
+  last_check_error?: string | null | null,
+  webhook_url?: string | null | null,
+  paused_reason?: string | null | null,
+  type?: string | null,
+  keyword?: string | null,
+  posted_within?: string | null,
+  relevance_check?: string | null | null,
+  auto_scrape?: boolean | null,
+  mode?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getWebhook
+
+`signals.getWebhook`
+
+The webhook that receives, once an hour, the new leads of every signal without its own webhook_url, and of posts scraped by link. Each call is one signal's new leads, as SignalWebhookCall. The response masks configured destinations and preserves null when cleared.
+
+**Risk:** `read`
+
+```ts
+await corsair.getleadsio.api.signals.getWebhook({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `webhook_url` | `string \| null \| null` | No | The configured webhook is masked. Null indicates there is no configured webhook. |
+
+
+
+---
+
+## list
+
+`signals.list`
+
+One signal per tracked LinkedIn profile or keyword, oldest first. Filter by type, by label (matched ignoring case) or by active. Unlimited includes engagement leads with no per-lead charge under fair use. Trial and 10k plans use plan credits. See plan_terms.credits_per_lead for the rate.
+
+**Risk:** `read`
+
+```ts
+await corsair.getleadsio.api.signals.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `profile_engagement \| keyword_engagement` | No | — |
+| `label` | `string` | No | — |
+| `active` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `signals` | `object[] \| null` | No | — |
+| `limits` | `object \| null` | No | The most signals of each type the account can have. |
+| `plan_terms` | `object \| null` | No | What engagement costs this account. Unlimited is included under fair use; trial and 10k plans pay credits_per_lead plan credits for each new lead and can have max_signals_per_type signals of each type. When the credits run out or the plan ends, signals are not checked and posts are not scraped until the account can pay again. The free trial gets trial_max_leads leads in all; then its signals stop until a plan is chosen. |
+| `trial_leads` | `object \| null` | No | On the free trial only. Its engagement leads in all, used and remaining. |
+| `signals_paused` | `object \| null` | No | Present while the account's signals are paused because it cannot pay for leads, whatever each signal's own active switch says. code credits_exhausted covers running out of credits and a plan that has ended; trial_lead_limit means the free trial's engagement leads are used up. Show message to the user. |
+
+<AccordionGroup>
+<Accordion title="signals full type">
+
+```text
+(
+  {
+    signal_id?: string | null,
+    labels?: string[] | null,
+    active?: boolean | null,
+    created_at?: string | null,
+    last_checked_at?: string | null | null,
+    next_check_at?: string | null | null,
+    last_check_error?: string | null | null,
+    webhook_url?: string | null | null,
+    paused_reason?: string | null | null,
+    type?: string | null,
+    profile_url?: string | null,
+    display_name?: string | null | null,
+    tracked_from?: string | null,
+    backfill?: boolean | null
+  } | {
+    signal_id?: string | null,
+    labels?: string[] | null,
+    active?: boolean | null,
+    created_at?: string | null,
+    last_checked_at?: string | null | null,
+    next_check_at?: string | null | null,
+    last_check_error?: string | null | null,
+    webhook_url?: string | null | null,
+    paused_reason?: string | null | null,
+    type?: string | null,
+    keyword?: string | null,
+    posted_within?: string | null,
+    relevance_check?: string | null | null,
+    auto_scrape?: boolean | null,
+    mode?: string | null
+  }
+)[] | null
+```
+</Accordion>
+
+<Accordion title="limits full type">
+
+```text
+{
+  profile_engagement?: number | null,
+  keyword_engagement?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="plan_terms full type">
+
+```text
+{
+  billing?: string | null,
+  credits_per_lead?: number | null,
+  max_signals_per_type?: number | null | null,
+  trial_max_leads?: number | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="trial_leads full type">
+
+```text
+{
+  limit?: number | null,
+  used?: number | null,
+  remaining?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="signals_paused full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listLeads
+
+`signals.listLeads`
+
+Each lead belongs to one signal. Filter by signal_id, by type, or by label (the labels a lead was delivered with, or the signals carrying it now). With no filter, every lead is listed, including legacy monitoring leads and posts scraped by link. A filtered page can be short or empty with a next_cursor; keep paging until next_cursor is null. Each person's details are under contact, and each post's text and author are listed once under posts, keyed by postUrl. A new signal's list can be empty at first, since posts are scraped once they are 3 days old; posts already older give leads within about an hour.
+
+**Risk:** `read`
+
+```ts
+await corsair.getleadsio.api.signals.listLeads({ signal_id: 'kw_0123456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `signal_id` | `string` | No | — |
+| `label` | `string` | No | — |
+| `type` | `profile_engagement \| keyword_engagement` | No | — |
+| `limit` | `number` | No | — |
+| `cursor` | `string` | No | — |
+| `full_post_text` | `boolean` | No | Give each post's whole text under posts. Default false, the first 300 characters. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `leads` | `object[] \| null` | No | — |
+| `posts` | `object \| null` | No | Each post the page's leads came from, keyed by postUrl. |
+| `next_cursor` | `string \| null \| null` | No | — |
+| `fair_use_limit` | `object \| null` | No | — |
+| `trial_leads` | `object \| null` | No | On the free trial only. Its engagement leads in all, used and remaining. |
+| `signals_paused` | `object \| null` | No | Present while the account's signals are paused because it cannot pay for leads, whatever each signal's own active switch says. code credits_exhausted covers running out of credits and a plan that has ended; trial_lead_limit means the free trial's engagement leads are used up. Show message to the user. |
+
+<AccordionGroup>
+<Accordion title="leads full type">
+
+```text
+{
+  leadId?: string | null,
+  capturedAt?: string | null,
+  exportedAt?: string | null | null,
+  engagerLinkedinUrl?: string | null | null,
+  engagerFullName?: string | null | null,
+  engagerFirstName?: string | null | null,
+  engagerLastName?: string | null | null,
+  engagerHeadline?: string | null | null,
+  engagementType?: string | null,
+  reactionType?: string | null | null,
+  commentText?: string | null | null,
+  engagementDate?: string | null | null,
+  postUrl?: string | null,
+  sourcedBy?: string | null | null,
+  source?: string | null | null,
+  anonymised?: boolean | null,
+  signalId?: string | null | null,
+  signalType?: string | null | null,
+  signalLabels?: string[] | null,
+  contact?: Record<string, string> | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="posts full type">
+
+```text
+Record<string, {
+  text?: string | null | null,
+  author_name?: string | null | null,
+  author_linkedin_url?: string | null | null,
+  posted_at?: string | null | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="fair_use_limit full type">
+
+```text
+{
+  code?: string | null,
+  limit?: string | null,
+  resets_at?: string | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="trial_leads full type">
+
+```text
+{
+  limit?: number | null,
+  used?: number | null,
+  remaining?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="signals_paused full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setWebhook
+
+`signals.setWebhook`
+
+A public https URL, or null to clear it. Leads already waiting are sent to the new one.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.getleadsio.api.signals.setWebhook({ webhook_url: 'https://hooks.example.com/getleads' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_url` | `string \| null` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `webhook_url` | `string \| null \| null` | No | The configured webhook is masked. Null indicates there is no configured webhook. |
+
+
+
+---
+
+## update
+
+`signals.update`
+
+labels replaces the whole list; send [] to clear it. A signal that is off is not checked. Switched back on, it keeps its schedule, checked at once only if a check fell due while it was off. Switching on a signal paused because its webhook kept failing clears that and sends the leads waiting for it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.getleadsio.api.signals.update({ id: 'kw_0123456789abcdef', active: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `active` | `boolean` | No | — |
+| `labels` | `string[]` | No | — |
+| `webhook_url` | `string \| null` | No | A public https URL for this signal's new leads; null or "" goes back to the account's default webhook. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `signal` | `object \| null` | No | — |
+| `rejudged` | `object \| null` | No | Present when a relevance_check was sent and the signal's found posts were judged with it. |
+
+<AccordionGroup>
+<Accordion title="signal full type">
+
+```text
+{
+  signal_id?: string | null,
+  labels?: string[] | null,
+  active?: boolean | null,
+  created_at?: string | null,
+  last_checked_at?: string | null | null,
+  next_check_at?: string | null | null,
+  last_check_error?: string | null | null,
+  webhook_url?: string | null | null,
+  paused_reason?: string | null | null,
+  type?: string | null,
+  profile_url?: string | null,
+  display_name?: string | null | null,
+  tracked_from?: string | null,
+  backfill?: boolean | null
+} | {
+  signal_id?: string | null,
+  labels?: string[] | null,
+  active?: boolean | null,
+  created_at?: string | null,
+  last_checked_at?: string | null | null,
+  next_check_at?: string | null | null,
+  last_check_error?: string | null | null,
+  webhook_url?: string | null | null,
+  paused_reason?: string | null | null,
+  type?: string | null,
+  keyword?: string | null,
+  posted_within?: string | null,
+  relevance_check?: string | null | null,
+  auto_scrape?: boolean | null,
+  mode?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="rejudged full type">
+
+```text
+{
+  posts_judged?: number | null,
+  posts_queued?: number | null,
+  posts_rejected?: number | null,
+  posts_remaining?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateKeyword
+
+`signals.updateKeyword`
+
+Labels and on/off are changed with PATCH /api/v1/signals/&#123;id&#125;. A relevance_check is tried at once on the posts this signal already found and did not queue (up to 100, newest first), while the signal is on and the account can pay; those that now pass are queued, and rejudged gives the counts. Posts already judged with the same sentence are skipped; if rejudged.posts_remaining is above 0, send it again to finish them. Other changes apply from the next search.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.getleadsio.api.signals.updateKeyword({ id: 'kw_0123456789abcdef', relevance_check: 'The post discusses cold email.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `auto_scrape` | `boolean` | No | — |
+| `posted_within` | `24h \| week \| month` | No | — |
+| `relevance_check` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `signal` | `object \| null` | No | — |
+| `rejudged` | `object \| null` | No | Present when a relevance_check was sent and the signal's found posts were judged with it. |
+
+<AccordionGroup>
+<Accordion title="signal full type">
+
+```text
+{
+  signal_id?: string | null,
+  labels?: string[] | null,
+  active?: boolean | null,
+  created_at?: string | null,
+  last_checked_at?: string | null | null,
+  next_check_at?: string | null | null,
+  last_check_error?: string | null | null,
+  webhook_url?: string | null | null,
+  paused_reason?: string | null | null,
+  type?: string | null,
+  profile_url?: string | null,
+  display_name?: string | null | null,
+  tracked_from?: string | null,
+  backfill?: boolean | null
+} | {
+  signal_id?: string | null,
+  labels?: string[] | null,
+  active?: boolean | null,
+  created_at?: string | null,
+  last_checked_at?: string | null | null,
+  next_check_at?: string | null | null,
+  last_check_error?: string | null | null,
+  webhook_url?: string | null | null,
+  paused_reason?: string | null | null,
+  type?: string | null,
+  keyword?: string | null,
+  posted_within?: string | null,
+  relevance_check?: string | null | null,
+  auto_scrape?: boolean | null,
+  mode?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="rejudged full type">
+
+```text
+{
+  posts_judged?: number | null,
+  posts_queued?: number | null,
+  posts_rejected?: number | null,
+  posts_remaining?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
