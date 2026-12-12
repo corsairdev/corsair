@@ -4,7 +4,12 @@ import { requestHeymarket } from '../client';
 import type { HeymarketContext } from '../index';
 
 type Verb = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
-type Options = { query?: readonly string[]; body?: true; read: boolean };
+type Options = {
+	query?: readonly string[];
+	body?: true;
+	read: boolean;
+	countText?: true;
+};
 const ack = z.object({
 	ok: z.literal(true),
 	status: z.number(),
@@ -59,6 +64,7 @@ export function define<S extends z.ZodRawShape, O extends z.ZodType>(
 			body: options.body ? sent.body : undefined,
 			sent,
 			read: options.read,
+			countText: options.countText,
 		});
 		const checked = output.safeParse(answer.value);
 		if (answer.value !== undefined && checked.success) return checked.data;

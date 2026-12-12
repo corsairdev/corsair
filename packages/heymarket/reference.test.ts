@@ -18,15 +18,17 @@ const auth = () =>
 it.each(Object.entries(fixtures.routes))(
 	'uses the published route and body for %s',
 	async (name, fixture) => {
-		const [group, operation] = name.split('.');
-		const bound = api() as unknown as Record<
-			string,
-			Record<string, (input: unknown) => Promise<unknown>>
-		>;
-		const call = bound[group!]?.[operation!];
-		expect(call).toBeDefined();
+		const [groupName, operation] = name.split('.');
+		// Provider fixtures name heterogeneous operations. Check the operation at
+		// runtime and pass fixture JSON through the endpoint input validation.
+		const group: unknown = Reflect.get(api(), groupName ?? '');
+		if (!group || typeof group !== 'object')
+			throw new Error(`Unknown Heymarket fixture group: ${groupName}`);
+		const call: unknown = Reflect.get(group, operation ?? '');
+		if (typeof call !== 'function')
+			throw new Error(`Unknown Heymarket fixture operation: ${name}`);
 		jest.mocked(fetch).mockResolvedValueOnce(Response.json(fixture.response));
-		expect(await call!(fixture.args)).toEqual(fixture.response);
+		expect(await call(fixture.args)).toEqual(fixture.response);
 		const [url, options] = jest.mocked(fetch).mock.lastCall!;
 		const expected = new URL(fixture.path, 'https://api.heymarket.com');
 		for (const [field, value] of Object.entries(fixture.query))
@@ -39,6 +41,20 @@ it.each(Object.entries(fixtures.routes))(
 		else expect(options?.body).toBeUndefined();
 	},
 );
+
+it('returns count strings for bare numeric responses, including zero', async () => {
+	const client = api();
+	jest
+		.mocked(fetch)
+		.mockResolvedValueOnce(new Response('0'))
+		.mockResolvedValueOnce(new Response('36'))
+		.mockResolvedValueOnce(new Response('9007199254740993'));
+	await expect(client.contacts.count({ body: {} })).resolves.toBe('0');
+	await expect(client.conversations.count({ body: {} })).resolves.toBe('36');
+	await expect(client.messages.count({ body: {} })).resolves.toBe(
+		'9007199254740993',
+	);
+});
 
 it.each(
 	fixtures.examples.map(([name, response]) => ({

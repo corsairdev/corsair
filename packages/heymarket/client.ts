@@ -32,6 +32,7 @@ function bearer(key: string, secretId: string | undefined) {
 }
 
 function record(value: unknown) {
+	// Vendor error bodies may be scalar, arrays, or nested objects.
 	return value && typeof value === 'object' && !Array.isArray(value)
 		? (value as Record<string, unknown>)
 		: {};
@@ -54,6 +55,7 @@ type HeymarketRequest = {
 	body: unknown;
 	sent: Record<string, unknown>;
 	read: boolean;
+	countText?: true;
 };
 
 export async function requestHeymarket(
@@ -102,7 +104,12 @@ export async function requestHeymarket(
 	let data: unknown;
 	if (raw?.trim()) {
 		try {
-			data = JSON.parse(raw);
+			const text = raw.trim();
+			// The count contract returns a string, even when the body contains bare digits.
+			data =
+				response.ok && request.countText && /^\d+$/.test(text)
+					? text
+					: JSON.parse(raw);
 		} catch {
 			data = response.ok ? scrub(raw) : raw;
 		}

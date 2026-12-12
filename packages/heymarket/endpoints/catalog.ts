@@ -4,6 +4,8 @@ import { z } from 'zod';
 import { define } from './define';
 import { filterSet } from './filter';
 
+const countOutput = z.string().regex(/^\d+$/);
+
 const operations = {
 	'inboxes.list': define(
 		'GET',
@@ -502,8 +504,8 @@ const operations = {
 				parent_id: z.int().optional(),
 			}),
 		},
-		z.string(),
-		{ body: true, read: true },
+		countOutput,
+		{ body: true, read: true, countText: true },
 	),
 	'contactStatus.get': define(
 		'POST',
@@ -835,8 +837,8 @@ const operations = {
 				parent_id: z.int().optional(),
 			}),
 		},
-		z.string(),
-		{ body: true, read: true },
+		countOutput,
+		{ body: true, read: true, countText: true },
 	),
 	'conversations.markRead': define(
 		'POST',
@@ -1132,8 +1134,8 @@ const operations = {
 				order: z.enum(['created_at', 'updated_at']).optional(),
 			}),
 		},
-		z.string(),
-		{ body: true, read: true },
+		countOutput,
+		{ body: true, read: true, countText: true },
 	),
 	'messages.send': define(
 		'POST',
