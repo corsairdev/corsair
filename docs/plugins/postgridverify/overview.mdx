@@ -1,0 +1,133 @@
+---
+title: "PostGrid Verify plugin"
+sidebarTitle: "Overview"
+description: "Verify, standardize and complete addresses with PostGrid Verify."
+---
+
+Use **PostGrid Verify** through Corsair: one client, typed API calls.
+
+Connect a PostGrid address verification API key. US and Canadian verification uses the standard API. International verification uses a separate route. Lookups consume the configured plan allowance, and geocoding can cost extra. Bulk CSV uploads are billable and may require separately enabled features.
+
+**What you get:**
+
+- 16 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/postgridverify better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/postgridverify better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/postgridverify better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/postgridverify better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { postgridverify } from '@corsair-dev/postgridverify';
+
+export const corsair = createCorsair({
+	plugins: [
+		postgridverify(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Store the PostGrid Verify API key before the first call: `pnpm corsair setup --plugin=postgridverify --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+```ts
+postgridverify()
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'postgridverify',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Read verification lookup usage**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.postgridverify.api.usage.get({});
+```
+
+
+**Submit an address verification CSV**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.postgridverify.api.bulkLists.upload({
+	name: 'Sample address list',
+	mappings: { line1: 'FullAddress' },
+	file: { base64: 'RnVsbEFkZHJlc3MKMTIzIEV4YW1wbGUgQXZlCg==', filename: 'addresses.csv' },
+});
+```
+
+
+See the full list on the [API](/plugins/postgridverify/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/postgridverify/api">
+    Every `postgridverify.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>
