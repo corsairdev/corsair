@@ -595,6 +595,7 @@ export const BaseProviders = [
 	'inkbox',
 	'insightoai',
 	'instabox',
+	'instacart',
 	'instagram',
 	'instantly',
 	'intercom',
@@ -1882,6 +1883,7 @@ export const ProviderDisplayNames = {
 	inkbox: 'Inkbox',
 	insightoai: 'Insighto.ai',
 	instabox: 'InstaBox',
+	instacart: 'Instacart',
 	instagram: 'Instagram',
 	instantly: 'Instantly',
 	intercom: 'Intercom',
@@ -3176,6 +3178,7 @@ export type AllProviders =
 	| 'inkbox'
 	| 'insightoai'
 	| 'instabox'
+	| 'instacart'
 	| 'instagram'
 	| 'instantly'
 	| 'intercom'
