@@ -410,3 +410,19 @@ it('masks short customer names without removing the reason', () => {
 		),
 	).toBe('Row for [REDACTED] [REDACTED] is missing an email.');
 });
+
+it('rejects selected accounts without storage and contexts without a selection flag', async () => {
+	const provider = outbounddev({authType:'api_key',key});
+	const build = jest.spyOn(provider, 'keyBuilder');
+	const client = createCorsair({plugins:[provider], multiAccount:true,multiTenancy:true});
+	const selected = client.withTenant('default', { accounts: {outbounddev: 'secondary'}, connectLinks:false }).outbounddev;
+	const fetcher = jest.spyOn(globalThis,'fetch').mockResolvedValue(Response.json({}));
+	await expect(selected.api.me.get({})).rejects.toBeInstanceOf(AuthMissingError);
+	expect(fetcher).not.toHaveBeenCalled();
+	const context = build.mock.calls[0]?.[0];
+	if (!context) throw new Error('Missing selection context');
+	const {hasExplicitAccount, ...legacy} = context;
+	expect(hasExplicitAccount).toBe(true);
+	await expect(provider.keyBuilder!(legacy, 'endpoint')).rejects.toBeInstanceOf(AuthMissingError);
+
+});
