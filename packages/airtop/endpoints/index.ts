@@ -205,12 +205,11 @@ const wait = {
 			'complete',
 			'noWait',
 		])
-		.transform((value) =>
-			value === 'domcontentloaded' ? ('domContentLoaded' as const) : value,
-		)
 		.optional(),
 	waitUntilTimeoutSeconds: z.number().positive().max(120).optional(),
 };
+const normalizeWaitUntil = (value: z.output<typeof wait.waitUntil>) =>
+	value === 'domcontentloaded' ? 'domContentLoaded' : value;
 const webTimeout = (seconds?: number) =>
 	Math.ceil((seconds ?? 60) * 1000) + 15_000;
 const extractionTimeout = (seconds?: number) =>
@@ -322,7 +321,7 @@ const operations = {
 			body: {
 				url: input.url,
 				screenResolution: input.screenResolution,
-				waitUntil: input.waitUntil,
+				waitUntil: normalizeWaitUntil(input.waitUntil),
 				waitUntilTimeoutSeconds: input.waitUntilTimeoutSeconds,
 			},
 			timeoutMs: webTimeout(input.waitUntilTimeoutSeconds),
@@ -338,7 +337,10 @@ const operations = {
 			method: 'POST',
 			path: windowPath(input),
 			errorPath: '/v1/sessions/:session/windows/:window',
-			body: windowBody(input),
+			body: windowBody({
+				...input,
+				waitUntil: normalizeWaitUntil(input.waitUntil),
+			}),
 			timeoutMs: webTimeout(input.waitUntilTimeoutSeconds),
 		}),
 	),

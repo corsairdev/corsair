@@ -159,14 +159,22 @@ describe('Airtop HTTP API', () => {
 	});
 });
 
-it('normalizes the quick-start spelling of the window wait condition to the SDK wire value', async () => {
+it('normalizes the quick-start spelling of the window wait condition to the SDK wire value for create and navigate', async () => {
 	const sessionId = '6aac6f73-bd89-4a76-ab32-5a6c422e8b0b';
 	const windowId = '0334da2a-91b0-42c5-6156-76a5eba87430';
 	const fetcher = jest
 		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json({ data: { windowId }, meta: {} }))
 		.mockResolvedValueOnce(
 			Response.json({ data: { success: true }, meta: {} }),
 		);
+	await expect(
+		api().windows.create({
+			sessionId,
+			url: 'https://example.com/',
+			waitUntil: 'domcontentloaded',
+		}),
+	).resolves.toHaveProperty('data.windowId', windowId);
 	await expect(
 		api().windows.navigate({
 			sessionId,
@@ -175,10 +183,11 @@ it('normalizes the quick-start spelling of the window wait condition to the SDK 
 			waitUntil: 'domcontentloaded',
 		}),
 	).resolves.toHaveProperty('data.success', true);
-	expect(JSON.parse(String(fetcher.mock.calls[0]?.[1]?.body))).toHaveProperty(
-		'waitUntil',
-		'domContentLoaded',
-	);
+	expect(
+		fetcher.mock.calls.map(
+			([, request]) => JSON.parse(String(request?.body)).waitUntil,
+		),
+	).toEqual(['domContentLoaded', 'domContentLoaded']);
 });
 
 it('keeps the echoed customer hostname redacted while retaining a vendor support address', async () => {
