@@ -224,8 +224,8 @@ describe('perplexityai on managed pricing', () => {
 				error: {
 					message:
 						'You exceeded your current quota for key pplx-hub-minted-key; email api@perplexity.ai',
-					type: 'insufficient_quota',
-					code: 429,
+					type: 'insufficient_quota for pplx-hub-minted-key',
+					code: '429 pplx-hub-minted-key',
 				},
 			},
 		});
@@ -242,6 +242,7 @@ describe('perplexityai on managed pricing', () => {
 			expect(message).toMatch(/quota/);
 			expect(message).not.toContain('pplx-hub-minted-key');
 			expect(message).not.toContain('api@perplexity.ai');
+			expect(JSON.stringify(error)).not.toContain('pplx-hub-minted-key');
 			expect(net.toProvider()).toHaveLength(1);
 			expect(net.outcomes()[0]?.body).toEqual(
 				expect.objectContaining({ outcome: 'failed' }),

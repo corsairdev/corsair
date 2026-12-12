@@ -190,12 +190,12 @@ function withoutRequestData(error: ApiError, key: string): ApiError {
 	// Read from the full reason before it is shortened, so a quota notice past
 	// the cut still stops the retry.
 	const spentQuota = reportsSpentQuota(parsed);
-	const message = parsed.message
-		? scrub(parsed.message, key).slice(0, 300)
-		: undefined;
-	const reason = [message, parsed.code ?? parsed.type]
-		.filter(Boolean)
-		.join(' ');
+	const clean = (field?: string) =>
+		field ? scrub(field, key).slice(0, 300) : undefined;
+	const message = clean(parsed.message);
+	const type = clean(parsed.type);
+	const code = clean(parsed.code);
+	const reason = [message, code ?? type].filter(Boolean).join(' ');
 	return new ApiError(
 		{
 			method: error.request.method,
@@ -205,15 +205,15 @@ function withoutRequestData(error: ApiError, key: string): ApiError {
 			url: error.url.split('?')[0] ?? '',
 			ok: false,
 			status: error.status,
-			statusText: error.statusText,
+			statusText: clean(error.statusText) ?? '',
 			body:
-				spentQuota || message || parsed.type || parsed.code
+				spentQuota || message || type || code
 					? {
 							error: {
 								...(spentQuota ? { spent_quota: true } : {}),
 								...(message ? { message } : {}),
-								...(parsed.type ? { type: parsed.type } : {}),
-								...(parsed.code ? { code: parsed.code } : {}),
+								...(type ? { type } : {}),
+								...(code ? { code } : {}),
 							},
 						}
 					: undefined,
