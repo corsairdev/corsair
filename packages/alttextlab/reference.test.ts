@@ -257,14 +257,12 @@ it('redacts the complete submitted text before rewriting URLs', () => {
 
 it('returns caller custom contact data while stripping credential fields', async () => {
 	const customFields = { email: 'test@example.com', phone: '+12025550125' };
-	jest
-		.mocked(fetch)
-		.mockResolvedValueOnce(
-			Response.json({
-				...response,
-				customFields: { ...customFields, apiKey: 'placeholder-only' },
-			}),
-		);
+	jest.mocked(fetch).mockResolvedValueOnce(
+		Response.json({
+			...response,
+			customFields: { ...customFields, apiKey: 'placeholder-only' },
+		}),
+	);
 	await expect(
 		api().altText.generate({ body: { ...body, customFields } }),
 	).resolves.toMatchObject({ customFields });
