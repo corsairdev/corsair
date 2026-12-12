@@ -84,8 +84,12 @@ export function baseUrlOf(ctx: HevyCallContext, stored?: string): string {
 			? ctx.options.baseUrl?.trim()
 			: undefined);
 	if (!configured) return HEVY_API_BASE;
-	const url = URL.parse(configured);
-	if (!url) throw new Error('Hevy baseUrl must be a valid HTTP or HTTPS URL');
+	let url: URL;
+	try {
+		url = new URL(configured);
+	} catch {
+		throw new Error('Hevy baseUrl must be a valid HTTP or HTTPS URL');
+	}
 	if (
 		url.username ||
 		url.password ||
