@@ -55,6 +55,26 @@ describe('findymail key builder', () => {
 		expect(mockResolveManaged).not.toHaveBeenCalled();
 	});
 
+	it('never falls back to FINDYMAIL_API_KEY on managed pricing, even with no ctx.authType', async () => {
+		const previous = process.env.FINDYMAIL_API_KEY;
+		process.env.FINDYMAIL_API_KEY = 'env-key';
+		try {
+			// Without a database core leaves ctx.authType unset.
+			const ctx = { ...keyContext('api_key'), authType: undefined };
+			await expect(
+				findymail({ authType: 'managed_pricing' }).keyBuilder?.(
+					// The fake context is not a full KeyBuilderContext.
+					ctx as never,
+					'endpoint',
+				),
+			).resolves.toBe('fm-metered-key');
+		} finally {
+			if (previous === undefined)
+				Reflect.deleteProperty(process.env, 'FINDYMAIL_API_KEY');
+			else process.env.FINDYMAIL_API_KEY = previous;
+		}
+	});
+
 	it('gives webhooks no key: the plugin has none', async () => {
 		const ctx = keyContext('managed_pricing');
 		await expect(

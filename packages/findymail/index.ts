@@ -438,7 +438,14 @@ export function findymail<const T extends FindymailPluginOptions>(
 		pluginWebhookMatcher: () => false,
 		errorHandlers: { ...specificHandlers, DEFAULT },
 		keyBuilder: async (ctx: FindymailKeyBuilderContext, source) => {
-			if (source === 'endpoint' && ctx.authType === 'managed_pricing') {
+			// The configured auth type too: without a database core leaves
+			// ctx.authType unset, and a managed call must never fall through to
+			// the FINDYMAIL_API_KEY fallback below.
+			if (
+				source === 'endpoint' &&
+				(ctx.authType === 'managed_pricing' ||
+					options.authType === 'managed_pricing')
+			) {
 				return resolveManagedPricingApiKey(ctx, {
 					plugin: 'findymail',
 					cache: findymailManagedPricingCache,
