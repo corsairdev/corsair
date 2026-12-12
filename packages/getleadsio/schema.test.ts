@@ -135,6 +135,20 @@ describe('schemas', () => {
 });
 
 describe('risk levels (R8)', () => {
+	it('distinguishes a wallet debit from a follower quote', () => {
+		expect(getleadsioEndpointMeta['followers.placeOrder'].riskLevel).toBe(
+			'destructive',
+		);
+		expect(getleadsioEndpointMeta['followers.quote'].riskLevel).toBe('read');
+	});
+
+	it('requires approval for per-company search results but allows a free count', () => {
+		expect(getleadsioEndpointMeta['companies.search'].riskLevel).toBe(
+			'destructive',
+		);
+		expect(getleadsioEndpointMeta['companies.count'].riskLevel).toBe('read');
+	});
+
 	it('marks every DELETE destructive', () => {
 		const wrong = getleadsioOperations
 			.filter((o) => o.method === 'DELETE')
