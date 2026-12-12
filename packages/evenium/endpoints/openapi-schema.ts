@@ -17,7 +17,7 @@ function isRecord(value: unknown): value is OpenApiDocument {
  * `request` keeps the published contract for what a caller sends: required
  * fields, closed enums, patterns and numeric limits. Request objects reject unknown fields.
  *
- * `response` parses what Evenium sends: every field is optional and nullable,
+ * `response` parses what Evenium sends: fields are optional and nullable unless explicitly required,
  * enums are open and unknown fields pass through, so a field the provider adds
  * or leaves empty doesn't fail a read. Types the spec declares (string, number,
  * array, object) are still checked.
@@ -171,6 +171,23 @@ function mergeAllOf(members: unknown[]): OpenApiDocument | undefined {
 const building = new Set<string>();
 
 // `unknown` is necessary because schema conversion starts with untrusted provider JSON.
+const dateTime = z.iso.datetime({ offset: true, local: true });
+const eveniumDateTime = z.string().refine(
+	(text) => {
+		const dateAndOffset = /^(\d{4}-\d{2}-\d{2})(Z|[+-]\d{2}:\d{2})$/.exec(text);
+		if (dateAndOffset)
+			return dateTime.safeParse(
+				`${dateAndOffset[1]}T00:00:00${dateAndOffset[2]}`,
+			).success;
+		const dateAndMinute = /^(\d{4}-\d{2}-\d{2})-(\d{2}:\d{2})$/.exec(text);
+		if (dateAndMinute)
+			return dateTime.safeParse(`${dateAndMinute[1]}T${dateAndMinute[2]}:00`)
+				.success;
+		return dateTime.safeParse(text).success;
+	},
+	{ message: 'Invalid Evenium date or timestamp' },
+);
+
 function schemaFromOpenApi(
 	value: unknown,
 	mode: SchemaMode,
@@ -273,8 +290,7 @@ function schemaFromOpenApi(
 		let stringSchema: z.ZodType<string> = z.string();
 		if (strict) {
 			if (value.format === 'date') stringSchema = z.iso.date();
-			if (value.format === 'date-time')
-				stringSchema = z.iso.datetime({ offset: true, local: true });
+			if (value.format === 'date-time') stringSchema = eveniumDateTime;
 			if (value.format === 'uuid') stringSchema = z.uuid();
 			if (value.format === 'email') stringSchema = z.email();
 			if (value.format === 'uri') stringSchema = z.url();
@@ -371,12 +387,11 @@ function schemaFromOpenApi(
 				if (strict && isRecord(property) && property.readOnly === true)
 					continue;
 				const propertySchema = schemaFromOpenApi(property, mode, cache);
-				shape[name] =
-					strict && required.includes(name)
-						? propertySchema
-						: strict
-							? propertySchema.optional()
-							: propertySchema.nullish();
+				shape[name] = required.includes(name)
+					? propertySchema
+					: strict
+						? propertySchema.optional()
+						: propertySchema.nullish();
 			}
 			// Unknown keys are kept (see SchemaMode), except in a request object the
 			// spec closes with `additionalProperties: false`.
@@ -468,14 +483,6 @@ const accepted = z.strictObject({
 	body: z.unknown().optional(),
 });
 
-function asAcceptedEnvelope(output: EveniumOpenApiSchema) {
-	return (
-		isRecord(output.properties) &&
-		Object.hasOwn(output.properties, 'ok') &&
-		Object.hasOwn(output.properties, 'status')
-	);
-}
-
 function buildOutputSchema(operation: EveniumOperationDefinition): z.ZodType {
 	if (operation.response === 'empty')
 		return z.strictObject({
@@ -483,14 +490,8 @@ function buildOutputSchema(operation: EveniumOperationDefinition): z.ZodType {
 			status: z.number().int(),
 			body: z.unknown().optional(),
 		});
-	const schema = schemaFromOpenApi(
-		operation.output,
-		'response',
-		definitionCache,
-	);
-	return operation.output && asAcceptedEnvelope(operation.output)
-		? accepted
-		: z.union([accepted, schema]);
+	if (operation.emptyOk) return z.union([accepted, z.json()]);
+	return schemaFromOpenApi(operation.output, 'response', definitionCache);
 }
 
 export function getEveniumOutputSchema(id: string): z.ZodType {

@@ -6,7 +6,7 @@ import { getEveniumOutputSchema } from './endpoints/openapi-schema';
 import type { EveniumContext, EveniumOperationId } from './index';
 import { createEveniumOperation, evenium } from './index';
 import type { Echo } from './privacy';
-import { collectEcho, scrubText } from './privacy';
+import { collectEcho, maskOutput, scrubText } from './privacy';
 import examples from './response-examples.json';
 import fixtures from './wire-fixtures.json';
 
@@ -107,8 +107,8 @@ it('uses the stored credential and uses the default option when storage is empty
 		});
 		const fetch = jest
 			.spyOn(globalThis, 'fetch')
-			.mockResolvedValueOnce(response())
-			.mockResolvedValueOnce(response());
+			.mockResolvedValueOnce(response({ event: [] }))
+			.mockResolvedValueOnce(response({ event: [] }));
 		await corsair.evenium.api.events.list({});
 		await corsair.evenium.keys.issue_new_dek();
 		await corsair.evenium.keys.set_api_key('stored-evenium-connection');
@@ -233,8 +233,8 @@ it('uses the default organizer host option independently of the stored key and h
 		});
 		const fetch = jest
 			.spyOn(globalThis, 'fetch')
-			.mockResolvedValueOnce(response())
-			.mockResolvedValueOnce(response());
+			.mockResolvedValueOnce(response({ event: [] }))
+			.mockResolvedValueOnce(response({ event: [] }));
 		const defaults = corsair.withTenant('default').evenium;
 		await defaults.keys.issue_new_dek();
 		await defaults.keys.set_api_key('mock-default-api-key');
@@ -256,4 +256,70 @@ it('uses the default organizer host option independently of the stored key and h
 	} finally {
 		db.cleanup();
 	}
+});
+
+it('masks numeric and punctuation-only credentials while retaining unrelated values', () => {
+	const echoes: Echo[] = [];
+	collectEcho(862451, {}, 'PIN', echoes);
+	collectEcho('--..', {}, 'password', echoes);
+	expect(
+		scrubText('Invalid PIN 862451 and --.. with 130000 remaining', echoes),
+	).toBe('Invalid PIN [REDACTED] and [REDACTED] with 130000 remaining');
+	expect(maskOutput({ diagnostic: 862451, count: 130000 }, '862451')).toEqual({
+		diagnostic: '[REDACTED]',
+		count: 130000,
+	});
+	expect(scrubText('x'.repeat(80_000) + ' private@example.com', echoes)).toBe(
+		'[REDACTED]',
+	);
+});
+
+it.each([
+	'2010-01-01Z',
+	'2010-02-14+01:00',
+	'2010-05-10-00:05',
+	'2010-01-01T00:00:00Z',
+])('sends the documented %s date filter unchanged', async (since) => {
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(response({ contacts: [] }));
+	await createEveniumOperation('contacts.list')(ctx, { since });
+	expect(
+		new URL(String(fetch.mock.calls[0]?.[0])).searchParams.get('since'),
+	).toBe(since);
+});
+
+it.each([null, { ok: true, status: 200 }])(
+	'rejects invalid hotel response %p',
+	async (body) => {
+		jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(response(body));
+		await expect(
+			createEveniumOperation('hotels.list')(ctx, { eventId: '12458' }),
+		).rejects.toThrow('Evenium hotels.list response did not match');
+	},
+);
+
+it('rejects a successful contact-create HTTP status without contact data', async () => {
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(response({ unexpected: true }));
+	await expect(
+		createEveniumOperation('contacts.create')(ctx, { firstName: 'Sam' }),
+	).rejects.toThrow('Evenium contacts.create response did not match');
+});
+
+it('reports a failed provider response stream during a write', async () => {
+	const stream = new ReadableStream({
+		start(controller) {
+			controller.error(new Error('stream interrupted'));
+		},
+	});
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(new Response(stream));
+	await expect(
+		createEveniumOperation('guests.update')(ctx, {
+			eventId: '12458',
+			contactId: '147135',
+			firstName: 'Sam',
+		}),
+	).rejects.toThrow('Could not read Evenium guests.update response');
 });

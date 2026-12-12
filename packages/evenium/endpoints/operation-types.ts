@@ -384,226 +384,190 @@ export type EveniumOperationInputs = {
 };
 
 export type EveniumOperationOutputs = {
-	'accommodations.listByCustomId':
-		| Array<{
-				roomId?: number | null;
-				checkinDate?: string | null;
-				checkoutDate?: string | null;
-				status?: string | null;
-		  }>
-		| { ok: true; status: number; body?: unknown };
-	'accommodations.listForGuest':
-		| Array<{
-				roomId?: number | null;
-				checkinDate?: string | null;
-				checkoutDate?: string | null;
-				status?: string | null;
-		  }>
-		| { ok: true; status: number; body?: unknown };
-	'contacts.create':
-		| {
-				contacts?: {
-					id?: (string | number) | null;
-					customId?: string | null;
-					firstName?: string | null;
-					lastName?: string | null;
-					email?: string | null;
-					company?: string | null;
-					fields?: Array<{
-						name?: string | null;
-						value?: string | null;
-					}> | null;
-				} | null;
-		  }
-		| { ok: true; status: number; body?: unknown };
+	'accommodations.listByCustomId': Array<{
+		roomId?: number | null;
+		checkinDate?: string | null;
+		checkoutDate?: string | null;
+		status?: string | null;
+	}>;
+	'accommodations.listForGuest': Array<{
+		roomId?: number | null;
+		checkinDate?: string | null;
+		checkoutDate?: string | null;
+		status?: string | null;
+	}>;
+	'contacts.create': {
+		contacts: {
+			id?: (string | number) | null;
+			customId?: string | null;
+			firstName?: string | null;
+			lastName?: string | null;
+			email?: string | null;
+			company?: string | null;
+			fields?: Array<{
+				name?: string | null;
+				value?: string | null;
+			}> | null;
+		};
+	};
 	'contacts.delete': {
 		/** Evenium accepted the call; it answered with no body. */
 		success: true;
 		status: number;
 		body?: unknown;
 	};
-	'contacts.get':
-		| {
-				id?: (string | number) | null;
-				customId?: string | null;
-				firstName?: string | null;
-				lastName?: string | null;
-				email?: string | null;
-				company?: string | null;
-				fields?: Array<{
-					name?: string | null;
-					value?: string | null;
-				}> | null;
-		  }
-		| { ok: true; status: number; body?: unknown };
-	'contacts.getByCustomId':
-		| {
-				id?: (string | number) | null;
-				customId?: string | null;
-				firstName?: string | null;
-				lastName?: string | null;
-				email?: string | null;
-				company?: string | null;
-				fields?: Array<{
-					name?: string | null;
-					value?: string | null;
-				}> | null;
-		  }
-		| { ok: true; status: number; body?: unknown };
-	'contacts.importMany':
-		| {
-				processed?: (string | number) | null;
-				created?: (string | number) | null;
-				messages?: Array<{
-					status?: string | null;
-					details?: string | null;
-				}> | null;
-		  }
-		| { ok: true; status: number; body?: unknown };
-	'contacts.list':
-		| {
-				nbrResults?: (string | number) | null;
-				maxResults?: (string | number) | null;
-				firstResult?: (string | number) | null;
-				first?: (string | number) | null;
-				next?: (string | number) | null;
-				more?: (boolean | string) | null;
-				contacts?: Array<{
-					id?: (string | number) | null;
-					customId?: string | null;
-					firstName?: string | null;
-					lastName?: string | null;
-					email?: string | null;
-					company?: string | null;
-					fields?: Array<{
-						name?: string | null;
-						value?: string | null;
-					}> | null;
-				}> | null;
-		  }
-		| { ok: true; status: number; body?: unknown };
-	'contacts.listEvents':
-		| Array<{
-				id?: (string | number) | null;
-				title?: string | null;
-				startDate?: string | null;
-				endDate?: string | null;
-				status?: string | null;
-		  }>
-		| { ok: true; status: number; body?: unknown };
-	'contacts.listEventsByCustomId':
-		| Array<{
-				id?: (string | number) | null;
-				title?: string | null;
-				startDate?: string | null;
-				endDate?: string | null;
-				status?: string | null;
-		  }>
-		| { ok: true; status: number; body?: unknown };
+	'contacts.get': {
+		id?: (string | number) | null;
+		customId?: string | null;
+		firstName?: string | null;
+		lastName?: string | null;
+		email?: string | null;
+		company?: string | null;
+		fields?: Array<{
+			name?: string | null;
+			value?: string | null;
+		}> | null;
+	};
+	'contacts.getByCustomId': {
+		id?: (string | number) | null;
+		customId?: string | null;
+		firstName?: string | null;
+		lastName?: string | null;
+		email?: string | null;
+		company?: string | null;
+		fields?: Array<{
+			name?: string | null;
+			value?: string | null;
+		}> | null;
+	};
+	'contacts.importMany': {
+		processed: string | number;
+		created?: (string | number) | null;
+		messages?: Array<{
+			status?: string | null;
+			details?: string | null;
+		}> | null;
+	};
+	'contacts.list': {
+		nbrResults?: (string | number) | null;
+		maxResults?: (string | number) | null;
+		firstResult?: (string | number) | null;
+		first?: (string | number) | null;
+		next?: (string | number) | null;
+		more?: (boolean | string) | null;
+		contacts?: Array<{
+			id?: (string | number) | null;
+			customId?: string | null;
+			firstName?: string | null;
+			lastName?: string | null;
+			email?: string | null;
+			company?: string | null;
+			fields?: Array<{
+				name?: string | null;
+				value?: string | null;
+			}> | null;
+		}> | null;
+	};
+	'contacts.listEvents': Array<{
+		id?: (string | number) | null;
+		title?: string | null;
+		startDate?: string | null;
+		endDate?: string | null;
+		status?: string | null;
+	}>;
+	'contacts.listEventsByCustomId': Array<{
+		id?: (string | number) | null;
+		title?: string | null;
+		startDate?: string | null;
+		endDate?: string | null;
+		status?: string | null;
+	}>;
 	'contacts.update':
 		| EveniumJsonValue
 		| { ok: true; status: number; body?: unknown };
-	'events.create':
-		| {
-				id?: (string | number) | null;
-				title?: string | null;
-				startDate?: string | null;
-				endDate?: string | null;
-				status?: string | null;
-		  }
-		| { ok: true; status: number; body?: unknown };
-	'events.get':
-		| {
-				id?: (string | number) | null;
-				title?: string | null;
-				startDate?: string | null;
-				endDate?: string | null;
-				status?: string | null;
-		  }
-		| { ok: true; status: number; body?: unknown };
-	'events.list':
-		| {
-				nbrResults?: (string | number) | null;
-				maxResults?: (string | number) | null;
-				firstResult?: (string | number) | null;
-				first?: (string | number) | null;
-				next?: (string | number) | null;
-				more?: (boolean | string) | null;
-				event?: Array<{
-					id?: (string | number) | null;
-					title?: string | null;
-					startDate?: string | null;
-					endDate?: string | null;
-					status?: string | null;
-				}> | null;
-		  }
-		| { ok: true; status: number; body?: unknown };
+	'events.create': {
+		id: string | number;
+		title?: string | null;
+		startDate?: string | null;
+		endDate?: string | null;
+		status?: string | null;
+	};
+	'events.get': {
+		id?: (string | number) | null;
+		title?: string | null;
+		startDate?: string | null;
+		endDate?: string | null;
+		status?: string | null;
+	};
+	'events.list': {
+		nbrResults?: (string | number) | null;
+		maxResults?: (string | number) | null;
+		firstResult?: (string | number) | null;
+		first?: (string | number) | null;
+		next?: (string | number) | null;
+		more?: (boolean | string) | null;
+		event?: Array<{
+			id?: (string | number) | null;
+			title?: string | null;
+			startDate?: string | null;
+			endDate?: string | null;
+			status?: string | null;
+		}> | null;
+	};
 	'guests.create':
 		| EveniumJsonValue
 		| { ok: true; status: number; body?: unknown };
-	'guests.get':
-		| {
-				contactId?: (string | number) | null;
-				eventId?: (string | number) | null;
-				guestCode?: string | null;
-				status?: string | null;
-		  }
-		| { ok: true; status: number; body?: unknown };
-	'guests.getByCode':
-		| {
-				contactId?: (string | number) | null;
-				eventId?: (string | number) | null;
-				guestCode?: string | null;
-				status?: string | null;
-		  }
-		| { ok: true; status: number; body?: unknown };
-	'guests.getPostStatus':
-		| {
-				contactId?: (string | number) | null;
-				eventId?: (string | number) | null;
-				postStatus?: string | null;
-		  }
-		| { ok: true; status: number; body?: unknown };
-	'guests.getStatus':
-		| {
-				contactId?: (string | number) | null;
-				eventId?: (string | number) | null;
-				status?: string | null;
-		  }
-		| { ok: true; status: number; body?: unknown };
-	'guests.importMany':
-		| {
-				guests?: Array<{
-					customId?: string | null;
-					firstName?: string | null;
-					lastName?: string | null;
-					gender?: string | null;
-					email?: string | null;
-					company?: string | null;
-					category?: string | null;
-					fields?: Array<{
-						name?: string | null;
-						value?: (string | number) | null;
-					}> | null;
-				}> | null;
-		  }
-		| { ok: true; status: number; body?: unknown };
-	'guests.list':
-		| {
-				nbrResults?: (string | number) | null;
-				maxResults?: (string | number) | null;
-				firstResult?: (string | number) | null;
-				first?: (string | number) | null;
-				next?: (string | number) | null;
-				more?: (boolean | string) | null;
-				guests?: Array<{
-					contactId?: (string | number) | null;
-					eventId?: (string | number) | null;
-					guestCode?: string | null;
-					status?: string | null;
-				}> | null;
-		  }
-		| { ok: true; status: number; body?: unknown };
+	'guests.get': {
+		contactId?: (string | number) | null;
+		eventId?: (string | number) | null;
+		guestCode?: string | null;
+		status?: string | null;
+	};
+	'guests.getByCode': {
+		contactId?: (string | number) | null;
+		eventId?: (string | number) | null;
+		guestCode?: string | null;
+		status?: string | null;
+	};
+	'guests.getPostStatus': {
+		contactId?: (string | number) | null;
+		eventId?: (string | number) | null;
+		postStatus?: string | null;
+	};
+	'guests.getStatus': {
+		contactId?: (string | number) | null;
+		eventId?: (string | number) | null;
+		status?: string | null;
+	};
+	'guests.importMany': {
+		guests?: Array<{
+			customId?: string | null;
+			firstName?: string | null;
+			lastName?: string | null;
+			gender?: string | null;
+			email?: string | null;
+			company?: string | null;
+			category?: string | null;
+			fields?: Array<{
+				name?: string | null;
+				value?: (string | number) | null;
+			}> | null;
+		}> | null;
+	};
+	'guests.list': {
+		nbrResults?: (string | number) | null;
+		maxResults?: (string | number) | null;
+		firstResult?: (string | number) | null;
+		first?: (string | number) | null;
+		next?: (string | number) | null;
+		more?: (boolean | string) | null;
+		guests?: Array<{
+			contactId?: (string | number) | null;
+			eventId?: (string | number) | null;
+			guestCode?: string | null;
+			status?: string | null;
+		}> | null;
+	};
 	'guests.update':
 		| EveniumJsonValue
 		| { ok: true; status: number; body?: unknown };
@@ -616,52 +580,46 @@ export type EveniumOperationOutputs = {
 	'guests.updateStatus':
 		| EveniumJsonValue
 		| { ok: true; status: number; body?: unknown };
-	'hotels.list':
-		| Array<{
-				id?: number | null;
-				name?: string | null;
-				group?: string | null;
-				stars?: number | null;
-				parking?: boolean | null;
-		  }>
-		| { ok: true; status: number; body?: unknown };
-	'sessionRegistrations.list':
-		| {
-				nbrResults?: (string | number) | null;
-				maxResults?: (string | number) | null;
-				firstResult?: (string | number) | null;
-				first?: (string | number) | null;
-				next?: (string | number) | null;
-				more?: (boolean | string) | null;
-				registrations?: Array<{
-					eventPartId?: number | null;
-					contactId?: number | null;
-					status?: string | null;
-					postStatus?: string | null;
-				}> | null;
-		  }
-		| { ok: true; status: number; body?: unknown };
-	'sessions.get':
-		| {
-				eventId?: number | null;
-				id?: number | null;
-				title?: string | null;
-				displayTitle?: string | null;
-				startDate?: string | null;
-				endDate?: string | null;
-				nature?: string | null;
-				code?: string | null;
-				lastUpdate?: string | null;
-				location?: {
-					id?: (string | number) | null;
-					name?: string | null;
-					eventId?: number | null;
-					lastUpdate?: string | null;
-				} | null;
-				fields?: Array<{
-					name?: string | null;
-					value?: (boolean | string) | null;
-				}> | null;
-		  }
-		| { ok: true; status: number; body?: unknown };
+	'hotels.list': Array<{
+		id?: number | null;
+		name?: string | null;
+		group?: string | null;
+		stars?: number | null;
+		parking?: boolean | null;
+	}>;
+	'sessionRegistrations.list': {
+		nbrResults?: (string | number) | null;
+		maxResults?: (string | number) | null;
+		firstResult?: (string | number) | null;
+		first?: (string | number) | null;
+		next?: (string | number) | null;
+		more?: (boolean | string) | null;
+		registrations?: Array<{
+			eventPartId?: number | null;
+			contactId?: number | null;
+			status?: string | null;
+			postStatus?: string | null;
+		}> | null;
+	};
+	'sessions.get': {
+		eventId?: number | null;
+		id?: number | null;
+		title?: string | null;
+		displayTitle?: string | null;
+		startDate?: string | null;
+		endDate?: string | null;
+		nature?: string | null;
+		code?: string | null;
+		lastUpdate?: string | null;
+		location?: {
+			id?: (string | number) | null;
+			name?: string | null;
+			eventId?: number | null;
+			lastUpdate?: string | null;
+		} | null;
+		fields?: Array<{
+			name?: string | null;
+			value?: (boolean | string) | null;
+		}> | null;
+	};
 };

@@ -103,10 +103,10 @@ export function createEveniumOperation<Id extends EveniumOperationId>(
 			operation.method === 'GET',
 		);
 
-		const raw =
-			response.ok && operation.method === 'GET'
-				? await readBody(response)
-				: await readBody(response).catch(() => undefined);
+		const raw = await readBody(response).catch(() => {
+			if (response.ok) throw new Error(`Could not read Evenium ${id} response`);
+			return undefined;
+		});
 		if (!response.ok)
 			throw providerError(
 				operation.method,
@@ -125,13 +125,14 @@ export function createEveniumOperation<Id extends EveniumOperationId>(
 			} as unknown as EveniumOperationOutputs[Id];
 		}
 
-		const done = { ok: true as const, status: response.status };
-		const result = masked;
-		if (result === undefined) return done as EveniumOperationOutputs[Id];
-		const output = getEveniumOutputSchema(id).safeParse(result);
-		if (output.success) return output.data as EveniumOperationOutputs[Id];
-		if (operation.method !== 'GET')
-			return { ...done, body: masked } as EveniumOperationOutputs[Id];
+		if (masked === undefined && operation.emptyOk)
+			return {
+				ok: true,
+				status: response.status,
+			} as EveniumOperationOutputs[Id];
+		const output = getEveniumOutputSchema(id).safeParse(masked);
+		if (masked !== undefined && output.success)
+			return output.data as EveniumOperationOutputs[Id];
 		throw new Error(
 			`Evenium ${id} response did not match its documented schema`,
 		);
