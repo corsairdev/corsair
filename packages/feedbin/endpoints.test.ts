@@ -167,12 +167,14 @@ describe('Feedbin API v2', () => {
 			);
 		},
 	);
-	it('does not send the configured login for an empty selected account on the default tenant', async () => {
+	it('uses the configured pair only for an unscoped database client on a selection-aware SDK', async () => {
 		const db = createTestDatabase();
 		try {
 			await createIntegrationAndAccount(db.db, 'feedbin');
+			const provider = feedbin({ email, key });
+			const build = jest.spyOn(provider, 'keyBuilder');
 			const client = createCorsair({
-				plugins: [plugin],
+				plugins: [provider],
 				database: db.db,
 				multiTenancy: true,
 				multiAccount: true,
@@ -190,6 +192,36 @@ describe('Feedbin API v2', () => {
 				AuthMissingError,
 			);
 			expect(wire).not.toHaveBeenCalled();
+
+			// Detect support on the selected call, without injecting a flag into either client.
+			const selectedCtx = build.mock.calls[0]?.[0];
+			if (!selectedCtx) throw new Error('Expected a bound key builder call');
+			const unscoped = client.withTenant('default', {
+				connectLinks: false,
+			}).feedbin;
+			if (!Object.hasOwn(selectedCtx, 'hasExplicitAccount')) {
+				// Legacy SDKs cannot safely distinguish the two empty accounts.
+				await expect(unscoped.api.account.verify({})).rejects.toBeInstanceOf(
+					AuthMissingError,
+				);
+				expect(wire).not.toHaveBeenCalled();
+				return;
+			}
+			expect(selectedCtx).toMatchObject({ hasExplicitAccount: true });
+			await expect(unscoped.api.account.verify({})).resolves.toMatchObject({
+				ok: true,
+			});
+			expect(build.mock.calls[1]?.[0]).toMatchObject({
+				hasExplicitAccount: false,
+			});
+			expect(wire).toHaveBeenCalledTimes(1);
+			expect(
+				new Headers(wire.mock.calls[0]?.[1]?.headers).get('Authorization'),
+			).toBe('Basic ' + token);
+			await expect(selected.api.account.verify({})).rejects.toBeInstanceOf(
+				AuthMissingError,
+			);
+			expect(wire).toHaveBeenCalledTimes(1);
 		} finally {
 			db.cleanup();
 		}
