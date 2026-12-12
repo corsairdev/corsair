@@ -37,16 +37,16 @@ describe('Feedbin API v2', () => {
 	it.each(cases)(
 		'$id sends the documented method and decodes the response',
 		async (test) => {
+			const response =
+				test.response === null
+					? new Response(null, { status: test.status, headers: test.headers })
+					: Response.json(test.response, {
+							status: test.status,
+							headers: test.headers,
+						});
 			const fetcher = jest
 				.spyOn(globalThis, 'fetch')
-				.mockResolvedValueOnce(
-					test.response === null
-						? new Response(null, { status: test.status, headers: test.headers })
-						: Response.json(test.response, {
-								status: test.status,
-								headers: test.headers,
-							}),
-				);
+				.mockResolvedValueOnce(response);
 			await expect(invoke(test)).resolves.toEqual(
 				test.expected ?? test.response,
 			);
