@@ -1,4 +1,4 @@
-import { createHash } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { decryptConfig, encryptConfig } from 'corsair/core';
 import { z } from 'zod';
 import { tryGetStoredKey } from '../client';
@@ -10,6 +10,12 @@ const entry = z.object({
 	secret: z.string().min(1),
 });
 const record = z.record(z.string(), entry);
+// Keep reservations separate from usable signing keys. Expire abandoned work
+// after five minutes, well beyond the request timeout, if the process exits.
+const reservations = z.array(
+	z.object({ hook: z.string(), owner: z.string(), expires: z.number() }),
+);
+type Pending = z.infer<typeof reservations>;
 const subscription = z.object({
 	subscription_id: z.string().min(1),
 	secret: z.string().nullish(),
@@ -92,7 +98,9 @@ async function signingAccount(ctx: FundmomentumContext) {
 	const route = createHash('sha256').update(id).digest('hex');
 	return {
 		route,
-		async update(change: (current: Subscriptions) => Subscriptions) {
+		async update(
+			change: (current: Subscriptions, pending: Pending) => Subscriptions,
+		) {
 			await database.transaction().execute(async (trx) => {
 				// Touch the row first, as the core account key manager does, to serialize concurrent writers.
 				await trx
@@ -116,7 +124,13 @@ async function signingAccount(ctx: FundmomentumContext) {
 						: current.config
 				) as Record<string, string> | null;
 				const config = encrypted ? decryptConfig(encrypted, dek) : {};
-				const next = change(parseSubscriptions(config.webhook_secrets));
+				const pending = reservations
+					.parse(JSON.parse(config.webhook_pending || '[]'))
+					.filter((item) => item.expires > Date.now());
+				const next = change(
+					parseSubscriptions(config.webhook_secrets),
+					pending,
+				);
 				await trx
 					.updateTable('corsair_accounts')
 					.set({
@@ -125,6 +139,7 @@ async function signingAccount(ctx: FundmomentumContext) {
 								...config,
 								[FUND_MOMENTUM_WEBHOOK_ACCOUNT]: route,
 								webhook_secrets: JSON.stringify(next),
+								webhook_pending: JSON.stringify(pending),
 							},
 							dek,
 						),
@@ -154,31 +169,50 @@ export async function subscribe(
 	const hook = callbackSlot(address, ctx.tenantId ?? 'default');
 	const account = await signingAccount(ctx);
 	const routed = routingAddress(address, account.route);
-	const current = await readSubscriptions(ctx);
-	const existing = Object.hasOwn(current, hook) ? current[hook] : undefined;
-	// Support registrations stored before the account routing field was added.
-	const url =
-		existing && (existing.url === address || existing.url === routed)
-			? existing.url
-			: routed;
-	if (existing && existing.url !== url)
-		throw new Error('Choose a different hook value for this callback URL');
-	const result = await request(url);
-	const parsed = subscription.safeParse(result);
-	if (!parsed.success)
-		throw new Error('Fund Momentum did not confirm subscription creation');
-	const { subscription_id: id, secret } = parsed.data;
-	await account.update((latest) => {
-		const before = Object.hasOwn(latest, hook) ? latest[hook] : undefined;
-		if (before && before.url !== url)
+	const owner = randomUUID();
+	let url = routed;
+	// Reserve in the same locked account row used for the final write. No
+	// transaction stays open across the provider request.
+	await account.update((latest, pending) => {
+		if (pending.some((item) => item.hook === hook))
+			throw new Error(
+				'Subscription setup is already in progress for this hook',
+			);
+		const existing = Object.hasOwn(latest, hook) ? latest[hook] : undefined;
+		// Support registrations stored before the routing field was added.
+		if (existing && existing.url === address) url = address;
+		if (existing && existing.url !== url)
 			throw new Error('Choose a different hook value for this callback URL');
-		if (secret) return { ...latest, [hook]: { id, secret, url } };
-		if (before?.id === id) return latest;
-		throw new Error(
-			'Fund Momentum already has this callback without a locally saved signing secret. Delete and recreate the subscription to receive a new signing secret.',
-		);
+		pending.push({ hook, owner, expires: Date.now() + 300_000 });
+		return latest;
 	});
-	return result;
+	try {
+		const result = await request(url);
+		const parsed = subscription.safeParse(result);
+		if (!parsed.success)
+			throw new Error('Fund Momentum did not confirm subscription creation');
+		const { subscription_id: id, secret } = parsed.data;
+		await account.update((latest, pending) => {
+			const index = pending.findIndex((item) => item.owner === owner);
+			if (index < 0)
+				throw new Error('Fund Momentum subscription setup reservation expired');
+			pending.splice(index, 1);
+			const before = Object.hasOwn(latest, hook) ? latest[hook] : undefined;
+			if (secret) return { ...latest, [hook]: { id, secret, url } };
+			if (before?.id === id) return latest;
+			throw new Error(
+				'Fund Momentum already has this callback without a locally saved signing secret. Delete and recreate the subscription to receive a new signing secret.',
+			);
+		});
+		return result;
+	} catch (error) {
+		await account.update((latest, pending) => {
+			const index = pending.findIndex((item) => item.owner === owner);
+			if (index >= 0) pending.splice(index, 1);
+			return latest;
+		});
+		throw error;
+	}
 }
 
 export async function unsubscribe(

@@ -345,6 +345,54 @@ it('saves the new signing secret without returning it and uses the correct tenan
 	}
 });
 
+it('reserves a hook before registration and releases it after failure or success', async () => {
+	const db = createTestDatabase();
+	try {
+		await createIntegrationAndAccount(db.db, 'fundmomentum', 'alpha');
+		const client = () =>
+			createCorsair({
+				plugins: [fundmomentum({ permissions: { mode: 'open' } })],
+				database: db.db,
+				multiTenancy: true,
+				kek: Buffer.alloc(32, 77).toString('base64'),
+			}).withTenant('alpha').fundmomentum;
+		const { api, keys } = client();
+		await keys.issue_new_dek();
+		await keys.set_api_key(KEY);
+		const other = client().api;
+		const wire = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(Response.json({}))
+			.mockImplementationOnce(async () => {
+				await expect(
+					other.subscriptions.create({
+						url: URL.replace('/fm-hook', '/other'),
+					}),
+				).rejects.toThrow('already in progress');
+				return Response.json({
+					subscription_id: 'sub_one',
+					secret: 'only-secret',
+				});
+			})
+			.mockResolvedValueOnce(
+				Response.json({ subscription_id: 'sub_one', secret: null }),
+			);
+		await expect(api.subscriptions.create({ url: URL })).rejects.toThrow(
+			'did not confirm',
+		);
+		await api.subscriptions.create({ url: URL });
+		await other.subscriptions.create({ url: URL });
+		expect(wire).toHaveBeenCalledTimes(3);
+		expect(
+			JSON.parse((await keys.get_webhook_secrets()) ?? '{}'),
+		).toMatchObject({
+			closes: { id: 'sub_one', secret: 'only-secret' },
+		});
+	} finally {
+		db.cleanup();
+	}
+});
+
 it('keeps the replacement secret when deletion by URL is still in flight', async () => {
 	const db = createTestDatabase();
 	try {
