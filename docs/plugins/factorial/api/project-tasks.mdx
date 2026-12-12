@@ -1,0 +1,226 @@
+---
+title: "Factorial API: Project Tasks"
+sidebarTitle: "Project Tasks"
+description: "Factorial API reference for Project Tasks: 4 `factorial.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Factorial API reference](/plugins/factorial/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## bulkDestroy
+
+`projectTasks.bulkDestroy`
+
+###### **What does it do?** This will delete the project tasks with the ids passed as an argument. ###### **What params does it accept?** - `ids`: Project task ids ###### **Who can use it?** Only companies who have enabled the `projects_management` feature and users with the permission of read projects.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.factorial.api.projectTasks.bulkDestroy({
+	ids: ['REG'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string[]` | Yes | — |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  project_id?: string | null,
+  subproject_id?: string | null,
+  task_id?: string | null,
+  follow_up?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## bulkDuplicate
+
+`projectTasks.bulkDuplicate`
+
+###### **What does it do?** This will create new project tasks with the same attributes as the project task ids passed as an argument. ###### **What params does it accept?** - `ids`: Project task ids ###### **Who can use it?** Only companies who have enabled the `projects_management` feature and users with the permission of read projects.
+
+**Risk:** `write`
+
+```ts
+await corsair.factorial.api.projectTasks.bulkDuplicate({
+	project_id: '1',
+	subproject_id: '1',
+	ids: ['REG'],
+	exclude_assignees: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | No | Project id where the tasks will be duplicated |
+| `subproject_id` | `string` | No | Subproject id where the tasks will be duplicated |
+| `ids` | `string[]` | Yes | Task ids to be duplicated |
+| `exclude_assignees` | `boolean` | No | Set this to true if you want to exclude assignees from the duplicated tasks |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  project_id?: string | null,
+  subproject_id?: string | null,
+  task_id?: string | null,
+  follow_up?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`projectTasks.get`
+
+###### **What does it do?** This reads the data of projects tasks, and retrieves the information based on permissions: - If the user can see all company projects for everybody, the endpoint will return a list with the tasks from the related projects. - If the user can create projects for everybody, the endpoint will return a list with the tasks from the related projects. - If the user has any role (editor or owner) on the project, the endpoint will return a list with the tasks from the related projects where the user has that role. - If those conditions are not matched, the endpoint will return an empty list. ###### **What params does it accept?** - `ids`: retrieve only the projects tasks that matches the ids passed in the request. - `project_ids`: retrieve only the projects tasks from the projects that matched the ids passed in the request. - `subproject_ids`: retrieve only the projects tasks from the subprojects that matched the ids passed in the request. - `completed`: boolean - retrieve only the projects tasks with the status completed. - `overdue`: boolean - retrieve only the projects tasks that are overdue. - `search`: retrieve only the projects tasks that their name match with the content passed as argument. - `due_status`: retrieve only the project tasks that their due status match with the content passed as argument. - `client_ids`: retrieve only the projects tasks from the clients that matched the ids passed in the request. ###### **Who can use it?** Only companies who have enabled the `projects_management` feature and users with the permission of read projects.
+
+**Risk:** `read`
+
+```ts
+await corsair.factorial.api.projectTasks.get({ id: '314159' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Retrieve only the projects tasks that matches the ids passed in the request. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  project_id?: string | null,
+  subproject_id?: string | null,
+  task_id?: string | null,
+  follow_up?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`projectTasks.list`
+
+###### **What does it do?** This reads the data of projects tasks, and retrieves the information based on permissions: - If the user can see all company projects for everybody, the endpoint will return a list with the tasks from the related projects. - If the user can create projects for everybody, the endpoint will return a list with the tasks from the related projects. - If the user has any role (editor or owner) on the project, the endpoint will return a list with the tasks from the related projects where the user has that role. - If those conditions are not matched, the endpoint will return an empty list. ###### **What params does it accept?** - `ids`: retrieve only the projects tasks that matches the ids passed in the request. - `project_ids`: retrieve only the projects tasks from the projects that matched the ids passed in the request. - `subproject_ids`: retrieve only the projects tasks from the subprojects that matched the ids passed in the request. - `completed`: boolean - retrieve only the projects tasks with the status completed. - `overdue`: boolean - retrieve only the projects tasks that are overdue. - `search`: retrieve only the projects tasks that their name match with the content passed as argument. - `due_status`: retrieve only the project tasks that their due status match with the content passed as argument. - `client_ids`: retrieve only the projects tasks from the clients that matched the ids passed in the request. ###### **Who can use it?** Only companies who have enabled the `projects_management` feature and users with the permission of read projects. Follow the next cursor using after_id.
+
+**Risk:** `read`
+
+```ts
+await corsair.factorial.api.projectTasks.list({
+	ids: ['314159', '271828'],
+	project_ids: ['314159', '271828'],
+	subproject_ids: ['314159', '271828'],
+	completed: true,
+	overdue: true,
+	search: 'Project Name',
+	due_status: 'due_in_future',
+	client_ids: ['314159', '271828'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string[]` | Yes | Retrieve only the projects tasks that matches the ids passed in the request. |
+| `project_ids` | `string[]` | Yes | Retrieve only the projects tasks from the projects that matched the ids passed in the request. |
+| `subproject_ids` | `string[]` | Yes | Retrieve only the projects tasks from the subprojects that matched the ids passed in the request. |
+| `task_ids` | `string[]` | No | — |
+| `completed` | `boolean` | Yes | Retrieve only the projects tasks with the status completed. |
+| `overdue` | `boolean` | Yes | Retrieve only the projects tasks that are overdue. |
+| `search` | `string` | Yes | Retrieve only the projects tasks that their name match with the content passed as argument. |
+| `due_status` | `no_due \| due_today \| over_due \| due_in_future` | Yes | Retrieve only the project tasks that their due status match with the content passed as argument. |
+| `client_ids` | `string[]` | Yes | Retrieve only the projects tasks from the clients that matched the ids passed in the request. |
+| `limit` | `number` | No | Maximum records per page. |
+| `after_id` | `string` | No | Forward cursor from the preceding response. |
+| `before_id` | `string` | No | Backward cursor from the following response. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+    id?: string | null,
+    project_id?: string | null,
+    subproject_id?: string | null,
+    task_id?: string | null,
+    follow_up?: boolean | null
+  }[] | null,
+  meta?: {
+    start_cursor?: string | null,
+    end_cursor?: string | null,
+    has_previous_page?: boolean | null,
+    has_next_page?: boolean | null,
+    limit?: number | null,
+    total?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

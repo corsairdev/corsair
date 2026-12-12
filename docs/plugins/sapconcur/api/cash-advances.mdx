@@ -1,0 +1,189 @@
+---
+title: "SAP Concur API: Cash Advances"
+sidebarTitle: "Cash Advances"
+description: "SAP Concur API reference for Cash Advances: 3 `sapconcur.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [SAP Concur API reference](/plugins/sapconcur/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`cashAdvances.create`
+
+Create a Cash Advance. SAP Concur requires a bearer token authorized for this resource.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sapconcur.api.cashAdvances.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `concurCorrelationid` | `string` | No | The unique identifier of the consumer making the API calls |
+| `accountCode` | `string` | No | The account code, if not provided, will be read from the employee profile configuration data |
+| `amountRequested` | `object` | No | — |
+| `comment` | `string` | No | Comment while creating a cash advance |
+| `name` | `string` | No | Cash advance name |
+| `purpose` | `string` | No | Purpose of raising a cash advance |
+| `userId` | `string` | No | The unique identifier of the SAP Concur user. Use Identity v4 to retrieve the userID |
+
+<AccordionGroup>
+<Accordion title="amountRequested full type">
+
+```text
+{
+  amount?: number,
+  currency?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  cashAdvanceId?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any,
+  location?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`cashAdvances.get`
+
+Get Details of a Cash Advance. SAP Concur requires a bearer token authorized for this resource.
+
+**Risk:** `read`
+
+```ts
+await corsair.sapconcur.api.cashAdvances.get({ cashadvanceId: '32C2FCC3-B2E8-4907-9672-5B3F49B1C643' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cashadvanceId` | `string` | Yes | Unique identifier for cash advance |
+| `concurCorrelationid` | `string` | No | The unique identifier of the consumer making the API calls |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  paymentType?: {
+    description?: string | null,
+    paymentCode?: string | null
+  } | null,
+  exchangeRate?: {
+    operation?: string | null,
+    value?: string | null
+  } | null,
+  amountRequested?: {
+    amount?: number | null,
+    currency?: string | null,
+    value?: string | null
+  } | null,
+  availableBalance?: {
+    amount?: string | null,
+    currency?: string | null
+  } | null,
+  approvalStatus?: {
+    code?: string | null,
+    name?: string | null
+  } | null,
+  cashAdvanceId?: string | null,
+  requestDate?: string | null,
+  name?: string | null,
+  purpose?: string | null,
+  issuedDate?: string | null,
+  accountCode?: string | null,
+  comment?: string | null,
+  lastModifiedDate?: string | null,
+  hasReceipts?: boolean | null,
+  reimbursementCurrency?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any,
+  location?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## issue
+
+`cashAdvances.issue`
+
+Issue a Cash Advance. SAP Concur requires a bearer token authorized for this resource.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sapconcur.api.cashAdvances.issue({ cashadvanceId: '32C2FCC3-B2E8-4907-9672-5B3F49B1C643' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cashadvanceId` | `string` | Yes | Unique identifier for cash advance |
+| `concurCorrelationid` | `string` | No | The unique identifier of the consumer making the API calls |
+| `accountCode` | `string` | No | Account code linked to the employee |
+| `comment` | `string` | No | Comment while issuing a cash advance. |
+| `exchangeRate` | `number` | No | The exchange rate that applies to the expected expense.If no exchange rate is provided system exchange rate will be considered. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  issuedDate?: string | null,
+  status?: {
+    code?: string | null,
+    name?: string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any,
+  location?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

@@ -1,0 +1,3779 @@
+{
+  "source": "https://cloud.seqera.io/openapi/seqera-api-latest.yml",
+  "fetched": "2026-12-11",
+  "operations": [
+    {
+      "id": "datasets.get",
+      "method": "GET",
+      "path": "/datasets/{datasetId}/metadata",
+      "tag": "datasets",
+      "summary": "Describe dataset",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "workspaceId": {
+            "type": "integer",
+            "description": "Workspace numeric identifier",
+            "x-corsair-in": "query"
+          },
+          "datasetId": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Dataset string identifier",
+            "x-corsair-in": "path"
+          },
+          "attributes": {
+            "items": {
+              "$ref": "DatasetQueryAttribute"
+            },
+            "type": "array",
+            "description": "Additional attribute values to include in the response (`labels`). Returns an empty value (`labels: null`) if omitted.",
+            "x-corsair-in": "query",
+            "x-corsair-join": ","
+          }
+        },
+        "required": ["datasetId"]
+      },
+      "output": {
+        "$ref": "DescribeDatasetResponse"
+      }
+    },
+    {
+      "id": "datasets.list",
+      "method": "GET",
+      "path": "/datasets",
+      "tag": "datasets",
+      "summary": "List datasets",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "workspaceId": {
+            "type": "integer",
+            "description": "Workspace numeric identifier",
+            "x-corsair-in": "query"
+          },
+          "max": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Pagination max results",
+            "x-corsair-in": "query"
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Pagination offset",
+            "x-corsair-in": "query"
+          },
+          "search": {
+            "type": "string",
+            "description": "Optional dataset search query. Free text matches the dataset name. Supports the `userName`, `createdAfter`, `createdBefore`, `updatedAfter`, `updatedBefore`, `usedAfter`, `usedBefore`, `label`, and `visibility` keywords. A `visibility` search keyword takes precedence over the separate `visibility` query parameter.",
+            "x-corsair-in": "query"
+          },
+          "sortBy": {
+            "type": "string",
+            "description": "Sort field supports (`name`, `modified`), defaults to `name`",
+            "x-corsair-in": "query"
+          },
+          "sortDir": {
+            "type": "string",
+            "description": "Sort direction supports (`asc`, `desc`), defaults to `asc`",
+            "x-corsair-in": "query"
+          },
+          "visibility": {
+            "type": "string",
+            "description": "Visibility option supports (`visible`, `hidden`, `all`), defaults to `visible`",
+            "x-corsair-in": "query"
+          },
+          "attributes": {
+            "items": {
+              "$ref": "DatasetQueryAttribute"
+            },
+            "type": "array",
+            "description": "Additional attribute values to include in the response (`labels`). Returns an empty value (`labels: null`) if omitted.",
+            "x-corsair-in": "query",
+            "x-corsair-join": ","
+          }
+        }
+      },
+      "output": {
+        "$ref": "ListDatasetsResponse"
+      }
+    },
+    {
+      "id": "datasets.listLatestVersions",
+      "method": "GET",
+      "path": "/datasets/versions",
+      "tag": "datasets",
+      "summary": "List latest dataset versions",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "workspaceId": {
+            "type": "integer",
+            "description": "Workspace numeric identifier",
+            "x-corsair-in": "query"
+          },
+          "mimeType": {
+            "type": "string",
+            "description": "Dataset MIME type",
+            "x-corsair-in": "query"
+          },
+          "max": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Pagination max results",
+            "x-corsair-in": "query"
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Pagination offset",
+            "x-corsair-in": "query"
+          },
+          "search": {
+            "type": "string",
+            "description": "Optional dataset-version search query. Free text matches the dataset name. Supports the `userName`, `createdAfter`, `createdBefore`, `updatedAfter`, `updatedBefore`, `usedAfter`, and `usedBefore` keywords. The `label` and `visibility` keywords supported by dataset search are not supported for dataset versions.",
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "$ref": "ListDatasetVersionsResponse"
+      }
+    },
+    {
+      "id": "datasets.listVersions",
+      "method": "GET",
+      "path": "/datasets/{datasetId}/versions",
+      "tag": "datasets",
+      "summary": "List all dataset versions",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "workspaceId": {
+            "type": "integer",
+            "description": "Workspace numeric identifier",
+            "x-corsair-in": "query"
+          },
+          "datasetId": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Dataset string identifier",
+            "x-corsair-in": "path"
+          },
+          "mimeType": {
+            "type": "string",
+            "description": "Optional MIME type filter",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["datasetId"]
+      },
+      "output": {
+        "$ref": "ListDatasetVersionsResponse"
+      }
+    },
+    {
+      "id": "labels.create",
+      "method": "POST",
+      "path": "/labels",
+      "tag": "labels",
+      "summary": "Create label",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "workspaceId": {
+            "type": "integer",
+            "description": "Workspace numeric identifier",
+            "x-corsair-in": "query"
+          },
+          "isDefault": {
+            "type": "boolean"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "resource": {
+            "type": "boolean"
+          },
+          "value": {
+            "type": "string"
+          }
+        },
+        "required": ["name"]
+      },
+      "output": {
+        "$ref": "CreateLabelResponse"
+      }
+    },
+    {
+      "id": "labels.delete",
+      "method": "DELETE",
+      "path": "/labels/{labelId}",
+      "tag": "labels",
+      "summary": "Delete label",
+      "request": "none",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "labelId": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991,
+            "description": "Label numeric identifier",
+            "x-corsair-in": "path"
+          },
+          "workspaceId": {
+            "type": "integer",
+            "description": "Workspace numeric identifier",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["labelId"]
+      }
+    },
+    {
+      "id": "labels.list",
+      "method": "GET",
+      "path": "/labels",
+      "tag": "labels",
+      "summary": "List labels",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "workspaceId": {
+            "type": "integer",
+            "description": "Workspace numeric identifier",
+            "x-corsair-in": "query"
+          },
+          "max": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Pagination max results",
+            "x-corsair-in": "query"
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Pagination offset",
+            "x-corsair-in": "query"
+          },
+          "search": {
+            "type": "string",
+            "description": "Optional case-insensitive search of label names. Use `name=value` to match the name exactly and the value partially. Explicit wildcards are supported in either part.",
+            "x-corsair-in": "query"
+          },
+          "type": {
+            "$ref": "LabelType",
+            "description": "Label type",
+            "x-corsair-in": "query"
+          },
+          "isDefault": {
+            "type": "boolean",
+            "description": "Label default flag",
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "$ref": "ListLabelsResponse"
+      }
+    },
+    {
+      "id": "labels.update",
+      "method": "PUT",
+      "path": "/labels/{labelId}",
+      "tag": "labels",
+      "summary": "Update label",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "labelId": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991,
+            "description": "Label numeric identifier",
+            "x-corsair-in": "path"
+          },
+          "workspaceId": {
+            "type": "integer",
+            "description": "Workspace numeric identifier",
+            "x-corsair-in": "query"
+          },
+          "isDefault": {
+            "type": "boolean"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "value": {
+            "type": "string"
+          }
+        },
+        "required": ["labelId"]
+      },
+      "output": {
+        "$ref": "UpdateLabelResponse"
+      }
+    },
+    {
+      "id": "organizations.get",
+      "method": "GET",
+      "path": "/orgs/{orgId}",
+      "tag": "orgs",
+      "summary": "Describe organization",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "orgId": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991,
+            "description": "Organization numeric identifier",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["orgId"]
+      },
+      "output": {
+        "$ref": "DescribeOrganizationResponse"
+      }
+    },
+    {
+      "id": "organizations.getQuotas",
+      "method": "GET",
+      "path": "/orgs/{orgId}/quotas",
+      "tag": "orgs",
+      "summary": "Describe organization quotas",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "orgId": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991,
+            "description": "Organization numeric identifier",
+            "x-corsair-in": "path"
+          },
+          "include": {
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "type": "array",
+            "description": "Optional list of quota names to include",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["orgId"]
+      },
+      "output": {
+        "$ref": "DescribeOrganizationQuotasResponse"
+      }
+    },
+    {
+      "id": "organizations.list",
+      "method": "GET",
+      "path": "/orgs",
+      "tag": "orgs",
+      "summary": "List organizations",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "role": {
+            "type": "string",
+            "description": "Organization user role identifier",
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "$ref": "ListOrganizationsResponse"
+      }
+    },
+    {
+      "id": "pipelines.get",
+      "method": "GET",
+      "path": "/pipelines/{pipelineId}",
+      "tag": "pipelines",
+      "summary": "Describe pipeline",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "pipelineId": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991,
+            "description": "Pipeline numeric identifier",
+            "x-corsair-in": "path"
+          },
+          "attributes": {
+            "items": {
+              "$ref": "PipelineQueryAttribute"
+            },
+            "type": "array",
+            "description": "Additional attribute values to include in the response (`labels`, `optimized` status, `computeEnv`). Returns an empty value (`labels: null`, etc.) if omitted.",
+            "x-corsair-in": "query",
+            "x-corsair-join": ","
+          },
+          "workspaceId": {
+            "type": "integer",
+            "description": "Workspace numeric identifier",
+            "x-corsair-in": "query"
+          },
+          "sourceWorkspaceId": {
+            "nullable": true,
+            "type": "integer",
+            "description": "Source workspace numeric identifier",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["pipelineId"]
+      },
+      "output": {
+        "$ref": "DescribePipelineResponse"
+      }
+    },
+    {
+      "id": "pipelines.list",
+      "method": "GET",
+      "path": "/pipelines",
+      "tag": "pipelines",
+      "summary": "List pipelines",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "attributes": {
+            "items": {
+              "$ref": "PipelineQueryAttribute"
+            },
+            "type": "array",
+            "description": "Additional attribute values to include in the response (`labels`, `optimized` status, `computeEnv`). Returns an empty value (`labels: null`, etc.) if omitted.",
+            "x-corsair-in": "query",
+            "x-corsair-join": ","
+          },
+          "workspaceId": {
+            "type": "integer",
+            "description": "Workspace numeric identifier",
+            "x-corsair-in": "query"
+          },
+          "max": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Pagination max results",
+            "x-corsair-in": "query"
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Pagination offset",
+            "x-corsair-in": "query"
+          },
+          "sortBy": {
+            "$ref": "PipelineListParams.SortBy",
+            "description": "Sort field (`NAME` by default). The former names `CREATED` and `MODIFIED` are still accepted for `CREATED_DATE` and `UPDATED_DATE`.",
+            "x-corsair-in": "query"
+          },
+          "sortDir": {
+            "$ref": "PipelineListParams.SortDir",
+            "description": "Sort direction (`ASCENDING` by default)",
+            "x-corsair-in": "query"
+          },
+          "search": {
+            "type": "string",
+            "description": "Optional case-insensitive search of pipeline names and descriptions. Use double quotes for an exact match, and `*` at the start or end to match any text there.",
+            "x-corsair-in": "query"
+          },
+          "visibility": {
+            "type": "string",
+            "description": "Filter visibility parameter",
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "$ref": "ListPipelinesResponse"
+      }
+    },
+    {
+      "id": "pipelines.listVersions",
+      "method": "GET",
+      "path": "/pipelines/{pipelineId}/versions",
+      "tag": "pipeline-versions",
+      "summary": "List pipeline versions",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "pipelineId": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991,
+            "description": "Pipeline numeric identifier",
+            "x-corsair-in": "path"
+          },
+          "workspaceId": {
+            "type": "integer",
+            "description": "Workspace numeric identifier",
+            "x-corsair-in": "query"
+          },
+          "max": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Pagination max results",
+            "x-corsair-in": "query"
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Pagination offset",
+            "x-corsair-in": "query"
+          },
+          "search": {
+            "type": "string",
+            "description": "Optional pipeline-version search query. Free text matches the version name. Supports the `versionId`, `versionName`, and `versionHash` keywords.",
+            "x-corsair-in": "query"
+          },
+          "isPublished": {
+            "type": "boolean",
+            "description": "Set to true to retrieve published versions, false to fetch draft versions",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["pipelineId"]
+      },
+      "output": {
+        "$ref": "ListPipelineVersionsResponse"
+      }
+    },
+    {
+      "id": "runs.cancel",
+      "method": "POST",
+      "path": "/workflow/{workflowId}/cancel",
+      "tag": "workflows",
+      "summary": "Cancel workflow",
+      "request": "json",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "workflowId": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Workflow string identifier",
+            "x-corsair-in": "path"
+          },
+          "workspaceId": {
+            "type": "integer",
+            "description": "Workspace numeric identifier",
+            "x-corsair-in": "query"
+          },
+          "force": {
+            "type": "boolean",
+            "description": "Cancel on the Platform side even if it cannot be cancelled on the CE provider side",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["workflowId"]
+      }
+    },
+    {
+      "id": "runs.delete",
+      "method": "DELETE",
+      "path": "/workflow/{workflowId}",
+      "tag": "workflows",
+      "summary": "Delete the Workflow entity with the given ID",
+      "request": "none",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "workflowId": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Workflow string identifier",
+            "x-corsair-in": "path"
+          },
+          "workspaceId": {
+            "type": "integer",
+            "description": "Workspace numeric identifier",
+            "x-corsair-in": "query"
+          },
+          "force": {
+            "type": "boolean",
+            "description": "Force the deletion even if the workflow is active",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["workflowId"]
+      }
+    },
+    {
+      "id": "runs.get",
+      "method": "GET",
+      "path": "/workflow/{workflowId}",
+      "tag": "workflows",
+      "summary": "Describe workflow",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "workflowId": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Workflow string identifier",
+            "x-corsair-in": "path"
+          },
+          "workspaceId": {
+            "type": "integer",
+            "description": "Workspace numeric identifier",
+            "x-corsair-in": "query"
+          },
+          "attributes": {
+            "items": {
+              "$ref": "WorkflowQueryAttribute"
+            },
+            "type": "array",
+            "description": "Comma-separated list of attributes to retrieve. Returns an empty value for each attribute not specified.",
+            "x-corsair-in": "query",
+            "x-corsair-join": ","
+          }
+        },
+        "required": ["workflowId"]
+      },
+      "output": {
+        "$ref": "DescribeWorkflowResponse"
+      }
+    },
+    {
+      "id": "runs.getMetrics",
+      "method": "GET",
+      "path": "/workflow/{workflowId}/metrics",
+      "tag": "workflows",
+      "summary": "Get the execution metrics for the given Workflow ID",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "workflowId": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Workflow string identifier",
+            "x-corsair-in": "path"
+          },
+          "workspaceId": {
+            "type": "integer",
+            "description": "Workspace numeric identifier",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["workflowId"]
+      },
+      "output": {
+        "$ref": "GetWorkflowMetricsResponse"
+      }
+    },
+    {
+      "id": "runs.getProgress",
+      "method": "GET",
+      "path": "/workflow/{workflowId}/progress",
+      "tag": "workflows",
+      "summary": "Retrieve the execution progress for the given Workflow ID",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "workflowId": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Workflow string identifier",
+            "x-corsair-in": "path"
+          },
+          "workspaceId": {
+            "type": "integer",
+            "description": "Workspace numeric identifier",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["workflowId"]
+      },
+      "output": {
+        "$ref": "GetProgressResponse"
+      }
+    },
+    {
+      "id": "runs.getStar",
+      "method": "GET",
+      "path": "/workflow/{workflowId}/star",
+      "tag": "workflows",
+      "summary": "Check workflow star status",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "workflowId": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Workflow string identifier",
+            "x-corsair-in": "path"
+          },
+          "workspaceId": {
+            "type": "integer",
+            "description": "Workspace numeric identifier",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["workflowId"]
+      },
+      "output": {
+        "$ref": "CreateWorkflowStarResponse"
+      }
+    },
+    {
+      "id": "runs.list",
+      "method": "GET",
+      "path": "/workflow",
+      "tag": "workflows",
+      "summary": "List workflows",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "attributes": {
+            "items": {
+              "$ref": "WorkflowQueryAttribute"
+            },
+            "type": "array",
+            "description": "Additional attribute values to include in the response (`labels`, `optimized` status). Returns an empty value (`labels: null`) if omitted.",
+            "x-corsair-in": "query",
+            "x-corsair-join": ","
+          },
+          "workspaceId": {
+            "type": "integer",
+            "description": "Workspace numeric identifier.",
+            "x-corsair-in": "query"
+          },
+          "max": {
+            "default": 50,
+            "type": "integer",
+            "minimum": 1,
+            "description": "Maximum number of workflow records to return. Default: `50`. The installation maximum is configurable and defaults to `100`.",
+            "x-corsair-in": "query"
+          },
+          "offset": {
+            "default": 0,
+            "type": "integer",
+            "minimum": 0,
+            "description": "Number of workflow records to skip for pagination. Default: `0`.",
+            "x-corsair-in": "query"
+          },
+          "search": {
+            "type": "string",
+            "description": "Optional workflow search query. Free text matches project name, run name, session ID, and pipeline manifest name. Supports `is:starred` and the `workflowId`, `runName`, `projectName`, `sessionId`, `userName`, `status`, `before`, `after`, `label`, `pipelineId`, and `datasetId` keywords. Use the separate `workspaceId` query parameter to select a workspace.",
+            "x-corsair-in": "query"
+          },
+          "includeTotalSize": {
+            "default": true,
+            "type": "boolean",
+            "description": "Whether to calculate `totalSize`. Default: `true`. When `false`, `totalSize` is returned as `-1` (not calculated); use `hasMore` to detect additional pages. `hasMore` is returned in both modes.",
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "$ref": "ListWorkflowsResponse"
+      }
+    },
+    {
+      "id": "runs.listTasks",
+      "method": "GET",
+      "path": "/workflow/{workflowId}/tasks",
+      "tag": "workflows",
+      "summary": "List the tasks for the given Workflow ID and filter parameters",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "workflowId": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Workflow string identifier",
+            "x-corsair-in": "path"
+          },
+          "workspaceId": {
+            "type": "integer",
+            "description": "Workspace numeric identifier",
+            "x-corsair-in": "query"
+          },
+          "max": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Pagination max results",
+            "x-corsair-in": "query"
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Pagination offset",
+            "x-corsair-in": "query"
+          },
+          "sortBy": {
+            "type": "string",
+            "description": "Field to sort by",
+            "x-corsair-in": "query"
+          },
+          "sortDir": {
+            "type": "string",
+            "description": "Sorting direction (asc|desc)",
+            "x-corsair-in": "query"
+          },
+          "search": {
+            "type": "string",
+            "description": "Optional case-insensitive partial search of task process names, tags, hashes, and statuses.",
+            "x-corsair-in": "query"
+          },
+          "process": {
+            "type": "string",
+            "description": "Exact process name filter",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["workflowId"]
+      },
+      "output": {
+        "$ref": "ListTasksResponse"
+      }
+    },
+    {
+      "id": "runs.star",
+      "method": "POST",
+      "path": "/workflow/{workflowId}/star",
+      "tag": "workflows",
+      "summary": "Star workflow",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "workflowId": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Workflow string identifier",
+            "x-corsair-in": "path"
+          },
+          "workspaceId": {
+            "type": "integer",
+            "description": "Workspace numeric identifier",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["workflowId"]
+      },
+      "output": {
+        "$ref": "CreateWorkflowStarResponse"
+      }
+    },
+    {
+      "id": "runs.summarizeTasks",
+      "method": "GET",
+      "path": "/workflow/{workflowId}/tasks/summary",
+      "tag": "workflows",
+      "summary": "Summarize the tasks of the given workflow per process, optionally filtered by search",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "workflowId": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Workflow string identifier",
+            "x-corsair-in": "path"
+          },
+          "workspaceId": {
+            "type": "integer",
+            "description": "Workspace numeric identifier",
+            "x-corsair-in": "query"
+          },
+          "search": {
+            "type": "string",
+            "description": "Search tasks by name; required and must not be blank, since an unfiltered summary would run an unfiltered GROUP BY over every task in the run",
+            "x-corsair-in": "query",
+            "pattern": "\\S"
+          }
+        },
+        "required": ["workflowId", "search"]
+      },
+      "output": {
+        "$ref": "ListTaskProcessSummaryResponse"
+      }
+    },
+    {
+      "id": "runs.unstar",
+      "method": "DELETE",
+      "path": "/workflow/{workflowId}/star",
+      "tag": "workflows",
+      "summary": "Unstar workflow",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "workflowId": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Workflow string identifier",
+            "x-corsair-in": "path"
+          },
+          "workspaceId": {
+            "type": "integer",
+            "description": "Workspace numeric identifier",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["workflowId"]
+      },
+      "output": {
+        "$ref": "CreateWorkflowStarResponse"
+      }
+    },
+    {
+      "id": "service.getInfo",
+      "method": "GET",
+      "path": "/service-info",
+      "tag": "service-info",
+      "summary": "General Seqera service features and version",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "$ref": "ServiceInfoResponse"
+      }
+    },
+    {
+      "id": "teams.get",
+      "method": "GET",
+      "path": "/orgs/{orgId}/teams/{teamId}",
+      "tag": "teams",
+      "summary": "Describe team",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "orgId": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991,
+            "description": "Organization numeric identifier",
+            "x-corsair-in": "path"
+          },
+          "teamId": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991,
+            "description": "Team numeric identifier",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["orgId", "teamId"]
+      },
+      "output": {
+        "$ref": "DescribeTeamResponse"
+      }
+    },
+    {
+      "id": "teams.list",
+      "method": "GET",
+      "path": "/orgs/{orgId}/teams",
+      "tag": "teams",
+      "summary": "List organization teams",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "orgId": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991,
+            "description": "Organization numeric identifier",
+            "x-corsair-in": "path"
+          },
+          "max": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Pagination max results",
+            "x-corsair-in": "query"
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Pagination offset",
+            "x-corsair-in": "query"
+          },
+          "search": {
+            "type": "string",
+            "description": "Optional team search query. Free text matches team names and descriptions. Supports the `userName` keyword.",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["orgId"]
+      },
+      "output": {
+        "$ref": "ListTeamResponse"
+      }
+    },
+    {
+      "id": "workspaces.create",
+      "method": "POST",
+      "path": "/orgs/{orgId}/workspaces",
+      "tag": "workspaces",
+      "summary": "Create workspace",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "orgId": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991,
+            "description": "Organization numeric identifier",
+            "x-corsair-in": "path"
+          },
+          "workspace": {
+            "$ref": "Workspace"
+          }
+        },
+        "required": ["orgId", "workspace"]
+      },
+      "output": {
+        "$ref": "CreateWorkspaceResponse"
+      }
+    },
+    {
+      "id": "workspaces.delete",
+      "method": "DELETE",
+      "path": "/orgs/{orgId}/workspaces/{workspaceId}",
+      "tag": "workspaces",
+      "summary": "Delete workspace",
+      "request": "none",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "orgId": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991,
+            "description": "Organization numeric identifier",
+            "x-corsair-in": "path"
+          },
+          "workspaceId": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991,
+            "description": "Workspace numeric identifier",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["orgId", "workspaceId"]
+      }
+    },
+    {
+      "id": "workspaces.get",
+      "method": "GET",
+      "path": "/orgs/{orgId}/workspaces/{workspaceId}",
+      "tag": "workspaces",
+      "summary": "Describe workspace",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "orgId": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991,
+            "description": "Organization numeric identifier",
+            "x-corsair-in": "path"
+          },
+          "workspaceId": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991,
+            "description": "Workspace numeric identifier",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["orgId", "workspaceId"]
+      },
+      "output": {
+        "$ref": "DescribeWorkspaceResponse"
+      }
+    },
+    {
+      "id": "workspaces.list",
+      "method": "GET",
+      "path": "/orgs/{orgId}/workspaces",
+      "tag": "workspaces",
+      "summary": "List organization workspaces",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "orgId": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991,
+            "description": "Organization numeric identifier",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["orgId"]
+      },
+      "output": {
+        "$ref": "ListWorkspacesResponse"
+      }
+    },
+    {
+      "id": "workspaces.update",
+      "method": "PUT",
+      "path": "/orgs/{orgId}/workspaces/{workspaceId}",
+      "tag": "workspaces",
+      "summary": "Update workspace",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "orgId": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991,
+            "description": "Organization numeric identifier",
+            "x-corsair-in": "path"
+          },
+          "workspaceId": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991,
+            "description": "Workspace numeric identifier",
+            "x-corsair-in": "path"
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 1000
+          },
+          "fullName": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 40,
+            "pattern": "^[a-zA-Z\\d](?:[a-zA-Z\\d]|[-_](?=[a-zA-Z\\d])){1,38}$"
+          },
+          "visibility": {
+            "$ref": "Visibility"
+          }
+        },
+        "required": ["orgId", "workspaceId"]
+      },
+      "output": {
+        "$ref": "DescribeWorkspaceResponse"
+      }
+    },
+    {
+      "id": "workspaces.validateName",
+      "method": "GET",
+      "path": "/orgs/{orgId}/workspaces/validate",
+      "tag": "workspaces",
+      "summary": "Validate workspace name",
+      "request": "none",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "orgId": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991,
+            "description": "Organization numeric identifier",
+            "x-corsair-in": "path"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 40,
+            "pattern": "^[a-zA-Z\\d](?:[a-zA-Z\\d]|[-_](?=[a-zA-Z\\d])){1,38}$",
+            "description": "Workspace name to validate",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["orgId", "name"]
+      }
+    }
+  ],
+  "definitions": {
+    "Analytics": {
+      "properties": {
+        "hubspotId": {
+          "nullable": true,
+          "type": "string"
+        },
+        "posthogApiHost": {
+          "nullable": true,
+          "type": "string"
+        },
+        "posthogApiKey": {
+          "nullable": true,
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "ChangeStatus": {
+      "enum": ["UNCHANGED", "CHANGED", "UNKNOWN", "UNAVAILABLE"],
+      "type": "string"
+    },
+    "CloudPriceModel": {
+      "enum": ["standard", "spot"],
+      "type": "string"
+    },
+    "ComputeEnvDbDto": {
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "platform": {
+          "type": "string"
+        },
+        "region": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "ComputePlatformDto": {
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "CreateLabelResponse": {
+      "properties": {
+        "id": {
+          "type": "integer"
+        },
+        "isDefault": {
+          "type": "boolean"
+        },
+        "name": {
+          "type": "string"
+        },
+        "resource": {
+          "type": "boolean"
+        },
+        "value": {
+          "nullable": true,
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "CreateWorkflowStarResponse": {
+      "properties": {
+        "workflowId": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "CreateWorkspaceResponse": {
+      "properties": {
+        "workspace": {
+          "$ref": "Workspace"
+        }
+      },
+      "type": "object"
+    },
+    "DatasetDto": {
+      "properties": {
+        "dateCreated": {
+          "type": "string"
+        },
+        "deleted": {
+          "type": "boolean"
+        },
+        "description": {
+          "type": "string"
+        },
+        "hidden": {
+          "type": "boolean"
+        },
+        "id": {
+          "type": "string"
+        },
+        "labels": {
+          "items": {
+            "$ref": "LabelDbDto"
+          },
+          "nullable": true,
+          "type": "array"
+        },
+        "lastUpdated": {
+          "type": "string"
+        },
+        "lastUpdatedBy": {
+          "$ref": "UserInfo"
+        },
+        "mediaType": {
+          "nullable": true,
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "organizationId": {
+          "type": "integer"
+        },
+        "runsInfo": {
+          "$ref": "DatasetRunsInfo"
+        },
+        "sourceType": {
+          "$ref": "SourceType"
+        },
+        "user": {
+          "$ref": "UserInfo"
+        },
+        "version": {
+          "type": "integer"
+        },
+        "workspaceId": {
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "DatasetQueryAttribute": {
+      "enum": ["labels"],
+      "type": "string"
+    },
+    "DatasetRunsInfo": {
+      "properties": {
+        "lastUsed": {
+          "nullable": true,
+          "type": "string"
+        },
+        "runsCount": {
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "DatasetVersionDto": {
+      "properties": {
+        "createdBy": {
+          "$ref": "UserInfo"
+        },
+        "datasetDescription": {
+          "type": "string"
+        },
+        "datasetId": {
+          "type": "string"
+        },
+        "datasetName": {
+          "type": "string"
+        },
+        "dateCreated": {
+          "type": "string"
+        },
+        "disabled": {
+          "type": "boolean"
+        },
+        "fileName": {
+          "type": "string"
+        },
+        "fileSize": {
+          "type": "integer"
+        },
+        "hasHeader": {
+          "type": "boolean"
+        },
+        "lastUpdated": {
+          "type": "string"
+        },
+        "linkedSource": {
+          "allOf": [
+            {
+              "$ref": "LinkedSourceDto"
+            }
+          ],
+          "nullable": true
+        },
+        "mediaType": {
+          "type": "string"
+        },
+        "url": {
+          "type": "string"
+        },
+        "version": {
+          "type": "integer"
+        },
+        "workspaceId": {
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "DescribeDatasetResponse": {
+      "properties": {
+        "dataset": {
+          "$ref": "DatasetDto"
+        }
+      },
+      "type": "object"
+    },
+    "DescribeOrganizationQuotasResponse": {
+      "properties": {
+        "quotas": {
+          "$ref": "OrganizationQuotas"
+        }
+      },
+      "type": "object"
+    },
+    "DescribeOrganizationResponse": {
+      "properties": {
+        "organization": {
+          "$ref": "OrganizationDbDto"
+        }
+      },
+      "type": "object"
+    },
+    "DescribePipelineResponse": {
+      "properties": {
+        "pipeline": {
+          "$ref": "PipelineDbDto"
+        }
+      },
+      "type": "object"
+    },
+    "DescribeTaskResponse": {
+      "properties": {
+        "task": {
+          "$ref": "Task"
+        }
+      },
+      "type": "object"
+    },
+    "DescribeTeamResponse": {
+      "properties": {
+        "team": {
+          "$ref": "TeamDbDto"
+        }
+      },
+      "type": "object"
+    },
+    "DescribeWorkflowResponse": {
+      "properties": {
+        "cost": {
+          "nullable": true,
+          "type": "number"
+        },
+        "costCurrency": {
+          "nullable": true,
+          "type": "string"
+        },
+        "costIsEstimate": {
+          "nullable": true,
+          "type": "boolean"
+        },
+        "instancesOnDemand": {
+          "nullable": true,
+          "type": "integer"
+        },
+        "instancesProvisioned": {
+          "nullable": true,
+          "type": "integer"
+        },
+        "instancesSpot": {
+          "nullable": true,
+          "type": "integer"
+        },
+        "instancesUnknown": {
+          "nullable": true,
+          "type": "integer"
+        },
+        "labels": {
+          "items": {
+            "$ref": "LabelDbDto"
+          },
+          "nullable": true,
+          "type": "array"
+        },
+        "optimized": {
+          "nullable": true,
+          "type": "boolean"
+        },
+        "orgId": {
+          "type": "integer"
+        },
+        "orgName": {
+          "type": "string"
+        },
+        "pipelineInfo": {
+          "allOf": [
+            {
+              "$ref": "PipelineMinInfoResponse"
+            }
+          ],
+          "nullable": true
+        },
+        "platform": {
+          "allOf": [
+            {
+              "$ref": "ComputePlatformDto"
+            }
+          ],
+          "nullable": true
+        },
+        "progress": {
+          "allOf": [
+            {
+              "$ref": "ProgressData"
+            }
+          ],
+          "nullable": true
+        },
+        "provisioningModel": {
+          "nullable": true,
+          "type": "string"
+        },
+        "schedConfig": {
+          "allOf": [
+            {
+              "$ref": "SchedConfig"
+            }
+          ],
+          "nullable": true
+        },
+        "schedEnabled": {
+          "nullable": true,
+          "type": "boolean"
+        },
+        "schedRunId": {
+          "nullable": true,
+          "type": "string"
+        },
+        "workflow": {
+          "$ref": "WorkflowDescribeResponseDto"
+        },
+        "workspaceId": {
+          "type": "integer"
+        },
+        "workspaceName": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "DescribeWorkspaceResponse": {
+      "properties": {
+        "workspace": {
+          "$ref": "Workspace"
+        }
+      },
+      "type": "object"
+    },
+    "GetProgressResponse": {
+      "properties": {
+        "progress": {
+          "$ref": "ProgressData"
+        }
+      },
+      "type": "object"
+    },
+    "GetWorkflowMetricsResponse": {
+      "properties": {
+        "metrics": {
+          "items": {
+            "$ref": "WorkflowMetrics"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "GpuMetrics": {
+      "properties": {
+        "active_time": {
+          "type": "integer"
+        },
+        "avg_mem": {
+          "type": "integer"
+        },
+        "avg_mem_bw_util": {
+          "type": "number"
+        },
+        "driver": {
+          "type": "string"
+        },
+        "mem": {
+          "type": "integer"
+        },
+        "name": {
+          "type": "string"
+        },
+        "pct": {
+          "type": "number"
+        },
+        "pct_mem": {
+          "type": "number"
+        },
+        "peak": {
+          "type": "number"
+        },
+        "peak_mem": {
+          "type": "number"
+        },
+        "peak_mem_bw_util": {
+          "type": "number"
+        },
+        "peak_mem_used": {
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "LabelDbDto": {
+      "properties": {
+        "dateCreated": {
+          "type": "string"
+        },
+        "id": {
+          "type": "integer"
+        },
+        "isDefault": {
+          "type": "boolean"
+        },
+        "isDynamic": {
+          "type": "boolean"
+        },
+        "isInterpolated": {
+          "type": "boolean"
+        },
+        "name": {
+          "type": "string"
+        },
+        "resource": {
+          "type": "boolean"
+        },
+        "value": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "LabelType": {
+      "enum": ["simple", "resource", "all"],
+      "type": "string"
+    },
+    "LinkedSourceDto": {
+      "properties": {
+        "changeStatus": {
+          "$ref": "ChangeStatus"
+        },
+        "checkedAt": {
+          "type": "string"
+        },
+        "hasChangeIndicators": {
+          "type": "boolean"
+        },
+        "url": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "ListDatasetVersionsResponse": {
+      "properties": {
+        "totalSize": {
+          "type": "integer"
+        },
+        "versions": {
+          "items": {
+            "$ref": "DatasetVersionDto"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "ListDatasetsResponse": {
+      "properties": {
+        "datasets": {
+          "items": {
+            "$ref": "DatasetDto"
+          },
+          "type": "array"
+        },
+        "totalSize": {
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "ListLabelsResponse": {
+      "properties": {
+        "labels": {
+          "items": {
+            "$ref": "LabelDbDto"
+          },
+          "type": "array"
+        },
+        "totalSize": {
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "ListOrganizationsResponse": {
+      "properties": {
+        "organizations": {
+          "items": {
+            "$ref": "OrganizationDbDto"
+          },
+          "type": "array"
+        },
+        "totalSize": {
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "ListPipelineVersionsResponse": {
+      "properties": {
+        "totalSize": {
+          "type": "integer"
+        },
+        "versions": {
+          "items": {
+            "$ref": "PipelineDbDto"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "ListPipelinesResponse": {
+      "properties": {
+        "pipelines": {
+          "items": {
+            "$ref": "PipelineDbDto"
+          },
+          "type": "array"
+        },
+        "totalSize": {
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "ListTaskProcessSummaryResponse": {
+      "properties": {
+        "processes": {
+          "items": {
+            "$ref": "TaskProcessSummary"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "ListTasksResponse": {
+      "properties": {
+        "tasks": {
+          "items": {
+            "$ref": "DescribeTaskResponse"
+          },
+          "type": "array"
+        },
+        "total": {
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "ListTeamResponse": {
+      "properties": {
+        "teams": {
+          "items": {
+            "$ref": "TeamDbDto"
+          },
+          "type": "array"
+        },
+        "totalSize": {
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "ListWorkflowsResponse": {
+      "properties": {
+        "hasMore": {
+          "type": "boolean"
+        },
+        "totalSize": {
+          "type": "integer"
+        },
+        "workflows": {
+          "items": {
+            "$ref": "ListWorkflowsResponse.ListWorkflowsElement"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "ListWorkflowsResponse.ListWorkflowsElement": {
+      "properties": {
+        "labels": {
+          "items": {
+            "$ref": "LabelDbDto"
+          },
+          "nullable": true,
+          "type": "array"
+        },
+        "optimized": {
+          "nullable": true,
+          "type": "boolean"
+        },
+        "orgId": {
+          "type": "integer"
+        },
+        "orgName": {
+          "type": "string"
+        },
+        "pipelineInfo": {
+          "allOf": [
+            {
+              "$ref": "PipelineMinInfoResponse"
+            }
+          ],
+          "nullable": true
+        },
+        "progress": {
+          "allOf": [
+            {
+              "$ref": "ProgressData"
+            }
+          ],
+          "nullable": true
+        },
+        "starred": {
+          "type": "boolean"
+        },
+        "workflow": {
+          "$ref": "WorkflowListResponseDto"
+        },
+        "workspaceId": {
+          "type": "integer"
+        },
+        "workspaceName": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "ListWorkspacesResponse": {
+      "properties": {
+        "workspaces": {
+          "items": {
+            "$ref": "WorkspaceDbDto"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "NavbarConfig": {
+      "properties": {
+        "menus": {
+          "items": {
+            "$ref": "NavbarConfig.NavbarMenu"
+          },
+          "nullable": true,
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "NavbarConfig.NavbarMenu": {
+      "properties": {
+        "label": {
+          "type": "string"
+        },
+        "url": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "OrgRole": {
+      "enum": ["owner", "member", "collaborator", "service_account"],
+      "type": "string"
+    },
+    "OrgType": {
+      "enum": ["academic", "evaluating", "pro", "basic", "internal"],
+      "type": "string"
+    },
+    "OrganizationDbDto": {
+      "properties": {
+        "description": {
+          "nullable": true,
+          "type": "string"
+        },
+        "fullName": {
+          "type": "string"
+        },
+        "location": {
+          "nullable": true,
+          "type": "string"
+        },
+        "logoId": {
+          "nullable": true,
+          "type": "string"
+        },
+        "logoUrl": {
+          "nullable": true,
+          "type": "string"
+        },
+        "memberId": {
+          "nullable": true,
+          "type": "integer"
+        },
+        "memberRole": {
+          "allOf": [
+            {
+              "$ref": "OrgRole"
+            }
+          ],
+          "nullable": true
+        },
+        "name": {
+          "type": "string"
+        },
+        "orgId": {
+          "type": "integer"
+        },
+        "paying": {
+          "deprecated": true,
+          "type": "boolean"
+        },
+        "type": {
+          "$ref": "OrgType"
+        },
+        "website": {
+          "nullable": true,
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "OrganizationQuotas": {
+      "properties": {
+        "maxCustomRolesPerOrg": {
+          "nullable": true,
+          "type": "integer"
+        },
+        "maxDataStudiosRunning": {
+          "nullable": true,
+          "type": "integer"
+        },
+        "maxDatasetsPerWorkspace": {
+          "nullable": true,
+          "type": "integer"
+        },
+        "maxFusionThroughputBytes": {
+          "nullable": true,
+          "type": "integer"
+        },
+        "maxLabelsPerWorkspace": {
+          "nullable": true,
+          "type": "integer"
+        },
+        "maxMembers": {
+          "nullable": true,
+          "type": "integer"
+        },
+        "maxParticipantsPerWorkspace": {
+          "nullable": true,
+          "type": "integer"
+        },
+        "maxPipelinesPerWorkspace": {
+          "nullable": true,
+          "type": "integer"
+        },
+        "maxRunHistory": {
+          "nullable": true,
+          "type": "integer"
+        },
+        "maxRuns": {
+          "nullable": true,
+          "type": "integer"
+        },
+        "maxSeqeraComputeComputeEnvs": {
+          "nullable": true,
+          "type": "integer"
+        },
+        "maxTeams": {
+          "nullable": true,
+          "type": "integer"
+        },
+        "maxVersionsPerDataset": {
+          "nullable": true,
+          "type": "integer"
+        },
+        "maxWorkspaces": {
+          "nullable": true,
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "PipelineDbDto": {
+      "properties": {
+        "computeEnv": {
+          "allOf": [
+            {
+              "$ref": "ComputeEnvDbDto"
+            }
+          ],
+          "nullable": true
+        },
+        "deleted": {
+          "type": "boolean"
+        },
+        "description": {
+          "nullable": true,
+          "type": "string"
+        },
+        "icon": {
+          "nullable": true,
+          "type": "string"
+        },
+        "labels": {
+          "items": {
+            "$ref": "LabelDbDto"
+          },
+          "nullable": true,
+          "type": "array"
+        },
+        "lastUpdated": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "optimizationId": {
+          "nullable": true,
+          "type": "string"
+        },
+        "optimizationStatus": {
+          "allOf": [
+            {
+              "$ref": "PipelineOptimizationStatus"
+            }
+          ],
+          "nullable": true
+        },
+        "optimizationTargets": {
+          "nullable": true,
+          "type": "string"
+        },
+        "orgId": {
+          "nullable": true,
+          "type": "integer"
+        },
+        "orgName": {
+          "nullable": true,
+          "type": "string"
+        },
+        "pipelineId": {
+          "type": "integer"
+        },
+        "repository": {
+          "type": "string"
+        },
+        "userFirstName": {
+          "nullable": true,
+          "type": "string"
+        },
+        "userId": {
+          "type": "integer"
+        },
+        "userLastName": {
+          "nullable": true,
+          "type": "string"
+        },
+        "userName": {
+          "type": "string"
+        },
+        "version": {
+          "$ref": "PipelineVersionFullInfoDto"
+        },
+        "visibility": {
+          "nullable": true,
+          "type": "string"
+        },
+        "workspaceId": {
+          "nullable": true,
+          "type": "integer"
+        },
+        "workspaceName": {
+          "nullable": true,
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "PipelineListParams.SortBy": {
+      "enum": ["CREATED_DATE", "UPDATED_DATE", "NAME", "CREATED", "MODIFIED"],
+      "type": "string"
+    },
+    "PipelineListParams.SortDir": {
+      "enum": ["ASCENDING", "DESCENDING"],
+      "type": "string"
+    },
+    "PipelineMinInfoResponse": {
+      "properties": {
+        "id": {
+          "type": "integer"
+        },
+        "version": {
+          "$ref": "PipelineMinInfoResponse.PipelineVersionMinInfoResponse"
+        },
+        "workspaceId": {
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "PipelineMinInfoResponse.PipelineVersionMinInfoResponse": {
+      "properties": {
+        "dateCreated": {
+          "type": "string"
+        },
+        "hash": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "isDefault": {
+          "type": "boolean"
+        },
+        "isDraftVersion": {
+          "type": "boolean"
+        },
+        "lastUpdated": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "PipelineOptimizationStatus": {
+      "enum": ["OPTIMIZED", "OPTIMIZABLE", "UNAVAILABLE"],
+      "type": "string"
+    },
+    "PipelineQueryAttribute": {
+      "enum": ["optimized", "labels", "computeEnv"],
+      "type": "string"
+    },
+    "PipelineVersionFullInfoDto": {
+      "properties": {
+        "creatorAvatarUrl": {
+          "nullable": true,
+          "type": "string"
+        },
+        "creatorFirstName": {
+          "nullable": true,
+          "type": "string"
+        },
+        "creatorLastName": {
+          "nullable": true,
+          "type": "string"
+        },
+        "creatorUserId": {
+          "type": "integer"
+        },
+        "creatorUserName": {
+          "nullable": true,
+          "type": "string"
+        },
+        "dateCreated": {
+          "type": "string"
+        },
+        "hash": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "isDefault": {
+          "type": "boolean"
+        },
+        "lastUpdated": {
+          "type": "string"
+        },
+        "name": {
+          "nullable": true,
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "ProcessLoad": {
+      "properties": {
+        "aborted": {
+          "type": "integer"
+        },
+        "cached": {
+          "type": "integer"
+        },
+        "cpuEfficiency": {
+          "type": "number"
+        },
+        "cpuLoad": {
+          "deprecated": true,
+          "type": "integer"
+        },
+        "cpuShareMillis": {
+          "nullable": true,
+          "type": "integer"
+        },
+        "cpuShares": {
+          "nullable": true,
+          "type": "integer"
+        },
+        "cpuTime": {
+          "deprecated": true,
+          "type": "integer"
+        },
+        "cpus": {
+          "deprecated": true,
+          "type": "integer"
+        },
+        "dateCreated": {
+          "type": "string"
+        },
+        "failed": {
+          "type": "integer"
+        },
+        "firstSubmit": {
+          "nullable": true,
+          "type": "string"
+        },
+        "ignored": {
+          "type": "integer"
+        },
+        "invCtxSwitch": {
+          "deprecated": true,
+          "type": "integer"
+        },
+        "lastComplete": {
+          "nullable": true,
+          "type": "string"
+        },
+        "lastUpdated": {
+          "type": "string"
+        },
+        "loadCpus": {
+          "type": "integer"
+        },
+        "loadMemory": {
+          "type": "integer"
+        },
+        "loadTasks": {
+          "deprecated": true,
+          "type": "integer"
+        },
+        "memoryEfficiency": {
+          "type": "number"
+        },
+        "memoryReq": {
+          "deprecated": true,
+          "type": "integer"
+        },
+        "memoryRss": {
+          "deprecated": true,
+          "type": "integer"
+        },
+        "peakCpus": {
+          "type": "integer"
+        },
+        "peakMemory": {
+          "type": "integer"
+        },
+        "peakTasks": {
+          "type": "integer"
+        },
+        "pending": {
+          "type": "integer"
+        },
+        "process": {
+          "type": "string"
+        },
+        "readBytes": {
+          "deprecated": true,
+          "type": "integer"
+        },
+        "retries": {
+          "type": "integer"
+        },
+        "running": {
+          "type": "integer"
+        },
+        "submitted": {
+          "type": "integer"
+        },
+        "succeeded": {
+          "type": "integer"
+        },
+        "version": {
+          "nullable": true,
+          "type": "integer"
+        },
+        "volCtxSwitch": {
+          "deprecated": true,
+          "type": "integer"
+        },
+        "writeBytes": {
+          "deprecated": true,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "aborted",
+        "cached",
+        "cpuLoad",
+        "cpuTime",
+        "cpus",
+        "failed",
+        "ignored",
+        "invCtxSwitch",
+        "loadCpus",
+        "loadMemory",
+        "loadTasks",
+        "memoryReq",
+        "memoryRss",
+        "peakCpus",
+        "peakMemory",
+        "peakTasks",
+        "pending",
+        "process",
+        "readBytes",
+        "retries",
+        "running",
+        "submitted",
+        "succeeded",
+        "volCtxSwitch",
+        "writeBytes"
+      ],
+      "type": "object"
+    },
+    "ProgressData": {
+      "properties": {
+        "processesProgress": {
+          "items": {
+            "$ref": "ProcessLoad"
+          },
+          "type": "array"
+        },
+        "totalProcesses": {
+          "type": "integer"
+        },
+        "workflowProgress": {
+          "$ref": "WorkflowLoad"
+        }
+      },
+      "type": "object"
+    },
+    "ResourceAllocation": {
+      "properties": {
+        "acceleratorCount": {
+          "type": "integer"
+        },
+        "acceleratorName": {
+          "type": "string"
+        },
+        "acceleratorType": {
+          "type": "string"
+        },
+        "cpuShares": {
+          "type": "integer"
+        },
+        "memoryMiB": {
+          "type": "integer"
+        },
+        "time": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "ResourceData": {
+      "properties": {
+        "max": {
+          "type": "number"
+        },
+        "maxLabel": {
+          "type": "string"
+        },
+        "mean": {
+          "type": "number"
+        },
+        "min": {
+          "type": "number"
+        },
+        "minLabel": {
+          "type": "string"
+        },
+        "q1": {
+          "type": "number"
+        },
+        "q1Label": {
+          "type": "string"
+        },
+        "q2": {
+          "type": "number"
+        },
+        "q2Label": {
+          "type": "string"
+        },
+        "q3": {
+          "type": "number"
+        },
+        "q3Label": {
+          "type": "string"
+        },
+        "warnings": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "SchedConfig": {
+      "properties": {
+        "additionalRegions": {
+          "description": "Regions besides the compute environment region where the Seqera Scheduler may run the tasks of a run, each with the network its instances use there. AWS only. A region without a network uses its default VPC. null means the run uses only the compute environment region.",
+          "items": {
+            "$ref": "SchedConfig.AdditionalRegion"
+          },
+          "nullable": true,
+          "type": "array"
+        },
+        "backendStrategy": {
+          "description": "Backend used by Intelligent Compute to run tasks. 'VM' (default) runs tasks on cloud VMs and is the only value accepted when creating a compute environment. 'ECS' and 'EC2' (AWS only) are deprecated and only reported for existing compute environments.",
+          "enum": ["ECS", "EC2", "VM"],
+          "type": "string"
+        },
+        "billingExportTable": {
+          "description": "Fully-qualified BigQuery table holding the Cloud Billing export, as 'project.dataset.table'. Enables billed-cost retrieval for runs on this compute environment. Google Cloud only. The export is not retroactive, so cost is unavailable for runs that predate it. null means cost retrieval is unavailable.",
+          "nullable": true,
+          "type": "string"
+        },
+        "diskAllocation": {
+          "type": "string"
+        },
+        "fusionSnapshots": {
+          "description": "Enable Fusion snapshots so interrupted (e.g. spot-reclaimed) tasks can resume from a snapshot instead of restarting from scratch.",
+          "type": "boolean"
+        },
+        "machineTypes": {
+          "description": "EC2 instance types for compute nodes. Leave empty to automatically select the most cost-effective types for each task.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "maxCpusPerUser": {
+          "description": "Maximum concurrent vCPUs a single user may hold across their runs in this compute environment. null means unlimited.",
+          "type": "integer"
+        },
+        "maxSpotAttempts": {
+          "description": "Maximum number of Spot provisioning attempts for a task, including the first one, before giving up on Spot capacity. 1 means a single attempt with no retry. Only used when the provisioning model is 'spot' or 'spotFirst'. Allowed range: 1-10.",
+          "type": "integer"
+        },
+        "nvmeEnabled": {
+          "description": "When true, only use instance types providing local SSD (NVMe) storage. Maps to diskAllocation='nvme'.",
+          "type": "boolean"
+        },
+        "pool": {
+          "allOf": [
+            {
+              "$ref": "SchedConfig.Pool"
+            }
+          ],
+          "description": "Warm-pool configuration. When present and enabled, the scheduler maintains a pool of idle VMs ready to absorb incoming tasks with sub-5s start latency."
+        },
+        "predictionModel": {
+          "description": "Resource-prediction model used by Intelligent Compute to size tasks. Suggested values: 'qr/v3' (default, stored when omitted on creation), 'none' (no prediction). A compute environment stored without one runs with no prediction. 'qr/v1' and 'qr/v2' are deprecated and treated as 'qr/v3' by the scheduler. Other values are stored, but the scheduler runs a model it does not recognize with no prediction.",
+          "type": "string"
+        },
+        "provisioningModel": {
+          "enum": ["spot", "spotFirst", "ondemand"],
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "SchedConfig.AdditionalRegion": {
+      "properties": {
+        "network": {
+          "allOf": [
+            {
+              "$ref": "SchedConfig.Network"
+            }
+          ],
+          "description": "The network the instances use in this region. null means the default VPC of the region.",
+          "nullable": true
+        },
+        "region": {
+          "description": "The region, e.g. 'eu-west-2'. Must be in the AWS partition and on the continent of the compute environment region.",
+          "type": "string"
+        }
+      },
+      "required": ["region"],
+      "type": "object"
+    },
+    "SchedConfig.Network": {
+      "properties": {
+        "securityGroups": {
+          "description": "The security groups of the instances, in the VPC the network resolves to. null means the Seqera Scheduler creates an egress-only security group in the VPC.",
+          "items": {
+            "type": "string"
+          },
+          "nullable": true,
+          "type": "array"
+        },
+        "subnetIds": {
+          "description": "The subnets the instances run in. They must belong to a single VPC and have an outbound route.",
+          "items": {
+            "type": "string"
+          },
+          "nullable": true,
+          "type": "array"
+        },
+        "vpcId": {
+          "description": "The VPC. When subnetIds is given, it must be the VPC of the subnets.",
+          "nullable": true,
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "SchedConfig.Pool": {
+      "properties": {
+        "desiredWarm": {
+          "description": "Target number of idle VMs to keep warm. Bounds total warm-VM cost across all of this CE's pool clusters.",
+          "type": "integer"
+        },
+        "enabled": {
+          "description": "Whether the warm pool is active for this CE. When false, the scheduler will not maintain idle VMs.",
+          "type": "boolean"
+        },
+        "scaleToZeroSecs": {
+          "description": "Seconds of inactivity after which the warm pool scales to zero. Set to 0 to never scale to zero.",
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "ServiceInfo": {
+      "properties": {
+        "allowInstanceCredentials": {
+          "type": "boolean"
+        },
+        "allowLocalRepos": {
+          "deprecated": true,
+          "type": "boolean"
+        },
+        "allowNextflowCliLogs": {
+          "type": "boolean"
+        },
+        "allowSchedRoleCredentials": {
+          "type": "boolean"
+        },
+        "analytics": {
+          "allOf": [
+            {
+              "$ref": "Analytics"
+            }
+          ],
+          "nullable": true
+        },
+        "apiVersion": {
+          "type": "string"
+        },
+        "authTypes": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "commitId": {
+          "type": "string"
+        },
+        "contactEmail": {
+          "type": "string"
+        },
+        "contentMaxFileSize": {
+          "type": "integer"
+        },
+        "contentUrl": {
+          "type": "string"
+        },
+        "creditPurchasesEnabled": {
+          "type": "boolean"
+        },
+        "dataStudioApproachingExpirationThresholdMinutes": {
+          "description": "Warning window in minutes before a Data Studio session auto-stops, during which the Extend Lifespan option is shown",
+          "type": "integer"
+        },
+        "evalWorkspaceIds": {
+          "items": {
+            "type": "integer"
+          },
+          "nullable": true,
+          "type": "array"
+        },
+        "forgePrefix": {
+          "type": "string"
+        },
+        "groundswellAllowedWorkspaces": {
+          "items": {
+            "type": "integer"
+          },
+          "nullable": true,
+          "type": "array"
+        },
+        "groundswellEnabled": {
+          "type": "boolean"
+        },
+        "heartbeatInterval": {
+          "type": "integer"
+        },
+        "landingUrl": {
+          "nullable": true,
+          "type": "string"
+        },
+        "launchConfigTextMaxSize": {
+          "type": "integer"
+        },
+        "launchParamsTextMaxSize": {
+          "type": "integer"
+        },
+        "llmEnabled": {
+          "type": "boolean"
+        },
+        "loginPath": {
+          "type": "string"
+        },
+        "logoutUrl": {
+          "nullable": true,
+          "type": "string"
+        },
+        "navbar": {
+          "allOf": [
+            {
+              "$ref": "NavbarConfig"
+            }
+          ],
+          "nullable": true
+        },
+        "seqeraAgentBackendUrl": {
+          "nullable": true,
+          "type": "string"
+        },
+        "seqeraAiBaseUrl": {
+          "nullable": true,
+          "type": "string"
+        },
+        "seqeraCloud": {
+          "type": "boolean"
+        },
+        "seqeraComputeEnabled": {
+          "type": "boolean"
+        },
+        "studiosEnabled": {
+          "description": "Whether Studios are enabled for at least one workspace on this installation",
+          "type": "boolean"
+        },
+        "termsOfUseUrl": {
+          "type": "string"
+        },
+        "userWorkspaceEnabled": {
+          "type": "boolean"
+        },
+        "version": {
+          "type": "string"
+        },
+        "waveEnabled": {
+          "type": "boolean"
+        }
+      },
+      "type": "object"
+    },
+    "ServiceInfoResponse": {
+      "properties": {
+        "serviceInfo": {
+          "$ref": "ServiceInfo"
+        }
+      },
+      "type": "object"
+    },
+    "SourceType": {
+      "enum": ["UPLOADED", "LINKED"],
+      "type": "string"
+    },
+    "Task": {
+      "properties": {
+        "attempt": {
+          "type": "integer"
+        },
+        "cloudZone": {
+          "type": "string"
+        },
+        "complete": {
+          "type": "string"
+        },
+        "container": {
+          "type": "string"
+        },
+        "cost": {
+          "type": "number"
+        },
+        "cpus": {
+          "type": "integer"
+        },
+        "dateCreated": {
+          "nullable": true,
+          "type": "string"
+        },
+        "disk": {
+          "nullable": true,
+          "type": "integer"
+        },
+        "duration": {
+          "type": "integer"
+        },
+        "errorAction": {
+          "nullable": true,
+          "type": "string"
+        },
+        "executor": {
+          "type": "string"
+        },
+        "exit": {
+          "type": "integer"
+        },
+        "exitStatus": {
+          "type": "integer"
+        },
+        "gpuMetrics": {
+          "allOf": [
+            {
+              "$ref": "GpuMetrics"
+            }
+          ],
+          "nullable": true
+        },
+        "hash": {
+          "type": "string"
+        },
+        "id": {
+          "nullable": true,
+          "type": "integer"
+        },
+        "invCtxt": {
+          "type": "integer"
+        },
+        "lastUpdated": {
+          "nullable": true,
+          "type": "string"
+        },
+        "logStreamId": {
+          "nullable": true,
+          "type": "string"
+        },
+        "machineType": {
+          "type": "string"
+        },
+        "memory": {
+          "nullable": true,
+          "type": "integer"
+        },
+        "module": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "name": {
+          "type": "string"
+        },
+        "nativeId": {
+          "type": "string"
+        },
+        "numSpotInterruptions": {
+          "nullable": true,
+          "type": "integer"
+        },
+        "pcpu": {
+          "type": "number"
+        },
+        "peakRss": {
+          "type": "integer"
+        },
+        "peakVmem": {
+          "type": "integer"
+        },
+        "pmem": {
+          "type": "number"
+        },
+        "priceModel": {
+          "$ref": "CloudPriceModel"
+        },
+        "process": {
+          "type": "string"
+        },
+        "queue": {
+          "type": "string"
+        },
+        "rchar": {
+          "type": "integer"
+        },
+        "readBytes": {
+          "type": "integer"
+        },
+        "realtime": {
+          "type": "integer"
+        },
+        "resourceAllocation": {
+          "allOf": [
+            {
+              "$ref": "ResourceAllocation"
+            }
+          ],
+          "nullable": true
+        },
+        "rss": {
+          "type": "integer"
+        },
+        "scratch": {
+          "nullable": true,
+          "type": "string"
+        },
+        "start": {
+          "type": "string"
+        },
+        "status": {
+          "$ref": "TaskStatus"
+        },
+        "submit": {
+          "type": "string"
+        },
+        "syscr": {
+          "type": "integer"
+        },
+        "syscw": {
+          "type": "integer"
+        },
+        "tag": {
+          "nullable": true,
+          "type": "string"
+        },
+        "taskId": {
+          "type": "integer"
+        },
+        "time": {
+          "nullable": true,
+          "type": "integer"
+        },
+        "vmem": {
+          "type": "integer"
+        },
+        "volCtxt": {
+          "type": "integer"
+        },
+        "wchar": {
+          "type": "integer"
+        },
+        "workdir": {
+          "type": "string"
+        },
+        "writeBytes": {
+          "type": "integer"
+        }
+      },
+      "required": ["status", "taskId"],
+      "type": "object"
+    },
+    "TaskProcessSummary": {
+      "properties": {
+        "firstSubmit": {
+          "nullable": true,
+          "type": "string"
+        },
+        "lastComplete": {
+          "nullable": true,
+          "type": "string"
+        },
+        "process": {
+          "type": "string"
+        },
+        "taskCount": {
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "TaskStatus": {
+      "enum": [
+        "NEW",
+        "SUBMITTED",
+        "RUNNING",
+        "CACHED",
+        "COMPLETED",
+        "FAILED",
+        "ABORTED"
+      ],
+      "type": "string"
+    },
+    "TeamDbDto": {
+      "properties": {
+        "avatarUrl": {
+          "nullable": true,
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "idpGroupId": {
+          "nullable": true,
+          "type": "integer"
+        },
+        "idpGroupName": {
+          "nullable": true,
+          "type": "string"
+        },
+        "membersCount": {
+          "type": "integer"
+        },
+        "name": {
+          "type": "string"
+        },
+        "teamId": {
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "UpdateLabelResponse": {
+      "properties": {
+        "id": {
+          "type": "integer"
+        },
+        "isDefault": {
+          "type": "boolean"
+        },
+        "name": {
+          "type": "string"
+        },
+        "value": {
+          "nullable": true,
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "UserInfo": {
+      "properties": {
+        "avatar": {
+          "nullable": true,
+          "type": "string"
+        },
+        "email": {
+          "type": "string"
+        },
+        "id": {
+          "type": "integer"
+        },
+        "userName": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "Visibility": {
+      "enum": ["PRIVATE", "SHARED"],
+      "type": "string"
+    },
+    "WfFusionMeta": {
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "version": {
+          "maxLength": 20,
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "WfManifest": {
+      "properties": {
+        "author": {
+          "maxLength": 150,
+          "nullable": true,
+          "type": "string"
+        },
+        "defaultBranch": {
+          "maxLength": 20,
+          "type": "string"
+        },
+        "description": {
+          "maxLength": 1024,
+          "type": "string"
+        },
+        "gitmodules": {
+          "maxLength": 150,
+          "nullable": true,
+          "type": "string"
+        },
+        "homePage": {
+          "maxLength": 200,
+          "type": "string"
+        },
+        "icon": {
+          "maxLength": 255,
+          "nullable": true,
+          "type": "string"
+        },
+        "mainScript": {
+          "maxLength": 100,
+          "type": "string"
+        },
+        "name": {
+          "maxLength": 150,
+          "type": "string"
+        },
+        "nextflowVersion": {
+          "maxLength": 20,
+          "type": "string"
+        },
+        "version": {
+          "maxLength": 20,
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "WfNextflow": {
+      "properties": {
+        "build": {
+          "maxLength": 10,
+          "type": "string"
+        },
+        "timestamp": {
+          "type": "string"
+        },
+        "version": {
+          "maxLength": 20,
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "WfStats": {
+      "properties": {
+        "cachedCount": {
+          "type": "integer"
+        },
+        "cachedCountFmt": {
+          "type": "string"
+        },
+        "cachedDuration": {
+          "type": "integer"
+        },
+        "cachedPct": {
+          "type": "number"
+        },
+        "computeTimeFmt": {
+          "maxLength": 50,
+          "type": "string"
+        },
+        "failedCount": {
+          "type": "integer"
+        },
+        "failedCountFmt": {
+          "type": "string"
+        },
+        "failedDuration": {
+          "type": "integer"
+        },
+        "failedPct": {
+          "nullable": true,
+          "type": "number"
+        },
+        "ignoredCount": {
+          "type": "integer"
+        },
+        "ignoredCountFmt": {
+          "type": "string"
+        },
+        "ignoredPct": {
+          "type": "number"
+        },
+        "succeedCount": {
+          "type": "integer"
+        },
+        "succeedCountFmt": {
+          "type": "string"
+        },
+        "succeedDuration": {
+          "type": "integer"
+        },
+        "succeedPct": {
+          "type": "number"
+        }
+      },
+      "type": "object"
+    },
+    "WfWaveMeta": {
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        }
+      },
+      "type": "object"
+    },
+    "WorkflowDescribeResponseDto": {
+      "allOf": [
+        {
+          "$ref": "WorkflowListResponseDto"
+        },
+        {
+          "properties": {
+            "configProfiles": {
+              "items": {
+                "type": "string"
+              },
+              "nullable": true,
+              "type": "array"
+            },
+            "fusion": {
+              "allOf": [
+                {
+                  "$ref": "WfFusionMeta"
+                }
+              ],
+              "nullable": true
+            },
+            "fusionVersion": {
+              "nullable": true,
+              "type": "string"
+            },
+            "globalCachePath": {
+              "nullable": true,
+              "type": "string"
+            },
+            "logFile": {
+              "nullable": true,
+              "type": "string"
+            },
+            "nextflowVersion": {
+              "nullable": true,
+              "type": "string"
+            },
+            "operationId": {
+              "nullable": true,
+              "type": "string"
+            },
+            "outFile": {
+              "nullable": true,
+              "type": "string"
+            },
+            "syntaxParser": {
+              "nullable": true,
+              "type": "string"
+            },
+            "wave": {
+              "allOf": [
+                {
+                  "$ref": "WfWaveMeta"
+                }
+              ],
+              "nullable": true
+            }
+          },
+          "type": "object"
+        }
+      ],
+      "type": "object"
+    },
+    "WorkflowListResponseDto": {
+      "properties": {
+        "commitId": {
+          "nullable": true,
+          "type": "string"
+        },
+        "complete": {
+          "nullable": true,
+          "type": "string"
+        },
+        "container": {
+          "nullable": true,
+          "type": "string"
+        },
+        "containerEngine": {
+          "nullable": true,
+          "type": "string"
+        },
+        "dateCreated": {
+          "type": "string"
+        },
+        "deleted": {
+          "nullable": true,
+          "type": "boolean"
+        },
+        "duration": {
+          "nullable": true,
+          "type": "integer"
+        },
+        "exitStatus": {
+          "nullable": true,
+          "type": "integer"
+        },
+        "homeDir": {
+          "nullable": true,
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "lastUpdated": {
+          "type": "string"
+        },
+        "launchId": {
+          "type": "string"
+        },
+        "manifest": {
+          "allOf": [
+            {
+              "$ref": "WfManifest"
+            }
+          ],
+          "nullable": true
+        },
+        "nextflow": {
+          "allOf": [
+            {
+              "$ref": "WfNextflow"
+            }
+          ],
+          "nullable": true
+        },
+        "ownerId": {
+          "type": "integer"
+        },
+        "profile": {
+          "nullable": true,
+          "type": "string"
+        },
+        "projectDir": {
+          "nullable": true,
+          "type": "string"
+        },
+        "projectName": {
+          "type": "string"
+        },
+        "repository": {
+          "nullable": true,
+          "type": "string"
+        },
+        "requiresAttention": {
+          "type": "boolean"
+        },
+        "resume": {
+          "type": "boolean"
+        },
+        "revision": {
+          "nullable": true,
+          "type": "string"
+        },
+        "runName": {
+          "type": "string"
+        },
+        "scriptFile": {
+          "nullable": true,
+          "type": "string"
+        },
+        "scriptId": {
+          "nullable": true,
+          "type": "string"
+        },
+        "scriptName": {
+          "nullable": true,
+          "type": "string"
+        },
+        "sessionId": {
+          "type": "string"
+        },
+        "start": {
+          "nullable": true,
+          "type": "string"
+        },
+        "stats": {
+          "allOf": [
+            {
+              "$ref": "WfStats"
+            }
+          ],
+          "nullable": true
+        },
+        "status": {
+          "$ref": "WorkflowStatus"
+        },
+        "submit": {
+          "type": "string"
+        },
+        "success": {
+          "nullable": true,
+          "type": "boolean"
+        },
+        "userName": {
+          "type": "string"
+        },
+        "workDir": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "WorkflowLoad": {
+      "properties": {
+        "aborted": {
+          "type": "integer"
+        },
+        "cached": {
+          "type": "integer"
+        },
+        "cost": {
+          "nullable": true,
+          "type": "number"
+        },
+        "cpuEfficiency": {
+          "type": "number"
+        },
+        "cpuLoad": {
+          "type": "integer"
+        },
+        "cpuShareMillis": {
+          "nullable": true,
+          "type": "integer"
+        },
+        "cpuShares": {
+          "nullable": true,
+          "type": "integer"
+        },
+        "cpuTime": {
+          "type": "integer"
+        },
+        "cpus": {
+          "type": "integer"
+        },
+        "dateCreated": {
+          "type": "string"
+        },
+        "executors": {
+          "items": {
+            "type": "string"
+          },
+          "nullable": true,
+          "type": "array"
+        },
+        "failed": {
+          "type": "integer"
+        },
+        "ignored": {
+          "type": "integer"
+        },
+        "invCtxSwitch": {
+          "type": "integer"
+        },
+        "lastUpdated": {
+          "type": "string"
+        },
+        "loadCpus": {
+          "type": "integer"
+        },
+        "loadMemory": {
+          "type": "integer"
+        },
+        "loadTasks": {
+          "type": "integer"
+        },
+        "memoryEfficiency": {
+          "type": "number"
+        },
+        "memoryReq": {
+          "type": "integer"
+        },
+        "memoryRss": {
+          "type": "integer"
+        },
+        "netCost": {
+          "nullable": true,
+          "type": "number"
+        },
+        "netCpuLoad": {
+          "nullable": true,
+          "type": "integer"
+        },
+        "netCpuShareMillis": {
+          "nullable": true,
+          "type": "integer"
+        },
+        "netCpuShares": {
+          "nullable": true,
+          "type": "integer"
+        },
+        "netCpuTime": {
+          "nullable": true,
+          "type": "integer"
+        },
+        "netCpus": {
+          "nullable": true,
+          "type": "integer"
+        },
+        "netInvCtxSwitch": {
+          "nullable": true,
+          "type": "integer"
+        },
+        "netMemoryConsumption": {
+          "nullable": true,
+          "type": "number"
+        },
+        "netMemoryReq": {
+          "nullable": true,
+          "type": "integer"
+        },
+        "netMemoryRss": {
+          "nullable": true,
+          "type": "integer"
+        },
+        "netReadBytes": {
+          "nullable": true,
+          "type": "integer"
+        },
+        "netVolCtxSwitch": {
+          "nullable": true,
+          "type": "integer"
+        },
+        "netWriteBytes": {
+          "nullable": true,
+          "type": "integer"
+        },
+        "numSpotInterruptions": {
+          "nullable": true,
+          "type": "integer"
+        },
+        "peakCpus": {
+          "type": "integer"
+        },
+        "peakMemory": {
+          "type": "integer"
+        },
+        "peakTasks": {
+          "type": "integer"
+        },
+        "pending": {
+          "type": "integer"
+        },
+        "readBytes": {
+          "type": "integer"
+        },
+        "requestedCpuTime": {
+          "nullable": true,
+          "type": "integer"
+        },
+        "requestedMemory": {
+          "nullable": true,
+          "type": "integer"
+        },
+        "retries": {
+          "type": "integer"
+        },
+        "running": {
+          "type": "integer"
+        },
+        "submitted": {
+          "type": "integer"
+        },
+        "succeeded": {
+          "type": "integer"
+        },
+        "version": {
+          "nullable": true,
+          "type": "integer"
+        },
+        "volCtxSwitch": {
+          "type": "integer"
+        },
+        "writeBytes": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "aborted",
+        "cached",
+        "cpuLoad",
+        "cpuTime",
+        "cpus",
+        "failed",
+        "ignored",
+        "invCtxSwitch",
+        "loadCpus",
+        "loadMemory",
+        "loadTasks",
+        "memoryReq",
+        "memoryRss",
+        "peakCpus",
+        "peakMemory",
+        "peakTasks",
+        "pending",
+        "readBytes",
+        "retries",
+        "running",
+        "submitted",
+        "succeeded",
+        "volCtxSwitch",
+        "writeBytes"
+      ],
+      "type": "object"
+    },
+    "WorkflowMetrics": {
+      "properties": {
+        "cpu": {
+          "$ref": "ResourceData"
+        },
+        "cpuUsage": {
+          "$ref": "ResourceData"
+        },
+        "gpuMemAvg": {
+          "allOf": [
+            {
+              "$ref": "ResourceData"
+            }
+          ],
+          "nullable": true
+        },
+        "gpuMemPeak": {
+          "allOf": [
+            {
+              "$ref": "ResourceData"
+            }
+          ],
+          "nullable": true
+        },
+        "gpuUsage": {
+          "allOf": [
+            {
+              "$ref": "ResourceData"
+            }
+          ],
+          "nullable": true
+        },
+        "id": {
+          "nullable": true,
+          "type": "integer"
+        },
+        "mem": {
+          "allOf": [
+            {
+              "$ref": "ResourceData"
+            }
+          ],
+          "nullable": true
+        },
+        "memUsage": {
+          "allOf": [
+            {
+              "$ref": "ResourceData"
+            }
+          ],
+          "nullable": true
+        },
+        "process": {
+          "maxLength": 255,
+          "type": "string"
+        },
+        "reads": {
+          "$ref": "ResourceData"
+        },
+        "time": {
+          "$ref": "ResourceData"
+        },
+        "timeUsage": {
+          "allOf": [
+            {
+              "$ref": "ResourceData"
+            }
+          ],
+          "nullable": true
+        },
+        "vmem": {
+          "allOf": [
+            {
+              "$ref": "ResourceData"
+            }
+          ],
+          "nullable": true
+        },
+        "writes": {
+          "$ref": "ResourceData"
+        }
+      },
+      "required": ["process"],
+      "type": "object"
+    },
+    "WorkflowQueryAttribute": {
+      "enum": ["optimized", "labels", "messages", "minimal", "pipelineInfo"],
+      "type": "string"
+    },
+    "WorkflowStatus": {
+      "enum": [
+        "SUBMITTED",
+        "RUNNING",
+        "SUCCEEDED",
+        "FAILED",
+        "CANCELLED",
+        "UNKNOWN"
+      ],
+      "type": "string"
+    },
+    "Workspace": {
+      "properties": {
+        "dateCreated": {
+          "type": "string",
+          "readOnly": true
+        },
+        "description": {
+          "maxLength": 1000,
+          "type": "string"
+        },
+        "fullName": {
+          "maxLength": 100,
+          "type": "string",
+          "minLength": 1
+        },
+        "id": {
+          "nullable": true,
+          "type": "integer",
+          "readOnly": true
+        },
+        "lastUpdated": {
+          "type": "string",
+          "readOnly": true
+        },
+        "name": {
+          "maxLength": 40,
+          "pattern": "^[a-zA-Z\\d](?:[a-zA-Z\\d]|[-_](?=[a-zA-Z\\d])){1,38}$",
+          "type": "string"
+        },
+        "visibility": {
+          "$ref": "Visibility"
+        }
+      },
+      "required": ["fullName", "name", "visibility"],
+      "type": "object"
+    },
+    "WorkspaceDbDto": {
+      "properties": {
+        "description": {
+          "nullable": true,
+          "type": "string"
+        },
+        "fullName": {
+          "type": "string"
+        },
+        "id": {
+          "type": "integer"
+        },
+        "name": {
+          "type": "string"
+        },
+        "visibility": {
+          "$ref": "Visibility"
+        }
+      },
+      "type": "object"
+    }
+  }
+}

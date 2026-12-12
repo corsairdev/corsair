@@ -1,0 +1,364 @@
+---
+title: "CentralStationCRM API: Attachments"
+sidebarTitle: "Attachments"
+description: "CentralStationCRM API reference for Attachments: 6 `centralstationcrm.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [CentralStationCRM API reference](/plugins/centralstationcrm/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## count
+
+`attachments.count`
+
+Retrieves total amount and total file size in the connected CentralStationCRM account.
+
+**Risk:** `read`
+
+```ts
+await corsair.centralstationcrm.api.attachments.count({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total_entries` | `number \| null` | No | — |
+| `total_size` | `number \| null` | No | — |
+
+
+
+---
+
+## create
+
+`attachments.create`
+
+Create attachment in the connected CentralStationCRM account.
+
+**Risk:** `write`
+
+```ts
+await corsair.centralstationcrm.api.attachments.create({
+	attachment: { filename: 'example.pdf', content_type: 'application/pdf', data: 'TWVldGluZyBub3Rlcw==' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `includes` | `string` | No | possible includes are: user, attachment_category, comments separated by space. Deprecated: the 'all' value returns very large responses for large result sets. Request only the includes you need instead. |
+| `methods` | `string` | No | Possible methods are: responsible_user_natural_name, attachment_category_name separated by space. Deprecated: the 'all' value is expensive for large result sets. Request only the methods you need instead. |
+| `reference_for_webhooks` | `string` | No | Correlation value echoed in webhooks triggered by this change. |
+| `attachment` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="attachment full type">
+
+```text
+{
+  attachable_type?: Protocol | Comment | ExternalEmail | null,
+  attachable_id?: number | null,
+  filename: string,
+  content_type: string,
+  attachment_category_id?: number | null,
+  protocol_id?: number,
+  orignal_filename?: string,
+  attachment_category_name?: string,
+  data: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attachment` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="attachment full type">
+
+```text
+{
+  attachable_type?: string | null | null,
+  attachable_id?: number | null | null,
+  filename?: string | null,
+  content_type?: string | null,
+  attachment_category_id?: number | null | null,
+  id?: string | null,
+  account_id?: number | null,
+  user_id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  attachment_category?: any & {
+    id?: number | null,
+    name?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null,
+  user?: any & {
+    first?: string | null | null,
+    name?: string | null,
+    login?: string | null
+  } | null,
+  comments?: {
+    attachable_type?: string | null,
+    attachable_id?: string | null,
+    user_id?: number | null,
+    name?: string | null
+  }[] | null,
+  data?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`attachments.delete`
+
+Delete attachment in the connected CentralStationCRM account.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.centralstationcrm.api.attachments.delete({ id: '42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `reference_for_webhooks` | `string` | No | Correlation value echoed in webhooks triggered by this change. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | CentralStationCRM accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`attachments.get`
+
+Retrieve attachment in the connected CentralStationCRM account.
+
+**Risk:** `read`
+
+```ts
+await corsair.centralstationcrm.api.attachments.get({ id: '42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `includes` | `string` | No | possible includes are: user, attachment_category, comments separated by space. Deprecated: the 'all' value returns very large responses for large result sets. Request only the includes you need instead. |
+| `methods` | `string` | No | Possible methods are: responsible_user_natural_name, attachment_category_name separated by space. Deprecated: the 'all' value is expensive for large result sets. Request only the methods you need instead. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attachment` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="attachment full type">
+
+```text
+{
+  attachable_type?: string | null | null,
+  attachable_id?: number | null | null,
+  filename?: string | null,
+  content_type?: string | null,
+  attachment_category_id?: number | null | null,
+  id?: string | null,
+  account_id?: number | null,
+  user_id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  attachment_category?: any & {
+    id?: number | null,
+    name?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null,
+  user?: any & {
+    first?: string | null | null,
+    name?: string | null,
+    login?: string | null
+  } | null,
+  comments?: {
+    attachable_type?: string | null,
+    attachable_id?: string | null,
+    user_id?: number | null,
+    name?: string | null
+  }[] | null,
+  data?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`attachments.list`
+
+Retrieves all attachments with the specified pagination and filters.
+
+**Risk:** `read`
+
+```ts
+await corsair.centralstationcrm.api.attachments.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order` | `string` | No | Ordering of records using one of the following order options: `id-asc`, `id-desc` |
+| `perpage` | `number` | No | Elements per page, maximum of 250 |
+| `page` | `number` | No | Retrieve records of the given page |
+| `includes` | `string` | No | possible includes are: user, attachment_category, comments separated by space. Deprecated: the 'all' value returns very large responses for large result sets. Request only the includes you need instead. |
+| `methods` | `string` | No | Possible methods are: responsible_user_natural_name, attachment_category_name separated by space. Deprecated: the 'all' value is expensive for large result sets. Request only the methods you need instead. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  attachment?: {
+    attachable_type?: string | null | null,
+    attachable_id?: number | null | null,
+    filename?: string | null,
+    content_type?: string | null,
+    attachment_category_id?: number | null | null,
+    id?: string | null,
+    account_id?: number | null,
+    user_id?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    attachment_category?: any & {
+      id?: number | null,
+      name?: string | null,
+      created_at?: string | null,
+      updated_at?: string | null
+    } | null,
+    user?: any & {
+      first?: string | null | null,
+      name?: string | null,
+      login?: string | null
+    } | null,
+    comments?: {
+      attachable_type?: string | null,
+      attachable_id?: string | null,
+      user_id?: number | null,
+      name?: string | null
+    }[] | null,
+    data?: string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## search
+
+`attachments.search`
+
+Retrieves attachments matching the search in the connected CentralStationCRM account.
+
+**Risk:** `read`
+
+```ts
+await corsair.centralstationcrm.api.attachments.search({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filename` | `string` | No | find attachments where the filename includes or matches the given input |
+| `includes` | `string` | No | possible includes are: user, attachment_category, comments separated by space. Deprecated: the 'all' value returns very large responses for large result sets. Request only the includes you need instead. |
+| `methods` | `string` | No | Possible methods are: responsible_user_natural_name, attachment_category_name separated by space. Deprecated: the 'all' value is expensive for large result sets. Request only the methods you need instead. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  attachment?: {
+    attachable_type?: string | null | null,
+    attachable_id?: number | null | null,
+    filename?: string | null,
+    content_type?: string | null,
+    attachment_category_id?: number | null | null,
+    id?: string | null,
+    account_id?: number | null,
+    user_id?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    attachment_category?: any & {
+      id?: number | null,
+      name?: string | null,
+      created_at?: string | null,
+      updated_at?: string | null
+    } | null,
+    user?: any & {
+      first?: string | null | null,
+      name?: string | null,
+      login?: string | null
+    } | null,
+    comments?: {
+      attachable_type?: string | null,
+      attachable_id?: string | null,
+      user_id?: number | null,
+      name?: string | null
+    }[] | null,
+    data?: string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

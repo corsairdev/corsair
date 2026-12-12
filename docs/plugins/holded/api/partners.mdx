@@ -1,0 +1,226 @@
+---
+title: "Holded API: Partners"
+sidebarTitle: "Partners"
+description: "Holded API reference for Partners: 5 `holded.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Holded API reference](/plugins/holded/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## deleteClientToken
+
+`partners.deleteClientToken`
+
+Required permission: `partner:client-tokens.write` Revokes a token your partner account issued on a client account. It stops working immediately.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.holded.api.partners.deleteClientToken({ accountId: '507f1f77bcf86cd799439011', tokenId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Client account ID (24-character hex ObjectId) |
+| `tokenId` | `string` | Yes | Token ID (24-character hex ObjectId) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Holded accepted the call. |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## getClientToken
+
+`partners.getClientToken`
+
+Required permission: `partner:client-tokens.read` Returns one API token your partner account has issued on a client account. The secret is never returned again after creation.
+
+**Risk:** `read`
+
+```ts
+await corsair.holded.api.partners.getClientToken({ accountId: '507f1f77bcf86cd799439011', tokenId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Client account ID (24-character hex ObjectId) |
+| `tokenId` | `string` | Yes | Token ID (24-character hex ObjectId) |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  description?: string | null,
+  scopes?: string[] | null,
+  owner_id?: string | null,
+  enabled?: boolean | null,
+  created_at?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listClientTokens
+
+`partners.listClientTokens`
+
+Required permission: `partner:client-tokens.read` Returns the API tokens your partner account has issued on a client account. Tokens issued by other partners or by the client itself are not listed.
+
+**Risk:** `read`
+
+```ts
+await corsair.holded.api.partners.listClientTokens({ accountId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Client account ID (24-character hex ObjectId) |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  items?: {
+    id?: string | null,
+    description?: string | null,
+    scopes?: string[] | null,
+    owner_id?: string | null,
+    enabled?: boolean | null,
+    created_at?: string | null
+  }[] | null,
+  cursor?: string | null | null,
+  has_more?: boolean | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listPartnerAccounts
+
+`partners.listPartnerAccounts`
+
+Required permission: `partner:client-accounts.read` Returns basic information of the client accounts your partner account has active access to. Use this endpoint to discover which accounts you can operate on behalf of as a partner.
+
+**Risk:** `read`
+
+```ts
+await corsair.holded.api.partners.listPartnerAccounts({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Opaque cursor for pagination: the id of the last client account from the previous page |
+| `limit` | `number` | No | Maximum number of accounts to return per page. Defaults to 50, maximum 200. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  items?: {
+    id?: string | null,
+    name?: string | null | null,
+    email?: string | null | null,
+    plan?: string | null | null,
+    code?: string | null | null
+  }[] | null,
+  cursor?: string | null | null,
+  has_more?: boolean | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateClientToken
+
+`partners.updateClientToken`
+
+Required permission: `partner:client-tokens.write` Replaces the description and scopes of a token your partner account issued on a client account. Scopes cannot exceed the token owner's access to the client account.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.holded.api.partners.updateClientToken({
+	accountId: '507f1f77bcf86cd799439011',
+	tokenId: '507f1f77bcf86cd799439011',
+	description: 'example',
+	scopes: ['example'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Client account ID (24-character hex ObjectId) |
+| `tokenId` | `string` | Yes | Token ID (24-character hex ObjectId) |
+| `description` | `string` | Yes | Description of the token |
+| `scopes` | `string[]` | Yes | Scopes to grant on the client account. They cannot exceed the access of the user who owns the token to that account, and partner scopes are not allowed |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Holded accepted the call. |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---

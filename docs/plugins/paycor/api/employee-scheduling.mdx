@@ -1,0 +1,521 @@
+---
+title: "Paycor API: Employee Scheduling"
+sidebarTitle: "Employee Scheduling"
+description: "Paycor API reference for Employee Scheduling: 6 `paycor.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Paycor API reference](/plugins/paycor/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`employeeScheduling.create`
+
+Create Scheduling Shifts.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.paycor.api.employeeScheduling.create({
+	legalEntityId: 501123,
+	ignoreWarnings: true,
+	shifts: [{
+		isPublished: true,
+		title: 'First shift',
+		employeeId: 'd2422e07-aff1-450d-8938-c1247f00615a',
+		scheduleGroupId: 'e022fbd8-e2c8-486b-ac9e-17cf313c06d6',
+		schedulingJobId: 'c966a1f1-52ef-4480-b58c-4736bba1f969',
+		startDateTime: '2024-03-01T00:00:00Z',
+		endDateTime: '2024-03-01T00:00:00Z',
+		notes: 'note: Please complete documentation ',
+		departmentId: '3fa85f64-5717-4562-b3fc-2c963f66afa6',
+		workSiteId: 'dbfd1ded-44a5-429d-a781-0d119c8c87e3',
+		activityTypeId: '616f31bc-6de4-42d1-9192-15edafa3cd12',
+		shiftModelId: 'd3f16ec3-c2fb-480c-bf15-46b7b69f9753',
+		workLocationId: '89610735-e570-0000-0000-000066000000',
+		punchStartBuffer: 120,
+		punchEndBuffer: 120,
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `legalEntityId` | `number` | Yes | ID of Legal Entity for which you want to add the Scheduling Shifts |
+| `ignoreWarnings` | `boolean` | Yes | Indicates whether warnings should be ignored |
+| `shifts` | `object[]` | Yes | List od Shifts to be created |
+
+<AccordionGroup>
+<Accordion title="shifts full type">
+
+```text
+{
+  isPublished: boolean,
+  title?: string | null,
+  employeeId?: string | null,
+  scheduleGroupId: string,
+  schedulingJobId: string,
+  startDateTime: string,
+  endDateTime: string,
+  notes?: string | null,
+  departmentId: string,
+  workSiteId?: string | null,
+  activityTypeId?: string | null,
+  breaks?: {
+    startTime?: string | null,
+    endTime?: string | null
+  }[] | null,
+  laborCodes?: {
+    laborCategoryId?: string,
+    laborCodeId?: string
+  }[] | null,
+  shiftModelId: string,
+  workLocationId?: string | null,
+  punchStartBuffer?: number | null,
+  punchEndBuffer?: number | null,
+  skillIds?: string[] | null,
+  certificateIds?: string[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  shifts?: {
+    shiftId?: string | null | null,
+    shiftModelId?: string | null,
+    warningsOrErrors?: string[] | null | null
+  }[] | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`employeeScheduling.delete`
+
+Delete Scheduling Shift.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.paycor.api.employeeScheduling.delete({ legalEntityId: 501123, shiftId: '89610735-e570-0000-0000-000066000000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `legalEntityId` | `number` | Yes | Legal Entity ID |
+| `shiftId` | `string` | Yes | Shift ID to delete |
+
+
+
+**Output:** `object \| any`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | any
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`employeeScheduling.get`
+
+View Scheduling Shift.
+
+**Risk:** `read`
+
+```ts
+await corsair.paycor.api.employeeScheduling.get({ legalEntityId: 501123, shiftId: '89610735-e570-0000-0000-000066000000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `legalEntityId` | `number` | Yes | ID of the Legal Entity for which you want to get the Scheduling Shift |
+| `shiftId` | `string` | Yes | ID of the Shift you want to get. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  employeeId?: string | null,
+  employeeName?: string | null | null,
+  schedulingJobId?: string | null,
+  schedulingJobName?: string | null | null,
+  scheduleGroupId?: string | null,
+  scheduleGroupName?: string | null | null,
+  isPublished?: boolean | null,
+  title?: string | null | null,
+  startDateTime?: string | null,
+  endDateTime?: string | null,
+  color?: string | null | null,
+  departmentId?: string | null,
+  departmentName?: string | null | null,
+  notes?: string | null | null,
+  breakRules?: {
+    paid?: boolean | null,
+    breakInMinutes?: number | null,
+    startTime?: string | null,
+    endTime?: string | null
+  }[] | null | null,
+  netPaidHoursOnly?: number | null,
+  workSiteId?: string | null | null,
+  workSiteName?: string | null | null,
+  distance?: number | null | null,
+  acknowledgementStatus?: string | null | null,
+  activityTypeId?: string | null | null,
+  activityTypeName?: string | null | null,
+  activityTypeColor?: string | null | null,
+  laborCodes?: {
+    laborCategoryId?: string | null,
+    laborCodeId?: string | null,
+    code?: string | null | null,
+    laborCodeName?: string | null | null
+  }[] | null | null,
+  workLocationId?: string | null | null,
+  workLocationName?: string | null | null,
+  punchStartBuffer?: number | null | null,
+  punchEndBuffer?: number | null | null,
+  skills?: {
+    id?: string | null,
+    name?: string | null | null
+  }[] | null | null,
+  certificates?: {
+    id?: string | null,
+    name?: string | null | null
+  }[] | null | null,
+  mealBreakInfo?: {
+    mealBreakPolicyId?: string | null,
+    breakConfigurationType?: number | null,
+    isMealPaid?: boolean | null,
+    isBreakPaid?: boolean | null,
+    mealsAggregateCount?: number | null,
+    mealsAggregateDurationMinutes?: number | null,
+    breaksAggregateCount?: number | null,
+    breaksAggregateDurationMinutes?: number | null,
+    mealsWindows?: {
+      startMinutes?: number | null,
+      endMinutes?: number | null,
+      durationMinutes?: number | null
+    }[] | null | null,
+    breaksWindows?: {
+      startMinutes?: number | null,
+      endMinutes?: number | null,
+      durationMinutes?: number | null
+    }[] | null | null
+  } | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listSchedulingJobs
+
+`employeeScheduling.listSchedulingJobs`
+
+View Legal Entity Scheduling Jobs. Pass the response continuationToken to fetch the next page.
+
+**Risk:** `read`
+
+```ts
+await corsair.paycor.api.employeeScheduling.listSchedulingJobs({ legalEntityId: 501123 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `legalEntityId` | `number` | Yes | Legal Entity ID |
+| `continuationToken` | `string \| null` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  hasMoreResults?: boolean | null,
+  continuationToken?: string | null | null,
+  additionalResultsUrl?: string | null | null,
+  records?: {
+    schedulingJobId?: string | null,
+    schedulingJobName?: string | null | null
+  }[] | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listSchedulingShifts
+
+`employeeScheduling.listSchedulingShifts`
+
+View scheduling shifts. Pass the response continuationToken to fetch the next page.
+
+**Risk:** `read`
+
+```ts
+await corsair.paycor.api.employeeScheduling.listSchedulingShifts({ legalEntityId: 501123, startDate: '2024-01-01T00:00:00Z', endDate: '2024-01-01T00:00:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `legalEntityId` | `number` | Yes | ID of the Legal Entity for which you want to get the Scheduling Shifts. |
+| `startDate` | `string` | Yes | Scheduling start date time |
+| `endDate` | `string` | Yes | Scheduling end date time |
+| `continuationToken` | `string \| null` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  hasMoreResults?: boolean | null,
+  continuationToken?: string | null | null,
+  additionalResultsUrl?: string | null | null,
+  records?: {
+    id?: string | null,
+    employeeId?: string | null,
+    employeeName?: string | null | null,
+    schedulingJobId?: string | null,
+    schedulingJobName?: string | null | null,
+    scheduleGroupId?: string | null,
+    scheduleGroupName?: string | null | null,
+    isPublished?: boolean | null,
+    title?: string | null | null,
+    startDateTime?: string | null,
+    endDateTime?: string | null,
+    color?: string | null | null,
+    departmentId?: string | null,
+    departmentName?: string | null | null,
+    notes?: string | null | null,
+    breakRules?: {
+      paid?: boolean | null,
+      breakInMinutes?: number | null,
+      startTime?: string | null,
+      endTime?: string | null
+    }[] | null | null,
+    netPaidHoursOnly?: number | null,
+    workSiteId?: string | null | null,
+    workSiteName?: string | null | null,
+    distance?: number | null | null,
+    acknowledgementStatus?: string | null | null,
+    activityTypeId?: string | null | null,
+    activityTypeName?: string | null | null,
+    activityTypeColor?: string | null | null,
+    laborCodes?: {
+      laborCategoryId?: string | null,
+      laborCodeId?: string | null,
+      code?: string | null | null,
+      laborCodeName?: string | null | null
+    }[] | null | null,
+    workLocationId?: string | null | null,
+    workLocationName?: string | null | null,
+    punchStartBuffer?: number | null | null,
+    punchEndBuffer?: number | null | null,
+    skills?: {
+      id?: string | null,
+      name?: string | null | null
+    }[] | null | null,
+    certificates?: {
+      id?: string | null,
+      name?: string | null | null
+    }[] | null | null,
+    mealBreakInfo?: {
+      mealBreakPolicyId?: string | null,
+      breakConfigurationType?: number | null,
+      isMealPaid?: boolean | null,
+      isBreakPaid?: boolean | null,
+      mealsAggregateCount?: number | null,
+      mealsAggregateDurationMinutes?: number | null,
+      breaksAggregateCount?: number | null,
+      breaksAggregateDurationMinutes?: number | null,
+      mealsWindows?: {
+        startMinutes?: number | null,
+        endMinutes?: number | null,
+        durationMinutes?: number | null
+      }[] | null | null,
+      breaksWindows?: {
+        startMinutes?: number | null,
+        endMinutes?: number | null,
+        durationMinutes?: number | null
+      }[] | null | null
+    } | null | null
+  }[] | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`employeeScheduling.update`
+
+Update Scheduling Shifts.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.paycor.api.employeeScheduling.update({
+	legalEntityId: 501123,
+	shiftId: '89610735-e570-0000-0000-000066000000',
+	ignoreWarnings: true,
+	isPublished: true,
+	title: 'First shift',
+	employeeId: 'd2422e07-aff1-450d-8938-c1247f00615a',
+	scheduleGroupId: 'e022fbd8-e2c8-486b-ac9e-17cf313c06d6',
+	schedulingJobId: 'c966a1f1-52ef-4480-b58c-4736bba1f969',
+	startDateTime: '2024-03-01T00:00:00Z',
+	endDateTime: '2024-03-01T00:00:00Z',
+	notes: 'note: Please complete documentation ',
+	departmentId: '3fa85f64-5717-4562-b3fc-2c963f66afa6',
+	workSiteId: 'dbfd1ded-44a5-429d-a781-0d119c8c87e3',
+	activityTypeId: '616f31bc-6de4-42d1-9192-15edafa3cd12',
+	workLocationId: '89610735-e570-0000-0000-000066000000',
+	punchStartBuffer: 120,
+	punchEndBuffer: 120,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `legalEntityId` | `number` | Yes | ID of the Legal Entity for which you want to update the Scheduling Shifts |
+| `shiftId` | `string` | Yes | ID of the Shift you want to update. |
+| `ignoreWarnings` | `boolean` | Yes | Indicates wheather warnings should be ignored |
+| `isPublished` | `boolean` | Yes | Indicates whether shift should be published |
+| `title` | `string \| null` | No | Shift's name. |
+| `employeeId` | `string \| null` | No | Unique identifier of the employee associated with the shift. |
+| `scheduleGroupId` | `string` | Yes | Unique identifier of the schedule group associated with the shift. |
+| `schedulingJobId` | `string` | Yes | Unique identifier of the job associated with the shift. |
+| `startDateTime` | `string` | Yes | Begin date and time of the shift, in UTC. Format: YYYY-MM-DDTHH:MM:SSZ (ISO-8601 standard) |
+| `endDateTime` | `string` | Yes | End date and time of the shift, in UTC. Format: YYYY-MM-DDTHH:MM:SSZ (ISO-8601 standard) |
+| `notes` | `string \| null` | No | Shift's notes. |
+| `departmentId` | `string` | Yes | Unique identifier of the department associated with the shift. |
+| `workSiteId` | `string \| null` | No | Unique identifier of the work site associated with the shift. |
+| `activityTypeId` | `string \| null` | No | Unique identifier of the activity type associated with the shift. |
+| `breaks` | `object[] \| null` | No | List of shift's breaks |
+| `laborCodes` | `object[] \| null` | No | ​LaborCodes must either be empty or contain an array of valid LaborCategoryIds and LaborCodeIds. |
+| `workLocationId` | `string \| null` | No | Unique identifier of the work location associated with the shift, from the Paycor system. |
+| `punchStartBuffer` | `number \| null` | No | Minutes before shift start when a punch can be tied to this shift. |
+| `punchEndBuffer` | `number \| null` | No | Minutes after shift end when a punch can be tied to this shift. |
+| `skillIds` | `string[] \| null` | No | List of unique identifier of the skills associated with the shift, from the Paycor system. |
+| `certificateIds` | `string[] \| null` | No | List of unique identifier of the certificates associated with the shift, from the Paycor system. |
+
+<AccordionGroup>
+<Accordion title="breaks full type">
+
+```text
+{
+  startTime?: string | null,
+  endTime?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="laborCodes full type">
+
+```text
+{
+  laborCategoryId?: string,
+  laborCodeId?: string
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  resourceUrl?: {
+    id?: string | null | null,
+    url?: string | null | null
+  } | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

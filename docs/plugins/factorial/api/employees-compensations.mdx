@@ -1,0 +1,322 @@
+---
+title: "Factorial API: Employees Compensations"
+sidebarTitle: "Employees Compensations"
+description: "Factorial API reference for Employees Compensations: 5 `factorial.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Factorial API reference](/plugins/factorial/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`employeesCompensations.create`
+
+Creates an employee compensation (dashboard-created, no source).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.factorial.api.employeesCompensations.create({
+	payroll_run_id: '1',
+	employee_id: '1',
+	concept_id: '1',
+	amount: 12300,
+	is_overwritten: true,
+	strategy_type: 'compensations_variable_amount_strategy',
+	unit_symbol: 'EUR',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payroll_run_id` | `string` | Yes | Parent payroll run id, refers to compensations/payroll_runs endpoint. |
+| `employee_id` | `string` | Yes | Employee id (participant of the payroll run), refers to employees/employees endpoint. |
+| `concept_id` | `string` | Yes | Payroll concept id, refers to compensations/concepts endpoint. |
+| `amount` | `number` | No | Amount value (nullable; required when is_overwritten=true) |
+| `is_overwritten` | `boolean` | Yes | When true, the provided `amount` becomes `amount_overwritten` |
+| `strategy_type` | `compensations_fixed_amount_strategy \| compensations_variable_amount_strategy \| compensations_per_worked_day_amount_strategy` | No | Amount strategy discriminator |
+| `unit_symbol` | `string` | No | Unit symbol (e.g. `EUR`) |
+| `upper_limit` | `number` | No | Upper limit for variable strategy (ignored for fixed / per_worked_day) |
+| `per_day_rate` | `number` | No | Per-day rate (only used for per_worked_day strategy) |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  payroll_run_employee_id?: string | null,
+  payroll_concept_id?: string | null,
+  payroll_run_id?: string | null,
+  amount_strategy_type?: string | null,
+  amount?: number | null,
+  amount_is_overwritten?: boolean | null,
+  result_type?: string | null,
+  source_type?: string | null,
+  source_id?: string | null,
+  created_by_employee_id?: string | null,
+  last_updated_by_employee_id?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`employeesCompensations.delete`
+
+Deletes a dashboard-created employee compensation.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.factorial.api.employeesCompensations.delete({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Employee compensation id to delete |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  payroll_run_employee_id?: string | null,
+  payroll_concept_id?: string | null,
+  payroll_run_id?: string | null,
+  amount_strategy_type?: string | null,
+  amount?: number | null,
+  amount_is_overwritten?: boolean | null,
+  result_type?: string | null,
+  source_type?: string | null,
+  source_id?: string | null,
+  created_by_employee_id?: string | null,
+  last_updated_by_employee_id?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`employeesCompensations.get`
+
+Retrieves employee compensations (result_type=compensation).
+
+**Risk:** `read`
+
+```ts
+await corsair.factorial.api.employeesCompensations.get({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Return only the employee compensation rows with these ids. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  payroll_run_employee_id?: string | null,
+  payroll_concept_id?: string | null,
+  payroll_run_id?: string | null,
+  amount_strategy_type?: string | null,
+  amount?: number | null,
+  amount_is_overwritten?: boolean | null,
+  result_type?: string | null,
+  source_type?: string | null,
+  source_id?: string | null,
+  created_by_employee_id?: string | null,
+  last_updated_by_employee_id?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`employeesCompensations.list`
+
+Retrieves employee compensations (result_type=compensation). Follow the next cursor using after_id.
+
+**Risk:** `read`
+
+```ts
+await corsair.factorial.api.employeesCompensations.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string[]` | No | Return only the employee compensation rows with these ids. |
+| `payroll_run_ids` | `string[]` | No | Filter by payroll run ids, refers to compensations/payroll_runs endpoint. |
+| `cycle_ids` | `string[]` | No | Filter by parent cycle ids, refers to compensations/cycles endpoint. |
+| `payroll_run_employee_ids` | `string[]` | No | Filter by employee ids (participants of the payroll run) |
+| `payroll_concept_ids` | `string[]` | No | Filter by payroll concept ids, refers to compensations/concepts endpoint. |
+| `limit` | `number` | No | Maximum records per page. |
+| `after_id` | `string` | No | Forward cursor from the preceding response. |
+| `before_id` | `string` | No | Backward cursor from the following response. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+    id?: string | null,
+    payroll_run_employee_id?: string | null,
+    payroll_concept_id?: string | null,
+    payroll_run_id?: string | null,
+    amount_strategy_type?: string | null,
+    amount?: number | null,
+    amount_is_overwritten?: boolean | null,
+    result_type?: string | null,
+    source_type?: string | null,
+    source_id?: string | null,
+    created_by_employee_id?: string | null,
+    last_updated_by_employee_id?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  }[] | null,
+  meta?: {
+    start_cursor?: string | null,
+    end_cursor?: string | null,
+    has_previous_page?: boolean | null,
+    has_next_page?: boolean | null,
+    limit?: number | null,
+    total?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`employeesCompensations.update`
+
+Updates a dashboard-created employee compensation.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.factorial.api.employeesCompensations.update({
+	id: '1',
+	amount: 20000,
+	amount_overwritten: 20000,
+	is_overwritten: true,
+	strategy_type: 'compensations_variable_amount_strategy',
+	unit_symbol: 'EUR',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Employee compensation id |
+| `amount` | `number` | No | — |
+| `amount_overwritten` | `number` | No | Manual override of the strategy-computed amount; not allowed on fixed-strategy records (422 `overwrite_not_applicable`) |
+| `is_overwritten` | `boolean` | Yes | When true, the provided `amount` becomes `amount_overwritten` |
+| `strategy_type` | `compensations_fixed_amount_strategy \| compensations_variable_amount_strategy \| compensations_per_worked_day_amount_strategy` | No | Amount strategy discriminator |
+| `unit_symbol` | `string` | No | Unit symbol (e.g. `EUR`) |
+| `upper_limit` | `number` | No | Upper limit for variable-strategy compensations (nullable; ignored on fixed / per_worked_day strategies) |
+| `per_day_rate` | `number` | No | Per-day rate for per_worked_day strategies (nullable; ignored on fixed / variable strategies) |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  payroll_run_employee_id?: string | null,
+  payroll_concept_id?: string | null,
+  payroll_run_id?: string | null,
+  amount_strategy_type?: string | null,
+  amount?: number | null,
+  amount_is_overwritten?: boolean | null,
+  result_type?: string | null,
+  source_type?: string | null,
+  source_id?: string | null,
+  created_by_employee_id?: string | null,
+  last_updated_by_employee_id?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

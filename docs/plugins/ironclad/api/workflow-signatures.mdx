@@ -1,0 +1,428 @@
+---
+title: "Ironclad API: Workflow Signatures"
+sidebarTitle: "Workflow Signatures"
+description: "Ironclad API reference for Workflow Signatures: 5 `ironclad.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Ironclad API reference](/plugins/ironclad/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`workflowSignatures.cancel`
+
+Cancel a signature request that was out for signature. OAuth Scope required: `public.workflows.cancelSignatureRequests`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ironclad.api.workflowSignatures.cancel({ id: '611fbd699f4a33b41d9f8295', reason: 'Need to make changes.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asUserEmail` | `string` | No | Denotes the actor of the request. When used, the API will take into account this user's permissions and access. This or `x-as-user-id` is required when the associated token was produced from the Client Credentials grant or with legacy bearer tokens on select endpoints. A token produced from the Authorization Code grant (which is already scoped to a user) may also use this header to act as a different user in the same company, provided the token carries the `identity.users.impersonate` scope and the token's own user has been granted the API User Impersonation permission. A request that sends this header without both never acts as the named user; depending on the company's configuration it either proceeds as the token's own user or is rejected with a 403. More information about [permissions](https://support.ironcladapp.com/hc/en-us/articles/23063233934999-Ironclad-Permissions-Overview). |
+| `asUserId` | `string` | No | Denotes the actor of the request. When used, the API will take into account this user's permissions and access. This or `x-as-user-email` is required when the associated token was produced from the Client Credentials grant or with legacy bearer tokens on select endpoints. A token produced from the Authorization Code grant (which is already scoped to a user) may also use this header to act as a different user in the same company, provided the token carries the `identity.users.impersonate` scope and the token's own user has been granted the API User Impersonation permission. A request that sends this header without both never acts as the named user; depending on the company's configuration it either proceeds as the token's own user or is rejected with a 403. More information about [permissions](https://support.ironcladapp.com/hc/en-us/articles/23063233934999-Ironclad-Permissions-Overview). |
+| `id` | `string` | Yes | The unique identifier or Ironclad ID of a workflow. |
+| `reason` | `string` | Yes | The reason for canceling the signature request. |
+| `muteCancellationNotifications` | `boolean` | No | When true, the eSignature provider does not email signers to tell them the request was canceled. Only supported for Ironclad Signature and Adobe Sign: DocuSign cannot suppress cancellation emails, and Dropbox Sign does not send one. Returns a 400 `INVALID_PARAM` error when set to true and the provider holding the in-flight request does not support it. Ignored when no request is out for signature. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  signers?: (
+    {
+      name?: string | null,
+      email?: string | null,
+      roleName?: string | null,
+      status?: string | null,
+      isWetSigned?: boolean | null,
+      delegates?: {
+        name?: string | null,
+        email?: string | null
+      }[] | null,
+      routingOrder?: number | null,
+      signsOutsideIronclad?: boolean | null,
+      type?: string | null,
+      userId?: string | null
+    } | {
+      name?: string | null,
+      email?: string | null,
+      roleName?: string | null,
+      status?: string | null,
+      isWetSigned?: boolean | null,
+      delegates?: {
+        name?: string | null,
+        email?: string | null
+      }[] | null,
+      routingOrder?: number | null,
+      signsOutsideIronclad?: boolean | null,
+      type?: string | null
+    }
+  )[] | null,
+  routing?: string | null,
+  status?: string | null,
+  requireSignedDocumentUpload?: boolean | null,
+  provider?: string | null,
+  scheduledSend?: {
+    notifyAt?: string | null,
+    reminder?: {
+      daysBefore?: number | null,
+      reminderDate?: string | null
+    } | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getStatus
+
+`workflowSignatures.getStatus`
+
+Returns information about a workflow in the sign step. OAuth Scope required: `public.workflows.readSignStatus` NOTE: The workflow must be in the sign step to access this route.
+
+**Risk:** `read`
+
+```ts
+await corsair.ironclad.api.workflowSignatures.getStatus({ id: '611fbd699f4a33b41d9f8295' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asUserEmail` | `string` | No | Denotes the actor of the request. When used, the API will take into account this user's permissions and access. This or `x-as-user-id` is required when the associated token was produced from the Client Credentials grant or with legacy bearer tokens on select endpoints. A token produced from the Authorization Code grant (which is already scoped to a user) may also use this header to act as a different user in the same company, provided the token carries the `identity.users.impersonate` scope and the token's own user has been granted the API User Impersonation permission. A request that sends this header without both never acts as the named user; depending on the company's configuration it either proceeds as the token's own user or is rejected with a 403. More information about [permissions](https://support.ironcladapp.com/hc/en-us/articles/23063233934999-Ironclad-Permissions-Overview). |
+| `asUserId` | `string` | No | Denotes the actor of the request. When used, the API will take into account this user's permissions and access. This or `x-as-user-email` is required when the associated token was produced from the Client Credentials grant or with legacy bearer tokens on select endpoints. A token produced from the Authorization Code grant (which is already scoped to a user) may also use this header to act as a different user in the same company, provided the token carries the `identity.users.impersonate` scope and the token's own user has been granted the API User Impersonation permission. A request that sends this header without both never acts as the named user; depending on the company's configuration it either proceeds as the token's own user or is rejected with a 403. More information about [permissions](https://support.ironcladapp.com/hc/en-us/articles/23063233934999-Ironclad-Permissions-Overview). |
+| `id` | `string` | Yes | The unique identifier or Ironclad ID of a workflow. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `signers` | `object[] \| null` | No | All signers associated with the workflow. |
+| `routing` | `string \| null` | No | Indicates if routing is sequential (signatures collected in order) or parallel (all signers receive request simultaneously). |
+| `status` | `string \| null` | No | Indicates the status of the signature request. NOTE: If status is 'action_required,' that means signature tags are missing for document. |
+| `requireSignedDocumentUpload` | `boolean \| null` | No | Indicates if the document requires a signed document to be uploaded. |
+| `provider` | `string \| null` | No | Indicates the signature provider used for the signature request, if any. |
+| `scheduledSend` | `object \| null` | No | Present when a signature request is scheduled. Only returned when status is not_sent. |
+
+<AccordionGroup>
+<Accordion title="signers full type">
+
+```text
+(
+  {
+    name?: string | null,
+    email?: string | null,
+    roleName?: string | null,
+    status?: string | null,
+    isWetSigned?: boolean | null,
+    delegates?: {
+      name?: string | null,
+      email?: string | null
+    }[] | null,
+    routingOrder?: number | null,
+    signsOutsideIronclad?: boolean | null,
+    type?: string | null,
+    userId?: string | null
+  } | {
+    name?: string | null,
+    email?: string | null,
+    roleName?: string | null,
+    status?: string | null,
+    isWetSigned?: boolean | null,
+    delegates?: {
+      name?: string | null,
+      email?: string | null
+    }[] | null,
+    routingOrder?: number | null,
+    signsOutsideIronclad?: boolean | null,
+    type?: string | null
+  }
+)[] | null
+```
+</Accordion>
+
+<Accordion title="scheduledSend full type">
+
+```text
+{
+  notifyAt?: string | null,
+  reminder?: {
+    daysBefore?: number | null,
+    reminderDate?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## send
+
+`workflowSignatures.send`
+
+Send a signature request. OAuth Scope required: `public.workflows.sendSignatureRequests` Note: You can only send a packet out for signature if all signers have an associated signature or initials tag (tag requirements are dependent on the signature provider).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ironclad.api.workflowSignatures.send({ id: '611fbd699f4a33b41d9f8295' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asUserEmail` | `string` | No | Denotes the actor of the request. When used, the API will take into account this user's permissions and access. This or `x-as-user-id` is required when the associated token was produced from the Client Credentials grant or with legacy bearer tokens on select endpoints. A token produced from the Authorization Code grant (which is already scoped to a user) may also use this header to act as a different user in the same company, provided the token carries the `identity.users.impersonate` scope and the token's own user has been granted the API User Impersonation permission. A request that sends this header without both never acts as the named user; depending on the company's configuration it either proceeds as the token's own user or is rejected with a 403. More information about [permissions](https://support.ironcladapp.com/hc/en-us/articles/23063233934999-Ironclad-Permissions-Overview). |
+| `asUserId` | `string` | No | Denotes the actor of the request. When used, the API will take into account this user's permissions and access. This or `x-as-user-email` is required when the associated token was produced from the Client Credentials grant or with legacy bearer tokens on select endpoints. A token produced from the Authorization Code grant (which is already scoped to a user) may also use this header to act as a different user in the same company, provided the token carries the `identity.users.impersonate` scope and the token's own user has been granted the API User Impersonation permission. A request that sends this header without both never acts as the named user; depending on the company's configuration it either proceeds as the token's own user or is rejected with a 403. More information about [permissions](https://support.ironcladapp.com/hc/en-us/articles/23063233934999-Ironclad-Permissions-Overview). |
+| `id` | `string` | Yes | The unique identifier or Ironclad ID of a workflow. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  signers?: (
+    {
+      name?: string | null,
+      email?: string | null,
+      roleName?: string | null,
+      status?: string | null,
+      isWetSigned?: boolean | null,
+      delegates?: {
+        name?: string | null,
+        email?: string | null
+      }[] | null,
+      routingOrder?: number | null,
+      signsOutsideIronclad?: boolean | null,
+      type?: string | null,
+      userId?: string | null
+    } | {
+      name?: string | null,
+      email?: string | null,
+      roleName?: string | null,
+      status?: string | null,
+      isWetSigned?: boolean | null,
+      delegates?: {
+        name?: string | null,
+        email?: string | null
+      }[] | null,
+      routingOrder?: number | null,
+      signsOutsideIronclad?: boolean | null,
+      type?: string | null
+    }
+  )[] | null,
+  routing?: string | null,
+  status?: string | null,
+  requireSignedDocumentUpload?: boolean | null,
+  provider?: string | null,
+  scheduledSend?: {
+    notifyAt?: string | null,
+    reminder?: {
+      daysBefore?: number | null,
+      reminderDate?: string | null
+    } | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateCustomStatus
+
+`workflowSignatures.updateCustomStatus`
+
+Inbound webhook endpoint for Bring Your Own Signature Provider (BYOSP) middleware. The customer-built middleware posts signature lifecycle events here so Ironclad can update the corresponding signature request and fire workflow events. OAuth Scope required: `public.signatureRequests.updateRequest` Returns `204 No Content` on success. Idempotent — once an envelope has reached `completed` or `voided`, subsequent pushes are no-ops.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ironclad.api.workflowSignatures.updateCustomStatus({
+	id: '58d35d4c-e368-4a4c-bf2d-6a572231cbff',
+	status: 'completed',
+	signatures: [{
+		roleName: 'Buyer',
+		signer: { name: 'Kim Lam', email: 'kimlam@example.com' },
+		status: 'signed',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The signature request (envelope) id, echoed from the initiation call. |
+| `status` | `pending \| completed \| voided` | Yes | Envelope-level state. Ironclad trusts this field over signer-level inference (e.g., all signers signed but envelope still `pending` keeps the envelope open). |
+| `signatures` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="signatures full type">
+
+```text
+{
+  roleName: string,
+  signer: {
+    name: string,
+    email: string
+  },
+  status: awaiting_signature | signed | declined,
+  declineReason?: string,
+  firstViewedAt?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Ironclad accepted the call. |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## updatePacket
+
+`workflowSignatures.updatePacket`
+
+Update a workflow's signature packet by moving documents into it, moving documents out of it, or reordering documents within it. The request body specifies which workflow documents should be in the signature packet and their order. Documents in the request but not currently in the signature packet will be moved into it. Documents currently in the signature packet but not in the request will be moved out of it. Note: Only editable file types (.doc, .docx, .pdf) can be included in the signature packet. Restrictions: - Workflow must be at Review stage - All document keys must be valid editable documents on the workflow OAuth Scope required: `public.workflows.updateSignaturePacket`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ironclad.api.workflowSignatures.updatePacket({
+	id: '611fbd699f4a33b41d9f8295',
+	signaturePacketDocumentKeys: ['draft'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asUserEmail` | `string` | No | Denotes the actor of the request. When used, the API will take into account this user's permissions and access. This or `x-as-user-id` is required when the associated token was produced from the Client Credentials grant or with legacy bearer tokens on select endpoints. A token produced from the Authorization Code grant (which is already scoped to a user) may also use this header to act as a different user in the same company, provided the token carries the `identity.users.impersonate` scope and the token's own user has been granted the API User Impersonation permission. A request that sends this header without both never acts as the named user; depending on the company's configuration it either proceeds as the token's own user or is rejected with a 403. More information about [permissions](https://support.ironcladapp.com/hc/en-us/articles/23063233934999-Ironclad-Permissions-Overview). |
+| `asUserId` | `string` | No | Denotes the actor of the request. When used, the API will take into account this user's permissions and access. This or `x-as-user-email` is required when the associated token was produced from the Client Credentials grant or with legacy bearer tokens on select endpoints. A token produced from the Authorization Code grant (which is already scoped to a user) may also use this header to act as a different user in the same company, provided the token carries the `identity.users.impersonate` scope and the token's own user has been granted the API User Impersonation permission. A request that sends this header without both never acts as the named user; depending on the company's configuration it either proceeds as the token's own user or is rejected with a 403. More information about [permissions](https://support.ironcladapp.com/hc/en-us/articles/23063233934999-Ironclad-Permissions-Overview). |
+| `id` | `string` | Yes | The unique identifier or Ironclad ID of a workflow. |
+| `signaturePacketDocumentKeys` | `string[]` | Yes | Array of document keys representing the desired signature packet order. Only editable file types (.doc, .docx, .pdf) are valid. Cannot be empty if the workflow has a sign step configured. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  signaturePacketDocuments?: {
+    version?: string | null,
+    versionNumber?: number | null,
+    filename?: string | null,
+    key?: string | null,
+    download?: string | null,
+    lastModified?: {
+      timestamp?: string | null,
+      author?: {
+        type?: string | null,
+        companyName?: string | null,
+        displayName?: string | null,
+        email?: string | null,
+        userId?: string | null
+      } | {
+        type?: string | null,
+        companyName?: string | null,
+        displayName?: string | null,
+        email?: string | null
+      } | {
+        type?: string | null,
+        displayName?: string | null
+      } | {
+        type?: string | null,
+        displayName?: string | null
+      } | null
+    } | null,
+    fileHash?: string | null,
+    hashAlgorithm?: string | null
+  }[] | null,
+  excludedFromSignaturePacketDocuments?: {
+    version?: string | null,
+    versionNumber?: number | null,
+    filename?: string | null,
+    key?: string | null,
+    download?: string | null,
+    lastModified?: {
+      timestamp?: string | null,
+      author?: {
+        type?: string | null,
+        companyName?: string | null,
+        displayName?: string | null,
+        email?: string | null,
+        userId?: string | null
+      } | {
+        type?: string | null,
+        companyName?: string | null,
+        displayName?: string | null,
+        email?: string | null
+      } | {
+        type?: string | null,
+        displayName?: string | null
+      } | {
+        type?: string | null,
+        displayName?: string | null
+      } | null
+    } | null,
+    fileHash?: string | null,
+    hashAlgorithm?: string | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

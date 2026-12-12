@@ -1,0 +1,460 @@
+---
+title: "Holded API: Employees"
+sidebarTitle: "Employees"
+description: "Holded API reference for Employees: 7 `holded.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Holded API reference](/plugins/holded/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`employees.create`
+
+Required permission: `team:employees.write` Creates a new employee. The response returns the new employee `id`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.holded.api.employees.create({ name: 'example', last_name: 'example', email: 'ada@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | First name |
+| `last_name` | `string` | Yes | Last name |
+| `email` | `string` | Yes | Primary email |
+| `workplace_id` | `string \| null` | No | Workplace ID |
+| `phone` | `string \| null` | No | Phone number |
+| `mobile` | `string \| null` | No | Mobile number |
+| `date_of_birth` | `string \| null` | No | Date of birth |
+| `gender` | `string \| null` | No | Gender |
+| `main_language` | `string \| null` | No | Main language code |
+| `nationality` | `string \| null` | No | Nationality code |
+| `code` | `string \| null` | No | Employee code |
+| `social_security_number` | `string \| null` | No | Social security number |
+| `iban` | `string \| null` | No | IBAN |
+| `reporting_to` | `string \| null` | No | Reporting-to employee ID |
+| `team_ids` | `string[] \| null` | No | Team IDs |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`employees.delete`
+
+Required permission: `team:employees.write` Deletes an existing employee.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.holded.api.employees.delete({ employeeId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `string` | Yes | Employee ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Holded accepted the call. |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## get
+
+`employees.get`
+
+Required permission: `team:employees.read` Returns a single employee by its ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.holded.api.employees.get({ employeeId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `string` | Yes | Employee ID |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  holded_user_id?: string | null | null,
+  name?: string | null,
+  last_name?: string | null,
+  full_name?: string | null,
+  date_of_birth?: string | null | null,
+  nationality?: string | null,
+  social_security_number?: string | null,
+  academic_level?: string | null,
+  languages?: string[] | null,
+  main_language?: string | null,
+  code?: string | null,
+  gender?: string | null,
+  email?: string | null,
+  secondary_email?: string | null,
+  phone?: string | null | null,
+  mobile?: string | null | null,
+  address?: {
+    address?: string | null,
+    city?: string | null,
+    postal_code?: string | null,
+    province?: string | null,
+    country?: string | null
+  } | null,
+  team_ids?: string[] | null,
+  workplace_id?: string | null,
+  iban?: string | null,
+  notes?: string | null,
+  current_contract?: {
+    id?: string | null,
+    type?: string | null,
+    start_date?: string | null | null,
+    end_date?: string | null | null,
+    job_title?: string | null,
+    schedule_hours?: number | null | null,
+    schedule_mode?: string | null,
+    working_days?: string[] | null,
+    salary?: string | null | null,
+    salary_interval?: string | null,
+    salary_payments?: number | null | null,
+    salary_extra?: {
+    }[] | null
+  } | null | null,
+  reporting_to?: string | null | null,
+  time_off_supervisors?: string[] | null,
+  time_off_policy_id?: string | null | null,
+  terminated?: number | null | null,
+  terminated_type?: string | null | null,
+  terminated_reason?: string | null | null,
+  fiscal_residence?: boolean | null | null,
+  fiscal_address?: {
+    id_number?: string | null,
+    address?: string | null,
+    city?: string | null,
+    postal_code?: string | null,
+    province?: string | null,
+    country?: string | null,
+    deadline?: string | null,
+    city_of_birth?: string | null,
+    country_of_birth?: string | null
+  } | null,
+  job_title?: string | null,
+  tags?: string[] | null,
+  company_phone?: string | null,
+  custom_fields?: {
+  }[] | null,
+  payroll_accounts?: Record<string, Record<string, string | null>> | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getEmployeeContract
+
+`employees.getEmployeeContract`
+
+Required permission: `team:employees.read` Returns all fields of the employee's active contract. Use this as the first step before updating a contract field: fetch the current data here, then send ALL fields back to the PUT endpoint modifying only what you want to change. Field names in this response match exactly the field names expected by the PUT endpoint.
+
+**Risk:** `read`
+
+```ts
+await corsair.holded.api.employees.getEmployeeContract({ employeeId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `string` | Yes | Employee ID |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`employees.list`
+
+Required permission: `team:employees.read` Returns a paginated list of employees. Results are paginated with `limit` and `cursor` parameters. Default page size is 50, configurable up to 200. When resolving an employee the user named, match against BOTH first name and surname, accent- and case-insensitively, and gather ALL matches — never stop at the first result. If more than one employee matches, present the complete list of matches (name plus email or employee code) and let the user choose; never pick one on your own.
+
+**Risk:** `read`
+
+```ts
+await corsair.holded.api.employees.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search` | `string` | No | Server-side free-text filter over name, surname, email and code, ignoring case and accents (e.g. "pablo diaz" matches "Pablo Díaz"). ALWAYS use this parameter to resolve an employee the user named — pass the user's exact text. Do NOT filter by name yourself client-side (jmespath/contains): that only sees the current page and cannot fold accents, so it misses matches and picks the wrong person. This search scans ALL employees and returns every match; if more than one comes back, present them and let the user choose. |
+| `cursor` | `string` | No | Pagination cursor returned by the previous response. Omit to start from the first page. |
+| `limit` | `number` | No | Maximum number of items to return |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  items?: {
+    id?: string | null,
+    holded_user_id?: string | null | null,
+    name?: string | null,
+    last_name?: string | null,
+    full_name?: string | null,
+    date_of_birth?: string | null | null,
+    nationality?: string | null,
+    social_security_number?: string | null,
+    academic_level?: string | null,
+    languages?: string[] | null,
+    main_language?: string | null,
+    code?: string | null,
+    gender?: string | null,
+    email?: string | null,
+    secondary_email?: string | null,
+    phone?: string | null | null,
+    mobile?: string | null | null,
+    address?: {
+      address?: string | null,
+      city?: string | null,
+      postal_code?: string | null,
+      province?: string | null,
+      country?: string | null
+    } | null,
+    team_ids?: string[] | null,
+    workplace_id?: string | null,
+    iban?: string | null,
+    notes?: string | null,
+    current_contract?: {
+      id?: string | null,
+      type?: string | null,
+      start_date?: string | null | null,
+      end_date?: string | null | null,
+      job_title?: string | null,
+      schedule_hours?: number | null | null,
+      schedule_mode?: string | null,
+      working_days?: string[] | null,
+      salary?: string | null | null,
+      salary_interval?: string | null,
+      salary_payments?: number | null | null,
+      salary_extra?: {
+      }[] | null
+    } | null | null,
+    reporting_to?: string | null | null,
+    time_off_supervisors?: string[] | null,
+    time_off_policy_id?: string | null | null,
+    terminated?: number | null | null,
+    terminated_type?: string | null | null,
+    terminated_reason?: string | null | null,
+    fiscal_residence?: boolean | null | null,
+    fiscal_address?: {
+      id_number?: string | null,
+      address?: string | null,
+      city?: string | null,
+      postal_code?: string | null,
+      province?: string | null,
+      country?: string | null,
+      deadline?: string | null,
+      city_of_birth?: string | null,
+      country_of_birth?: string | null
+    } | null,
+    job_title?: string | null,
+    tags?: string[] | null,
+    company_phone?: string | null,
+    custom_fields?: {
+    }[] | null,
+    payroll_accounts?: Record<string, Record<string, string | null>> | null
+  }[] | null,
+  has_more?: boolean | null,
+  cursor?: string | null | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`employees.update`
+
+Required permission: `team:employees.write` Updates basic personal data of an employee (name, email, phone, nationality, workplace, etc.). Does NOT update job title, position (puesto/cargo), or any other contract data — use the "Update contract data" endpoint for those fields.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.holded.api.employees.update({ employeeId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `string` | Yes | Employee ID |
+| `name` | `string` | No | First name |
+| `last_name` | `string` | No | Last name |
+| `email` | `string` | No | Primary email |
+| `workplace_id` | `string \| null` | No | Workplace ID |
+| `phone` | `string \| null` | No | Phone number |
+| `mobile` | `string \| null` | No | Mobile number |
+| `date_of_birth` | `string \| null` | No | Date of birth |
+| `gender` | `string \| null` | No | Gender |
+| `main_language` | `string \| null` | No | Main language code |
+| `nationality` | `string \| null` | No | Nationality code |
+| `code` | `string \| null` | No | Employee code |
+| `social_security_number` | `string \| null` | No | Social security number |
+| `iban` | `string \| null` | No | IBAN |
+| `reporting_to` | `string \| null` | No | Reporting-to employee ID |
+| `team_ids` | `string[] \| null` | No | Team IDs |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateEmployeeContract
+
+`employees.updateEmployeeContract`
+
+Required permission: `team:employees.write` Updates the active contract of an employee. This is a full-replacement operation — ALL fields must be provided. Workflow: (1) Call GET /api/v2/employees/&#123;employeeId&#125;/contract to get current contract data. (2) Send ALL fields from that response back here, modifying only the ones you want to change. Use when the user asks to update "puesto", "cargo", "salario", "jornada", or any contract field. Does not modify salary history — use the salary-increase endpoints for that. 402: the account has no access to contracts (needs Human Resources or TeamPro, or an active trial). Do not retry.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.holded.api.employees.updateEmployeeContract({ employeeId: '507f1f77bcf86cd799439011', contractType: 1, startDate: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `string` | Yes | Employee ID |
+| `employee` | `string \| null` | No | Employee full name |
+| `nif` | `string \| null` | No | Tax identification number (NIF/NIE) |
+| `contractType` | `number` | Yes | Regulatory contract type code (tipo de contrato SEPE) |
+| `contributionType` | `string \| null` | No | Social Security contribution type (e.g. "general") |
+| `royalDecree` | `string \| null` | No | Royal Decree code (Real Decreto) |
+| `startDate` | `string` | Yes | Contract start date in ISO 8601 format |
+| `seniorityDate` | `string \| null` | No | Employee real seniority (antigüedad) date in ISO 8601 format; must be on or before startDate. When omitted or null, the stored seniority date of the contract is kept, so moving startDate before it requires sending seniorityDate as well. To correct startDate, send seniorityDate as well: it is not moved along. Contracts without a stored seniority date read it as startDate |
+| `endDate` | `string \| null` | No | Contract end date; must be on or after startDate. Null for open-ended contracts |
+| `educationalLevel` | `string \| null` | No | Educational level code |
+| `jobTitle` | `string \| null` | No | Job title (puesto/cargo) |
+| `professionalCategory` | `string \| null` | No | Professional category |
+| `scheduleHours` | `number \| null` | No | Weekly scheduled hours |
+| `scheduleMode` | `string \| null` | No | Schedule mode string (e.g. "week", "fixed") |
+| `workingDays` | `string[] \| null` | No | Working days of the week |
+| `probationPeriodDays` | `number \| null` | No | Probation period in days |
+| `vacationDays` | `number \| null` | No | Vacation days per year |
+| `isManuallyActivated` | `boolean \| null` | No | Whether the contract was manually activated |
+| `workModality` | `string \| null` | No | Work modality (e.g. "office", "remote", "hybrid") |
+| `salary` | `number` | No | Gross salary amount |
+| `salaryInterval` | `string` | No | Salary interval string (e.g. "yearly", "monthly") |
+| `salaryPayments` | `number \| null` | No | Number of salary payments per year |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Holded accepted the call. |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---

@@ -1,0 +1,559 @@
+---
+title: "Pennylane API: Quotes"
+sidebarTitle: "Quotes"
+description: "Pennylane API reference for Quotes: 5 `pennylane.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Pennylane API reference](/plugins/pennylane/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`quotes.create`
+
+This endpoint allows you to create a quote. Quote numbering must be configured for the created quote to receive a number. Creation otherwise succeeds without one. `GET /api/external/v2/numberings` lists whether a `quote` numbering is configured.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pennylane.api.quotes.create({
+	date: '2023-08-30',
+	deadline: '2023-09-02',
+	customer_id: 42,
+	invoice_lines: [{ product_id: 42, quantity: 2 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `string` | No | Numeric ID of the company to act on. Required when authenticating with a firm token. Ignored when the token is already bound to a company. |
+| `date` | `string` | Yes | Quote date (ISO 8601) |
+| `deadline` | `string` | Yes | Quote validity deadline (ISO 8601) |
+| `customer_id` | `number` | Yes | Customer identifier |
+| `quote_template_id` | `number` | No | The quote template ID |
+| `pdf_invoice_free_text` | `string \| null` | No | For example, the contact details of the person to contact |
+| `pdf_invoice_subject` | `string \| null` | No | Quote title |
+| `pdf_description` | `string \| null` | No | Quote description |
+| `currency` | `EUR \| USD \| GBP \| AED \| AFN \| ALL \| AMD \| ANG \| AOA \| ARS \| AUD \| AWG \| AZN \| BAM \| BBD \| BDT \| BGN \| BHD \| BIF \| BMD \| BND \| BOB \| BRL \| BSD \| BTN \| BWP \| BYN \| BYR \| BZD \| CAD \| CDF \| CHE \| CHF \| CLF \| CLP \| CNY \| COP \| CRC \| CUC \| CUP \| CVE \| CZK \| DJF \| DKK \| DOP \| DZD \| EGP \| ERN \| ETB \| FJD \| FKP \| GEL \| GGP \| GHS \| GIP \| GMD \| GNF \| GTQ \| GYD \| HKD \| HNL \| HRK \| HTG \| HUF \| IDR \| ILS \| IMP \| INR \| IQD \| IRR \| ISK \| JEP \| JMD \| JOD \| JPY \| KES \| KGS \| KHR \| KMF \| KPW \| KRW \| KWD \| KYD \| KZT \| LAK \| LBP \| LKR \| LRD \| LSL \| LTL \| LVL \| LYD \| MAD \| MDL \| MGA \| MKD \| MMK \| MNT \| MOP \| MRO \| MRU \| MUR \| MVR \| MWK \| MXN \| MYR \| MZN \| NAD \| NGN \| NIO \| NOK \| NPR \| NZD \| OMR \| PAB \| PEN \| PGK \| PHP \| PKR \| PLN \| PYG \| QAR \| RON \| RSD \| RUB \| RWF \| SAR \| SBD \| SCR \| SDG \| SEK \| SGD \| SHP \| SLL \| SLE \| SOS \| SRD \| STD \| SVC \| SYP \| SZL \| THB \| TJS \| TMT \| TND \| TOP \| TRY \| TTD \| TWD \| TZS \| UAH \| UGX \| UYU \| UZS \| VEF \| VES \| VND \| VUV \| WST \| XAF \| XCD \| XDR \| XOF \| XPF \| YER \| ZAR \| ZMK \| ZMW \| ZWL` | No | — |
+| `special_mention` | `string \| null` | No | Additional details |
+| `language` | `fr_FR \| en_GB \| de_DE \| es_ES` | No | The local default is based on the thirdparty (customer / supplier ) billing_language . In case the customer is not present, we will default to the company locale. |
+| `discount` | `object` | No | — |
+| `invoice_line_sections` | `object[]` | No | — |
+| `custom_fields` | `object[]` | No | Values of the header and footer custom fields set up in the company settings, one item per custom field, where `name` is its `api_name`. These are not the free-text lines of `custom_header_fields` on invoices. Only custom fields shown on this document type are accepted. Custom fields left out keep their value, and a `null` value clears the field. |
+| `external_reference` | `string` | No | A unique external reference you can provide to track this quote. If not provided, Pennylane will generate an identifier for you. |
+| `invoice_lines` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="discount full type">
+
+```text
+{
+  type: absolute | relative,
+  value: string & any
+}
+```
+</Accordion>
+
+<Accordion title="invoice_line_sections full type">
+
+```text
+{
+  title?: string,
+  description?: string,
+  rank: number
+}[]
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  name: string,
+  value: string | null | string[]
+}[]
+```
+</Accordion>
+
+<Accordion title="invoice_lines full type">
+
+```text
+(
+  {
+    product_id: number,
+    quantity: number,
+    label?: string,
+    ledger_account_id?: number,
+    raw_currency_unit_price?: string,
+    unit?: string,
+    vat_rate?: FR_1_05 | FR_1_75 | FR_09 | FR_21 | FR_40 | FR_50 | FR_55 | FR_60 | FR_65 | FR_85 | FR_92 | FR_100 | FR_130 | FR_15_385 | FR_160 | FR_196 | FR_200 | AD_10 | AD_45 | AD_95 | AT_100 | AT_130 | AT_190 | AT_200 | BE_60 | BE_120 | BE_210 | BG_90 | BG_200 | CH_25 | CH_37 | CH_77 | CH_26 | CH_38 | CH_81 | CY_30 | CY_50 | CY_80 | CY_90 | CY_190 | CZ_100 | CZ_120 | CZ_150 | CZ_210 | DE_70 | DE_190 | DK_250 | EE_90 | EE_200 | EE_220 | EE_240 | ES_40 | ES_70 | ES_100 | ES_210 | FI_100 | FI_135 | FI_140 | FI_240 | FI_255 | GB_50 | GB_200 | GR_60 | GR_130 | GR_170 | GR_240 | GR_40 | HR_50 | HR_130 | HR_250 | HU_50 | HU_180 | HU_270 | IE_48 | IE_90 | IE_135 | IE_210 | IE_230 | IT_40 | IT_50 | IT_100 | IT_220 | LT_50 | LT_90 | LT_120 | LT_210 | LU_30 | LU_70 | LU_80 | LU_120 | LU_130 | LU_140 | LU_160 | LU_170 | LV_50 | LV_120 | LV_210 | MC_09 | MC_21 | MC_55 | MC_85 | MC_100 | MC_200 | MT_50 | MT_70 | MT_120 | MT_180 | MU_150 | NL_90 | NL_210 | PL_50 | PL_80 | PL_230 | PT_60 | PT_130 | PT_160 | PT_180 | PT_220 | PT_230 | RO_50 | RO_90 | RO_110 | RO_190 | RO_210 | SE_60 | SE_120 | SE_250 | SI_50 | SI_95 | SI_220 | SK_50 | SK_100 | SK_190 | SK_200 | SK_230 | NO_120 | NO_150 | NO_250 | DE_70_BU0002 | DE_190_BU0003 | DE_70_BU0008 | DE_190_BU0009 | DE_intracom_70_BU0012 | DE_intracom_190_BU0013 | DE_190_electronic_BU0226 | exempt | DE_intracom_exempt_BU0011 | DE_intracom_exempt_BU0047 | DE_intracom_exempt_BU0233 | DE_exempt_BU0001 | DE_exempt_BU0181 | DE_exempt_BU0490 | intracom_21 | intracom_55 | intracom_85 | intracom_100 | crossborder | ES_intracom_sales_goods | ES_intracom_sales_services | DE_intracom_70_BU0018 | DE_intracom_190_BU0019 | DE_intracom_190_BU0506 | extracom | DE_extracom_BU0173 | DE_extracom_BU0191 | DE_extracom_190_BU0511 | ES_isp_sales | ES_suplido | FR_21_construction | FR_85_construction | FR_100_construction | FR_200_construction | DE_exempt_construction_BU0046 | DE_70_construction_BU0091 | DE_190_construction_BU0094 | DE_190_construction_BU0526 | DE_190_construction_BU0546 | ES_isp_purchases_210 | ES_isp_purchases_100 | mixed,
+    description?: string | null,
+    section_rank?: number,
+    discount?: {
+      type: absolute | relative,
+      value: string & any
+    },
+    custom_fields?: {
+      name: string,
+      value: string | null | string[]
+    }[]
+  } | {
+    label: string,
+    quantity: number,
+    ledger_account_id?: number,
+    raw_currency_unit_price: string,
+    unit: string,
+    vat_rate: FR_1_05 | FR_1_75 | FR_09 | FR_21 | FR_40 | FR_50 | FR_55 | FR_60 | FR_65 | FR_85 | FR_92 | FR_100 | FR_130 | FR_15_385 | FR_160 | FR_196 | FR_200 | AD_10 | AD_45 | AD_95 | AT_100 | AT_130 | AT_190 | AT_200 | BE_60 | BE_120 | BE_210 | BG_90 | BG_200 | CH_25 | CH_37 | CH_77 | CH_26 | CH_38 | CH_81 | CY_30 | CY_50 | CY_80 | CY_90 | CY_190 | CZ_100 | CZ_120 | CZ_150 | CZ_210 | DE_70 | DE_190 | DK_250 | EE_90 | EE_200 | EE_220 | EE_240 | ES_40 | ES_70 | ES_100 | ES_210 | FI_100 | FI_135 | FI_140 | FI_240 | FI_255 | GB_50 | GB_200 | GR_60 | GR_130 | GR_170 | GR_240 | GR_40 | HR_50 | HR_130 | HR_250 | HU_50 | HU_180 | HU_270 | IE_48 | IE_90 | IE_135 | IE_210 | IE_230 | IT_40 | IT_50 | IT_100 | IT_220 | LT_50 | LT_90 | LT_120 | LT_210 | LU_30 | LU_70 | LU_80 | LU_120 | LU_130 | LU_140 | LU_160 | LU_170 | LV_50 | LV_120 | LV_210 | MC_09 | MC_21 | MC_55 | MC_85 | MC_100 | MC_200 | MT_50 | MT_70 | MT_120 | MT_180 | MU_150 | NL_90 | NL_210 | PL_50 | PL_80 | PL_230 | PT_60 | PT_130 | PT_160 | PT_180 | PT_220 | PT_230 | RO_50 | RO_90 | RO_110 | RO_190 | RO_210 | SE_60 | SE_120 | SE_250 | SI_50 | SI_95 | SI_220 | SK_50 | SK_100 | SK_190 | SK_200 | SK_230 | NO_120 | NO_150 | NO_250 | DE_70_BU0002 | DE_190_BU0003 | DE_70_BU0008 | DE_190_BU0009 | DE_intracom_70_BU0012 | DE_intracom_190_BU0013 | DE_190_electronic_BU0226 | exempt | DE_intracom_exempt_BU0011 | DE_intracom_exempt_BU0047 | DE_intracom_exempt_BU0233 | DE_exempt_BU0001 | DE_exempt_BU0181 | DE_exempt_BU0490 | intracom_21 | intracom_55 | intracom_85 | intracom_100 | crossborder | ES_intracom_sales_goods | ES_intracom_sales_services | DE_intracom_70_BU0018 | DE_intracom_190_BU0019 | DE_intracom_190_BU0506 | extracom | DE_extracom_BU0173 | DE_extracom_BU0191 | DE_extracom_190_BU0511 | ES_isp_sales | ES_suplido | FR_21_construction | FR_85_construction | FR_100_construction | FR_200_construction | DE_exempt_construction_BU0046 | DE_70_construction_BU0091 | DE_190_construction_BU0094 | DE_190_construction_BU0526 | DE_190_construction_BU0546 | ES_isp_purchases_210 | ES_isp_purchases_100 | mixed,
+    description?: string | null,
+    section_rank?: number,
+    discount?: {
+      type: absolute | relative,
+      value: string & any
+    },
+    custom_fields?: {
+      name: string,
+      value: string | null | string[]
+    }[]
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Quote identifier |
+| `label` | `string \| null \| null` | No | — |
+| `quote_number` | `string \| null` | No | — |
+| `currency` | `string \| null` | No | — |
+| `amount` | `string \| null` | No | Quote amount (total value of the quote in euros. If the currency is euro, `currency_amount` and `amount` are identical) |
+| `currency_amount` | `string \| null` | No | Quote currency amount (total value of the quote in the currency of the quote) |
+| `currency_amount_before_tax` | `string \| null` | No | Quote currency amount before tax (total value before tax of the quote in the currency of the quote) |
+| `exchange_rate` | `string \| null` | No | Quote exchange rate (used to convert the quote to euros. If the quote currency is euro it will be 1.0) |
+| `date` | `string \| null \| null` | No | Quote issue date (ISO 8601) |
+| `deadline` | `string \| null \| null` | No | Quote expiration deadline (ISO 8601) |
+| `currency_tax` | `string \| null` | No | Quote taxable amount (in quote currency) |
+| `tax` | `string \| null` | No | Quote taxable amount (in quote currency) |
+| `language` | `string \| null` | No | The local default is based on the thirdparty (customer / supplier ) billing_language . In case the customer is not present, we will default to the company locale. |
+| `status` | `string \| null` | No | - accepted: quote has been accepted - denied: quote has been denied - expired: quote has expired - invoiced: quote has been invoiced - pending: quote to be denied or accepted |
+| `discount` | `object \| null` | No | — |
+| `public_file_url` | `string \| null \| null` | No | Public URL of the quote file. The URL will expire after 30 minutes. |
+| `filename` | `string \| null \| null` | No | Name of the file attached to the quote |
+| `special_mention` | `string \| null \| null` | No | Additional details |
+| `customer` | `object \| null` | No | — |
+| `invoice_line_sections` | `object \| null` | No | — |
+| `invoice_lines` | `object \| null` | No | — |
+| `linked_invoices` | `object \| null` | No | — |
+| `pdf_invoice_free_text` | `string \| null` | No | — |
+| `pdf_invoice_subject` | `string \| null` | No | — |
+| `pdf_description` | `string \| null \| null` | No | — |
+| `quote_template` | `object \| null` | No | — |
+| `appendices` | `object \| null` | No | — |
+| `custom_fields` | `object[] \| null` | No | Values of the header and footer custom fields set up in the company settings, one item per custom field, where `name` is its `api_name`. These are not the free-text lines of `custom_header_fields` on invoices. Only custom fields shown on this document type are returned. |
+| `external_reference` | `string \| null` | No | The unique external reference that was assigned during creation either by you or Pennylane. (Same attribute as `external_id` in the API v1) |
+| `archived_at` | `string \| null \| null` | No | The time the quote has been archived |
+| `created_at` | `string \| null` | No | The time the quote has been created |
+| `updated_at` | `string \| null` | No | The last time the quote has been updated |
+
+<AccordionGroup>
+<Accordion title="discount full type">
+
+```text
+{
+  type?: string | null,
+  value?: string & any | null
+} | null
+```
+</Accordion>
+
+<Accordion title="customer full type">
+
+```text
+{
+  id?: number | null,
+  url?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="invoice_line_sections full type">
+
+```text
+{
+  url?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="invoice_lines full type">
+
+```text
+{
+  url?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="linked_invoices full type">
+
+```text
+{
+  url?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="quote_template full type">
+
+```text
+{
+  id?: number | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="appendices full type">
+
+```text
+{
+  url?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  name?: string | null,
+  value?: string | null | string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`quotes.get`
+
+This endpoint retrieves a quote.
+
+**Risk:** `read`
+
+```ts
+await corsair.pennylane.api.quotes.get({ id: 123 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `companyId` | `string` | No | Numeric ID of the company to act on. Required when authenticating with a firm token. Ignored when the token is already bound to a company. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Quote identifier |
+| `label` | `string \| null \| null` | No | — |
+| `quote_number` | `string \| null` | No | — |
+| `currency` | `string \| null` | No | — |
+| `amount` | `string \| null` | No | Quote amount (total value of the quote in euros. If the currency is euro, `currency_amount` and `amount` are identical) |
+| `currency_amount` | `string \| null` | No | Quote currency amount (total value of the quote in the currency of the quote) |
+| `currency_amount_before_tax` | `string \| null` | No | Quote currency amount before tax (total value before tax of the quote in the currency of the quote) |
+| `exchange_rate` | `string \| null` | No | Quote exchange rate (used to convert the quote to euros. If the quote currency is euro it will be 1.0) |
+| `date` | `string \| null \| null` | No | Quote issue date (ISO 8601) |
+| `deadline` | `string \| null \| null` | No | Quote expiration deadline (ISO 8601) |
+| `currency_tax` | `string \| null` | No | Quote taxable amount (in quote currency) |
+| `tax` | `string \| null` | No | Quote taxable amount (in quote currency) |
+| `language` | `string \| null` | No | The local default is based on the thirdparty (customer / supplier ) billing_language . In case the customer is not present, we will default to the company locale. |
+| `status` | `string \| null` | No | - accepted: quote has been accepted - denied: quote has been denied - expired: quote has expired - invoiced: quote has been invoiced - pending: quote to be denied or accepted |
+| `discount` | `object \| null` | No | — |
+| `public_file_url` | `string \| null \| null` | No | Public URL of the quote file. The URL will expire after 30 minutes. |
+| `filename` | `string \| null \| null` | No | Name of the file attached to the quote |
+| `special_mention` | `string \| null \| null` | No | Additional details |
+| `customer` | `object \| null` | No | — |
+| `invoice_line_sections` | `object \| null` | No | — |
+| `invoice_lines` | `object \| null` | No | — |
+| `linked_invoices` | `object \| null` | No | — |
+| `pdf_invoice_free_text` | `string \| null` | No | — |
+| `pdf_invoice_subject` | `string \| null` | No | — |
+| `pdf_description` | `string \| null \| null` | No | — |
+| `quote_template` | `object \| null` | No | — |
+| `appendices` | `object \| null` | No | — |
+| `custom_fields` | `object[] \| null` | No | Values of the header and footer custom fields set up in the company settings, one item per custom field, where `name` is its `api_name`. These are not the free-text lines of `custom_header_fields` on invoices. Only custom fields shown on this document type are returned. |
+| `external_reference` | `string \| null` | No | The unique external reference that was assigned during creation either by you or Pennylane. (Same attribute as `external_id` in the API v1) |
+| `archived_at` | `string \| null \| null` | No | The time the quote has been archived |
+| `created_at` | `string \| null` | No | The time the quote has been created |
+| `updated_at` | `string \| null` | No | The last time the quote has been updated |
+
+<AccordionGroup>
+<Accordion title="discount full type">
+
+```text
+{
+  type?: string | null,
+  value?: string & any | null
+} | null
+```
+</Accordion>
+
+<Accordion title="customer full type">
+
+```text
+{
+  id?: number | null,
+  url?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="invoice_line_sections full type">
+
+```text
+{
+  url?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="invoice_lines full type">
+
+```text
+{
+  url?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="linked_invoices full type">
+
+```text
+{
+  url?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="quote_template full type">
+
+```text
+{
+  id?: number | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="appendices full type">
+
+```text
+{
+  url?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  name?: string | null,
+  value?: string | null | string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAppendices
+
+`quotes.listAppendices`
+
+List appendices of a quote &gt; ℹ️ &gt; This endpoint requires one of the following scopes: `quotes:all`, `quotes:readonly`. Use the Pennylane resource identifier.
+
+**Risk:** `read`
+
+```ts
+await corsair.pennylane.api.quotes.listAppendices({ quote_id: 123, limit: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `quote_id` | `number` | Yes | — |
+| `cursor` | `string` | No | Cursor for pagination. Use this to fetch the next set of results. The cursor is an opaque string returned in the previous response's metadata. Leave empty for the first request. |
+| `limit` | `number` | No | Number of items to return per request. Defaults to 20 if not specified. Must be between 1 and 100. |
+| `companyId` | `string` | No | Numeric ID of the company to act on. Required when authenticating with a firm token. Ignored when the token is already bound to a company. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `has_more` | `boolean \| null` | No | Indicates whether additional results are available beyond this set. Use this flag to determine if another request is needed. |
+| `next_cursor` | `string \| null \| null` | No | Cursor to retrieve the next set of results. Include this value in the cursor parameter of your next request to fetch subsequent items. A `null` `next_cursor` in the response indicates no further results. |
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  url?: string | null,
+  filename?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listInvoiceLines
+
+`quotes.listInvoiceLines`
+
+List invoice lines for a quote &gt; ℹ️ &gt; This endpoint requires one of the following scopes: `quotes:all`, `quotes:readonly`. Use the Pennylane resource identifier.
+
+**Risk:** `read`
+
+```ts
+await corsair.pennylane.api.quotes.listInvoiceLines({ quote_id: 123, limit: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `quote_id` | `number` | Yes | — |
+| `cursor` | `string` | No | Cursor for pagination. Use this to fetch the next set of results. The cursor is an opaque string returned in the previous response's metadata. Leave empty for the first request. |
+| `limit` | `number` | No | Number of items to return per request. Defaults to 20 if not specified. Must be between 1 and 100. |
+| `sort` | `string` | No | You can choose to sort items on specific attributes Sort field may be prefixed with `-` for descending order. Example : `id` will sort by ascending order, `-id` will sort by descending order. Available fields : `id`, `rank` `rank` is a position inside a section. To get the order of the PDF, sort the lines by `section_rank`, then by `rank`. |
+| `companyId` | `string` | No | Numeric ID of the company to act on. Required when authenticating with a firm token. Ignored when the token is already bound to a company. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `has_more` | `boolean \| null` | No | Indicates whether additional results are available beyond this set. Use this flag to determine if another request is needed. |
+| `next_cursor` | `string \| null \| null` | No | Cursor to retrieve the next set of results. Include this value in the cursor parameter of your next request to fetch subsequent items. A `null` `next_cursor` in the response indicates no further results. |
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  label?: string | null,
+  unit?: string | null | null,
+  quantity?: string | null,
+  amount?: string | null,
+  currency_amount?: string | null,
+  description?: string | null,
+  product?: {
+    id?: number | null,
+    url?: string | null
+  } | null | null,
+  vat_rate?: string | null,
+  currency_amount_before_tax?: string | null,
+  currency_tax?: string | null,
+  tax?: string | null,
+  raw_currency_unit_price?: string | null,
+  discount?: {
+    type?: string | null,
+    value?: string | null
+  } | null,
+  section_rank?: number | null | null,
+  rank?: number | null | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  custom_fields?: {
+    name?: string | null,
+    value?: string | null | string[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listInvoiceLineSections
+
+`quotes.listInvoiceLineSections`
+
+List invoice line sections for a quote &gt; ℹ️ &gt; This endpoint requires one of the following scopes: `quotes:all`, `quotes:readonly`. Use the Pennylane resource identifier.
+
+**Risk:** `read`
+
+```ts
+await corsair.pennylane.api.quotes.listInvoiceLineSections({ quote_id: 123, limit: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `quote_id` | `number` | Yes | — |
+| `cursor` | `string` | No | Cursor for pagination. Use this to fetch the next set of results. The cursor is an opaque string returned in the previous response's metadata. Leave empty for the first request. |
+| `limit` | `number` | No | Number of items to return per request. Defaults to 20 if not specified. Must be between 1 and 100. |
+| `sort` | `string` | No | You can choose to sort items on specific attributes Sort field may be prefixed with `-` for descending order. Example : `id` will sort by ascending order, `-id` will sort by descending order. Available fields : `id` |
+| `companyId` | `string` | No | Numeric ID of the company to act on. Required when authenticating with a firm token. Ignored when the token is already bound to a company. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `has_more` | `boolean \| null` | No | Indicates whether additional results are available beyond this set. Use this flag to determine if another request is needed. |
+| `next_cursor` | `string \| null \| null` | No | Cursor to retrieve the next set of results. Include this value in the cursor parameter of your next request to fetch subsequent items. A `null` `next_cursor` in the response indicates no further results. |
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  title?: string | null | null,
+  description?: string | null | null,
+  rank?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

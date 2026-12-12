@@ -1,0 +1,810 @@
+---
+title: "Maxio API: Customers"
+sidebarTitle: "Customers"
+description: "Maxio API reference for Customers: 7 `maxio.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Maxio API reference](/plugins/maxio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`customers.create`
+
+Creates a new customer; can also be created alongside a new subscription. The only validation restriction is that you can only create one customer for a given reference value. If provided, the `reference` value must be unique. It represents a unique identifier for the customer from your own app, i.e. the customer’s ID. This allows you to retrieve a given customer via a piece of shared information. Alternatively, you can choose to leave `reference` blank, and store the system-assigned unique ID for the customer, which is in the `id` attribute. For more information, see Customer Details (https://docs.maxio. com/billing/subscriptions/customers/view-customer-information).
+
+**Risk:** `write`
+
+```ts
+await corsair.maxio.api.customers.create({
+	customer: { first_name: 'John', last_name: 'Doe', email: 'john@example.com' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uniqueness_token` | `string` | No | Reuse the same value to prevent duplicate submissions of this change. |
+| `customer` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="customer full type">
+
+```text
+{
+  first_name: string,
+  last_name: string,
+  email: string,
+  cc_emails?: string,
+  organization?: string,
+  reference?: string,
+  address?: string,
+  address_2?: string,
+  city?: string,
+  state?: string,
+  zip?: string,
+  country?: string,
+  phone?: string,
+  locale?: string,
+  vat_number?: string,
+  vat_country?: string,
+  entity_identifier_kind?: vat_eu | national_tax | company_reg | gln | duns | lei,
+  entity_identifier_value?: string,
+  tax_exempt?: boolean,
+  surcharging?: boolean,
+  tax_exempt_reason?: string,
+  parent_id?: number | null,
+  salesforce_id?: string | null,
+  branding_theme_id?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  customer?: {
+    first_name?: string | null,
+    last_name?: string | null,
+    email?: string | null,
+    cc_emails?: string | null | null,
+    organization?: string | null | null,
+    reference?: string | null | null,
+    id?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    address?: string | null | null,
+    address_2?: string | null | null,
+    city?: string | null | null,
+    state?: string | null | null,
+    state_name?: string | null | null,
+    zip?: string | null | null,
+    country?: string | null | null,
+    country_name?: string | null | null,
+    phone?: string | null | null,
+    verified?: boolean | null | null,
+    portal_customer_created_at?: string | null | null,
+    portal_invite_last_sent_at?: string | null | null,
+    portal_invite_last_accepted_at?: string | null | null,
+    tax_exempt?: boolean | null,
+    surcharging?: boolean | null,
+    vat_number?: string | null | null,
+    vat_country?: string | null | null,
+    entity_identifier_kind?: string | null | null,
+    entity_identifier_value?: string | null | null,
+    parent_id?: number | null | null,
+    locale?: string | null | null,
+    default_subscription_group_uid?: string | null | null,
+    salesforce_id?: string | null | null,
+    tax_exempt_reason?: string | null | null,
+    default_auto_renewal_profile_id?: number | null | null,
+    maxioid?: string | null | null,
+    branding_theme_id?: number | null | null,
+    electronic_address_kind?: string | null | null,
+    electronic_address_value?: string | null | null,
+    autopay_enrollment?: string | null | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`customers.delete`
+
+Deletes the customer.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.maxio.api.customers.delete({ id: 42 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `uniqueness_token` | `string` | No | Reuse the same value to prevent duplicate submissions of this change. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Maxio accepted the call. |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## findByReference
+
+`customers.findByReference`
+
+Returns a customer by their unique reference ID. It will return a single match.
+
+**Risk:** `read`
+
+```ts
+await corsair.maxio.api.customers.findByReference({ reference: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reference` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  customer?: {
+    first_name?: string | null,
+    last_name?: string | null,
+    email?: string | null,
+    cc_emails?: string | null | null,
+    organization?: string | null | null,
+    reference?: string | null | null,
+    id?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    address?: string | null | null,
+    address_2?: string | null | null,
+    city?: string | null | null,
+    state?: string | null | null,
+    state_name?: string | null | null,
+    zip?: string | null | null,
+    country?: string | null | null,
+    country_name?: string | null | null,
+    phone?: string | null | null,
+    verified?: boolean | null | null,
+    portal_customer_created_at?: string | null | null,
+    portal_invite_last_sent_at?: string | null | null,
+    portal_invite_last_accepted_at?: string | null | null,
+    tax_exempt?: boolean | null,
+    surcharging?: boolean | null,
+    vat_number?: string | null | null,
+    vat_country?: string | null | null,
+    entity_identifier_kind?: string | null | null,
+    entity_identifier_value?: string | null | null,
+    parent_id?: number | null | null,
+    locale?: string | null | null,
+    default_subscription_group_uid?: string | null | null,
+    salesforce_id?: string | null | null,
+    tax_exempt_reason?: string | null | null,
+    default_auto_renewal_profile_id?: number | null | null,
+    maxioid?: string | null | null,
+    branding_theme_id?: number | null | null,
+    electronic_address_kind?: string | null | null,
+    electronic_address_value?: string | null | null,
+    autopay_enrollment?: string | null | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`customers.get`
+
+Retrieves the Customer properties by Advanced Billing-generated Customer ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.maxio.api.customers.get({ id: 42 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  customer?: {
+    first_name?: string | null,
+    last_name?: string | null,
+    email?: string | null,
+    cc_emails?: string | null | null,
+    organization?: string | null | null,
+    reference?: string | null | null,
+    id?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    address?: string | null | null,
+    address_2?: string | null | null,
+    city?: string | null | null,
+    state?: string | null | null,
+    state_name?: string | null | null,
+    zip?: string | null | null,
+    country?: string | null | null,
+    country_name?: string | null | null,
+    phone?: string | null | null,
+    verified?: boolean | null | null,
+    portal_customer_created_at?: string | null | null,
+    portal_invite_last_sent_at?: string | null | null,
+    portal_invite_last_accepted_at?: string | null | null,
+    tax_exempt?: boolean | null,
+    surcharging?: boolean | null,
+    vat_number?: string | null | null,
+    vat_country?: string | null | null,
+    entity_identifier_kind?: string | null | null,
+    entity_identifier_value?: string | null | null,
+    parent_id?: number | null | null,
+    locale?: string | null | null,
+    default_subscription_group_uid?: string | null | null,
+    salesforce_id?: string | null | null,
+    tax_exempt_reason?: string | null | null,
+    default_auto_renewal_profile_id?: number | null | null,
+    maxioid?: string | null | null,
+    branding_theme_id?: number | null | null,
+    electronic_address_kind?: string | null | null,
+    electronic_address_value?: string | null | null,
+    autopay_enrollment?: string | null | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`customers.list`
+
+Lists all customers associated with your site, or filters results using the search parameter.
+
+**Risk:** `read`
+
+```ts
+await corsair.maxio.api.customers.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `direction` | `asc \| desc` | No | — |
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+| `date_field` | `updated_at \| created_at` | No | — |
+| `start_date` | `string` | No | — |
+| `end_date` | `string` | No | — |
+| `start_datetime` | `string` | No | — |
+| `end_datetime` | `string` | No | — |
+| `q` | `string` | No | — |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  customer?: {
+    first_name?: string | null,
+    last_name?: string | null,
+    email?: string | null,
+    cc_emails?: string | null | null,
+    organization?: string | null | null,
+    reference?: string | null | null,
+    id?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    address?: string | null | null,
+    address_2?: string | null | null,
+    city?: string | null | null,
+    state?: string | null | null,
+    state_name?: string | null | null,
+    zip?: string | null | null,
+    country?: string | null | null,
+    country_name?: string | null | null,
+    phone?: string | null | null,
+    verified?: boolean | null | null,
+    portal_customer_created_at?: string | null | null,
+    portal_invite_last_sent_at?: string | null | null,
+    portal_invite_last_accepted_at?: string | null | null,
+    tax_exempt?: boolean | null,
+    surcharging?: boolean | null,
+    vat_number?: string | null | null,
+    vat_country?: string | null | null,
+    entity_identifier_kind?: string | null | null,
+    entity_identifier_value?: string | null | null,
+    parent_id?: number | null | null,
+    locale?: string | null | null,
+    default_subscription_group_uid?: string | null | null,
+    salesforce_id?: string | null | null,
+    tax_exempt_reason?: string | null | null,
+    default_auto_renewal_profile_id?: number | null | null,
+    maxioid?: string | null | null,
+    branding_theme_id?: number | null | null,
+    electronic_address_kind?: string | null | null,
+    electronic_address_value?: string | null | null,
+    autopay_enrollment?: string | null | null
+  } | null
+}[] | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listSubscriptions
+
+`customers.listSubscriptions`
+
+Lists all subscriptions that belong to a customer. If you have the new [Catalog experience](page:help/announcements/2026-announcements#new-catalog- experience-and-terminology) enabled, subscriptions no longer require an associated product. For subscriptions without an associated product, 'product', 'product_price_point_id', and 'product_price_point_type' are returned as 'null'.
+
+**Risk:** `read`
+
+```ts
+await corsair.maxio.api.customers.listSubscriptions({ customerId: 29 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerId` | `number` | Yes | — |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  subscription?: {
+    id?: number | null,
+    state?: string | null,
+    balance_in_cents?: number | null,
+    total_revenue_in_cents?: number | null,
+    product_price_in_cents?: number | null,
+    product_version_number?: number | null,
+    current_period_ends_at?: string | null | null,
+    next_assessment_at?: string | null | null,
+    trial_started_at?: string | null | null,
+    trial_ended_at?: string | null | null,
+    activated_at?: string | null | null,
+    expires_at?: string | null | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    cancellation_message?: string | null | null,
+    cancellation_method?: string | null | null,
+    cancel_at_end_of_period?: boolean | null | null,
+    canceled_at?: string | null | null,
+    current_period_started_at?: string | null | null,
+    previous_state?: string | null,
+    signup_payment_id?: number | null,
+    signup_revenue?: string | null,
+    delayed_cancel_at?: string | null | null,
+    coupon_code?: string | null | null,
+    snap_day?: string | null | null,
+    payment_collection_method?: string | null,
+    customer?: {
+      first_name?: string | null,
+      last_name?: string | null,
+      email?: string | null,
+      cc_emails?: string | null | null,
+      organization?: string | null | null,
+      reference?: string | null | null,
+      id?: number | null,
+      created_at?: string | null,
+      updated_at?: string | null,
+      address?: string | null | null,
+      address_2?: string | null | null,
+      city?: string | null | null,
+      state?: string | null | null,
+      state_name?: string | null | null,
+      zip?: string | null | null,
+      country?: string | null | null,
+      country_name?: string | null | null,
+      phone?: string | null | null,
+      verified?: boolean | null | null,
+      portal_customer_created_at?: string | null | null,
+      portal_invite_last_sent_at?: string | null | null,
+      portal_invite_last_accepted_at?: string | null | null,
+      tax_exempt?: boolean | null,
+      surcharging?: boolean | null,
+      vat_number?: string | null | null,
+      vat_country?: string | null | null,
+      entity_identifier_kind?: string | null | null,
+      entity_identifier_value?: string | null | null,
+      parent_id?: number | null | null,
+      locale?: string | null | null,
+      default_subscription_group_uid?: string | null | null,
+      salesforce_id?: string | null | null,
+      tax_exempt_reason?: string | null | null,
+      default_auto_renewal_profile_id?: number | null | null,
+      maxioid?: string | null | null,
+      branding_theme_id?: number | null | null,
+      electronic_address_kind?: string | null | null,
+      electronic_address_value?: string | null | null,
+      autopay_enrollment?: string | null | null
+    } | null,
+    product?: {
+      id?: number | null,
+      name?: string | null,
+      handle?: string | null | null,
+      description?: string | null | null,
+      accounting_code?: string | null | null,
+      request_credit_card?: boolean | null,
+      expiration_interval?: number | null | null,
+      expiration_interval_unit?: string | null | null,
+      created_at?: string | null,
+      updated_at?: string | null,
+      price_in_cents?: number | null,
+      interval?: number | null,
+      interval_unit?: string | null,
+      initial_charge_in_cents?: number | null | null,
+      trial_price_in_cents?: number | null | null,
+      trial_interval?: number | null | null,
+      trial_interval_unit?: string | null | null,
+      archived_at?: string | null | null,
+      require_credit_card?: boolean | null,
+      return_params?: string | null | null,
+      taxable?: boolean | null,
+      update_return_url?: string | null | null,
+      initial_charge_after_trial?: boolean | null | null,
+      version_number?: number | null,
+      update_return_params?: string | null | null,
+      product_family?: {
+        id?: number | null,
+        name?: string | null,
+        handle?: string | null,
+        accounting_code?: string | null | null,
+        description?: string | null | null,
+        surcharging?: boolean | null,
+        created_at?: string | null,
+        updated_at?: string | null,
+        archived_at?: string | null | null
+      } | null,
+      public_signup_pages?: {
+        id?: number | null,
+        return_url?: string | null | null,
+        return_params?: string | null | null,
+        url?: string | null
+      }[] | null,
+      product_price_point_name?: string | null,
+      request_billing_address?: boolean | null,
+      require_billing_address?: boolean | null,
+      require_shipping_address?: boolean | null,
+      tax_code?: string | null | null,
+      default_product_price_point_id?: number | null,
+      use_site_exchange_rate?: boolean | null | null,
+      item_category?: string | null | null,
+      product_price_point_id?: number | null,
+      product_price_point_handle?: string | null | null,
+      product_price_point_list_price_point_id?: number | null | null,
+      product_price_point_list_price_point_handle?: string | null | null,
+      unspsc_code?: string | null | null,
+      features?: {
+        id?: number | null,
+        feature_template_id?: number | null,
+        feature_key?: string | null,
+        feature_name?: string | null,
+        feature_kind?: string | null,
+        value?: string | null,
+        periodicity_interval?: number | null | null,
+        periodicity_unit?: string | null | null,
+        price_point_type?: string | null | null,
+        price_point_id?: number | null | null,
+        archived_at?: string | null | null,
+        created_at?: string | null,
+        updated_at?: string | null
+      }[] | null | null
+    } | null,
+    credit_card?: {
+      id?: number | null,
+      first_name?: string | null,
+      last_name?: string | null,
+      masked_card_number?: string | null,
+      card_type?: string | null | null,
+      expiration_month?: number | null,
+      expiration_year?: number | null,
+      customer_id?: number | null,
+      current_vault?: string | null,
+      vault_token?: string | null | null,
+      billing_address?: string | null | null,
+      billing_city?: string | null | null,
+      billing_state?: string | null | null,
+      billing_zip?: string | null | null,
+      billing_country?: string | null | null,
+      customer_vault_token?: string | null | null,
+      billing_address_2?: string | null | null,
+      payment_type?: string | null,
+      disabled?: boolean | null,
+      chargify_token?: string | null,
+      site_gateway_setting_id?: number | null | null,
+      gateway_handle?: string | null | null,
+      created_at?: string | null,
+      updated_at?: string | null
+    } | null,
+    group?: {
+      uid?: string | null,
+      scheme?: number | null,
+      primary_subscription_id?: number | null,
+      primary?: boolean | null
+    } | null | null,
+    bank_account?: {
+      id?: number | null,
+      first_name?: string | null,
+      last_name?: string | null,
+      customer_id?: number | null,
+      current_vault?: string | null,
+      vault_token?: string | null,
+      billing_address?: string | null | null,
+      billing_city?: string | null | null,
+      billing_state?: string | null | null,
+      billing_zip?: string | null | null,
+      billing_country?: string | null | null,
+      customer_vault_token?: string | null | null,
+      billing_address_2?: string | null | null,
+      bank_name?: string | null,
+      masked_bank_routing_number?: string | null | null,
+      masked_bank_account_number?: string | null | null,
+      bank_account_type?: string | null,
+      bank_account_holder_type?: string | null,
+      payment_type?: string | null,
+      verified?: boolean | null,
+      site_gateway_setting_id?: number | null | null,
+      gateway_handle?: string | null | null,
+      created_at?: string | null,
+      updated_at?: string | null
+    } | null,
+    payment_type?: string | null | null,
+    referral_code?: string | null | null,
+    next_product_id?: number | null | null,
+    next_product_handle?: string | null | null,
+    coupon_use_count?: number | null | null,
+    coupon_uses_allowed?: number | null | null,
+    reason_code?: string | null | null,
+    automatically_resume_at?: string | null | null,
+    coupon_codes?: string[] | null,
+    offer_id?: number | null | null,
+    payer_id?: number | null | null,
+    current_billing_amount_in_cents?: number | null,
+    product_price_point_id?: number | null,
+    product_price_point_type?: string | null,
+    next_product_price_point_id?: number | null | null,
+    net_terms?: number | null | null,
+    stored_credential_transaction_id?: number | null | null,
+    reference?: string | null | null,
+    on_hold_at?: string | null | null,
+    prepaid_dunning?: boolean | null,
+    coupons?: {
+      code?: string | null,
+      use_count?: number | null,
+      uses_allowed?: number | null,
+      expires_at?: string | null | null,
+      recurring?: boolean | null,
+      amount_in_cents?: number | null | null,
+      percentage?: string | null | null
+    }[] | null,
+    dunning_communication_delay_enabled?: boolean | null,
+    dunning_communication_delay_time_zone?: string | null | null,
+    receives_invoice_emails?: boolean | null | null,
+    locale?: string | null | null,
+    currency?: string | null,
+    scheduled_cancellation_at?: string | null | null,
+    credit_balance_in_cents?: number | null,
+    prepayment_balance_in_cents?: number | null,
+    prepaid_configuration?: {
+      id?: number | null,
+      initial_funding_amount_in_cents?: number | null,
+      replenish_to_amount_in_cents?: number | null,
+      auto_replenish?: boolean | null,
+      replenish_threshold_amount_in_cents?: number | null
+    } | null | null,
+    self_service_page_token?: string | null
+  } | null
+}[] | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`customers.update`
+
+Updates the customer.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.maxio.api.customers.update({
+	id: 42,
+	customer: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `uniqueness_token` | `string` | No | Reuse the same value to prevent duplicate submissions of this change. |
+| `customer` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="customer full type">
+
+```text
+{
+  first_name?: string,
+  last_name?: string,
+  email?: string,
+  cc_emails?: string,
+  organization?: string,
+  reference?: string,
+  address?: string,
+  address_2?: string,
+  city?: string,
+  state?: string,
+  zip?: string,
+  country?: string,
+  phone?: string,
+  locale?: string,
+  vat_number?: string,
+  vat_country?: string,
+  entity_identifier_kind?: vat_eu | national_tax | company_reg | gln | duns | lei,
+  entity_identifier_value?: string,
+  tax_exempt?: boolean,
+  surcharging?: boolean,
+  tax_exempt_reason?: string,
+  parent_id?: number | null,
+  verified?: boolean | null,
+  salesforce_id?: string | null,
+  branding_theme_id?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  customer?: {
+    first_name?: string | null,
+    last_name?: string | null,
+    email?: string | null,
+    cc_emails?: string | null | null,
+    organization?: string | null | null,
+    reference?: string | null | null,
+    id?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    address?: string | null | null,
+    address_2?: string | null | null,
+    city?: string | null | null,
+    state?: string | null | null,
+    state_name?: string | null | null,
+    zip?: string | null | null,
+    country?: string | null | null,
+    country_name?: string | null | null,
+    phone?: string | null | null,
+    verified?: boolean | null | null,
+    portal_customer_created_at?: string | null | null,
+    portal_invite_last_sent_at?: string | null | null,
+    portal_invite_last_accepted_at?: string | null | null,
+    tax_exempt?: boolean | null,
+    surcharging?: boolean | null,
+    vat_number?: string | null | null,
+    vat_country?: string | null | null,
+    entity_identifier_kind?: string | null | null,
+    entity_identifier_value?: string | null | null,
+    parent_id?: number | null | null,
+    locale?: string | null | null,
+    default_subscription_group_uid?: string | null | null,
+    salesforce_id?: string | null | null,
+    tax_exempt_reason?: string | null | null,
+    default_auto_renewal_profile_id?: number | null | null,
+    maxioid?: string | null | null,
+    branding_theme_id?: number | null | null,
+    electronic_address_kind?: string | null | null,
+    electronic_address_value?: string | null | null,
+    autopay_enrollment?: string | null | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

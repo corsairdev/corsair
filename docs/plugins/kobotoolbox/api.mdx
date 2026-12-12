@@ -1,0 +1,4101 @@
+---
+title: "KoboToolbox API reference"
+sidebarTitle: "API"
+description: "API reference for the KoboToolbox plugin in Corsair: every `kobotoolbox.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Assets
+
+### create
+
+`assets.create`
+
+Create a KoboToolbox asset from settings or clone an existing asset by UID.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kobotoolbox.api.assets.create({
+	asset_type: 'survey',
+	name: 'Field survey',
+	settings: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `asset_type` | `string` | Yes | — |
+| `settings` | `object` | No | — |
+| `clone_from` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="settings full type">
+
+```text
+{
+  description?: string,
+  sector?: string,
+  country?: string,
+  share-metadata?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: JsonValue,
+  responseVerified?: false
+} | {
+  url?: string | null,
+  owner?: string | null,
+  owner__username?: string | null,
+  parent?: string | null | null,
+  settings?: {
+    sector?: {
+      label?: string | null,
+      value?: string | null
+    } | null | null,
+    country?: {
+      label?: string | null,
+      value?: string | null
+    }[] | null | null,
+    description?: string | null,
+    collects_pii?: {
+      label?: string | null,
+      value?: string | null
+    } | null | null,
+    organization?: string | null | null,
+    country_codes?: string[] | null,
+    operational_purpose?: {
+      label?: string | null,
+      value?: string | null
+    } | null | null
+  } | null,
+  asset_type?: string | null,
+  files?: {
+    uid?: string | null,
+    url?: string | null,
+    asset?: string | null,
+    user?: string | null,
+    user__username?: string | null,
+    file_type?: string | null,
+    description?: string | null,
+    date_created?: string | null,
+    content?: string | null,
+    metadata?: {
+    } | null
+  }[] | null,
+  summary?: {
+    geo?: boolean | null,
+    labels?: string[] | null,
+    columns?: string[] | null,
+    lock_all?: boolean | null,
+    lock_any?: boolean | null,
+    languages?: (string | null)[] | null,
+    row_count?: number | null,
+    name_quality?: {
+      ok?: number | null,
+      bad?: number | null,
+      good?: number | null,
+      total?: number | null,
+      firsts?: {
+        ok?: {
+          name?: string | null,
+          index?: number | null,
+          label?: string[] | null
+        } | null,
+        bad?: {
+          name?: string | null,
+          index?: number | null,
+          label?: string[] | null
+        } | null
+      } | null
+    } | null,
+    default_translation?: string | null | null,
+    naming_conflicts?: string[] | null
+  } | null,
+  date_created?: string | null,
+  date_modified?: string | null,
+  date_deployed?: string | null | null,
+  version_id?: string | null | null,
+  version__content_hash?: string | null | null,
+  version_count?: number | null,
+  has_deployment?: boolean | null,
+  deployed_version_id?: string | null | null,
+  deployed_versions?: {
+    count?: number | null,
+    next?: string | null | null,
+    previous?: string | null | null,
+    results?: {
+      uid?: string | null,
+      url?: string | null,
+      content_hash?: string | null,
+      date_deployed?: string | null,
+      date_modified?: string | null
+    }[] | null
+  } | null,
+  deployment__links?: {
+  } | null,
+  deployment__active?: boolean | null,
+  deployment__data_download_links?: {
+    csv_legacy?: string | null,
+    csv?: string | null,
+    geojson?: string | null,
+    spss_labels?: string | null,
+    xls_legacy?: string | null,
+    xls?: string | null,
+    zip_legacy?: string | null
+  } | null,
+  deployment__submission_count?: number | null,
+  deployment__last_submission_time?: string | null | null,
+  deployment__encrypted?: boolean | null,
+  deployment__uuid?: string | null | null,
+  deployment_status?: string | null,
+  report_styles?: {
+    default?: {
+      groupDataBy?: string | null,
+      report_type?: string | null,
+      report_colors?: string[] | null,
+      translationIndex?: number | null,
+      graphWidth?: number | null
+    } | null,
+    specified?: {
+    } | null,
+    kuid_names?: {
+    } | null
+  } | null,
+  report_custom?: {
+  } | null,
+  advanced_features?: {
+    transcript?: {
+      values?: string[] | null,
+      languages?: string[] | null
+    } | null,
+    translation?: {
+      values?: string[] | null,
+      languages?: string[] | null
+    } | null,
+    qual?: {
+      qual_survey?: {
+        type?: string | null,
+        labels?: {
+          _default?: string | null
+        } | null,
+        uuid?: string | null,
+        options?: {
+          deleted?: boolean | null
+        } | null,
+        xpath?: string | null,
+        scope?: string | null,
+        choices?: {
+          labels?: {
+            _default?: string | null
+          } | null,
+          uuid?: string | null,
+          options?: {
+            deleted?: boolean | null
+          } | null
+        }[] | null
+      }[] | null
+    } | null,
+    _version?: string | null
+  } | null,
+  map_styles?: {
+    colorSet?: string | null,
+    querylimit?: string | null,
+    selectedQuestion?: string | null
+  } | null,
+  map_custom?: {
+  } | null,
+  content?: {
+    schema?: string | null,
+    survey?: {
+      $kuid?: string | null,
+      type?: string | null,
+      $xpath?: string | null,
+      $autoname?: string | null,
+      calculation?: string | null,
+      label?: (string | null)[] | null,
+      hint?: (string | null)[] | null,
+      name?: string | null,
+      required?: boolean | null,
+      appearance?: string | null,
+      parameters?: string | null,
+      kobo--matrix_list?: string | null,
+      kobo--rank-constraint-message?: string | null,
+      kobo--rank-items?: string | null,
+      kobo--score-choices?: string | null,
+      kobo--locking-profile?: string | null,
+      tags?: string[] | null,
+      select_from_list_name?: string | null,
+      body::accept?: string | null
+    }[] | null,
+    choices?: {
+      $autovalue?: string | null,
+      $kuid?: string | null,
+      label?: (string | null)[] | null,
+      list_name?: string | null,
+      name?: string | null,
+      media::image?: string[] | null,
+      $autoname?: string | null
+    }[] | null,
+    settings?: {
+      name?: string | null,
+      version?: string | null,
+      id_string?: string | null,
+      style?: string | null,
+      form_id?: string | null,
+      title?: string | null,
+      kobo--lock_all?: boolean | null,
+      kobo--locking-profile?: string | null,
+      default_language?: string | null | null
+    } | null,
+    translated?: string[] | null,
+    translations?: (string | null)[] | null,
+    translations_0?: string | null | null,
+    kobo--locking-profiles?: Record<string, any>[] | null
+  } | null,
+  downloads?: {
+    format?: string | null,
+    url?: string | null
+  }[] | null,
+  embeds?: {
+    format?: string | null,
+    url?: string | null
+  }[] | null,
+  analysis_form_json?: {
+    additional_fields?: {
+      language?: string | null,
+      source?: string | null,
+      type?: string | null,
+      name?: string | null,
+      dtpath?: string | null,
+      label?: string | null,
+      choices?: {
+        uuid?: string | null,
+        labels?: {
+          _default?: string | null
+        } | null
+      }[] | null
+    }[] | null
+  } | null,
+  xform_link?: string | null,
+  hooks_link?: string | null,
+  tag_string?: string | null,
+  uid?: string | null,
+  kind?: string | null,
+  xls_link?: string | null,
+  name?: string | null,
+  assignable_permissions?: {
+    url?: string | null,
+    label?: string | {
+      default?: string | null,
+      view_submissions?: string | null,
+      change_submissions?: string | null,
+      delete_submissions?: string | null,
+      validate_submissions?: string | null
+    } | null
+  }[] | null,
+  permissions?: {
+    url?: string | null,
+    user?: string | null,
+    permission?: string | null,
+    partial_permissions?: {
+      url?: string | null,
+      filters?: {
+      }[] | null
+    }[] | null,
+    label?: string | {
+      default?: string | null,
+      view_submissions?: string | null,
+      change_submissions?: string | null,
+      delete_submissions?: string | null,
+      validate_submissions?: string | null
+    } | null
+  }[] | null,
+  effective_permissions?: {
+    codename?: string | null
+  }[] | null,
+  exports?: string | null,
+  export_settings?: {
+    uid?: string | null,
+    url?: string | null,
+    name?: string | null,
+    date_modified?: string | null,
+    export_settings?: Record<string, any> | null
+  }[] | null,
+  data?: string | null,
+  children?: {
+    count?: number | null
+  } | null,
+  subscribers_count?: number | null,
+  status?: string | null,
+  access_types?: string[] | null | null,
+  data_sharing?: {
+    enabled?: boolean | null,
+    fields?: string[] | null
+  } | null,
+  paired_data?: string | null,
+  project_ownership?: Record<string, any> | null | null,
+  owner_label?: string | null,
+  last_modified_by?: string | null | null,
+  created_by?: string | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### delete
+
+`assets.delete`
+
+Permanently delete the specified asset and its associated project data.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kobotoolbox.api.assets.delete({ uid_asset: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uid_asset` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: JsonValue,
+  responseVerified?: false
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### get
+
+`assets.get`
+
+Read project metadata, deployment information, and available asset links.
+
+**Risk:** `read`
+
+```ts
+await corsair.kobotoolbox.api.assets.get({ uid_asset: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uid_asset` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: JsonValue,
+  responseVerified?: false
+} | {
+  url?: string | null,
+  owner?: string | null,
+  owner__username?: string | null,
+  parent?: string | null | null,
+  settings?: {
+    sector?: {
+      label?: string | null,
+      value?: string | null
+    } | null | null,
+    country?: {
+      label?: string | null,
+      value?: string | null
+    }[] | null | null,
+    description?: string | null,
+    collects_pii?: {
+      label?: string | null,
+      value?: string | null
+    } | null | null,
+    organization?: string | null | null,
+    country_codes?: string[] | null,
+    operational_purpose?: {
+      label?: string | null,
+      value?: string | null
+    } | null | null
+  } | null,
+  asset_type?: string | null,
+  files?: {
+    uid?: string | null,
+    url?: string | null,
+    asset?: string | null,
+    user?: string | null,
+    user__username?: string | null,
+    file_type?: string | null,
+    description?: string | null,
+    date_created?: string | null,
+    content?: string | null,
+    metadata?: {
+    } | null
+  }[] | null,
+  summary?: {
+    geo?: boolean | null,
+    labels?: string[] | null,
+    columns?: string[] | null,
+    lock_all?: boolean | null,
+    lock_any?: boolean | null,
+    languages?: (string | null)[] | null,
+    row_count?: number | null,
+    name_quality?: {
+      ok?: number | null,
+      bad?: number | null,
+      good?: number | null,
+      total?: number | null,
+      firsts?: {
+        ok?: {
+          name?: string | null,
+          index?: number | null,
+          label?: string[] | null
+        } | null,
+        bad?: {
+          name?: string | null,
+          index?: number | null,
+          label?: string[] | null
+        } | null
+      } | null
+    } | null,
+    default_translation?: string | null | null,
+    naming_conflicts?: string[] | null
+  } | null,
+  date_created?: string | null,
+  date_modified?: string | null,
+  date_deployed?: string | null | null,
+  version_id?: string | null | null,
+  version__content_hash?: string | null | null,
+  version_count?: number | null,
+  has_deployment?: boolean | null,
+  deployed_version_id?: string | null | null,
+  deployed_versions?: {
+    count?: number | null,
+    next?: string | null | null,
+    previous?: string | null | null,
+    results?: {
+      uid?: string | null,
+      url?: string | null,
+      content_hash?: string | null,
+      date_deployed?: string | null,
+      date_modified?: string | null
+    }[] | null
+  } | null,
+  deployment__links?: {
+  } | null,
+  deployment__active?: boolean | null,
+  deployment__data_download_links?: {
+    csv_legacy?: string | null,
+    csv?: string | null,
+    geojson?: string | null,
+    spss_labels?: string | null,
+    xls_legacy?: string | null,
+    xls?: string | null,
+    zip_legacy?: string | null
+  } | null,
+  deployment__submission_count?: number | null,
+  deployment__last_submission_time?: string | null | null,
+  deployment__encrypted?: boolean | null,
+  deployment__uuid?: string | null | null,
+  deployment_status?: string | null,
+  report_styles?: {
+    default?: {
+      groupDataBy?: string | null,
+      report_type?: string | null,
+      report_colors?: string[] | null,
+      translationIndex?: number | null,
+      graphWidth?: number | null
+    } | null,
+    specified?: {
+    } | null,
+    kuid_names?: {
+    } | null
+  } | null,
+  report_custom?: {
+  } | null,
+  advanced_features?: {
+    transcript?: {
+      values?: string[] | null,
+      languages?: string[] | null
+    } | null,
+    translation?: {
+      values?: string[] | null,
+      languages?: string[] | null
+    } | null,
+    qual?: {
+      qual_survey?: {
+        type?: string | null,
+        labels?: {
+          _default?: string | null
+        } | null,
+        uuid?: string | null,
+        options?: {
+          deleted?: boolean | null
+        } | null,
+        xpath?: string | null,
+        scope?: string | null,
+        choices?: {
+          labels?: {
+            _default?: string | null
+          } | null,
+          uuid?: string | null,
+          options?: {
+            deleted?: boolean | null
+          } | null
+        }[] | null
+      }[] | null
+    } | null,
+    _version?: string | null
+  } | null,
+  map_styles?: {
+    colorSet?: string | null,
+    querylimit?: string | null,
+    selectedQuestion?: string | null
+  } | null,
+  map_custom?: {
+  } | null,
+  content?: {
+    schema?: string | null,
+    survey?: {
+      $kuid?: string | null,
+      type?: string | null,
+      $xpath?: string | null,
+      $autoname?: string | null,
+      calculation?: string | null,
+      label?: (string | null)[] | null,
+      hint?: (string | null)[] | null,
+      name?: string | null,
+      required?: boolean | null,
+      appearance?: string | null,
+      parameters?: string | null,
+      kobo--matrix_list?: string | null,
+      kobo--rank-constraint-message?: string | null,
+      kobo--rank-items?: string | null,
+      kobo--score-choices?: string | null,
+      kobo--locking-profile?: string | null,
+      tags?: string[] | null,
+      select_from_list_name?: string | null,
+      body::accept?: string | null
+    }[] | null,
+    choices?: {
+      $autovalue?: string | null,
+      $kuid?: string | null,
+      label?: (string | null)[] | null,
+      list_name?: string | null,
+      name?: string | null,
+      media::image?: string[] | null,
+      $autoname?: string | null
+    }[] | null,
+    settings?: {
+      name?: string | null,
+      version?: string | null,
+      id_string?: string | null,
+      style?: string | null,
+      form_id?: string | null,
+      title?: string | null,
+      kobo--lock_all?: boolean | null,
+      kobo--locking-profile?: string | null,
+      default_language?: string | null | null
+    } | null,
+    translated?: string[] | null,
+    translations?: (string | null)[] | null,
+    translations_0?: string | null | null,
+    kobo--locking-profiles?: Record<string, any>[] | null
+  } | null,
+  downloads?: {
+    format?: string | null,
+    url?: string | null
+  }[] | null,
+  embeds?: {
+    format?: string | null,
+    url?: string | null
+  }[] | null,
+  analysis_form_json?: {
+    additional_fields?: {
+      language?: string | null,
+      source?: string | null,
+      type?: string | null,
+      name?: string | null,
+      dtpath?: string | null,
+      label?: string | null,
+      choices?: {
+        uuid?: string | null,
+        labels?: {
+          _default?: string | null
+        } | null
+      }[] | null
+    }[] | null
+  } | null,
+  xform_link?: string | null,
+  hooks_link?: string | null,
+  tag_string?: string | null,
+  uid?: string | null,
+  kind?: string | null,
+  xls_link?: string | null,
+  name?: string | null,
+  assignable_permissions?: {
+    url?: string | null,
+    label?: string | {
+      default?: string | null,
+      view_submissions?: string | null,
+      change_submissions?: string | null,
+      delete_submissions?: string | null,
+      validate_submissions?: string | null
+    } | null
+  }[] | null,
+  permissions?: {
+    url?: string | null,
+    user?: string | null,
+    permission?: string | null,
+    partial_permissions?: {
+      url?: string | null,
+      filters?: {
+      }[] | null
+    }[] | null,
+    label?: string | {
+      default?: string | null,
+      view_submissions?: string | null,
+      change_submissions?: string | null,
+      delete_submissions?: string | null,
+      validate_submissions?: string | null
+    } | null
+  }[] | null,
+  effective_permissions?: {
+    codename?: string | null
+  }[] | null,
+  exports?: string | null,
+  export_settings?: {
+    uid?: string | null,
+    url?: string | null,
+    name?: string | null,
+    date_modified?: string | null,
+    export_settings?: Record<string, any> | null
+  }[] | null,
+  data?: string | null,
+  children?: {
+    count?: number | null
+  } | null,
+  subscribers_count?: number | null,
+  status?: string | null,
+  access_types?: string[] | null | null,
+  data_sharing?: {
+    enabled?: boolean | null,
+    fields?: string[] | null
+  } | null,
+  paired_data?: string | null,
+  project_ownership?: Record<string, any> | null | null,
+  owner_label?: string | null,
+  last_modified_by?: string | null | null,
+  created_by?: string | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### getContent
+
+`assets.getContent`
+
+Read the form content of one asset by UID.
+
+**Risk:** `read`
+
+```ts
+await corsair.kobotoolbox.api.assets.getContent({ uid_asset: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uid_asset` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: JsonValue,
+  responseVerified?: false
+} | {
+  kind?: string | null,
+  uid?: string | null,
+  data?: {
+    survey?: {
+    }[] | null,
+    settings?: {
+    } | null
+  } | null,
+  uid_asset?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### getCounts
+
+`assets.getCounts`
+
+Get counts of projects and other asset types accessible to the current account.
+
+**Risk:** `read`
+
+```ts
+await corsair.kobotoolbox.api.assets.getCounts({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: JsonValue,
+  responseVerified?: false
+} | {
+  deployed_count?: number | null,
+  archived_count?: number | null,
+  draft_count?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`assets.list`
+
+List projects and other accessible assets. Use the documented q filter and start/limit for pagination.
+
+**Risk:** `read`
+
+```ts
+await corsair.kobotoolbox.api.assets.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `current_user_permissions_only` | `boolean` | No | When `true`, only return the requesting user's own permission assignments. When `false` (default), return all visible assignments. |
+| `limit` | `number` | No | Number of results to return per page. Use with `start`. |
+| `ordering` | `string` | No | Which field to use when ordering the results. |
+| `q` | `string` | No | Filter the results with search query |
+| `start` | `number` | No | The initial index from which to return the results. Use with `limit`. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: JsonValue,
+  responseVerified?: false
+} | {
+  count?: number | string | null,
+  next?: string | null | null,
+  previous?: string | null | null,
+  results?: {
+    url?: string | null,
+    owner?: string | null,
+    owner__username?: string | null,
+    parent?: string | null | null,
+    settings?: {
+      sector?: {
+        label?: string | null,
+        value?: string | null
+      } | null | null,
+      country?: {
+        label?: string | null,
+        value?: string | null
+      }[] | null | null,
+      description?: string | null,
+      collects_pii?: {
+        label?: string | null,
+        value?: string | null
+      } | null | null,
+      organization?: string | null | null,
+      country_codes?: string[] | null,
+      operational_purpose?: {
+        label?: string | null,
+        value?: string | null
+      } | null | null
+    } | null,
+    asset_type?: string | null,
+    files?: {
+      uid?: string | null,
+      url?: string | null,
+      asset?: string | null,
+      user?: string | null,
+      user__username?: string | null,
+      file_type?: string | null,
+      description?: string | null,
+      date_created?: string | null,
+      content?: string | null,
+      metadata?: {
+      } | null
+    }[] | null,
+    summary?: {
+      geo?: boolean | null,
+      labels?: string[] | null,
+      columns?: string[] | null,
+      lock_all?: boolean | null,
+      lock_any?: boolean | null,
+      languages?: (string | null)[] | null,
+      row_count?: number | null,
+      name_quality?: {
+        ok?: number | null,
+        bad?: number | null,
+        good?: number | null,
+        total?: number | null,
+        firsts?: {
+          ok?: {
+            name?: string | null,
+            index?: number | null,
+            label?: string[] | null
+          } | null,
+          bad?: {
+            name?: string | null,
+            index?: number | null,
+            label?: string[] | null
+          } | null
+        } | null
+      } | null,
+      default_translation?: string | null | null,
+      naming_conflicts?: string[] | null
+    } | null,
+    date_created?: string | null,
+    date_modified?: string | null,
+    date_deployed?: string | null | null,
+    version_id?: string | null | null,
+    version__content_hash?: string | null | null,
+    version_count?: number | null,
+    has_deployment?: boolean | null,
+    deployed_version_id?: string | null | null,
+    deployed_versions?: {
+      count?: number | null,
+      next?: string | null | null,
+      previous?: string | null | null,
+      results?: {
+        uid?: string | null,
+        url?: string | null,
+        content_hash?: string | null,
+        date_deployed?: string | null,
+        date_modified?: string | null
+      }[] | null
+    } | null,
+    deployment__links?: {
+    } | null,
+    deployment__active?: boolean | null,
+    deployment__data_download_links?: {
+      csv_legacy?: string | null,
+      csv?: string | null,
+      geojson?: string | null,
+      spss_labels?: string | null,
+      xls_legacy?: string | null,
+      xls?: string | null,
+      zip_legacy?: string | null
+    } | null,
+    deployment__submission_count?: number | null,
+    deployment__last_submission_time?: string | null | null,
+    deployment__encrypted?: boolean | null,
+    deployment__uuid?: string | null | null,
+    deployment_status?: string | null,
+    report_styles?: {
+      default?: {
+        groupDataBy?: string | null,
+        report_type?: string | null,
+        report_colors?: string[] | null,
+        translationIndex?: number | null,
+        graphWidth?: number | null
+      } | null,
+      specified?: {
+      } | null,
+      kuid_names?: {
+      } | null
+    } | null,
+    report_custom?: {
+    } | null,
+    advanced_features?: {
+      transcript?: {
+        values?: string[] | null,
+        languages?: string[] | null
+      } | null,
+      translation?: {
+        values?: string[] | null,
+        languages?: string[] | null
+      } | null,
+      qual?: {
+        qual_survey?: {
+          type?: string | null,
+          labels?: {
+            _default?: string | null
+          } | null,
+          uuid?: string | null,
+          options?: {
+            deleted?: boolean | null
+          } | null,
+          xpath?: string | null,
+          scope?: string | null,
+          choices?: {
+            labels?: {
+              _default?: string | null
+            } | null,
+            uuid?: string | null,
+            options?: {
+              deleted?: boolean | null
+            } | null
+          }[] | null
+        }[] | null
+      } | null,
+      _version?: string | null
+    } | null,
+    map_styles?: {
+      colorSet?: string | null,
+      querylimit?: string | null,
+      selectedQuestion?: string | null
+    } | null,
+    map_custom?: {
+    } | null,
+    content?: {
+      schema?: string | null,
+      survey?: {
+        $kuid?: string | null,
+        type?: string | null,
+        $xpath?: string | null,
+        $autoname?: string | null,
+        calculation?: string | null,
+        label?: (string | null)[] | null,
+        hint?: (string | null)[] | null,
+        name?: string | null,
+        required?: boolean | null,
+        appearance?: string | null,
+        parameters?: string | null,
+        kobo--matrix_list?: string | null,
+        kobo--rank-constraint-message?: string | null,
+        kobo--rank-items?: string | null,
+        kobo--score-choices?: string | null,
+        kobo--locking-profile?: string | null,
+        tags?: string[] | null,
+        select_from_list_name?: string | null,
+        body::accept?: string | null
+      }[] | null,
+      choices?: {
+        $autovalue?: string | null,
+        $kuid?: string | null,
+        label?: (string | null)[] | null,
+        list_name?: string | null,
+        name?: string | null,
+        media::image?: string[] | null,
+        $autoname?: string | null
+      }[] | null,
+      settings?: {
+        name?: string | null,
+        version?: string | null,
+        id_string?: string | null,
+        style?: string | null,
+        form_id?: string | null,
+        title?: string | null,
+        kobo--lock_all?: boolean | null,
+        kobo--locking-profile?: string | null,
+        default_language?: string | null | null
+      } | null,
+      translated?: string[] | null,
+      translations?: (string | null)[] | null,
+      translations_0?: string | null | null,
+      kobo--locking-profiles?: Record<string, any>[] | null
+    } | null,
+    downloads?: {
+      format?: string | null,
+      url?: string | null
+    }[] | null,
+    embeds?: {
+      format?: string | null,
+      url?: string | null
+    }[] | null,
+    analysis_form_json?: {
+      additional_fields?: {
+        language?: string | null,
+        source?: string | null,
+        type?: string | null,
+        name?: string | null,
+        dtpath?: string | null,
+        label?: string | null,
+        choices?: {
+          uuid?: string | null,
+          labels?: {
+            _default?: string | null
+          } | null
+        }[] | null
+      }[] | null
+    } | null,
+    xform_link?: string | null,
+    hooks_link?: string | null,
+    tag_string?: string | null,
+    uid?: string | null,
+    kind?: string | null,
+    xls_link?: string | null,
+    name?: string | null,
+    assignable_permissions?: {
+      url?: string | null,
+      label?: string | {
+        default?: string | null,
+        view_submissions?: string | null,
+        change_submissions?: string | null,
+        delete_submissions?: string | null,
+        validate_submissions?: string | null
+      } | null
+    }[] | null,
+    permissions?: {
+      url?: string | null,
+      user?: string | null,
+      permission?: string | null,
+      partial_permissions?: {
+        url?: string | null,
+        filters?: {
+        }[] | null
+      }[] | null,
+      label?: string | {
+        default?: string | null,
+        view_submissions?: string | null,
+        change_submissions?: string | null,
+        delete_submissions?: string | null,
+        validate_submissions?: string | null
+      } | null
+    }[] | null,
+    effective_permissions?: {
+      codename?: string | null
+    }[] | null,
+    exports?: string | null,
+    export_settings?: {
+      uid?: string | null,
+      url?: string | null,
+      name?: string | null,
+      date_modified?: string | null,
+      export_settings?: Record<string, any> | null
+    }[] | null,
+    data?: string | null,
+    children?: {
+      count?: number | null
+    } | null,
+    subscribers_count?: number | null,
+    status?: string | null,
+    access_types?: string[] | null | null,
+    data_sharing?: {
+      enabled?: boolean | null,
+      fields?: string[] | null
+    } | null,
+    paired_data?: string | null,
+    project_ownership?: Record<string, any> | null | null,
+    owner_label?: string | null,
+    last_modified_by?: string | null | null,
+    created_by?: string | null | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listMinimal
+
+`assets.listMinimal`
+
+List only the basic asset identifiers and display fields using start/limit pagination.
+
+**Risk:** `read`
+
+```ts
+await corsair.kobotoolbox.api.assets.listMinimal({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Number of results to return per page. |
+| `q` | `string` | No | Filter the results with search query |
+| `start` | `number` | No | The initial index from which to return the results. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: JsonValue,
+  responseVerified?: false
+} | {
+  next?: string | null | null,
+  previous?: string | null | null,
+  results?: {
+    uid?: string | null,
+    name?: string | null,
+    deployment_status?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### update
+
+`assets.update`
+
+Update an asset name or form content. Content changes can affect future deployments.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kobotoolbox.api.assets.update({ uid_asset: 'aExample', name: 'Field survey' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uid_asset` | `string` | Yes | — |
+| `name` | `string` | No | — |
+| `content` | `string` | No | A JSON string containing KoboToolbox form content. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: JsonValue,
+  responseVerified?: false
+} | {
+  url?: string | null,
+  owner?: string | null,
+  owner__username?: string | null,
+  parent?: string | null | null,
+  settings?: {
+    sector?: {
+      label?: string | null,
+      value?: string | null
+    } | null | null,
+    country?: {
+      label?: string | null,
+      value?: string | null
+    }[] | null | null,
+    description?: string | null,
+    collects_pii?: {
+      label?: string | null,
+      value?: string | null
+    } | null | null,
+    organization?: string | null | null,
+    country_codes?: string[] | null,
+    operational_purpose?: {
+      label?: string | null,
+      value?: string | null
+    } | null | null
+  } | null,
+  asset_type?: string | null,
+  files?: {
+    uid?: string | null,
+    url?: string | null,
+    asset?: string | null,
+    user?: string | null,
+    user__username?: string | null,
+    file_type?: string | null,
+    description?: string | null,
+    date_created?: string | null,
+    content?: string | null,
+    metadata?: {
+    } | null
+  }[] | null,
+  summary?: {
+    geo?: boolean | null,
+    labels?: string[] | null,
+    columns?: string[] | null,
+    lock_all?: boolean | null,
+    lock_any?: boolean | null,
+    languages?: (string | null)[] | null,
+    row_count?: number | null,
+    name_quality?: {
+      ok?: number | null,
+      bad?: number | null,
+      good?: number | null,
+      total?: number | null,
+      firsts?: {
+        ok?: {
+          name?: string | null,
+          index?: number | null,
+          label?: string[] | null
+        } | null,
+        bad?: {
+          name?: string | null,
+          index?: number | null,
+          label?: string[] | null
+        } | null
+      } | null
+    } | null,
+    default_translation?: string | null | null,
+    naming_conflicts?: string[] | null
+  } | null,
+  date_created?: string | null,
+  date_modified?: string | null,
+  date_deployed?: string | null | null,
+  version_id?: string | null | null,
+  version__content_hash?: string | null | null,
+  version_count?: number | null,
+  has_deployment?: boolean | null,
+  deployed_version_id?: string | null | null,
+  deployed_versions?: {
+    count?: number | null,
+    next?: string | null | null,
+    previous?: string | null | null,
+    results?: {
+      uid?: string | null,
+      url?: string | null,
+      content_hash?: string | null,
+      date_deployed?: string | null,
+      date_modified?: string | null
+    }[] | null
+  } | null,
+  deployment__links?: {
+  } | null,
+  deployment__active?: boolean | null,
+  deployment__data_download_links?: {
+    csv_legacy?: string | null,
+    csv?: string | null,
+    geojson?: string | null,
+    spss_labels?: string | null,
+    xls_legacy?: string | null,
+    xls?: string | null,
+    zip_legacy?: string | null
+  } | null,
+  deployment__submission_count?: number | null,
+  deployment__last_submission_time?: string | null | null,
+  deployment__encrypted?: boolean | null,
+  deployment__uuid?: string | null | null,
+  deployment_status?: string | null,
+  report_styles?: {
+    default?: {
+      groupDataBy?: string | null,
+      report_type?: string | null,
+      report_colors?: string[] | null,
+      translationIndex?: number | null,
+      graphWidth?: number | null
+    } | null,
+    specified?: {
+    } | null,
+    kuid_names?: {
+    } | null
+  } | null,
+  report_custom?: {
+  } | null,
+  advanced_features?: {
+    transcript?: {
+      values?: string[] | null,
+      languages?: string[] | null
+    } | null,
+    translation?: {
+      values?: string[] | null,
+      languages?: string[] | null
+    } | null,
+    qual?: {
+      qual_survey?: {
+        type?: string | null,
+        labels?: {
+          _default?: string | null
+        } | null,
+        uuid?: string | null,
+        options?: {
+          deleted?: boolean | null
+        } | null,
+        xpath?: string | null,
+        scope?: string | null,
+        choices?: {
+          labels?: {
+            _default?: string | null
+          } | null,
+          uuid?: string | null,
+          options?: {
+            deleted?: boolean | null
+          } | null
+        }[] | null
+      }[] | null
+    } | null,
+    _version?: string | null
+  } | null,
+  map_styles?: {
+    colorSet?: string | null,
+    querylimit?: string | null,
+    selectedQuestion?: string | null
+  } | null,
+  map_custom?: {
+  } | null,
+  content?: {
+    schema?: string | null,
+    survey?: {
+      $kuid?: string | null,
+      type?: string | null,
+      $xpath?: string | null,
+      $autoname?: string | null,
+      calculation?: string | null,
+      label?: (string | null)[] | null,
+      hint?: (string | null)[] | null,
+      name?: string | null,
+      required?: boolean | null,
+      appearance?: string | null,
+      parameters?: string | null,
+      kobo--matrix_list?: string | null,
+      kobo--rank-constraint-message?: string | null,
+      kobo--rank-items?: string | null,
+      kobo--score-choices?: string | null,
+      kobo--locking-profile?: string | null,
+      tags?: string[] | null,
+      select_from_list_name?: string | null,
+      body::accept?: string | null
+    }[] | null,
+    choices?: {
+      $autovalue?: string | null,
+      $kuid?: string | null,
+      label?: (string | null)[] | null,
+      list_name?: string | null,
+      name?: string | null,
+      media::image?: string[] | null,
+      $autoname?: string | null
+    }[] | null,
+    settings?: {
+      name?: string | null,
+      version?: string | null,
+      id_string?: string | null,
+      style?: string | null,
+      form_id?: string | null,
+      title?: string | null,
+      kobo--lock_all?: boolean | null,
+      kobo--locking-profile?: string | null,
+      default_language?: string | null | null
+    } | null,
+    translated?: string[] | null,
+    translations?: (string | null)[] | null,
+    translations_0?: string | null | null,
+    kobo--locking-profiles?: Record<string, any>[] | null
+  } | null,
+  downloads?: {
+    format?: string | null,
+    url?: string | null
+  }[] | null,
+  embeds?: {
+    format?: string | null,
+    url?: string | null
+  }[] | null,
+  analysis_form_json?: {
+    additional_fields?: {
+      language?: string | null,
+      source?: string | null,
+      type?: string | null,
+      name?: string | null,
+      dtpath?: string | null,
+      label?: string | null,
+      choices?: {
+        uuid?: string | null,
+        labels?: {
+          _default?: string | null
+        } | null
+      }[] | null
+    }[] | null
+  } | null,
+  xform_link?: string | null,
+  hooks_link?: string | null,
+  tag_string?: string | null,
+  uid?: string | null,
+  kind?: string | null,
+  xls_link?: string | null,
+  name?: string | null,
+  assignable_permissions?: {
+    url?: string | null,
+    label?: string | {
+      default?: string | null,
+      view_submissions?: string | null,
+      change_submissions?: string | null,
+      delete_submissions?: string | null,
+      validate_submissions?: string | null
+    } | null
+  }[] | null,
+  permissions?: {
+    url?: string | null,
+    user?: string | null,
+    permission?: string | null,
+    partial_permissions?: {
+      url?: string | null,
+      filters?: {
+      }[] | null
+    }[] | null,
+    label?: string | {
+      default?: string | null,
+      view_submissions?: string | null,
+      change_submissions?: string | null,
+      delete_submissions?: string | null,
+      validate_submissions?: string | null
+    } | null
+  }[] | null,
+  effective_permissions?: {
+    codename?: string | null
+  }[] | null,
+  exports?: string | null,
+  export_settings?: {
+    uid?: string | null,
+    url?: string | null,
+    name?: string | null,
+    date_modified?: string | null,
+    export_settings?: Record<string, any> | null
+  }[] | null,
+  data?: string | null,
+  children?: {
+    count?: number | null
+  } | null,
+  subscribers_count?: number | null,
+  status?: string | null,
+  access_types?: string[] | null | null,
+  data_sharing?: {
+    enabled?: boolean | null,
+    fields?: string[] | null
+  } | null,
+  paired_data?: string | null,
+  project_ownership?: Record<string, any> | null | null,
+  owner_label?: string | null,
+  last_modified_by?: string | null | null,
+  created_by?: string | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Deployments
+
+### create
+
+`deployments.create`
+
+Deploy the asset and set its active status for collection.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kobotoolbox.api.deployments.create({ uid_asset: 'aExample', active: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uid_asset` | `string` | Yes | — |
+| `active` | `boolean` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: JsonValue,
+  responseVerified?: false
+} | {
+  backend?: string | null,
+  active?: boolean | null,
+  version_id?: string | null,
+  asset?: {
+    url?: string | null,
+    owner?: string | null,
+    owner__username?: string | null,
+    parent?: string | null | null,
+    settings?: {
+      sector?: {
+        label?: string | null,
+        value?: string | null
+      } | null | null,
+      country?: {
+        label?: string | null,
+        value?: string | null
+      }[] | null | null,
+      description?: string | null,
+      collects_pii?: {
+        label?: string | null,
+        value?: string | null
+      } | null | null,
+      organization?: string | null | null,
+      country_codes?: string[] | null,
+      operational_purpose?: {
+        label?: string | null,
+        value?: string | null
+      } | null | null
+    } | null,
+    asset_type?: string | null,
+    files?: {
+      uid?: string | null,
+      url?: string | null,
+      asset?: string | null,
+      user?: string | null,
+      user__username?: string | null,
+      file_type?: string | null,
+      description?: string | null,
+      date_created?: string | null,
+      content?: string | null,
+      metadata?: {
+      } | null
+    }[] | null,
+    summary?: {
+      geo?: boolean | null,
+      labels?: string[] | null,
+      columns?: string[] | null,
+      lock_all?: boolean | null,
+      lock_any?: boolean | null,
+      languages?: (string | null)[] | null,
+      row_count?: number | null,
+      name_quality?: {
+        ok?: number | null,
+        bad?: number | null,
+        good?: number | null,
+        total?: number | null,
+        firsts?: {
+          ok?: {
+            name?: string | null,
+            index?: number | null,
+            label?: string[] | null
+          } | null,
+          bad?: {
+            name?: string | null,
+            index?: number | null,
+            label?: string[] | null
+          } | null
+        } | null
+      } | null,
+      default_translation?: string | null | null,
+      naming_conflicts?: string[] | null
+    } | null,
+    date_created?: string | null,
+    date_modified?: string | null,
+    date_deployed?: string | null | null,
+    version_id?: string | null | null,
+    version__content_hash?: string | null | null,
+    version_count?: number | null,
+    has_deployment?: boolean | null,
+    deployed_version_id?: string | null | null,
+    deployed_versions?: {
+      count?: number | null,
+      next?: string | null | null,
+      previous?: string | null | null,
+      results?: {
+        uid?: string | null,
+        url?: string | null,
+        content_hash?: string | null,
+        date_deployed?: string | null,
+        date_modified?: string | null
+      }[] | null
+    } | null,
+    deployment__links?: {
+    } | null,
+    deployment__active?: boolean | null,
+    deployment__data_download_links?: {
+      csv_legacy?: string | null,
+      csv?: string | null,
+      geojson?: string | null,
+      spss_labels?: string | null,
+      xls_legacy?: string | null,
+      xls?: string | null,
+      zip_legacy?: string | null
+    } | null,
+    deployment__submission_count?: number | null,
+    deployment__last_submission_time?: string | null | null,
+    deployment__encrypted?: boolean | null,
+    deployment__uuid?: string | null | null,
+    deployment_status?: string | null,
+    report_styles?: {
+      default?: {
+        groupDataBy?: string | null,
+        report_type?: string | null,
+        report_colors?: string[] | null,
+        translationIndex?: number | null,
+        graphWidth?: number | null
+      } | null,
+      specified?: {
+      } | null,
+      kuid_names?: {
+      } | null
+    } | null,
+    report_custom?: {
+    } | null,
+    advanced_features?: {
+      transcript?: {
+        values?: string[] | null,
+        languages?: string[] | null
+      } | null,
+      translation?: {
+        values?: string[] | null,
+        languages?: string[] | null
+      } | null,
+      qual?: {
+        qual_survey?: {
+          type?: string | null,
+          labels?: {
+            _default?: string | null
+          } | null,
+          uuid?: string | null,
+          options?: {
+            deleted?: boolean | null
+          } | null,
+          xpath?: string | null,
+          scope?: string | null,
+          choices?: {
+            labels?: {
+              _default?: string | null
+            } | null,
+            uuid?: string | null,
+            options?: {
+              deleted?: boolean | null
+            } | null
+          }[] | null
+        }[] | null
+      } | null,
+      _version?: string | null
+    } | null,
+    map_styles?: {
+      colorSet?: string | null,
+      querylimit?: string | null,
+      selectedQuestion?: string | null
+    } | null,
+    map_custom?: {
+    } | null,
+    content?: {
+      schema?: string | null,
+      survey?: {
+        $kuid?: string | null,
+        type?: string | null,
+        $xpath?: string | null,
+        $autoname?: string | null,
+        calculation?: string | null,
+        label?: (string | null)[] | null,
+        hint?: (string | null)[] | null,
+        name?: string | null,
+        required?: boolean | null,
+        appearance?: string | null,
+        parameters?: string | null,
+        kobo--matrix_list?: string | null,
+        kobo--rank-constraint-message?: string | null,
+        kobo--rank-items?: string | null,
+        kobo--score-choices?: string | null,
+        kobo--locking-profile?: string | null,
+        tags?: string[] | null,
+        select_from_list_name?: string | null,
+        body::accept?: string | null
+      }[] | null,
+      choices?: {
+        $autovalue?: string | null,
+        $kuid?: string | null,
+        label?: (string | null)[] | null,
+        list_name?: string | null,
+        name?: string | null,
+        media::image?: string[] | null,
+        $autoname?: string | null
+      }[] | null,
+      settings?: {
+        name?: string | null,
+        version?: string | null,
+        id_string?: string | null,
+        style?: string | null,
+        form_id?: string | null,
+        title?: string | null,
+        kobo--lock_all?: boolean | null,
+        kobo--locking-profile?: string | null,
+        default_language?: string | null | null
+      } | null,
+      translated?: string[] | null,
+      translations?: (string | null)[] | null,
+      translations_0?: string | null | null,
+      kobo--locking-profiles?: Record<string, any>[] | null
+    } | null,
+    downloads?: {
+      format?: string | null,
+      url?: string | null
+    }[] | null,
+    embeds?: {
+      format?: string | null,
+      url?: string | null
+    }[] | null,
+    analysis_form_json?: {
+      additional_fields?: {
+        language?: string | null,
+        source?: string | null,
+        type?: string | null,
+        name?: string | null,
+        dtpath?: string | null,
+        label?: string | null,
+        choices?: {
+          uuid?: string | null,
+          labels?: {
+            _default?: string | null
+          } | null
+        }[] | null
+      }[] | null
+    } | null,
+    xform_link?: string | null,
+    hooks_link?: string | null,
+    tag_string?: string | null,
+    uid?: string | null,
+    kind?: string | null,
+    xls_link?: string | null,
+    name?: string | null,
+    assignable_permissions?: {
+      url?: string | null,
+      label?: string | {
+        default?: string | null,
+        view_submissions?: string | null,
+        change_submissions?: string | null,
+        delete_submissions?: string | null,
+        validate_submissions?: string | null
+      } | null
+    }[] | null,
+    permissions?: {
+      url?: string | null,
+      user?: string | null,
+      permission?: string | null,
+      partial_permissions?: {
+        url?: string | null,
+        filters?: {
+        }[] | null
+      }[] | null,
+      label?: string | {
+        default?: string | null,
+        view_submissions?: string | null,
+        change_submissions?: string | null,
+        delete_submissions?: string | null,
+        validate_submissions?: string | null
+      } | null
+    }[] | null,
+    effective_permissions?: {
+      codename?: string | null
+    }[] | null,
+    exports?: string | null,
+    export_settings?: {
+      uid?: string | null,
+      url?: string | null,
+      name?: string | null,
+      date_modified?: string | null,
+      export_settings?: Record<string, any> | null
+    }[] | null,
+    data?: string | null,
+    children?: {
+      count?: number | null
+    } | null,
+    subscribers_count?: number | null,
+    status?: string | null,
+    access_types?: string[] | null | null,
+    data_sharing?: {
+      enabled?: boolean | null,
+      fields?: string[] | null
+    } | null,
+    paired_data?: string | null,
+    project_ownership?: Record<string, any> | null | null,
+    owner_label?: string | null,
+    last_modified_by?: string | null | null,
+    created_by?: string | null | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### get
+
+`deployments.get`
+
+Read the currently deployed asset version and whether collection is active.
+
+**Risk:** `read`
+
+```ts
+await corsair.kobotoolbox.api.deployments.get({ uid_asset: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uid_asset` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: JsonValue,
+  responseVerified?: false
+} | {
+  backend?: string | null,
+  active?: boolean | null,
+  version_id?: string | null,
+  asset?: {
+    url?: string | null,
+    owner?: string | null,
+    owner__username?: string | null,
+    parent?: string | null | null,
+    settings?: {
+      sector?: {
+        label?: string | null,
+        value?: string | null
+      } | null | null,
+      country?: {
+        label?: string | null,
+        value?: string | null
+      }[] | null | null,
+      description?: string | null,
+      collects_pii?: {
+        label?: string | null,
+        value?: string | null
+      } | null | null,
+      organization?: string | null | null,
+      country_codes?: string[] | null,
+      operational_purpose?: {
+        label?: string | null,
+        value?: string | null
+      } | null | null
+    } | null,
+    asset_type?: string | null,
+    files?: {
+      uid?: string | null,
+      url?: string | null,
+      asset?: string | null,
+      user?: string | null,
+      user__username?: string | null,
+      file_type?: string | null,
+      description?: string | null,
+      date_created?: string | null,
+      content?: string | null,
+      metadata?: {
+      } | null
+    }[] | null,
+    summary?: {
+      geo?: boolean | null,
+      labels?: string[] | null,
+      columns?: string[] | null,
+      lock_all?: boolean | null,
+      lock_any?: boolean | null,
+      languages?: (string | null)[] | null,
+      row_count?: number | null,
+      name_quality?: {
+        ok?: number | null,
+        bad?: number | null,
+        good?: number | null,
+        total?: number | null,
+        firsts?: {
+          ok?: {
+            name?: string | null,
+            index?: number | null,
+            label?: string[] | null
+          } | null,
+          bad?: {
+            name?: string | null,
+            index?: number | null,
+            label?: string[] | null
+          } | null
+        } | null
+      } | null,
+      default_translation?: string | null | null,
+      naming_conflicts?: string[] | null
+    } | null,
+    date_created?: string | null,
+    date_modified?: string | null,
+    date_deployed?: string | null | null,
+    version_id?: string | null | null,
+    version__content_hash?: string | null | null,
+    version_count?: number | null,
+    has_deployment?: boolean | null,
+    deployed_version_id?: string | null | null,
+    deployed_versions?: {
+      count?: number | null,
+      next?: string | null | null,
+      previous?: string | null | null,
+      results?: {
+        uid?: string | null,
+        url?: string | null,
+        content_hash?: string | null,
+        date_deployed?: string | null,
+        date_modified?: string | null
+      }[] | null
+    } | null,
+    deployment__links?: {
+    } | null,
+    deployment__active?: boolean | null,
+    deployment__data_download_links?: {
+      csv_legacy?: string | null,
+      csv?: string | null,
+      geojson?: string | null,
+      spss_labels?: string | null,
+      xls_legacy?: string | null,
+      xls?: string | null,
+      zip_legacy?: string | null
+    } | null,
+    deployment__submission_count?: number | null,
+    deployment__last_submission_time?: string | null | null,
+    deployment__encrypted?: boolean | null,
+    deployment__uuid?: string | null | null,
+    deployment_status?: string | null,
+    report_styles?: {
+      default?: {
+        groupDataBy?: string | null,
+        report_type?: string | null,
+        report_colors?: string[] | null,
+        translationIndex?: number | null,
+        graphWidth?: number | null
+      } | null,
+      specified?: {
+      } | null,
+      kuid_names?: {
+      } | null
+    } | null,
+    report_custom?: {
+    } | null,
+    advanced_features?: {
+      transcript?: {
+        values?: string[] | null,
+        languages?: string[] | null
+      } | null,
+      translation?: {
+        values?: string[] | null,
+        languages?: string[] | null
+      } | null,
+      qual?: {
+        qual_survey?: {
+          type?: string | null,
+          labels?: {
+            _default?: string | null
+          } | null,
+          uuid?: string | null,
+          options?: {
+            deleted?: boolean | null
+          } | null,
+          xpath?: string | null,
+          scope?: string | null,
+          choices?: {
+            labels?: {
+              _default?: string | null
+            } | null,
+            uuid?: string | null,
+            options?: {
+              deleted?: boolean | null
+            } | null
+          }[] | null
+        }[] | null
+      } | null,
+      _version?: string | null
+    } | null,
+    map_styles?: {
+      colorSet?: string | null,
+      querylimit?: string | null,
+      selectedQuestion?: string | null
+    } | null,
+    map_custom?: {
+    } | null,
+    content?: {
+      schema?: string | null,
+      survey?: {
+        $kuid?: string | null,
+        type?: string | null,
+        $xpath?: string | null,
+        $autoname?: string | null,
+        calculation?: string | null,
+        label?: (string | null)[] | null,
+        hint?: (string | null)[] | null,
+        name?: string | null,
+        required?: boolean | null,
+        appearance?: string | null,
+        parameters?: string | null,
+        kobo--matrix_list?: string | null,
+        kobo--rank-constraint-message?: string | null,
+        kobo--rank-items?: string | null,
+        kobo--score-choices?: string | null,
+        kobo--locking-profile?: string | null,
+        tags?: string[] | null,
+        select_from_list_name?: string | null,
+        body::accept?: string | null
+      }[] | null,
+      choices?: {
+        $autovalue?: string | null,
+        $kuid?: string | null,
+        label?: (string | null)[] | null,
+        list_name?: string | null,
+        name?: string | null,
+        media::image?: string[] | null,
+        $autoname?: string | null
+      }[] | null,
+      settings?: {
+        name?: string | null,
+        version?: string | null,
+        id_string?: string | null,
+        style?: string | null,
+        form_id?: string | null,
+        title?: string | null,
+        kobo--lock_all?: boolean | null,
+        kobo--locking-profile?: string | null,
+        default_language?: string | null | null
+      } | null,
+      translated?: string[] | null,
+      translations?: (string | null)[] | null,
+      translations_0?: string | null | null,
+      kobo--locking-profiles?: Record<string, any>[] | null
+    } | null,
+    downloads?: {
+      format?: string | null,
+      url?: string | null
+    }[] | null,
+    embeds?: {
+      format?: string | null,
+      url?: string | null
+    }[] | null,
+    analysis_form_json?: {
+      additional_fields?: {
+        language?: string | null,
+        source?: string | null,
+        type?: string | null,
+        name?: string | null,
+        dtpath?: string | null,
+        label?: string | null,
+        choices?: {
+          uuid?: string | null,
+          labels?: {
+            _default?: string | null
+          } | null
+        }[] | null
+      }[] | null
+    } | null,
+    xform_link?: string | null,
+    hooks_link?: string | null,
+    tag_string?: string | null,
+    uid?: string | null,
+    kind?: string | null,
+    xls_link?: string | null,
+    name?: string | null,
+    assignable_permissions?: {
+      url?: string | null,
+      label?: string | {
+        default?: string | null,
+        view_submissions?: string | null,
+        change_submissions?: string | null,
+        delete_submissions?: string | null,
+        validate_submissions?: string | null
+      } | null
+    }[] | null,
+    permissions?: {
+      url?: string | null,
+      user?: string | null,
+      permission?: string | null,
+      partial_permissions?: {
+        url?: string | null,
+        filters?: {
+        }[] | null
+      }[] | null,
+      label?: string | {
+        default?: string | null,
+        view_submissions?: string | null,
+        change_submissions?: string | null,
+        delete_submissions?: string | null,
+        validate_submissions?: string | null
+      } | null
+    }[] | null,
+    effective_permissions?: {
+      codename?: string | null
+    }[] | null,
+    exports?: string | null,
+    export_settings?: {
+      uid?: string | null,
+      url?: string | null,
+      name?: string | null,
+      date_modified?: string | null,
+      export_settings?: Record<string, any> | null
+    }[] | null,
+    data?: string | null,
+    children?: {
+      count?: number | null
+    } | null,
+    subscribers_count?: number | null,
+    status?: string | null,
+    access_types?: string[] | null | null,
+    data_sharing?: {
+      enabled?: boolean | null,
+      fields?: string[] | null
+    } | null,
+    paired_data?: string | null,
+    project_ownership?: Record<string, any> | null | null,
+    owner_label?: string | null,
+    last_modified_by?: string | null | null,
+    created_by?: string | null | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### update
+
+`deployments.update`
+
+Change the deployed version or activate or archive the deployment.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kobotoolbox.api.deployments.update({ uid_asset: 'aExample', active: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uid_asset` | `string` | Yes | — |
+| `active` | `boolean` | No | — |
+| `version_id` | `string` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: JsonValue,
+  responseVerified?: false
+} | {
+  backend?: string | null,
+  active?: boolean | null,
+  version_id?: string | null,
+  asset?: {
+    url?: string | null,
+    owner?: string | null,
+    owner__username?: string | null,
+    parent?: string | null | null,
+    settings?: {
+      sector?: {
+        label?: string | null,
+        value?: string | null
+      } | null | null,
+      country?: {
+        label?: string | null,
+        value?: string | null
+      }[] | null | null,
+      description?: string | null,
+      collects_pii?: {
+        label?: string | null,
+        value?: string | null
+      } | null | null,
+      organization?: string | null | null,
+      country_codes?: string[] | null,
+      operational_purpose?: {
+        label?: string | null,
+        value?: string | null
+      } | null | null
+    } | null,
+    asset_type?: string | null,
+    files?: {
+      uid?: string | null,
+      url?: string | null,
+      asset?: string | null,
+      user?: string | null,
+      user__username?: string | null,
+      file_type?: string | null,
+      description?: string | null,
+      date_created?: string | null,
+      content?: string | null,
+      metadata?: {
+      } | null
+    }[] | null,
+    summary?: {
+      geo?: boolean | null,
+      labels?: string[] | null,
+      columns?: string[] | null,
+      lock_all?: boolean | null,
+      lock_any?: boolean | null,
+      languages?: (string | null)[] | null,
+      row_count?: number | null,
+      name_quality?: {
+        ok?: number | null,
+        bad?: number | null,
+        good?: number | null,
+        total?: number | null,
+        firsts?: {
+          ok?: {
+            name?: string | null,
+            index?: number | null,
+            label?: string[] | null
+          } | null,
+          bad?: {
+            name?: string | null,
+            index?: number | null,
+            label?: string[] | null
+          } | null
+        } | null
+      } | null,
+      default_translation?: string | null | null,
+      naming_conflicts?: string[] | null
+    } | null,
+    date_created?: string | null,
+    date_modified?: string | null,
+    date_deployed?: string | null | null,
+    version_id?: string | null | null,
+    version__content_hash?: string | null | null,
+    version_count?: number | null,
+    has_deployment?: boolean | null,
+    deployed_version_id?: string | null | null,
+    deployed_versions?: {
+      count?: number | null,
+      next?: string | null | null,
+      previous?: string | null | null,
+      results?: {
+        uid?: string | null,
+        url?: string | null,
+        content_hash?: string | null,
+        date_deployed?: string | null,
+        date_modified?: string | null
+      }[] | null
+    } | null,
+    deployment__links?: {
+    } | null,
+    deployment__active?: boolean | null,
+    deployment__data_download_links?: {
+      csv_legacy?: string | null,
+      csv?: string | null,
+      geojson?: string | null,
+      spss_labels?: string | null,
+      xls_legacy?: string | null,
+      xls?: string | null,
+      zip_legacy?: string | null
+    } | null,
+    deployment__submission_count?: number | null,
+    deployment__last_submission_time?: string | null | null,
+    deployment__encrypted?: boolean | null,
+    deployment__uuid?: string | null | null,
+    deployment_status?: string | null,
+    report_styles?: {
+      default?: {
+        groupDataBy?: string | null,
+        report_type?: string | null,
+        report_colors?: string[] | null,
+        translationIndex?: number | null,
+        graphWidth?: number | null
+      } | null,
+      specified?: {
+      } | null,
+      kuid_names?: {
+      } | null
+    } | null,
+    report_custom?: {
+    } | null,
+    advanced_features?: {
+      transcript?: {
+        values?: string[] | null,
+        languages?: string[] | null
+      } | null,
+      translation?: {
+        values?: string[] | null,
+        languages?: string[] | null
+      } | null,
+      qual?: {
+        qual_survey?: {
+          type?: string | null,
+          labels?: {
+            _default?: string | null
+          } | null,
+          uuid?: string | null,
+          options?: {
+            deleted?: boolean | null
+          } | null,
+          xpath?: string | null,
+          scope?: string | null,
+          choices?: {
+            labels?: {
+              _default?: string | null
+            } | null,
+            uuid?: string | null,
+            options?: {
+              deleted?: boolean | null
+            } | null
+          }[] | null
+        }[] | null
+      } | null,
+      _version?: string | null
+    } | null,
+    map_styles?: {
+      colorSet?: string | null,
+      querylimit?: string | null,
+      selectedQuestion?: string | null
+    } | null,
+    map_custom?: {
+    } | null,
+    content?: {
+      schema?: string | null,
+      survey?: {
+        $kuid?: string | null,
+        type?: string | null,
+        $xpath?: string | null,
+        $autoname?: string | null,
+        calculation?: string | null,
+        label?: (string | null)[] | null,
+        hint?: (string | null)[] | null,
+        name?: string | null,
+        required?: boolean | null,
+        appearance?: string | null,
+        parameters?: string | null,
+        kobo--matrix_list?: string | null,
+        kobo--rank-constraint-message?: string | null,
+        kobo--rank-items?: string | null,
+        kobo--score-choices?: string | null,
+        kobo--locking-profile?: string | null,
+        tags?: string[] | null,
+        select_from_list_name?: string | null,
+        body::accept?: string | null
+      }[] | null,
+      choices?: {
+        $autovalue?: string | null,
+        $kuid?: string | null,
+        label?: (string | null)[] | null,
+        list_name?: string | null,
+        name?: string | null,
+        media::image?: string[] | null,
+        $autoname?: string | null
+      }[] | null,
+      settings?: {
+        name?: string | null,
+        version?: string | null,
+        id_string?: string | null,
+        style?: string | null,
+        form_id?: string | null,
+        title?: string | null,
+        kobo--lock_all?: boolean | null,
+        kobo--locking-profile?: string | null,
+        default_language?: string | null | null
+      } | null,
+      translated?: string[] | null,
+      translations?: (string | null)[] | null,
+      translations_0?: string | null | null,
+      kobo--locking-profiles?: Record<string, any>[] | null
+    } | null,
+    downloads?: {
+      format?: string | null,
+      url?: string | null
+    }[] | null,
+    embeds?: {
+      format?: string | null,
+      url?: string | null
+    }[] | null,
+    analysis_form_json?: {
+      additional_fields?: {
+        language?: string | null,
+        source?: string | null,
+        type?: string | null,
+        name?: string | null,
+        dtpath?: string | null,
+        label?: string | null,
+        choices?: {
+          uuid?: string | null,
+          labels?: {
+            _default?: string | null
+          } | null
+        }[] | null
+      }[] | null
+    } | null,
+    xform_link?: string | null,
+    hooks_link?: string | null,
+    tag_string?: string | null,
+    uid?: string | null,
+    kind?: string | null,
+    xls_link?: string | null,
+    name?: string | null,
+    assignable_permissions?: {
+      url?: string | null,
+      label?: string | {
+        default?: string | null,
+        view_submissions?: string | null,
+        change_submissions?: string | null,
+        delete_submissions?: string | null,
+        validate_submissions?: string | null
+      } | null
+    }[] | null,
+    permissions?: {
+      url?: string | null,
+      user?: string | null,
+      permission?: string | null,
+      partial_permissions?: {
+        url?: string | null,
+        filters?: {
+        }[] | null
+      }[] | null,
+      label?: string | {
+        default?: string | null,
+        view_submissions?: string | null,
+        change_submissions?: string | null,
+        delete_submissions?: string | null,
+        validate_submissions?: string | null
+      } | null
+    }[] | null,
+    effective_permissions?: {
+      codename?: string | null
+    }[] | null,
+    exports?: string | null,
+    export_settings?: {
+      uid?: string | null,
+      url?: string | null,
+      name?: string | null,
+      date_modified?: string | null,
+      export_settings?: Record<string, any> | null
+    }[] | null,
+    data?: string | null,
+    children?: {
+      count?: number | null
+    } | null,
+    subscribers_count?: number | null,
+    status?: string | null,
+    access_types?: string[] | null | null,
+    data_sharing?: {
+      enabled?: boolean | null,
+      fields?: string[] | null
+    } | null,
+    paired_data?: string | null,
+    project_ownership?: Record<string, any> | null | null,
+    owner_label?: string | null,
+    last_modified_by?: string | null | null,
+    created_by?: string | null | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Exports
+
+### delete
+
+`exports.delete`
+
+Delete an export job record and remove access to its generated file.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kobotoolbox.api.exports.delete({ uid_asset: 'example', uid_export: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uid_asset` | `string` | Yes | UID of the parent asset |
+| `uid_export` | `string` | Yes | UID of the export task |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: JsonValue,
+  responseVerified?: false
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### get
+
+`exports.get`
+
+Read the status and metadata of a specific asynchronous export.
+
+**Risk:** `read`
+
+```ts
+await corsair.kobotoolbox.api.exports.get({ uid_asset: 'example', uid_export: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uid_asset` | `string` | Yes | UID of the parent asset |
+| `uid_export` | `string` | Yes | UID of the export task |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: JsonValue,
+  responseVerified?: false
+} | {
+  url?: string | null,
+  status?: string | null,
+  message?: {
+  } | null,
+  uid?: string | null,
+  date_created?: string | null,
+  last_submission_time?: string | null,
+  result?: string | null,
+  data?: {
+    lang?: string | null,
+    name?: string | null,
+    type?: string | null,
+    fields?: string[] | null,
+    source?: string | null,
+    group_sep?: string | null,
+    multiple_select?: string | null,
+    include_media_url?: boolean | null,
+    hierarchy_in_labels?: boolean | null,
+    processing_time_seconds?: number | null,
+    fields_from_all_versions?: boolean | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`exports.list`
+
+List asynchronous export jobs for the asset and their metadata.
+
+**Risk:** `read`
+
+```ts
+await corsair.kobotoolbox.api.exports.list({ uid_asset: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Number of results to return per page. Use with `start`. |
+| `ordering` | `string` | No | Which field to use when ordering the results. |
+| `start` | `number` | No | The initial index from which to return the results. Use with `limit`. |
+| `uid_asset` | `string` | Yes | UID of the parent asset |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: JsonValue,
+  responseVerified?: false
+} | {
+  count?: number | null,
+  next?: string | null | null,
+  previous?: string | null | null,
+  results?: {
+    url?: string | null,
+    status?: string | null,
+    message?: {
+    } | null,
+    uid?: string | null,
+    date_created?: string | null,
+    last_submission_time?: string | null,
+    result?: string | null,
+    data?: {
+      lang?: string | null,
+      name?: string | null,
+      type?: string | null,
+      fields?: string[] | null,
+      source?: string | null,
+      group_sep?: string | null,
+      multiple_select?: string | null,
+      include_media_url?: boolean | null,
+      hierarchy_in_labels?: boolean | null,
+      processing_time_seconds?: number | null,
+      fields_from_all_versions?: boolean | null
+    } | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Export Settings
+
+### delete
+
+`exportSettings.delete`
+
+Remove a saved export configuration. Existing integrations using its synchronous export URL can stop working.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kobotoolbox.api.exportSettings.delete({ uid_asset: 'example', uid_export_setting: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uid_asset` | `string` | Yes | UID of the parent asset |
+| `uid_export_setting` | `string` | Yes | UID of the export-settings |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: JsonValue,
+  responseVerified?: false
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### get
+
+`exportSettings.get`
+
+Read a saved export configuration by UID.
+
+**Risk:** `read`
+
+```ts
+await corsair.kobotoolbox.api.exportSettings.get({ uid_asset: 'example', uid_export_setting: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uid_asset` | `string` | Yes | UID of the parent asset |
+| `uid_export_setting` | `string` | Yes | UID of the export-settings |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: JsonValue,
+  responseVerified?: false
+} | {
+  uid?: string | null,
+  url?: string | null,
+  name?: string | null,
+  date_modified?: string | null,
+  export_settings?: {
+    lang?: string | null,
+    type?: string | null,
+    fields?: string[] | null,
+    group_sep?: string | null,
+    multiple_select?: string | null,
+    include_media_url?: boolean | null,
+    xls_types_as_text?: boolean | null,
+    hierarchy_in_labels?: boolean | null,
+    fields_from_all_versions?: boolean | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`exportSettings.list`
+
+List saved export settings for one asset.
+
+**Risk:** `read`
+
+```ts
+await corsair.kobotoolbox.api.exportSettings.list({ uid_asset: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Number of results to return per page. Use with `start`. |
+| `start` | `number` | No | The initial index from which to return the results. Use with `limit`. |
+| `uid_asset` | `string` | Yes | UID of the parent asset |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: JsonValue,
+  responseVerified?: false
+} | {
+  count?: number | null,
+  next?: string | null | null,
+  previous?: string | null | null,
+  results?: {
+    uid?: string | null,
+    url?: string | null,
+    name?: string | null,
+    date_modified?: string | null,
+    export_settings?: {
+      lang?: string | null,
+      type?: string | null,
+      fields?: string[] | null,
+      group_sep?: string | null,
+      multiple_select?: string | null,
+      include_media_url?: boolean | null,
+      xls_types_as_text?: boolean | null,
+      hierarchy_in_labels?: boolean | null,
+      fields_from_all_versions?: boolean | null
+    } | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Organizations
+
+### get
+
+`organizations.get`
+
+Read organization metadata by its UID.
+
+**Risk:** `read`
+
+```ts
+await corsair.kobotoolbox.api.organizations.get({ uid_organization: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uid_organization` | `string` | Yes | A unique value identifying this organization. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: JsonValue,
+  responseVerified?: false
+} | {
+  id?: string | null,
+  url?: string | null,
+  name?: string | null,
+  website?: string | null,
+  organization_type?: string | null,
+  created?: string | null,
+  modified?: string | null,
+  is_owner?: boolean | null,
+  is_mmo?: boolean | null,
+  request_user_role?: string | null,
+  members?: string | null,
+  assets?: string | null,
+  service_usage?: string | null,
+  asset_usage?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`organizations.list`
+
+List organizations accessible to the authenticated KoboToolbox account.
+
+**Risk:** `read`
+
+```ts
+await corsair.kobotoolbox.api.organizations.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Number of results to return per page. Use with `start`. |
+| `start` | `number` | No | The initial index from which to return the results. Use with `limit`. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: JsonValue,
+  responseVerified?: false
+} | {
+  count?: number | null,
+  next?: string | null | null,
+  previous?: string | null | null,
+  results?: {
+    id?: string | null,
+    url?: string | null,
+    name?: string | null,
+    website?: string | null,
+    organization_type?: string | null,
+    created?: string | null,
+    modified?: string | null,
+    is_owner?: boolean | null,
+    is_mmo?: boolean | null,
+    request_user_role?: string | null,
+    members?: string | null,
+    assets?: string | null,
+    service_usage?: string | null,
+    asset_usage?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listAssets
+
+`organizations.listAssets`
+
+List the assets visible to the account within the specified organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.kobotoolbox.api.organizations.listAssets({ uid_organization: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uid_organization` | `string` | Yes | A unique value identifying this organization. |
+| `limit` | `number` | No | — |
+| `start` | `number` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: JsonValue,
+  responseVerified?: false
+} | {
+  count?: number | string | null,
+  next?: string | null | null,
+  previous?: string | null | null,
+  results?: {
+    url?: string | null,
+    owner?: string | null,
+    owner__username?: string | null,
+    parent?: string | null | null,
+    settings?: {
+      sector?: {
+        label?: string | null,
+        value?: string | null
+      } | null | null,
+      country?: {
+        label?: string | null,
+        value?: string | null
+      }[] | null | null,
+      description?: string | null,
+      collects_pii?: {
+        label?: string | null,
+        value?: string | null
+      } | null | null,
+      organization?: string | null | null,
+      country_codes?: string[] | null,
+      operational_purpose?: {
+        label?: string | null,
+        value?: string | null
+      } | null | null
+    } | null,
+    asset_type?: string | null,
+    files?: {
+      uid?: string | null,
+      url?: string | null,
+      asset?: string | null,
+      user?: string | null,
+      user__username?: string | null,
+      file_type?: string | null,
+      description?: string | null,
+      date_created?: string | null,
+      content?: string | null,
+      metadata?: {
+      } | null
+    }[] | null,
+    summary?: {
+      geo?: boolean | null,
+      labels?: string[] | null,
+      columns?: string[] | null,
+      lock_all?: boolean | null,
+      lock_any?: boolean | null,
+      languages?: (string | null)[] | null,
+      row_count?: number | null,
+      name_quality?: {
+        ok?: number | null,
+        bad?: number | null,
+        good?: number | null,
+        total?: number | null,
+        firsts?: {
+          ok?: {
+            name?: string | null,
+            index?: number | null,
+            label?: string[] | null
+          } | null,
+          bad?: {
+            name?: string | null,
+            index?: number | null,
+            label?: string[] | null
+          } | null
+        } | null
+      } | null,
+      default_translation?: string | null | null,
+      naming_conflicts?: string[] | null
+    } | null,
+    date_created?: string | null,
+    date_modified?: string | null,
+    date_deployed?: string | null | null,
+    version_id?: string | null | null,
+    version__content_hash?: string | null | null,
+    version_count?: number | null,
+    has_deployment?: boolean | null,
+    deployed_version_id?: string | null | null,
+    deployed_versions?: {
+      count?: number | null,
+      next?: string | null | null,
+      previous?: string | null | null,
+      results?: {
+        uid?: string | null,
+        url?: string | null,
+        content_hash?: string | null,
+        date_deployed?: string | null,
+        date_modified?: string | null
+      }[] | null
+    } | null,
+    deployment__links?: {
+    } | null,
+    deployment__active?: boolean | null,
+    deployment__data_download_links?: {
+      csv_legacy?: string | null,
+      csv?: string | null,
+      geojson?: string | null,
+      spss_labels?: string | null,
+      xls_legacy?: string | null,
+      xls?: string | null,
+      zip_legacy?: string | null
+    } | null,
+    deployment__submission_count?: number | null,
+    deployment__last_submission_time?: string | null | null,
+    deployment__encrypted?: boolean | null,
+    deployment__uuid?: string | null | null,
+    deployment_status?: string | null,
+    report_styles?: {
+      default?: {
+        groupDataBy?: string | null,
+        report_type?: string | null,
+        report_colors?: string[] | null,
+        translationIndex?: number | null,
+        graphWidth?: number | null
+      } | null,
+      specified?: {
+      } | null,
+      kuid_names?: {
+      } | null
+    } | null,
+    report_custom?: {
+    } | null,
+    advanced_features?: {
+      transcript?: {
+        values?: string[] | null,
+        languages?: string[] | null
+      } | null,
+      translation?: {
+        values?: string[] | null,
+        languages?: string[] | null
+      } | null,
+      qual?: {
+        qual_survey?: {
+          type?: string | null,
+          labels?: {
+            _default?: string | null
+          } | null,
+          uuid?: string | null,
+          options?: {
+            deleted?: boolean | null
+          } | null,
+          xpath?: string | null,
+          scope?: string | null,
+          choices?: {
+            labels?: {
+              _default?: string | null
+            } | null,
+            uuid?: string | null,
+            options?: {
+              deleted?: boolean | null
+            } | null
+          }[] | null
+        }[] | null
+      } | null,
+      _version?: string | null
+    } | null,
+    map_styles?: {
+      colorSet?: string | null,
+      querylimit?: string | null,
+      selectedQuestion?: string | null
+    } | null,
+    map_custom?: {
+    } | null,
+    content?: {
+      schema?: string | null,
+      survey?: {
+        $kuid?: string | null,
+        type?: string | null,
+        $xpath?: string | null,
+        $autoname?: string | null,
+        calculation?: string | null,
+        label?: (string | null)[] | null,
+        hint?: (string | null)[] | null,
+        name?: string | null,
+        required?: boolean | null,
+        appearance?: string | null,
+        parameters?: string | null,
+        kobo--matrix_list?: string | null,
+        kobo--rank-constraint-message?: string | null,
+        kobo--rank-items?: string | null,
+        kobo--score-choices?: string | null,
+        kobo--locking-profile?: string | null,
+        tags?: string[] | null,
+        select_from_list_name?: string | null,
+        body::accept?: string | null
+      }[] | null,
+      choices?: {
+        $autovalue?: string | null,
+        $kuid?: string | null,
+        label?: (string | null)[] | null,
+        list_name?: string | null,
+        name?: string | null,
+        media::image?: string[] | null,
+        $autoname?: string | null
+      }[] | null,
+      settings?: {
+        name?: string | null,
+        version?: string | null,
+        id_string?: string | null,
+        style?: string | null,
+        form_id?: string | null,
+        title?: string | null,
+        kobo--lock_all?: boolean | null,
+        kobo--locking-profile?: string | null,
+        default_language?: string | null | null
+      } | null,
+      translated?: string[] | null,
+      translations?: (string | null)[] | null,
+      translations_0?: string | null | null,
+      kobo--locking-profiles?: Record<string, any>[] | null
+    } | null,
+    downloads?: {
+      format?: string | null,
+      url?: string | null
+    }[] | null,
+    embeds?: {
+      format?: string | null,
+      url?: string | null
+    }[] | null,
+    analysis_form_json?: {
+      additional_fields?: {
+        language?: string | null,
+        source?: string | null,
+        type?: string | null,
+        name?: string | null,
+        dtpath?: string | null,
+        label?: string | null,
+        choices?: {
+          uuid?: string | null,
+          labels?: {
+            _default?: string | null
+          } | null
+        }[] | null
+      }[] | null
+    } | null,
+    xform_link?: string | null,
+    hooks_link?: string | null,
+    tag_string?: string | null,
+    uid?: string | null,
+    kind?: string | null,
+    xls_link?: string | null,
+    name?: string | null,
+    assignable_permissions?: {
+      url?: string | null,
+      label?: string | {
+        default?: string | null,
+        view_submissions?: string | null,
+        change_submissions?: string | null,
+        delete_submissions?: string | null,
+        validate_submissions?: string | null
+      } | null
+    }[] | null,
+    permissions?: {
+      url?: string | null,
+      user?: string | null,
+      permission?: string | null,
+      partial_permissions?: {
+        url?: string | null,
+        filters?: {
+        }[] | null
+      }[] | null,
+      label?: string | {
+        default?: string | null,
+        view_submissions?: string | null,
+        change_submissions?: string | null,
+        delete_submissions?: string | null,
+        validate_submissions?: string | null
+      } | null
+    }[] | null,
+    effective_permissions?: {
+      codename?: string | null
+    }[] | null,
+    exports?: string | null,
+    export_settings?: {
+      uid?: string | null,
+      url?: string | null,
+      name?: string | null,
+      date_modified?: string | null,
+      export_settings?: Record<string, any> | null
+    }[] | null,
+    data?: string | null,
+    children?: {
+      count?: number | null
+    } | null,
+    subscribers_count?: number | null,
+    status?: string | null,
+    access_types?: string[] | null | null,
+    data_sharing?: {
+      enabled?: boolean | null,
+      fields?: string[] | null
+    } | null,
+    paired_data?: string | null,
+    project_ownership?: Record<string, any> | null | null,
+    owner_label?: string | null,
+    last_modified_by?: string | null | null,
+    created_by?: string | null | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Rest Services
+
+### delete
+
+`restServices.delete`
+
+Permanently remove a REST Service and stop its future submission delivery.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kobotoolbox.api.restServices.delete({ uid_asset: 'example', uid_hook: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uid_asset` | `string` | Yes | UID of the parent assets |
+| `uid_hook` | `string` | Yes | UID of the hook |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: JsonValue,
+  responseVerified?: false
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### get
+
+`restServices.get`
+
+Read the status of a submission forwarding service without its credentials, headers or destination.
+
+**Risk:** `read`
+
+```ts
+await corsair.kobotoolbox.api.restServices.get({ uid_asset: 'example', uid_hook: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uid_asset` | `string` | Yes | UID of the parent assets |
+| `uid_hook` | `string` | Yes | UID of the hook |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: JsonValue,
+  responseVerified?: false
+} | {
+  active?: boolean | null,
+  asset?: number | null,
+  auth_level?: string | null,
+  date_modified?: string | null,
+  email_notification?: boolean | null,
+  export_type?: string | null,
+  failed_count?: number | null,
+  logs_url?: string | null,
+  name?: string | null,
+  pending_count?: number | null,
+  subset_fields?: string[] | null,
+  success_count?: number | null,
+  uid?: string | null,
+  url?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`restServices.list`
+
+List configured submission forwarding services. Stored credentials, headers and destinations are omitted.
+
+**Risk:** `read`
+
+```ts
+await corsair.kobotoolbox.api.restServices.list({ uid_asset: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Number of results to return per page. Use with `start`. |
+| `start` | `number` | No | The initial index from which to return the results. Use with `limit`. |
+| `uid_asset` | `string` | Yes | UID of the parent assets |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: JsonValue,
+  responseVerified?: false
+} | {
+  count?: number | null,
+  next?: string | null | null,
+  previous?: string | null | null,
+  results?: {
+    active?: boolean | null,
+    asset?: number | null,
+    auth_level?: string | null,
+    date_modified?: string | null,
+    email_notification?: boolean | null,
+    export_type?: string | null,
+    failed_count?: number | null,
+    logs_url?: string | null,
+    name?: string | null,
+    pending_count?: number | null,
+    subset_fields?: string[] | null,
+    success_count?: number | null,
+    uid?: string | null,
+    url?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### setActive
+
+`restServices.setActive`
+
+Enable or disable a configured service. When enabled, new submissions can be delivered to its configured destination.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kobotoolbox.api.restServices.setActive({ uid_asset: 'aExample', uid_hook: 'hExample', active: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uid_asset` | `string` | Yes | UID of the parent assets |
+| `uid_hook` | `string` | Yes | UID of the hook |
+| `active` | `boolean` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: JsonValue,
+  responseVerified?: false
+} | {
+  active?: boolean | null,
+  asset?: number | null,
+  auth_level?: string | null,
+  date_modified?: string | null,
+  email_notification?: boolean | null,
+  export_type?: string | null,
+  failed_count?: number | null,
+  logs_url?: string | null,
+  name?: string | null,
+  pending_count?: number | null,
+  subset_fields?: string[] | null,
+  success_count?: number | null,
+  uid?: string | null,
+  url?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Submissions
+
+### delete
+
+`submissions.delete`
+
+Permanently remove the specified submission from the asset. Use its numeric submission ID.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kobotoolbox.api.submissions.delete({ id: 15, uid_asset: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Positive numeric ID or UUID of a submission. |
+| `uid_asset` | `string` | Yes | UID of the parent asset |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: JsonValue,
+  responseVerified?: false
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### duplicate
+
+`submissions.duplicate`
+
+Create a new submission from an existing one. The copy can count against submission limits and trigger REST Services. Use its numeric submission ID.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kobotoolbox.api.submissions.duplicate({ id: 15, uid_asset: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Positive numeric ID or UUID of a submission. |
+| `uid_asset` | `string` | Yes | UID of the parent asset |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: JsonValue,
+  responseVerified?: false
+} | {
+  _id?: number | null,
+  formhub/uuid?: string | null,
+  __version__?: string | null,
+  meta/instanceID?: string | null,
+  meta/rootUuid?: string | null,
+  meta/deprecatedID?: string | null,
+  meta/formVersions?: string | null,
+  _xform_id_string?: string | null,
+  _uuid?: string | null,
+  _attachments?: {
+    mimetype?: string | null,
+    media_file_basename?: string | null,
+    filename?: string | null,
+    uid?: string | null,
+    question_xpath?: string | null,
+    is_deleted?: boolean | null
+  }[] | null,
+  _status?: string | null,
+  _submission_time?: string | null,
+  _validation_status?: {
+    timestamp?: number | null,
+    uid?: string | null,
+    by_whom?: string | null,
+    label?: string | null
+  } | {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### get
+
+`submissions.get`
+
+Read an individual submission by numeric ID or documented UUID.
+
+**Risk:** `read`
+
+```ts
+await corsair.kobotoolbox.api.submissions.get({ uid_asset: 'aExample', id: 15 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Positive numeric ID or UUID of a submission. |
+| `uid_asset` | `string` | Yes | UID of the parent asset |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: JsonValue,
+  responseVerified?: false
+} | {
+  _id?: number | null,
+  formhub/uuid?: string | null,
+  __version__?: string | null,
+  meta/instanceID?: string | null,
+  meta/rootUuid?: string | null,
+  meta/deprecatedID?: string | null,
+  meta/formVersions?: string | null,
+  _xform_id_string?: string | null,
+  _uuid?: string | null,
+  _attachments?: {
+    mimetype?: string | null,
+    media_file_basename?: string | null,
+    filename?: string | null,
+    uid?: string | null,
+    question_xpath?: string | null,
+    is_deleted?: boolean | null
+  }[] | null,
+  _status?: string | null,
+  _submission_time?: string | null,
+  _validation_status?: {
+    timestamp?: number | null,
+    uid?: string | null,
+    by_whom?: string | null,
+    label?: string | null
+  } | {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`submissions.list`
+
+Read a page of submissions. Use JSON-encoded query, sort, and fields parameters with start and limit; custom form fields are returned with their question names.
+
+**Risk:** `read`
+
+```ts
+await corsair.kobotoolbox.api.submissions.list({
+	uid_asset: 'aExample',
+	limit: 10,
+	start: 0,
+	fields: '["_id","district"]',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `string` | No | Include only given list of fields in results |
+| `limit` | `number` | No | Number of results to return per page. Use with `start`. |
+| `query` | `string` | No | Filter the results with search query |
+| `sort` | `string` | No | Sort the results by a field, e.g. &#123;"_id":-1&#125; |
+| `start` | `number` | No | The initial index from which to return the results. Use with `limit`. |
+| `uid_asset` | `string` | Yes | UID of the parent asset |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: JsonValue,
+  responseVerified?: false
+} | {
+  count?: number | null,
+  next?: string | null | null,
+  previous?: string | null | null,
+  results?: {
+    _id?: number | null,
+    formhub/uuid?: string | null,
+    __version__?: string | null,
+    meta/instanceID?: string | null,
+    meta/rootUuid?: string | null,
+    meta/deprecatedID?: string | null,
+    meta/formVersions?: string | null,
+    _xform_id_string?: string | null,
+    _uuid?: string | null,
+    _attachments?: {
+      mimetype?: string | null,
+      media_file_basename?: string | null,
+      filename?: string | null,
+      uid?: string | null,
+      question_xpath?: string | null,
+      is_deleted?: boolean | null
+    }[] | null,
+    _status?: string | null,
+    _submission_time?: string | null,
+    _validation_status?: {
+      timestamp?: number | null,
+      uid?: string | null,
+      by_whom?: string | null,
+      label?: string | null
+    } | {
+    } | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Validation
+
+### clear
+
+`validation.clear`
+
+Clear the validation status attached to a single submission.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kobotoolbox.api.validation.clear({ id: 15, uid_asset: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Positive numeric ID or UUID of a submission. |
+| `uid_asset` | `string` | Yes | UID of the parent asset |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: JsonValue,
+  responseVerified?: false
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### get
+
+`validation.get`
+
+Read the current validation status for a submission.
+
+**Risk:** `read`
+
+```ts
+await corsair.kobotoolbox.api.validation.get({ id: 15, uid_asset: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Positive numeric ID or UUID of a submission. |
+| `uid_asset` | `string` | Yes | UID of the parent asset |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: JsonValue,
+  responseVerified?: false
+} | {
+  timestamp?: string | number | null,
+  uid?: string | null,
+  by_whom?: string | null,
+  label?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### update
+
+`validation.update`
+
+Set an individual submission to approved, not approved, or on hold.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kobotoolbox.api.validation.update({ uid_asset: 'aExample', id: '15', 'validation_status.uid': 'validation_status_on_hold' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Positive numeric ID or UUID of a submission. |
+| `uid_asset` | `string` | Yes | UID of the parent asset |
+| `validation_status.uid` | `validation_status_approved \| validation_status_not_approved \| validation_status_on_hold` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: JsonValue,
+  responseVerified?: false
+} | {
+  timestamp?: string | number | null,
+  uid?: string | null,
+  by_whom?: string | null,
+  label?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Versions
+
+### get
+
+`versions.get`
+
+Read one version of the asset using its version UID.
+
+**Risk:** `read`
+
+```ts
+await corsair.kobotoolbox.api.versions.get({ uid_asset: 'example', uid_version: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uid_asset` | `string` | Yes | UID of the parent asset |
+| `uid_version` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: JsonValue,
+  responseVerified?: false
+} | {
+  uid?: string | null,
+  url?: string | null,
+  content_hash?: string | null,
+  date_deployed?: string | boolean | null,
+  date_modified?: string | null,
+  version_number?: string | null,
+  content?: {
+    schema?: string | null,
+    survey?: {
+      hint?: string[] | null,
+      type?: string | null,
+      $kuid?: string | null,
+      label?: string[] | null,
+      $xpath?: string | null,
+      required?: boolean | null,
+      $autoname?: string | null
+    }[] | null,
+    settings?: {
+      default_language?: string | null
+    } | null,
+    translated?: string[] | null,
+    translation?: string[] | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`versions.list`
+
+List the versions of an asset using start/limit pagination.
+
+**Risk:** `read`
+
+```ts
+await corsair.kobotoolbox.api.versions.list({ uid_asset: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Number of results to return per page. Use with `start`. |
+| `start` | `number` | No | The initial index from which to return the results. Use with `limit`. |
+| `uid_asset` | `string` | Yes | UID of the parent asset |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: JsonValue,
+  responseVerified?: false
+} | {
+  count?: number | null,
+  next?: string | null | null,
+  previous?: string | null | null,
+  results?: {
+    uid?: string | null,
+    url?: string | null,
+    content_hash?: string | null,
+    date_deployed?: string | boolean | null,
+    date_modified?: string | null,
+    version_number?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

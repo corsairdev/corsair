@@ -1,0 +1,1094 @@
+---
+title: "Heyzine API reference"
+sidebarTitle: "API"
+description: "API reference for the Heyzine plugin in Corsair: every `heyzine.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Access
+
+### configure
+
+`access.configure`
+
+Configure the password protection.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.heyzine.api.access.configure({
+	body: {
+		name: 'sample-flipbook.pdf',
+		mode: 'users',
+		text_user: 'Please, type your email:',
+		text_password: 'Please, type your password:',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  type?: flipbook | bookshelf,
+  mode: users | everyone | disabled,
+  text_user?: string,
+  text_password?: string,
+  password?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success?: boolean | null,
+  code?: number | null,
+  msg?: string | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### grant
+
+`access.grant`
+
+Add user access.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.heyzine.api.access.grant({
+	body: {
+		name: 'sample-flipbook.pdf',
+		access_type: 'user_pass',
+		user: 'reader@example.com',
+		password: 'sample-reader-password',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  type?: flipbook | bookshelf,
+  access_type: user_pass | google | pass_only | otp | email_link | send_code | email_code | webhook_code,
+  user?: string,
+  password?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success?: boolean | null,
+  code?: number | null,
+  msg?: string | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### revoke
+
+`access.revoke`
+
+Remove user access.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.heyzine.api.access.revoke({
+	body: { name: 'sample-flipbook.pdf', user: 'reader@example.com' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  type?: flipbook | bookshelf,
+  user?: string,
+  password?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success?: boolean | null,
+  code?: number | null,
+  msg?: string | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Bookshelves
+
+### addFlipbook
+
+`bookshelves.addFlipbook`
+
+Add flipbook to bookshelf.
+
+**Risk:** `write`
+
+```ts
+await corsair.heyzine.api.bookshelves.addFlipbook({
+	body: { id: 'sample-shelf', flipbook_id: 'sample-flipbook.pdf', position: 2 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  id: string,
+  flipbook_id: string,
+  position?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success?: boolean | null,
+  code?: number | null,
+  msg?: string | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`bookshelves.list`
+
+List bookshelves.
+
+**Risk:** `read`
+
+```ts
+await corsair.heyzine.api.bookshelves.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  date?: string | null,
+  title?: string | null,
+  subtitle?: string | null,
+  description?: string | null,
+  flipbook_count?: number | null,
+  links?: {
+    url?: string | null,
+    thumbnail?: string | null
+  } | null
+}[] | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listFlipbooks
+
+`bookshelves.listFlipbooks`
+
+List flipbooks in a bookshelf.
+
+**Risk:** `read`
+
+```ts
+await corsair.heyzine.api.bookshelves.listFlipbooks({ id: 'sample-shelf' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  date?: string | null,
+  title?: string | null,
+  subtitle?: string | null,
+  description?: string | null,
+  pages?: number | null,
+  position?: number | null,
+  links?: {
+    custom?: string | null,
+    base?: string | null,
+    thumbnail?: string | null,
+    pdf?: string | null
+  } | null
+}[] | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### removeFlipbook
+
+`bookshelves.removeFlipbook`
+
+Remove flipbook from bookshelf.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.heyzine.api.bookshelves.removeFlipbook({
+	body: { id: 'sample-shelf', flipbook_id: 'sample-flipbook.pdf' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  id: string,
+  flipbook_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success?: boolean | null,
+  code?: number | null,
+  msg?: string | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### updateSocial
+
+`bookshelves.updateSocial`
+
+Set social metadata for a bookshelf.
+
+**Risk:** `write`
+
+```ts
+await corsair.heyzine.api.bookshelves.updateSocial({
+	body: {
+		id: 'library1234567890abcdef',
+		title: 'My Bookshelf Title',
+		description: 'A description for social sharing.',
+		thumbnail: 'https://example.com/thumbnail.png',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  id: string,
+  title?: string,
+  description?: string,
+  thumbnail?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success?: boolean | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Embeds
+
+### get
+
+`embeds.get`
+
+Get the public oEmbed metadata for a Heyzine flipbook.
+
+**Risk:** `read`
+
+```ts
+await corsair.heyzine.api.embeds.get({ url: 'https://heyzine.com/flip-book/example.html', format: 'json' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | — |
+| `format` | `json \| xml` | No | — |
+| `maxwidth` | `number` | No | — |
+| `maxheight` | `number` | No | — |
+
+
+
+**Output:** `object \| string`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  title?: string,
+  html?: string,
+  width?: number,
+  height?: number
+} | string | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Flipbooks
+
+### convert
+
+`flipbooks.convert`
+
+Convert a PDF, DOCX, or PPTX from a direct URL and return after conversion finishes.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.heyzine.api.flipbooks.convert({
+	body: {
+		pdf: 'https://example.com/pdf.pdf',
+		client_id: 'demo-client',
+		prev_next: true,
+		rtl: true,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  pdf: string,
+  client_id?: string,
+  template?: string,
+  title?: string,
+  subtitle?: string,
+  description?: string,
+  private_note?: string,
+  tags?: string,
+  download?: boolean,
+  full_screen?: boolean,
+  share?: boolean,
+  prev_next?: boolean,
+  show_info?: boolean,
+  background_color?: string,
+  logo?: string,
+  page_effect?: magazine | book | album | notebook | slideshow | cards | coverflow | onepage | fade,
+  rtl?: boolean,
+  url_path?: string,
+  url_domain?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  url?: string | null,
+  thumbnail?: string | null,
+  pdf?: string | null,
+  meta?: {
+    num_pages?: number | null,
+    aspect_ratio?: number | null
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### convertAsync
+
+`flipbooks.convertAsync`
+
+Convert a PDF, DOCX, or PPTX from a direct URL and return its current processing state.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.heyzine.api.flipbooks.convertAsync({
+	body: {
+		pdf: 'https://example.com/pdf.pdf',
+		client_id: 'demo-client',
+		show_info: true,
+		background_color: 'ffffff',
+		rtl: true,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  pdf: string,
+  client_id?: string,
+  template?: string,
+  title?: string,
+  subtitle?: string,
+  description?: string,
+  private_note?: string,
+  tags?: string,
+  download?: boolean,
+  full_screen?: boolean,
+  share?: boolean,
+  prev_next?: boolean,
+  show_info?: boolean,
+  background_color?: string,
+  logo?: string,
+  page_effect?: magazine | book | album | notebook | slideshow | cards | coverflow | onepage | fade,
+  rtl?: boolean,
+  url_path?: string,
+  url_domain?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  url?: string | null,
+  thumbnail?: string | null,
+  pdf?: string | null,
+  meta?: {
+    num_pages?: number | null,
+    aspect_ratio?: number | null
+  } | null,
+  state?: string | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### delete
+
+`flipbooks.delete`
+
+Delete flipbook.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.heyzine.api.flipbooks.delete({
+	body: { id: 'sample-flipbook.pdf' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success?: boolean | null,
+  code?: number | null,
+  msg?: string | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### get
+
+`flipbooks.get`
+
+Get flipbook details.
+
+**Risk:** `read`
+
+```ts
+await corsair.heyzine.api.flipbooks.get({ id: 'sample-flipbook.pdf' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  date?: string | null,
+  title?: string | null,
+  subtitle?: string | null,
+  description?: string | null,
+  private?: string | null,
+  pages?: number | null,
+  tags?: string | null,
+  links?: {
+    custom?: string | null,
+    base?: string | null,
+    thumbnail?: string | null,
+    pdf?: string | null
+  } | null,
+  oembed?: {
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`flipbooks.list`
+
+List flipbooks.
+
+**Risk:** `read`
+
+```ts
+await corsair.heyzine.api.flipbooks.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  date?: string | null,
+  title?: string | null,
+  subtitle?: string | null,
+  description?: string | null,
+  private?: string | null,
+  pages?: number | null,
+  size?: number | null,
+  links?: {
+    custom?: string | null,
+    base?: string | null,
+    thumbnail?: string | null,
+    pdf?: string | null
+  } | null
+}[] | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### setPublished
+
+`flipbooks.setPublished`
+
+Publish or unpublish flipbook.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.heyzine.api.flipbooks.setPublished({
+	body: { id: 'sample-flipbook.pdf', published: false },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  id: string,
+  published: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success?: boolean | null,
+  code?: number | null,
+  msg?: string | null,
+  published?: boolean | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### updateDesign
+
+`flipbooks.updateDesign`
+
+Update flipbook design.
+
+**Risk:** `write`
+
+```ts
+await corsair.heyzine.api.flipbooks.updateDesign({
+	body: {
+		id: 'sample-flipbook.pdf',
+		template: '02d4d12c08593f3d10a5f61338758eaa0bf67abd.pdf',
+		page_effect: 'fade',
+		url_path: 'my-flipbook',
+		url_domain: 'docs.example.com',
+		rtl: true,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  id: string,
+  template?: string,
+  title?: string,
+  subtitle?: string,
+  description?: string,
+  private_note?: string,
+  tags?: string,
+  download?: boolean,
+  full_screen?: boolean,
+  share?: boolean,
+  prev_next?: boolean,
+  show_info?: boolean,
+  background_color?: string,
+  logo?: string,
+  page_effect?: magazine | book | album | notebook | slideshow | cards | coverflow | onepage | fade,
+  rtl?: boolean,
+  url_path?: string,
+  url_domain?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success?: boolean | null,
+  code?: number | null,
+  msg?: string | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### updateSocial
+
+`flipbooks.updateSocial`
+
+Set social metadata for a flipbook.
+
+**Risk:** `write`
+
+```ts
+await corsair.heyzine.api.flipbooks.updateSocial({
+	body: {
+		id: 'sample-flipbook.pdf',
+		title: 'My Flipbook Title',
+		description: 'A description for social sharing.',
+		thumbnail: 'https://example.com/thumbnail.png',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  id: string,
+  title?: string,
+  description?: string,
+  thumbnail?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success?: boolean | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

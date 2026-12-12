@@ -1,0 +1,201 @@
+---
+title: "Nmbrs API: Contracts"
+sidebarTitle: "Contracts"
+description: "Nmbrs API reference for Contracts: 4 `nmbrs.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Nmbrs API reference](/plugins/nmbrs/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`contracts.create`
+
+Create a new contract for a specific employee.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nmbrs.api.contracts.create({ employeeId: 'ecbf546b-5c94-4eec-8557-32f5b65d30e2', startDate: '2021-01-01T09:29:18Z', indefinite: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `string` | Yes | Unique identifier of the employee |
+| `startDate` | `string` | Yes | — |
+| `trialPeriod` | `string \| null` | No | — |
+| `endDate` | `string \| null` | No | — |
+| `indefinite` | `boolean` | Yes | — |
+| `writtenContract` | `boolean \| null` | No | — |
+| `hoursPerWeek` | `number \| null` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  contractId?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`contracts.delete`
+
+Delete a specific contract linked to an employee. The contract is permanently removed and cannot be recovered.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.nmbrs.api.contracts.delete({ employeeId: 'ecbf546b-5c94-4eec-8557-32f5b65d30e2', contractId: 'e35e343b-55a3-4e44-bc4b-f41c3b93bcf5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `string` | Yes | Unique identifier of the employee |
+| `contractId` | `string` | Yes | Unique identifier of the employee contract |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## listByCompany
+
+`contracts.listByCompany`
+
+Get contracts from all employees of a company. For each employee, this call returns the mutation history.
+
+**Risk:** `read`
+
+```ts
+await corsair.nmbrs.api.contracts.listByCompany({ companyId: 'ad3562fc-b050-4de7-9eb0-1751eefa680c', pageNumber: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `string` | Yes | Unique identifier of the company |
+| `pageNumber` | `number` | No | Number of the page to be retrieved |
+| `pageSize` | `number` | No | Size of the page. Max 100. |
+| `createdFrom` | `string` | No | Filter for results starting from this createdAt date |
+| `employeeId` | `string` | No | Filter for results for a specific employee |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  pagination?: {
+    pageNumber?: number | null,
+    pageSize?: number | null,
+    firstPage?: string | null,
+    lastPage?: string | null,
+    totalPages?: number | null,
+    totalRecords?: number | null,
+    nextPage?: string | null | null,
+    previousPage?: string | null | null
+  } | null,
+  data?: {
+    employeeId?: string | null,
+    contracts?: {
+      contractId?: string | null,
+      startDate?: string | null | null,
+      trialPeriod?: string | null | null,
+      endDate?: string | null | null,
+      indefinite?: boolean | null | null,
+      writtenContract?: boolean | null | null,
+      hoursPerWeek?: number | null | null,
+      createdAt?: string | null
+    }[] | null | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`contracts.update`
+
+Update an existent contract for a specific employee.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nmbrs.api.contracts.update({ employeeId: 'ecbf546b-5c94-4eec-8557-32f5b65d30e2', indefinite: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `string` | Yes | Unique identifier of the employee |
+| `contractId` | `string` | No | — |
+| `trialPeriod` | `string \| null` | No | — |
+| `endDate` | `string \| null` | No | — |
+| `indefinite` | `boolean \| null` | Yes | — |
+| `writtenContract` | `boolean \| null` | No | — |
+| `hoursPerWeek` | `number \| null` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  employeeContractId?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

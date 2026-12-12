@@ -1,0 +1,1366 @@
+---
+title: "Checkvist API reference"
+sidebarTitle: "API"
+description: "API reference for the Checkvist plugin in Corsair: every `checkvist.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Checklists
+
+### create
+
+`checklists.create`
+
+Create a checklist.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.checkvist.api.checklists.create({ name: 'EAP checklist', public: '0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Checklist name. `#tags` in the name are recognised as list tags and stripped from the name. |
+| `public` | `0 \| 1` | No | 0 or 1 (optional). 1 makes the list readable without authentication and indexable by search engines; PRO accounts only. |
+| `tags` | `string` | No | Comma-separated list of tags to set on the list (optional). Merged with any `#tags` found in the name. A tag may only contain letters, digits, `_` and `-`; any other character acts as a separator. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  public?: boolean | null,
+  role?: number | null,
+  updated_at?: string | null,
+  task_count?: number | null,
+  task_completed?: number | null,
+  read_only?: boolean | null,
+  archived?: boolean | null,
+  tags?: Record<string, boolean> | null,
+  tags_as_text?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### delete
+
+`checklists.delete`
+
+Marks the list (with all its data) for deletion. Actual deletion happens later, once a day. Returns the deleted checklist representation.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.checkvist.api.checklists.delete({ checklist_id: 182531 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `checklist_id` | `number` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  public?: boolean | null,
+  role?: number | null,
+  updated_at?: string | null,
+  task_count?: number | null,
+  task_completed?: number | null,
+  read_only?: boolean | null,
+  archived?: boolean | null,
+  tags?: Record<string, boolean> | null,
+  tags_as_text?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### exportMarkdown
+
+`checklists.exportMarkdown`
+
+Export a checklist as Markdown.
+
+**Risk:** `read`
+
+```ts
+await corsair.checkvist.api.checklists.exportMarkdown({ checklist_id: 182531, export_notes: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `checklist_id` | `number` | Yes | — |
+| `export_notes` | `boolean` | No | `opml`, `md`: include item notes. |
+| `max_heading` | `number` | No | `md` only: turn the first N outline levels into markdown headings, 0..6. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  text: string,
+  contentType: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### exportOpml
+
+`checklists.exportOpml`
+
+Export a checklist as OPML.
+
+**Risk:** `read`
+
+```ts
+await corsair.checkvist.api.checklists.exportOpml({ checklist_id: 182531, export_id: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `checklist_id` | `number` | Yes | — |
+| `export_id` | `boolean` | No | `opml` only: add the task ID as the `id` attribute of every `<outline>`. |
+| `export_notes` | `boolean` | No | `opml`, `md`: include item notes. |
+| `export_status` | `boolean` | No | `opml` only: include the open/closed/invalid status of every item. |
+| `export_color` | `boolean` | No | `opml` only: include item priority/color. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  text: string,
+  contentType: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### exportText
+
+`checklists.exportText`
+
+Export a checklist as plain text.
+
+**Risk:** `read`
+
+```ts
+await corsair.checkvist.api.checklists.exportText({ checklist_id: 182531 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `checklist_id` | `number` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  text: string,
+  contentType: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### get
+
+`checklists.get`
+
+Get the list record and its current metadata.
+
+**Risk:** `read`
+
+```ts
+await corsair.checkvist.api.checklists.get({ checklist_id: 182531 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `checklist_id` | `number` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  public?: boolean | null,
+  role?: number | null,
+  updated_at?: string | null,
+  task_count?: number | null,
+  task_completed?: number | null,
+  read_only?: boolean | null,
+  archived?: boolean | null,
+  tags?: Record<string, boolean> | null,
+  tags_as_text?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`checklists.list`
+
+Sorted the same way as in the Checkvist UI (most recently updated first by default).
+
+**Risk:** `read`
+
+```ts
+await corsair.checkvist.api.checklists.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `archived` | `boolean` | No | If `true`, returns archived lists. |
+| `order` | `id:asc \| id:desc \| updated_at:asc` | No | Override the sort order. |
+| `skip_stats` | `boolean` | No | If `true`, runs faster but omits per-list user/task statistics. |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  public?: boolean | null,
+  role?: number | null,
+  updated_at?: string | null,
+  task_count?: number | null,
+  task_completed?: number | null,
+  read_only?: boolean | null,
+  archived?: boolean | null,
+  tags?: Record<string, boolean> | null,
+  tags_as_text?: string | null
+}[] | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### update
+
+`checklists.update`
+
+Updates the checklist name, public status and/or tags. Only the parameters you send are changed; omitted ones keep their current value.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.checkvist.api.checklists.update({ checklist_id: 182531, name: 'EAP checklist', tags: 'release,checklist' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `checklist_id` | `number` | Yes | — |
+| `name` | `string` | No | Checklist name. `#tags` in the name are added to the list tags and stripped from the name. |
+| `public` | `0 \| 1` | No | 0 or 1 (optional). 1 makes the list readable without authentication and indexable by search engines; PRO accounts only. |
+| `tags` | `string` | No | Comma-separated list of tags, replacing the list's current tags. Pass an empty string to remove all tags. Omit the parameter to keep the existing tags unchanged. Can be sent without `checklist[name]`. A tag may only contain letters, digits, `_` and `-`; any other character acts as a separator. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  public?: boolean | null,
+  role?: number | null,
+  updated_at?: string | null,
+  task_count?: number | null,
+  task_completed?: number | null,
+  read_only?: boolean | null,
+  archived?: boolean | null,
+  tags?: Record<string, boolean> | null,
+  tags_as_text?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Notes
+
+### create
+
+`notes.create`
+
+Create a note.
+
+**Risk:** `write`
+
+```ts
+await corsair.checkvist.api.notes.create({ checklist_id: 182531, task_id: 3, comment: 'some note1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `checklist_id` | `number` | Yes | — |
+| `task_id` | `number` | Yes | — |
+| `comment` | `string` | Yes | Note text. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  comment?: string | null,
+  task_id?: number | null,
+  user_id?: number | null,
+  username?: string | null,
+  updated_at?: string | null,
+  created_at?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### delete
+
+`notes.delete`
+
+Delete a note.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.checkvist.api.notes.delete({ checklist_id: 182531, task_id: 3, note_id: 53 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `checklist_id` | `number` | Yes | — |
+| `task_id` | `number` | Yes | — |
+| `note_id` | `number` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  comment?: string | null,
+  task_id?: number | null,
+  user_id?: number | null,
+  username?: string | null,
+  updated_at?: string | null,
+  created_at?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`notes.list`
+
+Get notes of a list item.
+
+**Risk:** `read`
+
+```ts
+await corsair.checkvist.api.notes.list({ checklist_id: 182531, task_id: 3 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `checklist_id` | `number` | Yes | — |
+| `task_id` | `number` | Yes | — |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  comment?: string | null,
+  task_id?: number | null,
+  user_id?: number | null,
+  username?: string | null,
+  updated_at?: string | null,
+  created_at?: string | null
+}[] | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### update
+
+`notes.update`
+
+Update a note.
+
+**Risk:** `write`
+
+```ts
+await corsair.checkvist.api.notes.update({
+	checklist_id: 182531,
+	task_id: 3,
+	note_id: 53,
+	comment: 'some note1',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `checklist_id` | `number` | Yes | — |
+| `task_id` | `number` | Yes | — |
+| `note_id` | `number` | Yes | — |
+| `comment` | `string` | Yes | Note text. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  comment?: string | null,
+  task_id?: number | null,
+  user_id?: number | null,
+  username?: string | null,
+  updated_at?: string | null,
+  created_at?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Tasks
+
+### create
+
+`tasks.create`
+
+Create a list item.
+
+**Risk:** `write`
+
+```ts
+await corsair.checkvist.api.tasks.create({ checklist_id: 182531, content: 'Root task', priority: 3 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `checklist_id` | `number` | Yes | — |
+| `content` | `string` | Yes | Task text. |
+| `parent_id` | `number` | No | ID of the parent task (optional). |
+| `tags` | `string` | No | Comma-separated list of tags to set on the task. |
+| `due_date` | `string` | No | Due date in Checkvist's smart-syntax format. |
+| `position` | `number` | No | 1-based position (omit to append to the end). |
+| `priority` | `number` | No | Optional priority/color, 0..9. |
+| `status` | `number` | No | Task status (optional): 0 open, 1 closed, 2 invalidated. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  content?: string | null,
+  status?: number | null,
+  checklist_id?: number | null,
+  parent_id?: number | null,
+  comments_count?: number | null,
+  position?: number | null,
+  priority?: number | null,
+  due?: string | null,
+  deleted?: boolean | null,
+  assignee_ids?: number[] | null,
+  tasks?: number[] | null,
+  tags?: Record<string, boolean> | null,
+  tags_as_text?: string | null,
+  update_line?: string | null,
+  updated_at?: string | null,
+  created_at?: string | null,
+  notes?: {
+    id?: number | null,
+    comment?: string | null,
+    task_id?: number | null,
+    user_id?: number | null,
+    username?: string | null,
+    updated_at?: string | null,
+    created_at?: string | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### delete
+
+`tasks.delete`
+
+Deletes the item including its children. Returns the deleted item.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.checkvist.api.tasks.delete({ checklist_id: 182531, task_id: 3 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `checklist_id` | `number` | Yes | — |
+| `task_id` | `number` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  content?: string | null,
+  status?: number | null,
+  checklist_id?: number | null,
+  parent_id?: number | null,
+  comments_count?: number | null,
+  position?: number | null,
+  priority?: number | null,
+  due?: string | null,
+  deleted?: boolean | null,
+  assignee_ids?: number[] | null,
+  tasks?: number[] | null,
+  tags?: Record<string, boolean> | null,
+  tags_as_text?: string | null,
+  update_line?: string | null,
+  updated_at?: string | null,
+  created_at?: string | null,
+  notes?: {
+    id?: number | null,
+    comment?: string | null,
+    task_id?: number | null,
+    user_id?: number | null,
+    username?: string | null,
+    updated_at?: string | null,
+    created_at?: string | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### get
+
+`tasks.get`
+
+Returns the requested item first, followed by its parents up to the root.
+
+**Risk:** `read`
+
+```ts
+await corsair.checkvist.api.tasks.get({ checklist_id: 182531, task_id: 3 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `checklist_id` | `number` | Yes | — |
+| `task_id` | `number` | Yes | — |
+| `with_notes` | `boolean` | No | If set, the result includes information about notes added to the items. |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  content?: string | null,
+  status?: number | null,
+  checklist_id?: number | null,
+  parent_id?: number | null,
+  comments_count?: number | null,
+  position?: number | null,
+  priority?: number | null,
+  due?: string | null,
+  deleted?: boolean | null,
+  assignee_ids?: number[] | null,
+  tasks?: number[] | null,
+  tags?: Record<string, boolean> | null,
+  tags_as_text?: string | null,
+  update_line?: string | null,
+  updated_at?: string | null,
+  created_at?: string | null,
+  notes?: {
+    id?: number | null,
+    comment?: string | null,
+    task_id?: number | null,
+    user_id?: number | null,
+    username?: string | null,
+    updated_at?: string | null,
+    created_at?: string | null
+  }[] | null
+}[] | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### import
+
+`tasks.import`
+
+Imports list items (in the format supported by Checkvist's import function), organised into a hierarchy according to the input. Items are added to the beginning of the target list. Returns the created items. When OPML is imported into a list that has no items — an empty list, or any list imported with `replace_existing=true` — the list is renamed to the OPML `/opml/head/title`. The list's tags are also taken from that title: `#tags` in it replace the list's current tags, and a title without `#tags` leaves the list untagged. Large imports are slow: allow at least a minute for the request to return, and do not retry it before then — a retry can import the same items twice. Files can be attached to the import by sending the request as `multipart/form-data` and adding one file part per attachment, named `add_files[1]`, `add_files[2]`, … . All the files are attached to the first imported item. Attachments require a PRO account and available upload space; for non-PRO users the files are silently ignored and the items are still imported.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.checkvist.api.tasks.import({ checklist_id: 182531, import_content: 'Root task\n  Child task', parse_tasks: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `checklist_id` | `number \| string` | Yes | Target list ID. May also be `tag:tagname` — the first list tagged with `tagname` is used. |
+| `import_content` | `string` | Yes | List items to import. |
+| `import_content_note` | `string` | No | If present |
+| `parent_id` | `number` | No | Optional ID of the parent item. |
+| `parse_tasks` | `boolean` | No | If present, recognise smart syntax like ^due, #tags, !3. |
+| `position` | `number` | No | Optional 1-based position for the first imported item. |
+| `replace_existing` | `boolean` | No | Danger: replace the whole content of the list with imported content. |
+| `separate_with_empty_line` | `string` | No | 'singleItem' imports all text as one item; any other value separates items by empty lines; unset treats each line as a separate item. |
+| `status` | `number` | No | Optional status for the first imported task: 0, 1 or 2. |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  content?: string | null,
+  status?: number | null,
+  checklist_id?: number | null,
+  parent_id?: number | null,
+  comments_count?: number | null,
+  position?: number | null,
+  priority?: number | null,
+  due?: string | null,
+  deleted?: boolean | null,
+  assignee_ids?: number[] | null,
+  tasks?: number[] | null,
+  tags?: Record<string, boolean> | null,
+  tags_as_text?: string | null,
+  update_line?: string | null,
+  updated_at?: string | null,
+  created_at?: string | null,
+  notes?: {
+    id?: number | null,
+    comment?: string | null,
+    task_id?: number | null,
+    user_id?: number | null,
+    username?: string | null,
+    updated_at?: string | null,
+    created_at?: string | null
+  }[] | null
+}[] | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### importWithFiles
+
+`tasks.importWithFiles`
+
+Import outline items and attach files to the first new item. This PRO operation can replace every existing item when replace_existing is true.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.checkvist.api.tasks.importWithFiles({
+	checklist_id: 182531,
+	import_content: 'Root task',
+	files: [{ base64: 'c29tZSBub3RlMQo=', filename: 'notes.txt', contentType: 'text/plain' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `checklist_id` | `number \| string` | Yes | Target list ID. May also be `tag:tagname` — the first list tagged with `tagname` is used. |
+| `import_content` | `string` | Yes | List items to import. |
+| `import_content_note` | `string` | No | Note on the first imported item. |
+| `parent_id` | `number` | No | Optional ID of the parent item. |
+| `parse_tasks` | `boolean` | No | If present, recognise smart syntax like ^due, #tags, !3. |
+| `position` | `number` | No | Optional 1-based position for the first imported item. |
+| `replace_existing` | `boolean` | No | Danger: replace the whole content of the list with imported content. |
+| `separate_with_empty_line` | `string` | No | 'singleItem' imports all text as one item; any other value separates items by empty lines; unset treats each line as a separate item. |
+| `status` | `number` | No | Optional status for the first imported task: 0, 1 or 2. |
+| `files` | `object[]` | Yes | Files to attach to the first imported item. Available to Checkvist PRO accounts. |
+
+<AccordionGroup>
+<Accordion title="files full type">
+
+```text
+(string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  content?: string | null,
+  status?: number | null,
+  checklist_id?: number | null,
+  parent_id?: number | null,
+  comments_count?: number | null,
+  position?: number | null,
+  priority?: number | null,
+  due?: string | null,
+  deleted?: boolean | null,
+  assignee_ids?: number[] | null,
+  tasks?: number[] | null,
+  tags?: Record<string, boolean> | null,
+  tags_as_text?: string | null,
+  update_line?: string | null,
+  updated_at?: string | null,
+  created_at?: string | null,
+  notes?: {
+    id?: number | null,
+    comment?: string | null,
+    task_id?: number | null,
+    user_id?: number | null,
+    username?: string | null,
+    updated_at?: string | null,
+    created_at?: string | null
+  }[] | null
+}[] | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`tasks.list`
+
+List items are sorted by `parent_id, position`.
+
+**Risk:** `read`
+
+```ts
+await corsair.checkvist.api.tasks.list({ checklist_id: 182531 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `checklist_id` | `number` | Yes | — |
+| `with_notes` | `boolean` | No | If set, the result includes information about notes added to the items. |
+| `order` | `id:asc \| id:desc \| updated_at:asc` | No | Override the sort order. |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  content?: string | null,
+  status?: number | null,
+  checklist_id?: number | null,
+  parent_id?: number | null,
+  comments_count?: number | null,
+  position?: number | null,
+  priority?: number | null,
+  due?: string | null,
+  deleted?: boolean | null,
+  assignee_ids?: number[] | null,
+  tasks?: number[] | null,
+  tags?: Record<string, boolean> | null,
+  tags_as_text?: string | null,
+  update_line?: string | null,
+  updated_at?: string | null,
+  created_at?: string | null,
+  notes?: {
+    id?: number | null,
+    comment?: string | null,
+    task_id?: number | null,
+    user_id?: number | null,
+    username?: string | null,
+    updated_at?: string | null,
+    created_at?: string | null
+  }[] | null
+}[] | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### setRepeat
+
+`tasks.setRepeat`
+
+Set repeating-task information.
+
+**Risk:** `write`
+
+```ts
+await corsair.checkvist.api.tasks.setRepeat({
+	checklist_id: 182531,
+	task_id: 3,
+	period: 'weekly',
+	period_count: 2,
+	start_date: '2026-12-14',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `checklist_id` | `number` | Yes | — |
+| `task_id` | `number` | Yes | — |
+| `period` | `daily \| weekly \| monthly \| yearly` | Yes | — |
+| `period_count` | `number` | No | e.g. 5 in 'repeat every 5 weeks' (optional, default 1). |
+| `start_date` | `string` | Yes | Start date for the first repeating due. |
+| `end_date` | `string` | No | End date for the repeating due (optional). |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  content?: string | null,
+  status?: number | null,
+  checklist_id?: number | null,
+  parent_id?: number | null,
+  comments_count?: number | null,
+  position?: number | null,
+  priority?: number | null,
+  due?: string | null,
+  deleted?: boolean | null,
+  assignee_ids?: number[] | null,
+  tasks?: number[] | null,
+  tags?: Record<string, boolean> | null,
+  tags_as_text?: string | null,
+  update_line?: string | null,
+  updated_at?: string | null,
+  created_at?: string | null,
+  notes?: {
+    id?: number | null,
+    comment?: string | null,
+    task_id?: number | null,
+    user_id?: number | null,
+    username?: string | null,
+    updated_at?: string | null,
+    created_at?: string | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### setStatus
+
+`tasks.setStatus`
+
+Changes the status of the item. For non-leaf items, the status of their children is changed (the parent status is the cumulative status of its children). Returns the changed item and its children.
+
+**Risk:** `write`
+
+```ts
+await corsair.checkvist.api.tasks.setStatus({ checklist_id: 182531, task_id: 3, action: 'close' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `checklist_id` | `number` | Yes | — |
+| `task_id` | `number` | Yes | — |
+| `action` | `close \| reopen \| invalidate` | Yes | The status change to apply. |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  content?: string | null,
+  status?: number | null,
+  checklist_id?: number | null,
+  parent_id?: number | null,
+  comments_count?: number | null,
+  position?: number | null,
+  priority?: number | null,
+  due?: string | null,
+  deleted?: boolean | null,
+  assignee_ids?: number[] | null,
+  tasks?: number[] | null,
+  tags?: Record<string, boolean> | null,
+  tags_as_text?: string | null,
+  update_line?: string | null,
+  updated_at?: string | null,
+  created_at?: string | null,
+  notes?: {
+    id?: number | null,
+    comment?: string | null,
+    task_id?: number | null,
+    user_id?: number | null,
+    username?: string | null,
+    updated_at?: string | null,
+    created_at?: string | null
+  }[] | null
+}[] | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### update
+
+`tasks.update`
+
+Updates the item. This method does not change task status.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.checkvist.api.tasks.update({
+	checklist_id: 182531,
+	task_id: 3,
+	content: 'Root task',
+	assignee_ids: [1, 2],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `checklist_id` | `number` | Yes | — |
+| `task_id` | `number` | Yes | — |
+| `with_notes` | `boolean` | No | If set, the result includes information about notes added to the items. |
+| `content` | `string` | No | New task text. |
+| `parent_id` | `number` | No | New parent task ID. |
+| `tags` | `string` | No | Comma-separated list of tags to set (replaces the whole set). |
+| `due_date` | `string` | No | Due date in Checkvist's smart-syntax format. |
+| `position` | `number` | No | 1-based position of the task. |
+| `priority` | `number` | No | Optional priority/color, 0..9. |
+| `assignee_ids` | `number[]` | No | Assignee user IDs (optional). Sent as `task[assignee_ids][]=1&task[assignee_ids][]=2`. |
+| `parse` | `boolean` | No | If true, recognise ^due and #tags smart syntax in the updated item. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  content?: string | null,
+  status?: number | null,
+  checklist_id?: number | null,
+  parent_id?: number | null,
+  comments_count?: number | null,
+  position?: number | null,
+  priority?: number | null,
+  due?: string | null,
+  deleted?: boolean | null,
+  assignee_ids?: number[] | null,
+  tasks?: number[] | null,
+  tags?: Record<string, boolean> | null,
+  tags_as_text?: string | null,
+  update_line?: string | null,
+  updated_at?: string | null,
+  created_at?: string | null,
+  notes?: {
+    id?: number | null,
+    comment?: string | null,
+    task_id?: number | null,
+    user_id?: number | null,
+    username?: string | null,
+    updated_at?: string | null,
+    created_at?: string | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### updateTags
+
+`tasks.updateTags`
+
+When `delete_tag` is given, that tag is removed from the list item (and from every item listed in `task_ids`). Otherwise the item's tags are set from the `tags` parameter. Returns the affected list item(s) with their new tags. A request without a `.json`/`.xml` suffix returns the JavaScript response used by the Checkvist web UI instead of a JSON/XML body.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.checkvist.api.tasks.updateTags({ checklist_id: 182531, task_id: 3, delete_tag: 'release' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `checklist_id` | `number` | Yes | — |
+| `task_id` | `number` | Yes | — |
+| `delete_tag` | `string` | No | Name of a single tag to remove from the list item. |
+| `tags` | `string` | No | Space-separated list of tags to set on the item (used only when `delete_tag` is not given). |
+| `task_ids` | `string` | No | Optional comma-separated list of extra list item IDs to apply the same change to several items at once. |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  content?: string | null,
+  status?: number | null,
+  checklist_id?: number | null,
+  parent_id?: number | null,
+  comments_count?: number | null,
+  position?: number | null,
+  priority?: number | null,
+  due?: string | null,
+  deleted?: boolean | null,
+  assignee_ids?: number[] | null,
+  tasks?: number[] | null,
+  tags?: Record<string, boolean> | null,
+  tags_as_text?: string | null,
+  update_line?: string | null,
+  updated_at?: string | null,
+  created_at?: string | null,
+  notes?: {
+    id?: number | null,
+    comment?: string | null,
+    task_id?: number | null,
+    user_id?: number | null,
+    username?: string | null,
+    updated_at?: string | null,
+    created_at?: string | null
+  }[] | null
+}[] | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Users
+
+### getCurrent
+
+`users.getCurrent`
+
+Get the current user.
+
+**Risk:** `read`
+
+```ts
+await corsair.checkvist.api.users.getCurrent({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

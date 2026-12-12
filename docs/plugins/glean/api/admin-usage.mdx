@@ -1,0 +1,184 @@
+---
+title: "Glean API: Admin Usage"
+sidebarTitle: "Admin Usage"
+description: "Glean API reference for Admin Usage: 1 `glean.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Glean API reference](/plugins/glean/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## search
+
+`adminUsage.search`
+
+Search delayed measured spend. Principal filters select the scope; there is no target. With no user_id or agent_id filter, the scope is the organization. A single-value EQUALS user_id filter reads that user's measured events. A single-value EQUALS agent_id filter, with no user_id filter, reads that top-level agent. Any other principal filter reads the organization, then narrows rows. Requires admin.usage:read and workspace billing read permission; an administrator role alone is not sufficient. USER_ID grouping is supported; DEPARTMENT_NAME and GROUP_ID are deferred and return invalid_parameter. The calculation and response are shared with personal search. Labels remain subject to current resource visibility, not billing access. Historical agent attribution is never reparented at query time. AGENT uses app-compatible best-effort recorded top-agent/root attribution and same-run AGENT/LLM_CALL events, not complete run lineage. Totals describe the observed stored snapshot, not certified billing history. Usage billed in GCU on full-consumption plans isn't reported yet and is excluded from results and totals. A month whose source rows exceed 200,000 at the day and user detail the query needs, or whose source read exceeds its size, billed-byte or 30-second limit, returns 422 unprocessable_query; use a coarser granularity, fewer dimensions, or a shorter range. Organization and agent reads return 503 while the directory loads. In workspaces with more than 100,000 directory identities, reads that group or filter by user return 503. This operation uses the Glean Platform beta API.
+
+**Risk:** `read`
+
+```ts
+await corsair.glean.api.adminUsage.search({
+	time_range: { start: '2026-10-01T00:00:00Z', end: '2026-11-01T00:00:00Z' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `time_range` | `object` | Yes | UTC midnight interval, end exclusive. A new search starts no earlier than the UTC day 90 days before the request; an earlier start is 400 invalid_parameter. Cursor pages keep the bound their first page passed. NONE and MONTH allow at most 12 calendar months; DAY and WEEK allow 180 days. USER_ID grouping with DAY allows 31 days. |
+| `granularity` | `NONE \| DAY \| WEEK \| MONTH` | No | NONE omits periods; DAY, Monday-based WEEK, and MONTH are clipped to the interval. |
+| `group_by` | `(PRODUCT \| FEATURE \| MODEL_ID \| CLIENT_ID \| AGENT_ID \| USER_ID \| DEPARTMENT_NAME \| GROUP_ID)[]` | No | Up to five unique dimensions, at most one principal dimension; principals require the admin route. |
+| `filters` | `object[]` | No | Filters AND together; values within each filter OR together. |
+| `metrics` | `(USED \| EVENT_COUNT)[]` | No | USED is always returned; EVENT_COUNT sums raw billing events in both units. |
+| `sort` | `object` | No | Sort without converting units. Missing spend in the selected unit sorts last in either direction. Without unit, compare USD then CREDITS. Ties use dimension values ASC (null first), then period.start ASC. |
+| `include` | `(DISPLAY_NAMES \| TOTAL_COUNT)[]` | No | Add page-only visible labels or the complete-query bucket count. |
+| `page_size` | `number` | No | Maximum buckets per page; defaults to 100, maximum 1,000. |
+| `cursor` | `string` | No | Opaque cursor from a prior page. Resend the same query and page size; it is bound to the route, caller, tenant, filter-derived scope, and snapshot. Missing retained state or a snapshot older than 24 hours is expired_cursor. |
+
+<AccordionGroup>
+<Accordion title="time_range full type">
+
+```text
+{
+  start: string,
+  end: string
+}
+```
+</Accordion>
+
+<Accordion title="filters full type">
+
+```text
+{
+  field: string,
+  values: string[],
+  operator?: EQUALS | NOT_EQUALS | GT | GTE | LT | LTE
+}[]
+```
+</Accordion>
+
+<Accordion title="sort full type">
+
+```text
+{
+  field: USED | PERIOD_START,
+  direction: ASC | DESC,
+  unit?: USD | CREDITS
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `target` | `object \| null` | No | Population governed by a usage limit. A target identifies policy, not access. Administrative operations require their dedicated scope and billing permissions. Non-admin evaluation accepts the authenticated USER or an AGENT the caller currently has permission to edit. Billing permission does not widen this route. Organization and user limits are scoped to a spend client; agent limits remain aggregate. Subagents cannot be configured or evaluated independently because nested spend can be attributed to the top-level agent. Reset can still remove existing subagent rules. A USER target is identified by user_id, email, or both; email is resolved to the canonical user_id, which responses always return. |
+| `results` | `object[] \| null` | No | Requested page of observed buckets, at most page_size. |
+| `totals` | `object[] \| null` | No | Totals over all observed stored rows matching this query across every page; USD then CREDITS, observed units only. |
+| `total_count` | `number \| null` | No | Bucket count across every page; present only with TOTAL_COUNT. |
+| `time_range` | `object \| null` | No | UTC midnight interval, end exclusive. A new search starts no earlier than the UTC day 90 days before the request; an earlier start is 400 invalid_parameter. Cursor pages keep the bound their first page passed. NONE and MONTH allow at most 12 calendar months; DAY and WEEK allow 180 days. USER_ID grouping with DAY allows 31 days. |
+| `data_updated_at` | `string \| null \| null` | No | Last completed source refresh when supported, otherwise null; read selection time is not source freshness. |
+| `earliest_available_at` | `string \| null \| null` | No | Earliest historical coverage when supported for this scope, otherwise null; an empty result does not verify absent usage. |
+| `labels` | `object \| null` | No | Current visible metadata for grouped IDs on this page, one lookup per field. Missing, deleted, disabled, or hidden resources omit labels, not usage. |
+| `has_more` | `boolean \| null` | No | Whether another page exists in the pinned snapshot. |
+| `next_cursor` | `string \| null \| null` | No | Opaque continuation cursor, or null when has_more is false. |
+| `request_id` | `string \| null` | No | Request identifier for troubleshooting. |
+
+<AccordionGroup>
+<Accordion title="target full type">
+
+```text
+{
+  type?: string | null,
+  client_id?: string | null,
+  user_id?: string | null,
+  email?: string | null,
+  agent_id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="results full type">
+
+```text
+{
+  period?: {
+    start?: string | null,
+    end?: string | null
+  } | null,
+  dimensions?: {
+    product?: string | null | null,
+    feature?: string | null | null,
+    model_id?: string | null | null,
+    client_id?: string | null | null,
+    agent_id?: string | null | null,
+    user_id?: string | null | null,
+    department_name?: string | null | null,
+    group_id?: string | null | null
+  } | null,
+  used_by_unit?: {
+    used?: string | null,
+    unit?: string | null
+  }[] | null,
+  event_count?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="totals full type">
+
+```text
+{
+  used?: string | null,
+  unit?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="time_range full type">
+
+```text
+{
+  start?: string | null,
+  end?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="labels full type">
+
+```text
+{
+  product?: Record<string, {
+    display_name?: string | null
+  }> | null,
+  feature?: Record<string, {
+    display_name?: string | null
+  }> | null,
+  model_id?: Record<string, {
+    display_name?: string | null,
+    creator?: string | null
+  }> | null,
+  client_id?: Record<string, {
+    display_name?: string | null
+  }> | null,
+  agent_id?: Record<string, {
+    display_name?: string | null
+  }> | null,
+  user_id?: Record<string, {
+    display_name?: string | null,
+    email?: string | null
+  }> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

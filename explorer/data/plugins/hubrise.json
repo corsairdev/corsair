@@ -1,0 +1,3369 @@
+{
+  "id": "hubrise",
+  "displayName": "HubRise",
+  "description": "Manage restaurant orders, catalogs, deliveries, customers and inventory.",
+  "npmPackageName": "@corsair-dev/hubrise",
+  "authTypes": ["oauth_2"],
+  "counts": {
+    "api": 71,
+    "webhooks": 18,
+    "db": 0
+  },
+  "docsUrl": "https://www.hubrise.com/developers/api",
+  "category": "commerce",
+  "auth": [
+    {
+      "authType": "oauth_2",
+      "integrationFields": ["client_id", "client_secret", "redirect_url"],
+      "accountFields": [
+        "access_token",
+        "refresh_token",
+        "expires_at",
+        "scope",
+        "webhook_signature",
+        "hubrise_route",
+        "hubrise_callback_secret",
+        "hubrise_callback_scope"
+      ]
+    }
+  ],
+  "api": [
+    {
+      "path": "hubrise.api.accounts.current",
+      "shortPath": "accounts.current",
+      "description": "Read the account attached to the connection.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string, name?: string | null, ref?: string | null, currency?: string } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "hubrise.api.accounts.get",
+      "shortPath": "accounts.get",
+      "description": "Read an account by ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string, name?: string | null, ref?: string | null, currency?: string } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "hubrise.api.callbackEvents.acknowledge",
+      "shortPath": "callbackEvents.acknowledge",
+      "description": "Acknowledge and delete a callback event.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "never | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "hubrise.api.callbackEvents.get",
+      "shortPath": "callbackEvents.get",
+      "description": "Read a callback event and its recorded state.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string, resource_type: string, event_type: string, created_at: string } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "hubrise.api.callbackEvents.list",
+      "shortPath": "callbackEvents.list",
+      "description": "List unacknowledged callback events.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ items: { id: string, resource_type: string, event_type: string, created_at: string }[], nextCursor?: string } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "hubrise.api.callbacks.delete",
+      "shortPath": "callbacks.delete",
+      "description": "Unregister the callback and its subscribed events.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "never | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "hubrise.api.callbacks.get",
+      "shortPath": "callbacks.get",
+      "description": "Read the callback endpoint and events for this connection.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ url?: string | null, events?: Record<string, string[]> } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "hubrise.api.callbacks.upsert",
+      "shortPath": "callbacks.upsert",
+      "description": "Replace the callback and the event subscriptions for this connection.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ url: string | null, events: { order?: (create | update)[], own_order?: update[], customer?: (create | update)[], customer_list?: (create | update | delete)[], delivery?: (create | update)[], own_order_delivery?: (create | update)[], catalog?: (create | update | delete)[], location?: update[], inventory?: (patch | update)[] } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ url?: string | null, events?: Record<string, string[]> } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "hubrise.api.catalogCategories.get",
+      "shortPath": "catalogCategories.get",
+      "description": "Read one catalog category.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "catalog_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string, name?: string | null, ref?: string | null, description?: string | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "hubrise.api.catalogCategories.list",
+      "shortPath": "catalogCategories.list",
+      "description": "List catalog categorys.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "catalog_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ items: { id?: string, name?: string | null, ref?: string | null, description?: string | null }[], nextCursor?: string } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "hubrise.api.catalogCharges.get",
+      "shortPath": "catalogCharges.get",
+      "description": "Read one catalog charge.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "catalog_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string, name?: string | null, ref?: string | null, description?: string | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "hubrise.api.catalogCharges.list",
+      "shortPath": "catalogCharges.list",
+      "description": "List catalog charges.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "catalog_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ items: { id?: string, name?: string | null, ref?: string | null, description?: string | null }[], nextCursor?: string } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "hubrise.api.catalogDeals.get",
+      "shortPath": "catalogDeals.get",
+      "description": "Read one catalog deal.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "catalog_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string, name?: string | null, ref?: string | null, description?: string | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "hubrise.api.catalogDeals.list",
+      "shortPath": "catalogDeals.list",
+      "description": "List catalog deals.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "catalog_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ items: { id?: string, name?: string | null, ref?: string | null, description?: string | null }[], nextCursor?: string } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "hubrise.api.catalogDiscounts.get",
+      "shortPath": "catalogDiscounts.get",
+      "description": "Read one catalog discount.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "catalog_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string, name?: string | null, ref?: string | null, description?: string | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "hubrise.api.catalogDiscounts.list",
+      "shortPath": "catalogDiscounts.list",
+      "description": "List catalog discounts.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "catalog_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ items: { id?: string, name?: string | null, ref?: string | null, description?: string | null }[], nextCursor?: string } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "hubrise.api.catalogImages.get",
+      "shortPath": "catalogImages.get",
+      "description": "Read one catalog image.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "catalog_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string, name?: string | null, ref?: string | null, description?: string | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "hubrise.api.catalogImages.list",
+      "shortPath": "catalogImages.list",
+      "description": "List catalog images.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "catalog_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "private_ref",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string, name?: string | null, ref?: string | null, description?: string | null }[] | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "hubrise.api.catalogOptionLists.get",
+      "shortPath": "catalogOptionLists.get",
+      "description": "Read one catalog option list.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "catalog_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string, name?: string | null, ref?: string | null, description?: string | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "hubrise.api.catalogOptionLists.list",
+      "shortPath": "catalogOptionLists.list",
+      "description": "List catalog option lists.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "catalog_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ items: { id?: string, name?: string | null, ref?: string | null, description?: string | null }[], nextCursor?: string } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "hubrise.api.catalogOptions.get",
+      "shortPath": "catalogOptions.get",
+      "description": "Read one entry for the parent catalog resource.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "catalog_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "option_list_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string, name?: string | null, ref?: string | null, description?: string | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "hubrise.api.catalogOptions.list",
+      "shortPath": "catalogOptions.list",
+      "description": "List entries for the parent catalog resource.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "catalog_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "option_list_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ items: { id?: string, name?: string | null, ref?: string | null, description?: string | null }[], nextCursor?: string } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "hubrise.api.catalogProducts.get",
+      "shortPath": "catalogProducts.get",
+      "description": "Read one catalog product.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "catalog_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string, name?: string | null, ref?: string | null, description?: string | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "hubrise.api.catalogProducts.list",
+      "shortPath": "catalogProducts.list",
+      "description": "List catalog products.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "catalog_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ items: { id?: string, name?: string | null, ref?: string | null, description?: string | null }[], nextCursor?: string } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "hubrise.api.catalogs.get",
+      "shortPath": "catalogs.get",
+      "description": "Read the full catalog.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "catalog_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string, name?: string | null, ref?: string | null, updated_at?: string | null, products?: { id?: string }[] } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "hubrise.api.catalogs.listForAccount",
+      "shortPath": "catalogs.listForAccount",
+      "description": "List catalogs available to an account.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string, name?: string | null, ref?: string | null, updated_at?: string | null, products?: { id?: string }[] }[] | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "hubrise.api.catalogs.listForLocation",
+      "shortPath": "catalogs.listForLocation",
+      "description": "List catalogs available to a location.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "location_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string, name?: string | null, ref?: string | null, updated_at?: string | null, products?: { id?: string }[] }[] | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "hubrise.api.catalogSkus.get",
+      "shortPath": "catalogSkus.get",
+      "description": "Read one entry for the parent catalog resource.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "catalog_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "product_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string, name?: string | null, ref?: string | null, description?: string | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "hubrise.api.catalogSkus.list",
+      "shortPath": "catalogSkus.list",
+      "description": "List entries for the parent catalog resource.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "catalog_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "product_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ items: { id?: string, name?: string | null, ref?: string | null, description?: string | null }[], nextCursor?: string } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "hubrise.api.customerLists.createForLocation",
+      "shortPath": "customerLists.createForLocation",
+      "description": "Create a customer list at a location.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "location_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string, name?: string | null, ref?: string | null, created_at?: string } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "hubrise.api.customerLists.delete",
+      "shortPath": "customerLists.delete",
+      "description": "Delete a customer list and the customers and loyalty cards it contains.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "customer_list_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "never | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "hubrise.api.customerLists.get",
+      "shortPath": "customerLists.get",
+      "description": "Read a customer list.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "customer_list_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string, name?: string | null, ref?: string | null, created_at?: string } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "hubrise.api.customerLists.listForAccount",
+      "shortPath": "customerLists.listForAccount",
+      "description": "List customer lists visible to an account.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ items: { id?: string, name?: string | null, ref?: string | null, created_at?: string }[], nextCursor?: string } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "hubrise.api.customerLists.listForLocation",
+      "shortPath": "customerLists.listForLocation",
+      "description": "List customer lists visible to a location.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "location_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ items: { id?: string, name?: string | null, ref?: string | null, created_at?: string }[], nextCursor?: string } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "hubrise.api.customerLists.update",
+      "shortPath": "customerLists.update",
+      "description": "Rename a customer list.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "customer_list_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string, name?: string | null, ref?: string | null, created_at?: string } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "hubrise.api.customers.anonymise",
+      "shortPath": "customers.anonymise",
+      "description": "Anonymise a customer and their identifying details.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "customer_list_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "customer_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | null, customer_list_id?: string, anonymised?: boolean, loyalty_cards?: { id?: string }[] } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "hubrise.api.customers.create",
+      "shortPath": "customers.create",
+      "description": "Create a customer in a customer list.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "customer_list_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ private_ref?: string, email?: string, first_name?: string, last_name?: string, gender?: male | female, birth_date?: string, company_name?: string, phone?: string, phone_access_code?: string, address_1?: string, address_2?: string, postal_code?: string, city?: string, state?: string, country?: string, latitude?: string, longitude?: string, delivery_notes?: string, sms_marketing?: boolean, email_marketing?: boolean, custom_fields?: Record<string, JsonValue> }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | null, customer_list_id?: string, anonymised?: boolean, loyalty_cards?: { id?: string }[] } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "hubrise.api.customers.get",
+      "shortPath": "customers.get",
+      "description": "Read a customer by ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "customer_list_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "customer_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | null, customer_list_id?: string, anonymised?: boolean, loyalty_cards?: { id?: string }[] } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "hubrise.api.customers.list",
+      "shortPath": "customers.list",
+      "description": "List customers by private ref, email or phone.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "customer_list_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "private_ref",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "phone",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ items: { id?: string | null, customer_list_id?: string, anonymised?: boolean, loyalty_cards?: { id?: string }[] }[], nextCursor?: string } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "hubrise.api.customers.update",
+      "shortPath": "customers.update",
+      "description": "Update a customer.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "customer_list_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "customer_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ private_ref?: string, email?: string, first_name?: string, last_name?: string, gender?: male | female, birth_date?: string, company_name?: string, phone?: string, phone_access_code?: string, address_1?: string, address_2?: string, postal_code?: string, city?: string, state?: string, country?: string, latitude?: string, longitude?: string, delivery_notes?: string, sms_marketing?: boolean, email_marketing?: boolean, custom_fields?: Record<string, JsonValue> }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | null, customer_list_id?: string, anonymised?: boolean, loyalty_cards?: { id?: string }[] } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "hubrise.api.deliveries.create",
+      "shortPath": "deliveries.create",
+      "description": "Attach a delivery to an order.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "location_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "order_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ carrier: string, carrier_ref?: string, ref?: string, status: pending | pickup_enroute | pickup_approaching | pickup_waiting | dropoff_enroute | dropoff_approaching | dropoff_waiting | delivered | cancelled, fee?: string, estimated_pickup_at?: string, estimated_dropoff_at?: string, tracking_url?: string, driver_name?: string, driver_phone?: string, driver_phone_access_code?: string, driver_latitude?: string, driver_longitude?: string, assigned_at?: string, pickup_at?: string, delivered_at?: string, cancelled_at?: string, driver_position_updated_at?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string, status?: string, carrier?: string, tracking_url?: string | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "hubrise.api.deliveries.get",
+      "shortPath": "deliveries.get",
+      "description": "Read a delivery attached to an order.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "location_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "order_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string, status?: string, carrier?: string, tracking_url?: string | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "hubrise.api.deliveries.update",
+      "shortPath": "deliveries.update",
+      "description": "Update a delivery and its carrier status.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "location_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "order_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ carrier?: string, carrier_ref?: string, ref?: string, status?: pending | pickup_enroute | pickup_approaching | pickup_waiting | dropoff_enroute | dropoff_approaching | dropoff_waiting | delivered | cancelled, fee?: string, estimated_pickup_at?: string, estimated_dropoff_at?: string, tracking_url?: string, driver_name?: string, driver_phone?: string, driver_phone_access_code?: string, driver_latitude?: string, driver_longitude?: string, assigned_at?: string, pickup_at?: string, delivered_at?: string, cancelled_at?: string, driver_position_updated_at?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string, status?: string, carrier?: string, tracking_url?: string | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "hubrise.api.deliveryQuotes.accept",
+      "shortPath": "deliveryQuotes.accept",
+      "description": "Accept a delivery quote for an order.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "location_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "order_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string, fee?: string | null, carrier?: string | null, accepted_at?: string | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "hubrise.api.deliveryQuotes.get",
+      "shortPath": "deliveryQuotes.get",
+      "description": "Read a delivery quote.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "location_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "order_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string, fee?: string | null, carrier?: string | null, accepted_at?: string | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "hubrise.api.deliveryQuotes.list",
+      "shortPath": "deliveryQuotes.list",
+      "description": "Read the delivery quotes for an order.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "location_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "order_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string, fee?: string | null, carrier?: string | null, accepted_at?: string | null }[] | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "hubrise.api.inventory.list",
+      "shortPath": "inventory.list",
+      "description": "Read stock at the connected location.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ sku_ref?: string, option_ref?: string, stock?: string | null, expires_at?: string | null }[] | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "hubrise.api.inventory.listForCatalog",
+      "shortPath": "inventory.listForCatalog",
+      "description": "Read stock for a catalog at a location.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "catalog_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "location_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ sku_ref?: string, option_ref?: string, stock?: string | null, expires_at?: string | null }[] | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "hubrise.api.inventory.patch",
+      "shortPath": "inventory.patch",
+      "description": "Update only the specified stock entries.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "({ sku_ref: string, stock: string | null, expires_at?: string | null } | { option_ref: string, stock: string | null, expires_at?: string | null })[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ sku_ref?: string, option_ref?: string, stock?: string | null, expires_at?: string | null }[] | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "hubrise.api.inventory.patchForCatalog",
+      "shortPath": "inventory.patchForCatalog",
+      "description": "Update only the specified stock entries.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "catalog_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "location_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "({ sku_ref: string, stock: string | null, expires_at?: string | null } | { option_ref: string, stock: string | null, expires_at?: string | null })[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ sku_ref?: string, option_ref?: string, stock?: string | null, expires_at?: string | null }[] | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "hubrise.api.inventory.replace",
+      "shortPath": "inventory.replace",
+      "description": "Replace this inventory and reset entries omitted from the request.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "({ sku_ref: string, stock: string | null, expires_at?: string | null } | { option_ref: string, stock: string | null, expires_at?: string | null })[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ sku_ref?: string, option_ref?: string, stock?: string | null, expires_at?: string | null }[] | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "hubrise.api.inventory.replaceForCatalog",
+      "shortPath": "inventory.replaceForCatalog",
+      "description": "Replace this inventory and reset entries omitted from the request.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "catalog_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "location_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "({ sku_ref: string, stock: string | null, expires_at?: string | null } | { option_ref: string, stock: string | null, expires_at?: string | null })[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ sku_ref?: string, option_ref?: string, stock?: string | null, expires_at?: string | null }[] | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "hubrise.api.locations.current",
+      "shortPath": "locations.current",
+      "description": "Read the location attached to the connection.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string, name?: string | null, ref?: string | null, account?: { id?: string, name?: string | null, ref?: string | null, currency?: string }, preparation_time?: number | null, order_acceptance?: { mode: string } } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "hubrise.api.locations.get",
+      "shortPath": "locations.get",
+      "description": "Read a location by ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "location_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string, name?: string | null, ref?: string | null, account?: { id?: string, name?: string | null, ref?: string | null, currency?: string }, preparation_time?: number | null, order_acceptance?: { mode: string } } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "hubrise.api.locations.list",
+      "shortPath": "locations.list",
+      "description": "List locations visible to the account connection.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ items: { id?: string, name?: string | null, ref?: string | null, account?: { id?: string, name?: string | null, ref?: string | null, currency?: string }, preparation_time?: number | null, order_acceptance?: { mode: string } }[], nextCursor?: string } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "hubrise.api.locations.update",
+      "shortPath": "locations.update",
+      "description": "Change location hours, preparation time, or order acceptance.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "location_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ cutoff_time?: string, opening_hours?: Record<monday | tuesday | wednesday | thursday | friday | saturday | sunday, { from: string, to: string }[]>, preparation_time?: number, order_acceptance?: { mode: normal } | { mode: busy, resume_at?: string | null, extra_preparation_time: number } | { mode: paused, resume_at?: string | null, reason?: string }, custom_fields?: Record<string, JsonValue> }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string, name?: string | null, ref?: string | null, account?: { id?: string, name?: string | null, ref?: string | null, currency?: string }, preparation_time?: number | null, order_acceptance?: { mode: string } } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "hubrise.api.loyaltyCards.create",
+      "shortPath": "loyaltyCards.create",
+      "description": "Issue a loyalty card to a customer.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "customer_list_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ customer_id: string, name?: string, ref: string | null }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string, name?: string | null, ref?: string | null, balance?: string | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "hubrise.api.loyaltyCards.get",
+      "shortPath": "loyaltyCards.get",
+      "description": "Read a customer loyalty card.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "customer_list_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "loyalty_card_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string, name?: string | null, ref?: string | null, balance?: string | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "hubrise.api.loyaltyCards.list",
+      "shortPath": "loyaltyCards.list",
+      "description": "List loyalty cards in a customer list.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "customer_list_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ items: { id?: string, name?: string | null, ref?: string | null, balance?: string | null }[], nextCursor?: string } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "hubrise.api.loyaltyCards.update",
+      "shortPath": "loyaltyCards.update",
+      "description": "Edit a loyalty card name or reference.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "customer_list_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "loyalty_card_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name?: string, ref?: string | null }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string, name?: string | null, ref?: string | null, balance?: string | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "hubrise.api.loyaltyOperations.create",
+      "shortPath": "loyaltyOperations.create",
+      "description": "Record a positive or negative loyalty points adjustment.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "customer_list_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "loyalty_card_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ order_id?: string, reason?: string, delta: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string, customer_id?: string, delta?: string, new_balance?: string } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "hubrise.api.loyaltyOperations.get",
+      "shortPath": "loyaltyOperations.get",
+      "description": "Read a loyalty balance operation.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "customer_list_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "loyalty_card_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "operation_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string, customer_id?: string, delta?: string, new_balance?: string } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "hubrise.api.loyaltyOperations.list",
+      "shortPath": "loyaltyOperations.list",
+      "description": "List a loyalty card’s balance operations.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "customer_list_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "loyalty_card_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ items: { id?: string, customer_id?: string, delta?: string, new_balance?: string }[], nextCursor?: string } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "hubrise.api.orders.create",
+      "shortPath": "orders.create",
+      "description": "Create an order at the connected location.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ status: new | received | accepted | in_preparation | awaiting_collection | in_delivery | completed | rejected | cancelled | delivery_failed, confirmed_time?: string, driver_pickup_url?: string, seller_notes?: string, collection_code?: string, private_ref?: string, custom_fields?: Record<string, JsonValue>, ref?: string, service_type?: delivery | collection | eat_in, service_type_ref?: string, channel?: string, expected_time?: string, expected_time_pickup?: boolean, asap?: boolean, customer_notes?: string, items?: { private_ref?: string, product_name: string, sku_name?: string, sku_ref?: string, price: string, quantity: string, subtotal?: string, tax_rate?: string, subset?: string, customer_notes?: string, points_earned?: string, points_used?: string, options?: { option_list_name?: string, name: string, ref?: string, price: string, quantity: number }[], deal_line?: { deal_key: string, position?: number, label?: string, pricing_effect?: string, pricing_value?: string } }[], deals?: Record<string, { name?: string, ref?: string }>, discounts?: { private_ref?: string, ref?: string, name?: string, price_off?: string, pricing_effect?: string, pricing_value?: string }[], charges?: { private_ref?: string, ref?: string, name: string, type?: string, price: string, tax_rate?: string }[], payments?: { private_ref?: string, ref?: string, name: string, type?: string, amount: string, info?: Record<string, JsonValue> }[], coupon_codes?: string[], customer_id?: string, customer_list_id?: string, customer_private_ref?: string, customer?: { email?: string, first_name?: string, last_name?: string, gender?: male | female, birth_date?: string, company_name?: string, phone?: string, phone_access_code?: string, address_1?: string, address_2?: string, postal_code?: string, city?: string, state?: string, country?: string, latitude?: string, longitude?: string, delivery_notes?: string, sms_marketing?: boolean, email_marketing?: boolean }, loyalty_operations?: { ref?: string, delta: string, reason?: string }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string, location_id?: string, status?: string, total?: string | null, items?: { id?: string }[], customer?: { id?: string | null, customer_list_id?: string, anonymised?: boolean, loyalty_cards?: { id?: string }[] } | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "hubrise.api.orders.get",
+      "shortPath": "orders.get",
+      "description": "Read an order at a location.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "location_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "order_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string, location_id?: string, status?: string, total?: string | null, items?: { id?: string }[], customer?: { id?: string | null, customer_list_id?: string, anonymised?: boolean, loyalty_cards?: { id?: string }[] } | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "hubrise.api.orders.getCurrent",
+      "shortPath": "orders.getCurrent",
+      "description": "Read an order at the connected location.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "order_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string, location_id?: string, status?: string, total?: string | null, items?: { id?: string }[], customer?: { id?: string | null, customer_list_id?: string, anonymised?: boolean, loyalty_cards?: { id?: string }[] } | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "hubrise.api.orders.list",
+      "shortPath": "orders.list",
+      "description": "List orders for the connected location.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "private_ref",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "customer_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "created_by",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "after",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "before",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ items: { id?: string, location_id?: string, status?: string, total?: string | null, items?: { id?: string }[], customer?: { id?: string | null, customer_list_id?: string, anonymised?: boolean, loyalty_cards?: { id?: string }[] } | null }[], nextCursor?: string } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "hubrise.api.orders.listForAccount",
+      "shortPath": "orders.listForAccount",
+      "description": "List orders across the connected account.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "private_ref",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "customer_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "created_by",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "after",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "before",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ items: { id?: string, location_id?: string, status?: string, total?: string | null, items?: { id?: string }[], customer?: { id?: string | null, customer_list_id?: string, anonymised?: boolean, loyalty_cards?: { id?: string }[] } | null }[], nextCursor?: string } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "hubrise.api.orders.listForLocation",
+      "shortPath": "orders.listForLocation",
+      "description": "List orders at a location.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "location_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "private_ref",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "customer_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "created_by",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "after",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "before",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ items: { id?: string, location_id?: string, status?: string, total?: string | null, items?: { id?: string }[], customer?: { id?: string | null, customer_list_id?: string, anonymised?: boolean, loyalty_cards?: { id?: string }[] } | null }[], nextCursor?: string } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "hubrise.api.orders.update",
+      "shortPath": "orders.update",
+      "description": "Update an order and its items, charges, discounts, or payments.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "location_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "order_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ status?: new | received | accepted | in_preparation | awaiting_collection | in_delivery | completed | rejected | cancelled | delivery_failed, confirmed_time?: string, driver_pickup_url?: string, seller_notes?: string, collection_code?: string, private_ref?: string, custom_fields?: Record<string, JsonValue>, items?: ({ private_ref?: string, product_name: string, sku_name?: string, sku_ref?: string, price: string, quantity: string, subtotal?: string, tax_rate?: string, subset?: string, customer_notes?: string, points_earned?: string, points_used?: string, options?: { option_list_name?: string, name: string, ref?: string, price: string, quantity: number }[], deal_line?: { deal_key: string, position?: number, label?: string, pricing_effect?: string, pricing_value?: string } } | { id: string, deleted: true } | { id: string, private_ref: string })[], discounts?: ({ private_ref?: string, ref?: string, name?: string, price_off?: string, pricing_effect?: string, pricing_value?: string } | { id: string, deleted: true } | { id: string, private_ref: string })[], charges?: ({ private_ref?: string, ref?: string, name: string, type?: string, price: string, tax_rate?: string } | { id: string, deleted: true } | { id: string, private_ref: string })[], payments?: ({ private_ref?: string, ref?: string, name: string, type?: string, amount: string, info?: Record<string, JsonValue> } | { id: string, deleted: true } | { id: string, private_ref: string })[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string, location_id?: string, status?: string, total?: string | null, items?: { id?: string }[], customer?: { id?: string | null, customer_list_id?: string, anonymised?: boolean, loyalty_cards?: { id?: string }[] } | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "hubrise.api.users.getMe",
+      "shortPath": "users.getMe",
+      "description": "Read the OAuth user profile. Requires profile scope.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string, name?: string | null, ref?: string | null, first_name?: string | null, last_name?: string | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "hubrise.webhooks.catalogs.created",
+      "shortPath": "catalogs.created",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "resource_type",
+            "optional": false,
+            "type": "catalog"
+          },
+          {
+            "key": "event_type",
+            "optional": false,
+            "type": "create"
+          },
+          {
+            "key": "created_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "account_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "location_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "catalog_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "customer_list_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "customer_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "order_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "delivery_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "inventory_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "new_state",
+            "optional": true,
+            "type": "{ id?: string | null, status: new | received | accepted | in_preparation | awaiting_collection | in_delivery | completed | rejected | cancelled | delivery_failed | pending | pickup_enroute | pickup_approaching | pickup_waiting | dropoff_enroute | dropoff_approaching | dropoff_waiting | delivered | cancelled } | null"
+          },
+          {
+            "key": "previous_state",
+            "optional": true,
+            "type": "{ id?: string | null, status: new | received | accepted | in_preparation | awaiting_collection | in_delivery | completed | rejected | cancelled | delivery_failed | pending | pickup_enroute | pickup_approaching | pickup_waiting | dropoff_enroute | dropoff_approaching | dropoff_waiting | delivered | cancelled } | null"
+          }
+        ]
+      },
+      "usageExample": "hubrise({\n    webhookHooks: {\n        catalogs: {\n            created: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "hubrise.webhooks.catalogs.deleted",
+      "shortPath": "catalogs.deleted",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "resource_type",
+            "optional": false,
+            "type": "catalog"
+          },
+          {
+            "key": "event_type",
+            "optional": false,
+            "type": "delete"
+          },
+          {
+            "key": "created_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "account_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "location_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "catalog_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "customer_list_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "customer_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "order_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "delivery_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "inventory_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "new_state",
+            "optional": true,
+            "type": "{ id?: string | null, status: new | received | accepted | in_preparation | awaiting_collection | in_delivery | completed | rejected | cancelled | delivery_failed | pending | pickup_enroute | pickup_approaching | pickup_waiting | dropoff_enroute | dropoff_approaching | dropoff_waiting | delivered | cancelled } | null"
+          },
+          {
+            "key": "previous_state",
+            "optional": true,
+            "type": "{ id?: string | null, status: new | received | accepted | in_preparation | awaiting_collection | in_delivery | completed | rejected | cancelled | delivery_failed | pending | pickup_enroute | pickup_approaching | pickup_waiting | dropoff_enroute | dropoff_approaching | dropoff_waiting | delivered | cancelled } | null"
+          }
+        ]
+      },
+      "usageExample": "hubrise({\n    webhookHooks: {\n        catalogs: {\n            deleted: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "hubrise.webhooks.catalogs.updated",
+      "shortPath": "catalogs.updated",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "resource_type",
+            "optional": false,
+            "type": "catalog"
+          },
+          {
+            "key": "event_type",
+            "optional": false,
+            "type": "update"
+          },
+          {
+            "key": "created_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "account_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "location_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "catalog_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "customer_list_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "customer_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "order_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "delivery_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "inventory_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "new_state",
+            "optional": true,
+            "type": "{ id?: string | null, status: new | received | accepted | in_preparation | awaiting_collection | in_delivery | completed | rejected | cancelled | delivery_failed | pending | pickup_enroute | pickup_approaching | pickup_waiting | dropoff_enroute | dropoff_approaching | dropoff_waiting | delivered | cancelled } | null"
+          },
+          {
+            "key": "previous_state",
+            "optional": true,
+            "type": "{ id?: string | null, status: new | received | accepted | in_preparation | awaiting_collection | in_delivery | completed | rejected | cancelled | delivery_failed | pending | pickup_enroute | pickup_approaching | pickup_waiting | dropoff_enroute | dropoff_approaching | dropoff_waiting | delivered | cancelled } | null"
+          }
+        ]
+      },
+      "usageExample": "hubrise({\n    webhookHooks: {\n        catalogs: {\n            updated: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "hubrise.webhooks.customerLists.created",
+      "shortPath": "customerLists.created",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "resource_type",
+            "optional": false,
+            "type": "customer_list"
+          },
+          {
+            "key": "event_type",
+            "optional": false,
+            "type": "create"
+          },
+          {
+            "key": "created_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "account_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "location_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "catalog_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "customer_list_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "customer_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "order_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "delivery_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "inventory_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "new_state",
+            "optional": true,
+            "type": "{ id?: string | null, status: new | received | accepted | in_preparation | awaiting_collection | in_delivery | completed | rejected | cancelled | delivery_failed | pending | pickup_enroute | pickup_approaching | pickup_waiting | dropoff_enroute | dropoff_approaching | dropoff_waiting | delivered | cancelled } | null"
+          },
+          {
+            "key": "previous_state",
+            "optional": true,
+            "type": "{ id?: string | null, status: new | received | accepted | in_preparation | awaiting_collection | in_delivery | completed | rejected | cancelled | delivery_failed | pending | pickup_enroute | pickup_approaching | pickup_waiting | dropoff_enroute | dropoff_approaching | dropoff_waiting | delivered | cancelled } | null"
+          }
+        ]
+      },
+      "usageExample": "hubrise({\n    webhookHooks: {\n        customerLists: {\n            created: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "hubrise.webhooks.customerLists.deleted",
+      "shortPath": "customerLists.deleted",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "resource_type",
+            "optional": false,
+            "type": "customer_list"
+          },
+          {
+            "key": "event_type",
+            "optional": false,
+            "type": "delete"
+          },
+          {
+            "key": "created_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "account_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "location_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "catalog_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "customer_list_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "customer_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "order_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "delivery_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "inventory_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "new_state",
+            "optional": true,
+            "type": "{ id?: string | null, status: new | received | accepted | in_preparation | awaiting_collection | in_delivery | completed | rejected | cancelled | delivery_failed | pending | pickup_enroute | pickup_approaching | pickup_waiting | dropoff_enroute | dropoff_approaching | dropoff_waiting | delivered | cancelled } | null"
+          },
+          {
+            "key": "previous_state",
+            "optional": true,
+            "type": "{ id?: string | null, status: new | received | accepted | in_preparation | awaiting_collection | in_delivery | completed | rejected | cancelled | delivery_failed | pending | pickup_enroute | pickup_approaching | pickup_waiting | dropoff_enroute | dropoff_approaching | dropoff_waiting | delivered | cancelled } | null"
+          }
+        ]
+      },
+      "usageExample": "hubrise({\n    webhookHooks: {\n        customerLists: {\n            deleted: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "hubrise.webhooks.customerLists.updated",
+      "shortPath": "customerLists.updated",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "resource_type",
+            "optional": false,
+            "type": "customer_list"
+          },
+          {
+            "key": "event_type",
+            "optional": false,
+            "type": "update"
+          },
+          {
+            "key": "created_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "account_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "location_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "catalog_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "customer_list_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "customer_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "order_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "delivery_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "inventory_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "new_state",
+            "optional": true,
+            "type": "{ id?: string | null, status: new | received | accepted | in_preparation | awaiting_collection | in_delivery | completed | rejected | cancelled | delivery_failed | pending | pickup_enroute | pickup_approaching | pickup_waiting | dropoff_enroute | dropoff_approaching | dropoff_waiting | delivered | cancelled } | null"
+          },
+          {
+            "key": "previous_state",
+            "optional": true,
+            "type": "{ id?: string | null, status: new | received | accepted | in_preparation | awaiting_collection | in_delivery | completed | rejected | cancelled | delivery_failed | pending | pickup_enroute | pickup_approaching | pickup_waiting | dropoff_enroute | dropoff_approaching | dropoff_waiting | delivered | cancelled } | null"
+          }
+        ]
+      },
+      "usageExample": "hubrise({\n    webhookHooks: {\n        customerLists: {\n            updated: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "hubrise.webhooks.customers.created",
+      "shortPath": "customers.created",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "resource_type",
+            "optional": false,
+            "type": "customer"
+          },
+          {
+            "key": "event_type",
+            "optional": false,
+            "type": "create"
+          },
+          {
+            "key": "created_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "account_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "location_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "catalog_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "customer_list_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "customer_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "order_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "delivery_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "inventory_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "new_state",
+            "optional": true,
+            "type": "{ id?: string | null, status: new | received | accepted | in_preparation | awaiting_collection | in_delivery | completed | rejected | cancelled | delivery_failed | pending | pickup_enroute | pickup_approaching | pickup_waiting | dropoff_enroute | dropoff_approaching | dropoff_waiting | delivered | cancelled } | null"
+          },
+          {
+            "key": "previous_state",
+            "optional": true,
+            "type": "{ id?: string | null, status: new | received | accepted | in_preparation | awaiting_collection | in_delivery | completed | rejected | cancelled | delivery_failed | pending | pickup_enroute | pickup_approaching | pickup_waiting | dropoff_enroute | dropoff_approaching | dropoff_waiting | delivered | cancelled } | null"
+          }
+        ]
+      },
+      "usageExample": "hubrise({\n    webhookHooks: {\n        customers: {\n            created: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "hubrise.webhooks.customers.updated",
+      "shortPath": "customers.updated",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "resource_type",
+            "optional": false,
+            "type": "customer"
+          },
+          {
+            "key": "event_type",
+            "optional": false,
+            "type": "update"
+          },
+          {
+            "key": "created_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "account_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "location_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "catalog_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "customer_list_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "customer_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "order_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "delivery_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "inventory_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "new_state",
+            "optional": true,
+            "type": "{ id?: string | null, status: new | received | accepted | in_preparation | awaiting_collection | in_delivery | completed | rejected | cancelled | delivery_failed | pending | pickup_enroute | pickup_approaching | pickup_waiting | dropoff_enroute | dropoff_approaching | dropoff_waiting | delivered | cancelled } | null"
+          },
+          {
+            "key": "previous_state",
+            "optional": true,
+            "type": "{ id?: string | null, status: new | received | accepted | in_preparation | awaiting_collection | in_delivery | completed | rejected | cancelled | delivery_failed | pending | pickup_enroute | pickup_approaching | pickup_waiting | dropoff_enroute | dropoff_approaching | dropoff_waiting | delivered | cancelled } | null"
+          }
+        ]
+      },
+      "usageExample": "hubrise({\n    webhookHooks: {\n        customers: {\n            updated: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "hubrise.webhooks.deliveries.created",
+      "shortPath": "deliveries.created",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "resource_type",
+            "optional": false,
+            "type": "delivery"
+          },
+          {
+            "key": "event_type",
+            "optional": false,
+            "type": "create"
+          },
+          {
+            "key": "created_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "account_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "location_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "catalog_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "customer_list_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "customer_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "order_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "delivery_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "inventory_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "new_state",
+            "optional": true,
+            "type": "{ id?: string | null, status: new | received | accepted | in_preparation | awaiting_collection | in_delivery | completed | rejected | cancelled | delivery_failed | pending | pickup_enroute | pickup_approaching | pickup_waiting | dropoff_enroute | dropoff_approaching | dropoff_waiting | delivered | cancelled } | null"
+          },
+          {
+            "key": "previous_state",
+            "optional": true,
+            "type": "{ id?: string | null, status: new | received | accepted | in_preparation | awaiting_collection | in_delivery | completed | rejected | cancelled | delivery_failed | pending | pickup_enroute | pickup_approaching | pickup_waiting | dropoff_enroute | dropoff_approaching | dropoff_waiting | delivered | cancelled } | null"
+          }
+        ]
+      },
+      "usageExample": "hubrise({\n    webhookHooks: {\n        deliveries: {\n            created: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "hubrise.webhooks.deliveries.updated",
+      "shortPath": "deliveries.updated",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "resource_type",
+            "optional": false,
+            "type": "delivery"
+          },
+          {
+            "key": "event_type",
+            "optional": false,
+            "type": "update"
+          },
+          {
+            "key": "created_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "account_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "location_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "catalog_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "customer_list_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "customer_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "order_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "delivery_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "inventory_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "new_state",
+            "optional": true,
+            "type": "{ id?: string | null, status: new | received | accepted | in_preparation | awaiting_collection | in_delivery | completed | rejected | cancelled | delivery_failed | pending | pickup_enroute | pickup_approaching | pickup_waiting | dropoff_enroute | dropoff_approaching | dropoff_waiting | delivered | cancelled } | null"
+          },
+          {
+            "key": "previous_state",
+            "optional": true,
+            "type": "{ id?: string | null, status: new | received | accepted | in_preparation | awaiting_collection | in_delivery | completed | rejected | cancelled | delivery_failed | pending | pickup_enroute | pickup_approaching | pickup_waiting | dropoff_enroute | dropoff_approaching | dropoff_waiting | delivered | cancelled } | null"
+          }
+        ]
+      },
+      "usageExample": "hubrise({\n    webhookHooks: {\n        deliveries: {\n            updated: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "hubrise.webhooks.inventory.patched",
+      "shortPath": "inventory.patched",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "resource_type",
+            "optional": false,
+            "type": "inventory"
+          },
+          {
+            "key": "event_type",
+            "optional": false,
+            "type": "patch"
+          },
+          {
+            "key": "created_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "account_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "location_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "catalog_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "customer_list_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "customer_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "order_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "delivery_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "inventory_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "new_state",
+            "optional": true,
+            "type": "{ id?: string | null, status: new | received | accepted | in_preparation | awaiting_collection | in_delivery | completed | rejected | cancelled | delivery_failed | pending | pickup_enroute | pickup_approaching | pickup_waiting | dropoff_enroute | dropoff_approaching | dropoff_waiting | delivered | cancelled } | null"
+          },
+          {
+            "key": "previous_state",
+            "optional": true,
+            "type": "{ id?: string | null, status: new | received | accepted | in_preparation | awaiting_collection | in_delivery | completed | rejected | cancelled | delivery_failed | pending | pickup_enroute | pickup_approaching | pickup_waiting | dropoff_enroute | dropoff_approaching | dropoff_waiting | delivered | cancelled } | null"
+          }
+        ]
+      },
+      "usageExample": "hubrise({\n    webhookHooks: {\n        inventory: {\n            patched: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "hubrise.webhooks.inventory.updated",
+      "shortPath": "inventory.updated",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "resource_type",
+            "optional": false,
+            "type": "inventory"
+          },
+          {
+            "key": "event_type",
+            "optional": false,
+            "type": "update"
+          },
+          {
+            "key": "created_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "account_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "location_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "catalog_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "customer_list_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "customer_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "order_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "delivery_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "inventory_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "new_state",
+            "optional": true,
+            "type": "{ id?: string | null, status: new | received | accepted | in_preparation | awaiting_collection | in_delivery | completed | rejected | cancelled | delivery_failed | pending | pickup_enroute | pickup_approaching | pickup_waiting | dropoff_enroute | dropoff_approaching | dropoff_waiting | delivered | cancelled } | null"
+          },
+          {
+            "key": "previous_state",
+            "optional": true,
+            "type": "{ id?: string | null, status: new | received | accepted | in_preparation | awaiting_collection | in_delivery | completed | rejected | cancelled | delivery_failed | pending | pickup_enroute | pickup_approaching | pickup_waiting | dropoff_enroute | dropoff_approaching | dropoff_waiting | delivered | cancelled } | null"
+          }
+        ]
+      },
+      "usageExample": "hubrise({\n    webhookHooks: {\n        inventory: {\n            updated: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "hubrise.webhooks.locations.updated",
+      "shortPath": "locations.updated",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "resource_type",
+            "optional": false,
+            "type": "location"
+          },
+          {
+            "key": "event_type",
+            "optional": false,
+            "type": "update"
+          },
+          {
+            "key": "created_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "account_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "location_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "catalog_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "customer_list_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "customer_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "order_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "delivery_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "inventory_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "new_state",
+            "optional": true,
+            "type": "{ id?: string | null, status: new | received | accepted | in_preparation | awaiting_collection | in_delivery | completed | rejected | cancelled | delivery_failed | pending | pickup_enroute | pickup_approaching | pickup_waiting | dropoff_enroute | dropoff_approaching | dropoff_waiting | delivered | cancelled } | null"
+          },
+          {
+            "key": "previous_state",
+            "optional": true,
+            "type": "{ id?: string | null, status: new | received | accepted | in_preparation | awaiting_collection | in_delivery | completed | rejected | cancelled | delivery_failed | pending | pickup_enroute | pickup_approaching | pickup_waiting | dropoff_enroute | dropoff_approaching | dropoff_waiting | delivered | cancelled } | null"
+          }
+        ]
+      },
+      "usageExample": "hubrise({\n    webhookHooks: {\n        locations: {\n            updated: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "hubrise.webhooks.orders.created",
+      "shortPath": "orders.created",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "resource_type",
+            "optional": false,
+            "type": "order"
+          },
+          {
+            "key": "event_type",
+            "optional": false,
+            "type": "create"
+          },
+          {
+            "key": "created_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "account_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "location_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "catalog_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "customer_list_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "customer_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "order_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "delivery_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "inventory_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "new_state",
+            "optional": true,
+            "type": "{ id?: string | null, status: new | received | accepted | in_preparation | awaiting_collection | in_delivery | completed | rejected | cancelled | delivery_failed | pending | pickup_enroute | pickup_approaching | pickup_waiting | dropoff_enroute | dropoff_approaching | dropoff_waiting | delivered | cancelled } | null"
+          },
+          {
+            "key": "previous_state",
+            "optional": true,
+            "type": "{ id?: string | null, status: new | received | accepted | in_preparation | awaiting_collection | in_delivery | completed | rejected | cancelled | delivery_failed | pending | pickup_enroute | pickup_approaching | pickup_waiting | dropoff_enroute | dropoff_approaching | dropoff_waiting | delivered | cancelled } | null"
+          }
+        ]
+      },
+      "usageExample": "hubrise({\n    webhookHooks: {\n        orders: {\n            created: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "hubrise.webhooks.orders.updated",
+      "shortPath": "orders.updated",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "resource_type",
+            "optional": false,
+            "type": "order"
+          },
+          {
+            "key": "event_type",
+            "optional": false,
+            "type": "update"
+          },
+          {
+            "key": "created_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "account_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "location_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "catalog_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "customer_list_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "customer_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "order_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "delivery_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "inventory_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "new_state",
+            "optional": true,
+            "type": "{ id?: string | null, status: new | received | accepted | in_preparation | awaiting_collection | in_delivery | completed | rejected | cancelled | delivery_failed | pending | pickup_enroute | pickup_approaching | pickup_waiting | dropoff_enroute | dropoff_approaching | dropoff_waiting | delivered | cancelled } | null"
+          },
+          {
+            "key": "previous_state",
+            "optional": true,
+            "type": "{ id?: string | null, status: new | received | accepted | in_preparation | awaiting_collection | in_delivery | completed | rejected | cancelled | delivery_failed | pending | pickup_enroute | pickup_approaching | pickup_waiting | dropoff_enroute | dropoff_approaching | dropoff_waiting | delivered | cancelled } | null"
+          }
+        ]
+      },
+      "usageExample": "hubrise({\n    webhookHooks: {\n        orders: {\n            updated: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "hubrise.webhooks.ownDeliveries.created",
+      "shortPath": "ownDeliveries.created",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "resource_type",
+            "optional": false,
+            "type": "own_order_delivery"
+          },
+          {
+            "key": "event_type",
+            "optional": false,
+            "type": "create"
+          },
+          {
+            "key": "created_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "account_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "location_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "catalog_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "customer_list_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "customer_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "order_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "delivery_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "inventory_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "new_state",
+            "optional": true,
+            "type": "{ id?: string | null, status: new | received | accepted | in_preparation | awaiting_collection | in_delivery | completed | rejected | cancelled | delivery_failed | pending | pickup_enroute | pickup_approaching | pickup_waiting | dropoff_enroute | dropoff_approaching | dropoff_waiting | delivered | cancelled } | null"
+          },
+          {
+            "key": "previous_state",
+            "optional": true,
+            "type": "{ id?: string | null, status: new | received | accepted | in_preparation | awaiting_collection | in_delivery | completed | rejected | cancelled | delivery_failed | pending | pickup_enroute | pickup_approaching | pickup_waiting | dropoff_enroute | dropoff_approaching | dropoff_waiting | delivered | cancelled } | null"
+          }
+        ]
+      },
+      "usageExample": "hubrise({\n    webhookHooks: {\n        ownDeliveries: {\n            created: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "hubrise.webhooks.ownDeliveries.updated",
+      "shortPath": "ownDeliveries.updated",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "resource_type",
+            "optional": false,
+            "type": "own_order_delivery"
+          },
+          {
+            "key": "event_type",
+            "optional": false,
+            "type": "update"
+          },
+          {
+            "key": "created_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "account_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "location_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "catalog_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "customer_list_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "customer_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "order_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "delivery_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "inventory_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "new_state",
+            "optional": true,
+            "type": "{ id?: string | null, status: new | received | accepted | in_preparation | awaiting_collection | in_delivery | completed | rejected | cancelled | delivery_failed | pending | pickup_enroute | pickup_approaching | pickup_waiting | dropoff_enroute | dropoff_approaching | dropoff_waiting | delivered | cancelled } | null"
+          },
+          {
+            "key": "previous_state",
+            "optional": true,
+            "type": "{ id?: string | null, status: new | received | accepted | in_preparation | awaiting_collection | in_delivery | completed | rejected | cancelled | delivery_failed | pending | pickup_enroute | pickup_approaching | pickup_waiting | dropoff_enroute | dropoff_approaching | dropoff_waiting | delivered | cancelled } | null"
+          }
+        ]
+      },
+      "usageExample": "hubrise({\n    webhookHooks: {\n        ownDeliveries: {\n            updated: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "hubrise.webhooks.ownOrders.updated",
+      "shortPath": "ownOrders.updated",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "resource_type",
+            "optional": false,
+            "type": "own_order"
+          },
+          {
+            "key": "event_type",
+            "optional": false,
+            "type": "update"
+          },
+          {
+            "key": "created_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "account_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "location_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "catalog_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "customer_list_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "customer_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "order_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "delivery_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "inventory_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "new_state",
+            "optional": true,
+            "type": "{ id?: string | null, status: new | received | accepted | in_preparation | awaiting_collection | in_delivery | completed | rejected | cancelled | delivery_failed | pending | pickup_enroute | pickup_approaching | pickup_waiting | dropoff_enroute | dropoff_approaching | dropoff_waiting | delivered | cancelled } | null"
+          },
+          {
+            "key": "previous_state",
+            "optional": true,
+            "type": "{ id?: string | null, status: new | received | accepted | in_preparation | awaiting_collection | in_delivery | completed | rejected | cancelled | delivery_failed | pending | pickup_enroute | pickup_approaching | pickup_waiting | dropoff_enroute | dropoff_approaching | dropoff_waiting | delivered | cancelled } | null"
+          }
+        ]
+      },
+      "usageExample": "hubrise({\n    webhookHooks: {\n        ownOrders: {\n            updated: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": []
+}
