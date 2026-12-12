@@ -1,0 +1,2132 @@
+{
+  "source": "https://millionphones.com/v1/openapi.json",
+  "fetched": "2026-12-12",
+  "operations": [
+    {
+      "id": "companies.find",
+      "method": "GET",
+      "path": "/company",
+      "tag": "Enrich",
+      "summary": "Company Lookup",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            ],
+            "description": "Company name. Repeat for several (up to 25).",
+            "maxItems": 25,
+            "x-corsair-in": "query"
+          },
+          "domain": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            ],
+            "description": "Company website domain; URLs are fine. Repeat or comma-separate for several (up to 100).",
+            "maxItems": 100,
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "results": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "description": "The name as sent."
+                },
+                "total_matches": {
+                  "type": "number",
+                  "description": "How many companies carry this name; `candidates` shows up to 10."
+                },
+                "candidates": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "name": {
+                        "type": "string"
+                      },
+                      "domain": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "Company website domain — pass it to `company_domains` on `/v1/search/people`. Null when no domain is known."
+                      },
+                      "linkedin_url": {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "industry": {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "employee_count": {
+                        "type": "number",
+                        "nullable": true
+                      },
+                      "city": {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "country": {
+                        "type": "string",
+                        "nullable": true
+                      }
+                    },
+                    "required": [
+                      "name",
+                      "domain",
+                      "linkedin_url",
+                      "industry",
+                      "employee_count",
+                      "city",
+                      "country"
+                    ]
+                  }
+                }
+              },
+              "required": ["name", "total_matches", "candidates"]
+            },
+            "description": "One entry per name sent."
+          },
+          "domain_results": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "domain": {
+                  "type": "string",
+                  "description": "The domain as sent (normalised)."
+                },
+                "matched_via": {
+                  "type": "string",
+                  "nullable": true,
+                  "description": "The parent domain that matched, when the domain itself did not."
+                },
+                "total_matches": {
+                  "type": "number",
+                  "description": "How many companies match this domain; `candidates` shows up to 10."
+                },
+                "candidates": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "name": {
+                        "type": "string"
+                      },
+                      "domain": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "Company website domain — pass it to `company_domains` on `/v1/search/people`. Null when no domain is known."
+                      },
+                      "linkedin_url": {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "industry": {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "employee_count": {
+                        "type": "number",
+                        "nullable": true
+                      },
+                      "city": {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "country": {
+                        "type": "string",
+                        "nullable": true
+                      }
+                    },
+                    "required": [
+                      "name",
+                      "domain",
+                      "linkedin_url",
+                      "industry",
+                      "employee_count",
+                      "city",
+                      "country"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "domain",
+                "matched_via",
+                "total_matches",
+                "candidates"
+              ]
+            },
+            "description": "Present when `domain` was sent: one entry per domain that matched."
+          },
+          "unmatched_domains": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Present when `domain` was sent: domains that did not match a known company."
+          },
+          "credits_charged": {
+            "type": "number",
+            "description": "Credits debited for this call."
+          }
+        },
+        "required": ["results", "credits_charged"]
+      }
+    },
+    {
+      "id": "credits.getBalance",
+      "method": "GET",
+      "path": "/credits",
+      "tag": "Account",
+      "summary": "Credit Balance",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "remaining": {
+            "type": "number",
+            "description": "Credits available to spend right now (granted − used)."
+          },
+          "used": {
+            "type": "number",
+            "description": "Lifetime credits spent on this account."
+          },
+          "plan": {
+            "type": "string",
+            "enum": ["free", "pro"],
+            "description": "Current plan tier. Determines the per-minute rate limit (100/min free; 300/min pro, with email finds counted separately at 450/min and email verifications at 2,500/min)."
+          }
+        },
+        "required": ["remaining", "used", "plan"]
+      }
+    },
+    {
+      "id": "emails.find",
+      "method": "GET",
+      "path": "/email",
+      "tag": "Enrich",
+      "summary": "Find Email",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "social_url": {
+            "type": "string",
+            "description": "Social profile URL or slug (e.g. \"williamhgates\"). Sales Navigator lead URLs and profile-ID URLs are accepted too, exactly as copied — they are case-sensitive.",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["social_url"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "found": {
+            "type": "boolean",
+            "description": "Whether an email was found for this person."
+          },
+          "email": {
+            "type": "string",
+            "description": "The email address, when found."
+          },
+          "status": {
+            "type": "string",
+            "enum": ["verified", "risky", "none"],
+            "description": "Deliverability: verified = mailbox confirmed, will not bounce; risky = could not be confirmed (may bounce — send with care); none = no viable email"
+          },
+          "match_confidence": {
+            "type": "number",
+            "description": "Probability (0–1) that this is the requested person’s address — independent of status, which speaks only to deliverability."
+          },
+          "reason": {
+            "type": "string",
+            "enum": ["invalid_url", "person_not_found", "no_company_domain"],
+            "description": "Why the find was not attempted (found=false without a status)."
+          }
+        },
+        "required": ["found"]
+      }
+    },
+    {
+      "id": "emails.verify",
+      "method": "GET",
+      "path": "/verifyEmail",
+      "tag": "Enrich",
+      "summary": "Email Verification",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "description": "Email address to verify",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["email"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "description": "The address that was verified (normalized to lowercase)."
+          },
+          "result": {
+            "type": "string",
+            "enum": ["valid", "invalid", "catch_all", "unknown"],
+            "description": "valid = mailbox exists, invalid = mailbox or domain rejects mail, catch_all = domain accepts everything, unknown = could not determine"
+          },
+          "credits_charged": {
+            "type": "number",
+            "description": "Credits this call cost: 0.1 for a valid, invalid or catch_all result, 0 for unknown."
+          }
+        },
+        "required": ["email", "result", "credits_charged"]
+      }
+    },
+    {
+      "id": "people.count",
+      "method": "GET",
+      "path": "/search/count",
+      "tag": "Search",
+      "summary": "Search Count",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "industry": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            ],
+            "description": "Industry name. Repeat the param for multiple (OR), e.g. `?industry=Fintech&industry=SaaS`. Partial/fuzzy names resolve when unambiguous. Valid values from `/v1/search/filters`.",
+            "x-corsair-in": "query"
+          },
+          "seniority": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            ],
+            "description": "Seniority level name, e.g. `C-Level`. Repeat the param for multiple (OR). Valid values from `/v1/search/filters`.",
+            "x-corsair-in": "query"
+          },
+          "department": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            ],
+            "description": "Department name, e.g. `Engineering`. Repeat the param for multiple (OR). Valid values from `/v1/search/filters`.",
+            "x-corsair-in": "query"
+          },
+          "country": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            ],
+            "description": "Country name or ISO-3166 alpha-2 code, e.g. `United States` or `US`. Repeat the param for multiple (OR).",
+            "x-corsair-in": "query"
+          },
+          "size": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            ],
+            "description": "Company size bucket label, e.g. `11-50`. Repeat the param for multiple (OR). Valid values from `/v1/search/filters`.",
+            "x-corsair-in": "query"
+          },
+          "company_domains": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            ],
+            "description": "Company website domains to restrict to, e.g. `acme.com`. Repeat the param or comma-separate, up to 100. URLs are accepted (`https://www.acme.com/about` → `acme.com`). A company matches by its website or its email domain. A domain that matches no company is retried one level up and then at its main domain (`eu.careers.acme.com` → `careers.acme.com` → `acme.com`); such matches are listed in `domain_fallbacks`, and domains that match nothing in `unmatched_domains`. When no domain matches, the result is empty (and free).",
+            "maxItems": 100,
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "count": {
+            "type": "number",
+            "description": "Number of matching profiles (position rows). A person with multiple current roles is counted once per role — dedupe by person_id from /search/people for distinct people."
+          },
+          "unmatched_domains": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Present when `company_domains` was sent: domains that did not match a known company."
+          },
+          "domain_fallbacks": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "domain": {
+                  "type": "string",
+                  "description": "The domain as sent (normalised)."
+                },
+                "matched": {
+                  "type": "string",
+                  "description": "The parent domain that matched."
+                }
+              },
+              "required": ["domain", "matched"]
+            },
+            "description": "Present when `company_domains` was sent: domains that matched only through a parent domain, and the parent that matched."
+          }
+        },
+        "required": ["count"]
+      }
+    },
+    {
+      "id": "people.enrich",
+      "method": "GET",
+      "path": "/person",
+      "tag": "Enrich",
+      "summary": "Person Enrichment",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "person_id": {
+            "type": "string",
+            "description": "The `person_id` from an earlier /v1/person or /v1/search/people result. Use it alone.",
+            "x-corsair-in": "query"
+          },
+          "linkedin_url": {
+            "type": "string",
+            "description": "LinkedIn profile URL or slug. Sales Navigator lead URLs and profile-ID URLs are accepted too, exactly as copied — they are case-sensitive.",
+            "x-corsair-in": "query"
+          },
+          "first_name": {
+            "type": "string",
+            "description": "First name (with last_name and a company).",
+            "x-corsair-in": "query"
+          },
+          "last_name": {
+            "type": "string",
+            "description": "Last name (with first_name and a company).",
+            "x-corsair-in": "query"
+          },
+          "company_domain": {
+            "type": "string",
+            "description": "Company website domain, e.g. `gatesfoundation.org`. Matches by website or email domain.",
+            "x-corsair-in": "query"
+          },
+          "company": {
+            "type": "string",
+            "description": "Company name, when you have no domain. Every company with that name is searched.",
+            "x-corsair-in": "query"
+          },
+          "phone": {
+            "type": "boolean",
+            "description": "Return the phone number. Default true.",
+            "x-corsair-in": "query"
+          },
+          "email": {
+            "type": "boolean",
+            "description": "Return the work email. Default true.",
+            "x-corsair-in": "query"
+          },
+          "verified_only": {
+            "type": "boolean",
+            "description": "Phone from the highest-confidence source only: lower coverage. Default false.",
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "person": {
+            "type": "object",
+            "nullable": true,
+            "properties": {
+              "person_id": {
+                "type": "string",
+                "nullable": true,
+                "description": "Opaque stable person identifier (int64 as string) — the same `person_id` /v1/search/people returns. Null only for a person found without a stored profile."
+              },
+              "linkedin_url": {
+                "type": "string",
+                "nullable": true
+              },
+              "first_name": {
+                "type": "string",
+                "nullable": true
+              },
+              "last_name": {
+                "type": "string",
+                "nullable": true
+              },
+              "title": {
+                "type": "string",
+                "nullable": true
+              },
+              "company_name": {
+                "type": "string",
+                "nullable": true
+              },
+              "company_domain": {
+                "type": "string",
+                "nullable": true
+              }
+            },
+            "required": [
+              "person_id",
+              "linkedin_url",
+              "first_name",
+              "last_name",
+              "title",
+              "company_name",
+              "company_domain"
+            ],
+            "description": "The matched person. Null when nobody (or several people) matched."
+          },
+          "phone_numbers": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Present when `phone` was requested for a single match."
+          },
+          "phones": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "number": {
+                  "type": "string",
+                  "description": "The phone number, as in `phone_numbers`."
+                },
+                "dnc": {
+                  "type": "object",
+                  "properties": {
+                    "listed": {
+                      "type": "boolean",
+                      "enum": [true]
+                    },
+                    "registries": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "The registries that list the number. `us-national` = the US National Do Not Call Registry."
+                    }
+                  },
+                  "required": ["listed", "registries"],
+                  "description": "Present only when your team has switched on do-not-call flagging (Team page in the dashboard; off by default) and the number is on a do-not-call registry. A number without this field has NOT been cleared: registries change daily, only some are checked (today: the US National Do Not Call Registry), and a number outside them is never flagged. Use the flag to hold a call back, never its absence to justify one."
+                }
+              },
+              "required": ["number"]
+            },
+            "description": "Present with `phone_numbers`. The same numbers as `phone_numbers`, in the same order, each with a `dnc` object when it is on a do-not-call registry and your team has switched on do-not-call flagging (Team page in the dashboard; off by default). A flag only: listed numbers are still returned and cost the same."
+          },
+          "tier": {
+            "type": "string",
+            "enum": ["verified", "community"]
+          },
+          "phone_status": {
+            "type": "string",
+            "enum": ["consent_required"],
+            "description": "Present only when a number exists for this person but can only be shared once the person has consented. `phone_numbers` is then empty and nothing is charged."
+          },
+          "email": {
+            "type": "string",
+            "nullable": true,
+            "description": "Present when `email` was requested for a single match. Null when none was found."
+          },
+          "email_status": {
+            "type": "string",
+            "enum": [
+              "verified",
+              "risky",
+              "none",
+              "insufficient_credits",
+              "unavailable"
+            ]
+          },
+          "candidates": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "person_id": {
+                  "type": "string",
+                  "nullable": true,
+                  "description": "Opaque stable person identifier (int64 as string) — the same `person_id` /v1/search/people returns. Null only for a person found without a stored profile."
+                },
+                "linkedin_url": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "first_name": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "last_name": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "title": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "company_name": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "company_domain": {
+                  "type": "string",
+                  "nullable": true
+                }
+              },
+              "required": [
+                "person_id",
+                "linkedin_url",
+                "first_name",
+                "last_name",
+                "title",
+                "company_name",
+                "company_domain"
+              ]
+            },
+            "description": "When several people match, or the last name was an initial: up to 5, no phone or email — free (`credits_charged` 0). Call again with the chosen person_id."
+          },
+          "total_matches": {
+            "type": "number",
+            "description": "With `candidates`: how many people matched in all. More than listed → narrow the query."
+          },
+          "reason": {
+            "type": "string",
+            "enum": ["company_not_found", "person_not_found"],
+            "description": "Why nobody matched."
+          },
+          "credits_charged": {
+            "type": "number"
+          }
+        },
+        "required": ["person", "credits_charged"]
+      }
+    },
+    {
+      "id": "people.listFilters",
+      "method": "GET",
+      "path": "/search/filters",
+      "tag": "Search",
+      "summary": "Search Filter Values",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "industries": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "seniorities": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "departments": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "countries": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "iso2": {
+                  "type": "string"
+                }
+              },
+              "required": ["name", "iso2"]
+            }
+          },
+          "size_buckets": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string"
+                },
+                "min_employees": {
+                  "type": "number",
+                  "nullable": true
+                },
+                "max_employees": {
+                  "type": "number",
+                  "nullable": true
+                }
+              },
+              "required": ["label", "min_employees", "max_employees"]
+            }
+          }
+        },
+        "required": [
+          "industries",
+          "seniorities",
+          "departments",
+          "countries",
+          "size_buckets"
+        ]
+      }
+    },
+    {
+      "id": "people.saveSearch",
+      "method": "POST",
+      "path": "/search/save",
+      "tag": "Tables",
+      "summary": "Save Search to Table",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "table": {
+            "type": "string",
+            "description": "Target table NAME. Existing → append; new → created. Omit to auto-create \"MCP_Search_<timestamp>\"."
+          },
+          "industry": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "seniority": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "department": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "country": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "size": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "company_domains": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Company website domains to restrict to (up to 100), same rules as `company_domains` on `/v1/search/people`: matches by website or email domain, a miss retries one level up and then the main domain.",
+            "maxItems": 100
+          },
+          "sort": {
+            "type": "string",
+            "description": "Which profiles to save first when there are more matches than `limit`: `seniority` (with `direction`). Omit for the default order.",
+            "enum": ["seniority"]
+          },
+          "direction": {
+            "type": "string",
+            "description": "`desc` (default, most senior first) or `asc`. Only with `sort`.",
+            "enum": ["asc", "desc"]
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 0,
+            "exclusiveMinimum": true,
+            "description": "Max profiles to save this call (clamped to 10000 and to remaining capacity). Omit to save as many as fit.",
+            "maximum": 10000
+          }
+        }
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "table": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "created": {
+                "type": "boolean",
+                "description": "true if this call created the table, false if it appended to an existing one."
+              }
+            },
+            "required": ["id", "name", "created"],
+            "description": "The resolved (or created) table — pass id to enrich/get it."
+          },
+          "matched_total": {
+            "type": "number",
+            "description": "Total profiles matching the filters."
+          },
+          "added": {
+            "type": "number",
+            "description": "Rows inserted this call."
+          },
+          "skipped_over_cap": {
+            "type": "number",
+            "description": "Matches not added because the table hit 100000 rows."
+          },
+          "credits_charged": {
+            "type": "number",
+            "description": "Credits debited for the profiles saved."
+          },
+          "unmatched_domains": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Present when `company_domains` was sent: domains that did not match a known company."
+          },
+          "domain_fallbacks": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "domain": {
+                  "type": "string"
+                },
+                "matched": {
+                  "type": "string"
+                }
+              },
+              "required": ["domain", "matched"]
+            },
+            "description": "Present when `company_domains` was sent: domains that matched only through a parent domain, and the parent that matched."
+          }
+        },
+        "required": [
+          "table",
+          "matched_total",
+          "added",
+          "skipped_over_cap",
+          "credits_charged"
+        ]
+      }
+    },
+    {
+      "id": "people.search",
+      "method": "GET",
+      "path": "/search/people",
+      "tag": "Search",
+      "summary": "Search People",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "industry": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            ],
+            "description": "Industry name. Repeat the param for multiple (OR), e.g. `?industry=Fintech&industry=SaaS`. Partial/fuzzy names resolve when unambiguous. Valid values from `/v1/search/filters`.",
+            "x-corsair-in": "query"
+          },
+          "seniority": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            ],
+            "description": "Seniority level name, e.g. `C-Level`. Repeat the param for multiple (OR). Valid values from `/v1/search/filters`.",
+            "x-corsair-in": "query"
+          },
+          "department": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            ],
+            "description": "Department name, e.g. `Engineering`. Repeat the param for multiple (OR). Valid values from `/v1/search/filters`.",
+            "x-corsair-in": "query"
+          },
+          "country": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            ],
+            "description": "Country name or ISO-3166 alpha-2 code, e.g. `United States` or `US`. Repeat the param for multiple (OR).",
+            "x-corsair-in": "query"
+          },
+          "size": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            ],
+            "description": "Company size bucket label, e.g. `11-50`. Repeat the param for multiple (OR). Valid values from `/v1/search/filters`.",
+            "x-corsair-in": "query"
+          },
+          "company_domains": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            ],
+            "description": "Company website domains to restrict to, e.g. `acme.com`. Repeat the param or comma-separate, up to 100. URLs are accepted (`https://www.acme.com/about` → `acme.com`). A company matches by its website or its email domain. A domain that matches no company is retried one level up and then at its main domain (`eu.careers.acme.com` → `careers.acme.com` → `acme.com`); such matches are listed in `domain_fallbacks`, and domains that match nothing in `unmatched_domains`. When no domain matches, the result is empty (and free).",
+            "maxItems": 100,
+            "x-corsair-in": "query"
+          },
+          "cursor": {
+            "type": "string",
+            "description": "Opaque pagination cursor from a prior response's `next_cursor`. Omit for the first page.",
+            "x-corsair-in": "query"
+          },
+          "page_size": {
+            "type": "integer",
+            "description": "Results per page (1..100). Default 50.",
+            "minimum": 1,
+            "maximum": 100,
+            "x-corsair-in": "query"
+          },
+          "sort": {
+            "type": "string",
+            "description": "Result order. Supported: `seniority` (Founder, Owner, C-Level, VP, Head, Director, Manager, … with `direction=desc`). Omit for the default order. Use with `company_domains` to get the most senior people at each account first.",
+            "enum": ["seniority"],
+            "x-corsair-in": "query"
+          },
+          "direction": {
+            "type": "string",
+            "description": "`desc` (default, most senior first) or `asc`. Only with `sort`.",
+            "enum": ["asc", "desc"],
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "results": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "person_id": {
+                  "type": "string",
+                  "description": "Opaque stable person identifier (int64 as string). Empty on an anonymous row (free plan)."
+                },
+                "linkedin_slug": {
+                  "type": "string",
+                  "description": "LinkedIn URL slug — pass to `/v1/phone` to unlock the phone number. Empty on an anonymous row (free plan)."
+                },
+                "name": {
+                  "type": "string",
+                  "description": "Best display name (first+last; falls back to slug if name fields are empty). Empty on an anonymous row (free plan)."
+                },
+                "anonymous": {
+                  "type": "boolean",
+                  "enum": [true],
+                  "description": "Present (true) only on an anonymous row: on the free plan a row shows the position (title, company and category fields) but not who holds it — no name, slug or person_id — unless your account already unlocked that person. Paid plans see every row in full."
+                },
+                "title": {
+                  "type": "string",
+                  "nullable": true,
+                  "description": "Current job title from this position row."
+                },
+                "company_name": {
+                  "type": "string",
+                  "nullable": true,
+                  "description": "Employer name for this position. Null when the position does not resolve to a known company."
+                },
+                "industry": {
+                  "type": "string",
+                  "nullable": true,
+                  "description": "Industry name."
+                },
+                "seniority": {
+                  "type": "string",
+                  "nullable": true,
+                  "description": "Seniority level parsed from title (IC, Manager, Director, VP, C-Level, …)."
+                },
+                "department": {
+                  "type": "string",
+                  "nullable": true,
+                  "description": "Functional department parsed from title (Engineering, Sales, Finance, …)."
+                },
+                "country": {
+                  "type": "string",
+                  "nullable": true,
+                  "description": "Country name."
+                },
+                "country_iso2": {
+                  "type": "string",
+                  "nullable": true,
+                  "description": "ISO-3166 alpha-2 country code."
+                },
+                "size": {
+                  "type": "string",
+                  "nullable": true,
+                  "description": "Company size bucket label."
+                }
+              },
+              "required": [
+                "person_id",
+                "linkedin_slug",
+                "name",
+                "title",
+                "company_name",
+                "industry",
+                "seniority",
+                "department",
+                "country",
+                "country_iso2",
+                "size"
+              ]
+            }
+          },
+          "page": {
+            "type": "number"
+          },
+          "page_size": {
+            "type": "number"
+          },
+          "total_results": {
+            "type": "number",
+            "description": "Total matching results (may exceed the hard cap; pagination stops at the cap)."
+          },
+          "total_pages": {
+            "type": "number",
+            "description": "Number of pages reachable given the page_size and hard cap."
+          },
+          "next_cursor": {
+            "type": "string",
+            "nullable": true,
+            "description": "Pass as `cursor` to fetch the next page. Null when the result set is exhausted or the hard cap is reached."
+          },
+          "credits_charged": {
+            "type": "number",
+            "description": "Credits debited from the caller account for this response."
+          },
+          "unmatched_domains": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Present when `company_domains` was sent: domains that did not match a known company."
+          },
+          "domain_fallbacks": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "domain": {
+                  "type": "string",
+                  "description": "The domain as sent (normalised)."
+                },
+                "matched": {
+                  "type": "string",
+                  "description": "The parent domain that matched."
+                }
+              },
+              "required": ["domain", "matched"]
+            },
+            "description": "Present when `company_domains` was sent: domains that matched only through a parent domain, and the parent that matched."
+          }
+        },
+        "required": [
+          "results",
+          "page",
+          "page_size",
+          "total_results",
+          "total_pages",
+          "next_cursor",
+          "credits_charged"
+        ]
+      }
+    },
+    {
+      "id": "phones.find",
+      "method": "GET",
+      "path": "/phone",
+      "tag": "Enrich",
+      "summary": "Phone Lookup",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "social_url": {
+            "type": "string",
+            "description": "Social profile URL or slug (e.g. \"williamhgates\"). Sales Navigator lead URLs and profile-ID URLs are accepted too, exactly as copied — they are case-sensitive. The preferred identifier: when present, the name, `company_domain` and `person_id` parameters are ignored. Required unless you identify the person by name + company domain or by `person_id`.",
+            "x-corsair-in": "query"
+          },
+          "first_name": {
+            "type": "string",
+            "description": "First name (with last_name and company_domain), when you have no profile URL.",
+            "x-corsair-in": "query"
+          },
+          "last_name": {
+            "type": "string",
+            "description": "Last name (with first_name and company_domain).",
+            "x-corsair-in": "query"
+          },
+          "company_domain": {
+            "type": "string",
+            "description": "Company website domain, e.g. `gatesfoundation.org`. Matches by website or email domain.",
+            "x-corsair-in": "query"
+          },
+          "person_id": {
+            "type": "string",
+            "description": "The `person_id` of a candidate from an earlier answer, or from /v1/person or /v1/search/people. Use it alone.",
+            "x-corsair-in": "query"
+          },
+          "verifiedOnly": {
+            "type": "boolean",
+            "description": "If \"true\", only return highest-confidence phones. If omitted or \"false\" (default), includes community-tier data.",
+            "x-corsair-in": "query"
+          },
+          "existing_phone": {
+            "type": "string",
+            "description": "A phone number you already hold for this profile and want to improve on. Compared digit-for-digit, any formatting; at least 7 digits. The lookup looks for a different number, adds `existing_phone_status` to the response, and excludes this number from `phone_numbers`. Free unless a different number is returned.",
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "phone_numbers": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Array of phone numbers in E.164 format"
+          },
+          "phones": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "number": {
+                  "type": "string",
+                  "description": "The phone number, as in `phone_numbers`."
+                },
+                "dnc": {
+                  "type": "object",
+                  "properties": {
+                    "listed": {
+                      "type": "boolean",
+                      "enum": [true]
+                    },
+                    "registries": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "The registries that list the number. `us-national` = the US National Do Not Call Registry."
+                    }
+                  },
+                  "required": ["listed", "registries"],
+                  "description": "Present only when your team has switched on do-not-call flagging (Team page in the dashboard; off by default) and the number is on a do-not-call registry. A number without this field has NOT been cleared: registries change daily, only some are checked (today: the US National Do Not Call Registry), and a number outside them is never flagged. Use the flag to hold a call back, never its absence to justify one."
+                }
+              },
+              "required": ["number"]
+            },
+            "description": "The same numbers as `phone_numbers`, in the same order, each with a `dnc` object when it is on a do-not-call registry and your team has switched on do-not-call flagging (Team page in the dashboard; off by default). A flag only: listed numbers are still returned and cost the same."
+          },
+          "tier": {
+            "type": "string",
+            "enum": ["verified", "community"],
+            "description": "Data tier that served this result. Only present when phone_numbers is non-empty. \"verified\" = highest-confidence source. \"community\" = all other sources."
+          },
+          "phone_status": {
+            "type": "string",
+            "enum": ["consent_required"],
+            "description": "Present only when a number exists for this person but can only be shared once the person has consented. `phone_numbers` is then empty and nothing is charged."
+          },
+          "existing_phone_status": {
+            "type": "string",
+            "enum": ["confirmed", "alternative", "not_found"],
+            "description": "Only when `existing_phone` was supplied. \"alternative\" = a different number was found, returned in `phone_numbers` (charged as a normal lookup). \"confirmed\" = the number you supplied held up and nothing different appeared (no charge, `phone_numbers` empty). \"not_found\" = nothing was found either way (no charge)."
+          },
+          "person": {
+            "type": "object",
+            "nullable": true,
+            "properties": {
+              "person_id": {
+                "type": "string",
+                "nullable": true,
+                "description": "Opaque stable person identifier (int64 as string) — the same `person_id` /v1/search/people returns. Null only for a person found without a stored profile."
+              },
+              "linkedin_url": {
+                "type": "string",
+                "nullable": true
+              },
+              "first_name": {
+                "type": "string",
+                "nullable": true
+              },
+              "last_name": {
+                "type": "string",
+                "nullable": true
+              },
+              "title": {
+                "type": "string",
+                "nullable": true
+              },
+              "company_name": {
+                "type": "string",
+                "nullable": true
+              },
+              "company_domain": {
+                "type": "string",
+                "nullable": true
+              }
+            },
+            "required": [
+              "person_id",
+              "linkedin_url",
+              "first_name",
+              "last_name",
+              "title",
+              "company_name",
+              "company_domain"
+            ],
+            "description": "Only when the person was identified by name + company domain or `person_id`: who was matched. Null when nobody (or several people) matched."
+          },
+          "candidates": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "person_id": {
+                  "type": "string",
+                  "nullable": true,
+                  "description": "Opaque stable person identifier (int64 as string) — the same `person_id` /v1/search/people returns. Null only for a person found without a stored profile."
+                },
+                "linkedin_url": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "first_name": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "last_name": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "title": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "company_name": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "company_domain": {
+                  "type": "string",
+                  "nullable": true
+                }
+              },
+              "required": [
+                "person_id",
+                "linkedin_url",
+                "first_name",
+                "last_name",
+                "title",
+                "company_name",
+                "company_domain"
+              ]
+            },
+            "description": "When several people match the name, or the last name was an initial: up to 5, no phone — free. Call again with the chosen `person_id`."
+          },
+          "total_matches": {
+            "type": "number",
+            "description": "With `candidates`: how many people matched in all. More than listed → narrow the query."
+          },
+          "reason": {
+            "type": "string",
+            "enum": ["company_not_found", "person_not_found"],
+            "description": "Why nobody matched the name."
+          },
+          "credits_charged": {
+            "type": "number",
+            "description": "Only when the person was identified by name + company domain or `person_id`: credits this call cost."
+          }
+        },
+        "required": ["phone_numbers", "phones"]
+      }
+    },
+    {
+      "id": "phones.submitFeedback",
+      "method": "POST",
+      "path": "/feedback/phone",
+      "tag": "Feedback",
+      "summary": "Phone Number Feedback",
+      "request": "json",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "social_url": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500,
+            "description": "Social profile URL or slug (e.g. \"williamhgates\"). Sales Navigator lead URLs and profile-ID URLs are accepted too, exactly as copied — they are case-sensitive. Required unless `person_id` is sent."
+          },
+          "person_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 32,
+            "description": "The `person_id` of the person, from /v1/person, /v1/phone or /v1/search/people. Required unless `social_url` is sent."
+          },
+          "phone_number": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "description": "The number the feedback is about, in any formatting; at least 7 digits."
+          },
+          "feedback": {
+            "type": "string",
+            "enum": [
+              "good",
+              "wrong_person",
+              "same_name_different_person",
+              "family",
+              "disconnected"
+            ],
+            "description": "Positive: \"good\" = the number reaches this person. Negative: \"wrong_person\" = it reaches someone else, \"same_name_different_person\" = it reaches someone with the same name who is not this person, \"family\" = it reaches a relative of this person, \"disconnected\" = it does not connect."
+          }
+        },
+        "required": ["phone_number", "feedback"]
+      }
+    },
+    {
+      "id": "phones.verify",
+      "method": "GET",
+      "path": "/verifyPhone",
+      "tag": "Enrich",
+      "summary": "Phone Verification",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "social_url": {
+            "type": "string",
+            "description": "Social profile URL or slug (e.g. \"williamhgates\"). Sales Navigator lead URLs and profile-ID URLs are accepted too, exactly as copied — they are case-sensitive.",
+            "x-corsair-in": "query"
+          },
+          "phone_number": {
+            "type": "string",
+            "description": "Phone number to verify (e.g. \"+1-555-123-4567\")",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["social_url", "phone_number"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": ["verified", "invalid", "unknown"],
+            "description": "verified = valid phone data exists, invalid = phone data known to be incorrect, unknown = no data available"
+          },
+          "person": {
+            "type": "object",
+            "nullable": true,
+            "properties": {
+              "first_name": {
+                "type": "string",
+                "nullable": true
+              },
+              "last_name": {
+                "type": "string",
+                "nullable": true
+              },
+              "company_name": {
+                "type": "string",
+                "nullable": true
+              },
+              "title": {
+                "type": "string",
+                "nullable": true
+              },
+              "linkedin_slug": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "first_name",
+              "last_name",
+              "company_name",
+              "title",
+              "linkedin_slug"
+            ],
+            "description": "Basic person info. Null when status is unknown."
+          }
+        },
+        "required": ["status", "person"]
+      }
+    },
+    {
+      "id": "tables.addRows",
+      "method": "POST",
+      "path": "/tables/{id}/rows",
+      "tag": "Tables",
+      "summary": "Add Rows",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "x-corsair-in": "path"
+          },
+          "social_urls": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "description": "LinkedIn profile URLs or slugs. Sales Navigator lead URLs and profile-ID URLs are accepted too, exactly as copied — they are case-sensitive.",
+            "maxItems": 2500
+          }
+        },
+        "required": ["id", "social_urls"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "added": {
+            "type": "number",
+            "description": "Rows inserted."
+          },
+          "skipped_over_cap": {
+            "type": "number",
+            "description": "Slugs dropped because the table hit 100000 rows."
+          },
+          "skipped_unparseable": {
+            "type": "number",
+            "description": "Inputs that did not yield a LinkedIn slug."
+          },
+          "row_count": {
+            "type": "number",
+            "description": "Total rows after the add."
+          }
+        },
+        "required": [
+          "added",
+          "skipped_over_cap",
+          "skipped_unparseable",
+          "row_count"
+        ]
+      }
+    },
+    {
+      "id": "tables.create",
+      "method": "POST",
+      "path": "/tables",
+      "tag": "Tables",
+      "summary": "Create Table",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": ["name"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "table": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "row_count": {
+                "type": "number",
+                "description": "Rows currently in the table (max 100000)."
+              },
+              "enriched_count": {
+                "type": "number",
+                "description": "Rows that already have a phone number."
+              },
+              "active_job": {
+                "type": "object",
+                "nullable": true,
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "status": {
+                    "type": "string",
+                    "description": "queued · running · paused · done · failed · cancelled"
+                  },
+                  "total_rows": {
+                    "type": "number",
+                    "description": "Rows the job will attempt (snapshotted at start)."
+                  },
+                  "processed_rows": {
+                    "type": "number"
+                  },
+                  "unlocked_rows": {
+                    "type": "number",
+                    "description": "Rows for which a phone was found + unlocked."
+                  },
+                  "not_found_rows": {
+                    "type": "number"
+                  },
+                  "failed_rows": {
+                    "type": "number"
+                  },
+                  "pause_reason": {
+                    "type": "string",
+                    "nullable": true,
+                    "description": "Why a paused job stopped, e.g. \"insufficient_credits\". Null unless paused."
+                  }
+                },
+                "required": [
+                  "id",
+                  "status",
+                  "total_rows",
+                  "processed_rows",
+                  "unlocked_rows",
+                  "not_found_rows",
+                  "failed_rows",
+                  "pause_reason"
+                ],
+                "description": "In-flight (or most recent, on `get`) enrichment job, or null."
+              },
+              "created_at": {
+                "type": "string"
+              },
+              "updated_at": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "row_count",
+              "enriched_count",
+              "active_job",
+              "created_at",
+              "updated_at"
+            ]
+          }
+        },
+        "required": ["table"]
+      }
+    },
+    {
+      "id": "tables.delete",
+      "method": "DELETE",
+      "path": "/tables/{id}",
+      "tag": "Tables",
+      "summary": "Delete Table",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "deleted": {
+            "type": "boolean",
+            "enum": [true]
+          },
+          "table": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": ["id", "name"]
+          },
+          "rows_deleted": {
+            "type": "number",
+            "description": "Rows removed along with the table."
+          }
+        },
+        "required": ["deleted", "table", "rows_deleted"]
+      }
+    },
+    {
+      "id": "tables.deleteByName",
+      "method": "DELETE",
+      "path": "/tables",
+      "tag": "Tables",
+      "summary": "Delete Table by Name",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Exact table name (must be unique within your account).",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["name"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "deleted": {
+            "type": "boolean",
+            "enum": [true]
+          },
+          "table": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": ["id", "name"]
+          },
+          "rows_deleted": {
+            "type": "number",
+            "description": "Rows removed along with the table."
+          }
+        },
+        "required": ["deleted", "table", "rows_deleted"]
+      }
+    },
+    {
+      "id": "tables.get",
+      "method": "GET",
+      "path": "/tables/{id}",
+      "tag": "Tables",
+      "summary": "Get Table",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "x-corsair-in": "path"
+          },
+          "cursor": {
+            "type": "string",
+            "description": "Pass the previous response's `next_cursor`. Omit for the first page.",
+            "x-corsair-in": "query"
+          },
+          "page_size": {
+            "type": "integer",
+            "description": "Rows per page (1..100). Default 50.",
+            "minimum": 1,
+            "maximum": 100,
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "table": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "row_count": {
+                "type": "number",
+                "description": "Rows currently in the table (max 100000)."
+              },
+              "enriched_count": {
+                "type": "number",
+                "description": "Rows that already have a phone number."
+              },
+              "active_job": {
+                "type": "object",
+                "nullable": true,
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "status": {
+                    "type": "string",
+                    "description": "queued · running · paused · done · failed · cancelled"
+                  },
+                  "total_rows": {
+                    "type": "number",
+                    "description": "Rows the job will attempt (snapshotted at start)."
+                  },
+                  "processed_rows": {
+                    "type": "number"
+                  },
+                  "unlocked_rows": {
+                    "type": "number",
+                    "description": "Rows for which a phone was found + unlocked."
+                  },
+                  "not_found_rows": {
+                    "type": "number"
+                  },
+                  "failed_rows": {
+                    "type": "number"
+                  },
+                  "pause_reason": {
+                    "type": "string",
+                    "nullable": true,
+                    "description": "Why a paused job stopped, e.g. \"insufficient_credits\". Null unless paused."
+                  }
+                },
+                "required": [
+                  "id",
+                  "status",
+                  "total_rows",
+                  "processed_rows",
+                  "unlocked_rows",
+                  "not_found_rows",
+                  "failed_rows",
+                  "pause_reason"
+                ],
+                "description": "In-flight (or most recent, on `get`) enrichment job, or null."
+              },
+              "created_at": {
+                "type": "string"
+              },
+              "updated_at": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "row_count",
+              "enriched_count",
+              "active_job",
+              "created_at",
+              "updated_at"
+            ]
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "linkedin_slug": {
+                  "type": "string",
+                  "nullable": true,
+                  "description": "LinkedIn slug — pass to `/v1/phone` to unlock individually."
+                },
+                "name": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "company_name": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "phone_numbers": {
+                  "type": "array",
+                  "nullable": true,
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "E.164 numbers once enriched; null until then."
+                },
+                "phones": {
+                  "type": "array",
+                  "nullable": true,
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "number": {
+                        "type": "string",
+                        "description": "The phone number, as in `phone_numbers`."
+                      },
+                      "dnc": {
+                        "type": "object",
+                        "properties": {
+                          "listed": {
+                            "type": "boolean",
+                            "enum": [true]
+                          },
+                          "registries": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "The registries that list the number. `us-national` = the US National Do Not Call Registry."
+                          }
+                        },
+                        "required": ["listed", "registries"],
+                        "description": "Present only when your team has switched on do-not-call flagging (Team page in the dashboard; off by default) and the number is on a do-not-call registry. A number without this field has NOT been cleared: registries change daily, only some are checked (today: the US National Do Not Call Registry), and a number outside them is never flagged. Use the flag to hold a call back, never its absence to justify one."
+                      }
+                    },
+                    "required": ["number"]
+                  },
+                  "description": "Null until the row is enriched. The same numbers as `phone_numbers`, in the same order, each with a `dnc` object when it is on a do-not-call registry and your team has switched on do-not-call flagging (Team page in the dashboard; off by default). A flag only: listed numbers are still returned and cost the same."
+                },
+                "tier": {
+                  "type": "string",
+                  "nullable": true,
+                  "enum": ["verified", "community", null],
+                  "description": "Coverage tier of the enriched phone. Null until the row is enriched."
+                }
+              },
+              "required": [
+                "linkedin_slug",
+                "name",
+                "company_name",
+                "phone_numbers",
+                "phones",
+                "tier"
+              ]
+            }
+          },
+          "next_cursor": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": ["table", "rows", "next_cursor"]
+      }
+    },
+    {
+      "id": "tables.list",
+      "method": "GET",
+      "path": "/tables",
+      "tag": "Tables",
+      "summary": "List Tables",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "tables": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "row_count": {
+                  "type": "number",
+                  "description": "Rows currently in the table (max 100000)."
+                },
+                "enriched_count": {
+                  "type": "number",
+                  "description": "Rows that already have a phone number."
+                },
+                "active_job": {
+                  "type": "object",
+                  "nullable": true,
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string",
+                      "description": "queued · running · paused · done · failed · cancelled"
+                    },
+                    "total_rows": {
+                      "type": "number",
+                      "description": "Rows the job will attempt (snapshotted at start)."
+                    },
+                    "processed_rows": {
+                      "type": "number"
+                    },
+                    "unlocked_rows": {
+                      "type": "number",
+                      "description": "Rows for which a phone was found + unlocked."
+                    },
+                    "not_found_rows": {
+                      "type": "number"
+                    },
+                    "failed_rows": {
+                      "type": "number"
+                    },
+                    "pause_reason": {
+                      "type": "string",
+                      "nullable": true,
+                      "description": "Why a paused job stopped, e.g. \"insufficient_credits\". Null unless paused."
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "status",
+                    "total_rows",
+                    "processed_rows",
+                    "unlocked_rows",
+                    "not_found_rows",
+                    "failed_rows",
+                    "pause_reason"
+                  ],
+                  "description": "In-flight (or most recent, on `get`) enrichment job, or null."
+                },
+                "created_at": {
+                  "type": "string"
+                },
+                "updated_at": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "row_count",
+                "enriched_count",
+                "active_job",
+                "created_at",
+                "updated_at"
+              ]
+            }
+          }
+        },
+        "required": ["tables"]
+      }
+    },
+    {
+      "id": "tables.startEnrichment",
+      "method": "POST",
+      "path": "/tables/{id}/enrich",
+      "tag": "Tables",
+      "summary": "Enrich Table",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "job": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string",
+                "description": "queued · running · paused · done · failed · cancelled"
+              },
+              "total_rows": {
+                "type": "number",
+                "description": "Rows the job will attempt (snapshotted at start)."
+              },
+              "processed_rows": {
+                "type": "number"
+              },
+              "unlocked_rows": {
+                "type": "number",
+                "description": "Rows for which a phone was found + unlocked."
+              },
+              "not_found_rows": {
+                "type": "number"
+              },
+              "failed_rows": {
+                "type": "number"
+              },
+              "pause_reason": {
+                "type": "string",
+                "nullable": true,
+                "description": "Why a paused job stopped, e.g. \"insufficient_credits\". Null unless paused."
+              }
+            },
+            "required": [
+              "id",
+              "status",
+              "total_rows",
+              "processed_rows",
+              "unlocked_rows",
+              "not_found_rows",
+              "failed_rows",
+              "pause_reason"
+            ]
+          }
+        },
+        "required": ["job"]
+      }
+    }
+  ],
+  "definitions": {}
+}
