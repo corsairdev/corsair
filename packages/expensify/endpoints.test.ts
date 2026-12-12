@@ -306,3 +306,32 @@ it('requires the manager and stable employee ID before sending a provisioning jo
 	).rejects.toThrow(/Invalid input/);
 	expect(mock).not.toHaveBeenCalled();
 });
+
+it('refuses an empty body on a read or a report export instead of a bare receipt', async () => {
+	answer('', 200);
+	await expect(
+		expensifyEndpointsNested.policies.list(ctx(), {}),
+	).rejects.toThrow('returned an empty response');
+	answer('null', 200);
+	await expect(
+		expensifyEndpointsNested.policies.list(ctx(), {}),
+	).rejects.toThrow('returned an empty response');
+	answer('', 200, 'text/plain');
+	await expect(
+		expensifyEndpointsNested.exports.createReport(ctx(), {
+			template: '<#list reports as r>${r.reportID}</#list>',
+			inputSettings: { filters: { reportIDList: 'R123456' } },
+			outputSettings: { fileExtension: 'csv' },
+		}),
+	).rejects.toThrow('returned no file name');
+	answer({ policyList: [] });
+	await expect(
+		expensifyEndpointsNested.policies.list(ctx(), {}),
+	).resolves.toEqual({ policyList: [] });
+	answer('', 200);
+	await expect(
+		expensifyEndpointsNested.policies.create(ctx(), {
+			inputSettings: { policyName: 'Example Policy' },
+		}),
+	).resolves.toEqual({ ok: true, status: 200 });
+});

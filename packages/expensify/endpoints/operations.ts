@@ -125,6 +125,18 @@ export function createExpensifyOperation<Id extends ExpensifyOperationId>(
 			body: valid,
 		};
 		const answer = await makeExpensifyRequest(ctx, id, request);
+		// A read or a report export with no body has no result to give back: a
+		// bare receipt would look like an empty policy list or a lost file name.
+		if (answer.body === undefined || answer.body === null) {
+			if (isExpensifyRead(id))
+				throw new Error(
+					`Expensify ${id} returned an empty response, so there is no result to return.`,
+				);
+			if (id === 'exports.createReport')
+				throw new Error(
+					'Expensify exports.createReport returned no file name. The export may already have run: check Expensify before running it again.',
+				);
+		}
 		const schema = getExpensifyOutputSchema(id);
 		const receipt = { ok: true as const, status: answer.status };
 		let parsedOutput = schema.safeParse(answer.body ?? receipt);
