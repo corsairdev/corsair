@@ -1,14 +1,12 @@
 import { AuthMissingError } from 'corsair/core';
 import { ApiError } from 'corsair/http';
-import type {
-	FormstackDocumentsContext,
-	FormstackDocumentsPluginOptions,
-} from './index';
 
 const ORIGIN = 'https://www.webmerge.me';
 
 const MAX_RATE_LIMIT_WAIT_MS = 60_000;
 export const MAX_RESPONSE_BYTES = 25 * 1024 * 1024;
+export const RESPONSE_LIMIT_MESSAGE =
+	'Formstack Documents response exceeds the 25 MiB limit';
 const MAX_ERROR_TEXT = 16 * 1024;
 const REDACTED = '[REDACTED]';
 const SECRET_FIELD =
@@ -66,20 +64,6 @@ export async function storedValue(
 			return undefined;
 		throw error;
 	}
-}
-
-export async function apiSecretFor(ctx: {
-	tenantId?: string;
-	keys?: Pick<NonNullable<FormstackDocumentsContext['keys']>, 'get_api_secret'>;
-	options: FormstackDocumentsPluginOptions;
-}) {
-	const stored = await storedValue(() => ctx.keys?.get_api_secret?.());
-	return (
-		stored ||
-		((ctx.tenantId ?? 'default') === 'default'
-			? ctx.options.apiSecret
-			: undefined)
-	);
 }
 
 type Query = Record<string, string | number | boolean | undefined>;
@@ -233,9 +217,7 @@ export async function responseBytes(response: Response): Promise<Uint8Array> {
 			size += value.byteLength;
 			if (size > MAX_RESPONSE_BYTES) {
 				await reader.cancel().catch(() => undefined);
-				throw new Error(
-					'Formstack Documents response exceeds the 25 MiB limit',
-				);
+				throw new Error(RESPONSE_LIMIT_MESSAGE);
 			}
 			parts.push(value);
 		}

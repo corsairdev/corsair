@@ -2,8 +2,8 @@ import type { CorsairEndpoint } from 'corsair/core';
 import { FileOutputSchema, toFileOutput } from 'corsair/http';
 import { z } from 'zod';
 import {
-	apiSecretFor,
 	MAX_RESPONSE_BYTES,
+	RESPONSE_LIMIT_MESSAGE,
 	responseBytes,
 	scrubOutput,
 	send,
@@ -14,6 +14,7 @@ const acknowledgement = z.object({
 	ok: z.literal(true),
 	status: z.number(),
 	responseVerified: z.literal(false).optional(),
+	responseError: z.literal(RESPONSE_LIMIT_MESSAGE).optional(),
 	response: z.unknown().optional(),
 });
 type Request = Parameters<typeof send>[1];
@@ -95,9 +96,9 @@ function operation<Input extends z.ZodType, Output extends z.ZodType>(
 			throw new Error(
 				`Invalid Formstack Documents input for ${id}. ${issueSummary(valid.error)}`,
 			);
-		const secret = await apiSecretFor(ctx);
 		const request = wire(valid.data);
-		const credentials = { key: ctx.key, secret: secret ?? '' };
+		const [key = '', ...secret] = ctx.key.split('\n');
+		const credentials = { key, secret: secret.join('\n') };
 		let mergeKey: string | undefined;
 		if (request.merge) {
 			const { collection, id: mergeId } = request.merge;
@@ -129,13 +130,14 @@ function operation<Input extends z.ZodType, Output extends z.ZodType>(
 			`${credentials.key}:${credentials.secret}`,
 		).toString('base64');
 		const secrets = [
-			ctx.key,
+			credentials.key,
 			credentials.secret,
 			authorization,
 			...(mergeKey ? [mergeKey] : []),
 		];
 		let data: unknown;
 		let readable = true;
+		let responseTooLarge = false;
 		try {
 			const file =
 				request.file && !response.headers.get('Content-Type')?.includes('json');
@@ -152,13 +154,12 @@ function operation<Input extends z.ZodType, Output extends z.ZodType>(
 			}
 			if (!file) data = removeMergeCredentials(data);
 		} catch (error) {
+			responseTooLarge =
+				error instanceof Error && error.message === RESPONSE_LIMIT_MESSAGE;
 			if (riskLevel === 'read') {
-				const reason =
-					error instanceof Error &&
-					error.message ===
-						'Formstack Documents response exceeds the 25 MiB limit'
-						? error.message
-						: 'The Formstack Documents response could not be decoded';
+				const reason = responseTooLarge
+					? RESPONSE_LIMIT_MESSAGE
+					: 'The Formstack Documents response could not be decoded';
 				throw new Error(reason);
 			}
 			readable = false;
@@ -177,6 +178,7 @@ function operation<Input extends z.ZodType, Output extends z.ZodType>(
 			result = {
 				...accepted,
 				responseVerified: false,
+				...(responseTooLarge ? { responseError: RESPONSE_LIMIT_MESSAGE } : {}),
 				...(data === undefined
 					? {}
 					: { response: scrubOutput(data, secrets, true) }),

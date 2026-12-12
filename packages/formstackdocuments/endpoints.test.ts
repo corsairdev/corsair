@@ -98,7 +98,7 @@ describe('Formstack Documents HTTP API', () => {
 				} as unknown as KeyContext,
 				'endpoint',
 			),
-		).resolves.toBe(key);
+		).resolves.toBe(`${key}\n${apiSecret}`);
 		await expect(
 			build(
 				{
@@ -107,7 +107,7 @@ describe('Formstack Documents HTTP API', () => {
 				} as unknown as KeyContext,
 				'endpoint',
 			),
-		).resolves.toBe('saved-key');
+		).resolves.toBe(`saved-key\n${apiSecret}`);
 		await expect(
 			build(
 				{
@@ -122,9 +122,9 @@ describe('Formstack Documents HTTP API', () => {
 			.mockImplementation(async () => Response.json([]));
 		const context = {
 			tenantId: 'default',
-			key,
+			key: `${key}\nsaved-secret`,
 			options: { key, apiSecret },
-			keys: { get_api_secret: async () => 'saved-secret' },
+			keys: { get_api_secret: async () => '' },
 		};
 		const list = factory.endpoints?.documents.list;
 		if (!list) throw new Error('Missing list endpoint');
@@ -133,13 +133,13 @@ describe('Formstack Documents HTTP API', () => {
 		expect(
 			new Headers(fetcher.mock.lastCall?.[1]?.headers).get('Authorization'),
 		).toBe('Basic ' + Buffer.from(`${key}:saved-secret`).toString('base64'));
-		context.keys.get_api_secret = async () => '';
+		context.key = `${key}\n${apiSecret}`;
 		await list(context as unknown as Context, {});
 		expect(
 			new Headers(fetcher.mock.lastCall?.[1]?.headers).get('Authorization'),
 		).toBe(authorization);
 		await expect(
-			list({ ...context, tenantId: 'named' } as unknown as Context, {}),
+			list({ ...context, key: 'incomplete' } as unknown as Context, {}),
 		).rejects.toThrow();
 		expect(fetcher).toHaveBeenCalledTimes(2);
 	});
@@ -222,6 +222,11 @@ it('distinguishes an empty tool response from a file and returns inline content 
 		.mockResolvedValueOnce(new Response(null, { status: 204 }))
 		.mockResolvedValueOnce(
 			new Response(bytes, { headers: { 'Content-Type': 'application/pdf' } }),
+		)
+		.mockResolvedValueOnce(
+			new Response(new Uint8Array(25 * 1024 * 1024 + 1), {
+				headers: { 'Content-Type': 'application/pdf' },
+			}),
 		);
 	await expect(api.tools.compressPdf(fixture)).resolves.toEqual({
 		ok: true,
@@ -231,5 +236,11 @@ it('distinguishes an empty tool response from a file and returns inline content 
 	await expect(api.tools.compressPdf(fixture)).resolves.toMatchObject({
 		contentBase64: bytes.toString('base64'),
 		byteLength: bytes.length,
+	});
+	await expect(api.tools.compressPdf(fixture)).resolves.toEqual({
+		ok: true,
+		status: 200,
+		responseVerified: false,
+		responseError: 'Formstack Documents response exceeds the 25 MiB limit',
 	});
 });
