@@ -1,0 +1,526 @@
+{
+  "id": "agiloft",
+  "displayName": "Agiloft",
+  "description": "Manage Agiloft CLM records, table metadata, saved searches, locks and authenticated webhooks.",
+  "npmPackageName": "@corsair-dev/agiloft",
+  "authTypes": ["api_key"],
+  "defaultAuthType": "api_key",
+  "counts": {
+    "api": 16,
+    "webhooks": 1,
+    "db": 0
+  },
+  "category": "other",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": [
+        "api_key",
+        "webhook_signature",
+        "client_id",
+        "client_secret",
+        "host",
+        "knowledgebase"
+      ]
+    }
+  ],
+  "api": [
+    {
+      "path": "agiloft.api.actions.run",
+      "shortPath": "actions.run",
+      "description": "Run an action button asynchronously. It can trigger configured workflows and returns a callback ID for jobs.get.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "table",
+            "optional": false,
+            "type": "string",
+            "description": "Case-sensitive logical table name from tables.list."
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { success?: boolean | null, message?: string | null, result?: any | null }"
+      }
+    },
+    {
+      "path": "agiloft.api.attachments.list",
+      "shortPath": "attachments.list",
+      "description": "List attachment filenames, byte sizes and field positions for a record.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "table",
+            "optional": false,
+            "type": "string",
+            "description": "Case-sensitive logical table name from tables.list."
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "field",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { success?: boolean | null, message?: string | null, result?: { fileName?: string | null, size?: number | null, filePosition?: number | null }[] | null }"
+      }
+    },
+    {
+      "path": "agiloft.api.jobs.get",
+      "shortPath": "jobs.get",
+      "description": "Read the status of an asynchronous action by its callback ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "table",
+            "optional": false,
+            "type": "string",
+            "description": "Case-sensitive logical table name from tables.list."
+          },
+          {
+            "key": "callbackId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { ok?: boolean | null, status?: number | null, state?: string | null }"
+      }
+    },
+    {
+      "path": "agiloft.api.locks.acquire",
+      "shortPath": "locks.acquire",
+      "description": "Lock a record to prevent other users from editing it.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "table",
+            "optional": false,
+            "type": "string",
+            "description": "Case-sensitive logical table name from tables.list."
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { id?: number | string | null, table_id?: number | string | null, locked_by?: string | null, lock_status?: string | null, lock_expires_in_minutes?: number | null }"
+      }
+    },
+    {
+      "path": "agiloft.api.locks.get",
+      "shortPath": "locks.get",
+      "description": "Read the lock status of a record.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "table",
+            "optional": false,
+            "type": "string",
+            "description": "Case-sensitive logical table name from tables.list."
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { id?: number | string | null, table_id?: number | string | null, locked_by?: string | null, lock_status?: string | null, lock_expires_in_minutes?: number | null }"
+      }
+    },
+    {
+      "path": "agiloft.api.locks.release",
+      "shortPath": "locks.release",
+      "description": "Release the current user’s lock on a record.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "table",
+            "optional": false,
+            "type": "string",
+            "description": "Case-sensitive logical table name from tables.list."
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { id?: number | string | null, table_id?: number | string | null, locked_by?: string | null, lock_status?: string | null, lock_expires_in_minutes?: number | null }"
+      }
+    },
+    {
+      "path": "agiloft.api.records.create",
+      "shortPath": "records.create",
+      "description": "Create one record using the logical field names defined on the table. Record rules can run.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "table",
+            "optional": false,
+            "type": "string",
+            "description": "Case-sensitive logical table name from tables.list."
+          },
+          {
+            "key": "fields",
+            "optional": false,
+            "type": "Record<string, string | number | boolean | (string | number | boolean)[]>",
+            "description": "Map logical field names to values. Repeated values are sent in the order supplied."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { success?: boolean | null, message?: string | null, result?: any | null }"
+      }
+    },
+    {
+      "path": "agiloft.api.records.delete",
+      "shortPath": "records.delete",
+      "description": "Permanently delete the supplied records. The deletion rule determines how dependent records are handled.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "table",
+            "optional": false,
+            "type": "string",
+            "description": "Case-sensitive logical table name from tables.list."
+          },
+          {
+            "key": "ids",
+            "optional": false,
+            "type": "(number | string)[]"
+          },
+          {
+            "key": "deleteRule",
+            "optional": false,
+            "type": "ERROR_IF_DEPENDANTS | APPLY_DELETE_WHERE_POSSIBLE | DELETE_WHERE_POSSIBLE_OTHERWISE_UNLINK | APPLY_UNLINK | UNLINK_WHERE_POSSIBLE_OTHERWISE_DELETE | REPLACE_WITH_ANOTHER"
+          },
+          {
+            "key": "replacementIds",
+            "optional": true,
+            "type": "(number | string)[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { success?: boolean | null, message?: string | null, result?: any | null }"
+      }
+    },
+    {
+      "path": "agiloft.api.records.get",
+      "shortPath": "records.get",
+      "description": "Read the fields of a record by its ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "table",
+            "optional": false,
+            "type": "string",
+            "description": "Case-sensitive logical table name from tables.list."
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { success?: boolean | null, message?: string | null, result?: any | null }"
+      }
+    },
+    {
+      "path": "agiloft.api.records.search",
+      "shortPath": "records.search",
+      "description": "Search records by query, saved search label, or both. Pagination is zero-based. Keep the same filters while paging and finish one search per session before starting another.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "table",
+            "optional": false,
+            "type": "string",
+            "description": "Case-sensitive logical table name from tables.list."
+          },
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "savedSearch",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { success?: boolean | null, message?: string | null, result?: any | null }"
+      }
+    },
+    {
+      "path": "agiloft.api.records.update",
+      "shortPath": "records.update",
+      "description": "Update the supplied fields of one record. Record rules can run.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "table",
+            "optional": false,
+            "type": "string",
+            "description": "Case-sensitive logical table name from tables.list."
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "fields",
+            "optional": false,
+            "type": "Record<string, string | number | boolean | (string | number | boolean)[]>",
+            "description": "Map logical field names to values. Repeated values are sent in the order supplied."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { success?: boolean | null, message?: string | null, result?: any | null }"
+      }
+    },
+    {
+      "path": "agiloft.api.records.upsert",
+      "shortPath": "records.upsert",
+      "description": "Create a record or update the single record that matches the query. Use a unique external field. Multiple matches fail.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "table",
+            "optional": false,
+            "type": "string",
+            "description": "Case-sensitive logical table name from tables.list."
+          },
+          {
+            "key": "query",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "fields",
+            "optional": false,
+            "type": "Record<string, string | number | boolean | (string | number | boolean)[]>",
+            "description": "Map logical field names to values. Repeated values are sent in the order supplied."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { success?: boolean | null, message?: string | null, result?: any | null }"
+      }
+    },
+    {
+      "path": "agiloft.api.tables.getChoiceId",
+      "shortPath": "tables.getChoiceId",
+      "description": "Get the internal ID of a choice field value.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "table",
+            "optional": false,
+            "type": "string",
+            "description": "Case-sensitive logical table name from tables.list."
+          },
+          {
+            "key": "field",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "value",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { success?: boolean | null, message?: string | null, result?: any | null }"
+      }
+    },
+    {
+      "path": "agiloft.api.tables.list",
+      "shortPath": "tables.list",
+      "description": "List accessible tables and their field metadata, optionally for a single logical table.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "table",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "includeLinkedInfo",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "skipColumnsInfo",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { success?: boolean | null, message?: string | null, result?: any | null }"
+      }
+    },
+    {
+      "path": "agiloft.api.tables.listSavedSearches",
+      "shortPath": "tables.listSavedSearches",
+      "description": "List a table’s saved search labels, names and IDs.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "table",
+            "optional": false,
+            "type": "string",
+            "description": "Case-sensitive logical table name from tables.list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { success?: boolean | null, message?: string | null, result?: { label?: string | null, name?: string | null, id?: number | null, description?: string | null }[] | null }"
+      }
+    },
+    {
+      "path": "agiloft.api.webhookSubscriptions.list",
+      "shortPath": "webhookSubscriptions.list",
+      "description": "List webhook configurations and filter by status, event type, table or field.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "Active | Inactive | All"
+          },
+          {
+            "key": "eventType",
+            "optional": true,
+            "type": "Create | Update | Delete"
+          },
+          {
+            "key": "table",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "field",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { webhook_id?: number | null, title?: string | null, description?: string | null, webhook_status?: string | null, table_name?: string | null, event_type?: string | null, entry_fields?: string[] | null }[]"
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "agiloft.webhooks.records.receive",
+      "shortPath": "records.receive",
+      "description": "Receive authenticated Agiloft record deliveries. Fields follow the configured knowledgebase subscription.",
+      "payload": {
+        "kind": "object",
+        "fields": []
+      },
+      "usageExample": "agiloft({\n    webhookHooks: {\n        records: {\n            receive: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": []
+}
