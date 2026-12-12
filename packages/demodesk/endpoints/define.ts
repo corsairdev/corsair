@@ -1,0 +1,124 @@
+import type { CorsairEndpoint } from 'corsair/core';
+import { downloadPublicFile, toFileOutput } from 'corsair/http';
+import { z } from 'zod';
+import { requestDemodesk } from '../client';
+import type { DemodeskContext } from '../index';
+import { cleanVendorOutput, errorRedactor } from '../privacy';
+
+type Verb = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
+type Options = {
+	query?: readonly string[];
+	body?: true;
+	allow204?: true;
+	share?: true;
+	download?: 'temporaryDirectUrl' | 'downloadUrl';
+};
+const ack = z.object({
+	ok: z.literal(true),
+	status: z.number(),
+	body: z.json().optional(),
+	warning: z.string().optional(),
+});
+
+export function define<S extends z.ZodRawShape, O extends z.ZodType>(
+	method: Verb,
+	route: string,
+	fields: S,
+	output: O,
+	options: Options,
+) {
+	const input = z.strictObject(fields);
+	const endpoint: CorsairEndpoint<
+		DemodeskContext,
+		z.input<typeof input>,
+		z.output<O> | z.output<typeof ack>
+	> = async (ctx, args) => {
+		const parsed = input.safeParse(args ?? {});
+		if (!parsed.success) {
+			const details = parsed.error.issues
+				.slice(0, 3)
+				.map((issue) =>
+					issue.code === 'unrecognized_keys'
+						? `Unknown fields at ${issue.path.join('.') || 'input'}.`
+						: `${issue.path.join('.') || 'input'}: ${issue.message}`,
+				);
+			throw new Error(`Invalid Demodesk input. ${details.join(' ')}`);
+		}
+		const sent = parsed.data as Record<string, unknown>;
+		const path = route.replace(/\{(\w+)\}/g, (_, field: string) => {
+			const value = String(sent[field]);
+			if (!value || value === '.' || value === '..')
+				throw new Error('Invalid Demodesk path identifier.');
+			return encodeURIComponent(value);
+		});
+		const query = new URLSearchParams();
+		for (const name of options.query ?? []) {
+			const value = sent[name];
+			if (name === 'filter' && value && typeof value === 'object') {
+				for (const [field, child] of Object.entries(value)) {
+					if (Array.isArray(child)) {
+						for (const item of child)
+							query.append(`filter[${field}][]`, String(item));
+					} else if (child !== undefined)
+						query.set(`filter[${field}]`, String(child));
+				}
+			} else if (value !== undefined) query.set(name, String(value));
+		}
+		const answer = await requestDemodesk(ctx, {
+			method,
+			path,
+			query,
+			body: options.body ? sent.body : undefined,
+			sent,
+			read: method === 'GET',
+		});
+		if (answer.status === 204 && options.allow204)
+			return { ok: true, status: 204 };
+		let result: unknown;
+		if (options.download) {
+			const media = z
+				.object({ data: z.record(z.string(), z.json()) })
+				.safeParse(answer.value);
+			const url = media.success ? media.data.data[options.download] : undefined;
+			if (
+				typeof url !== 'string' ||
+				!z.url({ protocol: /^https$/ }).safeParse(url).success
+			)
+				throw new Error('Demodesk has not made this media file available.');
+			const file = await downloadPublicFile(url).catch((error: unknown) => {
+				const scrub = errorRedactor([ctx.key, url], {});
+				throw new Error(
+					error instanceof Error
+						? scrub(error.message)
+						: 'Could not download the Demodesk media.',
+				);
+			});
+			result = toFileOutput(file.bytes, file.contentType);
+		} else {
+			result = cleanVendorOutput(answer.value, options.share);
+		}
+		const checked = output.safeParse(result);
+		if (result !== undefined && checked.success) return checked.data;
+		if (method === 'GET')
+			throw new Error(
+				result === undefined
+					? 'Demodesk returned an empty response for a read that requires a body.'
+					: 'Demodesk returned an invalid response for this read.',
+			);
+		const body = z.json().safeParse(result);
+		return {
+			ok: true,
+			status: answer.status,
+			body: body.success ? body.data : undefined,
+			warning: answer.unreadable
+				? 'Demodesk accepted the request, but its response body could not be read. Check the result before retrying.'
+				: undefined,
+		};
+	};
+	return {
+		endpoint,
+		input,
+		output:
+			method === 'GET' && !options.allow204 ? output : z.union([output, ack]),
+	};
+}
