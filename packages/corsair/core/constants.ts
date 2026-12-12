@@ -1206,6 +1206,7 @@ export const BaseProviders = [
 	'vaquill',
 	'vectorshift',
 	'veed',
+	'veevavault',
 	'vercel',
 	'veriphone',
 	'vestaboard',
@@ -2498,6 +2499,7 @@ export const ProviderDisplayNames = {
 	vaquill: 'Vaquill',
 	vectorshift: 'VectorShift',
 	veed: 'VEED',
+	veevavault: 'Veeva Vault',
 	vercel: 'Vercel',
 	veriphone: 'Veriphone',
 	vestaboard: 'Vestaboard',
@@ -3797,6 +3799,7 @@ export type AllProviders =
 	| 'vaquill'
 	| 'vectorshift'
 	| 'veed'
+	| 'veevavault'
 	| 'vercel'
 	| 'veriphone'
 	| 'vestaboard'
