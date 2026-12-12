@@ -1,5 +1,6 @@
 import type { KeyBuilderContext } from 'corsair/core';
 import { createCorsair } from 'corsair/core';
+import { scrubErrorText, scrubOutput } from './client';
 import { rocketadminEndpoints } from './endpoints';
 import type {
 	RocketadminContext,
@@ -8,7 +9,7 @@ import type {
 } from './index';
 import { rocketadmin } from './index';
 
-const connectionId = '9f243e69-ea47-4dc5-ad70-98a426bdeb66';
+const connectionId = 'c_X9a1Pz';
 const table = { connectionId, tableName: 'inventory' };
 const primaryKey = { id: 27, region: 'us' };
 const row = { row: { id: 27, region: 'us', quantity: 9 } };
@@ -374,4 +375,18 @@ describe('Rocketadmin wire contracts', () => {
 		});
 		expect(fetcher).toHaveBeenCalledTimes(1);
 	});
+});
+
+it('bounds oversized error text and preserves unrelated numeric IDs', () => {
+	expect(scrubErrorText('A'.repeat(80_000), [])).toBe('[REDACTED]');
+	expect(scrubOutput({ echoed: 120304, id: 120305 }, ['120304'])).toEqual({
+		echoed: '[REDACTED]',
+		id: 120305,
+	});
+	expect(
+		scrubErrorText('Rejected 120304 and !!!', [
+			{ value: '120304', secret: true },
+			{ value: '!!!', secret: true },
+		]),
+	).toBe('Rejected [REDACTED] and [REDACTED]');
 });

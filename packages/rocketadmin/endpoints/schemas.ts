@@ -38,7 +38,7 @@ const keys = z
 		(record) => Object.keys(record).length > 0,
 		'Provide each primary-key column',
 	);
-const connection = { connectionId: z.uuid() };
+const connection = { connectionId: z.string().regex(/^[A-Za-z0-9_-]{1,38}$/) };
 const table = { ...connection, tableName };
 const uncached = { _uncached: z.boolean().optional() };
 export const listConnections = z.strictObject({});

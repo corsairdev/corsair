@@ -4,6 +4,7 @@ import { ApiError } from 'corsair/http';
 export const DEFAULT_DASHBOARD = 'https://app.rocketadmin.com';
 const MAX_RATE_LIMIT_WAIT_MS = 60_000;
 const MAX_RESPONSE_BYTES = 25 * 1024 * 1024;
+const MAX_ERROR_TEXT = 16 * 1024;
 const REDACTED = '[REDACTED]';
 const SECRET_FIELD =
 	/^(?:authorization|(?:x[-_])?api[-_]?key|access[-_]?token|refresh[-_]?token|token|password|secret|credentials?|signature|signing[-_]?key|masterpwd|master[-_]?password|private[-_]?key|ssh[-_]?key|cert)$/i;
@@ -49,6 +50,10 @@ function echoValues(
 	field = '',
 	secret = false,
 ): void {
+	if (typeof value === 'number' && secret) {
+		result.push({ value: String(value), secret: true });
+		return;
+	}
 	if (typeof value === 'string') {
 		if (
 			secret
@@ -69,6 +74,7 @@ function echoValues(
 }
 
 export function scrubErrorText(text: string, values: readonly Echo[]): string {
+	if (text.length > MAX_ERROR_TEXT) return REDACTED;
 	const marks = new Uint8Array(text.length);
 	function mark(index: number, length: number, value: number) {
 		marks.fill(value, index, index + length);
@@ -116,6 +122,8 @@ export function scrubOutput(
 	unverified = false,
 	depth = 0,
 ): unknown {
+	if (typeof value === 'number' && secrets.includes(String(value)))
+		return REDACTED;
 	if (typeof value === 'string') {
 		let clean = value;
 		for (const secret of secrets) {
@@ -123,7 +131,10 @@ export function scrubOutput(
 				clean = clean.replaceAll(secret, REDACTED);
 		}
 		clean = clean.replace(SIGNED_PARAM, `$1${REDACTED}`);
-		return unverified ? clean.replace(PRIVATE_TEXT, REDACTED) : clean;
+		if (!unverified) return clean;
+		return clean.length > MAX_ERROR_TEXT
+			? REDACTED
+			: clean.replace(PRIVATE_TEXT, REDACTED);
 	}
 	if (depth > 48) return REDACTED;
 	if (Array.isArray(value))
@@ -273,7 +284,10 @@ export async function send(
 					: response.statusText || 'request failed',
 			echoed,
 		);
-		const route = args.path.replace(/\/[a-z0-9_-]{25,}(?=\/|$)/gi, '/:id');
+		const route = args.path.replace(
+			/(\/(?:tables\/v2|structure(?:\/no-cache)?|row|rows\/(?:find|update|delete)|csv\/import))\/[a-z0-9_-]+$/i,
+			'$1/:id',
+		);
 		throw new ApiError(
 			{ method: args.method, url: route },
 			{
