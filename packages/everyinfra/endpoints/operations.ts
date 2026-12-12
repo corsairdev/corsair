@@ -80,7 +80,11 @@ export function createEveryinfraOperation<Id extends EveryinfraOperationId>(
 		const body: Record<string, unknown> = Object.create(null);
 		const query = new URLSearchParams();
 		const headers = new Headers({ Accept: 'application/json' });
-		if (!isPublic) headers.set('Authorization', `Bearer ${token}`);
+		try {
+			if (!isPublic) headers.set('Authorization', `Bearer ${token}`);
+		} catch {
+			throw new Error('Invalid EveryInfra API key format');
+		}
 
 		for (const { name, location, schema, wire } of fields) {
 			const value = parsed.data[name];

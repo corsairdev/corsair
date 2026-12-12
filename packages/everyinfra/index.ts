@@ -29,6 +29,7 @@ import {
 	everyinfraWebhookMatcher,
 	everyinfraWebhookSchemas,
 	everyinfraWebhooks,
+	preserveEveryinfraDeliveryTime,
 } from './webhooks';
 export type EveryinfraPluginOptions = {
 	authType?: PickAuth<'api_key'>;
@@ -108,8 +109,13 @@ function guardHook(hook: Hook): Hook {
 	return {
 		...hook,
 		before: async (ctx, args) => {
-			const valid = await authorizeEveryinfraWebhook(ctx, args);
-			return valid ? before(ctx, args) : { ctx, args, continue: true };
+			const receivedAt = Date.now();
+			if (!(await authorizeEveryinfraWebhook(ctx, args)))
+				return { ctx, args, continue: true };
+			const result = await before(ctx, args);
+			if (result.continue !== false)
+				preserveEveryinfraDeliveryTime(result.args, receivedAt);
+			return result;
 		},
 	};
 }

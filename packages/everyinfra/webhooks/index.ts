@@ -48,6 +48,15 @@ export function everyinfraWebhookMatcher(request: RawWebhookRequest) {
 	);
 }
 
+const verificationTimes = new WeakMap<object, number>();
+
+export function preserveEveryinfraDeliveryTime(
+	request: object,
+	receivedAt: number,
+) {
+	verificationTimes.set(request, receivedAt);
+}
+
 export async function authorizeEveryinfraWebhook(
 	ctx: EveryinfraContext,
 	request: {
@@ -58,6 +67,8 @@ export async function authorizeEveryinfraWebhook(
 		hubVerified?: boolean;
 	},
 ) {
+	const receivedAt = verificationTimes.get(request) ?? Date.now();
+	verificationTimes.delete(request);
 	if (request.hubVerified) return true;
 	const local =
 		(ctx.tenantId ?? 'default') === 'default' ? ctx.options : undefined;
@@ -79,7 +90,7 @@ export async function authorizeEveryinfraWebhook(
 		!timestamp ||
 		!/^\d{1,12}$/.test(timestamp) ||
 		!digest ||
-		Math.abs(Date.now() / 1000 - Number(timestamp)) > 300 ||
+		Math.abs(receivedAt / 1000 - Number(timestamp)) > 300 ||
 		header(request.headers, 'x-everyinfra-event-id') !== signed.id
 	)
 		return false;
@@ -103,12 +114,7 @@ function event(
 		handler: async (ctx, request) => {
 			const data = parse(request.payload);
 			const original = parse(request.rawBody ?? request.payload);
-			if (
-				!data ||
-				data.type !== type ||
-				original?.type !== type ||
-				original.id !== data.id
-			)
+			if (!data || data.type !== type || original?.type !== type)
 				return {
 					success: false,
 					statusCode: 400,

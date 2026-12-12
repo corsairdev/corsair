@@ -136,6 +136,7 @@ export function scrubText(message: string, echoes: readonly Echo[]) {
 		if (!text || (exact && !HAS_TEXT.test(text))) continue;
 		const spellings = new Set([
 			text,
+			encodeURIComponent(text.toWellFormed()),
 			new URLSearchParams({ v: text })
 				.toString()
 				.slice(2)
@@ -160,6 +161,7 @@ export function scrubText(message: string, echoes: readonly Echo[]) {
 		if (exact || !text) continue;
 		for (const spelling of new Set([
 			text,
+			encodeURIComponent(text.toWellFormed()),
 			new URLSearchParams({ v: text })
 				.toString()
 				.slice(2)

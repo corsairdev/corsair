@@ -109,3 +109,45 @@ it('routes a Hub retry of a balance alert or test event by body without signatur
 		).resolves.toMatchObject({ action, response: { success: true } });
 	}
 });
+
+it('preserves a permitted before-hook edit and verifies freshness at arrival', async () => {
+	const start = Date.now();
+	const time = jest.spyOn(Date, 'now').mockReturnValue(start);
+	const after = jest.fn();
+	const corsair = createCorsair({
+		plugins: [
+			everyinfra({
+				webhookAccountId: 'harbor',
+				webhookSecret: 'mock-harbor',
+				webhookHooks: {
+					jobs: {
+						finished: {
+							before: async (ctx, args) => {
+								time.mockReturnValue(start + 5_000);
+								return {
+									ctx,
+									args: {
+										...args,
+										payload: { ...data, id: 'mapped-job-event' },
+									},
+									continue: true,
+								};
+							},
+							after,
+						},
+					},
+				},
+			}),
+		],
+	});
+	const headers = sign(raw, 'mock-harbor', Math.floor(start / 1000) - 298);
+	await expect(
+		processWebhook(corsair, headers, raw, { account: 'harbor' }),
+	).resolves.toMatchObject({
+		response: { success: true },
+	});
+	expect(after).toHaveBeenCalledTimes(1);
+	expect(after.mock.calls[0]?.[1]).toMatchObject({
+		data: { id: 'mapped-job-event' },
+	});
+});

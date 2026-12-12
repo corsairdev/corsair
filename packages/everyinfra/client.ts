@@ -69,7 +69,13 @@ function diagnostics(value: unknown, echoes: readonly Echo[]): string[] {
 	const field = string(
 		info.field ??
 			info.path ??
-			(Array.isArray(info.loc) ? info.loc.join('.') : undefined),
+			(Array.isArray(info.loc)
+				? info.loc
+						.filter(
+							(value) => typeof value === 'string' || typeof value === 'number',
+						)
+						.join('.')
+				: undefined),
 	);
 	const options = Array.isArray(info.options)
 		? info.options.slice(0, 5).flatMap((option) => {
@@ -106,7 +112,12 @@ export function providerError(
 	body: unknown,
 	echoes: readonly Echo[],
 ) {
-	const reasons = diagnostics(body, echoes);
+	let reasons: string[] = [];
+	try {
+		reasons = diagnostics(body, echoes);
+	} catch {
+		// Keep the provider status and retry timing when diagnostics are malformed.
+	}
 	const detail = reasons.join(' | ').slice(0, 600);
 	return new ApiError(
 		{ method, url: route },
