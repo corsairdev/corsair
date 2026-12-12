@@ -497,7 +497,8 @@ function identityProvided(
 		)
 			return true;
 		const hasName =
-			nonBlank(input.full_name) ||
+			(typeof input.full_name === 'string' &&
+				input.full_name.trim().split(/\s+/).length >= 2) ||
 			(nonBlank(input.first_name) && nonBlank(input.last_name));
 		return (
 			hasName &&
@@ -525,6 +526,7 @@ function identityProvided(
 }
 
 function queryProvided(input: Record<string, unknown>): boolean {
+	if (input.sql !== undefined && !nonBlank(input.sql)) return false;
 	return (
 		[input.filters, input.es_query].filter(isRecord).length +
 			Number(nonBlank(input.sql)) ===

@@ -121,10 +121,13 @@ async function send(
 	}).catch(() => {
 		throw new Error('Could not reach Data Legion');
 	});
-	if (response.status >= 300 && response.status < 400)
+	if (response.status >= 300 && response.status < 400) {
+		await response.body?.cancel().catch(() => undefined);
 		throw new Error('Data Legion returned an unexpected redirect');
+	}
 	const text = await response.text().catch(() => {
-		throw new Error('Could not read the Data Legion response');
+		if (response.ok) throw new Error('Could not read the Data Legion response');
+		return '';
 	});
 	let result: unknown;
 	if (text.trim()) {
@@ -136,9 +139,12 @@ async function send(
 	}
 	if (!response.ok) {
 		const rawWait = response.headers.get('Retry-After') ?? '';
+		const date = Date.parse(rawWait);
 		const retryAfter = /^\d+$/.test(rawWait)
 			? Number(rawWait) * 1000
-			: undefined;
+			: Number.isFinite(date)
+				? Math.max(0, date - Date.now())
+				: undefined;
 		throw new ApiError(
 			wire,
 			{

@@ -476,17 +476,17 @@ export type DatalegionTicker = {
 };
 
 export type DatalegionTimeBucketFloat = {
-	"'1m'"?: number | null;
-	"'3m'"?: number | null;
-	"'6m'"?: number | null;
-	"'12m'"?: number | null;
+	'1m'?: number | null;
+	'3m'?: number | null;
+	'6m'?: number | null;
+	'12m'?: number | null;
 };
 
 export type DatalegionTimeBucketInt = {
-	"'1m'"?: number | null;
-	"'3m'"?: number | null;
-	"'6m'"?: number | null;
-	"'12m'"?: number | null;
+	'1m'?: number | null;
+	'3m'?: number | null;
+	'6m'?: number | null;
+	'12m'?: number | null;
 };
 
 export type DatalegionValidationErrorDetail = {
@@ -659,7 +659,7 @@ export type DatalegionOperationInputs = {
 		include_fields?: string;
 		exclude_fields?: string;
 		pretty_print?: boolean;
-		email?: string;
+		email?: string | null;
 		email_hash?: string;
 		phone?: string;
 		linkedin_id?: string;
@@ -830,7 +830,7 @@ export type DatalegionOperationInputs = {
 		include_fields?: string;
 		exclude_fields?: string;
 		pretty_print?: boolean;
-		email?: string;
+		email?: string | null;
 		email_hash?: string;
 		phone?: string;
 		linkedin_id?: string;

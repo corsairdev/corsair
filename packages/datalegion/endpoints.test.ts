@@ -383,3 +383,25 @@ it('keeps the custom API key on the documented origin after a redirect', async (
 	expect(fetch).toHaveBeenCalledTimes(1);
 	expect(fetch.mock.calls[0]?.[1]?.redirect).toBe('manual');
 });
+
+it('accepts a null email with a valid phone identifier', async () => {
+	reply(200, { matches: [], total: 0 });
+	await datalegionEndpointsNested.people.enrich(ctx(), {
+		email: null,
+		phone: '+12025550120',
+	});
+	expect(JSON.parse(String(calls[0]?.body))).toEqual({
+		email: null,
+		phone: '+12025550120',
+	});
+});
+
+it('rejects a supplied empty SQL selector alongside filters', async () => {
+	await expect(
+		datalegionEndpointsNested.people.count(ctx(), {
+			filters: { job_title: 'Engineer' },
+			sql: ' ',
+		}),
+	).rejects.toThrow('Choose exactly one');
+	expect(calls).toHaveLength(0);
+});
