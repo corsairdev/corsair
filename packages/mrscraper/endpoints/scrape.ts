@@ -54,6 +54,9 @@ export const fetchPage: MrscraperEndpoints['scrapeFetch'] = async (
 			returnCookie,
 			geoCode,
 			proxyCountry,
+			// MrScraper saves HTML scrapes by default; on Corsair's account
+			// (managed pricing) this sends false, otherwise it is left out.
+			saveResult: saveResultFor(ctx, undefined),
 		},
 	});
 

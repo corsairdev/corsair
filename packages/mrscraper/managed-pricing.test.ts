@@ -157,6 +157,21 @@ describe('mrscraper on managed pricing', () => {
 		}
 	});
 
+	it("doesn't save a raw HTML fetch, which MrScraper saves by default", async () => {
+		const net = mockNetwork('<html>books</html>');
+		const { corsair, testDb } = await createClient();
+		try {
+			await corsair.mrscraper.api.scrape.fetch({
+				url: 'https://books.toscrape.com',
+			});
+			const url = new URL(net.toProvider()[0]?.url ?? '');
+			expect(url.searchParams.get('saveResult')).toBe('false');
+			expect(url.searchParams.get('html')).toBe('true');
+		} finally {
+			testDb.cleanup();
+		}
+	});
+
 	it('reports a malformed reply as failed, so Hub gives the charge back', async () => {
 		const net = mockNetwork({ markdown: 'no code field' });
 		const { corsair, testDb } = await createClient();
