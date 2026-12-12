@@ -148,3 +148,35 @@ it('looks up a public company ID before selecting its signing secret', async () 
 		cleanup();
 	}
 });
+
+it('ignores unrelated Svix events without a CloudTalk company ID', async () => {
+	const app = createCorsair({
+		plugins: [
+			cloudtalk({ companyId: payload.company_id, signingSecret: secret }),
+		],
+	});
+	const raw = JSON.stringify({
+		type: 'contact.created',
+		created_at: '2026-10-01',
+		data: { id: 'sample' },
+	});
+	await expect(processWebhook(app, sign(raw), raw)).resolves.toMatchObject({
+		plugin: null,
+	});
+});
+
+it('requires a contact ID in a signed deletion', async () => {
+	const app = createCorsair({
+		plugins: [
+			cloudtalk({ companyId: payload.company_id, signingSecret: secret }),
+		],
+	});
+	const raw = JSON.stringify({
+		...payload,
+		type: 'contact.deleted',
+		data: { id: [] },
+	});
+	await expect(processWebhook(app, sign(raw), raw)).resolves.toMatchObject({
+		response: { statusCode: 400 },
+	});
+});

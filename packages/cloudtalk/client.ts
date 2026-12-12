@@ -1,8 +1,16 @@
 import { setTimeout as delay } from 'node:timers/promises';
-import { ApiError } from 'corsair/http';
+import { ApiError, resolveFileInput, toFileOutput } from 'corsair/http';
 import { z } from 'zod';
 import type { CloudtalkContext } from './index';
 import { cleanVendorOutput, errorRedactor } from './privacy';
+
+const servers = {
+	legacy: 'https://my.cloudtalk.io/api',
+	public: 'https://api.cloudtalk.io/v1',
+	platform: 'https://platform-api.cloudtalk.io/api',
+	analytics: 'https://analytics-api.cloudtalk.io/api',
+} as const;
+export type CloudtalkServer = keyof typeof servers;
 
 type Request = {
 	method: 'GET' | 'POST' | 'PUT' | 'DELETE' | 'PATCH';
@@ -10,6 +18,8 @@ type Request = {
 	route: string;
 	headers: Headers;
 	timeoutMs?: number;
+	server: CloudtalkServer;
+	downloadSound?: boolean;
 	query: URLSearchParams;
 	body: unknown;
 	values: Record<string, unknown>;
@@ -28,7 +38,7 @@ function retryDelay(response: Response, attempt: number) {
 		const wait = Number.isFinite(seconds)
 			? seconds * 1_000
 			: Date.parse(header) - Date.now();
-		return Number.isFinite(wait) ? Math.max(0, wait) : undefined;
+		if (Number.isFinite(wait)) return Math.max(0, wait);
 	}
 	return response.status === 429 ? undefined : 1000 * 2 ** attempt;
 }
@@ -45,10 +55,10 @@ export async function requestCloudtalk(
 		})
 		.safeParse(JSON.parse(ctx.key));
 	if (!credentialsParsed.success)
-		throw new Error('Invalid ""+title+"" credentials.');
+		throw new Error('Invalid CloudTalk credentials.');
 	const { key, secret } = credentialsParsed.data;
 	const authorization = `Basic ${Buffer.from(`${key}:${secret}`, 'utf8').toString('base64')}`;
-	const url = new URL(`/api${request.path}`, 'https://my.cloudtalk.io');
+	const url = new URL(servers[request.server] + request.path);
 	url.search = request.query.toString();
 	const headers = new Headers(request.headers);
 	headers.set('Accept', 'application/json');
@@ -95,6 +105,12 @@ export async function requestCloudtalk(
 		await delay(wait);
 		waited += wait;
 	}
+	if (
+		response.status === 304 &&
+		method === 'GET' &&
+		headers.has('If-None-Match')
+	)
+		return { status: response.status, value: undefined };
 	let raw: string;
 	try {
 		raw = await response.text();
@@ -118,11 +134,34 @@ export async function requestCloudtalk(
 			data = raw;
 		}
 	}
-	if (response.ok)
-		return {
-			status: response.status,
-			value: cleanVendorOutput(data, credentials),
-		};
+	const smsResult =
+		request.path === '/sms/send.json' ? record(record(data).responseData) : {};
+	if (response.ok && smsResult.success !== false) {
+		if (request.downloadSound) {
+			const audioUrl = record(data).audioUrl;
+			if (typeof audioUrl !== 'string' || !audioUrl.startsWith('https://'))
+				throw new Error('CloudTalk has no downloadable audio for this sound.');
+			try {
+				const file = await resolveFileInput(
+					{ url: audioUrl },
+					{ maxBytes: 10_000_000 },
+				);
+				return {
+					status: response.status,
+					value: toFileOutput(file.bytes, file.contentType),
+				};
+			} catch {
+				throw new Error('CloudTalk could not download the sound.');
+			}
+		}
+		const sanitized = cleanVendorOutput(data, credentials);
+		const audioUrl = record(sanitized).audioUrl;
+		const value =
+			typeof audioUrl === 'string' && audioUrl.includes('[REDACTED]')
+				? { ...record(sanitized), audioUrl: null }
+				: sanitized;
+		return { status: response.status, value };
+	}
 	const scrub = errorRedactor(credentials, values);
 	const text = (v: unknown) =>
 		typeof v === 'string' || typeof v === 'number'
@@ -140,6 +179,7 @@ export async function requestCloudtalk(
 	});
 	const code = text(info.errorCode) ?? text(error.code) ?? text(info.code);
 	const message =
+		text(smsResult.data) ??
 		text(info.errorMessage) ??
 		text(error.message) ??
 		text(info.error_msg) ??

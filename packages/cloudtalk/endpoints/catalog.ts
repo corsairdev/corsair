@@ -1,6 +1,6 @@
 // Wire routes and schemas from the vendor API reference.
 import type { RequiredPluginEndpointSchemas } from 'corsair/core';
-import { FileInputSchema } from 'corsair/http';
+import { FileInputSchema, FileOutputSchema } from 'corsair/http';
 import { z } from 'zod';
 import { define } from './define';
 
@@ -48,7 +48,7 @@ const operations = {
 				})
 				.nullish(),
 		}),
-		{ query: ['id', 'limit', 'page', 'associated_number'] },
+		{ query: ['id', 'limit', 'page', 'associated_number'], server: 'legacy' },
 	),
 	'agents.addAnAgent': define(
 		'PUT',
@@ -69,11 +69,13 @@ const operations = {
 			responseData: z
 				.looseObject({
 					status: z.number().nullish(),
-					data: z.looseObject({ id: z.number().nullish() }).nullish(),
+					data: z
+						.looseObject({ id: z.union([z.number(), z.string()]).nullish() })
+						.nullish(),
 				})
 				.nullish(),
 		}),
-		{ body: 'body' },
+		{ body: 'body', server: 'legacy' },
 	),
 	'agents.editAnAgent': define(
 		'POST',
@@ -92,7 +94,7 @@ const operations = {
 		z.looseObject({
 			responseData: z.looseObject({ status: z.number().nullish() }).nullish(),
 		}),
-		{ body: 'body' },
+		{ body: 'body', server: 'legacy' },
 	),
 	'agents.deleteAnAgent': define(
 		'DELETE',
@@ -101,7 +103,7 @@ const operations = {
 		z.looseObject({
 			responseData: z.looseObject({ status: z.number().nullish() }).nullish(),
 		}),
-		{},
+		{ server: 'legacy' },
 	),
 	'groups.listGroups': define(
 		'GET',
@@ -132,7 +134,7 @@ const operations = {
 				})
 				.nullish(),
 		}),
-		{ query: ['limit', 'page'] },
+		{ query: ['limit', 'page'], server: 'legacy' },
 	),
 	'groups.addAgentToGroup': define(
 		'PUT',
@@ -146,7 +148,7 @@ const operations = {
 				})
 				.nullish(),
 		}),
-		{ body: 'body' },
+		{ body: 'body', server: 'legacy' },
 	),
 	'groups.removeAgentFromGroup': define(
 		'DELETE',
@@ -160,7 +162,7 @@ const operations = {
 				})
 				.nullish(),
 		}),
-		{ body: 'body' },
+		{ body: 'body', server: 'legacy' },
 	),
 	'bulks.contactActions': define(
 		'POST',
@@ -348,7 +350,7 @@ const operations = {
 				})
 				.nullish(),
 		}),
-		{ body: 'body' },
+		{ body: 'body', server: 'legacy' },
 	),
 	'campaigns.listCampaigns': define(
 		'GET',
@@ -399,7 +401,7 @@ const operations = {
 				})
 				.nullish(),
 		}),
-		{ query: ['id', 'limit', 'page'] },
+		{ query: ['id', 'limit', 'page'], server: 'legacy' },
 	),
 	'campaigns.addCampaign': define(
 		'PUT',
@@ -453,7 +455,7 @@ const operations = {
 				})
 				.nullish(),
 		}),
-		{ body: 'body' },
+		{ body: 'body', server: 'legacy' },
 	),
 	'campaigns.editCampaign': define(
 		'POST',
@@ -504,7 +506,7 @@ const operations = {
 		z.looseObject({
 			responseData: z.looseObject({ status: z.number().nullish() }).nullish(),
 		}),
-		{ body: 'body' },
+		{ body: 'body', server: 'legacy' },
 	),
 	'campaigns.deleteCampaign': define(
 		'DELETE',
@@ -513,7 +515,7 @@ const operations = {
 		z.looseObject({
 			responseData: z.looseObject({ status: z.number().nullish() }).nullish(),
 		}),
-		{},
+		{ server: 'legacy' },
 	),
 	'contacts.list': define(
 		'GET',
@@ -589,6 +591,7 @@ const operations = {
 				'customField',
 				'customFieldValue',
 			],
+			server: 'public',
 		},
 	),
 	'contacts.create': define(
@@ -650,7 +653,7 @@ const operations = {
 			updatedAt: z.string().nullish(),
 			dashboardUrl: z.string().nullish(),
 		}),
-		{ body: 'body', headers: ['Idempotency-Key'] },
+		{ body: 'body', headers: ['Idempotency-Key'], server: 'public' },
 	),
 	'contacts.listNotes': define(
 		'GET',
@@ -687,7 +690,10 @@ const operations = {
 				})
 				.nullish(),
 		}),
-		{ query: ['contact_id', 'user_id', 'keyword', 'limit', 'page'] },
+		{
+			query: ['contact_id', 'user_id', 'keyword', 'limit', 'page'],
+			server: 'legacy',
+		},
 	),
 	'contacts.addNote': define(
 		'PUT',
@@ -704,7 +710,7 @@ const operations = {
 				})
 				.nullish(),
 		}),
-		{ body: 'body' },
+		{ body: 'body', server: 'legacy' },
 	),
 	'contacts.editNote': define(
 		'POST',
@@ -720,7 +726,7 @@ const operations = {
 		z.looseObject({
 			responseData: z.looseObject({ status: z.number().nullish() }).nullish(),
 		}),
-		{ body: 'body' },
+		{ body: 'body', server: 'legacy' },
 	),
 	'contacts.deleteNote': define(
 		'DELETE',
@@ -729,7 +735,7 @@ const operations = {
 		z.looseObject({
 			responseData: z.looseObject({ status: z.number().nullish() }).nullish(),
 		}),
-		{},
+		{ server: 'legacy' },
 	),
 	'contacts.listActivities': define(
 		'GET',
@@ -770,7 +776,7 @@ const operations = {
 				})
 				.nullish(),
 		}),
-		{ query: ['contact_id', 'type', 'limit', 'page'] },
+		{ query: ['contact_id', 'type', 'limit', 'page'], server: 'legacy' },
 	),
 	'contacts.addActivity': define(
 		'PUT',
@@ -805,7 +811,7 @@ const operations = {
 				})
 				.nullish(),
 		}),
-		{ body: 'body' },
+		{ body: 'body', server: 'legacy' },
 	),
 	'contacts.editActivity': define(
 		'POST',
@@ -838,7 +844,7 @@ const operations = {
 		z.looseObject({
 			responseData: z.looseObject({ status: z.number().nullish() }).nullish(),
 		}),
-		{ body: 'body' },
+		{ body: 'body', server: 'legacy' },
 	),
 	'contacts.deleteActivity': define(
 		'DELETE',
@@ -847,7 +853,7 @@ const operations = {
 		z.looseObject({
 			responseData: z.looseObject({ status: z.number().nullish() }).nullish(),
 		}),
-		{},
+		{ server: 'legacy' },
 	),
 	'numbers.unregisterANumber': define(
 		'DELETE',
@@ -856,7 +862,7 @@ const operations = {
 		z.looseObject({
 			responseData: z.looseObject({ status: z.number().nullish() }).nullish(),
 		}),
-		{},
+		{ server: 'legacy' },
 	),
 	'utilities.listCountries': define(
 		'GET',
@@ -879,7 +885,7 @@ const operations = {
 				)
 				.nullish(),
 		}),
-		{},
+		{ server: 'legacy' },
 	),
 	'utilities.listBlacklist': define(
 		'GET',
@@ -917,7 +923,10 @@ const operations = {
 				})
 				.nullish(),
 		}),
-		{ query: ['id', 'country_code', 'type', 'public_number', 'limit', 'page'] },
+		{
+			query: ['id', 'country_code', 'type', 'public_number', 'limit', 'page'],
+			server: 'legacy',
+		},
 	),
 	'utilities.addNumberToBlacklist': define(
 		'PUT',
@@ -936,7 +945,7 @@ const operations = {
 				})
 				.nullish(),
 		}),
-		{ body: 'body' },
+		{ body: 'body', server: 'legacy' },
 	),
 	'utilities.editNumberOnBlacklist': define(
 		'POST',
@@ -951,7 +960,7 @@ const operations = {
 		z.looseObject({
 			responseData: z.looseObject({ status: z.number().nullish() }).nullish(),
 		}),
-		{ body: 'body' },
+		{ body: 'body', server: 'legacy' },
 	),
 	'utilities.deleteNumberFromBlacklist': define(
 		'DELETE',
@@ -960,7 +969,7 @@ const operations = {
 		z.looseObject({
 			responseData: z.looseObject({ status: z.number().nullish() }).nullish(),
 		}),
-		{},
+		{ server: 'legacy' },
 	),
 	'sms.sendSms': define(
 		'POST',
@@ -985,7 +994,7 @@ const operations = {
 				})
 				.nullish(),
 		}),
-		{ body: 'body' },
+		{ body: 'body', server: 'legacy' },
 	),
 	'calls.list': define(
 		'GET',
@@ -1111,6 +1120,7 @@ const operations = {
 				'limit',
 				'page',
 			],
+			server: 'legacy',
 		},
 	),
 	'calls.get': define(
@@ -1246,7 +1256,7 @@ const operations = {
 			recorded: z.boolean().nullish(),
 			out_of_office: z.boolean().nullish(),
 		}),
-		{},
+		{ server: 'analytics' },
 	),
 	'calls.deleteCallRecording': define(
 		'DELETE',
@@ -1255,7 +1265,7 @@ const operations = {
 		z.looseObject({
 			responseData: z.looseObject({ status: z.number().nullish() }).nullish(),
 		}),
-		{},
+		{ server: 'legacy' },
 	),
 	'calls.create': define(
 		'POST',
@@ -1264,7 +1274,7 @@ const operations = {
 		z.looseObject({
 			responseData: z.looseObject({ status: z.number().nullish() }).nullish(),
 		}),
-		{ body: 'body', timeoutMs: 120_000 },
+		{ body: 'body', server: 'legacy', timeoutMs: 120_000 },
 	),
 	'calls.groupStatistics': define(
 		'GET',
@@ -1296,7 +1306,7 @@ const operations = {
 				})
 				.nullish(),
 		}),
-		{},
+		{ server: 'legacy' },
 	),
 	'conversationIntelligence.summary': define(
 		'GET',
@@ -1306,7 +1316,7 @@ const operations = {
 			callId: z.number().nullish(),
 			summary: z.string().nullish(),
 		}),
-		{},
+		{ server: 'public' },
 	),
 	'conversationIntelligence.overallSentiment': define(
 		'GET',
@@ -1316,7 +1326,7 @@ const operations = {
 			callId: z.number().nullish(),
 			overallSentiment: z.string().nullish(),
 		}),
-		{},
+		{ server: 'public' },
 	),
 	'conversationIntelligence.talkListenRatio': define(
 		'GET',
@@ -1343,7 +1353,7 @@ const operations = {
 				)
 				.nullish(),
 		}),
-		{},
+		{ server: 'public' },
 	),
 	'conversationIntelligence.topics': define(
 		'GET',
@@ -1385,7 +1395,7 @@ const operations = {
 				})
 				.nullish(),
 		}),
-		{ query: ['limit', 'offset'] },
+		{ query: ['limit', 'offset'], server: 'public' },
 	),
 	'conversationIntelligence.transcription': define(
 		'GET',
@@ -1429,7 +1439,7 @@ const operations = {
 				})
 				.nullish(),
 		}),
-		{ query: ['limit', 'offset'] },
+		{ query: ['limit', 'offset'], server: 'public' },
 	),
 	'conversationIntelligence.smartNotes': define(
 		'GET',
@@ -1471,7 +1481,7 @@ const operations = {
 				})
 				.nullish(),
 		}),
-		{},
+		{ server: 'public' },
 	),
 	'voiceAgents.initiateVoiceAgentCall': define(
 		'POST',
@@ -1498,7 +1508,7 @@ const operations = {
 			}),
 		},
 		z.looseObject({ session_id: z.string().nullish() }),
-		{ body: 'body', timeoutMs: 120_000 },
+		{ body: 'body', server: 'public', timeoutMs: 120_000 },
 	),
 	'voiceAgents.stopOutboundVoiceAgentCalls': define(
 		'POST',
@@ -1515,7 +1525,7 @@ const operations = {
 			drained_count: z.number().nullish(),
 			cancelled: z.boolean().nullish(),
 		}),
-		{ body: 'body' },
+		{ body: 'body', server: 'public' },
 	),
 	'voiceAgents.listVoiceAgents': define(
 		'GET',
@@ -1550,7 +1560,7 @@ const operations = {
 				.nullish(),
 			requestId: z.string().nullish(),
 		}),
-		{ query: ['limit', 'cursor'] },
+		{ query: ['limit', 'cursor'], server: 'public' },
 	),
 	'voiceAgents.createAVoiceAgent': define(
 		'POST',
@@ -1939,7 +1949,7 @@ const operations = {
 				.nullish(),
 			requestId: z.string().nullish(),
 		}),
-		{ body: 'body' },
+		{ body: 'body', server: 'public' },
 	),
 	'voiceAgents.getAVoiceAgent': define(
 		'GET',
@@ -2038,7 +2048,7 @@ const operations = {
 				.nullish(),
 			requestId: z.string().nullish(),
 		}),
-		{},
+		{ server: 'public' },
 	),
 	'voiceAgents.replaceAVoiceAgent': define(
 		'PUT',
@@ -2428,28 +2438,28 @@ const operations = {
 				.nullish(),
 			requestId: z.string().nullish(),
 		}),
-		{ body: 'body' },
+		{ body: 'body', server: 'public' },
 	),
 	'voiceAgents.deleteAVoiceAgent': define(
 		'DELETE',
 		'/voice-agents/{voiceAgentId}',
 		{ voiceAgentId: z.string().min(1) },
 		z.never(),
-		{},
+		{ server: 'public' },
 	),
 	'voiceAgents.attachAKnowledgeBaseToAVoiceAgent': define(
 		'PUT',
 		'/voice-agents/{voiceAgentId}/knowledge-bases/{knowledgeBaseId}',
 		{ voiceAgentId: z.string().min(1), knowledgeBaseId: z.string().min(1) },
 		z.never(),
-		{},
+		{ server: 'public' },
 	),
 	'voiceAgents.detachAKnowledgeBaseFromAVoiceAgent': define(
 		'DELETE',
 		'/voice-agents/{voiceAgentId}/knowledge-bases/{knowledgeBaseId}',
 		{ voiceAgentId: z.string().min(1), knowledgeBaseId: z.string().min(1) },
 		z.never(),
-		{},
+		{ server: 'public' },
 	),
 	'knowledgeBases.listKnowledgeBases': define(
 		'GET',
@@ -2485,18 +2495,23 @@ const operations = {
 				.nullish(),
 			requestId: z.string().nullish(),
 		}),
-		{ query: ['limit', 'cursor'] },
+		{ query: ['limit', 'cursor'], server: 'public' },
 	),
 	'knowledgeBases.createAKnowledgeBase': define(
 		'POST',
 		'/knowledge-bases',
 		{
-			body: z.strictObject({
-				name: z.string().min(1).max(50),
-				sourceType: z.enum(['URL', 'CUSTOM']),
-				text: z.string().optional(),
-				url: z.string().optional(),
-			}),
+			body: z
+				.strictObject({
+					name: z.string().min(1).max(50),
+					sourceType: z.enum(['URL', 'CUSTOM']),
+					text: z.string().optional(),
+					url: z.string().optional(),
+				})
+				.refine(
+					(value) => value.sourceType !== 'URL' || Boolean(value.url),
+					'URL knowledge bases require url.',
+				),
 		},
 		z.looseObject({
 			data: z
@@ -2519,7 +2534,7 @@ const operations = {
 				.nullish(),
 			requestId: z.string().nullish(),
 		}),
-		{ body: 'body' },
+		{ body: 'body', server: 'public' },
 	),
 	'knowledgeBases.uploadAKnowledgeBaseFile': define(
 		'POST',
@@ -2546,14 +2561,19 @@ const operations = {
 				.nullish(),
 			requestId: z.string().nullish(),
 		}),
-		{ multipart: ['file'], timeoutMs: 120_000, maxFileBytes: 26214400 },
+		{
+			server: 'public',
+			multipart: ['file'],
+			timeoutMs: 120_000,
+			maxFileBytes: 26214400,
+		},
 	),
 	'knowledgeBases.deleteAKnowledgeBase': define(
 		'DELETE',
 		'/knowledge-bases/{knowledgeBaseId}',
 		{ knowledgeBaseId: z.string().min(1) },
 		z.never(),
-		{},
+		{ server: 'public' },
 	),
 	'dialerCampaigns.createADialerCampaign': define(
 		'POST',
@@ -2712,7 +2732,7 @@ const operations = {
 			archived_at: z.string().nullable().nullish(),
 			deleted_at: z.string().nullable().nullish(),
 		}),
-		{ body: 'body' },
+		{ body: 'body', server: 'public' },
 	),
 	'dialerCampaigns.listDialerCampaigns': define(
 		'GET',
@@ -2804,7 +2824,10 @@ const operations = {
 				.looseObject({ nextCursor: z.string().nullable().nullish() })
 				.nullish(),
 		}),
-		{ query: ['cursor', 'limit', 'status', 'include_deleted', 'mode'] },
+		{
+			query: ['cursor', 'limit', 'status', 'include_deleted', 'mode'],
+			server: 'public',
+		},
 	),
 	'dialerCampaigns.getADialerCampaign': define(
 		'GET',
@@ -2887,7 +2910,7 @@ const operations = {
 			archived_at: z.string().nullable().nullish(),
 			deleted_at: z.string().nullable().nullish(),
 		}),
-		{},
+		{ server: 'public' },
 	),
 	'dialerCampaigns.updateADialerCampaign': define(
 		'PATCH',
@@ -3050,14 +3073,14 @@ const operations = {
 			archived_at: z.string().nullable().nullish(),
 			deleted_at: z.string().nullable().nullish(),
 		}),
-		{ body: 'body' },
+		{ body: 'body', server: 'public' },
 	),
 	'dialerCampaigns.deleteADialerCampaign': define(
 		'DELETE',
 		'/dialer/campaigns/{campaignId}',
 		{ campaignId: z.string().min(1) },
 		z.never(),
-		{},
+		{ server: 'public' },
 	),
 	'dialerCampaigns.replaceACampaignsAssociations': define(
 		'PUT',
@@ -3117,7 +3140,7 @@ const operations = {
 			queue_group: z.array(z.number()).nullish(),
 			agent: z.array(z.number()).nullish(),
 		}),
-		{ body: 'body' },
+		{ body: 'body', server: 'public' },
 	),
 	'dialerCampaigns.getACampaignsAssociations': define(
 		'GET',
@@ -3137,7 +3160,7 @@ const operations = {
 			queue_group: z.array(z.number()).nullish(),
 			agent: z.array(z.number()).nullish(),
 		}),
-		{},
+		{ server: 'public' },
 	),
 	'dialerCampaigns.replaceACampaignsDispositionButtons': define(
 		'PUT',
@@ -3172,7 +3195,7 @@ const operations = {
 				outcome: z.string().nullable().nullish(),
 			}),
 		),
-		{ body: 'body' },
+		{ body: 'body', server: 'public' },
 	),
 	'dialerCampaigns.getACampaignsDispositionButtons': define(
 		'GET',
@@ -3189,7 +3212,7 @@ const operations = {
 				outcome: z.string().nullable().nullish(),
 			}),
 		),
-		{},
+		{ server: 'public' },
 	),
 	'dialer.listDispositionTags': define(
 		'GET',
@@ -3210,7 +3233,7 @@ const operations = {
 				.looseObject({ nextCursor: z.string().nullable().nullish() })
 				.nullish(),
 		}),
-		{},
+		{ server: 'public' },
 	),
 	'dialerCampaigns.getACampaignsStatistics': define(
 		'GET',
@@ -3326,7 +3349,7 @@ const operations = {
 				.nullable()
 				.nullish(),
 		}),
-		{ query: ['dateFrom', 'dateTo', 'includeDurations'] },
+		{ query: ['dateFrom', 'dateTo', 'includeDurations'], server: 'public' },
 	),
 	'dialerCampaigns.listACampaignsContacts': define(
 		'GET',
@@ -3376,7 +3399,7 @@ const operations = {
 				})
 				.nullish(),
 		}),
-		{ query: ['cursor', 'limit', 'queueTag', 'search'] },
+		{ query: ['cursor', 'limit', 'queueTag', 'search'], server: 'public' },
 	),
 	'dialerCampaigns.peekAtTheNextContactsToBeDialed': define(
 		'GET',
@@ -3396,7 +3419,7 @@ const operations = {
 				callback_notes: z.string().nullable().nullish(),
 			}),
 		),
-		{ query: ['count'] },
+		{ query: ['count'], server: 'public' },
 	),
 	'dialerCampaigns.getOneCampaignContact': define(
 		'GET',
@@ -3414,7 +3437,7 @@ const operations = {
 			callback_notes: z.string().nullable().nullish(),
 			tags: z.array(z.string()).nullable().nullish(),
 		}),
-		{},
+		{ server: 'public' },
 	),
 	'dialerCampaigns.requestACampaignDataExport': define(
 		'POST',
@@ -3438,7 +3461,7 @@ const operations = {
 			jobId: z.string().nullish(),
 			status: z.string().nullish(),
 		}),
-		{ body: 'body' },
+		{ body: 'body', server: 'public' },
 	),
 	'dialerExports.getAnExportJobsStatus': define(
 		'GET',
@@ -3456,7 +3479,7 @@ const operations = {
 			createdAt: z.string().nullish(),
 			completedAt: z.string().nullable().nullish(),
 		}),
-		{},
+		{ server: 'public' },
 	),
 	'dialerScripts.createACallScript': define(
 		'POST',
@@ -3475,7 +3498,7 @@ const operations = {
 			created_at: z.string().nullish(),
 			updated_at: z.string().nullish(),
 		}),
-		{ body: 'body' },
+		{ body: 'body', server: 'public' },
 	),
 	'dialerScripts.listCallScripts': define(
 		'GET',
@@ -3502,7 +3525,7 @@ const operations = {
 				.looseObject({ nextCursor: z.string().nullable().nullish() })
 				.nullish(),
 		}),
-		{ query: ['cursor', 'limit', 'include_archived'] },
+		{ query: ['cursor', 'limit', 'include_archived'], server: 'public' },
 	),
 	'dialerScripts.getACallScript': define(
 		'GET',
@@ -3516,7 +3539,7 @@ const operations = {
 			created_at: z.string().nullish(),
 			updated_at: z.string().nullish(),
 		}),
-		{},
+		{ server: 'public' },
 	),
 	'dialerScripts.updateACallScript': define(
 		'PATCH',
@@ -3537,14 +3560,14 @@ const operations = {
 			created_at: z.string().nullish(),
 			updated_at: z.string().nullish(),
 		}),
-		{ body: 'body' },
+		{ body: 'body', server: 'public' },
 	),
 	'dialerScripts.archiveACallScript': define(
 		'DELETE',
 		'/dialer/scripts/{scriptId}',
 		{ scriptId: z.string().min(1) },
 		z.never(),
-		{},
+		{ server: 'public' },
 	),
 	'dialerSurveys.createASurvey': define(
 		'POST',
@@ -3599,7 +3622,7 @@ const operations = {
 			created_at: z.string().nullish(),
 			updated_at: z.string().nullish(),
 		}),
-		{ body: 'body' },
+		{ body: 'body', server: 'public' },
 	),
 	'dialerSurveys.listSurveys': define(
 		'GET',
@@ -3626,7 +3649,7 @@ const operations = {
 				.looseObject({ nextCursor: z.string().nullable().nullish() })
 				.nullish(),
 		}),
-		{ query: ['cursor', 'limit', 'include_archived'] },
+		{ query: ['cursor', 'limit', 'include_archived'], server: 'public' },
 	),
 	'dialerSurveys.getASurvey': define(
 		'GET',
@@ -3659,7 +3682,7 @@ const operations = {
 			created_at: z.string().nullish(),
 			updated_at: z.string().nullish(),
 		}),
-		{},
+		{ server: 'public' },
 	),
 	'dialerSurveys.renameOrArchiveASurvey': define(
 		'PATCH',
@@ -3698,7 +3721,7 @@ const operations = {
 			created_at: z.string().nullish(),
 			updated_at: z.string().nullish(),
 		}),
-		{ body: 'body' },
+		{ body: 'body', server: 'public' },
 	),
 	'dialerSurveys.replaceASurveysQuestions': define(
 		'PUT',
@@ -3751,7 +3774,7 @@ const operations = {
 			created_at: z.string().nullish(),
 			updated_at: z.string().nullish(),
 		}),
-		{ body: 'body' },
+		{ body: 'body', server: 'public' },
 	),
 	'webhookSubscriptions.listWebhookEventTypes': define(
 		'GET',
@@ -3770,7 +3793,7 @@ const operations = {
 				.nullish(),
 			requestId: z.string().nullish(),
 		}),
-		{ query: ['include'] },
+		{ query: ['include'], server: 'public' },
 	),
 	'webhookSubscriptions.listWebhookEndpoints': define(
 		'GET',
@@ -3799,7 +3822,7 @@ const operations = {
 				.nullish(),
 			requestId: z.string().nullish(),
 		}),
-		{ query: ['limit', 'cursor'] },
+		{ query: ['limit', 'cursor'], server: 'public' },
 	),
 	'webhookSubscriptions.createAWebhookEndpoint': define(
 		'POST',
@@ -3822,7 +3845,7 @@ const operations = {
 			updatedAt: z.string().nullish(),
 			secret: z.string().nullish(),
 		}),
-		{ body: 'body', headers: ['Idempotency-Key'] },
+		{ body: 'body', headers: ['Idempotency-Key'], server: 'public' },
 	),
 	'webhookSubscriptions.getAWebhookEndpoint': define(
 		'GET',
@@ -3838,7 +3861,7 @@ const operations = {
 			updatedAt: z.string().nullish(),
 			secret: z.string().nullish(),
 		}),
-		{},
+		{ server: 'public' },
 	),
 	'webhookSubscriptions.updateAWebhookEndpoint': define(
 		'PATCH',
@@ -3862,14 +3885,14 @@ const operations = {
 			updatedAt: z.string().nullish(),
 			secret: z.string().nullish(),
 		}),
-		{ body: 'body' },
+		{ body: 'body', server: 'public' },
 	),
 	'webhookSubscriptions.deleteAWebhookEndpoint': define(
 		'DELETE',
 		'/webhooks/endpoints/{endpointId}',
 		{ endpointId: z.string().min(1) },
 		z.never(),
-		{},
+		{ server: 'public' },
 	),
 	'webhookSubscriptions.sendATestEvent': define(
 		'POST',
@@ -3879,7 +3902,7 @@ const operations = {
 			body: z.strictObject({ eventType: z.string() }),
 		},
 		z.looseObject({ deliveryId: z.string().nullish() }),
-		{ body: 'body' },
+		{ body: 'body', server: 'public' },
 	),
 	'webhookSubscriptions.listDeliveries': define(
 		'GET',
@@ -3914,7 +3937,10 @@ const operations = {
 				.nullish(),
 			requestId: z.string().nullish(),
 		}),
-		{ query: ['limit', 'cursor', 'status', 'eventType', 'since', 'until'] },
+		{
+			query: ['limit', 'cursor', 'status', 'eventType', 'since', 'until'],
+			server: 'public',
+		},
 	),
 	'webhookSubscriptions.getADelivery': define(
 		'GET',
@@ -3943,14 +3969,14 @@ const operations = {
 				)
 				.nullish(),
 		}),
-		{},
+		{ server: 'public' },
 	),
 	'webhookSubscriptions.retryADelivery': define(
 		'POST',
 		'/webhooks/endpoints/{endpointId}/deliveries/{deliveryId}/retry',
 		{ endpointId: z.string().min(1), deliveryId: z.string().min(1) },
 		z.looseObject({ deliveryId: z.string().nullish() }),
-		{},
+		{ server: 'public' },
 	),
 	'contacts.lookUpContacts': define(
 		'POST',
@@ -4014,7 +4040,7 @@ const operations = {
 				.nullish(),
 			requestId: z.string().nullish(),
 		}),
-		{ body: 'body', query: ['limit', 'cursor'] },
+		{ body: 'body', query: ['limit', 'cursor'], server: 'public' },
 	),
 	'contacts.bulkUpsertContacts': define(
 		'POST',
@@ -4093,7 +4119,7 @@ const operations = {
 				.nullish(),
 			requestId: z.string().nullish(),
 		}),
-		{ body: 'body' },
+		{ body: 'body', server: 'public' },
 	),
 	'contacts.get': define(
 		'GET',
@@ -4133,7 +4159,7 @@ const operations = {
 			updatedAt: z.string().nullish(),
 			dashboardUrl: z.string().nullish(),
 		}),
-		{},
+		{ server: 'public' },
 	),
 	'contacts.update': define(
 		'PATCH',
@@ -4194,14 +4220,14 @@ const operations = {
 			updatedAt: z.string().nullish(),
 			dashboardUrl: z.string().nullish(),
 		}),
-		{ body: 'body' },
+		{ body: 'body', server: 'public' },
 	),
 	'contacts.delete': define(
 		'DELETE',
 		'/contacts/{contactId}',
 		{ contactId: z.string().min(1) },
 		z.never(),
-		{},
+		{ server: 'public' },
 	),
 	'contacts.addTagsToAContact': define(
 		'POST',
@@ -4244,7 +4270,7 @@ const operations = {
 			updatedAt: z.string().nullish(),
 			dashboardUrl: z.string().nullish(),
 		}),
-		{ body: 'body' },
+		{ body: 'body', server: 'public' },
 	),
 	'contacts.removeTagsFromAContact': define(
 		'DELETE',
@@ -4284,7 +4310,7 @@ const operations = {
 			updatedAt: z.string().nullish(),
 			dashboardUrl: z.string().nullish(),
 		}),
-		{ query: ['tagIds'] },
+		{ query: ['tagIds'], server: 'public' },
 	),
 	'contacts.listContactTags': define(
 		'GET',
@@ -4315,7 +4341,7 @@ const operations = {
 				.nullish(),
 			requestId: z.string().nullish(),
 		}),
-		{ query: ['limit', 'cursor', 'search'] },
+		{ query: ['limit', 'cursor', 'search'], server: 'public' },
 	),
 	'contacts.createAContactTag': define(
 		'POST',
@@ -4329,7 +4355,7 @@ const operations = {
 			readOnly: z.boolean().nullish(),
 			createdAt: z.string().nullish(),
 		}),
-		{ body: 'body' },
+		{ body: 'body', server: 'public' },
 	),
 	'contacts.renameAContactTag': define(
 		'PATCH',
@@ -4346,14 +4372,14 @@ const operations = {
 			readOnly: z.boolean().nullish(),
 			createdAt: z.string().nullish(),
 		}),
-		{ body: 'body' },
+		{ body: 'body', server: 'public' },
 	),
 	'contacts.deleteAContactTag': define(
 		'DELETE',
 		'/contact-tags/{tagId}',
 		{ tagId: z.string().min(1) },
 		z.never(),
-		{},
+		{ server: 'public' },
 	),
 	'contacts.listContactFields': define(
 		'GET',
@@ -4378,7 +4404,7 @@ const operations = {
 				.nullish(),
 			requestId: z.string().nullish(),
 		}),
-		{ query: ['limit', 'cursor'] },
+		{ query: ['limit', 'cursor'], server: 'public' },
 	),
 	'callTags.listCallTags': define(
 		'GET',
@@ -4409,7 +4435,10 @@ const operations = {
 				.nullish(),
 			requestId: z.string().nullish(),
 		}),
-		{ query: ['callType', 'groupId', 'userId', 'limit', 'cursor'] },
+		{
+			query: ['callType', 'groupId', 'userId', 'limit', 'cursor'],
+			server: 'public',
+		},
 	),
 	'callTags.listACallsTags': define(
 		'GET',
@@ -4430,7 +4459,7 @@ const operations = {
 				.nullish(),
 			requestId: z.string().nullish(),
 		}),
-		{},
+		{ server: 'public' },
 	),
 	'callTags.addTagsToACall': define(
 		'POST',
@@ -4454,7 +4483,7 @@ const operations = {
 				.nullish(),
 			requestId: z.string().nullish(),
 		}),
-		{ body: 'body' },
+		{ body: 'body', server: 'public' },
 	),
 	'callTags.removeTagsFromACall': define(
 		'DELETE',
@@ -4475,7 +4504,7 @@ const operations = {
 				.nullish(),
 			requestId: z.string().nullish(),
 		}),
-		{ query: ['tagIds'] },
+		{ query: ['tagIds'], server: 'public' },
 	),
 	'insightCards.sendAnInsightCard': define(
 		'POST',
@@ -4612,7 +4641,7 @@ const operations = {
 				.nullish(),
 			requestId: z.string().nullish(),
 		}),
-		{ body: 'body', headers: ['Idempotency-Key'] },
+		{ body: 'body', headers: ['Idempotency-Key'], server: 'public' },
 	),
 	'userStatus.listUserStatuses': define(
 		'GET',
@@ -4653,7 +4682,7 @@ const operations = {
 				.nullish(),
 			requestId: z.string().nullish(),
 		}),
-		{ query: ['limit', 'cursor', 'status', 'updatedSince'] },
+		{ query: ['limit', 'cursor', 'status', 'updatedSince'], server: 'public' },
 	),
 	'userStatus.getAUsersStatus': define(
 		'GET',
@@ -4674,7 +4703,7 @@ const operations = {
 			source: z.string().nullish(),
 			updatedAt: z.string().nullish(),
 		}),
-		{},
+		{ server: 'public' },
 	),
 	'userStatus.setAUsersStatus': define(
 		'PUT',
@@ -4701,7 +4730,7 @@ const operations = {
 			source: z.string().nullish(),
 			updatedAt: z.string().nullish(),
 		}),
-		{ body: 'body' },
+		{ body: 'body', server: 'public' },
 	),
 	'userStatus.listUserStatusTypes': define(
 		'GET',
@@ -4722,7 +4751,7 @@ const operations = {
 				.nullish(),
 			requestId: z.string().nullish(),
 		}),
-		{},
+		{ server: 'public' },
 	),
 	'messages.send': define(
 		'POST',
@@ -4819,7 +4848,7 @@ const operations = {
 				.nullish(),
 			createdAt: z.string().nullish(),
 		}),
-		{ body: 'body', headers: ['Idempotency-Key'] },
+		{ body: 'body', headers: ['Idempotency-Key'], server: 'public' },
 	),
 	'messages.listMessages': define(
 		'GET',
@@ -4935,6 +4964,7 @@ const operations = {
 				'createdAfter',
 				'createdBefore',
 			],
+			server: 'public',
 		},
 	),
 	'messages.bulkSendMessages': define(
@@ -5007,7 +5037,7 @@ const operations = {
 				.nullish(),
 			requestId: z.string().nullish(),
 		}),
-		{ body: 'body', headers: ['Idempotency-Key'] },
+		{ body: 'body', headers: ['Idempotency-Key'], server: 'public' },
 	),
 	'messages.get': define(
 		'GET',
@@ -5088,7 +5118,7 @@ const operations = {
 				.nullish(),
 			createdAt: z.string().nullish(),
 		}),
-		{},
+		{ server: 'public' },
 	),
 	'conversations.listConversations': define(
 		'GET',
@@ -5193,6 +5223,7 @@ const operations = {
 				'updatedAfter',
 				'updatedBefore',
 			],
+			server: 'public',
 		},
 	),
 	'conversations.lookUpConversations': define(
@@ -5277,7 +5308,7 @@ const operations = {
 				.nullish(),
 			requestId: z.string().nullish(),
 		}),
-		{ body: 'body' },
+		{ body: 'body', server: 'public' },
 	),
 	'conversations.getAConversation': define(
 		'GET',
@@ -5395,7 +5426,7 @@ const operations = {
 			createdAt: z.string().nullish(),
 			updatedAt: z.string().nullish(),
 		}),
-		{},
+		{ server: 'public' },
 	),
 	'conversations.markAConversationRead': define(
 		'PATCH',
@@ -5516,7 +5547,7 @@ const operations = {
 			createdAt: z.string().nullish(),
 			updatedAt: z.string().nullish(),
 		}),
-		{ body: 'body' },
+		{ body: 'body', server: 'public' },
 	),
 	'conversations.listAConversationsMessages': define(
 		'GET',
@@ -5614,7 +5645,7 @@ const operations = {
 				.nullish(),
 			requestId: z.string().nullish(),
 		}),
-		{ query: ['limit', 'cursor'] },
+		{ query: ['limit', 'cursor'], server: 'public' },
 	),
 	'messages.listWhatsAppTemplates': define(
 		'GET',
@@ -5634,7 +5665,7 @@ const operations = {
 				.nullish(),
 			requestId: z.string().nullish(),
 		}),
-		{},
+		{ server: 'public' },
 	),
 	'messages.uploadMedia': define(
 		'POST',
@@ -5646,7 +5677,12 @@ const operations = {
 			size: z.number().nullish(),
 			expiresAt: z.string().nullish(),
 		}),
-		{ multipart: ['file'], timeoutMs: 120_000, maxFileBytes: 16777216 },
+		{
+			server: 'public',
+			multipart: ['file'],
+			timeoutMs: 120_000,
+			maxFileBytes: 16777216,
+		},
 	),
 	'numbers.listAndSearchNumbers': define(
 		'GET',
@@ -5728,6 +5764,7 @@ const operations = {
 				'capability',
 				'search',
 			],
+			server: 'public',
 		},
 	),
 	'numbers.getANumber': define(
@@ -5767,7 +5804,7 @@ const operations = {
 				.nullish(),
 			createdAt: z.string().nullable().nullish(),
 		}),
-		{},
+		{ server: 'public' },
 	),
 	'numbers.updateANumber': define(
 		'PATCH',
@@ -5814,7 +5851,7 @@ const operations = {
 				.nullish(),
 			createdAt: z.string().nullable().nullish(),
 		}),
-		{ body: 'body' },
+		{ body: 'body', server: 'public' },
 	),
 	'numbers.listTheUsersOfANumber': define(
 		'GET',
@@ -5844,7 +5881,7 @@ const operations = {
 				.nullish(),
 			requestId: z.string().nullish(),
 		}),
-		{ query: ['limit', 'cursor'] },
+		{ query: ['limit', 'cursor'], server: 'public' },
 	),
 	'callFlows.getANumbersCallFlow': define(
 		'GET',
@@ -6045,7 +6082,7 @@ const operations = {
 			versionId: z.string().nullable().nullish(),
 			dashboardUrl: z.string().nullish(),
 		}),
-		{ query: ['include'], headers: ['If-None-Match'] },
+		{ query: ['include'], headers: ['If-None-Match'], server: 'public' },
 	),
 	'callFlows.replaceANumbersCallFlow': define(
 		'PUT',
@@ -6718,7 +6755,7 @@ const operations = {
 				live: z.boolean().nullish(),
 			}),
 		]),
-		{ body: 'body', query: ['draft'], headers: ['If-Match'] },
+		{ body: 'body', query: ['draft'], headers: ['If-Match'], server: 'public' },
 	),
 	'callFlows.deleteANumbersCallFlow': define(
 		'DELETE',
@@ -6729,7 +6766,7 @@ const operations = {
 			note: z.string().max(255).optional(),
 		},
 		z.never(),
-		{ query: ['note'], headers: ['If-Match'] },
+		{ query: ['note'], headers: ['If-Match'], server: 'public' },
 	),
 	'callFlows.validateACallFlow': define(
 		'POST',
@@ -7056,7 +7093,7 @@ const operations = {
 				})
 				.nullish(),
 		}),
-		{ body: 'body', headers: ['If-Match'] },
+		{ body: 'body', headers: ['If-Match'], server: 'public' },
 	),
 	'callFlows.listCallFlowStepTypes': define(
 		'GET',
@@ -7086,7 +7123,7 @@ const operations = {
 				.nullish(),
 			requestId: z.string().nullish(),
 		}),
-		{},
+		{ server: 'public' },
 	),
 	'callFlows.listCallFlowVersions': define(
 		'GET',
@@ -7146,7 +7183,7 @@ const operations = {
 				.nullish(),
 			requestId: z.string().nullish(),
 		}),
-		{ query: ['limit', 'cursor', 'source'] },
+		{ query: ['limit', 'cursor', 'source'], server: 'public' },
 	),
 	'callFlows.getACallFlowVersion': define(
 		'GET',
@@ -7354,7 +7391,7 @@ const operations = {
 				)
 				.nullish(),
 		}),
-		{},
+		{ server: 'public' },
 	),
 	'callFlows.restoreACallFlowVersion': define(
 		'POST',
@@ -7565,7 +7602,7 @@ const operations = {
 				)
 				.nullish(),
 		}),
-		{ body: 'body', headers: ['If-Match'] },
+		{ body: 'body', headers: ['If-Match'], server: 'public' },
 	),
 	'callFlows.publishACallFlowDraft': define(
 		'POST',
@@ -7776,7 +7813,7 @@ const operations = {
 				)
 				.nullish(),
 		}),
-		{ body: 'body', headers: ['If-Match'] },
+		{ body: 'body', headers: ['If-Match'], server: 'public' },
 	),
 	'callFlows.listVoicemailBoxes': define(
 		'GET',
@@ -7801,7 +7838,7 @@ const operations = {
 				.nullish(),
 			requestId: z.string().nullish(),
 		}),
-		{ query: ['limit', 'cursor'] },
+		{ query: ['limit', 'cursor'], server: 'public' },
 	),
 	'businessHours.getCompanyBusinessHours': define(
 		'GET',
@@ -7857,7 +7894,7 @@ const operations = {
 				.nullish(),
 			updatedAt: z.string().nullable().nullish(),
 		}),
-		{},
+		{ server: 'public' },
 	),
 	'businessHours.replaceCompanyBusinessHours': define(
 		'PUT',
@@ -7968,7 +8005,7 @@ const operations = {
 				.nullish(),
 			updatedAt: z.string().nullable().nullish(),
 		}),
-		{ body: 'body' },
+		{ body: 'body', server: 'public' },
 	),
 	'businessHours.getANumbersBusinessHours': define(
 		'GET',
@@ -8025,7 +8062,7 @@ const operations = {
 				.nullish(),
 			updatedAt: z.string().nullable().nullish(),
 		}),
-		{},
+		{ server: 'public' },
 	),
 	'businessHours.replaceANumbersBusinessHours': define(
 		'PUT',
@@ -8142,7 +8179,7 @@ const operations = {
 				.nullish(),
 			updatedAt: z.string().nullable().nullish(),
 		}),
-		{ body: 'body' },
+		{ body: 'body', server: 'public' },
 	),
 	'businessHours.listPublicHolidays': define(
 		'GET',
@@ -8166,7 +8203,7 @@ const operations = {
 				.nullish(),
 			requestId: z.string().nullish(),
 		}),
-		{ query: ['country', 'year'] },
+		{ query: ['country', 'year'], server: 'public' },
 	),
 	'sounds.listSounds': define(
 		'GET',
@@ -8199,7 +8236,7 @@ const operations = {
 				.nullish(),
 			requestId: z.string().nullish(),
 		}),
-		{ query: ['limit', 'cursor', 'scope'] },
+		{ query: ['limit', 'cursor', 'scope'], server: 'public' },
 	),
 	'sounds.createASound': define(
 		'POST',
@@ -8223,7 +8260,14 @@ const operations = {
 			updatedAt: z.string().nullable().nullish(),
 			audioUrl: z.string().nullable().nullish(),
 		}),
-		{ body: 'body', headers: ['Idempotency-Key'] },
+		{ body: 'body', headers: ['Idempotency-Key'], server: 'public' },
+	),
+	'sounds.download': define(
+		'GET',
+		'/sounds/{soundId}',
+		{ soundId: z.string().min(1) },
+		FileOutputSchema,
+		{ server: 'public', downloadSound: true },
 	),
 	'sounds.getASound': define(
 		'GET',
@@ -8239,7 +8283,7 @@ const operations = {
 			updatedAt: z.string().nullable().nullish(),
 			audioUrl: z.string().nullable().nullish(),
 		}),
-		{},
+		{ server: 'public' },
 	),
 	'sounds.renameASound': define(
 		'PATCH',
@@ -8258,14 +8302,14 @@ const operations = {
 			updatedAt: z.string().nullable().nullish(),
 			audioUrl: z.string().nullable().nullish(),
 		}),
-		{ body: 'body' },
+		{ body: 'body', server: 'public' },
 	),
 	'sounds.deleteASound': define(
 		'DELETE',
 		'/sounds/{soundId}',
 		{ soundId: z.string().min(1) },
 		z.never(),
-		{},
+		{ server: 'public' },
 	),
 	'sounds.listTextToSpeechVoices': define(
 		'GET',
@@ -8291,7 +8335,7 @@ const operations = {
 				.nullish(),
 			requestId: z.string().nullish(),
 		}),
-		{},
+		{ server: 'public' },
 	),
 	'sounds.uploadASoundFile': define(
 		'POST',
@@ -8313,6 +8357,7 @@ const operations = {
 		}),
 		{
 			headers: ['Idempotency-Key'],
+			server: 'public',
 			multipart: ['name', 'file'],
 			timeoutMs: 120_000,
 			maxFileBytes: 8000000,
@@ -8565,6 +8610,7 @@ export const endpoints = {
 		listSounds: operations['sounds.listSounds'].endpoint,
 		createASound: operations['sounds.createASound'].endpoint,
 		getASound: operations['sounds.getASound'].endpoint,
+		download: operations['sounds.download'].endpoint,
 		renameASound: operations['sounds.renameASound'].endpoint,
 		deleteASound: operations['sounds.deleteASound'].endpoint,
 		listTextToSpeechVoices:
@@ -9146,6 +9192,10 @@ export const endpointSchemas = {
 		input: operations['sounds.createASound'].input,
 		output: operations['sounds.createASound'].output,
 	},
+	'sounds.download': {
+		input: operations['sounds.download'].input,
+		output: operations['sounds.download'].output,
+	},
 	'sounds.getASound': {
 		input: operations['sounds.getASound'].input,
 		output: operations['sounds.getASound'].output,
@@ -9192,9 +9242,12 @@ export const meta = {
 		riskLevel: 'read',
 		description: 'List campaigns.',
 	},
-	'campaigns.addCampaign': { riskLevel: 'write', description: 'Add campaign.' },
+	'campaigns.addCampaign': {
+		riskLevel: 'destructive',
+		description: 'Add campaign.',
+	},
 	'campaigns.editCampaign': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Edit campaign.',
 	},
 	'campaigns.deleteCampaign': {
@@ -9287,7 +9340,7 @@ export const meta = {
 		description: 'Smart notes.',
 	},
 	'voiceAgents.initiateVoiceAgentCall': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Initiate VoiceAgent call.',
 	},
 	'voiceAgents.stopOutboundVoiceAgentCalls': {
@@ -9667,6 +9720,10 @@ export const meta = {
 	},
 	'sounds.listSounds': { riskLevel: 'read', description: 'List sounds.' },
 	'sounds.createASound': { riskLevel: 'write', description: 'Create a sound.' },
+	'sounds.download': {
+		riskLevel: 'read',
+		description: 'Download audio for a completed CloudTalk sound.',
+	},
 	'sounds.getASound': { riskLevel: 'read', description: 'Get a sound.' },
 	'sounds.renameASound': { riskLevel: 'write', description: 'Rename a sound.' },
 	'sounds.deleteASound': {

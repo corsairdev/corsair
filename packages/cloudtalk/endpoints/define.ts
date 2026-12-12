@@ -1,6 +1,7 @@
 import type { CorsairEndpoint } from 'corsair/core';
 import { FileInputSchema, resolveFileInput } from 'corsair/http';
 import { z } from 'zod';
+import type { CloudtalkServer } from '../client';
 import { requestCloudtalk } from '../client';
 import type { CloudtalkContext } from '../index';
 
@@ -13,6 +14,8 @@ type Options = {
 	timeoutMs?: number;
 	multipart?: readonly string[];
 	maxFileBytes?: number;
+	server: CloudtalkServer;
+	downloadSound?: boolean;
 };
 
 const empty = z.object({ ok: z.literal(true), status: z.number() });
@@ -98,6 +101,8 @@ export function define<S extends z.ZodRawShape, O extends z.ZodType>(
 			body,
 			values,
 			timeoutMs: options.timeoutMs,
+			server: options.server,
+			downloadSound: options.downloadSound,
 		});
 		if (answer.bodyUnavailable)
 			return {
@@ -108,7 +113,11 @@ export function define<S extends z.ZodRawShape, O extends z.ZodType>(
 						'The provider accepted the request, but its response body could not be read. Check the provider before retrying.',
 				},
 			};
-		if (answer.value === undefined) return { ok: true, status: answer.status };
+		if (answer.value === undefined) {
+			if (method === 'GET' && answer.status === 200)
+				throw new Error('CloudTalk did not return a body for this read.');
+			return { ok: true, status: answer.status };
+		}
 		const checked = output.safeParse(answer.value);
 		if (checked.success) return checked.data;
 		if (method !== 'GET')

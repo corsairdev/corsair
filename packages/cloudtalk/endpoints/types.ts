@@ -242,6 +242,7 @@ export const EndpointInputSchemas = {
 	'sounds.listSounds': endpointSchemas['sounds.listSounds'].input,
 	'sounds.createASound': endpointSchemas['sounds.createASound'].input,
 	'sounds.getASound': endpointSchemas['sounds.getASound'].input,
+	'sounds.download': endpointSchemas['sounds.download'].input,
 	'sounds.renameASound': endpointSchemas['sounds.renameASound'].input,
 	'sounds.deleteASound': endpointSchemas['sounds.deleteASound'].input,
 	'sounds.listTextToSpeechVoices':
@@ -493,6 +494,7 @@ export const EndpointOutputSchemas = {
 	'sounds.listSounds': endpointSchemas['sounds.listSounds'].output,
 	'sounds.createASound': endpointSchemas['sounds.createASound'].output,
 	'sounds.getASound': endpointSchemas['sounds.getASound'].output,
+	'sounds.download': endpointSchemas['sounds.download'].output,
 	'sounds.renameASound': endpointSchemas['sounds.renameASound'].output,
 	'sounds.deleteASound': endpointSchemas['sounds.deleteASound'].output,
 	'sounds.listTextToSpeechVoices':

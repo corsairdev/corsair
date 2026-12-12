@@ -1,4 +1,5 @@
 import { createCorsair } from 'corsair/core';
+import { resolveFileInput } from 'corsair/http';
 import fixtures from './fixtures.json';
 import { cloudtalk, cloudtalkEndpointSchemas } from './index';
 import { cleanVendorOutput, errorRedactor } from './privacy';
@@ -86,6 +87,9 @@ it('preserves request safety for calls and publishes the documented HTTP failure
 	expect(jest.mocked(fetch).mock.lastCall?.[1]?.body).toBe(
 		JSON.stringify(body),
 	);
+	expect(String(jest.mocked(fetch).mock.lastCall?.[0])).toBe(
+		'https://api.cloudtalk.io/v1/voice-agent/calls',
+	);
 });
 
 it('redacts numeric and punctuation-only secrets from vendor text and numeric echoes', () => {
@@ -93,7 +97,7 @@ it('redacts numeric and punctuation-only secrets from vendor text and numeric ec
 		options: { PIN: 63214, password: '!?%', limit: 42 },
 	});
 	expect(scrub('87654 63214 !?% %21%3F%25 42')).toBe(
-		'[REDACTED] [REDACTED] [REDACTED] %21%3F%25 42',
+		'[REDACTED] [REDACTED] [REDACTED] [REDACTED] 42',
 	);
 	expect(scrub('echo=' + encodeURIComponent('!?%'))).toBe('echo=[REDACTED]');
 	expect(cleanVendorOutput({ result: 87654, count: 42 }, ['87654'])).toEqual({
@@ -109,5 +113,140 @@ it('redacts the complete submitted text before rewriting URLs', () => {
 	expect(scrub('Invalid text: ' + value)).toBe('Invalid text: [REDACTED]');
 	expect(scrub('See https://example.com/?token=opaque')).toBe(
 		'See https://example.com/?token=[REDACTED]',
+	);
+});
+
+it('preserves query credential redaction when a submitted field matches the parameter name', () => {
+	const ambiguous = errorRedactor([], { description: 'token' });
+	expect(ambiguous('See https://example.com/?token=secret-value')).toBe(
+		'See https://example.com/?[REDACTED]=[REDACTED]',
+	);
+	const encoded = errorRedactor(['!?%'], {});
+	expect(encoded('Reflected %21%3f%25')).toBe('Reflected [REDACTED]');
+});
+
+jest.mock('corsair/http', () => {
+	const http =
+		jest.requireActual<typeof import('corsair/http')>('corsair/http');
+	return { ...http, resolveFileInput: jest.fn(http.resolveFileInput) };
+});
+
+it('reads modern contacts and legacy agents from their distinct documented origins', async () => {
+	jest
+		.mocked(fetch)
+		.mockResolvedValueOnce(Response.json({ data: [] }))
+		.mockResolvedValueOnce(Response.json({ responseData: { data: [] } }));
+	await api().contacts.list({});
+	expect(String(jest.mocked(fetch).mock.lastCall?.[0])).toBe(
+		'https://api.cloudtalk.io/v1/contacts',
+	);
+	await api().agents.list({});
+	expect(String(jest.mocked(fetch).mock.lastCall?.[0])).toBe(
+		'https://my.cloudtalk.io/api/agents/index.json',
+	);
+});
+
+it('handles a bodyless conditional read and reports an empty HTTP 200 as an error', async () => {
+	jest
+		.mocked(fetch)
+		.mockResolvedValueOnce(new Response(null, { status: 304 }))
+		.mockResolvedValueOnce(new Response(null, { status: 200 }));
+	await expect(
+		api().callFlows.getANumbersCallFlow({
+			numberId: '123',
+			'If-None-Match': '"etag"',
+		}),
+	).resolves.toEqual({ ok: true, status: 304 });
+	await expect(api().contacts.list({})).rejects.toThrow(
+		'did not return a body',
+	);
+	expect(
+		new Headers(jest.mocked(fetch).mock.calls[0]?.[1]?.headers).get(
+			'If-None-Match',
+		),
+	).toBe('"etag"');
+});
+
+it('reports an SMS rejection returned inside the legacy HTTP 200 envelope', async () => {
+	jest.mocked(fetch).mockResolvedValueOnce(
+		Response.json({
+			responseData: { success: false, data: 'Messaging has been disabled.' },
+		}),
+	);
+	await expect(
+		api().sms.sendSms({
+			body: {
+				recipient: '+12025550125',
+				sender: '+12025550143',
+				message: 'Test delivery',
+			},
+		}),
+	).rejects.toMatchObject({
+		status: 200,
+		message: expect.stringContaining('Messaging has been disabled.'),
+	});
+	expect(String(jest.mocked(fetch).mock.lastCall?.[0])).toBe(
+		'https://my.cloudtalk.io/api/sms/send.json',
+	);
+});
+
+it('validates a URL knowledge base before sending it', async () => {
+	await expect(
+		api().knowledgeBases.createAKnowledgeBase({
+			body: { name: 'Shipping guide', sourceType: 'URL' },
+		}),
+	).rejects.toThrow('require url');
+	expect(fetch).not.toHaveBeenCalled();
+});
+
+it('keeps legacy passwords private and preserves a provider redacted header flag', () => {
+	expect(
+		errorRedactor([], { body: { pass: '!?%' } })(
+			'Rejected credential %21%3f%25',
+		),
+	).toBe('Rejected credential [REDACTED]');
+	expect(
+		cleanVendorOutput(
+			{
+				type: 'httpRequest',
+				headers: [
+					{ name: 'Authorization', value: 'a-private-header', valueSet: true },
+				],
+			},
+			[],
+		),
+	).toEqual({
+		type: 'httpRequest',
+		headers: [{ name: 'Authorization', value: null, valueSet: true }],
+	});
+});
+
+it('downloads sound bytes without returning a signed audio URL', async () => {
+	const audioUrl =
+		'https://media.example.com/greeting.mp3?signature=sample-only';
+	const body = { id: 'snd_123', status: 'ready', audioUrl };
+	jest
+		.mocked(fetch)
+		.mockResolvedValueOnce(Response.json(body))
+		.mockResolvedValueOnce(Response.json(body));
+	const bytes = Uint8Array.from([73, 68, 51]);
+	jest.mocked(resolveFileInput).mockResolvedValueOnce({
+		bytes,
+		contentType: 'audio/mpeg',
+		filename: 'greeting.mp3',
+		file: new File([bytes], 'greeting.mp3'),
+	});
+	await expect(
+		api().sounds.getASound({ soundId: 'snd_123' }),
+	).resolves.toMatchObject({ audioUrl: null });
+	await expect(
+		api().sounds.download({ soundId: 'snd_123' }),
+	).resolves.toMatchObject({
+		contentType: 'audio/mpeg',
+		contentBase64: 'SUQz',
+	});
+	expect(resolveFileInput).toHaveBeenCalledWith(
+		{ url: audioUrl },
+		{ maxBytes: 10_000_000 },
 	);
 });

@@ -38,6 +38,7 @@ export function matchCloudtalk(req: RawWebhookRequest) {
 	const type = readBodyRecord(req)?.type;
 	return (
 		Boolean(header(req, 'svix-signature')) &&
+		company.safeParse(readBodyRecord(req)?.company_id).success &&
 		typeof type === 'string' &&
 		Object.hasOwn(eventTypes, type)
 	);
@@ -82,7 +83,11 @@ function verify(
 }
 
 function event<T extends string>(type: T) {
-	const schema = envelope.extend({ type: z.literal(type) });
+	const data =
+		type === 'contact.deleted' || type === 'user.deleted'
+			? z.looseObject({ id: z.string().min(1) })
+			: envelope.shape.data;
+	const schema = envelope.extend({ type: z.literal(type), data });
 	const handler: CorsairWebhook<
 		CloudtalkContext,
 		unknown,

@@ -34,3 +34,5 @@ requires verifier support.
 - [API reference](https://developers.cloudtalk.io/)
 - [Authentication](https://developers.cloudtalk.io/guides/authentication)
 - [Webhook signatures](https://developers.cloudtalk.io/guides/webhooks/verify-signatures)
+
+Use `sounds.download` to retrieve protected sound audio without disclosing its signed URL.
