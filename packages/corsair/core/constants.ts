@@ -157,6 +157,7 @@ export const BaseProviders = [
 	'blazemeter',
 	'blitzapi',
 	'blocknative',
+	'blockrun',
 	'bluesky',
 	'boat',
 	'boldsign',
@@ -1572,6 +1573,7 @@ export const ProviderDisplayNames = {
 	blazemeter: 'BlazeMeter',
 	blitzapi: 'BlitzAPI',
 	blocknative: 'Blocknative',
+	blockrun: 'BlockRun',
 	bluesky: 'Bluesky',
 	boat: 'Boat',
 	boldsign: 'Boldsign',
@@ -2994,6 +2996,7 @@ export type AllProviders =
 	| 'blazemeter'
 	| 'blitzapi'
 	| 'blocknative'
+	| 'blockrun'
 	| 'bluesky'
 	| 'boat'
 	| 'boldsign'
