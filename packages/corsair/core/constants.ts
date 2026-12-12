@@ -1288,6 +1288,7 @@ export const BaseProviders = [
 	'triggercmd',
 	'triggerdev',
 	'tripadvisor',
+	'tripo',
 	'trustpilot',
 	'truvera',
 	'tsheets',
@@ -2704,6 +2705,7 @@ export const ProviderDisplayNames = {
 	triggercmd: 'TRIGGERcmd',
 	triggerdev: 'Trigger.dev',
 	tripadvisor: 'Tripadvisor',
+	tripo: 'Tripo',
 	trustpilot: 'Trustpilot',
 	truvera: 'Truvera',
 	tsheets: 'QuickBooks Time',
@@ -4127,6 +4129,7 @@ export type AllProviders =
 	| 'triggercmd'
 	| 'triggerdev'
 	| 'tripadvisor'
+	| 'tripo'
 	| 'trustpilot'
 	| 'truvera'
 	| 'tsheets'
