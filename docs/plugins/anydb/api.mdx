@@ -16,7 +16,7 @@ description: "API reference for the AnyDB plugin in Corsair: every `anydb.api.*`
 
 Check whether the currently configured API key and account email are accepted.
 
-**Risk:** `write`
+**Risk:** `read`
 
 ```ts
 await corsair.anydb.api.account.validate({});
@@ -120,7 +120,7 @@ await corsair.anydb.api.files.upload({
 | `adbid` | `string` | Yes | — |
 | `adoid` | `string` | Yes | — |
 | `cellpos` | `string` | Yes | — |
-| `file` | `string \| object \| custom` | Yes | The file to upload. |
+| `file` | `string \| object` | Yes | The file to upload. |
 
 <AccordionGroup>
 <Accordion title="file full type">
@@ -134,7 +134,7 @@ string | {
   base64: string,
   filename?: string,
   contentType?: string
-} | custom
+}
 ```
 </Accordion>
 </AccordionGroup>
@@ -148,9 +148,11 @@ string | {
 
 ```text
 {
-  ok: true,
-  status: number
+  status: success
 } | {
+  ok: true,
+  status: number,
+  completionUnconfirmed?: true
 }
 ```
 </Accordion>
@@ -227,13 +229,29 @@ await corsair.anydb.api.records.create({ adbid: 'example', teamid: 'example', na
 | `attach` | `string` | No | — |
 | `template` | `string` | No | — |
 | `templatename` | `string` | No | — |
-| `content` | `object[]` | No | — |
+| `content` | `object \| object[]` | No | Record cell values by position. |
 
 <AccordionGroup>
 <Accordion title="content full type">
 
 ```text
-{
+Record<string, {
+  pos: string,
+  value: boolean | number | string | any[] | {
+  } | null,
+  key?: string,
+  type?: string,
+  format?: string,
+  colspan?: number,
+  rowspan?: number,
+  props?: {
+  },
+  expr?: string,
+  msg?: string | null,
+  display?: string,
+  comments?: {
+  }
+}> | {
   key?: string
 }[]
 ```
@@ -463,7 +481,7 @@ await corsair.anydb.api.records.update({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `meta` | `object` | Yes | — |
-| `content` | `object[]` | No | — |
+| `content` | `object \| object[]` | No | Record cell values by position. |
 
 <AccordionGroup>
 <Accordion title="meta full type">
@@ -473,7 +491,7 @@ await corsair.anydb.api.records.update({
   adoid: string,
   adbid: string,
   teamid: string,
-  icon: string,
+  icon?: string,
   name?: string,
   description?: string,
   followup?: number,
@@ -489,7 +507,23 @@ await corsair.anydb.api.records.update({
 <Accordion title="content full type">
 
 ```text
-{
+Record<string, {
+  pos: string,
+  value: boolean | number | string | any[] | {
+  } | null,
+  key?: string,
+  type?: string,
+  format?: string,
+  colspan?: number,
+  rowspan?: number,
+  props?: {
+  },
+  expr?: string,
+  msg?: string | null,
+  display?: string,
+  comments?: {
+  }
+}> | {
   key?: string
 }[]
 ```

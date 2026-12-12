@@ -174,10 +174,22 @@ export async function makeAnyDBRequest(
 				data = text;
 			}
 		}
-		if (response.ok) return { status: response.status, body: data };
+		const rejectedCompletion =
+			options.path === '/api/integrations/ext/completeupload' &&
+			data !== null &&
+			typeof data === 'object' &&
+			'status' in data &&
+			data.status === 'error';
+		if (response.ok && !rejectedCompletion)
+			return { status: response.status, body: data };
 		const retry = response.headers.get('retry-after');
 		const retryAfter =
-			retry && /^\d+$/.test(retry) ? Number(retry) * 1000 : undefined;
+			retry && /^\d+$/.test(retry)
+				? Number(retry) * 1000
+				: retry && Number.isFinite(Date.parse(retry))
+					? Math.max(0, Date.parse(retry) - Date.now())
+					: undefined;
+		const status = response.ok ? 422 : response.status;
 		throw withoutRequestData(
 			new ApiError(
 				{
@@ -190,11 +202,11 @@ export async function makeAnyDBRequest(
 				{
 					url: url.href,
 					ok: false,
-					status: response.status,
+					status,
 					statusText: response.statusText,
 					body: data,
 				},
-				`AnyDB HTTP ${response.status}`,
+				`AnyDB HTTP ${status}`,
 				{ retryAfter },
 			),
 			credentials.apiKey,
@@ -795,8 +807,8 @@ function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
 	if (typeof value === 'object' && value !== null) {
 		return Object.fromEntries(
 			Object.entries(value).map(([field, child]) => [
-				field,
-				field === 'loc' || scrubSent(child, sent, depth + 1),
+				scrubSent(field, sent, depth + 1),
+				scrubSent(child, sent, depth + 1),
 			]),
 		);
 	}

@@ -146,8 +146,8 @@ describe('risk levels (R8)', () => {
 	});
 
 	it('marks every non-GET route other than the read POSTs as a change', () => {
-		// Routes that only read although they are not a GET (a search sent as POST).
-		const readPosts: string[] = [];
+		// Validating credentials sends a POST without changing account data.
+		const readPosts = ['account.validate'];
 		const wrong = anydbOperations
 			.filter((o) => o.method !== 'GET' && !readPosts.includes(o.id))
 			.filter(

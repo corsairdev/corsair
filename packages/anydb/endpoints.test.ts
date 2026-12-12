@@ -294,6 +294,65 @@ it('keeps AnyDB header authentication on the API calls and away from signed stor
 	expect(JSON.parse(String(third?.body))).toEqual({ ...where, filesize: 3 });
 });
 
+it('sends SDK-compatible cell maps when creating or updating records', async () => {
+	const ids = { teamid: 'team-1', adbid: 'workspace-1' };
+	const content = {
+		A1: { pos: 'A1', value: 'Done' },
+		A2: { pos: 'A2', value: null },
+	};
+	const create = { ...ids, name: 'Project notes', content };
+	const update = { meta: { ...ids, adoid: 'record-1' }, content };
+	reply(200, { status: 'success' });
+	reply(200, { status: 'success' });
+	await anydbEndpointsNested.records.create(ctx(), create);
+	await anydbEndpointsNested.records.update(ctx(), update);
+	expect(JSON.parse(String(calls[0]?.body))).toEqual(create);
+	expect(JSON.parse(String(calls[1]?.body))).toEqual(update);
+});
+
+it('masks echoed request labels in error body property names', async () => {
+	const name = 'Fixture Account Label';
+	reply(422, {
+		detail: [{ loc: ['body', 'name'], msg: 'field required' }],
+		[name]: name,
+	});
+	const result = await anydbEndpointsNested.records
+		.create(ctx(), { teamid: 'team-1', adbid: 'workspace-1', name })
+		.catch((error) => error);
+	expect(result).toMatchObject({
+		status: 422,
+		message: 'AnyDB 422: name: field required',
+	});
+	expect(JSON.stringify(result.body)).not.toContain(name);
+});
+
+it.each([
+	[{ status: 'error', message: 'Upload session expired' }, { status: 422 }],
+	[undefined, { ok: true, status: 200, completionUnconfirmed: true }],
+] as const)(
+	'reports the upload outcome from the completion response %j',
+	async (body, result) => {
+		reply(200, {
+			status: 'success',
+			data: {
+				url: 'https://files.s3.amazonaws.com/cell?X-Amz-Signature=fixture',
+			},
+		});
+		reply(200, undefined);
+		reply(200, body);
+		const upload = anydbEndpointsNested.files.upload(ctx(), {
+			teamid: 'team-1',
+			adbid: 'workspace-1',
+			adoid: 'record-1',
+			cellpos: 'A1',
+			file: { base64: 'YWJj', filename: 'cell.txt' },
+		});
+		if ('ok' in result) await expect(upload).resolves.toEqual(result);
+		else await expect(upload).rejects.toMatchObject(result);
+		expect(calls).toHaveLength(3);
+	},
+);
+
 it('downloads the record file without exposing the storage URL', async () => {
 	const url =
 		'https://files.s3.us-east-1.amazonaws.com/cell?X-Amz-Signature=fixture-secret';

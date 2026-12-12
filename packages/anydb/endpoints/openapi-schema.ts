@@ -23,10 +23,8 @@ function isRecord(value: unknown): value is OpenApiDocument {
  */
 type SchemaMode = 'request' | 'response';
 
-/** A file field: a public URL, `{ url }`, `{ base64 }`, or (in TypeScript) a Blob. */
-export const AnyDBFileInputSchema = z
-	.union([FileInputSchema, z.instanceof(Blob)])
-	.describe(FileInputSchema.description ?? 'A file');
+/** File arguments must survive the approval step's JSON serialization. */
+export const AnyDBFileInputSchema = FileInputSchema;
 
 function unionOf(options: z.ZodType[]): z.ZodType {
 	const [first, second, ...rest] = options;
@@ -475,6 +473,11 @@ function buildOutputSchema(operation: AnyDBOperationDefinition): z.ZodType {
 		ok: z.literal(true),
 		status: z.number().int().min(200).max(299),
 	});
+	if (operation.id === 'files.upload')
+		return z.union([
+			z.looseObject({ status: z.literal('success') }),
+			receipt.extend({ completionUnconfirmed: z.literal(true).optional() }),
+		]);
 	const result =
 		operation.method === 'GET'
 			? receipt

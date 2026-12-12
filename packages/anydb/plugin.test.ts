@@ -1,6 +1,5 @@
 import { AuthMissingError } from 'corsair/core';
 import { ApiError } from 'corsair/http';
-import { anydbEndpointMeta } from './endpoints/catalog';
 import { anydbOperations } from './endpoints/manifest';
 import { errorHandlers } from './error-handlers';
 import { anydb } from './index';
@@ -104,11 +103,7 @@ describe('error handlers', () => {
 			errorHandlers.SERVER_ERROR.handler(apiError(503, 'GET')),
 		).resolves.toEqual({ maxRetries: 2, retryStrategy: 'exponential_backoff' });
 		// A route that changes data, picked by its risk level, never by its method.
-		const write = anydbOperations.find(
-			(o) =>
-				anydbEndpointMeta[o.id as keyof typeof anydbEndpointMeta]?.riskLevel !==
-				'read',
-		);
+		const write = anydbOperations.find((o) => o.id === 'records.create');
 		if (!write) throw new Error('no write route');
 		await expect(
 			errorHandlers.SERVER_ERROR.handler(

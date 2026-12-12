@@ -66,7 +66,7 @@ export const anydbEndpointSchemas = {
 
 export const anydbEndpointMeta = {
 	'account.validate': {
-		riskLevel: 'write',
+		riskLevel: 'read',
 		description:
 			'Check whether the currently configured API key and account email are accepted.',
 	},

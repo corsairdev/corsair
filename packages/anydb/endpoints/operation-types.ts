@@ -1,6 +1,6 @@
 // Generated from AnyDB's OpenAPI spec (https://www.anydb.com/openapi/spec.yaml,
 // fetched 2026-12-12); anydb-manifest.json is the same contract as JSON.
-// Inputs are the published parameters and request bodies in one object. Outputs
+// Inputs are aligned with the public SDK and the published parameters and request bodies in one object. Outputs
 // make every declared field optional and nullable. Zod preserves additional
 // response fields at runtime. Regenerate rather than edit.
 
@@ -13,6 +13,21 @@ export type AnyDBJsonValue =
 	| string
 	| AnyDBJsonValue[]
 	| { [key: string]: AnyDBJsonValue | undefined };
+
+type AnyDBRecordCell = {
+	pos: string;
+	value: AnyDBJsonValue;
+	key?: string;
+	type?: string;
+	format?: string;
+	colspan?: number;
+	rowspan?: number;
+	props?: Record<string, AnyDBJsonValue>;
+	expr?: string;
+	msg?: string | null;
+	display?: string;
+	comments?: Record<string, AnyDBJsonValue>;
+};
 
 export const ANYDB_OPERATION_IDS = [
 	'account.validate',
@@ -52,7 +67,7 @@ export type AnyDBOperationInputs = {
 		adoid: string;
 		cellpos: string;
 		/** The file to upload. */
-		file: FileInput;
+		file: Exclude<FileInput, Blob>;
 	};
 	'records.copy': {
 		adoid: string;
@@ -69,9 +84,8 @@ export type AnyDBOperationInputs = {
 		attach?: string;
 		template?: string;
 		templatename?: string;
-		content?: Array<{
-			key?: string;
-		}>;
+		/** Record cell values by position. */
+		content?: Record<string, AnyDBRecordCell> | Array<{ key?: string }>;
 	};
 	'records.get': {
 		teamid: string;
@@ -113,7 +127,7 @@ export type AnyDBOperationInputs = {
 			adoid: string;
 			adbid: string;
 			teamid: string;
-			icon: string;
+			icon?: string;
 			name?: string;
 			description?: string;
 			followup?: number;
@@ -122,9 +136,8 @@ export type AnyDBOperationInputs = {
 			status?: string;
 			assignees?: Record<string, AnyDBJsonValue>;
 		};
-		content?: Array<{
-			key?: string;
-		}>;
+		/** Record cell values by position. */
+		content?: Record<string, AnyDBRecordCell> | Array<{ key?: string }>;
 	};
 	'shares.create': {
 		teamid: string;
@@ -187,7 +200,7 @@ type DocumentedOutputs = {
 		reason?: string | null;
 	};
 	'files.download': Record<string, AnyDBJsonValue>;
-	'files.upload': Record<string, AnyDBJsonValue>;
+	'files.upload': { status: 'success' } & Record<string, AnyDBJsonValue>;
 	'records.copy': Record<string, AnyDBJsonValue>;
 	'records.create': Record<string, AnyDBJsonValue>;
 	'records.get': Record<string, AnyDBJsonValue>;
@@ -208,5 +221,11 @@ type DocumentedOutputs = {
 export type AnyDBOperationOutputs = {
 	[Id in keyof DocumentedOutputs]: Id extends 'files.download'
 		? FileOutput
-		: DocumentedOutputs[Id] | { ok: true; status: number; response?: unknown };
+		: Id extends 'files.upload'
+			?
+					| DocumentedOutputs[Id]
+					| { ok: true; status: number; completionUnconfirmed: true }
+			:
+					| DocumentedOutputs[Id]
+					| { ok: true; status: number; response?: unknown };
 };

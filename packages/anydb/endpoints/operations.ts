@@ -305,6 +305,12 @@ export function createAnyDBOperation<Id extends AnyDBOperationId>(
 		);
 		const schema = getAnyDBOutputSchema(id);
 		const receipt = { ok: true as const, status: answer.status };
+		if (id === 'files.upload' && field(safeBody, 'status') !== 'success') {
+			return {
+				...receipt,
+				completionUnconfirmed: true,
+			} as AnyDBOperationOutputs[Id];
+		}
 		let parsedOutput = schema.safeParse(safeBody ?? receipt);
 		if (!parsedOutput.success && operation.method !== 'GET')
 			parsedOutput = schema.safeParse({ ...receipt, response: safeBody });
