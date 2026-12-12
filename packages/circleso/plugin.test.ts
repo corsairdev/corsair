@@ -43,11 +43,15 @@ describe('circleso plugin', () => {
 		});
 	});
 
-	it('uses the factory token when the stored credential is empty', async () => {
+	it('uses the factory token for an unscoped default with no saved token', async () => {
 		const plugin = circleso({ key: 'from-options' });
 		await expect(
 			keyBuilderOf(plugin)(
-				{ tenantId: 'default', keys: { get_api_key: async () => '' } },
+				{
+					tenantId: 'default',
+					hasExplicitAccount: false,
+					keys: { get_api_key: async () => '' },
+				},
 				'endpoint',
 			),
 		).resolves.toBe('from-options');
