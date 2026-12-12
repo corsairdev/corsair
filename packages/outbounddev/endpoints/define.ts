@@ -5,9 +5,10 @@ import type { OutbounddevContext } from '../index';
 import { cleanVendorOutput } from '../privacy';
 
 type Verb = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
-type Options = {
+type Options<S extends z.ZodRawShape> = {
 	query?: readonly string[];
 	body?: true;
+	prepareBody?: (args: z.output<z.ZodObject<S>>) => unknown;
 	idempotency?: true;
 	search?: true;
 	read?: true;
@@ -27,7 +28,7 @@ export function define<S extends z.ZodRawShape, O extends z.ZodType>(
 	route: string,
 	fields: S,
 	output: O,
-	options: Options & { read: true; emptyStatus?: never },
+	options: Options<S> & { read: true; emptyStatus?: never },
 ): {
 	endpoint: CorsairEndpoint<
 		OutbounddevContext,
@@ -42,7 +43,7 @@ export function define<S extends z.ZodRawShape, O extends z.ZodType>(
 	route: string,
 	fields: S,
 	output: O,
-	options: Options,
+	options: Options<S>,
 ): {
 	endpoint: CorsairEndpoint<
 		OutbounddevContext,
@@ -57,7 +58,7 @@ export function define<S extends z.ZodRawShape, O extends z.ZodType>(
 	route: string,
 	fields: S,
 	output: O,
-	options: Options,
+	options: Options<S>,
 ) {
 	const input = z.strictObject(fields);
 	const endpoint: CorsairEndpoint<
@@ -82,7 +83,8 @@ export function define<S extends z.ZodRawShape, O extends z.ZodType>(
 			const value = sent[name];
 			if (value !== undefined) query.set(name, String(value));
 		}
-		const body = options.body ? sent.body : undefined;
+		let body = options.body ? sent.body : undefined;
+		if (options.prepareBody) body = options.prepareBody(parsed.data);
 		if (options.search) {
 			const search = body as Record<string, unknown>;
 			const modes = ['query', 'filters', 'savedSearchId', 'savedSearchName'];

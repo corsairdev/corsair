@@ -528,18 +528,11 @@ const inputSchema24 = z.strictObject({
 const inputSchema25 = z.strictObject({
 	companies: z
 		.array(
-			// Search rows also contain display fields. Forward just the identifiers the add route uses.
-			z
-				.object({
-					preferred_name: z.string().nullish(),
-					domains: z.array(z.string()).nullish(),
-					linkedin_primary_slug: z.string().nullish(),
-				})
-				.transform((row) => ({
-					preferred_name: row.preferred_name ?? undefined,
-					domains: row.domains ?? undefined,
-					linkedin_primary_slug: row.linkedin_primary_slug ?? undefined,
-				})),
+			z.object({
+				preferred_name: z.string().nullish(),
+				domains: z.array(z.string()).nullish(),
+				linkedin_primary_slug: z.string().nullish(),
+			}),
 		)
 		.min(1)
 		.max(100),
@@ -2261,7 +2254,16 @@ const operations = {
 			body: inputSchema25,
 		},
 		outputSchema26,
-		{ body: true },
+		{
+			// Search rows may be missing identifiers. The add route expects those fields to be omitted.
+			prepareBody: ({ body }) => ({
+				companies: body.companies.map((row) => ({
+					preferred_name: row.preferred_name ?? undefined,
+					domains: row.domains ?? undefined,
+					linkedin_primary_slug: row.linkedin_primary_slug ?? undefined,
+				})),
+			}),
+		},
 	),
 	'lists.createCompanyList': define(
 		'POST',

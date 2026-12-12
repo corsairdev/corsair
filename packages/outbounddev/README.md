@@ -28,7 +28,7 @@ pnpm add @corsair-dev/outbounddev
 | `campaigns.addLists` | `outbounddev.api.campaigns.addLists` | `destructive` | Add a list to a campaign. |
 | `campaigns.addPeople` | `outbounddev.api.campaigns.addPeople` | `destructive` | Add people to a campaign. |
 | `campaigns.addSteps` | `outbounddev.api.campaigns.addSteps` | `write` | Add a step to a campaign. |
-| `campaigns.addStepsCopyVariant` | `outbounddev.api.campaigns.addStepsCopyVariant` | `write` | Copy an A/B variant. Replaces the steps of one variant of an A/B split with copies of the other's, so you can change one thing and compare. `stepId` is the split. A step that is not a split answers `422` `step_not_a_split`. |
+| `campaigns.addStepsCopyVariant` | `outbounddev.api.campaigns.addStepsCopyVariant` | `destructive` | Copy an A/B variant. Replaces the steps of one variant of an A/B split with copies of the other's, so you can change one thing and compare. `stepId` is the split. A step that is not a split answers `422` `step_not_a_split`. |
 | `campaigns.addStepsPreview` | `outbounddev.api.campaigns.addStepsPreview` | `read` | Preview a step. Writes a step for the first person on the campaign's lists, as they would get it, and answers it with that person. Nothing is saved or sent. A campaign with nobody to write for answers `422` `step_preview_unavailable`. |
 | `campaigns.addStepsRegenerate` | `outbounddev.api.campaigns.addStepsRegenerate` | `write` | Rewrite a campaign's AI steps. Writes the topic of every `ai_generated` step of the campaign again, from its knowledge hub. Messages already queued keep what they say. |
 | `campaigns.addStepsTestEmail` | `outbounddev.api.campaigns.addStepsTestEmail` | `destructive` | Send a step as a test email. |
@@ -65,7 +65,7 @@ pnpm add @corsair-dev/outbounddev
 | `conversations.reply` | `outbounddev.api.conversations.reply` | `destructive` | Reply in a conversation. |
 | `conversations.update` | `outbounddev.api.conversations.update` | `write` | Update a conversation. |
 | `conversations.updateMany` | `outbounddev.api.conversations.updateMany` | `write` | Update conversations in bulk. |
-| `emails.verify` | `outbounddev.api.emails.verify` | `write` | Verify an email address. |
+| `emails.verify` | `outbounddev.api.emails.verify` | `read` | Verify an email address. |
 | `exclusions.create` | `outbounddev.api.exclusions.create` | `write` | Exclude a list from campaigns. |
 | `exclusions.delete` | `outbounddev.api.exclusions.delete` | `destructive` | Delete an exclusion. |
 | `exclusions.list` | `outbounddev.api.exclusions.list` | `read` | List exclusions. |
@@ -127,7 +127,7 @@ pnpm add @corsair-dev/outbounddev
 | `trackingDomains.create` | `outbounddev.api.trackingDomains.create` | `write` | Add a tracking domain. |
 | `trackingDomains.delete` | `outbounddev.api.trackingDomains.delete` | `destructive` | Delete a tracking domain. |
 | `trackingDomains.list` | `outbounddev.api.trackingDomains.list` | `read` | List tracking domains. |
-| `trackingDomains.verify` | `outbounddev.api.trackingDomains.verify` | `read` | Check a tracking domain now. |
+| `trackingDomains.verify` | `outbounddev.api.trackingDomains.verify` | `write` | Check a tracking domain now. |
 | `usage.list` | `outbounddev.api.usage.list` | `read` | Get usage. Calls, billed units, misses, errors and spend for each UTC day of the range, by product, and for each route. A key with full access reads the whole organization's usage, or one key's with `apiKeyId`; any other key reads only its own. Free. |
 | `wallet.getTransactions` | `outbounddev.api.wallet.getTransactions` | `read` | List ledger entries. |
 | `wallet.list` | `outbounddev.api.wallet.list` | `read` | Get the balance. The organization's balance, what is set aside for calls in progress, what new calls can use, and whether auto-recharge is on, with the calling key's spend today. Free, for any key. |

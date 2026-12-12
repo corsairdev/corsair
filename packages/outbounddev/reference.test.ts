@@ -1,4 +1,5 @@
 import { performance } from 'node:perf_hooks';
+import { getStructuredSchema } from 'corsair';
 import { createCorsair } from 'corsair/core';
 import { createIntegrationAndAccount, createTestDatabase } from 'corsair/tests';
 import { outbounddev } from './index';
@@ -203,6 +204,7 @@ it('unfiles a list and passes only company identifiers when adding a search row'
 		preferred_name: 'Example Co',
 		domains: ['example.com'],
 		names: ['Example Company'],
+		linkedin_primary_slug: null,
 	};
 	const client = api();
 	mockFetch()
@@ -226,6 +228,34 @@ it('unfiles a list and passes only company identifiers when adding a search row'
 		companies: [
 			{ preferred_name: company.preferred_name, domains: company.domains },
 		],
+	});
+});
+
+it('shows the company identifiers in the structured input schema', () => {
+	const schema = getStructuredSchema(
+		createCorsair({ plugins: [outbounddev({ key })] }),
+		'outbounddev.lists.addCompanies',
+	);
+	expect(schema?.input).toMatchObject({
+		kind: 'object',
+		fields: {
+			body: {
+				kind: 'object',
+				fields: {
+					companies: {
+						kind: 'array',
+						items: {
+							kind: 'object',
+							fields: {
+								preferred_name: { kind: 'string' },
+								domains: { kind: 'array' },
+								linkedin_primary_slug: { kind: 'string' },
+							},
+						},
+					},
+				},
+			},
+		},
 	});
 });
 
