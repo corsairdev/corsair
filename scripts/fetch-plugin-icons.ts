@@ -147,6 +147,15 @@ async function clearEdgeWhite(bytes: Buffer): Promise<Buffer> {
  * `pnpm import:plugin-icon`, reviewed, and served from there.
  */
 const PLUGIN_ICON_URL_OVERRIDES: Record<string, string> = {
+	// Use the full site marks where small favicons blur or mask icons lose detail.
+	aiark: 'https://framerusercontent.com/images/dJI8UbuMnaAQmSRWnFGM7BW4x4.png',
+	fuseai: 'https://framerusercontent.com/images/EZBl8RXcBxRzXTJ1YEDht2nTM4.png',
+	jazzhr: 'https://www.jazzhr.com/icon.png',
+	jobdiva:
+		'https://4724569.fs1.hubspotusercontent-na1.net/hubfs/4724569/JobdivaRedesignImages/favicons/apple-touch-icon.png',
+	kittai: 'https://kittai-media.s3.amazonaws.com/navbar-logo.png',
+	metaview: 'https://www.metaview.ai/apple-touch-icon.png',
+	threecx: 'https://www.3cx.com/favicon/favicon-144x144.png',
 	// jobadder.com's own 512px logomark (the blue J); the brand lookup returned an
 	// unrelated sparkle.
 	jobadder:
@@ -506,13 +515,25 @@ async function fetchDirectIcon(url: string): Promise<FetchResult> {
 		if (raw.length === 0) {
 			return { ok: false, error: 'url-override returned empty body' };
 		}
-		const bytes = await normalizeOverrideToPng(raw);
+		let bytes = await normalizeOverrideToPng(raw);
 		if (!bytes) {
 			return {
 				ok: false,
 				error:
 					'url-override returned no raster image (an SVG goes through pnpm import:plugin-icon)',
 			};
+		}
+		// Kitt's header logo has the robot on the left and the wordmark on the right.
+		if (url === PLUGIN_ICON_URL_OVERRIDES.kittai) {
+			const image = sharp(bytes);
+			const { width, height } = await image.metadata();
+			if (width === 437 && height === 158) {
+				bytes = await image
+					.extract({ left: 0, top: 0, width: 108, height })
+					.resize(128, 128, { fit: 'contain', background: '#00000000' })
+					.png()
+					.toBuffer();
+			}
 		}
 		return { ok: true, bytes, source: 'url-override' };
 	} catch (error) {

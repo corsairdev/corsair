@@ -1,0 +1,1135 @@
+{
+  "id": "millionphones",
+  "displayName": "MillionPhones",
+  "description": "Find and verify work phone numbers and emails, search people and companies, and manage enrichment tables.",
+  "npmPackageName": "@corsair-dev/millionphones",
+  "authTypes": ["api_key"],
+  "defaultAuthType": "api_key",
+  "counts": {
+    "api": 19,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "crm",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "api": [
+    {
+      "path": "millionphones.api.companies.find",
+      "shortPath": "companies.find",
+      "description": "Look up companies by name and/or website domain. Each name or domain returns its matching companies (up to 10, largest first) rather than a guess — pick the right one by domain, size, industry or location, then pass its `domain` to `company_domains` on `/v1/search/people`. By name: matches the full company name, ignoring case, punctuation and legal suffixes; partial names are not matched. A name often belongs to several companies. By domain: matches a company by its website or its email domain, the same way `company_domains` does on people search. A domain that matches nothing is retried one level up and then at its main domain; such matches carry `matched_via`. Several company pages can share one domain. Cost: 0.1 credits per company returned. A company you have already received is free every time after. Anything with no match is free. Limits: up to 25 names and 100 domains per call — repeat the `name` / `domain` params. One call can return up to 10 matches per input, for up to 125 credits across 25 names and 100 domains.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | string[]",
+            "description": "Company name. Repeat for several (up to 25)."
+          },
+          {
+            "key": "domain",
+            "optional": true,
+            "type": "string | string[]",
+            "description": "Company website domain; URLs are fine. Repeat or comma-separate for several (up to 100)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": true,
+            "type": "{ name?: string | null, total_matches?: number | null, candidates?: { name?: string | null, domain?: string | null | null, linkedin_url?: string | null | null, industry?: string | null | null, employee_count?: number | null | null, city?: string | null | null, country?: string | null | null }[] | null }[] | null",
+            "description": "One entry per name sent."
+          },
+          {
+            "key": "domain_results",
+            "optional": true,
+            "type": "{ domain?: string | null, matched_via?: string | null | null, total_matches?: number | null, candidates?: { name?: string | null, domain?: string | null | null, linkedin_url?: string | null | null, industry?: string | null | null, employee_count?: number | null | null, city?: string | null | null, country?: string | null | null }[] | null }[] | null",
+            "description": "Present when `domain` was sent: one entry per domain that matched."
+          },
+          {
+            "key": "unmatched_domains",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "Present when `domain` was sent: domains that did not match a known company."
+          },
+          {
+            "key": "credits_charged",
+            "optional": true,
+            "type": "number | null",
+            "description": "Credits debited for this call."
+          }
+        ]
+      }
+    },
+    {
+      "path": "millionphones.api.credits.getBalance",
+      "shortPath": "credits.getBalance",
+      "description": "Returns the caller's current credit balance, lifetime usage, and plan. Read-only — never charges credits.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "remaining",
+            "optional": true,
+            "type": "number | null",
+            "description": "Credits available to spend right now (granted − used)."
+          },
+          {
+            "key": "used",
+            "optional": true,
+            "type": "number | null",
+            "description": "Lifetime credits spent on this account."
+          },
+          {
+            "key": "plan",
+            "optional": true,
+            "type": "string | null",
+            "description": "Current plan tier. Determines the per-minute rate limit (100/min free; 300/min pro, with email finds counted separately at 450/min and email verifications at 2,500/min)."
+          }
+        ]
+      }
+    },
+    {
+      "path": "millionphones.api.emails.find",
+      "shortPath": "emails.find",
+      "description": "Find a work email address for a person by their social profile URL. Costs 1 credit per returned email. Requests that return no email cost nothing.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "social_url",
+            "optional": false,
+            "type": "string",
+            "description": "Social profile URL or slug (e.g. \"williamhgates\"). Sales Navigator lead URLs and profile-ID URLs are accepted too, exactly as copied — they are case-sensitive."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "found",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Whether an email was found for this person."
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | null",
+            "description": "The email address, when found."
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null",
+            "description": "Deliverability: verified = mailbox confirmed, will not bounce; risky = could not be confirmed (may bounce — send with care); none = no viable email"
+          },
+          {
+            "key": "match_confidence",
+            "optional": true,
+            "type": "number | null",
+            "description": "Probability (0–1) that this is the requested person’s address — independent of status, which speaks only to deliverability."
+          },
+          {
+            "key": "reason",
+            "optional": true,
+            "type": "string | null",
+            "description": "Why the find was not attempted (found=false without a status)."
+          }
+        ]
+      }
+    },
+    {
+      "path": "millionphones.api.emails.verify",
+      "shortPath": "emails.verify",
+      "description": "Verify the deliverability of an email address. Returns valid if the mailbox exists, invalid if the mailbox or its domain does not accept mail, catch_all if the domain accepts every address (so mailbox-level verification is impossible), or unknown if no determination could be made. Costs 0.1 credits per decisive result (valid / invalid / catch_all) — your balance is shown in whole credits, so it drops by 1 on every tenth; unknown results are free. Every call is billed, including a repeat check of the same address.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email",
+            "optional": false,
+            "type": "string",
+            "description": "Email address to verify"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | null",
+            "description": "The address that was verified (normalized to lowercase)."
+          },
+          {
+            "key": "result",
+            "optional": true,
+            "type": "string | null",
+            "description": "valid = mailbox exists, invalid = mailbox or domain rejects mail, catch_all = domain accepts everything, unknown = could not determine"
+          },
+          {
+            "key": "credits_charged",
+            "optional": true,
+            "type": "number | null",
+            "description": "Credits this call cost: 0.1 for a valid, invalid or catch_all result, 0 for unknown."
+          }
+        ]
+      }
+    },
+    {
+      "path": "millionphones.api.people.count",
+      "shortPath": "people.count",
+      "description": "Count the matching profiles (position rows) for the given filters. Never returns the underlying rows, so the result is always free. Use `/v1/search/filters` to discover the valid filter values.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "industry",
+            "optional": true,
+            "type": "string | string[]",
+            "description": "Industry name. Repeat the param for multiple (OR), e.g. `?industry=Fintech&industry=SaaS`. Partial/fuzzy names resolve when unambiguous. Valid values from `/v1/search/filters`."
+          },
+          {
+            "key": "seniority",
+            "optional": true,
+            "type": "string | string[]",
+            "description": "Seniority level name, e.g. `C-Level`. Repeat the param for multiple (OR). Valid values from `/v1/search/filters`."
+          },
+          {
+            "key": "department",
+            "optional": true,
+            "type": "string | string[]",
+            "description": "Department name, e.g. `Engineering`. Repeat the param for multiple (OR). Valid values from `/v1/search/filters`."
+          },
+          {
+            "key": "country",
+            "optional": true,
+            "type": "string | string[]",
+            "description": "Country name or ISO-3166 alpha-2 code, e.g. `United States` or `US`. Repeat the param for multiple (OR)."
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "string | string[]",
+            "description": "Company size bucket label, e.g. `11-50`. Repeat the param for multiple (OR). Valid values from `/v1/search/filters`."
+          },
+          {
+            "key": "company_domains",
+            "optional": true,
+            "type": "string | string[]",
+            "description": "Company website domains to restrict to, e.g. `acme.com`. Repeat the param or comma-separate, up to 100. URLs are accepted (`https://www.acme.com/about` → `acme.com`). A company matches by its website or its email domain. A domain that matches no company is retried one level up and then at its main domain (`eu.careers.acme.com` → `careers.acme.com` → `acme.com`); such matches are listed in `domain_fallbacks`, and domains that match nothing in `unmatched_domains`. When no domain matches, the result is empty (and free)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | null",
+            "description": "Number of matching profiles (position rows). A person with multiple current roles is counted once per role — dedupe by person_id from /search/people for distinct people."
+          },
+          {
+            "key": "unmatched_domains",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "Present when `company_domains` was sent: domains that did not match a known company."
+          },
+          {
+            "key": "domain_fallbacks",
+            "optional": true,
+            "type": "{ domain?: string | null, matched?: string | null }[] | null",
+            "description": "Present when `company_domains` was sent: domains that matched only through a parent domain, and the parent that matched."
+          }
+        ]
+      }
+    },
+    {
+      "path": "millionphones.api.people.enrich",
+      "shortPath": "people.enrich",
+      "description": "Identify a person and get their phone number and work email in one call. Identify them by `person_id` (from an earlier result here or from /v1/search/people), by `linkedin_url`, or by `first_name` + `last_name` + a company (`company_domain` or `company` name). It is one or the other: when `linkedin_url` is sent, it alone identifies the person and any name or company sent with it is ignored. One match: returns the person, their phone numbers and their work email. Several people match (common names at a large company) — free: returns up to 5 `candidates` (no phone or email) and `total_matches`, how many matched in all. Call again with the chosen candidate's `person_id`; if more than 5 matched, narrow the query, e.g. with `company_domain`. A last name given as an initial (`S.` or `S`) always returns candidates — every surname starting with it, abbreviated ones first — even when only one person fits, because an initial alone cannot confirm who the person is. Likewise a first name nobody at the company has exactly is retried as its common nickname or formal form (Matt ↔ Matthew, Jim ↔ James); those finds are returned as candidates too. No match — free. Cost of a single match: the phone is 10 credits and the email 1 credit, each only when found; `credits_charged` in the response is what the call cost. A matched person with neither phone nor email found costs 0.1 credits (repeats free). Set `phone=false` or `email=false` to skip either. Candidates and no-match answers are always free.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "person_id",
+            "optional": true,
+            "type": "string",
+            "description": "The `person_id` from an earlier /v1/person or /v1/search/people result. Use it alone."
+          },
+          {
+            "key": "linkedin_url",
+            "optional": true,
+            "type": "string",
+            "description": "LinkedIn profile URL or slug. Sales Navigator lead URLs and profile-ID URLs are accepted too, exactly as copied — they are case-sensitive."
+          },
+          {
+            "key": "first_name",
+            "optional": true,
+            "type": "string",
+            "description": "First name (with last_name and a company)."
+          },
+          {
+            "key": "last_name",
+            "optional": true,
+            "type": "string",
+            "description": "Last name (with first_name and a company)."
+          },
+          {
+            "key": "company_domain",
+            "optional": true,
+            "type": "string",
+            "description": "Company website domain, e.g. `gatesfoundation.org`. Matches by website or email domain."
+          },
+          {
+            "key": "company",
+            "optional": true,
+            "type": "string",
+            "description": "Company name, when you have no domain. Every company with that name is searched."
+          },
+          {
+            "key": "phone",
+            "optional": true,
+            "type": "boolean",
+            "description": "Return the phone number. Default true."
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "boolean",
+            "description": "Return the work email. Default true."
+          },
+          {
+            "key": "verified_only",
+            "optional": true,
+            "type": "boolean",
+            "description": "Phone from the highest-confidence source only: lower coverage. Default false."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "person",
+            "optional": true,
+            "type": "{ person_id?: string | null | null, linkedin_url?: string | null | null, first_name?: string | null | null, last_name?: string | null | null, title?: string | null | null, company_name?: string | null | null, company_domain?: string | null | null } | null | null",
+            "description": "The matched person. Null when nobody (or several people) matched."
+          },
+          {
+            "key": "phone_numbers",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "Present when `phone` was requested for a single match."
+          },
+          {
+            "key": "phones",
+            "optional": true,
+            "type": "{ number?: string | null, dnc?: { listed?: boolean | null, registries?: string[] | null } | null }[] | null",
+            "description": "Present with `phone_numbers`. The same numbers as `phone_numbers`, in the same order, each with a `dnc` object when it is on a do-not-call registry and your team has switched on do-not-call flagging (Team page in the dashboard; off by default). A flag only: listed numbers are still returned and cost the same."
+          },
+          {
+            "key": "tier",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "phone_status",
+            "optional": true,
+            "type": "string | null",
+            "description": "Present only when a number exists for this person but can only be shared once the person has consented. `phone_numbers` is then empty and nothing is charged."
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Present when `email` was requested for a single match. Null when none was found."
+          },
+          {
+            "key": "email_status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "candidates",
+            "optional": true,
+            "type": "{ person_id?: string | null | null, linkedin_url?: string | null | null, first_name?: string | null | null, last_name?: string | null | null, title?: string | null | null, company_name?: string | null | null, company_domain?: string | null | null }[] | null",
+            "description": "When several people match, or the last name was an initial: up to 5, no phone or email — free (`credits_charged` 0). Call again with the chosen person_id."
+          },
+          {
+            "key": "total_matches",
+            "optional": true,
+            "type": "number | null",
+            "description": "With `candidates`: how many people matched in all. More than listed → narrow the query."
+          },
+          {
+            "key": "reason",
+            "optional": true,
+            "type": "string | null",
+            "description": "Why nobody matched."
+          },
+          {
+            "key": "credits_charged",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "millionphones.api.people.listFilters",
+      "shortPath": "people.listFilters",
+      "description": "Returns the valid values for every search filter dimension — pass these directly to `/v1/search/count` and `/v1/search/people`. Industry / seniority / department are plain strings; size uses the `label`; country accepts either the `name` or the `iso2` code. Free, idempotent — cache client-side. (The internal numeric IDs are no longer exposed; filter by these values.).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "industries",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "seniorities",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "departments",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "countries",
+            "optional": true,
+            "type": "{ name?: string | null, iso2?: string | null }[] | null"
+          },
+          {
+            "key": "size_buckets",
+            "optional": true,
+            "type": "{ label?: string | null, min_employees?: number | null | null, max_employees?: number | null | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "millionphones.api.people.saveSearch",
+      "shortPath": "people.saveSearch",
+      "description": "Resolve a people search and add the matching profiles as rows in a table — the durable sibling of `/v1/search/people`. Pass `table` (a NAME): an existing table of that name is appended to, otherwise one is created. Omit `table` to auto-create an \"MCP_Search_<timestamp>\" table. Charges 0.1 credits per profile saved (the same rate as results) for people your account has not received before — a person already returned by results, an earlier save, or person enrichment is free — and only for profiles that actually fit: a near-full table fills to the 100000-row cap and reports the rest as skipped_over_cap (never overcharging), and a full table is a no-op. No client pagination — the server materializes the matches directly into the list. Use `limit` to bound how many; one call saves up to 10000 profiles. Run `/v1/search/count` first (free) to size it. Filters are natural-language VALUES (industry \"Fintech\", country \"US\"); each dimension is an array (OR within, AND across). Paid plans only: a free-plan account gets 403 PAID_PLAN_REQUIRED (with billing_url) and nothing is saved or charged. One call can consume up to 1,000 credits.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "table",
+            "optional": true,
+            "type": "string",
+            "description": "Target table NAME. Existing → append; new → created. Omit to auto-create \"MCP_Search_<timestamp>\"."
+          },
+          {
+            "key": "industry",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "seniority",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "department",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "country",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "company_domains",
+            "optional": true,
+            "type": "string[]",
+            "description": "Company website domains to restrict to (up to 100), same rules as `company_domains` on `/v1/search/people`: matches by website or email domain, a miss retries one level up and then the main domain."
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "seniority",
+            "description": "Which profiles to save first when there are more matches than `limit`: `seniority` (with `direction`). Omit for the default order."
+          },
+          {
+            "key": "direction",
+            "optional": true,
+            "type": "asc | desc",
+            "description": "`desc` (default, most senior first) or `asc`. Only with `sort`."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Max profiles to save this call (clamped to 10000 and to remaining capacity). Omit to save as many as fit."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "table",
+            "optional": true,
+            "type": "{ id?: string | null, name?: string | null, created?: boolean | null } | null",
+            "description": "The resolved (or created) table — pass id to enrich/get it."
+          },
+          {
+            "key": "matched_total",
+            "optional": true,
+            "type": "number | null",
+            "description": "Total profiles matching the filters."
+          },
+          {
+            "key": "added",
+            "optional": true,
+            "type": "number | null",
+            "description": "Rows inserted this call."
+          },
+          {
+            "key": "skipped_over_cap",
+            "optional": true,
+            "type": "number | null",
+            "description": "Matches not added because the table hit 100000 rows."
+          },
+          {
+            "key": "credits_charged",
+            "optional": true,
+            "type": "number | null",
+            "description": "Credits debited for the profiles saved."
+          },
+          {
+            "key": "unmatched_domains",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "Present when `company_domains` was sent: domains that did not match a known company."
+          },
+          {
+            "key": "domain_fallbacks",
+            "optional": true,
+            "type": "{ domain?: string | null, matched?: string | null }[] | null",
+            "description": "Present when `company_domains` was sent: domains that matched only through a parent domain, and the parent that matched."
+          }
+        ]
+      }
+    },
+    {
+      "path": "millionphones.api.people.search",
+      "shortPath": "people.search",
+      "description": "Paginated profile search. Returns identity, employer, and category metadata for people matching the given filters — but never phone numbers. Use the returned `linkedin_slug` with `/v1/phone` to unlock individual phones. Free plan: rows are anonymous — title, company and category fields, but no name, `linkedin_slug` or `person_id` (`anonymous: true`), except people your account already unlocked. Anonymous rows cost nothing. Upgrade to see every row in full. Cost: 0.1 credits per person your account has not received before. A person already returned to your account — by this endpoint, by saving a search, or by person enrichment — is free, so paging back over the same results costs nothing. An empty result is free. Limits: 50 results per page by default (1..100). Hard cap of 10000 total results across all pages — once reached, `next_cursor` is null. Pagination is cursor-based (sequential). Omit `cursor` for the first page; pass the previous response's `next_cursor` to fetch the next page. `next_cursor` is null when there are no more results. A cursor is only valid for the filter set it was issued under. Result rows are per (person, current_position). A person with multiple resolved current employers appears once per role; deduplicate client-side by `person_id` if you only want distinct people. One page can consume up to 10 credits.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "industry",
+            "optional": true,
+            "type": "string | string[]",
+            "description": "Industry name. Repeat the param for multiple (OR), e.g. `?industry=Fintech&industry=SaaS`. Partial/fuzzy names resolve when unambiguous. Valid values from `/v1/search/filters`."
+          },
+          {
+            "key": "seniority",
+            "optional": true,
+            "type": "string | string[]",
+            "description": "Seniority level name, e.g. `C-Level`. Repeat the param for multiple (OR). Valid values from `/v1/search/filters`."
+          },
+          {
+            "key": "department",
+            "optional": true,
+            "type": "string | string[]",
+            "description": "Department name, e.g. `Engineering`. Repeat the param for multiple (OR). Valid values from `/v1/search/filters`."
+          },
+          {
+            "key": "country",
+            "optional": true,
+            "type": "string | string[]",
+            "description": "Country name or ISO-3166 alpha-2 code, e.g. `United States` or `US`. Repeat the param for multiple (OR)."
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "string | string[]",
+            "description": "Company size bucket label, e.g. `11-50`. Repeat the param for multiple (OR). Valid values from `/v1/search/filters`."
+          },
+          {
+            "key": "company_domains",
+            "optional": true,
+            "type": "string | string[]",
+            "description": "Company website domains to restrict to, e.g. `acme.com`. Repeat the param or comma-separate, up to 100. URLs are accepted (`https://www.acme.com/about` → `acme.com`). A company matches by its website or its email domain. A domain that matches no company is retried one level up and then at its main domain (`eu.careers.acme.com` → `careers.acme.com` → `acme.com`); such matches are listed in `domain_fallbacks`, and domains that match nothing in `unmatched_domains`. When no domain matches, the result is empty (and free)."
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "Opaque pagination cursor from a prior response's `next_cursor`. Omit for the first page."
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number",
+            "description": "Results per page (1..100). Default 50."
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "seniority",
+            "description": "Result order. Supported: `seniority` (Founder, Owner, C-Level, VP, Head, Director, Manager, … with `direction=desc`). Omit for the default order. Use with `company_domains` to get the most senior people at each account first."
+          },
+          {
+            "key": "direction",
+            "optional": true,
+            "type": "asc | desc",
+            "description": "`desc` (default, most senior first) or `asc`. Only with `sort`."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": true,
+            "type": "{ person_id?: string | null, linkedin_slug?: string | null, name?: string | null, anonymous?: boolean | null, title?: string | null | null, company_name?: string | null | null, industry?: string | null | null, seniority?: string | null | null, department?: string | null | null, country?: string | null | null, country_iso2?: string | null | null, size?: string | null | null }[] | null"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "total_results",
+            "optional": true,
+            "type": "number | null",
+            "description": "Total matching results (may exceed the hard cap; pagination stops at the cap)."
+          },
+          {
+            "key": "total_pages",
+            "optional": true,
+            "type": "number | null",
+            "description": "Number of pages reachable given the page_size and hard cap."
+          },
+          {
+            "key": "next_cursor",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Pass as `cursor` to fetch the next page. Null when the result set is exhausted or the hard cap is reached."
+          },
+          {
+            "key": "credits_charged",
+            "optional": true,
+            "type": "number | null",
+            "description": "Credits debited from the caller account for this response."
+          },
+          {
+            "key": "unmatched_domains",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "Present when `company_domains` was sent: domains that did not match a known company."
+          },
+          {
+            "key": "domain_fallbacks",
+            "optional": true,
+            "type": "{ domain?: string | null, matched?: string | null }[] | null",
+            "description": "Present when `company_domains` was sent: domains that matched only through a parent domain, and the parent that matched."
+          }
+        ]
+      }
+    },
+    {
+      "path": "millionphones.api.phones.find",
+      "shortPath": "phones.find",
+      "description": "Look up phone numbers for a social profile. Costs 10 credits per lookup that returns a number. By default returns both verified and community-tier phones; pass `verifiedOnly=true` for verified only. Already hold a number you suspect is wrong? Pass it as `existing_phone` and the lookup looks for a different one. `existing_phone_status` is `alternative` when a different number was found (charged as a normal lookup), `confirmed` when your number held up and nothing different appeared (free), `not_found` when nothing turned up either way (free). `phone_numbers` never repeats the number you supplied. No profile URL? Identify the person by `first_name` + `last_name` + `company_domain` instead of `social_url`. It is one or the other: when `social_url` is sent, it alone identifies the person and any name or domain sent with it is ignored. One match: the response adds `person` (who was matched) beside `phone_numbers`. Several people match: `phone_numbers` is empty and up to 5 `candidates` come back, free; call again with the chosen `person_id`. Nobody matches: `reason` says why, free. A matched person with no phone found costs 0.1 credits (repeats free), as on /v1/person; a found phone is 10 credits either way.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "social_url",
+            "optional": true,
+            "type": "string",
+            "description": "Social profile URL or slug (e.g. \"williamhgates\"). Sales Navigator lead URLs and profile-ID URLs are accepted too, exactly as copied — they are case-sensitive. The preferred identifier: when present, the name, `company_domain` and `person_id` parameters are ignored. Required unless you identify the person by name + company domain or by `person_id`."
+          },
+          {
+            "key": "first_name",
+            "optional": true,
+            "type": "string",
+            "description": "First name (with last_name and company_domain), when you have no profile URL."
+          },
+          {
+            "key": "last_name",
+            "optional": true,
+            "type": "string",
+            "description": "Last name (with first_name and company_domain)."
+          },
+          {
+            "key": "company_domain",
+            "optional": true,
+            "type": "string",
+            "description": "Company website domain, e.g. `gatesfoundation.org`. Matches by website or email domain."
+          },
+          {
+            "key": "person_id",
+            "optional": true,
+            "type": "string",
+            "description": "The `person_id` of a candidate from an earlier answer, or from /v1/person or /v1/search/people. Use it alone."
+          },
+          {
+            "key": "verifiedOnly",
+            "optional": true,
+            "type": "boolean",
+            "description": "If \"true\", only return highest-confidence phones. If omitted or \"false\" (default), includes community-tier data."
+          },
+          {
+            "key": "existing_phone",
+            "optional": true,
+            "type": "string",
+            "description": "A phone number you already hold for this profile and want to improve on. Compared digit-for-digit, any formatting; at least 7 digits. The lookup looks for a different number, adds `existing_phone_status` to the response, and excludes this number from `phone_numbers`. Free unless a different number is returned."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "phone_numbers",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "Array of phone numbers in E.164 format"
+          },
+          {
+            "key": "phones",
+            "optional": true,
+            "type": "{ number?: string | null, dnc?: { listed?: boolean | null, registries?: string[] | null } | null }[] | null",
+            "description": "The same numbers as `phone_numbers`, in the same order, each with a `dnc` object when it is on a do-not-call registry and your team has switched on do-not-call flagging (Team page in the dashboard; off by default). A flag only: listed numbers are still returned and cost the same."
+          },
+          {
+            "key": "tier",
+            "optional": true,
+            "type": "string | null",
+            "description": "Data tier that served this result. Only present when phone_numbers is non-empty. \"verified\" = highest-confidence source. \"community\" = all other sources."
+          },
+          {
+            "key": "phone_status",
+            "optional": true,
+            "type": "string | null",
+            "description": "Present only when a number exists for this person but can only be shared once the person has consented. `phone_numbers` is then empty and nothing is charged."
+          },
+          {
+            "key": "existing_phone_status",
+            "optional": true,
+            "type": "string | null",
+            "description": "Only when `existing_phone` was supplied. \"alternative\" = a different number was found, returned in `phone_numbers` (charged as a normal lookup). \"confirmed\" = the number you supplied held up and nothing different appeared (no charge, `phone_numbers` empty). \"not_found\" = nothing was found either way (no charge)."
+          },
+          {
+            "key": "person",
+            "optional": true,
+            "type": "{ person_id?: string | null | null, linkedin_url?: string | null | null, first_name?: string | null | null, last_name?: string | null | null, title?: string | null | null, company_name?: string | null | null, company_domain?: string | null | null } | null | null",
+            "description": "Only when the person was identified by name + company domain or `person_id`: who was matched. Null when nobody (or several people) matched."
+          },
+          {
+            "key": "candidates",
+            "optional": true,
+            "type": "{ person_id?: string | null | null, linkedin_url?: string | null | null, first_name?: string | null | null, last_name?: string | null | null, title?: string | null | null, company_name?: string | null | null, company_domain?: string | null | null }[] | null",
+            "description": "When several people match the name, or the last name was an initial: up to 5, no phone — free. Call again with the chosen `person_id`."
+          },
+          {
+            "key": "total_matches",
+            "optional": true,
+            "type": "number | null",
+            "description": "With `candidates`: how many people matched in all. More than listed → narrow the query."
+          },
+          {
+            "key": "reason",
+            "optional": true,
+            "type": "string | null",
+            "description": "Why nobody matched the name."
+          },
+          {
+            "key": "credits_charged",
+            "optional": true,
+            "type": "number | null",
+            "description": "Only when the person was identified by name + company domain or `person_id`: credits this call cost."
+          }
+        ]
+      }
+    },
+    {
+      "path": "millionphones.api.phones.submitFeedback",
+      "shortPath": "phones.submitFeedback",
+      "description": "Tell us whether a phone number was right for a person, or how it was wrong. Identify the person by `social_url` or by `person_id` (either one; both may be sent). The feedback is recorded and used to improve data quality. Free. The response is empty and is the same whatever the number: it does not say whether the number is known, and feedback does not change what a later lookup returns or refund a past one.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "social_url",
+            "optional": true,
+            "type": "string",
+            "description": "Social profile URL or slug (e.g. \"williamhgates\"). Sales Navigator lead URLs and profile-ID URLs are accepted too, exactly as copied — they are case-sensitive. Required unless `person_id` is sent."
+          },
+          {
+            "key": "person_id",
+            "optional": true,
+            "type": "string",
+            "description": "The `person_id` of the person, from /v1/person, /v1/phone or /v1/search/people. Required unless `social_url` is sent."
+          },
+          {
+            "key": "phone_number",
+            "optional": false,
+            "type": "string",
+            "description": "The number the feedback is about, in any formatting; at least 7 digits."
+          },
+          {
+            "key": "feedback",
+            "optional": false,
+            "type": "good | wrong_person | same_name_different_person | family | disconnected",
+            "description": "Positive: \"good\" = the number reaches this person. Negative: \"wrong_person\" = it reaches someone else, \"same_name_different_person\" = it reaches someone with the same name who is not this person, \"family\" = it reaches a relative of this person, \"disconnected\" = it does not connect."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "Millionphones accepted the call; it answered with no body."
+          }
+        ]
+      }
+    },
+    {
+      "path": "millionphones.api.phones.verify",
+      "shortPath": "phones.verify",
+      "description": "Verify a phone number against a social profile. Compares the provided phone number with our verified records. Returns verified if the phone matches, invalid if it does not match, or unknown if we have no data. Costs 1 credit per verified/invalid result; unknown is free. Every call is billed, including a repeat check of the same profile.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "social_url",
+            "optional": false,
+            "type": "string",
+            "description": "Social profile URL or slug (e.g. \"williamhgates\"). Sales Navigator lead URLs and profile-ID URLs are accepted too, exactly as copied — they are case-sensitive."
+          },
+          {
+            "key": "phone_number",
+            "optional": false,
+            "type": "string",
+            "description": "Phone number to verify (e.g. \"+1-555-123-4567\")"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null",
+            "description": "verified = valid phone data exists, invalid = phone data known to be incorrect, unknown = no data available"
+          },
+          {
+            "key": "person",
+            "optional": true,
+            "type": "{ first_name?: string | null | null, last_name?: string | null | null, company_name?: string | null | null, title?: string | null | null, linkedin_slug?: string | null } | null | null",
+            "description": "Basic person info. Null when status is unknown."
+          }
+        ]
+      }
+    },
+    {
+      "path": "millionphones.api.tables.addRows",
+      "shortPath": "tables.addRows",
+      "description": "Add LinkedIn profiles as rows. Accepts URLs or slugs (normalized server-side). Rows are NOT deduplicated — the same profile may appear more than once. Up to 2500 per call, and never beyond the table's 100000-row cap (overflow is reported as skipped_over_cap). Does not enrich — call enrich for that. Free.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "social_urls",
+            "optional": false,
+            "type": "string[]",
+            "description": "LinkedIn profile URLs or slugs. Sales Navigator lead URLs and profile-ID URLs are accepted too, exactly as copied — they are case-sensitive."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "added",
+            "optional": true,
+            "type": "number | null",
+            "description": "Rows inserted."
+          },
+          {
+            "key": "skipped_over_cap",
+            "optional": true,
+            "type": "number | null",
+            "description": "Slugs dropped because the table hit 100000 rows."
+          },
+          {
+            "key": "skipped_unparseable",
+            "optional": true,
+            "type": "number | null",
+            "description": "Inputs that did not yield a LinkedIn slug."
+          },
+          {
+            "key": "row_count",
+            "optional": true,
+            "type": "number | null",
+            "description": "Total rows after the add."
+          }
+        ]
+      }
+    },
+    {
+      "path": "millionphones.api.tables.create",
+      "shortPath": "tables.create",
+      "description": "Create an empty table to collect and enrich profiles. Free.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "table",
+            "optional": true,
+            "type": "{ id?: string | null, name?: string | null, row_count?: number | null, enriched_count?: number | null, active_job?: { id?: string | null, status?: string | null, total_rows?: number | null, processed_rows?: number | null, unlocked_rows?: number | null, not_found_rows?: number | null, failed_rows?: number | null, pause_reason?: string | null | null } | null | null, created_at?: string | null, updated_at?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "millionphones.api.tables.delete",
+      "shortPath": "tables.delete",
+      "description": "Permanently delete a table and ALL its rows (cascades leads + any enrichment job). Cannot be undone. Free.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deleted",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "table",
+            "optional": true,
+            "type": "{ id?: string | null, name?: string | null } | null"
+          },
+          {
+            "key": "rows_deleted",
+            "optional": true,
+            "type": "number | null",
+            "description": "Rows removed along with the table."
+          }
+        ]
+      }
+    },
+    {
+      "path": "millionphones.api.tables.deleteByName",
+      "shortPath": "tables.deleteByName",
+      "description": "Permanently delete a table by name (and ALL its rows). If more than one table shares the name, this returns 409 and deletes nothing — delete by id instead. Cannot be undone. Free.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Exact table name (must be unique within your account)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deleted",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "table",
+            "optional": true,
+            "type": "{ id?: string | null, name?: string | null } | null"
+          },
+          {
+            "key": "rows_deleted",
+            "optional": true,
+            "type": "number | null",
+            "description": "Rows removed along with the table."
+          }
+        ]
+      }
+    },
+    {
+      "path": "millionphones.api.tables.get",
+      "shortPath": "tables.get",
+      "description": "One table: its row/enriched counts, the most-recent enrichment job (poll this to track `enrich` progress), and a cursor-paginated page of rows with their phone state. Free.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "Pass the previous response's `next_cursor`. Omit for the first page."
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number",
+            "description": "Rows per page (1..100). Default 50."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "table",
+            "optional": true,
+            "type": "{ id?: string | null, name?: string | null, row_count?: number | null, enriched_count?: number | null, active_job?: { id?: string | null, status?: string | null, total_rows?: number | null, processed_rows?: number | null, unlocked_rows?: number | null, not_found_rows?: number | null, failed_rows?: number | null, pause_reason?: string | null | null } | null | null, created_at?: string | null, updated_at?: string | null } | null"
+          },
+          {
+            "key": "rows",
+            "optional": true,
+            "type": "{ linkedin_slug?: string | null | null, name?: string | null | null, company_name?: string | null | null, phone_numbers?: string[] | null | null, phones?: { number?: string | null, dnc?: { listed?: boolean | null, registries?: string[] | null } | null }[] | null | null, tier?: string | null | null }[] | null"
+          },
+          {
+            "key": "next_cursor",
+            "optional": true,
+            "type": "string | null | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "millionphones.api.tables.list",
+      "shortPath": "tables.list",
+      "description": "All of the caller's tables with row counts and any in-flight enrichment job. Free.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tables",
+            "optional": true,
+            "type": "{ id?: string | null, name?: string | null, row_count?: number | null, enriched_count?: number | null, active_job?: { id?: string | null, status?: string | null, total_rows?: number | null, processed_rows?: number | null, unlocked_rows?: number | null, not_found_rows?: number | null, failed_rows?: number | null, pause_reason?: string | null | null } | null | null, created_at?: string | null, updated_at?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "millionphones.api.tables.startEnrichment",
+      "shortPath": "tables.startEnrichment",
+      "description": "Start a background job that finds + unlocks a phone number for every un-enriched row. Returns immediately with the job; poll `GET /v1/tables/{id}` (the `active_job` field) for progress. Each successful unlock costs 10 credits; rows already enriched are skipped. If credits run out mid-run the job pauses and resumes automatically on top-up. A full 100,000-row table can consume up to 1,000,000 credits when every row is unlocked.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "job",
+            "optional": true,
+            "type": "{ id?: string | null, status?: string | null, total_rows?: number | null, processed_rows?: number | null, unlocked_rows?: number | null, not_found_rows?: number | null, failed_rows?: number | null, pause_reason?: string | null | null } | null"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

@@ -1,0 +1,1677 @@
+{
+  "id": "threecx",
+  "displayName": "3CX",
+  "description": "Manage 3CX extensions, departments, and PBX calls.",
+  "npmPackageName": "@corsair-dev/threecx",
+  "authTypes": ["api_key"],
+  "counts": {
+    "api": 39,
+    "webhooks": 0,
+    "db": 0
+  },
+  "docsUrl": "https://www.3cx.com/docs/configuration-rest-api/",
+  "category": "chat",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature", "client_id", "base_url"]
+    }
+  ],
+  "api": [
+    {
+      "path": "threecx.api.calls.create",
+      "shortPath": "calls.create",
+      "description": "Start an outbound call from a specific device. The call can incur PSTN charges.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dnnumber",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "deviceid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ destination: string, timeout: number, attacheddata?: Record<string, string> }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ finalstatus?: string | null, reason?: string | null, reasontext?: string | null, result?: { id?: number | null, status?: string | null, dn?: string | null, device_id?: string | null, callid?: number | null, legid?: number | null, direct_control?: boolean | null, party_dn?: string | null } | null } | { ok: true, status: number, body?: JsonValue, warning?: string, location?: string }"
+      }
+    },
+    {
+      "path": "threecx.api.devices.get",
+      "shortPath": "devices.get",
+      "description": "Read one device registered to a directory number.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dnnumber",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "deviceid",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dn",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "device_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "user_agent",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "threecx.api.devices.list",
+      "shortPath": "devices.list",
+      "description": "List the devices registered to a directory number.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dnnumber",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ dn?: string | null, device_id?: string | null, user_agent?: string | null }[]"
+      }
+    },
+    {
+      "path": "threecx.api.extensions.get",
+      "shortPath": "extensions.get",
+      "description": "Read devices and participants on a monitored directory number.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dnnumber",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dn",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "devices",
+            "optional": true,
+            "type": "{ dn?: string | null, device_id?: string | null, user_agent?: string | null }[] | null"
+          },
+          {
+            "key": "participants",
+            "optional": true,
+            "type": "{ id?: number | null, status?: string | null, dn?: string | null, device_id?: string | null, callid?: number | null, legid?: number | null, direct_control?: boolean | null, party_dn?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "threecx.api.extensions.list",
+      "shortPath": "extensions.list",
+      "description": "List directory numbers monitored by the application.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ dn?: string | null, type?: string | null, devices?: { dn?: string | null, device_id?: string | null, user_agent?: string | null }[] | null, participants?: { id?: number | null, status?: string | null, dn?: string | null, device_id?: string | null, callid?: number | null, legid?: number | null, direct_control?: boolean | null, party_dn?: string | null }[] | null }[]"
+      }
+    },
+    {
+      "path": "threecx.api.groups.create",
+      "shortPath": "groups.create",
+      "description": "Create a department for PBX users and call routing.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ Id?: 0, AllowCallService?: boolean | null, AnswerAfter?: number | null, BreakRoute?: { IsPromptEnabled?: boolean | null, Prompt?: string | null, Route?: { External?: string | null, Name?: string | null, Number?: string | null, Tags?: (MS | Teams | Google | WakeUp | FaxServer | Principal | WeakID | WeakPass | WM | AI)[], To?: None | VoiceMail | Extension | Queue | RingGroup | IVR | External | Fax | Boomerang | Deflect | VoiceMailOfDestination | Callback | RoutePoint | ProceedWithNoExceptions, Type?: None | Extension | Queue | RingGroup | IVR | Fax | Conference | SpecialMenu | Parking | ExternalLine | Group | RoutePoint } | null } | null, BreakTime?: { IgnoreHolidays?: boolean | null, Periods?: { DayOfWeek?: Sunday | Monday | Tuesday | Wednesday | Thursday | Friday | Saturday, Start?: string | null, Stop?: string | null }[], Type?: AllHours | OfficeHours | OutOfOfficeHours | SpecificHours | SpecificHoursExcludingHolidays | OutOfSpecificHours | OutOfSpecificHoursIncludingHolidays | Never | BreakTime } | null, CallHandlingMode?: (WelcomeMessageForIncomingCalls | HoldCall)[], CurrentGroupHours?: Default | ForceOpened | ForceClosed | ForceBreak | ForceCustomOperator | ForceHoliday | HasForcedMask, CustomOperator?: { External?: string | null, Name?: string | null, Number?: string | null, Tags?: (MS | Teams | Google | WakeUp | FaxServer | Principal | WeakID | WeakPass | WM | AI)[], To?: None | VoiceMail | Extension | Queue | RingGroup | IVR | External | Fax | Boomerang | Deflect | VoiceMailOfDestination | Callback | RoutePoint | ProceedWithNoExceptions, Type?: None | Extension | Queue | RingGroup | IVR | Fax | Conference | SpecialMenu | Parking | ExternalLine | Group | RoutePoint } | null, CustomPrompt?: string | null, DisableCustomPrompt?: boolean | null, GloballyVisible?: boolean | null, HasMembers?: boolean | null, HolidaysRoute?: { IsPromptEnabled?: boolean | null, Prompt?: string | null, Route?: { External?: string | null, Name?: string | null, Number?: string | null, Tags?: (MS | Teams | Google | WakeUp | FaxServer | Principal | WeakID | WeakPass | WM | AI)[], To?: None | VoiceMail | Extension | Queue | RingGroup | IVR | External | Fax | Boomerang | Deflect | VoiceMailOfDestination | Callback | RoutePoint | ProceedWithNoExceptions, Type?: None | Extension | Queue | RingGroup | IVR | Fax | Conference | SpecialMenu | Parking | ExternalLine | Group | RoutePoint } | null } | null, Hours?: { IgnoreHolidays?: boolean | null, Periods?: { DayOfWeek?: Sunday | Monday | Tuesday | Wednesday | Thursday | Friday | Saturday, Start?: string | null, Stop?: string | null }[], Type?: AllHours | OfficeHours | OutOfOfficeHours | SpecificHours | SpecificHoursExcludingHolidays | OutOfSpecificHours | OutOfSpecificHoursIncludingHolidays | Never | BreakTime } | null, IsDefault?: boolean | null, Language?: string | null, LastLoginTime?: string | null, Members?: { CanDelete?: boolean | null, GroupId?: number | null, GroupRights?: { AllowIVR?: boolean | null, AllowParking?: boolean | null, AllowToChangePresence?: boolean | null, AllowToManageCompanyBook?: boolean | null, AssignClearOperations?: boolean | null, CanBargeIn?: boolean | null, CanIntercom?: boolean | null, CanSeeGroupCalls?: boolean | null, CanSeeGroupMembers?: boolean | null, CanSeeGroupRecordings?: boolean | null, Invalid?: boolean | null, PerformOperations?: boolean | null, RoleName?: string, ShowMyCalls?: boolean | null, ShowMyPresence?: boolean | null, ShowMyPresenceOutside?: boolean | null } | null, Id?: number | null, MemberName?: string | null, Name?: string | null, Number?: string | null, Rights?: { AllowIVR?: boolean | null, AllowParking?: boolean | null, AllowToChangePresence?: boolean | null, AllowToManageCompanyBook?: boolean | null, AssignClearOperations?: boolean | null, CanBargeIn?: boolean | null, CanIntercom?: boolean | null, CanSeeGroupCalls?: boolean | null, CanSeeGroupMembers?: boolean | null, CanSeeGroupRecordings?: boolean | null, Invalid?: boolean | null, PerformOperations?: boolean | null, RoleName?: string, ShowMyCalls?: boolean | null, ShowMyPresence?: boolean | null, ShowMyPresenceOutside?: boolean | null } | null, Tags?: (MS | Teams | Google | WakeUp | FaxServer | Principal | WeakID | WeakPass | WM | AI)[], TranscriptionMode?: Nothing | Voicemail | Recordings | Both | Inherit, Type?: None | Extension | Queue | RingGroup | IVR | Fax | Conference | SpecialMenu | Parking | ExternalLine | Group | RoutePoint }[], MusicOnHold?: string | null, Name?: string | null, OfficeHolidays?: { Day?: number, DayEnd?: number, Group?: string | null, HolidayPrompt?: string | null, Id?: number, IsRecurrent?: boolean | null, Month?: number, MonthEnd?: number, Name?: string, TimeOfEndDate?: string, TimeOfStartDate?: string, Year?: number, YearEnd?: number }[], OfficeRoute?: { IsPromptEnabled?: boolean | null, Prompt?: string | null, Route?: { External?: string | null, Name?: string | null, Number?: string | null, Tags?: (MS | Teams | Google | WakeUp | FaxServer | Principal | WeakID | WeakPass | WM | AI)[], To?: None | VoiceMail | Extension | Queue | RingGroup | IVR | External | Fax | Boomerang | Deflect | VoiceMailOfDestination | Callback | RoutePoint | ProceedWithNoExceptions, Type?: None | Extension | Queue | RingGroup | IVR | Fax | Conference | SpecialMenu | Parking | ExternalLine | Group | RoutePoint } | null } | null, OutOfOfficeRoute?: { IsPromptEnabled?: boolean | null, Prompt?: string | null, Route?: { External?: string | null, Name?: string | null, Number?: string | null, Tags?: (MS | Teams | Google | WakeUp | FaxServer | Principal | WeakID | WeakPass | WM | AI)[], To?: None | VoiceMail | Extension | Queue | RingGroup | IVR | External | Fax | Boomerang | Deflect | VoiceMailOfDestination | Callback | RoutePoint | ProceedWithNoExceptions, Type?: None | Extension | Queue | RingGroup | IVR | Fax | Conference | SpecialMenu | Parking | ExternalLine | Group | RoutePoint } | null } | null, OverrideExpiresAt?: string | null, OverrideHolidays?: boolean | null, PromptSet?: string | null, Props?: { DectMaxCount?: number | null, DepartmentContactsMaxCount?: number | null, Fqdn?: string | null, LiveChatMaxCount?: number | null, OutboundRulesMaxCount?: number | null, PersonalContactsMaxCount?: number | null, PromptsMaxCount?: number | null, ResellerId?: string | null, ResellerName?: string | null, SbcMaxCount?: number | null, StartupLicense?: Free | Pro, StartupOwnerEmail?: string | null, SubcriptionExpireDate?: string | null, Subscription?: string | null, SubscriptionType?: string | null, SystemNumberFrom?: string | null, SystemNumberTo?: string | null, TrunkNumberFrom?: string | null, TrunkNumberTo?: string | null, TrunksMaxCount?: number | null, UserNumberFrom?: string | null, UserNumberTo?: string | null } | null, Rights?: { AllowIVR?: boolean | null, AllowParking?: boolean | null, AllowToChangePresence?: boolean | null, AllowToManageCompanyBook?: boolean | null, AssignClearOperations?: boolean | null, CanBargeIn?: boolean | null, CanIntercom?: boolean | null, CanSeeGroupCalls?: boolean | null, CanSeeGroupMembers?: boolean | null, CanSeeGroupRecordings?: boolean | null, Invalid?: boolean | null, PerformOperations?: boolean | null, RoleName?: string, ShowMyCalls?: boolean | null, ShowMyPresence?: boolean | null, ShowMyPresenceOutside?: boolean | null }[], TimeZoneId?: string | null }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ AllowCallService?: boolean | null | null, AnswerAfter?: number | null | null, BreakRoute?: { IsPromptEnabled?: boolean | null | null, Prompt?: string | null | null, Route?: any | null } | null | null, BreakTime?: { IgnoreHolidays?: boolean | null | null, Periods?: any[] | null, Type?: string | null } | null | null, CallHandlingMode?: string[] | null, CurrentGroupHours?: string | null, CustomOperator?: { External?: string | null | null, Name?: string | null | null, Number?: string | null | null, Tags?: any[] | null, To?: any | null, Type?: any | null } | null | null, CustomPrompt?: string | null | null, DisableCustomPrompt?: boolean | null | null, GloballyVisible?: boolean | null | null, HasMembers?: boolean | null | null, HolidaysRoute?: { IsPromptEnabled?: boolean | null | null, Prompt?: string | null | null, Route?: any | null } | null | null, Hours?: { IgnoreHolidays?: boolean | null | null, Periods?: any[] | null, Type?: string | null } | null | null, IsDefault?: boolean | null | null, Language?: string | null | null, LastLoginTime?: string | null | null, Members?: { CanDelete?: boolean | null | null, GroupId?: number | null | null, GroupRights?: any | null, Id?: number | null | null, MemberName?: string | null | null, Name?: string | null | null, Number?: string | null | null, Rights?: any | null, Tags?: any[] | null, TranscriptionMode?: any | null, Type?: any | null }[] | null, MusicOnHold?: string | null | null, Name?: string | null | null, OfficeHolidays?: { Day?: number | null, DayEnd?: number | null, Group?: string | null | null, HolidayPrompt?: string | null | null, Id?: number | null, IsRecurrent?: boolean | null | null, Month?: number | null, MonthEnd?: number | null, Name?: string | null, TimeOfEndDate?: string | null, TimeOfStartDate?: string | null, Year?: number | null, YearEnd?: number | null }[] | null, OfficeRoute?: { IsPromptEnabled?: boolean | null | null, Prompt?: string | null | null, Route?: any | null } | null | null, OutOfOfficeRoute?: { IsPromptEnabled?: boolean | null | null, Prompt?: string | null | null, Route?: any | null } | null | null, OverrideExpiresAt?: string | null | null, OverrideHolidays?: boolean | null | null, PromptSet?: string | null | null, Props?: { DectMaxCount?: number | null | null, DepartmentContactsMaxCount?: number | null | null, Fqdn?: string | null | null, LiveChatMaxCount?: number | null | null, OutboundRulesMaxCount?: number | null | null, PersonalContactsMaxCount?: number | null | null, PromptsMaxCount?: number | null | null, ResellerId?: string | null | null, ResellerName?: string | null | null, SbcMaxCount?: number | null | null, StartupLicense?: any | null, StartupOwnerEmail?: string | null | null, SubcriptionExpireDate?: string | null | null, Subscription?: string | null | null, SubscriptionType?: string | null | null, SystemNumberFrom?: string | null | null, SystemNumberTo?: string | null | null, TrunkNumberFrom?: string | null | null, TrunkNumberTo?: string | null | null, TrunksMaxCount?: number | null | null, UserNumberFrom?: string | null | null, UserNumberTo?: string | null | null } | null | null, Rights?: { AllowIVR?: boolean | null | null, AllowParking?: boolean | null | null, AllowToChangePresence?: boolean | null | null, AllowToManageCompanyBook?: boolean | null | null, AssignClearOperations?: boolean | null | null, CanBargeIn?: boolean | null | null, CanIntercom?: boolean | null | null, CanSeeGroupCalls?: boolean | null | null, CanSeeGroupMembers?: boolean | null | null, CanSeeGroupRecordings?: boolean | null | null, Invalid?: boolean | null | null, PerformOperations?: boolean | null | null, RoleName?: string | null, ShowMyCalls?: boolean | null | null, ShowMyPresence?: boolean | null | null, ShowMyPresenceOutside?: boolean | null | null }[] | null, TimeZoneId?: string | null | null } | { ok: true, status: number, body?: JsonValue, warning?: string, location?: string }"
+      }
+    },
+    {
+      "path": "threecx.api.groups.delete",
+      "shortPath": "groups.delete",
+      "description": "Remove a department from the PBX.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "never | { ok: true, status: number, body?: JsonValue, warning?: string, location?: string }"
+      }
+    },
+    {
+      "path": "threecx.api.groups.deleteCompany",
+      "shortPath": "groups.deleteCompany",
+      "description": "Delete a company department and its configuration.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ id: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "never | { ok: true, status: number, body?: JsonValue, warning?: string, location?: string }"
+      }
+    },
+    {
+      "path": "threecx.api.groups.get",
+      "shortPath": "groups.get",
+      "description": "Retrieve one department, including members when requested.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "includeMembers",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "AllowCallService",
+            "optional": true,
+            "type": "boolean | null | null"
+          },
+          {
+            "key": "AnswerAfter",
+            "optional": true,
+            "type": "number | null | null"
+          },
+          {
+            "key": "BreakRoute",
+            "optional": true,
+            "type": "{ IsPromptEnabled?: boolean | null | null, Prompt?: string | null | null, Route?: any | null } | null | null"
+          },
+          {
+            "key": "BreakTime",
+            "optional": true,
+            "type": "{ IgnoreHolidays?: boolean | null | null, Periods?: any[] | null, Type?: string | null } | null | null"
+          },
+          {
+            "key": "CallHandlingMode",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "CurrentGroupHours",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "CustomOperator",
+            "optional": true,
+            "type": "{ External?: string | null | null, Name?: string | null | null, Number?: string | null | null, Tags?: any[] | null, To?: any | null, Type?: any | null } | null | null"
+          },
+          {
+            "key": "CustomPrompt",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "DisableCustomPrompt",
+            "optional": true,
+            "type": "boolean | null | null"
+          },
+          {
+            "key": "GloballyVisible",
+            "optional": true,
+            "type": "boolean | null | null"
+          },
+          {
+            "key": "HasMembers",
+            "optional": true,
+            "type": "boolean | null | null"
+          },
+          {
+            "key": "HolidaysRoute",
+            "optional": true,
+            "type": "{ IsPromptEnabled?: boolean | null | null, Prompt?: string | null | null, Route?: any | null } | null | null"
+          },
+          {
+            "key": "Hours",
+            "optional": true,
+            "type": "{ IgnoreHolidays?: boolean | null | null, Periods?: any[] | null, Type?: string | null } | null | null"
+          },
+          {
+            "key": "IsDefault",
+            "optional": true,
+            "type": "boolean | null | null"
+          },
+          {
+            "key": "Language",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "LastLoginTime",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "Members",
+            "optional": true,
+            "type": "{ CanDelete?: boolean | null | null, GroupId?: number | null | null, GroupRights?: any | null, Id?: number | null | null, MemberName?: string | null | null, Name?: string | null | null, Number?: string | null | null, Rights?: any | null, Tags?: any[] | null, TranscriptionMode?: any | null, Type?: any | null }[] | null"
+          },
+          {
+            "key": "MusicOnHold",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "Name",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "OfficeHolidays",
+            "optional": true,
+            "type": "{ Day?: number | null, DayEnd?: number | null, Group?: string | null | null, HolidayPrompt?: string | null | null, Id?: number | null, IsRecurrent?: boolean | null | null, Month?: number | null, MonthEnd?: number | null, Name?: string | null, TimeOfEndDate?: string | null, TimeOfStartDate?: string | null, Year?: number | null, YearEnd?: number | null }[] | null"
+          },
+          {
+            "key": "OfficeRoute",
+            "optional": true,
+            "type": "{ IsPromptEnabled?: boolean | null | null, Prompt?: string | null | null, Route?: any | null } | null | null"
+          },
+          {
+            "key": "OutOfOfficeRoute",
+            "optional": true,
+            "type": "{ IsPromptEnabled?: boolean | null | null, Prompt?: string | null | null, Route?: any | null } | null | null"
+          },
+          {
+            "key": "OverrideExpiresAt",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "OverrideHolidays",
+            "optional": true,
+            "type": "boolean | null | null"
+          },
+          {
+            "key": "PromptSet",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "Props",
+            "optional": true,
+            "type": "{ DectMaxCount?: number | null | null, DepartmentContactsMaxCount?: number | null | null, Fqdn?: string | null | null, LiveChatMaxCount?: number | null | null, OutboundRulesMaxCount?: number | null | null, PersonalContactsMaxCount?: number | null | null, PromptsMaxCount?: number | null | null, ResellerId?: string | null | null, ResellerName?: string | null | null, SbcMaxCount?: number | null | null, StartupLicense?: any | null, StartupOwnerEmail?: string | null | null, SubcriptionExpireDate?: string | null | null, Subscription?: string | null | null, SubscriptionType?: string | null | null, SystemNumberFrom?: string | null | null, SystemNumberTo?: string | null | null, TrunkNumberFrom?: string | null | null, TrunkNumberTo?: string | null | null, TrunksMaxCount?: number | null | null, UserNumberFrom?: string | null | null, UserNumberTo?: string | null | null } | null | null"
+          },
+          {
+            "key": "Rights",
+            "optional": true,
+            "type": "{ AllowIVR?: boolean | null | null, AllowParking?: boolean | null | null, AllowToChangePresence?: boolean | null | null, AllowToManageCompanyBook?: boolean | null | null, AssignClearOperations?: boolean | null | null, CanBargeIn?: boolean | null | null, CanIntercom?: boolean | null | null, CanSeeGroupCalls?: boolean | null | null, CanSeeGroupMembers?: boolean | null | null, CanSeeGroupRecordings?: boolean | null | null, Invalid?: boolean | null | null, PerformOperations?: boolean | null | null, RoleName?: string | null, ShowMyCalls?: boolean | null | null, ShowMyPresence?: boolean | null | null, ShowMyPresenceOutside?: boolean | null | null }[] | null"
+          },
+          {
+            "key": "TimeZoneId",
+            "optional": true,
+            "type": "string | null | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "threecx.api.groups.list",
+      "shortPath": "groups.list",
+      "description": "List departments, optionally filtered by their exact name.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "top",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "skip",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "Name",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "@odata.count",
+            "optional": true,
+            "type": "number | null | null"
+          },
+          {
+            "key": "value",
+            "optional": true,
+            "type": "{ AllowCallService?: any | null, AnswerAfter?: any | null, BreakRoute?: any | null, BreakTime?: any | null, CallHandlingMode?: any | null, CurrentGroupHours?: any | null, CustomOperator?: any | null, CustomPrompt?: any | null, DisableCustomPrompt?: any | null, GloballyVisible?: any | null, HasMembers?: any | null, HolidaysRoute?: any | null, Hours?: any | null, IsDefault?: any | null, Language?: any | null, LastLoginTime?: any | null, Members?: any | null, MusicOnHold?: any | null, Name?: any | null, OfficeHolidays?: any | null, OfficeRoute?: any | null, OutOfOfficeRoute?: any | null, OverrideExpiresAt?: any | null, OverrideHolidays?: any | null, PromptSet?: any | null, Props?: any | null, Rights?: any | null, TimeZoneId?: any | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "threecx.api.groups.listMembers",
+      "shortPath": "groups.listMembers",
+      "description": "List department members with OData paging.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "top",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "skip",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "@odata.count",
+            "optional": true,
+            "type": "number | null | null"
+          },
+          {
+            "key": "value",
+            "optional": true,
+            "type": "{ CanDelete?: boolean | null | null, GroupId?: number | null | null, GroupRights?: any | null, Id?: number | null | null, MemberName?: string | null | null, Name?: string | null | null, Number?: string | null | null, Rights?: any | null, Tags?: any[] | null, TranscriptionMode?: any | null, Type?: any | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "threecx.api.groups.update",
+      "shortPath": "groups.update",
+      "description": "Update department settings, which can change call routing and membership.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ Id?: number, AllowCallService?: boolean | null, AnswerAfter?: number | null, BreakRoute?: { IsPromptEnabled?: boolean | null, Prompt?: string | null, Route?: { External?: string | null, Name?: string | null, Number?: string | null, Tags?: (MS | Teams | Google | WakeUp | FaxServer | Principal | WeakID | WeakPass | WM | AI)[], To?: None | VoiceMail | Extension | Queue | RingGroup | IVR | External | Fax | Boomerang | Deflect | VoiceMailOfDestination | Callback | RoutePoint | ProceedWithNoExceptions, Type?: None | Extension | Queue | RingGroup | IVR | Fax | Conference | SpecialMenu | Parking | ExternalLine | Group | RoutePoint } | null } | null, BreakTime?: { IgnoreHolidays?: boolean | null, Periods?: { DayOfWeek?: Sunday | Monday | Tuesday | Wednesday | Thursday | Friday | Saturday, Start?: string | null, Stop?: string | null }[], Type?: AllHours | OfficeHours | OutOfOfficeHours | SpecificHours | SpecificHoursExcludingHolidays | OutOfSpecificHours | OutOfSpecificHoursIncludingHolidays | Never | BreakTime } | null, CallHandlingMode?: (WelcomeMessageForIncomingCalls | HoldCall)[], CurrentGroupHours?: Default | ForceOpened | ForceClosed | ForceBreak | ForceCustomOperator | ForceHoliday | HasForcedMask, CustomOperator?: { External?: string | null, Name?: string | null, Number?: string | null, Tags?: (MS | Teams | Google | WakeUp | FaxServer | Principal | WeakID | WeakPass | WM | AI)[], To?: None | VoiceMail | Extension | Queue | RingGroup | IVR | External | Fax | Boomerang | Deflect | VoiceMailOfDestination | Callback | RoutePoint | ProceedWithNoExceptions, Type?: None | Extension | Queue | RingGroup | IVR | Fax | Conference | SpecialMenu | Parking | ExternalLine | Group | RoutePoint } | null, CustomPrompt?: string | null, DisableCustomPrompt?: boolean | null, GloballyVisible?: boolean | null, HasMembers?: boolean | null, HolidaysRoute?: { IsPromptEnabled?: boolean | null, Prompt?: string | null, Route?: { External?: string | null, Name?: string | null, Number?: string | null, Tags?: (MS | Teams | Google | WakeUp | FaxServer | Principal | WeakID | WeakPass | WM | AI)[], To?: None | VoiceMail | Extension | Queue | RingGroup | IVR | External | Fax | Boomerang | Deflect | VoiceMailOfDestination | Callback | RoutePoint | ProceedWithNoExceptions, Type?: None | Extension | Queue | RingGroup | IVR | Fax | Conference | SpecialMenu | Parking | ExternalLine | Group | RoutePoint } | null } | null, Hours?: { IgnoreHolidays?: boolean | null, Periods?: { DayOfWeek?: Sunday | Monday | Tuesday | Wednesday | Thursday | Friday | Saturday, Start?: string | null, Stop?: string | null }[], Type?: AllHours | OfficeHours | OutOfOfficeHours | SpecificHours | SpecificHoursExcludingHolidays | OutOfSpecificHours | OutOfSpecificHoursIncludingHolidays | Never | BreakTime } | null, IsDefault?: boolean | null, Language?: string | null, LastLoginTime?: string | null, Members?: { CanDelete?: boolean | null, GroupId?: number | null, GroupRights?: { AllowIVR?: boolean | null, AllowParking?: boolean | null, AllowToChangePresence?: boolean | null, AllowToManageCompanyBook?: boolean | null, AssignClearOperations?: boolean | null, CanBargeIn?: boolean | null, CanIntercom?: boolean | null, CanSeeGroupCalls?: boolean | null, CanSeeGroupMembers?: boolean | null, CanSeeGroupRecordings?: boolean | null, Invalid?: boolean | null, PerformOperations?: boolean | null, RoleName?: string, ShowMyCalls?: boolean | null, ShowMyPresence?: boolean | null, ShowMyPresenceOutside?: boolean | null } | null, Id?: number | null, MemberName?: string | null, Name?: string | null, Number?: string | null, Rights?: { AllowIVR?: boolean | null, AllowParking?: boolean | null, AllowToChangePresence?: boolean | null, AllowToManageCompanyBook?: boolean | null, AssignClearOperations?: boolean | null, CanBargeIn?: boolean | null, CanIntercom?: boolean | null, CanSeeGroupCalls?: boolean | null, CanSeeGroupMembers?: boolean | null, CanSeeGroupRecordings?: boolean | null, Invalid?: boolean | null, PerformOperations?: boolean | null, RoleName?: string, ShowMyCalls?: boolean | null, ShowMyPresence?: boolean | null, ShowMyPresenceOutside?: boolean | null } | null, Tags?: (MS | Teams | Google | WakeUp | FaxServer | Principal | WeakID | WeakPass | WM | AI)[], TranscriptionMode?: Nothing | Voicemail | Recordings | Both | Inherit, Type?: None | Extension | Queue | RingGroup | IVR | Fax | Conference | SpecialMenu | Parking | ExternalLine | Group | RoutePoint }[], MusicOnHold?: string | null, Name?: string | null, OfficeHolidays?: { Day?: number, DayEnd?: number, Group?: string | null, HolidayPrompt?: string | null, Id?: number, IsRecurrent?: boolean | null, Month?: number, MonthEnd?: number, Name?: string, TimeOfEndDate?: string, TimeOfStartDate?: string, Year?: number, YearEnd?: number }[], OfficeRoute?: { IsPromptEnabled?: boolean | null, Prompt?: string | null, Route?: { External?: string | null, Name?: string | null, Number?: string | null, Tags?: (MS | Teams | Google | WakeUp | FaxServer | Principal | WeakID | WeakPass | WM | AI)[], To?: None | VoiceMail | Extension | Queue | RingGroup | IVR | External | Fax | Boomerang | Deflect | VoiceMailOfDestination | Callback | RoutePoint | ProceedWithNoExceptions, Type?: None | Extension | Queue | RingGroup | IVR | Fax | Conference | SpecialMenu | Parking | ExternalLine | Group | RoutePoint } | null } | null, OutOfOfficeRoute?: { IsPromptEnabled?: boolean | null, Prompt?: string | null, Route?: { External?: string | null, Name?: string | null, Number?: string | null, Tags?: (MS | Teams | Google | WakeUp | FaxServer | Principal | WeakID | WeakPass | WM | AI)[], To?: None | VoiceMail | Extension | Queue | RingGroup | IVR | External | Fax | Boomerang | Deflect | VoiceMailOfDestination | Callback | RoutePoint | ProceedWithNoExceptions, Type?: None | Extension | Queue | RingGroup | IVR | Fax | Conference | SpecialMenu | Parking | ExternalLine | Group | RoutePoint } | null } | null, OverrideExpiresAt?: string | null, OverrideHolidays?: boolean | null, PromptSet?: string | null, Props?: { DectMaxCount?: number | null, DepartmentContactsMaxCount?: number | null, Fqdn?: string | null, LiveChatMaxCount?: number | null, OutboundRulesMaxCount?: number | null, PersonalContactsMaxCount?: number | null, PromptsMaxCount?: number | null, ResellerId?: string | null, ResellerName?: string | null, SbcMaxCount?: number | null, StartupLicense?: Free | Pro, StartupOwnerEmail?: string | null, SubcriptionExpireDate?: string | null, Subscription?: string | null, SubscriptionType?: string | null, SystemNumberFrom?: string | null, SystemNumberTo?: string | null, TrunkNumberFrom?: string | null, TrunkNumberTo?: string | null, TrunksMaxCount?: number | null, UserNumberFrom?: string | null, UserNumberTo?: string | null } | null, Rights?: { AllowIVR?: boolean | null, AllowParking?: boolean | null, AllowToChangePresence?: boolean | null, AllowToManageCompanyBook?: boolean | null, AssignClearOperations?: boolean | null, CanBargeIn?: boolean | null, CanIntercom?: boolean | null, CanSeeGroupCalls?: boolean | null, CanSeeGroupMembers?: boolean | null, CanSeeGroupRecordings?: boolean | null, Invalid?: boolean | null, PerformOperations?: boolean | null, RoleName?: string, ShowMyCalls?: boolean | null, ShowMyPresence?: boolean | null, ShowMyPresenceOutside?: boolean | null }[], TimeZoneId?: string | null }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "never | { ok: true, status: number, body?: JsonValue, warning?: string, location?: string }"
+      }
+    },
+    {
+      "path": "threecx.api.hotelRooms.assign",
+      "shortPath": "hotelRooms.assign",
+      "description": "Check in a guest and reset the room extension. This clears voicemail, recordings, call history, passwords, and settings.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ guest: { FirstName: string, LastName?: string, Email?: string | \"\", Mobile?: string } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "never | { ok: true, status: number, body?: JsonValue, warning?: string, location?: string }"
+      }
+    },
+    {
+      "path": "threecx.api.hotelRooms.clear",
+      "shortPath": "hotelRooms.clear",
+      "description": "Check out a guest and reset the room extension. This clears voicemail, recordings, call history, passwords, and settings.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{}"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "never | { ok: true, status: number, body?: JsonValue, warning?: string, location?: string }"
+      }
+    },
+    {
+      "path": "threecx.api.parkings.create",
+      "shortPath": "parkings.create",
+      "description": "Create a shared parking extension.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ Id?: 0 | number, Groups?: { CanDelete?: boolean | null, GroupId?: number | null, GroupRights?: { AllowIVR?: boolean | null, AllowParking?: boolean | null, AllowToChangePresence?: boolean | null, AllowToManageCompanyBook?: boolean | null, AssignClearOperations?: boolean | null, CanBargeIn?: boolean | null, CanIntercom?: boolean | null, CanSeeGroupCalls?: boolean | null, CanSeeGroupMembers?: boolean | null, CanSeeGroupRecordings?: boolean | null, Invalid?: boolean | null, PerformOperations?: boolean | null, RoleName?: string, ShowMyCalls?: boolean | null, ShowMyPresence?: boolean | null, ShowMyPresenceOutside?: boolean | null } | null, Id?: number | null, MemberName?: string | null, Name?: string | null, Number?: string | null, Rights?: { AllowIVR?: boolean | null, AllowParking?: boolean | null, AllowToChangePresence?: boolean | null, AllowToManageCompanyBook?: boolean | null, AssignClearOperations?: boolean | null, CanBargeIn?: boolean | null, CanIntercom?: boolean | null, CanSeeGroupCalls?: boolean | null, CanSeeGroupMembers?: boolean | null, CanSeeGroupRecordings?: boolean | null, Invalid?: boolean | null, PerformOperations?: boolean | null, RoleName?: string, ShowMyCalls?: boolean | null, ShowMyPresence?: boolean | null, ShowMyPresenceOutside?: boolean | null } | null, Tags?: (MS | Teams | Google | WakeUp | FaxServer | Principal | WeakID | WeakPass | WM | AI)[], TranscriptionMode?: Nothing | Voicemail | Recordings | Both | Inherit, Type?: None | Extension | Queue | RingGroup | IVR | Fax | Conference | SpecialMenu | Parking | ExternalLine | Group | RoutePoint }[], Number?: string | null, TranscriptionMode?: Nothing | Voicemail | Recordings | Both | Inherit }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ Groups?: { CanDelete?: boolean | null | null, GroupId?: number | null | null, GroupRights?: any | null, Id?: number | null | null, MemberName?: string | null | null, Name?: string | null | null, Number?: string | null | null, Rights?: any | null, Tags?: any[] | null, TranscriptionMode?: any | null, Type?: any | null }[] | null, Id?: number | null, Number?: string | null | null, TranscriptionMode?: string | null } | { ok: true, status: number, body?: JsonValue, warning?: string, location?: string }"
+      }
+    },
+    {
+      "path": "threecx.api.parkings.delete",
+      "shortPath": "parkings.delete",
+      "description": "Delete a shared parking extension.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "never | { ok: true, status: number, body?: JsonValue, warning?: string, location?: string }"
+      }
+    },
+    {
+      "path": "threecx.api.parkings.get",
+      "shortPath": "parkings.get",
+      "description": "Retrieve a shared parking extension by its record ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Groups",
+            "optional": true,
+            "type": "{ CanDelete?: boolean | null | null, GroupId?: number | null | null, GroupRights?: any | null, Id?: number | null | null, MemberName?: string | null | null, Name?: string | null | null, Number?: string | null | null, Rights?: any | null, Tags?: any[] | null, TranscriptionMode?: any | null, Type?: any | null }[] | null"
+          },
+          {
+            "key": "Id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "Number",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "TranscriptionMode",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "threecx.api.parkings.list",
+      "shortPath": "parkings.list",
+      "description": "List shared parking extensions with OData paging.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "top",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "skip",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "@odata.count",
+            "optional": true,
+            "type": "number | null | null"
+          },
+          {
+            "key": "value",
+            "optional": true,
+            "type": "{ Groups?: any | null, Id?: any | null, Number?: any | null, TranscriptionMode?: any | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "threecx.api.participants.answer",
+      "shortPath": "participants.answer",
+      "description": "Answer a ringing call on a device with direct control.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dnnumber",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ finalstatus?: string | null, reason?: string | null, reasontext?: string | null, result?: { id?: number | null, status?: string | null, dn?: string | null, device_id?: string | null, callid?: number | null, legid?: number | null, direct_control?: boolean | null, party_dn?: string | null } | null } | { ok: true, status: number, body?: JsonValue, warning?: string, location?: string }"
+      }
+    },
+    {
+      "path": "threecx.api.participants.attachData",
+      "shortPath": "participants.attachData",
+      "description": "Attach public data to this participant connection. Other PBX components can see it.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dnnumber",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ attacheddata: Record<string, string> }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ finalstatus?: string | null, reason?: string | null, reasontext?: string | null, result?: { id?: number | null, status?: string | null, dn?: string | null, device_id?: string | null, callid?: number | null, legid?: number | null, direct_control?: boolean | null, party_dn?: string | null } | null } | { ok: true, status: number, body?: JsonValue, warning?: string, location?: string }"
+      }
+    },
+    {
+      "path": "threecx.api.participants.attachPartyData",
+      "shortPath": "participants.attachPartyData",
+      "description": "Attach public data to the remote party connection. Other PBX components can see it.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dnnumber",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ attacheddata: Record<string, string> }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ finalstatus?: string | null, reason?: string | null, reasontext?: string | null, result?: { id?: number | null, status?: string | null, dn?: string | null, device_id?: string | null, callid?: number | null, legid?: number | null, direct_control?: boolean | null, party_dn?: string | null } | null } | { ok: true, status: number, body?: JsonValue, warning?: string, location?: string }"
+      }
+    },
+    {
+      "path": "threecx.api.participants.divert",
+      "shortPath": "participants.divert",
+      "description": "Replace a ringing participant with the specified destination.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dnnumber",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ destination: string, timeout?: number, reason?: None | NoAnswer | PhoneBusy | PhoneNotRegistered | ForwardAll | BasedOnCallerID | BasedOnDID | OutOfOfficeHours | BreakTime | Holiday | OfficeHours | NoDestinations | Polling | CallbackRequested | Callback, attacheddata?: Record<string, string> }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ finalstatus?: string | null, reason?: string | null, reasontext?: string | null, result?: { id?: number | null, status?: string | null, dn?: string | null, device_id?: string | null, callid?: number | null, legid?: number | null, direct_control?: boolean | null, party_dn?: string | null } | null } | { ok: true, status: number, body?: JsonValue, warning?: string, location?: string }"
+      }
+    },
+    {
+      "path": "threecx.api.participants.drop",
+      "shortPath": "participants.drop",
+      "description": "End this participant’s call.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dnnumber",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ finalstatus?: string | null, reason?: string | null, reasontext?: string | null, result?: { id?: number | null, status?: string | null, dn?: string | null, device_id?: string | null, callid?: number | null, legid?: number | null, direct_control?: boolean | null, party_dn?: string | null } | null } | { ok: true, status: number, body?: JsonValue, warning?: string, location?: string }"
+      }
+    },
+    {
+      "path": "threecx.api.participants.get",
+      "shortPath": "participants.get",
+      "description": "Read the current state of a call participant.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dnnumber",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "dn",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "device_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "callid",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "legid",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "direct_control",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "party_dn",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "threecx.api.participants.list",
+      "shortPath": "participants.list",
+      "description": "List participants in calls on a directory number.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dnnumber",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: number | null, status?: string | null, dn?: string | null, device_id?: string | null, callid?: number | null, legid?: number | null, direct_control?: boolean | null, party_dn?: string | null }[]"
+      }
+    },
+    {
+      "path": "threecx.api.participants.route",
+      "shortPath": "participants.route",
+      "description": "Ring an alternative destination while keeping the participant on the call.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dnnumber",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ destination: string, timeout?: number, reason?: None | NoAnswer | PhoneBusy | PhoneNotRegistered | ForwardAll | BasedOnCallerID | BasedOnDID | OutOfOfficeHours | BreakTime | Holiday | OfficeHours | NoDestinations | Polling | CallbackRequested | Callback, attacheddata?: Record<string, string> }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ finalstatus?: string | null, reason?: string | null, reasontext?: string | null, result?: { id?: number | null, status?: string | null, dn?: string | null, device_id?: string | null, callid?: number | null, legid?: number | null, direct_control?: boolean | null, party_dn?: string | null } | null } | { ok: true, status: number, body?: JsonValue, warning?: string, location?: string }"
+      }
+    },
+    {
+      "path": "threecx.api.participants.transfer",
+      "shortPath": "participants.transfer",
+      "description": "Transfer a connected call and hold the other party until the transfer completes.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dnnumber",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ destination: string, timeout?: number, reason?: None | NoAnswer | PhoneBusy | PhoneNotRegistered | ForwardAll | BasedOnCallerID | BasedOnDID | OutOfOfficeHours | BreakTime | Holiday | OfficeHours | NoDestinations | Polling | CallbackRequested | Callback, attacheddata?: Record<string, string> }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ finalstatus?: string | null, reason?: string | null, reasontext?: string | null, result?: { id?: number | null, status?: string | null, dn?: string | null, device_id?: string | null, callid?: number | null, legid?: number | null, direct_control?: boolean | null, party_dn?: string | null } | null } | { ok: true, status: number, body?: JsonValue, warning?: string, location?: string }"
+      }
+    },
+    {
+      "path": "threecx.api.queues.list",
+      "shortPath": "queues.list",
+      "description": "List configured call queues with OData paging.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "top",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "skip",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "@odata.count",
+            "optional": true,
+            "type": "number | null | null"
+          },
+          {
+            "key": "value",
+            "optional": true,
+            "type": "{ AgentAvailabilityMode?: any | null, Agents?: any | null, AnnounceEstimatedWaitTime?: any | null, AnnounceEstimatedWaitTimeInterval?: any | null, AnnouncementInterval?: any | null, AnnounceQueuePosition?: any | null, AutoLogoutMissedCalls?: any | null, BreakRoute?: any | null, CallbackEnableTime?: any | null, CallbackOfferOnly?: any | null, CallbackOfferPrompt?: any | null, CallbackPrefix?: any | null, ComfortPrompts?: any | null, ComfortPromptsEnabled?: any | null, ComfortPromptsInterval?: any | null, DestinationNoAnswerPrompt?: any | null, EnableIntro?: any | null, ForwardNoAnswer?: any | null, GreetingFile?: any | null, HolidaysRoute?: any | null, IntroFile?: any | null, IsRegistered?: any | null, Managers?: any | null, MasterTimeout?: any | null, MaxCallersInQueue?: any | null, MaxWaitStrategyEnabled?: any | null, MaxWaitTimeSkillGroupValues?: any | null, Name?: any | null, NotifyCodes?: any | null, OnHoldFile?: any | null, OutOfOfficeRoute?: any | null, PlayFullPrompt?: any | null, PollingStrategy?: any | null, PriorityQueue?: any | null, PromptSet?: any | null, Recording?: any | null, ResetQueueStatisticsSchedule?: any | null, ResetStatisticsScheduleEnabled?: any | null, RingTimeout?: any | null, SkillBasedRingAllCumulativePollingEnabled?: any | null, SLATime?: any | null, StopBackgroundWhenPrompt?: any | null, TypeOfChatOwnershipType?: any | null, VMEmailList?: any | null, VMEmailOptions?: any | null, WrapUpTime?: any | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "threecx.api.ringGroups.list",
+      "shortPath": "ringGroups.list",
+      "description": "List configured ring groups with OData paging.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "top",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "skip",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "@odata.count",
+            "optional": true,
+            "type": "number | null | null"
+          },
+          {
+            "key": "value",
+            "optional": true,
+            "type": "{ BreakRoute?: any | null, ForwardNoAnswer?: any | null, GreetingFile?: any | null, HolidaysRoute?: any | null, IsRegistered?: any | null, Members?: any | null, MulticastAddress?: any | null, MulticastCodec?: any | null, MulticastPacketTime?: any | null, MulticastPort?: any | null, Name?: any | null, OutOfOfficeRoute?: any | null, RingStrategy?: any | null, RingTime?: any | null, VMEmailList?: any | null, VMEmailOptions?: any | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "threecx.api.system.getVersion",
+      "shortPath": "system.getVersion",
+      "description": "Read the PBX version from the X-3CX-Version response header.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "version",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "threecx.api.users.create",
+      "shortPath": "users.create",
+      "description": "Create a PBX extension and set its user information.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ Number?: string, AccessPassword?: string | null, AgentSettings?: { AbusiveCallerAction?: { Action?: string, Name?: string | null, Number?: string | null, Tags?: (MS | Teams | Google | WakeUp | FaxServer | Principal | WeakID | WeakPass | WM | AI)[], Type?: None | Extension | Queue | RingGroup | IVR | Fax | Conference | SpecialMenu | Parking | ExternalLine | Group | RoutePoint } | null, AgentFallback?: { Action?: string, Name?: string | null, Number?: string | null, Tags?: (MS | Teams | Google | WakeUp | FaxServer | Principal | WeakID | WeakPass | WM | AI)[], Type?: None | Extension | Queue | RingGroup | IVR | Fax | Conference | SpecialMenu | Parking | ExternalLine | Group | RoutePoint } | null, AgentType?: string | null, AllowedExtensions?: string | null, AllowWebsearch?: boolean | null, BossInterruptionSettings?: { Block?: { Action?: string | null, Instructions?: string | null } | null, Interrupt?: { Action?: string | null, Instructions?: string | null } | null, Notify?: { Action?: string | null, Instructions?: string | null } | null } | null, CallerDoesNotRespondAction?: { Action?: string, Name?: string | null, Number?: string | null, Tags?: (MS | Teams | Google | WakeUp | FaxServer | Principal | WeakID | WeakPass | WM | AI)[], Type?: None | Extension | Queue | RingGroup | IVR | Fax | Conference | SpecialMenu | Parking | ExternalLine | Group | RoutePoint } | null, CheckStatusBeforeTransfer?: boolean | null, EnableNameMatching?: boolean | null, FirstMessage?: string | null, HumanHandoff?: { Description?: string, Name?: string | null, Number?: string | null, Tags?: (MS | Teams | Google | WakeUp | FaxServer | Principal | WeakID | WeakPass | WM | AI)[], Type?: None | Extension | Queue | RingGroup | IVR | Fax | Conference | SpecialMenu | Parking | ExternalLine | Group | RoutePoint } | null, Knowledgebase?: string[], Language?: string | null, MaxCallDuration?: number | null, PhonebookOverride?: { Hidden?: boolean | null, Id?: number, MemberOf?: { GroupID?: number, IsPrimary?: boolean | null, Name?: string | null, Number?: string | null, RoleName?: string | null }[], Name?: string | null, Number?: string | null, Tags?: (MS | Teams | Google | WakeUp | FaxServer | Principal | WeakID | WeakPass | WM | AI)[], Type?: None | Extension | Queue | RingGroup | IVR | Fax | Conference | SpecialMenu | Parking | ExternalLine | Group | RoutePoint } | null, RoutingDirectory?: { Description?: string, Name?: string | null, Number?: string | null, Tags?: (MS | Teams | Google | WakeUp | FaxServer | Principal | WeakID | WeakPass | WM | AI)[], Type?: None | Extension | Queue | RingGroup | IVR | Fax | Conference | SpecialMenu | Parking | ExternalLine | Group | RoutePoint }[], SpamAction?: { Action?: string, Name?: string | null, Number?: string | null, Tags?: (MS | Teams | Google | WakeUp | FaxServer | Principal | WeakID | WeakPass | WM | AI)[], Type?: None | Extension | Queue | RingGroup | IVR | Fax | Conference | SpecialMenu | Parking | ExternalLine | Group | RoutePoint } | null, SpamInstructions?: string | null, SwitchLanguage?: boolean | null, SystemPrompt?: string | null, Voice?: string | null } | null, AIAgent?: boolean | null, AllowLanOnly?: boolean | null, AllowOwnRecordings?: boolean | null, AuthID?: string | null, AuthPassword?: string | null, Blfs?: string | null, BlockTunnel?: boolean | null, BreakTime?: { IgnoreHolidays?: boolean | null, Periods?: { DayOfWeek?: Sunday | Monday | Tuesday | Wednesday | Thursday | Friday | Saturday, Start?: string | null, Stop?: string | null }[], Type?: AllHours | OfficeHours | OutOfOfficeHours | SpecificHours | SpecificHoursExcludingHolidays | OutOfSpecificHours | OutOfSpecificHoursIncludingHolidays | Never | BreakTime } | null, CallScreening?: boolean | null, ContactImage?: string | null, CurrentProfileName?: string | null, DatevEnabled?: boolean | null, DeskphonePassword?: string | null, DisplayName?: string | null, EmailAddress?: string | null, EmergencyAdditionalInfo?: string | null, EmergencyLocationId?: string | null, Enable2FA?: boolean | null, Enabled?: boolean | null, EnableHotdesking?: boolean | null, FirstName?: string | null, ForbidRecording?: boolean | null, ForwardingExceptions?: { CallType?: AllCalls | InternalCallsOnly | ExternalCallsOnly, Condition?: NoAnswer | PhoneBusy | PhoneNotRegistered | ForwardAll | BasedOnCallerID | BasedOnDID, Data?: string | null, Destination?: { External?: string | null, Name?: string | null, Number?: string | null, Tags?: (MS | Teams | Google | WakeUp | FaxServer | Principal | WeakID | WeakPass | WM | AI)[], To?: None | VoiceMail | Extension | Queue | RingGroup | IVR | External | Fax | Boomerang | Deflect | VoiceMailOfDestination | Callback | RoutePoint | ProceedWithNoExceptions, Type?: None | Extension | Queue | RingGroup | IVR | Fax | Conference | SpecialMenu | Parking | ExternalLine | Group | RoutePoint } | null, Enabled?: boolean | null, Hours?: { IgnoreHolidays?: boolean | null, Periods?: { DayOfWeek?: Sunday | Monday | Tuesday | Wednesday | Thursday | Friday | Saturday, Start?: string | null, Stop?: string | null }[], Type?: AllHours | OfficeHours | OutOfOfficeHours | SpecificHours | SpecificHoursExcludingHolidays | OutOfSpecificHours | OutOfSpecificHoursIncludingHolidays | Never | BreakTime } | null, Id?: number }[], ForwardingProfiles?: { AcceptMultipleCalls?: boolean | null, AvailableRoute?: { BusyAllCalls?: boolean | null, BusyExternal?: { External?: string | null, Name?: string | null, Number?: string | null, Tags?: (MS | Teams | Google | WakeUp | FaxServer | Principal | WeakID | WeakPass | WM | AI)[], To?: None | VoiceMail | Extension | Queue | RingGroup | IVR | External | Fax | Boomerang | Deflect | VoiceMailOfDestination | Callback | RoutePoint | ProceedWithNoExceptions, Type?: None | Extension | Queue | RingGroup | IVR | Fax | Conference | SpecialMenu | Parking | ExternalLine | Group | RoutePoint } | null, BusyInternal?: { External?: string | null, Name?: string | null, Number?: string | null, Tags?: (MS | Teams | Google | WakeUp | FaxServer | Principal | WeakID | WeakPass | WM | AI)[], To?: None | VoiceMail | Extension | Queue | RingGroup | IVR | External | Fax | Boomerang | Deflect | VoiceMailOfDestination | Callback | RoutePoint | ProceedWithNoExceptions, Type?: None | Extension | Queue | RingGroup | IVR | Fax | Conference | SpecialMenu | Parking | ExternalLine | Group | RoutePoint } | null, NoAnswerAllCalls?: boolean | null, NoAnswerExternal?: { External?: string | null, Name?: string | null, Number?: string | null, Tags?: (MS | Teams | Google | WakeUp | FaxServer | Principal | WeakID | WeakPass | WM | AI)[], To?: None | VoiceMail | Extension | Queue | RingGroup | IVR | External | Fax | Boomerang | Deflect | VoiceMailOfDestination | Callback | RoutePoint | ProceedWithNoExceptions, Type?: None | Extension | Queue | RingGroup | IVR | Fax | Conference | SpecialMenu | Parking | ExternalLine | Group | RoutePoint } | null, NoAnswerInternal?: { External?: string | null, Name?: string | null, Number?: string | null, Tags?: (MS | Teams | Google | WakeUp | FaxServer | Principal | WeakID | WeakPass | WM | AI)[], To?: None | VoiceMail | Extension | Queue | RingGroup | IVR | External | Fax | Boomerang | Deflect | VoiceMailOfDestination | Callback | RoutePoint | ProceedWithNoExceptions, Type?: None | Extension | Queue | RingGroup | IVR | Fax | Conference | SpecialMenu | Parking | ExternalLine | Group | RoutePoint } | null, NotRegisteredAllCalls?: boolean | null, NotRegisteredExternal?: { External?: string | null, Name?: string | null, Number?: string | null, Tags?: (MS | Teams | Google | WakeUp | FaxServer | Principal | WeakID | WeakPass | WM | AI)[], To?: None | VoiceMail | Extension | Queue | RingGroup | IVR | External | Fax | Boomerang | Deflect | VoiceMailOfDestination | Callback | RoutePoint | ProceedWithNoExceptions, Type?: None | Extension | Queue | RingGroup | IVR | Fax | Conference | SpecialMenu | Parking | ExternalLine | Group | RoutePoint } | null, NotRegisteredInternal?: { External?: string | null, Name?: string | null, Number?: string | null, Tags?: (MS | Teams | Google | WakeUp | FaxServer | Principal | WeakID | WeakPass | WM | AI)[], To?: None | VoiceMail | Extension | Queue | RingGroup | IVR | External | Fax | Boomerang | Deflect | VoiceMailOfDestination | Callback | RoutePoint | ProceedWithNoExceptions, Type?: None | Extension | Queue | RingGroup | IVR | Fax | Conference | SpecialMenu | Parking | ExternalLine | Group | RoutePoint } | null } | null, AwayRoute?: { AllHoursExternal?: boolean | null, AllHoursInternal?: boolean | null, External?: { External?: string | null, Name?: string | null, Number?: string | null, Tags?: (MS | Teams | Google | WakeUp | FaxServer | Principal | WeakID | WeakPass | WM | AI)[], To?: None | VoiceMail | Extension | Queue | RingGroup | IVR | External | Fax | Boomerang | Deflect | VoiceMailOfDestination | Callback | RoutePoint | ProceedWithNoExceptions, Type?: None | Extension | Queue | RingGroup | IVR | Fax | Conference | SpecialMenu | Parking | ExternalLine | Group | RoutePoint } | null, Internal?: { External?: string | null, Name?: string | null, Number?: string | null, Tags?: (MS | Teams | Google | WakeUp | FaxServer | Principal | WeakID | WeakPass | WM | AI)[], To?: None | VoiceMail | Extension | Queue | RingGroup | IVR | External | Fax | Boomerang | Deflect | VoiceMailOfDestination | Callback | RoutePoint | ProceedWithNoExceptions, Type?: None | Extension | Queue | RingGroup | IVR | Fax | Conference | SpecialMenu | Parking | ExternalLine | Group | RoutePoint } | null } | null, BlockPushCalls?: boolean | null, CustomMessage?: string | null, CustomName?: string | null, DisableRingGroupCalls?: boolean | null, Id?: number, Name?: string | null, NoAnswerTimeout?: number | null, OfficeHoursAutoQueueLogOut?: boolean | null, RingMyMobile?: boolean | null }[], GoogleCalendarEnabled?: boolean | null, GoogleContactsEnabled?: boolean | null, GoogleSignInEnabled?: boolean | null, Greetings?: { DisplayName?: string | null, Filename?: string | null, Type?: Default | Available | Away | OutOfOffice | Available2 | OutOfOffice2 }[], HideInPhonebook?: boolean | null, HotdeskingAssignment?: string | null, Hours?: { IgnoreHolidays?: boolean | null, Periods?: { DayOfWeek?: Sunday | Monday | Tuesday | Wednesday | Thursday | Friday | Saturday, Start?: string | null, Stop?: string | null }[], Type?: AllHours | OfficeHours | OutOfOfficeHours | SpecificHours | SpecificHoursExcludingHolidays | OutOfSpecificHours | OutOfSpecificHoursIncludingHolidays | Never | BreakTime } | null, Internal?: boolean | null, IsRegistered?: boolean | null, IsRestricted?: boolean | null, Language?: string | null, LastName?: string | null, Mobile?: string | null, MS365CalendarEnabled?: boolean | null, MS365ContactsEnabled?: boolean | null, MS365SignInEnabled?: boolean | null, MS365TeamsEnabled?: boolean | null, MyPhoneAllowDeleteRecordings?: boolean | null, MyPhoneHideForwardings?: boolean | null, MyPhonePush?: boolean | null, MyPhoneShowRecordings?: boolean | null, OfficeHoursProps?: (GlobalSchedule | AutoSwitchProfiles | AutoQueueLogOut | BlockOutboundCalls)[], OutboundCallerID?: string | null, PbxDeliversAudio?: boolean | null, Phones?: { Id?: number, Interface?: string | null, MacAddress?: string | null, Name?: string | null, ProvisioningLinkExt?: string | null, ProvisioningLinkLocal?: string | null, Settings?: { AllowCustomQueueRingtones?: boolean | null, Backlight?: string | null, Codecs?: string[], CustomLogo?: string | null, CustomQueueRingtones?: { Queue?: string | null, Ringtone?: string | null }[], DateFormat?: string | null, Firmware?: string | null, FirmwareLang?: string | null, IsLogoCustomizable?: boolean | null, IsSBC?: boolean | null, LlDpInfo?: { Configurable?: boolean | null, Value?: boolean | null } | null, LocalRTPPortEnd?: number | null, LocalRTPPortStart?: number | null, LocalSipPort?: number | null, LogoDescription?: string | null, LogoFileExtensionAllowed?: string[], PhoneLanguage?: string | null, PowerLed?: string | null, ProvisionExtendedData?: string | null, ProvisionType?: LocalLan | RemoteExt | RemoteExtSipProxyMgr | SBC, QueueRingTone?: string | null, RemoteSpmHost?: string | null, RemoteSpmPort?: number | null, RingTone?: string | null, RpsExpirationUTC?: string | null, SbcName?: string | null, ScreenSaver?: string | null, Secret?: string | null, Srtp?: string | null, TimeFormat?: string | null, TimeZone?: string | null, VlanInfos?: { Configurable?: boolean | null, Enabled?: boolean | null, Priority?: number | null, PriorityConfigurable?: boolean | null, PriorityMax?: number | null, PriorityMin?: number | null, Type?: Wan | Pc, VlanId?: number | null, VlanIdMax?: number | null, VlanIdMin?: number | null }[], XferType?: BXfer | AttXfer } | null, TemplateName?: string | null }[], PinProtected?: boolean | null, PinProtectTimeout?: number | null, PrimaryGroupId?: number | null, PromptSet?: string | null, QueueStatus?: LoggedOut | LoggedIn, RecordCalls?: boolean | null, RecordEmailNotify?: boolean | null, RecordExternalCallsOnly?: boolean | null, Require2FA?: boolean | null, SendEmailMissedCalls?: boolean | null, SIPID?: string | null, SRTPMode?: SRTPDisabled | SRTPEnabled | SRTPEnforced, Tags?: (MS | Teams | Google | WakeUp | FaxServer | Principal | WeakID | WeakPass | WM | AI)[], VMDisablePinAuth?: boolean | null, VMEmailOptions?: None | Notification | Attachment | AttachmentAndDelete | VmailToMembers | EmailToExtrasOnly, VMEnabled?: boolean | null, VMPIN?: string | null, VMPlayCallerID?: boolean | null, VMPlayMsgDateTime?: None | Play12Hr | Play24Hr, WebMeetingApproveParticipants?: boolean | null, WebMeetingFriendlyName?: string | null }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ AccessPassword?: string | null | null, AgentSettings?: { AbusiveCallerAction?: any | null, AgentFallback?: any | null, AgentType?: string | null | null, AllowedExtensions?: string | null | null, AllowWebsearch?: boolean | null | null, BossInterruptionSettings?: any | null, CallerDoesNotRespondAction?: any | null, CheckStatusBeforeTransfer?: boolean | null | null, EnableNameMatching?: boolean | null | null, FirstMessage?: string | null | null, HumanHandoff?: any | null, Knowledgebase?: any[] | null, Language?: string | null | null, MaxCallDuration?: number | null | null, PhonebookOverride?: any | null, RoutingDirectory?: any[] | null, SpamAction?: any | null, SpamInstructions?: string | null | null, SwitchLanguage?: boolean | null | null, SystemPrompt?: string | null | null, Voice?: string | null | null } | null | null, AIAgent?: boolean | null | null, AllowLanOnly?: boolean | null | null, AllowOwnRecordings?: boolean | null | null, AuthID?: string | null | null, AuthPassword?: string | null | null, Blfs?: string | null | null, BlockTunnel?: boolean | null | null, BreakTime?: { IgnoreHolidays?: boolean | null | null, Periods?: any[] | null, Type?: string | null } | null | null, CallScreening?: boolean | null | null, ContactImage?: string | null | null, CurrentProfileName?: string | null | null, DatevEnabled?: boolean | null | null, DeskphonePassword?: string | null | null, DisplayName?: string | null | null, EmailAddress?: string | null | null, EmergencyAdditionalInfo?: string | null | null, EmergencyLocationId?: string | null | null, Enable2FA?: boolean | null | null, Enabled?: boolean | null | null, EnableHotdesking?: boolean | null | null, FirstName?: string | null | null, ForbidRecording?: boolean | null | null, ForwardingExceptions?: { CallType?: any | null, Condition?: any | null, Data?: string | null | null, Destination?: any | null, Enabled?: boolean | null | null, Hours?: any | null, Id?: number | null }[] | null, ForwardingProfiles?: { AcceptMultipleCalls?: boolean | null | null, AvailableRoute?: any | null, AwayRoute?: any | null, BlockPushCalls?: boolean | null | null, CustomMessage?: string | null | null, CustomName?: string | null | null, DisableRingGroupCalls?: boolean | null | null, Id?: number | null, Name?: string | null | null, NoAnswerTimeout?: number | null | null, OfficeHoursAutoQueueLogOut?: boolean | null | null, RingMyMobile?: boolean | null | null }[] | null, GoogleCalendarEnabled?: boolean | null | null, GoogleContactsEnabled?: boolean | null | null, GoogleSignInEnabled?: boolean | null | null, Greetings?: { DisplayName?: string | null | null, Filename?: string | null | null, Type?: string | null }[] | null, HideInPhonebook?: boolean | null | null, HotdeskingAssignment?: string | null | null, Hours?: { IgnoreHolidays?: boolean | null | null, Periods?: any[] | null, Type?: string | null } | null | null, Internal?: boolean | null | null, IsRegistered?: boolean | null | null, IsRestricted?: boolean | null | null, Language?: string | null | null, LastName?: string | null | null, Mobile?: string | null | null, MS365CalendarEnabled?: boolean | null | null, MS365ContactsEnabled?: boolean | null | null, MS365SignInEnabled?: boolean | null | null, MS365TeamsEnabled?: boolean | null | null, MyPhoneAllowDeleteRecordings?: boolean | null | null, MyPhoneHideForwardings?: boolean | null | null, MyPhonePush?: boolean | null | null, MyPhoneShowRecordings?: boolean | null | null, OfficeHoursProps?: string[] | null, OutboundCallerID?: string | null | null, PbxDeliversAudio?: boolean | null | null, Phones?: { Id?: number | null, Interface?: string | null | null, MacAddress?: string | null | null, Name?: string | null | null, ProvisioningLinkExt?: string | null | null, ProvisioningLinkLocal?: string | null | null, Settings?: any | null, TemplateName?: string | null | null }[] | null, PinProtected?: boolean | null | null, PinProtectTimeout?: number | null | null, PrimaryGroupId?: number | null | null, PromptSet?: string | null | null, QueueStatus?: string | null, RecordCalls?: boolean | null | null, RecordEmailNotify?: boolean | null | null, RecordExternalCallsOnly?: boolean | null | null, Require2FA?: boolean | null | null, SendEmailMissedCalls?: boolean | null | null, SIPID?: string | null | null, SRTPMode?: string | null, Tags?: string[] | null, VMDisablePinAuth?: boolean | null | null, VMEmailOptions?: string | null, VMEnabled?: boolean | null | null, VMPIN?: string | null | null, VMPlayCallerID?: boolean | null | null, VMPlayMsgDateTime?: string | null, WebMeetingApproveParticipants?: boolean | null | null, WebMeetingFriendlyName?: string | null | null } | { ok: true, status: number, body?: JsonValue, warning?: string, location?: string }"
+      }
+    },
+    {
+      "path": "threecx.api.users.delete",
+      "shortPath": "users.delete",
+      "description": "Delete one PBX user by record ID.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "never | { ok: true, status: number, body?: JsonValue, warning?: string, location?: string }"
+      }
+    },
+    {
+      "path": "threecx.api.users.deleteMany",
+      "shortPath": "users.deleteMany",
+      "description": "Delete several PBX users. Check the returned value array for per-user errors.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ Ids: number[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ @odata.count?: number | null | null, value?: { Error?: string | null | null, ExtensionNumber?: string | null | null }[] | null } | { ok: true, status: number, body?: JsonValue, warning?: string, location?: string }"
+      }
+    },
+    {
+      "path": "threecx.api.users.get",
+      "shortPath": "users.get",
+      "description": "Retrieve a user by its PBX record ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "AccessPassword",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "AgentSettings",
+            "optional": true,
+            "type": "{ AbusiveCallerAction?: any | null, AgentFallback?: any | null, AgentType?: string | null | null, AllowedExtensions?: string | null | null, AllowWebsearch?: boolean | null | null, BossInterruptionSettings?: any | null, CallerDoesNotRespondAction?: any | null, CheckStatusBeforeTransfer?: boolean | null | null, EnableNameMatching?: boolean | null | null, FirstMessage?: string | null | null, HumanHandoff?: any | null, Knowledgebase?: any[] | null, Language?: string | null | null, MaxCallDuration?: number | null | null, PhonebookOverride?: any | null, RoutingDirectory?: any[] | null, SpamAction?: any | null, SpamInstructions?: string | null | null, SwitchLanguage?: boolean | null | null, SystemPrompt?: string | null | null, Voice?: string | null | null } | null | null"
+          },
+          {
+            "key": "AIAgent",
+            "optional": true,
+            "type": "boolean | null | null"
+          },
+          {
+            "key": "AllowLanOnly",
+            "optional": true,
+            "type": "boolean | null | null"
+          },
+          {
+            "key": "AllowOwnRecordings",
+            "optional": true,
+            "type": "boolean | null | null"
+          },
+          {
+            "key": "AuthID",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "AuthPassword",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "Blfs",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "BlockTunnel",
+            "optional": true,
+            "type": "boolean | null | null"
+          },
+          {
+            "key": "BreakTime",
+            "optional": true,
+            "type": "{ IgnoreHolidays?: boolean | null | null, Periods?: any[] | null, Type?: string | null } | null | null"
+          },
+          {
+            "key": "CallScreening",
+            "optional": true,
+            "type": "boolean | null | null"
+          },
+          {
+            "key": "ContactImage",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "CurrentProfileName",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "DatevEnabled",
+            "optional": true,
+            "type": "boolean | null | null"
+          },
+          {
+            "key": "DeskphonePassword",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "DisplayName",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "EmailAddress",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "EmergencyAdditionalInfo",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "EmergencyLocationId",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "Enable2FA",
+            "optional": true,
+            "type": "boolean | null | null"
+          },
+          {
+            "key": "Enabled",
+            "optional": true,
+            "type": "boolean | null | null"
+          },
+          {
+            "key": "EnableHotdesking",
+            "optional": true,
+            "type": "boolean | null | null"
+          },
+          {
+            "key": "FirstName",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "ForbidRecording",
+            "optional": true,
+            "type": "boolean | null | null"
+          },
+          {
+            "key": "ForwardingExceptions",
+            "optional": true,
+            "type": "{ CallType?: any | null, Condition?: any | null, Data?: string | null | null, Destination?: any | null, Enabled?: boolean | null | null, Hours?: any | null, Id?: number | null }[] | null"
+          },
+          {
+            "key": "ForwardingProfiles",
+            "optional": true,
+            "type": "{ AcceptMultipleCalls?: boolean | null | null, AvailableRoute?: any | null, AwayRoute?: any | null, BlockPushCalls?: boolean | null | null, CustomMessage?: string | null | null, CustomName?: string | null | null, DisableRingGroupCalls?: boolean | null | null, Id?: number | null, Name?: string | null | null, NoAnswerTimeout?: number | null | null, OfficeHoursAutoQueueLogOut?: boolean | null | null, RingMyMobile?: boolean | null | null }[] | null"
+          },
+          {
+            "key": "GoogleCalendarEnabled",
+            "optional": true,
+            "type": "boolean | null | null"
+          },
+          {
+            "key": "GoogleContactsEnabled",
+            "optional": true,
+            "type": "boolean | null | null"
+          },
+          {
+            "key": "GoogleSignInEnabled",
+            "optional": true,
+            "type": "boolean | null | null"
+          },
+          {
+            "key": "Greetings",
+            "optional": true,
+            "type": "{ DisplayName?: string | null | null, Filename?: string | null | null, Type?: string | null }[] | null"
+          },
+          {
+            "key": "HideInPhonebook",
+            "optional": true,
+            "type": "boolean | null | null"
+          },
+          {
+            "key": "HotdeskingAssignment",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "Hours",
+            "optional": true,
+            "type": "{ IgnoreHolidays?: boolean | null | null, Periods?: any[] | null, Type?: string | null } | null | null"
+          },
+          {
+            "key": "Internal",
+            "optional": true,
+            "type": "boolean | null | null"
+          },
+          {
+            "key": "IsRegistered",
+            "optional": true,
+            "type": "boolean | null | null"
+          },
+          {
+            "key": "IsRestricted",
+            "optional": true,
+            "type": "boolean | null | null"
+          },
+          {
+            "key": "Language",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "LastName",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "Mobile",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "MS365CalendarEnabled",
+            "optional": true,
+            "type": "boolean | null | null"
+          },
+          {
+            "key": "MS365ContactsEnabled",
+            "optional": true,
+            "type": "boolean | null | null"
+          },
+          {
+            "key": "MS365SignInEnabled",
+            "optional": true,
+            "type": "boolean | null | null"
+          },
+          {
+            "key": "MS365TeamsEnabled",
+            "optional": true,
+            "type": "boolean | null | null"
+          },
+          {
+            "key": "MyPhoneAllowDeleteRecordings",
+            "optional": true,
+            "type": "boolean | null | null"
+          },
+          {
+            "key": "MyPhoneHideForwardings",
+            "optional": true,
+            "type": "boolean | null | null"
+          },
+          {
+            "key": "MyPhonePush",
+            "optional": true,
+            "type": "boolean | null | null"
+          },
+          {
+            "key": "MyPhoneShowRecordings",
+            "optional": true,
+            "type": "boolean | null | null"
+          },
+          {
+            "key": "OfficeHoursProps",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "OutboundCallerID",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "PbxDeliversAudio",
+            "optional": true,
+            "type": "boolean | null | null"
+          },
+          {
+            "key": "Phones",
+            "optional": true,
+            "type": "{ Id?: number | null, Interface?: string | null | null, MacAddress?: string | null | null, Name?: string | null | null, ProvisioningLinkExt?: string | null | null, ProvisioningLinkLocal?: string | null | null, Settings?: any | null, TemplateName?: string | null | null }[] | null"
+          },
+          {
+            "key": "PinProtected",
+            "optional": true,
+            "type": "boolean | null | null"
+          },
+          {
+            "key": "PinProtectTimeout",
+            "optional": true,
+            "type": "number | null | null"
+          },
+          {
+            "key": "PrimaryGroupId",
+            "optional": true,
+            "type": "number | null | null"
+          },
+          {
+            "key": "PromptSet",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "QueueStatus",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "RecordCalls",
+            "optional": true,
+            "type": "boolean | null | null"
+          },
+          {
+            "key": "RecordEmailNotify",
+            "optional": true,
+            "type": "boolean | null | null"
+          },
+          {
+            "key": "RecordExternalCallsOnly",
+            "optional": true,
+            "type": "boolean | null | null"
+          },
+          {
+            "key": "Require2FA",
+            "optional": true,
+            "type": "boolean | null | null"
+          },
+          {
+            "key": "SendEmailMissedCalls",
+            "optional": true,
+            "type": "boolean | null | null"
+          },
+          {
+            "key": "SIPID",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "SRTPMode",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "Tags",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "VMDisablePinAuth",
+            "optional": true,
+            "type": "boolean | null | null"
+          },
+          {
+            "key": "VMEmailOptions",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "VMEnabled",
+            "optional": true,
+            "type": "boolean | null | null"
+          },
+          {
+            "key": "VMPIN",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "VMPlayCallerID",
+            "optional": true,
+            "type": "boolean | null | null"
+          },
+          {
+            "key": "VMPlayMsgDateTime",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "WebMeetingApproveParticipants",
+            "optional": true,
+            "type": "boolean | null | null"
+          },
+          {
+            "key": "WebMeetingFriendlyName",
+            "optional": true,
+            "type": "string | null | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "threecx.api.users.list",
+      "shortPath": "users.list",
+      "description": "List PBX users with OData paging or find users by their exact email.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "top",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "skip",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "EmailAddress",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "@odata.count",
+            "optional": true,
+            "type": "number | null | null"
+          },
+          {
+            "key": "value",
+            "optional": true,
+            "type": "{ AccessPassword?: any | null, AgentSettings?: any | null, AIAgent?: any | null, AllowLanOnly?: any | null, AllowOwnRecordings?: any | null, AuthID?: any | null, AuthPassword?: any | null, Blfs?: any | null, BlockTunnel?: any | null, BreakTime?: any | null, CallScreening?: any | null, ContactImage?: any | null, CurrentProfileName?: any | null, DatevEnabled?: any | null, DeskphonePassword?: any | null, DisplayName?: any | null, EmailAddress?: any | null, EmergencyAdditionalInfo?: any | null, EmergencyLocationId?: any | null, Enable2FA?: any | null, Enabled?: any | null, EnableHotdesking?: any | null, FirstName?: any | null, ForbidRecording?: any | null, ForwardingExceptions?: any | null, ForwardingProfiles?: any | null, GoogleCalendarEnabled?: any | null, GoogleContactsEnabled?: any | null, GoogleSignInEnabled?: any | null, Greetings?: any | null, HideInPhonebook?: any | null, HotdeskingAssignment?: any | null, Hours?: any | null, Internal?: any | null, IsRegistered?: any | null, IsRestricted?: any | null, Language?: any | null, LastName?: any | null, Mobile?: any | null, MS365CalendarEnabled?: any | null, MS365ContactsEnabled?: any | null, MS365SignInEnabled?: any | null, MS365TeamsEnabled?: any | null, MyPhoneAllowDeleteRecordings?: any | null, MyPhoneHideForwardings?: any | null, MyPhonePush?: any | null, MyPhoneShowRecordings?: any | null, OfficeHoursProps?: any | null, OutboundCallerID?: any | null, PbxDeliversAudio?: any | null, Phones?: any | null, PinProtected?: any | null, PinProtectTimeout?: any | null, PrimaryGroupId?: any | null, PromptSet?: any | null, QueueStatus?: any | null, RecordCalls?: any | null, RecordEmailNotify?: any | null, RecordExternalCallsOnly?: any | null, Require2FA?: any | null, SendEmailMissedCalls?: any | null, SIPID?: any | null, SRTPMode?: any | null, Tags?: any | null, VMDisablePinAuth?: any | null, VMEmailOptions?: any | null, VMEnabled?: any | null, VMPIN?: any | null, VMPlayCallerID?: any | null, VMPlayMsgDateTime?: any | null, WebMeetingApproveParticipants?: any | null, WebMeetingFriendlyName?: any | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "threecx.api.users.update",
+      "shortPath": "users.update",
+      "description": "Update PBX user details, including department roles and sign-in settings when supplied.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ Id?: number, Groups?: { GroupId: number, Rights: { RoleName: system_owners | system_admins | group_owners | managers | group_admins | receptionists | users } }[], AccessPassword?: string | null, AgentSettings?: { AbusiveCallerAction?: { Action?: string, Name?: string | null, Number?: string | null, Tags?: (MS | Teams | Google | WakeUp | FaxServer | Principal | WeakID | WeakPass | WM | AI)[], Type?: None | Extension | Queue | RingGroup | IVR | Fax | Conference | SpecialMenu | Parking | ExternalLine | Group | RoutePoint } | null, AgentFallback?: { Action?: string, Name?: string | null, Number?: string | null, Tags?: (MS | Teams | Google | WakeUp | FaxServer | Principal | WeakID | WeakPass | WM | AI)[], Type?: None | Extension | Queue | RingGroup | IVR | Fax | Conference | SpecialMenu | Parking | ExternalLine | Group | RoutePoint } | null, AgentType?: string | null, AllowedExtensions?: string | null, AllowWebsearch?: boolean | null, BossInterruptionSettings?: { Block?: { Action?: string | null, Instructions?: string | null } | null, Interrupt?: { Action?: string | null, Instructions?: string | null } | null, Notify?: { Action?: string | null, Instructions?: string | null } | null } | null, CallerDoesNotRespondAction?: { Action?: string, Name?: string | null, Number?: string | null, Tags?: (MS | Teams | Google | WakeUp | FaxServer | Principal | WeakID | WeakPass | WM | AI)[], Type?: None | Extension | Queue | RingGroup | IVR | Fax | Conference | SpecialMenu | Parking | ExternalLine | Group | RoutePoint } | null, CheckStatusBeforeTransfer?: boolean | null, EnableNameMatching?: boolean | null, FirstMessage?: string | null, HumanHandoff?: { Description?: string, Name?: string | null, Number?: string | null, Tags?: (MS | Teams | Google | WakeUp | FaxServer | Principal | WeakID | WeakPass | WM | AI)[], Type?: None | Extension | Queue | RingGroup | IVR | Fax | Conference | SpecialMenu | Parking | ExternalLine | Group | RoutePoint } | null, Knowledgebase?: string[], Language?: string | null, MaxCallDuration?: number | null, PhonebookOverride?: { Hidden?: boolean | null, Id?: number, MemberOf?: { GroupID?: number, IsPrimary?: boolean | null, Name?: string | null, Number?: string | null, RoleName?: string | null }[], Name?: string | null, Number?: string | null, Tags?: (MS | Teams | Google | WakeUp | FaxServer | Principal | WeakID | WeakPass | WM | AI)[], Type?: None | Extension | Queue | RingGroup | IVR | Fax | Conference | SpecialMenu | Parking | ExternalLine | Group | RoutePoint } | null, RoutingDirectory?: { Description?: string, Name?: string | null, Number?: string | null, Tags?: (MS | Teams | Google | WakeUp | FaxServer | Principal | WeakID | WeakPass | WM | AI)[], Type?: None | Extension | Queue | RingGroup | IVR | Fax | Conference | SpecialMenu | Parking | ExternalLine | Group | RoutePoint }[], SpamAction?: { Action?: string, Name?: string | null, Number?: string | null, Tags?: (MS | Teams | Google | WakeUp | FaxServer | Principal | WeakID | WeakPass | WM | AI)[], Type?: None | Extension | Queue | RingGroup | IVR | Fax | Conference | SpecialMenu | Parking | ExternalLine | Group | RoutePoint } | null, SpamInstructions?: string | null, SwitchLanguage?: boolean | null, SystemPrompt?: string | null, Voice?: string | null } | null, AIAgent?: boolean | null, AllowLanOnly?: boolean | null, AllowOwnRecordings?: boolean | null, AuthID?: string | null, AuthPassword?: string | null, Blfs?: string | null, BlockTunnel?: boolean | null, BreakTime?: { IgnoreHolidays?: boolean | null, Periods?: { DayOfWeek?: Sunday | Monday | Tuesday | Wednesday | Thursday | Friday | Saturday, Start?: string | null, Stop?: string | null }[], Type?: AllHours | OfficeHours | OutOfOfficeHours | SpecificHours | SpecificHoursExcludingHolidays | OutOfSpecificHours | OutOfSpecificHoursIncludingHolidays | Never | BreakTime } | null, CallScreening?: boolean | null, ContactImage?: string | null, CurrentProfileName?: string | null, DatevEnabled?: boolean | null, DeskphonePassword?: string | null, DisplayName?: string | null, EmailAddress?: string | null, EmergencyAdditionalInfo?: string | null, EmergencyLocationId?: string | null, Enable2FA?: boolean | null, Enabled?: boolean | null, EnableHotdesking?: boolean | null, FirstName?: string | null, ForbidRecording?: boolean | null, ForwardingExceptions?: { CallType?: AllCalls | InternalCallsOnly | ExternalCallsOnly, Condition?: NoAnswer | PhoneBusy | PhoneNotRegistered | ForwardAll | BasedOnCallerID | BasedOnDID, Data?: string | null, Destination?: { External?: string | null, Name?: string | null, Number?: string | null, Tags?: (MS | Teams | Google | WakeUp | FaxServer | Principal | WeakID | WeakPass | WM | AI)[], To?: None | VoiceMail | Extension | Queue | RingGroup | IVR | External | Fax | Boomerang | Deflect | VoiceMailOfDestination | Callback | RoutePoint | ProceedWithNoExceptions, Type?: None | Extension | Queue | RingGroup | IVR | Fax | Conference | SpecialMenu | Parking | ExternalLine | Group | RoutePoint } | null, Enabled?: boolean | null, Hours?: { IgnoreHolidays?: boolean | null, Periods?: { DayOfWeek?: Sunday | Monday | Tuesday | Wednesday | Thursday | Friday | Saturday, Start?: string | null, Stop?: string | null }[], Type?: AllHours | OfficeHours | OutOfOfficeHours | SpecificHours | SpecificHoursExcludingHolidays | OutOfSpecificHours | OutOfSpecificHoursIncludingHolidays | Never | BreakTime } | null, Id?: number }[], ForwardingProfiles?: { AcceptMultipleCalls?: boolean | null, AvailableRoute?: { BusyAllCalls?: boolean | null, BusyExternal?: { External?: string | null, Name?: string | null, Number?: string | null, Tags?: (MS | Teams | Google | WakeUp | FaxServer | Principal | WeakID | WeakPass | WM | AI)[], To?: None | VoiceMail | Extension | Queue | RingGroup | IVR | External | Fax | Boomerang | Deflect | VoiceMailOfDestination | Callback | RoutePoint | ProceedWithNoExceptions, Type?: None | Extension | Queue | RingGroup | IVR | Fax | Conference | SpecialMenu | Parking | ExternalLine | Group | RoutePoint } | null, BusyInternal?: { External?: string | null, Name?: string | null, Number?: string | null, Tags?: (MS | Teams | Google | WakeUp | FaxServer | Principal | WeakID | WeakPass | WM | AI)[], To?: None | VoiceMail | Extension | Queue | RingGroup | IVR | External | Fax | Boomerang | Deflect | VoiceMailOfDestination | Callback | RoutePoint | ProceedWithNoExceptions, Type?: None | Extension | Queue | RingGroup | IVR | Fax | Conference | SpecialMenu | Parking | ExternalLine | Group | RoutePoint } | null, NoAnswerAllCalls?: boolean | null, NoAnswerExternal?: { External?: string | null, Name?: string | null, Number?: string | null, Tags?: (MS | Teams | Google | WakeUp | FaxServer | Principal | WeakID | WeakPass | WM | AI)[], To?: None | VoiceMail | Extension | Queue | RingGroup | IVR | External | Fax | Boomerang | Deflect | VoiceMailOfDestination | Callback | RoutePoint | ProceedWithNoExceptions, Type?: None | Extension | Queue | RingGroup | IVR | Fax | Conference | SpecialMenu | Parking | ExternalLine | Group | RoutePoint } | null, NoAnswerInternal?: { External?: string | null, Name?: string | null, Number?: string | null, Tags?: (MS | Teams | Google | WakeUp | FaxServer | Principal | WeakID | WeakPass | WM | AI)[], To?: None | VoiceMail | Extension | Queue | RingGroup | IVR | External | Fax | Boomerang | Deflect | VoiceMailOfDestination | Callback | RoutePoint | ProceedWithNoExceptions, Type?: None | Extension | Queue | RingGroup | IVR | Fax | Conference | SpecialMenu | Parking | ExternalLine | Group | RoutePoint } | null, NotRegisteredAllCalls?: boolean | null, NotRegisteredExternal?: { External?: string | null, Name?: string | null, Number?: string | null, Tags?: (MS | Teams | Google | WakeUp | FaxServer | Principal | WeakID | WeakPass | WM | AI)[], To?: None | VoiceMail | Extension | Queue | RingGroup | IVR | External | Fax | Boomerang | Deflect | VoiceMailOfDestination | Callback | RoutePoint | ProceedWithNoExceptions, Type?: None | Extension | Queue | RingGroup | IVR | Fax | Conference | SpecialMenu | Parking | ExternalLine | Group | RoutePoint } | null, NotRegisteredInternal?: { External?: string | null, Name?: string | null, Number?: string | null, Tags?: (MS | Teams | Google | WakeUp | FaxServer | Principal | WeakID | WeakPass | WM | AI)[], To?: None | VoiceMail | Extension | Queue | RingGroup | IVR | External | Fax | Boomerang | Deflect | VoiceMailOfDestination | Callback | RoutePoint | ProceedWithNoExceptions, Type?: None | Extension | Queue | RingGroup | IVR | Fax | Conference | SpecialMenu | Parking | ExternalLine | Group | RoutePoint } | null } | null, AwayRoute?: { AllHoursExternal?: boolean | null, AllHoursInternal?: boolean | null, External?: { External?: string | null, Name?: string | null, Number?: string | null, Tags?: (MS | Teams | Google | WakeUp | FaxServer | Principal | WeakID | WeakPass | WM | AI)[], To?: None | VoiceMail | Extension | Queue | RingGroup | IVR | External | Fax | Boomerang | Deflect | VoiceMailOfDestination | Callback | RoutePoint | ProceedWithNoExceptions, Type?: None | Extension | Queue | RingGroup | IVR | Fax | Conference | SpecialMenu | Parking | ExternalLine | Group | RoutePoint } | null, Internal?: { External?: string | null, Name?: string | null, Number?: string | null, Tags?: (MS | Teams | Google | WakeUp | FaxServer | Principal | WeakID | WeakPass | WM | AI)[], To?: None | VoiceMail | Extension | Queue | RingGroup | IVR | External | Fax | Boomerang | Deflect | VoiceMailOfDestination | Callback | RoutePoint | ProceedWithNoExceptions, Type?: None | Extension | Queue | RingGroup | IVR | Fax | Conference | SpecialMenu | Parking | ExternalLine | Group | RoutePoint } | null } | null, BlockPushCalls?: boolean | null, CustomMessage?: string | null, CustomName?: string | null, DisableRingGroupCalls?: boolean | null, Id?: number, Name?: string | null, NoAnswerTimeout?: number | null, OfficeHoursAutoQueueLogOut?: boolean | null, RingMyMobile?: boolean | null }[], GoogleCalendarEnabled?: boolean | null, GoogleContactsEnabled?: boolean | null, GoogleSignInEnabled?: boolean | null, Greetings?: { DisplayName?: string | null, Filename?: string | null, Type?: Default | Available | Away | OutOfOffice | Available2 | OutOfOffice2 }[], HideInPhonebook?: boolean | null, HotdeskingAssignment?: string | null, Hours?: { IgnoreHolidays?: boolean | null, Periods?: { DayOfWeek?: Sunday | Monday | Tuesday | Wednesday | Thursday | Friday | Saturday, Start?: string | null, Stop?: string | null }[], Type?: AllHours | OfficeHours | OutOfOfficeHours | SpecificHours | SpecificHoursExcludingHolidays | OutOfSpecificHours | OutOfSpecificHoursIncludingHolidays | Never | BreakTime } | null, Internal?: boolean | null, IsRegistered?: boolean | null, IsRestricted?: boolean | null, Language?: string | null, LastName?: string | null, Mobile?: string | null, MS365CalendarEnabled?: boolean | null, MS365ContactsEnabled?: boolean | null, MS365SignInEnabled?: boolean | null, MS365TeamsEnabled?: boolean | null, MyPhoneAllowDeleteRecordings?: boolean | null, MyPhoneHideForwardings?: boolean | null, MyPhonePush?: boolean | null, MyPhoneShowRecordings?: boolean | null, OfficeHoursProps?: (GlobalSchedule | AutoSwitchProfiles | AutoQueueLogOut | BlockOutboundCalls)[], OutboundCallerID?: string | null, PbxDeliversAudio?: boolean | null, Phones?: { Id?: number, Interface?: string | null, MacAddress?: string | null, Name?: string | null, ProvisioningLinkExt?: string | null, ProvisioningLinkLocal?: string | null, Settings?: { AllowCustomQueueRingtones?: boolean | null, Backlight?: string | null, Codecs?: string[], CustomLogo?: string | null, CustomQueueRingtones?: { Queue?: string | null, Ringtone?: string | null }[], DateFormat?: string | null, Firmware?: string | null, FirmwareLang?: string | null, IsLogoCustomizable?: boolean | null, IsSBC?: boolean | null, LlDpInfo?: { Configurable?: boolean | null, Value?: boolean | null } | null, LocalRTPPortEnd?: number | null, LocalRTPPortStart?: number | null, LocalSipPort?: number | null, LogoDescription?: string | null, LogoFileExtensionAllowed?: string[], PhoneLanguage?: string | null, PowerLed?: string | null, ProvisionExtendedData?: string | null, ProvisionType?: LocalLan | RemoteExt | RemoteExtSipProxyMgr | SBC, QueueRingTone?: string | null, RemoteSpmHost?: string | null, RemoteSpmPort?: number | null, RingTone?: string | null, RpsExpirationUTC?: string | null, SbcName?: string | null, ScreenSaver?: string | null, Secret?: string | null, Srtp?: string | null, TimeFormat?: string | null, TimeZone?: string | null, VlanInfos?: { Configurable?: boolean | null, Enabled?: boolean | null, Priority?: number | null, PriorityConfigurable?: boolean | null, PriorityMax?: number | null, PriorityMin?: number | null, Type?: Wan | Pc, VlanId?: number | null, VlanIdMax?: number | null, VlanIdMin?: number | null }[], XferType?: BXfer | AttXfer } | null, TemplateName?: string | null }[], PinProtected?: boolean | null, PinProtectTimeout?: number | null, PrimaryGroupId?: number | null, PromptSet?: string | null, QueueStatus?: LoggedOut | LoggedIn, RecordCalls?: boolean | null, RecordEmailNotify?: boolean | null, RecordExternalCallsOnly?: boolean | null, Require2FA?: boolean | null, SendEmailMissedCalls?: boolean | null, SIPID?: string | null, SRTPMode?: SRTPDisabled | SRTPEnabled | SRTPEnforced, Tags?: (MS | Teams | Google | WakeUp | FaxServer | Principal | WeakID | WeakPass | WM | AI)[], VMDisablePinAuth?: boolean | null, VMEmailOptions?: None | Notification | Attachment | AttachmentAndDelete | VmailToMembers | EmailToExtrasOnly, VMEnabled?: boolean | null, VMPIN?: string | null, VMPlayCallerID?: boolean | null, VMPlayMsgDateTime?: None | Play12Hr | Play24Hr, WebMeetingApproveParticipants?: boolean | null, WebMeetingFriendlyName?: string | null }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "never | { ok: true, status: number, body?: JsonValue, warning?: string, location?: string }"
+      }
+    },
+    {
+      "path": "threecx.api.websiteLinks.create",
+      "shortPath": "websiteLinks.create",
+      "description": "Create a live chat link, which can make live chat accessible on a website.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ Advanced?: { CallTitle?: string | null, CommunicationOptions?: ChatOnly | PhoneAndChat | PhoneOnly | VideoPhoneAndChat, EnableDirectCall?: boolean | null, IgnoreQueueOwnership?: boolean | null } | null, CallsEnabled?: boolean | null, ChatBox?: { ButtonIconType?: Url | Default | Bubble | DoubleBubble, ButtonIconUrl?: string | null, ChatDelay?: number | null, Height?: string | null, LiveChatLanguage?: browser | en | es | de | fr | it | pl | ru | pt | zh, LiveMessageUserinfoFormat?: Avatar | Name | Both | None, MessageDateformat?: Date | Time | Both, MinimizedStyle?: BubbleLeft | BubbleRight | BottomLeft | BottomRight, OperatorIcon?: string | null, OperatorName?: string | null, ShowOperatorActualName?: boolean | null, WindowIcon?: string | null } | null, ChatEnabled?: boolean | null, DefaultRecord?: boolean | null, DN?: { Hidden?: boolean | null, Id?: number, MemberOf?: { GroupID?: number, IsPrimary?: boolean | null, Name?: string | null, Number?: string | null, RoleName?: string | null }[], Name?: string | null, Number?: string | null, Tags?: (MS | Teams | Google | WakeUp | FaxServer | Principal | WeakID | WeakPass | WM | AI)[], Type?: None | Extension | Queue | RingGroup | IVR | Fax | Conference | SpecialMenu | Parking | ExternalLine | Group | RoutePoint } | null, EnableReCaptcha?: boolean | null, General?: { AllowSoundNotifications?: boolean | null, Authentication?: Both | Name | Email | None, DisableOfflineMessages?: boolean | null, EnableGA?: boolean | null, EnableOnMobile?: boolean | null, GdprEnabled?: boolean | null, Greeting?: Disabled | OnlyOnDesktop | OnlyOnMobile | DesktopAndMobile } | null, Group?: string | null, Hidden?: boolean | null, Id?: number | null, Link?: string, MeetingEnabled?: boolean | null, Name?: string | null, Styling?: { Animation?: SlideUp | SlideFromSide | FadeIn | NoAnimation, Minimized?: boolean | null, Style?: string | null, UseRubik?: boolean | null } | null, Translations?: { AuthenticationMessage?: string | null, EndingMessage?: string | null, FirstResponseMessage?: string | null, GdprMessage?: string | null, GreetingMessage?: string | null, GreetingOfflineMessage?: string | null, InviteMessage?: string | null, OfflineEmailMessage?: string | null, OfflineFinishMessage?: string | null, OfflineFormInvalidEmail?: string | null, OfflineFormInvalidName?: string | null, OfflineFormMaximumCharactersReached?: string | null, OfflineNameMessage?: string | null, StartChatButtonText?: string | null, UnavailableMessage?: string | null, WindowTitle?: string | null } | null, Website?: string[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ Advanced?: { CallTitle?: string | null | null, CommunicationOptions?: string | null, EnableDirectCall?: boolean | null | null, IgnoreQueueOwnership?: boolean | null | null } | null | null, CallsEnabled?: boolean | null | null, ChatBox?: { ButtonIconType?: string | null, ButtonIconUrl?: string | null | null, ChatDelay?: number | null | null, Height?: string | null | null, LiveChatLanguage?: string | null, LiveMessageUserinfoFormat?: string | null, MessageDateformat?: string | null, MinimizedStyle?: string | null, OperatorIcon?: string | null | null, OperatorName?: string | null | null, ShowOperatorActualName?: boolean | null | null, WindowIcon?: string | null | null } | null | null, ChatEnabled?: boolean | null | null, DefaultRecord?: boolean | null | null, DN?: { Hidden?: boolean | null | null, Id?: number | null, MemberOf?: { GroupID?: any | null, IsPrimary?: any | null, Name?: any | null, Number?: any | null, RoleName?: any | null }[] | null, Name?: string | null | null, Number?: string | null | null, Tags?: string[] | null, Type?: string | null } | null | null, EnableReCaptcha?: boolean | null | null, General?: { AllowSoundNotifications?: boolean | null | null, Authentication?: string | null, DisableOfflineMessages?: boolean | null | null, EnableGA?: boolean | null | null, EnableOnMobile?: boolean | null | null, GdprEnabled?: boolean | null | null, Greeting?: string | null } | null | null, Group?: string | null | null, Hidden?: boolean | null | null, Id?: number | null | null, Link?: string | null, MeetingEnabled?: boolean | null | null, Name?: string | null | null, Styling?: { Animation?: string | null, Minimized?: boolean | null | null, Style?: string | null | null, UseRubik?: boolean | null | null } | null | null, Translations?: { AuthenticationMessage?: string | null | null, EndingMessage?: string | null | null, FirstResponseMessage?: string | null | null, GdprMessage?: string | null | null, GreetingMessage?: string | null | null, GreetingOfflineMessage?: string | null | null, InviteMessage?: string | null | null, OfflineEmailMessage?: string | null | null, OfflineFinishMessage?: string | null | null, OfflineFormInvalidEmail?: string | null | null, OfflineFormInvalidName?: string | null | null, OfflineFormMaximumCharactersReached?: string | null | null, OfflineNameMessage?: string | null | null, StartChatButtonText?: string | null | null, UnavailableMessage?: string | null | null, WindowTitle?: string | null | null } | null | null, Website?: string[] | null } | { ok: true, status: number, body?: JsonValue, warning?: string, location?: string }"
+      }
+    },
+    {
+      "path": "threecx.api.websiteLinks.list",
+      "shortPath": "websiteLinks.list",
+      "description": "List website links with OData paging or find a link by its exact name.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "top",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "skip",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "Link",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "@odata.count",
+            "optional": true,
+            "type": "number | null | null"
+          },
+          {
+            "key": "value",
+            "optional": true,
+            "type": "{ Advanced?: any | null, CallsEnabled?: boolean | null | null, ChatBox?: any | null, ChatEnabled?: boolean | null | null, DefaultRecord?: boolean | null | null, DN?: any | null, EnableReCaptcha?: boolean | null | null, General?: any | null, Group?: string | null | null, Hidden?: boolean | null | null, Id?: number | null | null, Link?: string | null, MeetingEnabled?: boolean | null | null, Name?: string | null | null, Styling?: any | null, Translations?: any | null, Website?: any[] | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "threecx.api.websiteLinks.validate",
+      "shortPath": "websiteLinks.validate",
+      "description": "Validate a proposed website link.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ model?: { FriendlyName?: string, Pair?: string } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "never | { ok: true, status: number, body?: JsonValue, warning?: string, location?: string }"
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}
