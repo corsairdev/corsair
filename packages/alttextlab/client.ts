@@ -105,7 +105,9 @@ export async function requestAlttextlab(
 				bodyUnavailable: true,
 			};
 		}
-		throw new Error('AltTextLab response body could not be read.');
+		if (response.ok)
+			throw new Error('AltTextLab response body could not be read.');
+		raw = '';
 	}
 	let data: unknown;
 	if (raw.trim()) {
@@ -119,7 +121,9 @@ export async function requestAlttextlab(
 		return { status: response.status, value: cleanVendorOutput(data, [key]) };
 	const scrub = errorRedactor([key], values);
 	const text = (v: unknown) =>
-		typeof v === 'string' ? scrub(v.slice(0, 4096)) : undefined;
+		typeof v === 'string' || typeof v === 'number'
+			? scrub(String(v)).slice(0, 4096)
+			: undefined;
 	const info = record(data);
 	const error = record(info.error);
 	const bodyErrors = Array.isArray(info.errors) ? info.errors : [];

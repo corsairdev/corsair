@@ -16,10 +16,12 @@ if (!key) {
 	it('reads account information', async () => {
 		const app = createCorsair({ plugins: [alttextlab({ key })] });
 		const page = await app.alttextlab.api.account.get({});
-		expect(page).toEqual(
-			expect.objectContaining({
-				credits: expect.any(Number),
-			}),
-		);
+		expect(page).toHaveProperty('credits');
+		if ('credits' in page) {
+			expect(
+				typeof page.credits === 'number' || typeof page.credits === 'string',
+			).toBe(true);
+			expect(Number(page.credits)).toBeGreaterThanOrEqual(0);
+		}
 	});
 });

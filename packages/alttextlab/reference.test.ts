@@ -1,6 +1,7 @@
 import { createCorsair } from 'corsair/core';
 import { createIntegrationAndAccount, createTestDatabase } from 'corsair/tests';
 import { alttextlab, alttextlabEndpointSchemas } from './index';
+import { cleanVendorOutput, errorRedactor } from './privacy';
 
 const key = 'unit-alttextlab-credential';
 const api = () =>
@@ -228,4 +229,28 @@ it('reports interrupted reads and acknowledges already accepted writes without r
 		body: { warning: expect.stringContaining('Check the provider') },
 	});
 	expect(fetch).toHaveBeenCalledTimes(2);
+});
+
+it('redacts numeric and punctuation-only secrets from vendor text and numeric echoes', () => {
+	const scrub = errorRedactor(['87654'], {
+		options: { PIN: 63214, password: '!?%', limit: 42 },
+	});
+	expect(scrub('87654 63214 !?% %21%3F%25 42')).toBe(
+		'[REDACTED] [REDACTED] [REDACTED] %21%3F%25 42',
+	);
+	expect(scrub('echo=' + encodeURIComponent('!?%'))).toBe('echo=[REDACTED]');
+	expect(cleanVendorOutput({ result: 87654, count: 42 }, ['87654'])).toEqual({
+		result: '[REDACTED]',
+		count: 42,
+	});
+});
+
+it('redacts the complete submitted text before rewriting URLs', () => {
+	const value =
+		'Appointment request for Test Person https://example.com/?token=opaque';
+	const scrub = errorRedactor([], { content: value });
+	expect(scrub('Invalid text: ' + value)).toBe('Invalid text: [REDACTED]');
+	expect(scrub('See https://example.com/?token=opaque')).toBe(
+		'See https://example.com/?token=[REDACTED]',
+	);
 });
