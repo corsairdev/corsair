@@ -1,0 +1,839 @@
+---
+title: "Amazing Marvin webhooks"
+sidebarTitle: "Webhooks"
+description: "Amazing Marvin incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+---
+
+The Amazing Marvin plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/amazingmarvin/overview) for setup context and the exact URL shape).
+
+<Info>
+The `after` hook runs after the callback is authenticated.
+
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `events`
+  - `add` (`events.add`)
+  - `addHabit` (`events.addHabit`)
+  - `addProject` (`events.addProject`)
+  - `addTask` (`events.addTask`)
+  - `addTimer` (`events.addTimer`)
+  - `delete` (`events.delete`)
+  - `deleteHabit` (`events.deleteHabit`)
+  - `deleteProject` (`events.deleteProject`)
+  - `deleteTask` (`events.deleteTask`)
+  - `deleteTimer` (`events.deleteTimer`)
+  - `edit` (`events.edit`)
+  - `editHabit` (`events.editHabit`)
+  - `editProject` (`events.editProject`)
+  - `editTask` (`events.editTask`)
+  - `markDone` (`events.markDone`)
+  - `markDoneProject` (`events.markDoneProject`)
+  - `markDoneTask` (`events.markDoneTask`)
+  - `pauseTimer` (`events.pauseTimer`)
+  - `recordHabit` (`events.recordHabit`)
+  - `resumeTimer` (`events.resumeTimer`)
+  - `startTracking` (`events.startTracking`)
+  - `stopTracking` (`events.stopTracking`)
+  - `timerDone` (`events.timerDone`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // A refusal (bad signature) carries no status and answers 400; a handler
+    // that threw comes back with 500, so the sender retries it.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Events
+
+### Add
+
+`events.add`
+
+A task or project was added.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string` | Yes | — |
+| `db` | `Tasks \| Categories` | Yes | — |
+| `title` | `string` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+amazingmarvin({
+    webhookHooks: {
+        events: {
+            add: {
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Add Habit
+
+`events.addHabit`
+
+A habit was added.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string` | Yes | — |
+| `db` | `Habits` | No | — |
+| `title` | `string` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+amazingmarvin({
+    webhookHooks: {
+        events: {
+            addHabit: {
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Add Project
+
+`events.addProject`
+
+A project was added.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string` | Yes | — |
+| `db` | `Categories` | Yes | — |
+| `title` | `string` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+amazingmarvin({
+    webhookHooks: {
+        events: {
+            addProject: {
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Add Task
+
+`events.addTask`
+
+A task was added.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string` | Yes | — |
+| `db` | `Tasks` | Yes | — |
+| `title` | `string` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+amazingmarvin({
+    webhookHooks: {
+        events: {
+            addTask: {
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Add Timer
+
+`events.addTimer`
+
+A timer was started.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `timerId` | `string \| number` | Yes | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+amazingmarvin({
+    webhookHooks: {
+        events: {
+            addTimer: {
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Delete
+
+`events.delete`
+
+A task or project was deleted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string` | Yes | — |
+| `db` | `Tasks \| Categories` | Yes | — |
+| `title` | `string` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+amazingmarvin({
+    webhookHooks: {
+        events: {
+            delete: {
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Delete Habit
+
+`events.deleteHabit`
+
+A habit was deleted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string` | Yes | — |
+| `db` | `Habits` | No | — |
+| `title` | `string` | No | — |
+| `_deleted` | `true` | Yes | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+amazingmarvin({
+    webhookHooks: {
+        events: {
+            deleteHabit: {
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Delete Project
+
+`events.deleteProject`
+
+A project was deleted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string` | Yes | — |
+| `db` | `Categories` | Yes | — |
+| `title` | `string` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+amazingmarvin({
+    webhookHooks: {
+        events: {
+            deleteProject: {
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Delete Task
+
+`events.deleteTask`
+
+A task was deleted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string` | Yes | — |
+| `db` | `Tasks` | Yes | — |
+| `title` | `string` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+amazingmarvin({
+    webhookHooks: {
+        events: {
+            deleteTask: {
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Delete Timer
+
+`events.deleteTimer`
+
+A timer was deleted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `timerId` | `string \| number` | Yes | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+amazingmarvin({
+    webhookHooks: {
+        events: {
+            deleteTimer: {
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Edit
+
+`events.edit`
+
+A task or project was edited.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string` | Yes | — |
+| `db` | `Tasks \| Categories` | Yes | — |
+| `title` | `string` | No | — |
+| `setter` | `Record<string, any>` | Yes | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+amazingmarvin({
+    webhookHooks: {
+        events: {
+            edit: {
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Edit Habit
+
+`events.editHabit`
+
+A habit was edited.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string` | Yes | — |
+| `db` | `Habits` | No | — |
+| `title` | `string` | No | — |
+| `setter` | `Record<string, any>` | Yes | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+amazingmarvin({
+    webhookHooks: {
+        events: {
+            editHabit: {
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Edit Project
+
+`events.editProject`
+
+A project was edited.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string` | Yes | — |
+| `db` | `Categories` | Yes | — |
+| `title` | `string` | No | — |
+| `setter` | `Record<string, any>` | Yes | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+amazingmarvin({
+    webhookHooks: {
+        events: {
+            editProject: {
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Edit Task
+
+`events.editTask`
+
+A task was edited.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string` | Yes | — |
+| `db` | `Tasks` | Yes | — |
+| `title` | `string` | No | — |
+| `setter` | `Record<string, any>` | Yes | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+amazingmarvin({
+    webhookHooks: {
+        events: {
+            editTask: {
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Mark Done
+
+`events.markDone`
+
+A task or project was completed.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string` | Yes | — |
+| `db` | `Tasks \| Categories` | Yes | — |
+| `title` | `string` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+amazingmarvin({
+    webhookHooks: {
+        events: {
+            markDone: {
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Mark Done Project
+
+`events.markDoneProject`
+
+A project was completed.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string` | Yes | — |
+| `db` | `Categories` | Yes | — |
+| `title` | `string` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+amazingmarvin({
+    webhookHooks: {
+        events: {
+            markDoneProject: {
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Mark Done Task
+
+`events.markDoneTask`
+
+A task was completed.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string` | Yes | — |
+| `db` | `Tasks` | Yes | — |
+| `title` | `string` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+amazingmarvin({
+    webhookHooks: {
+        events: {
+            markDoneTask: {
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Pause Timer
+
+`events.pauseTimer`
+
+A timer was paused.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `timerId` | `string \| number` | Yes | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+amazingmarvin({
+    webhookHooks: {
+        events: {
+            pauseTimer: {
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Record Habit
+
+`events.recordHabit`
+
+A habit value was recorded.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string` | Yes | — |
+| `db` | `Habits` | No | — |
+| `title` | `string` | No | — |
+| `record` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="record full type">
+
+```text
+{
+  time: number,
+  value: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+amazingmarvin({
+    webhookHooks: {
+        events: {
+            recordHabit: {
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Resume Timer
+
+`events.resumeTimer`
+
+A timer was resumed.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `timerId` | `string \| number` | Yes | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+amazingmarvin({
+    webhookHooks: {
+        events: {
+            resumeTimer: {
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Start Tracking
+
+`events.startTracking`
+
+Task time tracking started.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string` | Yes | — |
+| `db` | `Tasks` | Yes | — |
+| `title` | `string` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+amazingmarvin({
+    webhookHooks: {
+        events: {
+            startTracking: {
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Stop Tracking
+
+`events.stopTracking`
+
+Task time tracking stopped.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string` | Yes | — |
+| `db` | `Tasks` | Yes | — |
+| `title` | `string` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+amazingmarvin({
+    webhookHooks: {
+        events: {
+            stopTracking: {
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Timer Done
+
+`events.timerDone`
+
+A timer or focus interval finished.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `timerId` | `string \| number` | Yes | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+amazingmarvin({
+    webhookHooks: {
+        events: {
+            timerDone: {
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---

@@ -21,6 +21,7 @@ export const BaseProviders = [
 	'accuweather',
 	'activecampaign',
 	'adafruitio',
+	'adobepdfservices',
 	'adobesign',
 	'adtraction',
 	'activetrail',
@@ -58,6 +59,7 @@ export const BaseProviders = [
 	'altoviz',
 	'alttextai',
 	'amara',
+	'amazingmarvin',
 	'amazonsellingpartner',
 	'ambee',
 	'ambientweather',
@@ -215,6 +217,7 @@ export const BaseProviders = [
 	'chatwork',
 	'checkoutcom',
 	'checkr',
+	'checkvist',
 	'chilipiper',
 	'chmeetings',
 	'cincopa',
@@ -307,6 +310,7 @@ export const BaseProviders = [
 	'daffy',
 	'daily',
 	'dailybot',
+	'dart',
 	'databox',
 	'databricks',
 	'databuddy',
@@ -1120,6 +1124,7 @@ export const BaseProviders = [
 	'teamviewer',
 	'telnyx',
 	'teltel',
+	'tempo',
 	'thanksio',
 	'tavily',
 	'taxjar',
@@ -1202,6 +1207,7 @@ export const BaseProviders = [
 	'vaquill',
 	'vectorshift',
 	'veed',
+	'veevavault',
 	'vercel',
 	'veriphone',
 	'vestaboard',
@@ -1309,6 +1315,7 @@ export const ProviderDisplayNames = {
 	accuweather: 'AccuWeather',
 	activecampaign: 'ActiveCampaign',
 	adafruitio: 'Adafruit IO',
+	adobepdfservices: 'Adobe PDF Services',
 	adobesign: 'Adobe Acrobat Sign',
 	adtraction: 'Adtraction',
 	activetrail: 'Active Trail',
@@ -1346,6 +1353,7 @@ export const ProviderDisplayNames = {
 	altoviz: 'Altoviz',
 	alttextai: 'AltText.ai',
 	amara: 'Amara',
+	amazingmarvin: 'Amazing Marvin',
 	amazonsellingpartner: 'Amazon Selling Partner',
 	ambee: 'Ambee',
 	ambientweather: 'Ambient Weather',
@@ -1503,6 +1511,7 @@ export const ProviderDisplayNames = {
 	chatwork: 'Chatwork',
 	checkoutcom: 'Checkout.com',
 	checkr: 'Checkr',
+	checkvist: 'Checkvist',
 	chilipiper: 'Chili Piper',
 	chmeetings: 'ChMeetings',
 	cincopa: 'Cincopa',
@@ -1595,6 +1604,7 @@ export const ProviderDisplayNames = {
 	daffy: 'Daffy',
 	daily: 'Daily',
 	dailybot: 'Dailybot',
+	dart: 'Dart',
 	databox: 'Databox',
 	databricks: 'Databricks',
 	databuddy: 'Databuddy',
@@ -2408,6 +2418,7 @@ export const ProviderDisplayNames = {
 	teamviewer: 'TeamViewer',
 	telnyx: 'Telnyx',
 	teltel: 'TelTEL',
+	tempo: 'Tempo Timesheets',
 	thanksio: 'Thanks.io',
 	tavily: 'Tavily',
 	taxjar: 'TaxJar',
@@ -2490,6 +2501,7 @@ export const ProviderDisplayNames = {
 	vaquill: 'Vaquill',
 	vectorshift: 'VectorShift',
 	veed: 'VEED',
+	veevavault: 'Veeva Vault',
 	vercel: 'Vercel',
 	veriphone: 'Veriphone',
 	vestaboard: 'Vestaboard',
@@ -2604,6 +2616,7 @@ export type AllProviders =
 	| 'accuweather'
 	| 'activecampaign'
 	| 'adafruitio'
+	| 'adobepdfservices'
 	| 'adobesign'
 	| 'adtraction'
 	| 'activetrail'
@@ -2641,6 +2654,7 @@ export type AllProviders =
 	| 'altoviz'
 	| 'alttextai'
 	| 'amara'
+	| 'amazingmarvin'
 	| 'amazonsellingpartner'
 	| 'ambee'
 	| 'ambientweather'
@@ -2798,6 +2812,7 @@ export type AllProviders =
 	| 'chatwork'
 	| 'checkoutcom'
 	| 'checkr'
+	| 'checkvist'
 	| 'chilipiper'
 	| 'chmeetings'
 	| 'cincopa'
@@ -2890,6 +2905,7 @@ export type AllProviders =
 	| 'daffy'
 	| 'daily'
 	| 'dailybot'
+	| 'dart'
 	| 'databox'
 	| 'databricks'
 	| 'databuddy'
@@ -3703,6 +3719,7 @@ export type AllProviders =
 	| 'teamviewer'
 	| 'telnyx'
 	| 'teltel'
+	| 'tempo'
 	| 'thanksio'
 	| 'tavily'
 	| 'taxjar'
@@ -3785,6 +3802,7 @@ export type AllProviders =
 	| 'vaquill'
 	| 'vectorshift'
 	| 'veed'
+	| 'veevavault'
 	| 'vercel'
 	| 'veriphone'
 	| 'vestaboard'

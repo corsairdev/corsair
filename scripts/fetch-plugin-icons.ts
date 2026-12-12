@@ -147,6 +147,17 @@ async function clearEdgeWhite(bytes: Buffer): Promise<Buffer> {
  * `pnpm import:plugin-icon`, reviewed, and served from there.
  */
 const PLUGIN_ICON_URL_OVERRIDES: Record<string, string> = {
+	// jobadder.com's own 512px logomark (the blue J); the brand lookup returned an
+	// unrelated sparkle.
+	jobadder:
+		'https://cdn.prod.website-files.com/6a4bb01d1bae4735ffd97962/6a8cf4d60c5e17f4e5de7152_Logomark.png',
+	// amazingmarvin.com refuses the fetchers (403), so both lookups failed; the
+	// GitHub org avatar is the same Marvin face as the web app's favicon.
+	amazingmarvin: 'https://github.com/amazingmarvin.png?size=200',
+	// Google's product icon for Keep; the keep.google.com lookup returned the
+	// generic Google G.
+	googlekeep:
+		'https://www.gstatic.com/images/branding/product/2x/keep_2020q4_96dp.png',
 	// merchants.google.com has no icon of its own; Google's own Merchant Center
 	// product mark (the 192px branding PNG).
 	googlemerchantcenter:
