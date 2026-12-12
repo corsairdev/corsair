@@ -1,7 +1,7 @@
 import { timingSafeEqual } from 'node:crypto';
 import type { CorsairWebhook, RawWebhookRequest } from 'corsair/core';
 import { z } from 'zod';
-import { scrubOutput, storedValue } from '../client';
+import { storedValue } from '../client';
 import type { FlotiqContext } from '../index';
 
 const payload = z.object({
@@ -9,7 +9,7 @@ const payload = z.object({
 	action: z.enum(['Create', 'Update', 'Delete', 'Custom']),
 	contentTypeName: z.string().min(1),
 	ref: z.string(),
-	payload: z.looseObject({ id: z.string().min(1) }),
+	payload: z.object({ id: z.string().min(1) }),
 });
 type Payload = z.infer<typeof payload>;
 type Hook = CorsairWebhook<FlotiqContext, unknown, Payload>;
@@ -84,9 +84,7 @@ function receive(action: Payload['action']): Hook {
 				statusCode: 200,
 				data: {
 					...result.data,
-					payload: payload.shape.payload.parse(
-						scrubOutput(result.data.payload, ctx.key ? [ctx.key] : [], true),
-					),
+					ref: result.data.ref.split(/[?#]/, 1)[0] ?? '',
 				},
 			};
 		},

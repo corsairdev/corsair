@@ -28,6 +28,16 @@ export const flotiqAuthConfig = {
 	api_key: { account: ['webhook_id', 'webhook_secret'] as const },
 } as const satisfies PluginAuthConfig;
 
+type FlotiqWebhookObjects = NonNullable<
+	NonNullable<FlotiqPlugin<{}>['webhookHooks']>['objects']
+>;
+type VerifiedWebhookObjects = {
+	[Event in keyof FlotiqWebhookObjects]: Pick<
+		NonNullable<FlotiqWebhookObjects[Event]>,
+		'after'
+	>;
+};
+
 export type FlotiqPluginOptions = {
 	authType?: 'api_key';
 	/** A Flotiq API key. */
@@ -37,7 +47,7 @@ export type FlotiqPluginOptions = {
 	/** Default tenant secret set as the AUTH webhook header. */
 	webhookSecret?: string;
 	hooks?: FlotiqPlugin<FlotiqPluginOptions>['hooks'];
-	webhookHooks?: FlotiqPlugin<FlotiqPluginOptions>['webhookHooks'];
+	webhookHooks?: { objects?: VerifiedWebhookObjects };
 	errorHandlers?: CorsairErrorHandler;
 	permissions?: PluginPermissionsConfig<typeof flotiqEndpoints>;
 };

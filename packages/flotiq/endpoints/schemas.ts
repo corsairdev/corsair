@@ -9,7 +9,11 @@ export const typeName = z
 export const id = z
 	.string()
 	.min(1)
-	.regex(/^[A-Za-z0-9_-]+$/);
+	.regex(/^[A-Za-z0-9_.,:=!?#$%&()`'’{}" -]+$/)
+	.refine(
+		(value) => value !== '.' && value !== '..',
+		'Use a content ID, not a path segment',
+	);
 const fieldName = z
 	.string()
 	.min(1)
@@ -17,6 +21,13 @@ const fieldName = z
 	.refine(
 		(field) => !protectedName.test(field),
 		'Credential fields are unavailable as filters',
+	);
+const searchField = z
+	.string()
+	.regex(/^[A-Za-z0-9_.-]+(?:\^\d+(?:\.\d+)?)?$/)
+	.refine(
+		(field) => fieldName.safeParse(field.split('^')[0]).success,
+		'Provide a supported content field',
 	);
 const jsonObject = z.record(z.string(), z.json());
 export const payload = jsonObject.refine(
@@ -78,11 +89,12 @@ export const searchInput = z.strictObject({
 	content_type: z.array(typeName).optional(),
 	aggregate_by: z.array(fieldName).optional(),
 	aggregate_by_numeric: z.array(fieldName).optional(),
-	fields: z.array(fieldName).optional(),
+	fields: z.array(searchField).optional(),
 	filters: z.record(fieldName, z.string()).optional(),
 	post_filters: z.record(fieldName, z.string()).optional(),
 	geo_filters: z
-		.array(
+		.record(
+			fieldName,
 			z.tuple([
 				z.literal('geo_distance'),
 				z.string().regex(/^\d+(?:\.\d+)?(?:km|m|mi|ft|yd|cm|mm|nmi)$/),

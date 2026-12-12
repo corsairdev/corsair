@@ -4,6 +4,7 @@ import { ApiError } from 'corsair/http';
 export const API_ORIGIN = 'https://api.flotiq.com';
 const MAX_RATE_LIMIT_WAIT_MS = 60_000;
 const MAX_RESPONSE_BYTES = 25 * 1024 * 1024;
+const MAX_ERROR_TEXT = 16 * 1024;
 const REDACTED = '[REDACTED]';
 const SECRET_FIELD =
 	/^(?:authorization|(?:x[-_])?api[-_]?key|access[-_]?token|refresh[-_]?token|x[-_]?auth[-_]?token|password|secret|credentials?|signature|api[-_]?secret|secret[-_]?key|access[-_]?key|object[-_]?data|private[-_]?key|token|email)$/i;
@@ -38,6 +39,7 @@ type Query = Record<
 >;
 type Request = {
 	path: string;
+	errorPath?: string;
 	method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 	query?: Query;
 	body?: Record<string, unknown> | unknown[] | FormData;
@@ -55,6 +57,10 @@ function echoValues(
 	field = '',
 	secret = false,
 ): void {
+	if (typeof value === 'number' && secret) {
+		result.push({ value: String(value), secret: true });
+		return;
+	}
 	if (typeof value === 'string') {
 		if (
 			secret
@@ -75,6 +81,7 @@ function echoValues(
 }
 
 export function scrubErrorText(text: string, values: readonly Echo[]): string {
+	if (text.length > MAX_ERROR_TEXT) return REDACTED;
 	const marks = new Uint8Array(text.length);
 	function mark(index: number, length: number, value: number) {
 		marks.fill(value, index, index + length);
@@ -121,7 +128,10 @@ export function scrubOutput(
 	keys: readonly string[],
 	unverified = false,
 	depth = 0,
+	preserveDefinition = false,
 ): unknown {
+	if (typeof value === 'number' && keys.includes(String(value)))
+		return REDACTED;
 	if (typeof value === 'string') {
 		let clean = value;
 		for (const key of keys) {
@@ -129,20 +139,29 @@ export function scrubOutput(
 				clean = clean.replaceAll(key, REDACTED);
 		}
 		clean = clean.replace(SIGNED_PARAM, `$1${REDACTED}`);
-		return unverified ? clean.replace(PRIVATE_TEXT, REDACTED) : clean;
+		if (!unverified) return clean;
+		return clean.length > MAX_ERROR_TEXT
+			? REDACTED
+			: clean.replace(PRIVATE_TEXT, REDACTED);
 	}
 	if (depth > 48) return REDACTED;
 	if (Array.isArray(value))
 		return value.map((entry) =>
-			scrubOutput(entry, keys, unverified, depth + 1),
+			scrubOutput(entry, keys, unverified, depth + 1, preserveDefinition),
 		);
 	if (!value || typeof value !== 'object') return value;
 	return Object.fromEntries(
 		Object.entries(value)
-			.filter(([name]) => !SECRET_FIELD.test(name))
+			.filter(
+				([name]) =>
+					preserveDefinition ||
+					(unverified
+						? !SECRET_FIELD.test(name)
+						: !/^object[-_]?data$/i.test(name)),
+			)
 			.map(([name, entry]) => [
 				name,
-				scrubOutput(entry, keys, unverified, depth + 1),
+				scrubOutput(entry, keys, unverified, depth + 1, preserveDefinition),
 			]),
 	);
 }
@@ -251,10 +270,19 @@ export async function send(
 		}));
 		echoValues(args.query, echoed);
 		echoValues(form ? args.filename : args.body, echoed);
-		for (const segment of args.path
-			.split('/')
-			.filter((part) => /[-_]/.test(part)))
+		const template = args.errorPath?.split('/');
+		for (const [index, segment] of args.path.split('/').entries()) {
+			if (!template?.[index]?.startsWith(':')) continue;
 			echoValues(segment, echoed);
+			echoValues(decodeURIComponent(segment), echoed);
+		}
+		for (const [name, value] of Object.entries(args.query ?? {})) {
+			if (!name.startsWith('geo_filters[') || typeof value !== 'string')
+				continue;
+			for (const coordinate of value.split(',').slice(2)) {
+				if (coordinate) echoed.push({ value: coordinate, secret: true });
+			}
+		}
 		const raw = await responseBytes(response)
 			.then((bytes) => Buffer.from(bytes).toString('utf8'))
 			.catch(() => '');
@@ -269,10 +297,7 @@ export async function send(
 			rawReason ?? (response.statusText || 'request failed'),
 			echoed,
 		);
-		const route = args.path.replace(
-			/\/[A-Za-z0-9_-]*[-_][A-Za-z0-9_-]*/g,
-			'/:id',
-		);
+		const route = args.errorPath ?? args.path;
 		throw new ApiError(
 			{ method: args.method, url: route },
 			{

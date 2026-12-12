@@ -378,3 +378,71 @@ test.each(remaining)(
 		check(fetcher, 0, method, path);
 	},
 );
+
+test('encodes custom object IDs and preserves user-defined content fields', async () => {
+	const customId = 'sample #1';
+	const result = {
+		id: customId,
+		email: 'reader@example.com',
+		token: 'test-value',
+		credentialEcho: key,
+	};
+	const fetcher = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json(result));
+	await expect(api().objects.get({ name, id: customId })).resolves.toEqual({
+		...result,
+		credentialEcho: '[REDACTED]',
+	});
+	check(fetcher, 0, 'GET', `/api/v1/content/${name}/sample%20%231`);
+});
+
+test('preserves a field named email in an application schema definition', async () => {
+	const schemaDefinition = {
+		type: 'object',
+		properties: { email: { type: 'string' } },
+		required: ['email'],
+	};
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json({ name, schemaDefinition }));
+	await expect(api().types.get({ name })).resolves.toHaveProperty(
+		'schemaDefinition',
+		schemaDefinition,
+	);
+});
+
+test('sends weighted search fields and a field-keyed geo filter', async () => {
+	const fetcher = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json({ data: [], total_count: 0 }));
+	await expect(
+		api().search.query({
+			q: 'local',
+			fields: ['title^3'],
+			geo_filters: { location: ['geo_distance', '1.50km', 40.1, -19.2] },
+		}),
+	).resolves.toHaveProperty('data', []);
+	const [url] = fetcher.mock.calls[0] ?? [];
+	expect(new URL(String(url)).searchParams.get('fields[]')).toBe('title^3');
+	expect(new URL(String(url)).searchParams.get('geo_filters[location]')).toBe(
+		'geo_distance,1.50km,40.1,-19.2',
+	);
+});
+
+test('masks a private alphanumeric content ID in the provider error path and message', async () => {
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			Response.json(
+				{ message: 'Private object abc123 was not found' },
+				{ status: 404 },
+			),
+		);
+	await expect(api().objects.get({ name, id: 'abc123' })).rejects.toMatchObject(
+		{
+			url: 'https://api.flotiq.com/api/v1/content/:name/:id',
+			message: expect.stringContaining('[REDACTED]'),
+		},
+	);
+});

@@ -83,7 +83,9 @@ function operation<Input extends z.ZodType, Output extends z.ZodType>(
 			);
 		const { file, mediaType, ...request } = wire(valid.data);
 		if (file) {
-			const resolved = await resolveFileInput(file);
+			const resolved = await resolveFileInput(file, {
+				maxBytes: 25 * 1024 * 1024,
+			});
 			const body = new FormData();
 			body.set('file', resolved.file);
 			if (mediaType) body.set('type', mediaType);
@@ -96,7 +98,13 @@ function operation<Input extends z.ZodType, Output extends z.ZodType>(
 		let readable = true;
 		try {
 			const decoded = await decode(response);
-			data = scrubOutput(decoded, secrets);
+			data = scrubOutput(
+				decoded,
+				secrets,
+				false,
+				0,
+				id.startsWith('types.') || id.startsWith('schema.'),
+			);
 		} catch (error) {
 			if (riskLevel === 'read') {
 				const reason =
@@ -148,7 +156,7 @@ const paging = {
 };
 const objectsPath = (name: string) => `/api/v1/content/${name}`;
 const oneObject = ({ name, id }: z.output<typeof objectInput>) =>
-	`${objectsPath(name)}/${id}`;
+	`${objectsPath(name)}/${encodeURIComponent(id)}`;
 function searchParams(input: z.output<typeof schema.searchInput>) {
 	const { mode: _mode, filters, post_filters, geo_filters, ...query } = input;
 	return {
@@ -165,7 +173,12 @@ function searchParams(input: z.output<typeof schema.searchInput>) {
 				value,
 			]),
 		),
-		geo_filters: geo_filters?.map((filter) => filter.join(',')),
+		...Object.fromEntries(
+			Object.entries(geo_filters ?? {}).map(([key, value]) => [
+				`geo_filters[${key}]`,
+				value.join(','),
+			]),
+		),
 	};
 }
 
@@ -191,6 +204,7 @@ const operations = {
 		(input) => ({
 			method: 'GET',
 			path: `${typesPath}/${input.name}`,
+			errorPath: '/api/v1/internal/contenttype/:name',
 			query: { resolveRef: input.resolveRef, strictSchema: input.strictSchema },
 		}),
 	),
@@ -211,6 +225,7 @@ const operations = {
 		(input) => ({
 			method: 'PUT',
 			path: `${typesPath}/${input.name}`,
+			errorPath: '/api/v1/internal/contenttype/:name',
 			body: input,
 		}),
 	),
@@ -220,7 +235,11 @@ const operations = {
 		'Delete a content type and its content from the repository.',
 		typeInput,
 		deleted,
-		(input) => ({ method: 'DELETE', path: `${typesPath}/${input.name}` }),
+		(input) => ({
+			method: 'DELETE',
+			path: `${typesPath}/${input.name}`,
+			errorPath: '/api/v1/internal/contenttype/:name',
+		}),
 	),
 	'objects.list': operation(
 		'objects.list',
@@ -231,6 +250,7 @@ const operations = {
 		(input) => ({
 			method: 'GET',
 			path: objectsPath(input.name),
+			errorPath: '/api/v1/content/:name',
 			mode: input.mode,
 			query: {
 				page: input.page,
@@ -256,6 +276,7 @@ const operations = {
 		(input) => ({
 			method: 'GET',
 			path: oneObject(input),
+			errorPath: '/api/v1/content/:name/:id',
 			mode: input.mode,
 			query: { hydrate: input.hydrate },
 		}),
@@ -269,6 +290,7 @@ const operations = {
 		(input) => ({
 			method: 'POST',
 			path: objectsPath(input.name),
+			errorPath: '/api/v1/content/:name',
 			body: input.data,
 		}),
 	),
@@ -278,7 +300,12 @@ const operations = {
 		'Replace an entire content object with all required fields for its type. This can overwrite data and trigger configured webhooks.',
 		z.strictObject({ ...objectInput.shape, data: schema.payload }),
 		schema.object,
-		(input) => ({ method: 'PUT', path: oneObject(input), body: input.data }),
+		(input) => ({
+			method: 'PUT',
+			path: oneObject(input),
+			errorPath: '/api/v1/content/:name/:id',
+			body: input.data,
+		}),
 	),
 	'objects.update': operation(
 		'objects.update',
@@ -286,7 +313,12 @@ const operations = {
 		'Apply a partial update to a content object. Flotiq can run configured Update webhooks.',
 		z.strictObject({ ...objectInput.shape, data: schema.payload }),
 		schema.object,
-		(input) => ({ method: 'PATCH', path: oneObject(input), body: input.data }),
+		(input) => ({
+			method: 'PATCH',
+			path: oneObject(input),
+			errorPath: '/api/v1/content/:name/:id',
+			body: input.data,
+		}),
 	),
 	'objects.delete': operation(
 		'objects.delete',
@@ -294,7 +326,11 @@ const operations = {
 		'Delete a content object by ID and invoke configured Delete webhooks.',
 		objectInput,
 		deleted,
-		(input) => ({ method: 'DELETE', path: oneObject(input) }),
+		(input) => ({
+			method: 'DELETE',
+			path: oneObject(input),
+			errorPath: '/api/v1/content/:name/:id',
+		}),
 	),
 	'objects.createMany': operation(
 		'objects.createMany',
@@ -309,6 +345,7 @@ const operations = {
 		(input) => ({
 			method: 'POST',
 			path: `${objectsPath(input.name)}/batch`,
+			errorPath: '/api/v1/content/:name/batch',
 			query: { updateExisting: input.updateExisting },
 			body: input.data,
 		}),
@@ -322,6 +359,7 @@ const operations = {
 		(input) => ({
 			method: 'POST',
 			path: `${objectsPath(input.name)}/batch-delete`,
+			errorPath: '/api/v1/content/:name/batch-delete',
 			body: input.ids,
 		}),
 	),
@@ -334,6 +372,7 @@ const operations = {
 		(input) => ({
 			method: 'POST',
 			path: `${oneObject(input)}/publish`,
+			errorPath: '/api/v1/content/:name/:id/publish',
 			query: { hydrate: input.hydrate },
 		}),
 	),
@@ -346,6 +385,7 @@ const operations = {
 		(input) => ({
 			method: 'POST',
 			path: `${objectsPath(input.name)}/batch-publish`,
+			errorPath: '/api/v1/content/:name/batch-publish',
 			body: input.ids,
 		}),
 	),
@@ -358,6 +398,7 @@ const operations = {
 		(input) => ({
 			method: 'POST',
 			path: `${objectsPath(input.name)}/batch-unpublish`,
+			errorPath: '/api/v1/content/:name/batch-unpublish',
 			body: input.ids,
 		}),
 	),
@@ -370,6 +411,7 @@ const operations = {
 		(input) => ({
 			method: 'POST',
 			path: `${objectsPath(input.name)}/batch-archive`,
+			errorPath: '/api/v1/content/:name/batch-archive',
 			body: input.ids,
 		}),
 	),
@@ -387,6 +429,7 @@ const operations = {
 		(input) => ({
 			method: 'GET',
 			path: `${oneObject(input)}/version`,
+			errorPath: '/api/v1/content/:name/:id/version',
 			query: {
 				page: input.page,
 				limit: input.limit,
@@ -404,6 +447,7 @@ const operations = {
 		(input) => ({
 			method: 'GET',
 			path: `${oneObject(input)}/version/${input.versionId}`,
+			errorPath: '/api/v1/content/:name/:id/version/:versionId',
 		}),
 	),
 	'search.query': operation(
@@ -437,7 +481,11 @@ const operations = {
 		'Get metadata and the original path for an uploaded media asset.',
 		z.strictObject({ id: schema.id }),
 		schema.object,
-		(input) => ({ method: 'GET', path: `/api/v1/content/_media/${input.id}` }),
+		(input) => ({
+			method: 'GET',
+			path: `/api/v1/content/_media/${encodeURIComponent(input.id)}`,
+			errorPath: '/api/v1/content/_media/:id',
+		}),
 	),
 	'media.upload': operation(
 		'media.upload',
@@ -460,7 +508,8 @@ const operations = {
 		deleted,
 		(input) => ({
 			method: 'DELETE',
-			path: `/api/v1/content/_media/${input.id}`,
+			path: `/api/v1/content/_media/${encodeURIComponent(input.id)}`,
+			errorPath: '/api/v1/content/_media/:id',
 		}),
 	),
 	'schema.get': operation(

@@ -64,6 +64,8 @@ test('uses webhook IDs to route verified content events to two real tenant keyri
 				webhookId: id,
 				payload: {
 					...create.payload,
+					id: '1234567890',
+					location: { lat: 12.3456, lon: 34.5678 },
 					x_auth_token: 'mock-secret',
 					email: 'person@example.net',
 				},
@@ -83,7 +85,9 @@ test('uses webhook IDs to route verified content events to two real tenant keyri
 			'north',
 			'south',
 		]);
-		expect(after.mock.calls[0]?.[1]?.data?.payload).toEqual(create.payload);
+		expect(after.mock.calls[0]?.[1]?.data?.payload).toEqual({
+			id: '1234567890',
+		});
 	} finally {
 		database.cleanup();
 	}
