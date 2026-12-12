@@ -1,0 +1,734 @@
+{
+  "id": "adobefirefly",
+  "displayName": "Adobe Firefly",
+  "description": "Generate and edit images and video with Adobe Firefly Services.",
+  "npmPackageName": "@corsair-dev/adobefirefly",
+  "authTypes": ["api_key"],
+  "defaultAuthType": "api_key",
+  "counts": {
+    "api": 14,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "design",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "api": [
+    {
+      "path": "adobefirefly.api.images.adaptiveComposite",
+      "shortPath": "images.adaptiveComposite",
+      "description": "Start an asynchronous composition that adapts the layout and surroundings of the supplied references.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "background",
+            "optional": false,
+            "type": "{ image: { source: { uploadId?: string, url?: string } }, fillAreaMask: { source: { uploadId?: string, url?: string } } }"
+          },
+          {
+            "key": "object",
+            "optional": false,
+            "type": "{ image: { source: { uploadId?: string, url?: string } }, mask?: { source: { uploadId?: string, url?: string } } }"
+          },
+          {
+            "key": "numVariations",
+            "optional": true,
+            "type": "number",
+            "description": "Number of output variations to generate."
+          },
+          {
+            "key": "seeds",
+            "optional": true,
+            "type": "number[]",
+            "description": "Array of seed image IDs. These reference images help ensure consistent image generation across multiple API calls. If specified alongside numVariations, the number of seeds must equal numVariations. Defaults: 1 variation → [333], 2 → [333, 222], 3 → [333, 222, 111]."
+          },
+          {
+            "key": "harmonization",
+            "optional": true,
+            "type": "number",
+            "description": "Controls how much the object's colors and lighting are adjusted to match the background scene."
+          },
+          {
+            "key": "shadowIntensity",
+            "optional": true,
+            "type": "number",
+            "description": "Controls shadow intensity in the composited result. Lower values reduce shadow."
+          },
+          {
+            "key": "preserveBackground",
+            "optional": true,
+            "type": "boolean",
+            "description": "When true, preserves original background details within the masked area during compositing."
+          },
+          {
+            "key": "output",
+            "optional": true,
+            "type": "{ mediaType?: image/png | image/jpeg | image/webp | image/jxl }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: any } | { status?: string | null, jobId?: string | null, statusUrl?: string | null, cancelUrl?: string | null }"
+      }
+    },
+    {
+      "path": "adobefirefly.api.images.expand",
+      "shortPath": "images.expand",
+      "description": "Extend a source image beyond its current dimensions. Optional text prompts describe the new image content.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "image",
+            "optional": false,
+            "type": "{ mask?: { uploadId?: string, url?: string }, source: { uploadId?: string, url?: string } }"
+          },
+          {
+            "key": "mask",
+            "optional": true,
+            "type": "{ invert?: boolean, source: { uploadId?: string, url?: string } }"
+          },
+          {
+            "key": "numVariations",
+            "optional": true,
+            "type": "number",
+            "description": "Generate this number of variations. <code>numVariations</code> defaults to the number of seed images, or to 1 if you do not specify seeds."
+          },
+          {
+            "key": "placement",
+            "optional": true,
+            "type": "{ alignment?: { horizontal?: center | left | right, vertical?: center | top | bottom }, inset?: { bottom?: number, left?: number, right?: number, top?: number } }"
+          },
+          {
+            "key": "prompt",
+            "optional": true,
+            "type": "string",
+            "description": "An optional text prompt up to 1024 characters. The longer the prompt the better Firefly performs."
+          },
+          {
+            "key": "seeds",
+            "optional": true,
+            "type": "number[]",
+            "description": "Array of seed image IDs. These reference images help ensure consistent image generation across multiple API calls. For example, you can use the same seed to generate a similar image with different styles. If specified along with <code>numVariations</code>, the number of seeds must equal <code>numVariations</code>."
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "{ height: number, width: number }",
+            "description": "The desired width and height for the final expanded image in pixels. The maximum size for the output images is 3999px by 3999px."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: any } | { cancelUrl?: string | null, jobId?: string | null, statusUrl?: string | null }"
+      }
+    },
+    {
+      "path": "adobefirefly.api.images.fill",
+      "shortPath": "images.fill",
+      "description": "Fill a selected part of an uploaded image using a mask and a text prompt.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "image",
+            "optional": false,
+            "type": "{ mask?: { uploadId?: string, url?: string }, source: { uploadId?: string, url?: string } }"
+          },
+          {
+            "key": "mask",
+            "optional": false,
+            "type": "{ invert?: boolean, source: { uploadId?: string, url?: string } }"
+          },
+          {
+            "key": "negativePrompt",
+            "optional": true,
+            "type": "string",
+            "description": "An optional text prompt up to 1024 characters. Avoid these characteristics in the generated image. Not supported for Firefly Custom Models on Image Model 3 or Firefly Custom Models on Image Model 4."
+          },
+          {
+            "key": "numVariations",
+            "optional": true,
+            "type": "number",
+            "description": "Generate this number of variations. <code>numVariations</code> defaults to the number of seed images, or to 1 if you do not specify seeds."
+          },
+          {
+            "key": "prompt",
+            "optional": true,
+            "type": "string",
+            "description": "An optional text prompt up to 1024 characters. The longer the prompt the better Firefly performs."
+          },
+          {
+            "key": "promptBiasingLocaleCode",
+            "optional": true,
+            "type": "string",
+            "description": "A hyphen-separated string combining the ISO 639-1 language code and the ISO 3166-1 region, such as en-US. When a locale is set, the prompt will be biased to generate more relevant content for that region. The locale will be auto-detected if not specified based on your profile and the accepted language header."
+          },
+          {
+            "key": "seeds",
+            "optional": true,
+            "type": "number[]",
+            "description": "Array of seed image IDs. These reference images help ensure consistent image generation across multiple API calls. For example, you can use the same seed to generate a similar image with different styles. If specified along with <code>numVariations</code>, the number of seeds must equal <code>numVariations</code>."
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "{ height: number, width: number }",
+            "description": "The desired width and height for the final expanded image in pixels. The supported sizes for the output images are: <ul> <li>Square (1:1) - width 2048px, height 2048px </li> <li>Square (1:1) - width 1024px, height 1024px </li> <li>Landscape (4:3) - width 2304px, height 1792px </li> <li>Portrait (3:4) - width 1792px, height 2304px</li> <li>Widescreen (16:9) - width 2688px, height 1536px </li> <li>(7:4) - width 1344px, height 768px </li> <li>(9:7) - width 1152px, height 896px </li> <li>(7:9) - width 896px, height 1152px</li> </ul>."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: any } | { cancelUrl?: string | null, jobId?: string | null, statusUrl?: string | null }"
+      }
+    },
+    {
+      "path": "adobefirefly.api.images.generate",
+      "shortPath": "images.generate",
+      "description": "Start image generation from a prompt and optional style or structure references.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "modelVersion",
+            "optional": true,
+            "type": "image3 | image3_custom | image4_standard | image4_ultra | image4_custom",
+            "description": "Specify the Firefly model version to use for the image generation. When a custom model is used, a `customModelId` must also be passed in the request body."
+          },
+          {
+            "key": "contentClass",
+            "optional": true,
+            "type": "photo | art",
+            "description": "The content class of the image."
+          },
+          {
+            "key": "customModelId",
+            "optional": true,
+            "type": "string",
+            "description": "Include the specific custom model ID when a custom model type is designated in the `x-model-version` header parameter."
+          },
+          {
+            "key": "negativePrompt",
+            "optional": true,
+            "type": "string",
+            "description": "A negative prompt of things Firefly will try to avoid generating in the image. Not supported for Firefly Custom Models on Image Model 3 or Firefly Custom Models on Image Model 4."
+          },
+          {
+            "key": "numVariations",
+            "optional": true,
+            "type": "number",
+            "description": "The number of variations to generate. <code>numVariations</code> defaults to the number of seed images, or to 1 if you do not specify `seeds`."
+          },
+          {
+            "key": "prompt",
+            "optional": false,
+            "type": "string",
+            "description": "A text prompt to support the generation of an image. The longer the prompt the better Firefly performs."
+          },
+          {
+            "key": "promptBiasingLocaleCode",
+            "optional": true,
+            "type": "string",
+            "description": "A hyphen-separated string combining the ISO 639-1 language code and the ISO 3166-1 region (like en-US). When a locale is set, the prompt will be biased to generate more relevant content for that region. If not specified, the locale will be auto-detected based on your profile and the accepted language header."
+          },
+          {
+            "key": "seeds",
+            "optional": true,
+            "type": "number[]",
+            "description": "An array of seed image IDs. These reference images help ensure consistent image generation across multiple API calls. For example, use the same seed to generate a similar image in different styles. If specified along with <code>numVariations</code>, the number of seeds provided must equal <code>numVariations</code>."
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "{ height: number, width: number }",
+            "description": "The desired width and height for the final image, in pixels. Supported sizes for the output images with `image3` are: <ul> <li>Square (1:1) - width 2048px, height 2048px </li> <li>Square (1:1) - width 1024px, height 1024px </li> <li>Landscape (4:3) - width 2304px, height 1792px </li> <li>Portrait (3:4) - width 1792px, height 2304px</li> <li>Widescreen (16:9) - width 2688px, height 1536px </li> <li>Widescreen (16:9) - width 2688px, height 1512px </li> <li>(7:4) - width 1344px, height 768px </li> <li>(7:4) - width 1344px, height 756px </li> <li>(9:7) - width 1152px, height 896px </li> <li>(7:9) - width 896px, height 1152px</li> </ul> Supported sizes for the output images with `image4` are: <ul> <li>(1:1) - width 2048px, height 2048px</li> <li>(4:3) - width 2304px, height 1792px</li> <li>(3:4) - width 1792px, height 2304px</li> <li>(16:9) - width 2688px, height 1536px</li> <li>(9:16) - width 1440px, height 2560px</li> </ul>."
+          },
+          {
+            "key": "structure",
+            "optional": true,
+            "type": "{ imageReference?: { source?: { uploadId?: string, url?: string } }, strength?: number }"
+          },
+          {
+            "key": "style",
+            "optional": true,
+            "type": "{ imageReference?: { source?: { uploadId?: string, url?: string } }, presets?: string[], strength?: number }"
+          },
+          {
+            "key": "upsamplerType",
+            "optional": true,
+            "type": "default | low_creativity",
+            "description": "Only supported with the model version `image4_custom`. The `default` setting upscales generated images to 2k. The `low_creativity` setting refines the image generation by removing distortions, smoothing textures, and sometimes adding details (like freckles to faces in close-up). This setting is recommended for generating images with human subjects."
+          },
+          {
+            "key": "visualIntensity",
+            "optional": true,
+            "type": "number",
+            "description": "Adjust the overall intensity of your photo's characteristics, such as contrast, shadow, and hue. This is not supported with the model version `image4_custom`."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: any } | { cancelUrl?: string | null, jobId?: string | null, statusUrl?: string | null }"
+      }
+    },
+    {
+      "path": "adobefirefly.api.images.generateComposite",
+      "shortPath": "images.generateComposite",
+      "description": "Frame a source image in a newly generated scene. Supply an image and optionally a mask or placement hints.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentClass",
+            "optional": true,
+            "type": "photo | art",
+            "description": "The content class of the image."
+          },
+          {
+            "key": "image",
+            "optional": false,
+            "type": "{ mask?: { uploadId?: string, url?: string }, source: { uploadId?: string, url?: string } }"
+          },
+          {
+            "key": "mask",
+            "optional": true,
+            "type": "{ source?: { uploadId?: string, url?: string } }"
+          },
+          {
+            "key": "numVariations",
+            "optional": true,
+            "type": "number",
+            "description": "Generate this number of variations. Defaults to the number of seed images, or to 1 if you do not specify seeds."
+          },
+          {
+            "key": "placement",
+            "optional": true,
+            "type": "{ alignment?: { horizontal?: center | left | right, vertical?: center | top | bottom }, inset?: { bottom?: number, left?: number, right?: number, top?: number } }"
+          },
+          {
+            "key": "prompt",
+            "optional": false,
+            "type": "string",
+            "description": "A text prompt up to 1024 characters. The longer the prompt the better Firefly performs."
+          },
+          {
+            "key": "seeds",
+            "optional": true,
+            "type": "number[]",
+            "description": "Array of seed image IDs. These reference images help ensure consistent image generation across multiple API calls. If specified along with <code>numVariations</code>, the number of seeds must equal <code>numVariations</code>."
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "{ height: number, width: number }",
+            "description": "The desired width and height for the final image in pixels. The supported sizes for the output images are: <ul> <li>Square (1:1) - width 2048px, height 2048px </li> <li>Square (1:1) - width 1024px, height 1024px </li> <li>Landscape (4:3) - width 2304px, height 1792px </li> <li>Portrait (3:4) - width 1792px, height 2304px</li> <li>Widescreen (16:9) - width 2688px, height 1536px </li> <li>(7:4) - width 1344px, height 768px </li> <li>(9:7) - width 1152px, height 896px </li> <li>(7:9) - width 896px, height 1152px</li> </ul>."
+          },
+          {
+            "key": "style",
+            "optional": true,
+            "type": "{ imageReference?: { source?: { uploadId?: string, url?: string } }, presets?: string[], strength?: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: any } | { cancelUrl?: string | null, jobId?: string | null, statusUrl?: string | null }"
+      }
+    },
+    {
+      "path": "adobefirefly.api.images.generateImage5",
+      "shortPath": "images.generateImage5",
+      "description": "Start an Image 5 generation job from prompt and optional reference blobs. With reference blobs, omit aspect ratio or set it to auto.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "modelVersion",
+            "optional": true,
+            "type": "image5",
+            "description": "The model version to use for image generation."
+          },
+          {
+            "key": "prompt",
+            "optional": false,
+            "type": "string",
+            "description": "The prompt used to generate the image. The longer the prompt, the better."
+          },
+          {
+            "key": "aspectRatio",
+            "optional": true,
+            "type": "1:1 | 4:3 | 3:4 | 16:9 | 9:16 | auto"
+          },
+          {
+            "key": "resolutionLevel",
+            "optional": true,
+            "type": "1MP | 2.4MP | 4MP",
+            "description": "The resolution level."
+          },
+          {
+            "key": "modelId",
+            "optional": true,
+            "type": "firefly_image"
+          },
+          {
+            "key": "modelSpecificPayload",
+            "optional": true,
+            "type": "{ localeCode?: string, prompt_reasoner?: quality | speed }",
+            "description": "Model-specific payload parameters for V3 generation workflows."
+          },
+          {
+            "key": "numVariations",
+            "optional": true,
+            "type": "number",
+            "description": "The number of image variations to generate. Greater than 1 is not supported. Only one image per variation is allowed. For multiple variations, send separate requests."
+          },
+          {
+            "key": "referenceBlobs",
+            "optional": true,
+            "type": "{ source: { uploadId?: string, url?: string }, usage?: general }[]",
+            "description": "List of reference blobs that will be used as additional input for the generation process. Only one reference image is supported. When this array is not empty, <code>aspectRatio</code> must be omitted or set to <code>auto</code>. [Pre-signed URLs can be used from supported domains](https://developer.adobe.com/firefly-services/docs/firefly-api/getting-started/usage-notes/#image-api-usage)."
+          },
+          {
+            "key": "seeds",
+            "optional": true,
+            "type": "number[]",
+            "description": "The seed value to vary the image generation. Only one seed per variation is allowed. If specified alongside with numVariations, the number of seeds must be equal to numVariations."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: any } | { links?: Record<string, { href?: string | null }> | null, progress?: number | null }"
+      }
+    },
+    {
+      "path": "adobefirefly.api.images.generateSimilar",
+      "shortPath": "images.generateSimilar",
+      "description": "Start image generation using a previously uploaded reference image or an allowed presigned URL.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "modelVersion",
+            "optional": true,
+            "type": "image3 | image4_standard | image4_ultra",
+            "description": "Specify the Firefly model version to use for the image generation."
+          },
+          {
+            "key": "image",
+            "optional": false,
+            "type": "{ source: { uploadId?: string, url?: string } }"
+          },
+          {
+            "key": "numVariations",
+            "optional": true,
+            "type": "number",
+            "description": "Generate this number of variations. <code>numVariations</code> defaults to the number of seed images, or to 1 if you do not specify `seeds`."
+          },
+          {
+            "key": "seeds",
+            "optional": true,
+            "type": "number[]",
+            "description": "Array of seed image IDs. These reference images help ensure consistent image generation across multiple API calls. If specified along with <code>numVariations</code>, the number of seeds must equal <code>numVariations</code>."
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "{ height: number, width: number }",
+            "description": "The desired width and height for the final image in pixels. The supported sizes for the output images are: <ul> <li>Square (1:1) - width 2048px, height 2048px </li> <li>Square (1:1) - width 1024px, height 1024px </li> <li>Landscape (4:3) - width 2304px, height 1792px </li> <li>Portrait (3:4) - width 1792px, height 2304px</li> <li>Widescreen (16:9) - width 2688px, height 1536px </li> <li>(7:4) - width 1344px, height 768px </li> <li>(9:7) - width 1152px, height 896px </li> <li>(7:9) - width 896px, height 1152px</li> </ul>."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: any } | { cancelUrl?: string | null, jobId?: string | null, statusUrl?: string | null }"
+      }
+    },
+    {
+      "path": "adobefirefly.api.images.preciseComposite",
+      "shortPath": "images.preciseComposite",
+      "description": "Start an asynchronous composition that fixes the specified placements and image geometry.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "background",
+            "optional": false,
+            "type": "{ image: { source: { uploadId?: string, url?: string } }, fillAreaMask: { source: { uploadId?: string, url?: string } } }"
+          },
+          {
+            "key": "object",
+            "optional": false,
+            "type": "{ image: { source: { uploadId?: string, url?: string } } }"
+          },
+          {
+            "key": "numVariations",
+            "optional": true,
+            "type": "number",
+            "description": "Number of output variations to generate."
+          },
+          {
+            "key": "seeds",
+            "optional": true,
+            "type": "number[]",
+            "description": "Random seeds for each variation. Count must match numVariations if both are provided. Defaults: 1 variation → [333], 2 → [333, 222], 3 → [333, 222, 111]."
+          },
+          {
+            "key": "blend",
+            "optional": true,
+            "type": "number",
+            "description": "Controls blend between harmonized and original object appearance (0.0 = fully harmonized, 1.0 = original preserved)."
+          },
+          {
+            "key": "output",
+            "optional": true,
+            "type": "{ mediaType?: image/png | image/jpeg | image/webp | image/jxl }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: any } | { status?: string | null, jobId?: string | null, statusUrl?: string | null, cancelUrl?: string | null }"
+      }
+    },
+    {
+      "path": "adobefirefly.api.images.upscale",
+      "shortPath": "images.upscale",
+      "description": "Queue an image for the precise Firefly upscaler. Supply a storage upload ID or a valid presigned source.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "modelVersion",
+            "optional": true,
+            "type": "precise_upsampler_v1",
+            "description": "Model version for the upscale operation. Only `precise_upsampler_v1` is supported. Passing `creative_upsampler_v1` will return a 422 validation error."
+          },
+          {
+            "key": "image",
+            "optional": false,
+            "type": "{ source: { uploadId?: string, url?: string } }"
+          },
+          {
+            "key": "seeds",
+            "optional": false,
+            "type": "number[]",
+            "description": "The seed for each variation. Provide one seed per output (1–4 seeds)."
+          },
+          {
+            "key": "upscaleFactor",
+            "optional": true,
+            "type": "2 | 3 | 4 | 6",
+            "description": "The upscale factor (2, 3, 4, or 6). Output dimensions are input dimensions multiplied by this factor."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: any } | { links?: Record<string, { href?: string | null }> | null, progress?: number | null }"
+      }
+    },
+    {
+      "path": "adobefirefly.api.jobs.cancel",
+      "shortPath": "jobs.cancel",
+      "description": "Cancel a running asynchronous job by ID or URN.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "jobId",
+            "optional": false,
+            "type": "string",
+            "description": "The job ID or URN returned in async response links."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: any } | { success: true }"
+      }
+    },
+    {
+      "path": "adobefirefly.api.jobs.get",
+      "shortPath": "jobs.get",
+      "description": "Check an asynchronous job using its response ID or URN. Use download to retrieve one of its generated assets without exposing an access URL.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "jobId",
+            "optional": false,
+            "type": "string",
+            "description": "The job ID or URN returned in async response links."
+          },
+          {
+            "key": "download",
+            "optional": true,
+            "type": "boolean",
+            "description": "Return a generated file from the completed job. Used only in Corsair."
+          },
+          {
+            "key": "output_index",
+            "optional": true,
+            "type": "number",
+            "description": "Zero-based index of the generated asset to download. Used only in Corsair."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { contentBase64?: string, text?: string, contentType: string, byteLength: number, filename?: string, contentOmitted?: not_requested | over_limit, fileId?: string } | { status?: string | null, jobId?: string | null, result?: { outputs?: { seed?: number | null, image?: { url?: string | null } | null, video?: { url?: string | null } | null }[] | null } | { outputs?: { id?: string | null, presignedUrl?: string | null, creativeCloudFileId?: string | null, creativeCloudComponentId?: string | null, name?: string | null }[] | null, version?: string | null } | null } | { status?: string | null, jobId?: string | null, error_code?: string | null, message?: string | null }"
+      }
+    },
+    {
+      "path": "adobefirefly.api.models.list",
+      "shortPath": "models.list",
+      "description": "List the custom models available to the Adobe account. Use start and limit for pagination.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "requestId",
+            "optional": true,
+            "type": "string",
+            "description": "A unique request identifier defined by you. This is used by Adobe Support to trace the request in logs. This header is automatically generated by the server if not explicitly set."
+          },
+          {
+            "key": "sortBy",
+            "optional": true,
+            "type": "assetName | createdDate | modifiedDate | -assetName | -createdDate | -modifiedDate",
+            "description": "A sorting option for the response list. For a reverse sort, use `-` (e.g., `-modifiedDate`). Multi-vector sorting is not currently supported."
+          },
+          {
+            "key": "start",
+            "optional": true,
+            "type": "string",
+            "description": "The first result to include in a paginated response. Required if a `limit` is specified."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "string",
+            "description": "The number of custom models to return in a paginated response."
+          },
+          {
+            "key": "publishedState",
+            "optional": true,
+            "type": "all | ready | published | unpublished | queued | training | failed | cancelled",
+            "description": "This filters custom models by published state."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { custom_models?: { version?: string | null, assetName?: string | null, size?: number | null, etag?: string | null, trainingMode?: string | null, assetId?: string | null, mediaType?: string | null, createdDate?: string | null, modifiedDate?: string | null, publishedState?: string | null, baseModel?: { name?: string | null, version?: string | null } | null, samplePrompt?: string | null, displayName?: string | null, conceptId?: string | null }[] | null, _links?: { page?: { href?: string | null, rel?: string | null, templated?: boolean | null } | null, next?: { href?: string | null, rel?: string | null, templated?: boolean | null } | null } | null, total_count?: number | null }"
+      }
+    },
+    {
+      "path": "adobefirefly.api.storage.uploadImage",
+      "shortPath": "storage.uploadImage",
+      "description": "Store a reference image or mask for subsequent Firefly jobs. Uploaded images expire after seven days.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "content_type",
+            "optional": true,
+            "type": "image/jpeg | image/png | image/webp | image/tiff | image/jxl",
+            "description": "MIME type of the input image."
+          },
+          {
+            "key": "file",
+            "optional": false,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string } | custom",
+            "description": "The PNG, JPEG, WEBP, TIFF, or JXL image to be stored (binary data). The maximum file size supported for uploading an image is 15MB."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: any } | { images?: { id?: string | null }[] | null }"
+      }
+    },
+    {
+      "path": "adobefirefly.api.videos.generate",
+      "shortPath": "videos.generate",
+      "description": "Queue a five-second video using text and optional image references.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "modelVersion",
+            "optional": true,
+            "type": "video1_standard",
+            "description": "Specify the Firefly model version to use for the video generation."
+          },
+          {
+            "key": "bitRateFactor",
+            "optional": true,
+            "type": "number",
+            "description": "The constant rate factor for encoding video. 0 indicates a lossless generation, with the highest quality and largest file size. 63 indicates the worst quality generation with the smallest file size. The suggested value range is 17-23."
+          },
+          {
+            "key": "image",
+            "optional": true,
+            "type": "{ conditions?: { placement: { position: number }, source: { uploadId?: string, url?: string } }[] }"
+          },
+          {
+            "key": "prompt",
+            "optional": true,
+            "type": "string",
+            "description": "The prompt used to generate the video. The longer the prompt, the better."
+          },
+          {
+            "key": "seeds",
+            "optional": true,
+            "type": "number[]",
+            "description": "The seed reference value. Currently only 1 seed is supported."
+          },
+          {
+            "key": "sizes",
+            "optional": true,
+            "type": "{ height: number, width: number }[]",
+            "description": "The dimensions of the generated video. Consult the [supported aspect ratios in the usage notes](https://developer.adobe.com/firefly-services/docs/firefly-api/getting-started/usage-notes/#supported-aspect-ratios) for allowed values."
+          },
+          {
+            "key": "videoSettings",
+            "optional": true,
+            "type": "{ cameraMotion?: camera pan left | camera pan right | camera zoom in | camera zoom out | camera tilt up | camera tilt down | camera locked down | camera handheld, promptStyle?: anime | 3d | fantasy | cinematic | claymation | line art | stop motion | 2d | vector art | black and white, shotAngle?: aerial shot | eye_level shot | high angle shot | low angle shot | top-down shot, shotSize?: close-up shot | extreme close-up | medium shot | long shot | extreme long shot }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: any } | { cancelUrl?: string | null, jobId?: string | null, statusUrl?: string | null }"
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

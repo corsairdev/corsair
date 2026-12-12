@@ -1,0 +1,338 @@
+{
+  "id": "airparser",
+  "displayName": "Airparser",
+  "description": "Manage Airparser inboxes and extract structured data from documents.",
+  "npmPackageName": "@corsair-dev/airparser",
+  "authTypes": ["api_key"],
+  "defaultAuthType": "api_key",
+  "counts": {
+    "api": 11,
+    "webhooks": 1,
+    "db": 0
+  },
+  "category": "docs",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature", "webhook_secret"]
+    }
+  ],
+  "api": [
+    {
+      "path": "airparser.api.documents.get",
+      "shortPath": "documents.get",
+      "description": "Read the parsed webhook-style structure for one document.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "document_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { _id?: string | null, inbox_id?: string | null, name?: string | null, content_type?: string | null, status?: string | null, created_at?: string | null, processed_at?: string | null, filename?: string | null, credits?: number | null, json?: {} | null }"
+      }
+    },
+    {
+      "path": "airparser.api.documents.getExtended",
+      "shortPath": "documents.getExtended",
+      "description": "Read document details, including the extracted and original text when available.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "document_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "source",
+            "optional": true,
+            "type": "parsed"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { _id?: string | null, inbox_id?: string | null, name?: string | null, content_type?: string | null, status?: string | null, created_at?: string | null, processed_at?: string | null, filename?: string | null, credits?: number | null, json?: {} | null, owner_id?: string | null, data_text?: string | null, format?: string | null, pages?: {}[] | null, prevId?: string | null, nextId?: string | null }"
+      }
+    },
+    {
+      "path": "airparser.api.documents.list",
+      "shortPath": "documents.list",
+      "description": "List documents in an inbox with optional date, text and status filters.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "inbox_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "from",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "to",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "q",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "(importing | new | converting | parsing | parsed | fail | fail_pp | skipped | skipped_pp | quota | exception)[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { _id?: string | null, inbox_id?: string | null, name?: string | null, content_type?: string | null, status?: string | null, created_at?: string | null, processed_at?: string | null, filename?: string | null, credits?: number | null, json?: {} | null }[] | { documents?: { _id?: string | null, inbox_id?: string | null, name?: string | null, content_type?: string | null, status?: string | null, created_at?: string | null, processed_at?: string | null, filename?: string | null, credits?: number | null, json?: {} | null }[] | null, docs?: { _id?: string | null, inbox_id?: string | null, name?: string | null, content_type?: string | null, status?: string | null, created_at?: string | null, processed_at?: string | null, filename?: string | null, credits?: number | null, json?: {} | null }[] | null, items?: { _id?: string | null, inbox_id?: string | null, name?: string | null, content_type?: string | null, status?: string | null, created_at?: string | null, processed_at?: string | null, filename?: string | null, credits?: number | null, json?: {} | null }[] | null, data?: { _id?: string | null, inbox_id?: string | null, name?: string | null, content_type?: string | null, status?: string | null, created_at?: string | null, processed_at?: string | null, filename?: string | null, credits?: number | null, json?: {} | null }[] | null, total?: number | null, page?: number | null, per_page?: number | null }"
+      }
+    },
+    {
+      "path": "airparser.api.documents.parse",
+      "shortPath": "documents.parse",
+      "description": "Upload a document and wait about a minute for extraction. The response indicates when the document is still processing.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "inbox_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "file",
+            "optional": false,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string } | custom",
+            "description": "Document to parse, up to 20 MB."
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{}"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: any } | { doc_id?: string | null, parsing_in_progress?: boolean | null, name?: string | null, content_type?: string | null, status?: string | null, created_at?: string | null, processed_at?: string | null, json?: {} | null }"
+      }
+    },
+    {
+      "path": "airparser.api.documents.upload",
+      "shortPath": "documents.upload",
+      "description": "Upload a document or ZIP archive for background parsing. The reply includes the tracking ID.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "inbox_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "file",
+            "optional": false,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string } | custom",
+            "description": "Document to parse, up to 20 MB."
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{}"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: any } | string | { doc_id?: string | null, _id?: string | null, id?: string | null }"
+      }
+    },
+    {
+      "path": "airparser.api.inboxes.create",
+      "shortPath": "inboxes.create",
+      "description": "Create an inbox with a name and select its text or vision parsing engine.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "llm_engine",
+            "optional": true,
+            "type": "text | vision"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: any } | string | { _id?: string | null, id?: string | null, name?: string | null, llm_engine?: string | null, schema?: {} | null }"
+      }
+    },
+    {
+      "path": "airparser.api.inboxes.delete",
+      "shortPath": "inboxes.delete",
+      "description": "Permanently remove the inbox and stop its document extraction.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "inbox_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: any } | { success: true }"
+      }
+    },
+    {
+      "path": "airparser.api.inboxes.get",
+      "shortPath": "inboxes.get",
+      "description": "Fetch the inbox configuration and its current extraction schema.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "inbox_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { _id?: string | null, id?: string | null, name?: string | null, llm_engine?: string | null, schema?: {} | null }"
+      }
+    },
+    {
+      "path": "airparser.api.inboxes.list",
+      "shortPath": "inboxes.list",
+      "description": "List the inboxes accessible to the current API key.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { _id?: string | null, id?: string | null, name?: string | null, llm_engine?: string | null, schema?: {} | null }[] | { inboxes?: { _id?: string | null, id?: string | null, name?: string | null, llm_engine?: string | null, schema?: {} | null }[] | null, items?: { _id?: string | null, id?: string | null, name?: string | null, llm_engine?: string | null, schema?: {} | null }[] | null, data?: { _id?: string | null, id?: string | null, name?: string | null, llm_engine?: string | null, schema?: {} | null }[] | null, total?: number | null, page?: number | null, per_page?: number | null }"
+      }
+    },
+    {
+      "path": "airparser.api.schemas.clone",
+      "shortPath": "schemas.clone",
+      "description": "Copy one inbox’s extraction schema to the destination inbox.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "inbox_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "destination_inbox_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: any } | boolean"
+      }
+    },
+    {
+      "path": "airparser.api.schemas.update",
+      "shortPath": "schemas.update",
+      "description": "Replace the inbox extraction fields for future document parsing.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "inbox_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "fields",
+            "optional": false,
+            "type": "({ type: scalar, data: { name: string, description?: string, type: string | integer | decimal | boolean | date, default_value?: string, date_format?: string } } | { type: list | object, data: { name: string, description?: string, attributes: { name: string, description?: string, type: string | integer | decimal | boolean | date, default_value?: string, date_format?: string }[] } } | { type: enum, data: { name: string, description?: string, values: string[] } })[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: any } | boolean"
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "airparser.webhooks.events.documentParsed",
+      "shortPath": "events.documentParsed",
+      "description": "A document completed extraction in Airparser.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "inbox_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "usageExample": "airparser({\n    webhookHooks: {\n        events: {\n            documentParsed: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": []
+}

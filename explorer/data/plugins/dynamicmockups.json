@@ -1,0 +1,453 @@
+{
+  "id": "dynamicmockups",
+  "displayName": "Dynamic Mockups",
+  "description": "Render product mockups, generate mockup media, and browse templates.",
+  "npmPackageName": "@corsair-dev/dynamicmockups",
+  "authTypes": ["api_key"],
+  "counts": {
+    "api": 21,
+    "webhooks": 0,
+    "db": 0
+  },
+  "docsUrl": "https://docs.dynamicmockups.com/api-reference/render-api",
+  "category": "design",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "api": [
+    {
+      "path": "dynamicmockups.api.aiMockups.create",
+      "shortPath": "aiMockups.create",
+      "description": "Start a MockAnything task from a text prompt or a public image URL. Image generation costs four credits. Prompt costs depend on the model, and failed generations are uncharged.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ prompt?: string, image_url?: string, enhance_prompt?: boolean, product?: { uuid?: string, selected_size?: string, color_name?: string, side?: front | back, decorations?: { location?: string, position_id?: string, source?: string, decoration_method?: string, imprint_size?: { width?: number, height?: number, unit?: string } }[] }, model?: nano_banana_2 | nano_banana_3 | nano_banana_lite | seedream_4_0 | seedream_4_5 | gpt_image_2, style?: string, name?: string, collections?: { uuid?: string, name?: string }[], catalog_uuid?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ data?: { task_id?: string | null, status?: string | null, selected_size?: string | null | null, aspect_ratio?: string | null | null, side?: string | null | null, model?: string | null | null, warnings?: { location?: string | null, code?: string | null, message?: string | null, requested_model?: string | null, model?: string | null }[] | null } | null, success?: boolean | null, message?: string | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "dynamicmockups.api.aiMockups.getStatus",
+      "shortPath": "aiMockups.getStatus",
+      "description": "Poll an AI mockup task. On success, the response includes the generated mockup and its renderable UUID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "taskId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ data?: { task_id?: string | null, state?: string | null, image_url?: any | null, status?: string | null, mockup?: any | null, model?: any | null, warnings?: { location?: any | null, code?: any | null, message?: any | null, requested_model?: any | null, model?: any | null }[] | null } | null, success?: boolean | null, message?: string | null } | { data?: { task_id?: string | null, state?: string | null, image_url?: string | null, status?: string | null, selected_size?: any | null, aspect_ratio?: any | null, side?: any | null, model?: any | null, mockup?: { type?: string | null, uuid?: string | null, name?: string | null, thumbnail?: string | null, smart_objects?: any[] | null, collections?: any[] | null, thumbnails?: any[] | null, products?: any[] | null, unrendered_decorations?: any[] | null } | null, warnings?: { location?: any | null, code?: any | null, message?: any | null, requested_model?: any | null, model?: any | null }[] | null } | null, success?: boolean | null, message?: string | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "dynamicmockups.api.catalogs.create",
+      "shortPath": "catalogs.create",
+      "description": "Create a workspace catalog. Use its UUID to organize collections and templates.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ data?: { uuid?: string | null, name?: string | null, type?: string | null, created_at?: string | null, created_at_timestamp?: number | null } | null, success?: boolean | null, message?: string | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "dynamicmockups.api.catalogs.list",
+      "shortPath": "catalogs.list",
+      "description": "List the workspace catalogs available to the API key.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ data?: { uuid?: string | null, name?: string | null, type?: string | null, created_at?: string | null, created_at_timestamp?: number | null }[] | null, success?: boolean | null, message?: string | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "dynamicmockups.api.collections.create",
+      "shortPath": "collections.create",
+      "description": "Create a collection in the specified catalog or the workspace default.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string, catalog_uuid?: string | null }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ data?: { id?: number | null, uuid?: string | null, workspace_id?: number | null, catalog_id?: number | null, name?: string | null, slug?: string | null, is_published?: number | null, created_at?: string | null, updated_at?: string | null } | null, success?: boolean | null, message?: string | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "dynamicmockups.api.collections.list",
+      "shortPath": "collections.list",
+      "description": "List collections in the default catalog, a specific catalog, or all catalogs.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "catalog_uuid",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "include_all_catalogs",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ data?: { uuid?: string | null, name?: string | null, mockup_count?: number | null, created_at?: string | null, updated_at?: string | null, created_at_timestamp?: number | null, updated_at_timestamp?: number | null }[] | null, success?: boolean | null, message?: string | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "dynamicmockups.api.effects.createEmbroidery",
+      "shortPath": "effects.createEmbroidery",
+      "description": "Apply an embroidery effect to a URL or base64 image. A successful request costs six credits.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ image_url?: string, image_data_b64?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ data?: { export_path?: string | null } | null, success?: boolean | null, message?: string | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "dynamicmockups.api.mockups.get",
+      "shortPath": "mockups.get",
+      "description": "Get a mockup with its template layers and smart object identifiers.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uuid",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ data?: { uuid?: string | null, name?: string | null, thumbnail?: string | null, smart_objects?: { uuid?: string | null, name?: string | null, size?: { width?: any | null, height?: any | null } | null, position?: { top?: any | null, left?: any | null } | null, print_area_presets?: any[] | null }[] | null, text_layers?: { uuid?: string | null, name?: string | null }[] | null, collections?: { uuid?: string | null, name?: string | null }[] | null, thumbnails?: { width?: number | null, url?: string | null }[] | null } | null, success?: boolean | null, message?: string | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "dynamicmockups.api.mockups.list",
+      "shortPath": "mockups.list",
+      "description": "List My Templates. Filter by catalog UUID, collection UUID, or mockup name.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "catalog_uuid",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "collection_uuid",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "include_all_catalogs",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ data?: { uuid?: string | null, name?: string | null, thumbnail?: string | null, smart_objects?: { uuid?: any | null, name?: any | null, size?: any | null, position?: any | null, print_area_presets?: any | null }[] | null, text_layers?: { uuid?: any | null, name?: any | null }[] | null, collections?: { uuid?: any | null, name?: any | null }[] | null, thumbnails?: { width?: any | null, url?: any | null }[] | null }[] | null, success?: boolean | null, message?: string | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "dynamicmockups.api.motionMockups.create",
+      "shortPath": "motionMockups.create",
+      "description": "Queue a mockup video from an image. Credit cost depends on model, duration and audio. List models for current costs. Failed requests refund reserved credits.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ start_image_url: string, model?: kling_v2.6 | kling_v3_pro, prompt?: string, negative_prompt?: string, duration?: number, aspect_ratio?: string, generate_audio?: boolean, skip_discovery?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ data?: { request_id?: string | null, status?: string | null, model?: string | null, credits?: number | null, status_url?: string | null } | null, success?: boolean | null, message?: string | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "dynamicmockups.api.motionMockups.getStatus",
+      "shortPath": "motionMockups.getStatus",
+      "description": "Poll a video generation request. A completed request returns its video URL.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "requestId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ data?: { request_id?: string | null, status?: string | null, queue_position?: number | null | null, video?: { url?: string | null, content_type?: string | null, file_name?: string | null, file_size?: number | null | null } | null } | null, success?: boolean | null, message?: string | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "dynamicmockups.api.motionMockups.listModels",
+      "shortPath": "motionMockups.listModels",
+      "description": "List video models with durations, aspect ratios, and credit costs with and without audio.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ data?: { models?: { value?: string | null, display_name?: string | null, default_duration?: string | null, durations?: any[] | null, aspect_ratios?: any[] | null | null, default_aspect_ratio?: string | null | null, supports_aspect_ratio?: boolean | null }[] | null, default_model?: string | null } | null, success?: boolean | null, message?: string | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "dynamicmockups.api.products.get",
+      "shortPath": "products.get",
+      "description": "Get product colors, sizes, and decoration positions for MockAnything.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uuid",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ data?: { uuid?: string | null, name?: string | null, brand?: string | null | null, style_code?: string | null | null, category?: string | null | null, subcategory?: string | null | null, decorations?: { position_id?: string | null, location?: string | null, name?: string | null, surface?: string | null, sources?: any[] | null, enabled?: boolean | null, decoration_methods?: any[] | null, default_decoration_method?: any | null, candidate_decoration_methods?: any[] | null }[] | null, colors?: { name?: string | null, hex?: any | null }[] | null, supported_sizes?: string[] | null } | null, success?: boolean | null, message?: string | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "dynamicmockups.api.products.search",
+      "shortPath": "products.search",
+      "description": "Search the print-on-demand catalog by product name to ground a mockup generation.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "query",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ data?: { name?: string | null, uuid?: string | null }[] | null, success?: boolean | null, message?: string | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "dynamicmockups.api.psdFiles.delete",
+      "shortPath": "psdFiles.delete",
+      "description": "Delete a PSD file, optionally removing its related mockups.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ psd_uuid: string, delete_related_mockups?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ data?: any[] | null, success?: boolean | null, message?: string | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "dynamicmockups.api.psdFiles.upload",
+      "shortPath": "psdFiles.upload",
+      "description": "Import a PSD from a URL and optionally create a reusable template in the account.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ psd_file_url: string, psd_name?: string, psd_category_id?: number, mockup_template?: { create_after_upload?: boolean, collections?: string[], catalog_uuid?: string } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ data?: { uuid?: string | null, name?: string | null } | null, success?: boolean | null, message?: string | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "dynamicmockups.api.renders.create",
+      "shortPath": "renders.create",
+      "description": "Render a template with design assets and return the export URL. A successful render consumes credits.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ mockup_uuid: string, export_label?: string, export_options?: { image_format?: jpg | png | webp, image_size?: number, mode?: view | download }, smart_objects: { uuid?: string, asset?: { url?: string, fit?: stretch | contain | cover, size?: { width?: number, height?: number }, position?: { top?: number, left?: number }, rotate?: number }, pattern?: { enabled?: boolean, scale_percent?: number }, color?: string, blending_mode?: NORMAL | DISSOLVE | DARKEN | MULTIPLY | COLOR_BURN | LINEAR_BURN | DARKER_COLOR | LIGHTEN | SCREEN | COLOR_DODGE | LINEAR_DODGE | LIGHTER_COLOR | OVERLAY | SOFT_LIGHT | HARD_LIGHT | VIVID_LIGHT | LINEAR_LIGHT | PIN_LIGHT | HARD_MIX | DIFFERENCE | EXCLUSION | SUBTRACT | DIVIDE | HUE | SATURATION | COLOR | LUMINOSITY, adjustment_layers?: { brightness?: number, contrast?: number, opacity?: number, saturation?: number, vibrance?: number, blur?: number }, print_area_preset_uuid?: string, decoration_method?: { method: universal | screen_print | dtg | dtf | uv_print | laser_engrave_surface | laser_engrave_deep | deboss, options?: { material?: metal | leather | wood, desaturation?: number, burn_darkness?: number, wall_width?: number, groove_darkness?: number, depth?: number, shadow_falloff?: number, shadow_darkness?: number, highlight_brightness?: number, center_darkening?: number } } }[], text_layers?: { uuid?: string, text?: string, font_family?: string, font_size?: number, font_color?: string }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ data?: { export_label?: string | null, export_path?: string | null } | null, success?: boolean | null, message?: string | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "dynamicmockups.api.renders.createBatch",
+      "shortPath": "renders.createBatch",
+      "description": "Render several templates in one request. Successful images consume credits individually. The response includes successes and failures.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ export_options?: { image_format?: jpg | png | webp, image_size?: number, mode?: view | download }, renders: { export_label?: string, mockup_uuid: string, smart_objects: { uuid?: string, asset?: { url?: string, fit?: stretch | contain | cover, size?: { width?: number, height?: number }, position?: { top?: number, left?: number }, rotate?: number }, pattern?: { enabled?: boolean, scale_percent?: number }, color?: string, blending_mode?: NORMAL | DISSOLVE | DARKEN | MULTIPLY | COLOR_BURN | LINEAR_BURN | DARKER_COLOR | LIGHTEN | SCREEN | COLOR_DODGE | LINEAR_DODGE | LIGHTER_COLOR | OVERLAY | SOFT_LIGHT | HARD_LIGHT | VIVID_LIGHT | LINEAR_LIGHT | PIN_LIGHT | HARD_MIX | DIFFERENCE | EXCLUSION | SUBTRACT | DIVIDE | HUE | SATURATION | COLOR | LUMINOSITY, adjustment_layers?: { brightness?: number, contrast?: number, opacity?: number, saturation?: number, vibrance?: number, blur?: number }, print_area_preset_uuid?: string, decoration_method?: { method: universal | screen_print | dtg | dtf | uv_print | laser_engrave_surface | laser_engrave_deep | deboss, options?: { material?: metal | leather | wood, desaturation?: number, burn_darkness?: number, wall_width?: number, groove_darkness?: number, depth?: number, shadow_falloff?: number, shadow_darkness?: number, highlight_brightness?: number, center_darkening?: number } } }[], text_layers?: { uuid?: string, text?: string, font_family?: string, font_size?: number, font_color?: string }[] }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ data?: { total_renders?: number | null, successful_renders?: number | null, failed_renders?: number | null, renders?: { status?: string | null, export_path?: string | null, export_label?: string | null, mockup_uuid?: string | null }[] | null } | null, success?: boolean | null, message?: string | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "dynamicmockups.api.renders.createForCollection",
+      "shortPath": "renders.createForCollection",
+      "description": "Render all mockups linked to a collection using its artwork and color mappings. Credits depend on the number of outputs.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ collection_uuid: string, artworks?: Record<string, string>, colors?: Record<string, string>, export_label?: string, export_options?: { image_format?: webp | jpg | png, image_size?: number, mode?: view | download } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ success?: boolean | null, message?: string | null, data?: { export_label?: string | null, exports?: { url?: string | null, label?: string | null }[] | null } | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "dynamicmockups.api.renders.createPrintFiles",
+      "shortPath": "renders.createPrintFiles",
+      "description": "Export print-resolution files for the mockup smart objects. Each exported file consumes two credits.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ mockup_uuid: string, export_label?: string, export_options?: { image_format?: jpg | png | webp, image_size?: number, mode?: view | download, image_dpi?: number }, smart_objects: { uuid?: string, asset?: { url?: string, fit?: stretch | contain | cover, size?: { width?: number, height?: number }, position?: { top?: number, left?: number }, rotate?: number }, pattern?: { enabled?: boolean, scale_percent?: number }, color?: string, blending_mode?: NORMAL | DISSOLVE | DARKEN | MULTIPLY | COLOR_BURN | LINEAR_BURN | DARKER_COLOR | LIGHTEN | SCREEN | COLOR_DODGE | LINEAR_DODGE | LIGHTER_COLOR | OVERLAY | SOFT_LIGHT | HARD_LIGHT | VIVID_LIGHT | LINEAR_LIGHT | PIN_LIGHT | HARD_MIX | DIFFERENCE | EXCLUSION | SUBTRACT | DIVIDE | HUE | SATURATION | COLOR | LUMINOSITY, adjustment_layers?: { brightness?: number, contrast?: number, opacity?: number, saturation?: number, vibrance?: number, blur?: number }, print_area_preset_uuid?: string }[], text_layers?: { uuid?: string, text?: string, font_family?: string, font_size?: number, font_color?: string }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ data?: { export_label?: string | null | null, print_files?: { export_path?: string | null, smart_object_uuid?: string | null, smart_object_name?: string | null }[] | null } | null, success?: boolean | null, message?: string | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "dynamicmockups.api.styles.list",
+      "shortPath": "styles.list",
+      "description": "List MockAnything visual styles and optionally filter by the generation model.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "model",
+            "optional": true,
+            "type": "nano_banana_2 | nano_banana_3 | nano_banana_lite | seedream_4_0 | seedream_4_5 | gpt_image_2"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ data?: { id?: string | null, description?: string | null, available_with?: string[] | null }[] | null, success?: boolean | null, message?: string | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}
