@@ -21,6 +21,7 @@ export const BaseProviders = [
 	'accuweather',
 	'activecampaign',
 	'adafruitio',
+	'adobepdfservices',
 	'adobesign',
 	'adtraction',
 	'activetrail',
@@ -1312,6 +1313,7 @@ export const ProviderDisplayNames = {
 	accuweather: 'AccuWeather',
 	activecampaign: 'ActiveCampaign',
 	adafruitio: 'Adafruit IO',
+	adobepdfservices: 'Adobe PDF Services',
 	adobesign: 'Adobe Acrobat Sign',
 	adtraction: 'Adtraction',
 	activetrail: 'Active Trail',
@@ -2610,6 +2612,7 @@ export type AllProviders =
 	| 'accuweather'
 	| 'activecampaign'
 	| 'adafruitio'
+	| 'adobepdfservices'
 	| 'adobesign'
 	| 'adtraction'
 	| 'activetrail'
