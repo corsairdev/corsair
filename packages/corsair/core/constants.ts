@@ -827,6 +827,7 @@ export const BaseProviders = [
 	'microsoftpurview',
 	'microsoftsentinel',
 	'microsofttodo',
+	'millionphones',
 	'millionverifier',
 	'mindbody',
 	'minerstat',
@@ -2238,6 +2239,7 @@ export const ProviderDisplayNames = {
 	microsoftpurview: 'Microsoft Purview',
 	microsoftsentinel: 'Microsoft Sentinel',
 	microsofttodo: 'Microsoft To Do',
+	millionphones: 'MillionPhones',
 	millionverifier: 'MillionVerifier',
 	mindbody: 'Mindbody',
 	minerstat: 'Minerstat',
@@ -3656,6 +3658,7 @@ export type AllProviders =
 	| 'microsoftpurview'
 	| 'microsoftsentinel'
 	| 'microsofttodo'
+	| 'millionphones'
 	| 'millionverifier'
 	| 'mindbody'
 	| 'minerstat'
