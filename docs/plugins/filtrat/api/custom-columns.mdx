@@ -1,0 +1,208 @@
+---
+title: "Filtrat API: Custom Columns"
+sidebarTitle: "Custom Columns"
+description: "Filtrat API reference for Custom Columns: 5 `filtrat.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Filtrat API reference](/plugins/filtrat/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`customColumns.create`
+
+A question answered for each lead or company, with its answer type. Rate limit: 30 requests a minute.
+
+**Risk:** `write`
+
+```ts
+await corsair.filtrat.api.customColumns.create({ name: 'Uses a CRM', question: 'Does the company mention a CRM in its profile?', answer_type: 'boolean' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+| `name` | `string` | Yes | Column name, up to 100 characters. |
+| `question` | `string` | Yes | The question to answer for each row, 5 to 2,000 characters. |
+| `answer_type` | `boolean \| integer \| text \| enum` | Yes | `boolean`, `integer`, `text` or `enum`. |
+| `allowed_values` | `string[] \| null` | No | The answers to choose from; required when `answer_type` is `enum`. |
+| `scope` | `company \| lead` | No | `company` (default: the question is about the company) or `lead` (about the person). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | AI column ID. Use `custom:<id>` as the column `key` to fill it in an enrichment run. |
+| `name` | `string \| null` | No | The column's name. |
+| `key` | `string \| null` | No | Short name made from the column's name when it was created; unique among your AI columns. |
+| `question` | `string \| null` | No | The question answered for each row. |
+| `answer_type` | `string \| null` | No | `boolean`, `integer`, `text` or `enum`. |
+| `allowed_values` | `string[] \| null \| null` | No | The answers to choose from when `answer_type` is `enum`; null otherwise. |
+| `scope` | `string \| null` | No | `company` (the question is about the company) or `lead` (about the person). |
+| `prompt_version` | `number \| null` | No | Goes up by one each time `question`, `answer_type` or `allowed_values` changes; answers found for an older version are not reused. |
+| `created_at` | `string \| null` | No | When the column was created (ISO 8601, UTC). |
+| `updated_at` | `string \| null` | No | When the column last changed (ISO 8601, UTC). |
+
+
+
+---
+
+## delete
+
+`customColumns.delete`
+
+Rate limit: 30 requests a minute.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.filtrat.api.customColumns.delete({ column_id: 'b191d531-3a6e-59d6-80e5-c8d0798a4823' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `column_id` | `string` | Yes | AI column ID. |
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+
+
+
+**Output:** `any`
+
+
+---
+
+## get
+
+`customColumns.get`
+
+Rate limit: 30 requests a minute.
+
+**Risk:** `read`
+
+```ts
+await corsair.filtrat.api.customColumns.get({ column_id: 'b191d531-3a6e-59d6-80e5-c8d0798a4823' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `column_id` | `string` | Yes | AI column ID. |
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | AI column ID. Use `custom:<id>` as the column `key` to fill it in an enrichment run. |
+| `name` | `string \| null` | No | The column's name. |
+| `key` | `string \| null` | No | Short name made from the column's name when it was created; unique among your AI columns. |
+| `question` | `string \| null` | No | The question answered for each row. |
+| `answer_type` | `string \| null` | No | `boolean`, `integer`, `text` or `enum`. |
+| `allowed_values` | `string[] \| null \| null` | No | The answers to choose from when `answer_type` is `enum`; null otherwise. |
+| `scope` | `string \| null` | No | `company` (the question is about the company) or `lead` (about the person). |
+| `prompt_version` | `number \| null` | No | Goes up by one each time `question`, `answer_type` or `allowed_values` changes; answers found for an older version are not reused. |
+| `created_at` | `string \| null` | No | When the column was created (ISO 8601, UTC). |
+| `updated_at` | `string \| null` | No | When the column last changed (ISO 8601, UTC). |
+
+
+
+---
+
+## list
+
+`customColumns.list`
+
+Your AI column definitions. Rate limit: 30 requests a minute.
+
+**Risk:** `read`
+
+```ts
+await corsair.filtrat.api.customColumns.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  key?: string | null,
+  question?: string | null,
+  answer_type?: string | null,
+  allowed_values?: string[] | null | null,
+  scope?: string | null,
+  prompt_version?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## replace
+
+`customColumns.replace`
+
+Rate limit: 30 requests a minute.
+
+**Risk:** `write`
+
+```ts
+await corsair.filtrat.api.customColumns.replace({ column_id: 'b191d531-3a6e-59d6-80e5-c8d0798a4823' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `column_id` | `string` | Yes | AI column ID. |
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+| `name` | `string \| null` | No | New column name. |
+| `question` | `string \| null` | No | New question, 5 to 2,000 characters. |
+| `answer_type` | `boolean \| integer \| text \| enum \| null` | No | `boolean`, `integer`, `text` or `enum`. |
+| `allowed_values` | `string[] \| null` | No | New answers to choose from, for `enum` columns. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | AI column ID. Use `custom:<id>` as the column `key` to fill it in an enrichment run. |
+| `name` | `string \| null` | No | The column's name. |
+| `key` | `string \| null` | No | Short name made from the column's name when it was created; unique among your AI columns. |
+| `question` | `string \| null` | No | The question answered for each row. |
+| `answer_type` | `string \| null` | No | `boolean`, `integer`, `text` or `enum`. |
+| `allowed_values` | `string[] \| null \| null` | No | The answers to choose from when `answer_type` is `enum`; null otherwise. |
+| `scope` | `string \| null` | No | `company` (the question is about the company) or `lead` (about the person). |
+| `prompt_version` | `number \| null` | No | Goes up by one each time `question`, `answer_type` or `allowed_values` changes; answers found for an older version are not reused. |
+| `created_at` | `string \| null` | No | When the column was created (ISO 8601, UTC). |
+| `updated_at` | `string \| null` | No | When the column last changed (ISO 8601, UTC). |
+
+
+
+---

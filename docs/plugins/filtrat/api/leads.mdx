@@ -1,0 +1,162 @@
+---
+title: "Filtrat API: Leads"
+sidebarTitle: "Leads"
+description: "Filtrat API reference for Leads: 2 `filtrat.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Filtrat API reference](/plugins/filtrat/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## listAlsoIn
+
+`leads.listAlsoIn`
+
+Your other lead lists with the same person, each with how they came into it (`origins`).
+
+**Risk:** `read`
+
+```ts
+await corsair.filtrat.api.leads.listAlsoIn({ lead_id: '2b4ba5dd-6cee-588a-bfd3-29652dc95ffc' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lead_id` | `string` | Yes | The lead's ID. |
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## update
+
+`leads.update`
+
+Sets or clears a lead's email and its status.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.filtrat.api.leads.update({ lead_id: '2b4ba5dd-6cee-588a-bfd3-29652dc95ffc' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lead_id` | `string` | Yes | The lead's ID. |
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+| `found_email` | `string \| null` | No | The lead's email address. It's saved with status `found` and no verification claims; to check it, use `POST /verify/email`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The lead's ID. |
+| `first_name` | `string \| null` | No | The person's first name. |
+| `last_name` | `string \| null` | No | The person's last name. |
+| `title` | `string \| null` | No | The person's job title. |
+| `company` | `string \| null` | No | The person's current company name. |
+| `company_domain` | `string \| null \| null` | No | The company's email domain (e.g. `acme.com`); null when none was found. |
+| `company_url` | `string \| null` | No | The company's LinkedIn or Sales Navigator page URL; empty when unknown. |
+| `company_website` | `string \| null` | No | The company's website URL; empty when unknown. |
+| `company_employee_count_range` | `string \| null` | No | The company's size, e.g. `51-200`; empty when unknown. |
+| `company_headquarters` | `string \| null` | No | Where the company is headquartered; empty when unknown. |
+| `company_industry` | `string \| null` | No | The company's industry; empty when unknown. |
+| `linkedin_url` | `string \| null` | No | The person's LinkedIn profile URL; empty when unknown. |
+| `sales_nav_url` | `string \| null` | No | The person's Sales Navigator profile URL; empty when unknown. |
+| `location` | `string \| null` | No | Where the person is based; empty when unknown. |
+| `avatar_url` | `string \| null` | No | URL of the person's profile photo; empty when there is none. |
+| `found_email` | `string \| null \| null` | No | The person's work email; null when none was found yet. |
+| `email_status` | `string \| null` | No | The lead's email status: `pending` (not searched yet), `queued` / `processing` (being searched), `found`, `not_found`, `skipped_no_domain` (no company domain to search), or `skipped` / `skipped_credit` (not searched, e.g. out of credits). |
+| `email_confidence` | `number \| null` | No | Confidence in `found_email`, 0 to 100; 0 when no email was found. |
+| `email_pattern_used` | `string \| null \| null` | No | The naming pattern of the found address (e.g. `first.last`); null when nothing was found or the pattern isn't known. |
+| `mx_provider` | `string \| null` | No | The company domain's mail provider (e.g. `Google Workspace`, `Microsoft 365`); empty when unknown. |
+| `is_catchall` | `boolean \| null` | No | Whether the email's domain is catch-all (accepts mail for any address). |
+| `catchall_unverified` | `boolean \| null` | No | True when the email was found on a catch-all domain without resolving it: the most likely address, not verified. |
+| `deliverability_index` | `string \| null` | No | How likely mail to the address is delivered: `high`, `moderate`, `low` or `very_low`; empty when not checked. |
+| `email_risk` | `string \| null \| null` | No | Why the found email may bounce, e.g. an address at a former employer; null when no risk was seen. |
+| `given_email` | `string \| null \| null` | No | The email an imported file or API call gave for this person (kept even when it was replaced). |
+| `given_email_status` | `string \| null \| null` | No | What checking `given_email` said: `pending`, `verified`, `catchall`, `unknown`, `risky` (all kept), `invalid` or `changed_jobs` (a new email was found), `personal` (a work email was found). |
+| `excluded_list_id` | `string \| null \| null` | No | The exclusion list this lead's company or email is on; such leads are kept but skipped by email finding, scoring and exports. Null when not excluded. |
+| `signal` | `object \| null` | No | The person's latest post flagged by one of your monitors (`monitor_name`, `post_url`, `text`, `reason`, `detected_at`); null when none. |
+| `origins` | `object[] \| null` | No | Every way the lead reached this list, newest first (see the endpoint description). |
+| `recently_hired` | `boolean \| null` | No | Whether the person started their current role recently. |
+| `shared_connections_count` | `number \| null` | No | How many connections the person shares with you. |
+| `company_founded` | `string \| null` | No | The year the company was founded; empty when unknown. |
+| `company_specialties` | `string \| null` | No | The company's specialties as listed on LinkedIn; empty when unknown. |
+| `company_description` | `string \| null` | No | A short description of the company; empty when unknown. |
+| `source` | `string \| null` | No | Where the lead came from, e.g. `sales_navigator` (a search), `post_engagement`, `event_engagement`, `post_watcher`, `event_watcher` or `monitor_capture`, or the label set when it was added. |
+| `is_open_profile` | `boolean \| null \| null` | No | Whether the person has an Open Profile (can be messaged without connecting); null when unknown. |
+| `network_distance` | `string \| null \| null` | No | Connection degree from the account that found them, e.g. `1st`, `2nd` or `3rd+`; null when unknown. |
+| `headline` | `string \| null` | No | The person's LinkedIn headline; empty when unknown. |
+| `is_premium` | `boolean \| null \| null` | No | Whether the person has LinkedIn Premium; null when unknown. |
+| `follower_count` | `number \| null \| null` | No | The person's LinkedIn follower count; null when unknown. |
+| `connections_count` | `number \| null \| null` | No | The person's LinkedIn connection count; null when unknown. |
+| `work_experience` | `object[] \| null` | No | The person's positions, newest first, each with `company`, `company_url`, `title`, `location`, `description`, `start`, `end` and `is_current`; null when unknown. |
+| `icp_scores` | `object \| null` | No | ICP scores by ICP ID. Each has `verdict` (`fit`, `partial`, `no_fit` or `disqualified`), `score` (0 to 100), `reason` and the criteria met or failed. Empty when not scored. |
+| `outreach_first_line` | `string \| null \| null` | No | The AI-written opener (the first of `outreach_options`); null when none was written. |
+| `outreach_angle` | `string \| null \| null` | No | The insight the first opener is built on; null when none was written. |
+| `outreach_pain_signal` | `string \| null \| null` | No | How the first opener connects to the person's likely pain; null when none was written. |
+| `outreach_classification` | `string \| null \| null` | No | How the person was read when the opener was written: `buyer`, `partner`, `influencer` or `skip`; null when none was written. |
+| `outreach_classification_reason` | `string \| null \| null` | No | Why the person got that `outreach_classification`; null when none was written. |
+| `outreach_options` | `object[] \| null` | No | The AI-written openers (up to 3), each with `full_message`, `first_line`, `pitch`, `cta`, `insight` and the reasoning behind it; null when none were written. |
+| `outreach_generated_at` | `string \| null \| null` | No | When the openers were written (ISO 8601, UTC); null when none were. |
+| `outreach_persona_id` | `string \| null \| null` | No | The persona the openers were written for; null when none were written. |
+| `outreach_persona_name` | `string \| null \| null` | No | The name of that persona; null when none were written. |
+| `outreach_status` | `string \| null \| null` | No | `generating` while openers are being written; null otherwise. |
+| `created_at` | `string \| null` | No | When the lead was added to the list (ISO 8601, UTC). |
+
+<AccordionGroup>
+<Accordion title="signal full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="origins full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="work_experience full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="icp_scores full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="outreach_options full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
