@@ -112,7 +112,9 @@ export async function requestJustcall(ctx: JustcallContext, request: Request) {
 				bodyUnavailable: true,
 			};
 		}
-		throw new Error('JustCall response body could not be read.');
+		if (response.ok)
+			throw new Error('JustCall response body could not be read.');
+		raw = '';
 	}
 	let data: unknown;
 	if (raw.trim()) {
