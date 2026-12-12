@@ -98,10 +98,11 @@ it('serializes two workplace choices in one comma-separated query parameter', as
 		.mockResolvedValueOnce(response({ elements: [] }));
 	await createHarvestapiOperation('jobs.searchSemantic')(ctx, {
 		search: 'Growth Analyst',
+		location: 'United States',
 		workplaceType: ['office', 'remote'],
 	});
 	expect(fetch.mock.calls[0]?.[0]).toBe(
-		'https://api.harvestapi.io/linkedin/job-search-v2?search=Growth+Analyst&workplaceType=office%2Cremote',
+		'https://api.harvestapi.io/linkedin/job-search-v2?search=Growth+Analyst&location=United+States&workplaceType=office%2Cremote',
 	);
 });
 
@@ -223,4 +224,72 @@ it('uses a stored key ahead of the default-tenant option', async () => {
 	} finally {
 		db.cleanup();
 	}
+});
+
+it('requires a semantic search location and refuses easyApply false', async () => {
+	const semantic = createHarvestapiOperation('jobs.searchSemantic');
+	await expect(semantic(ctx, { search: 'Growth Analyst' })).rejects.toThrow(
+		/location.*geoId/,
+	);
+	await expect(
+		semantic(ctx, {
+			search: 'Growth Analyst',
+			location: 'United States',
+			easyApply: false,
+		} as never),
+	).rejects.toThrow('easyApply');
+	await expect(
+		semantic(ctx, { search: 'Growth Analyst', geoId: '92000000' }),
+	).rejects.toThrow('geoId');
+});
+
+it('handles unreadable error bodies and retains status and retry metadata', async () => {
+	const broken = new Response(
+		new ReadableStream({
+			start(controller) {
+				controller.error(new Error('Broken body'));
+			},
+		}),
+		{ status: 503, headers: { 'Retry-After': '10' } },
+	);
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(broken);
+	await expect(
+		createHarvestapiOperation('companies.get')(ctx, { query: 'google' }),
+	).rejects.toMatchObject({ status: 503, retryAfter: 10_000 });
+});
+
+it('retains the provider reason for short names and malformed UTF-16 inputs', async () => {
+	const fetch = jest.spyOn(globalThis, 'fetch');
+	fetch.mockResolvedValueOnce(
+		response({ error: 400, message: 'Invalid search Li' }, 400),
+	);
+	const malformed = 'ab' + String.fromCharCode(0xd800);
+	fetch.mockResolvedValueOnce(
+		response({ error: 400, message: 'Invalid input ab%EF%BF%BD' }, 400),
+	);
+	const search = createHarvestapiOperation('profiles.search');
+	await expect(search(ctx, { search: 'Li' })).rejects.toMatchObject({
+		status: 400,
+		message: expect.stringContaining('Invalid search [REDACTED]'),
+	});
+	await expect(search(ctx, { search: malformed })).rejects.toMatchObject({
+		status: 400,
+		message: expect.stringContaining('Invalid input [REDACTED]'),
+	});
+});
+
+it('retains a bounded diagnostic when nested errors exceed its budget', async () => {
+	let detail: unknown = { message: 'Bottom secret reason' };
+	for (let depth = 0; depth < 40; depth++) detail = { errors: [detail] };
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			response({ error: 400, message: 'Invalid query', errors: [detail] }, 400),
+		);
+	await expect(
+		createHarvestapiOperation('companies.get')(ctx, { query: 'google' }),
+	).rejects.toMatchObject({
+		status: 400,
+		message: 'HarvestAPI HTTP 400: 400: Invalid query',
+	});
 });

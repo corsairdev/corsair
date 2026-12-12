@@ -85,6 +85,7 @@ export function collectEcho(
 			secret ||
 			text.length >= 3 ||
 			PERSON_NAME.test(normalized(name)) ||
+			(name === 'search' && text.length >= 2) ||
 			/ids?$/i.test(name)
 		) {
 			echoes.push({ text, exact: !secret });
@@ -119,7 +120,10 @@ export function scrubText(message: string, echoes: readonly Echo[]) {
 		if (!text || (exact && !HAS_TEXT.test(text))) continue;
 		const spellings = new Set([
 			text,
-			encodeURIComponent(text),
+			new URLSearchParams({ v: text })
+				.toString()
+				.slice(2)
+				.replaceAll('+', '%20'),
 			new URLSearchParams({ v: text }).toString().slice(2),
 		]);
 		for (const spelling of spellings) {

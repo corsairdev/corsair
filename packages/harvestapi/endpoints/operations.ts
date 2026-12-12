@@ -75,7 +75,9 @@ export function createHarvestapiOperation<Id extends HarvestapiOperationId>(
 				? 90_000
 				: 30_000;
 		const response = await send(url, headers, timeout);
-		const raw = await readBody(response);
+		const raw = response.ok
+			? await readBody(response)
+			: await readBody(response).catch(() => undefined);
 		if (!response.ok)
 			throw providerError('GET', operation.path, response, raw, echoes);
 		if (raw === undefined)

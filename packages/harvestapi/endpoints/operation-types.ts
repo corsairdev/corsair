@@ -1892,7 +1892,7 @@ export type HarvestapiOperationInputs = {
 		/** Set to 'true' to get jobs with under 10 applicants only */
 		under10Applicants?: boolean;
 		/** Set to 'true' to get Easy Apply jobs only. There is no filter for jobs without Easy Apply: 'false' is answered with status 400 */
-		easyApply?: boolean;
+		easyApply?: true;
 		/** Page number from 1 to 40, 25 jobs a page. A page with fewer than 25 jobs is the last; `pagination.hasNextPage` says whether there are more */
 		page?: number;
 		/** A string of your choice (e.g. a UUID), the same for every page of one search: its pages then continue one LinkedIn results list and neither repeat nor skip jobs. Without it each page is searched anew, and later pages can repeat jobs of earlier ones. See… */
@@ -2238,7 +2238,16 @@ export type HarvestapiOperationOutputs = {
 	};
 	'jobs.searchSemantic': {
 		elements?: Array<HarvestapiJobShortV2> | null;
-		pagination?: HarvestapiPagination | null;
+		pagination?: {
+			totalPages?: number | null;
+			totalElements?: number | null;
+			pageNumber?: number | null;
+			previousElements?: number | null;
+			pageSize?: number | null;
+			paginationToken?: string | null;
+			/** Whether another page exists when totals are unavailable. */
+			hasNextPage?: boolean | null;
+		} | null;
 		status?: number | null;
 		error?: string | null;
 	};

@@ -54,9 +54,17 @@ function string(value: unknown) {
 		: undefined;
 }
 
-function diagnostics(value: unknown, echoes: readonly Echo[]): string[] {
+function diagnostics(
+	value: unknown,
+	echoes: readonly Echo[],
+	depth = 0,
+	budget = { remaining: 20 },
+): string[] {
+	if (depth > 5 || budget.remaining-- <= 0) return [];
 	if (Array.isArray(value))
-		return value.slice(0, 5).flatMap((entry) => diagnostics(entry, echoes));
+		return value
+			.slice(0, 5)
+			.flatMap((entry) => diagnostics(entry, echoes, depth + 1, budget));
 	const info = asRecord(value);
 	const message =
 		string(
@@ -95,11 +103,13 @@ function diagnostics(value: unknown, echoes: readonly Echo[]): string[] {
 	return [
 		...(text ? [scrubText(text, echoes)] : []),
 		...(Array.isArray(nested)
-			? nested.slice(0, 5).flatMap((entry) => diagnostics(entry, echoes))
+			? nested
+					.slice(0, 5)
+					.flatMap((entry) => diagnostics(entry, echoes, depth + 1, budget))
 			: Object.entries(asRecord(nested))
 					.slice(0, 5)
 					.flatMap(([name, entry]) =>
-						diagnostics(entry, echoes).map(
+						diagnostics(entry, echoes, depth + 1, budget).map(
 							(reason) => `${scrubText(name, echoes)}: ${reason}`,
 						),
 					)),
@@ -113,7 +123,9 @@ export function providerError(
 	body: unknown,
 	echoes: readonly Echo[],
 ) {
-	const reasons = diagnostics(body, echoes);
+	const reasons = diagnostics(body, echoes).map((reason) =>
+		reason.slice(0, 600),
+	);
 	const detail = reasons.join(' | ').slice(0, 600);
 	return new ApiError(
 		{ method, url: route },

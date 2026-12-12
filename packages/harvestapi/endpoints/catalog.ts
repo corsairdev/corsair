@@ -121,7 +121,7 @@ export const harvestapiEndpointMeta = {
 	'accounts.getInsights': {
 		riskLevel: 'destructive',
 		description:
-			'Get in-depth insights about a LinkedIn company: company profile and revenue, AI-generated summaries (business model, strategic priorities, challenges, competitors), key people, headcount and hiring charts, job openings, suggested people to reach out to, and the latest alerts. This request can return multiple results and needs approval.',
+			'Get in-depth insights about a LinkedIn company: company profile and revenue, AI-generated summaries (business model, strategic priorities, challenges, competitors), key people, headcount and hiring charts, job openings, suggested people to reach out to, and the latest alerts. Marked destructive for approval in clients that enforce operation permissions.',
 	},
 	'accounts.getSearchCapacity': {
 		riskLevel: 'read',
@@ -136,7 +136,7 @@ export const harvestapiEndpointMeta = {
 	'accounts.search': {
 		riskLevel: 'destructive',
 		description:
-			'Search LinkedIn companies by advanced filters (headcount and its growth, revenue, department headcount, hiring, recent activities, Fortune lists) with inclusion and exclusion criteria. This request can return multiple results and needs approval.',
+			'Search LinkedIn companies by advanced filters (headcount and its growth, revenue, department headcount, hiring, recent activities, Fortune lists) with inclusion and exclusion criteria. Marked destructive for approval in clients that enforce operation permissions.',
 	},
 	'ads.get': {
 		riskLevel: 'read',
@@ -146,17 +146,17 @@ export const harvestapiEndpointMeta = {
 	'ads.search': {
 		riskLevel: 'destructive',
 		description:
-			'Retrieve a list of LinkedIn Ads matching the specified search criteria. This request can return multiple results and needs approval.',
+			'Retrieve a list of LinkedIn Ads matching the specified search criteria. Marked destructive for approval in clients that enforce operation permissions.',
 	},
 	'comments.listReactions': {
 		riskLevel: 'destructive',
 		description:
-			'Get reactions of LinkedIn post comment by comment URL. This request can return multiple results and needs approval.',
+			'Get reactions of LinkedIn post comment by comment URL. Marked destructive for approval in clients that enforce operation permissions.',
 	},
 	'comments.listReplies': {
 		riskLevel: 'destructive',
 		description:
-			'Get replies of LinkedIn post comment by comment URL. This request can return multiple results and needs approval.',
+			'Get replies of LinkedIn post comment by comment URL. Marked destructive for approval in clients that enforce operation permissions.',
 	},
 	'companies.get': {
 		riskLevel: 'read',
@@ -170,12 +170,12 @@ export const harvestapiEndpointMeta = {
 	'companies.listPosts': {
 		riskLevel: 'destructive',
 		description:
-			'Get LinkedIn company posts by company URL, ID, or universal name. This request can return multiple results and needs approval.',
+			'Get LinkedIn company posts by company URL, ID, or universal name. Marked destructive for approval in clients that enforce operation permissions.',
 	},
 	'companies.search': {
 		riskLevel: 'destructive',
 		description:
-			'Retrieve a list of LinkedIn companies matching the specified search criteria. This request can return multiple results and needs approval.',
+			'Retrieve a list of LinkedIn companies matching the specified search criteria. Marked destructive for approval in clients that enforce operation permissions.',
 	},
 	'events.get': {
 		riskLevel: 'read',
@@ -185,7 +185,7 @@ export const harvestapiEndpointMeta = {
 	'events.search': {
 		riskLevel: 'destructive',
 		description:
-			'Search LinkedIn events by keywords. Each page holds 50 events, sometimes a few more. LinkedIn lets a search be paged only so far: `pagination.totalElements` may count more events than the pages reach, and a page past the last event comes back empty. This request can return multiple results and needs approval.',
+			'Search LinkedIn events by keywords. Each page holds 50 events, sometimes a few more. LinkedIn lets a search be paged only so far: `pagination.totalElements` may count more events than the pages reach, and a page past the last event comes back empty. Marked destructive for approval in clients that enforce operation permissions.',
 	},
 	'groups.get': {
 		riskLevel: 'read',
@@ -194,7 +194,7 @@ export const harvestapiEndpointMeta = {
 	'groups.search': {
 		riskLevel: 'destructive',
 		description:
-			'Retrieve a list of LinkedIn Groups matching the specified search criteria. This request can return multiple results and needs approval.',
+			'Retrieve a list of LinkedIn Groups matching the specified search criteria. Marked destructive for approval in clients that enforce operation permissions.',
 	},
 	'jobs.get': {
 		riskLevel: 'read',
@@ -203,17 +203,17 @@ export const harvestapiEndpointMeta = {
 	'jobs.search': {
 		riskLevel: 'destructive',
 		description:
-			'Search jobs by title, company, location and filters. Use jobs.searchSemantic for consistent filtering across semantic search results. This request can return multiple results and needs approval.',
+			'Search jobs by title, company, location and filters. Use jobs.searchSemantic for consistent filtering across semantic search results. Marked destructive for approval in clients that enforce operation permissions.',
 	},
 	'jobs.searchSemantic': {
 		riskLevel: 'destructive',
 		description:
-			'Search jobs by meaning and apply workplace, employment, experience and date filters to every result. Reuse the sessionId when paging. This request can return multiple results and needs approval.',
+			'Search jobs by meaning and apply workplace, employment, experience and date filters to every result. Reuse the sessionId when paging and check pagination.hasNextPage for more results. Marked destructive for approval in clients that enforce operation permissions.',
 	},
 	'leads.search': {
 		riskLevel: 'destructive',
 		description:
-			'Search LinkedIn profile leads by filters with advanced inclusion and exclusion criteria. This request can return multiple results and needs approval.',
+			'Search LinkedIn profile leads by filters with advanced inclusion and exclusion criteria. Marked destructive for approval in clients that enforce operation permissions.',
 	},
 	'locations.search': {
 		riskLevel: 'read',
@@ -226,17 +226,17 @@ export const harvestapiEndpointMeta = {
 	'posts.listComments': {
 		riskLevel: 'destructive',
 		description:
-			'Get comments of LinkedIn post by post URL. This request can return multiple results and needs approval.',
+			'Get comments of LinkedIn post by post URL. Marked destructive for approval in clients that enforce operation permissions.',
 	},
 	'posts.listReactions': {
 		riskLevel: 'destructive',
 		description:
-			'Get reactions of LinkedIn post by post URL. This request can return multiple results and needs approval.',
+			'Get reactions of LinkedIn post by post URL. Marked destructive for approval in clients that enforce operation permissions.',
 	},
 	'posts.search': {
 		riskLevel: 'destructive',
 		description:
-			'Search LinkedIn posts by keywords, author, date range, and more. This request can return multiple results and needs approval.',
+			'Search LinkedIn posts by keywords, author, date range, and more. Marked destructive for approval in clients that enforce operation permissions.',
 	},
 	'profiles.get': {
 		riskLevel: 'read',
@@ -250,27 +250,27 @@ export const harvestapiEndpointMeta = {
 	'profiles.listComments': {
 		riskLevel: 'destructive',
 		description:
-			'Get comments of LinkedIn profile by post URL. This request can return multiple results and needs approval.',
+			'List comments made by the supplied LinkedIn profile. Marked destructive for approval in clients that enforce operation permissions.',
 	},
 	'profiles.listPosts': {
 		riskLevel: 'destructive',
 		description:
-			'Get LinkedIn profile posts by profile URL, ID, or public identifier. This request can return multiple results and needs approval.',
+			'Get LinkedIn profile posts by profile URL, ID, or public identifier. Marked destructive for approval in clients that enforce operation permissions.',
 	},
 	'profiles.listReactions': {
 		riskLevel: 'destructive',
 		description:
-			'Get reactions of LinkedIn profile by profile URL. This request can return multiple results and needs approval.',
+			'Get reactions of LinkedIn profile by profile URL. Marked destructive for approval in clients that enforce operation permissions.',
 	},
 	'profiles.search': {
 		riskLevel: 'destructive',
 		description:
-			'Search LinkedIn profiles by name, company, location, and more. This request can return multiple results and needs approval.',
+			'Search LinkedIn profiles by name, company, location, and more. Marked destructive for approval in clients that enforce operation permissions.',
 	},
 	'services.search': {
 		riskLevel: 'destructive',
 		description:
-			'Search LinkedIn profile services by name keywords and location. This request can return multiple results and needs approval.',
+			'Search LinkedIn profile services by name keywords and location. Marked destructive for approval in clients that enforce operation permissions.',
 	},
 	'suggestions.search': {
 		riskLevel: 'read',

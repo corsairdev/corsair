@@ -95,7 +95,7 @@ await corsair.harvestapi.api.jobs.get({ jobId: '4153069088' });
 
 `jobs.search`
 
-Search jobs by title, company, location and filters. Use jobs.searchSemantic for consistent filtering across semantic search results. This request can return multiple results and needs approval.
+Search jobs by title, company, location and filters. Use jobs.searchSemantic for consistent filtering across semantic search results. Marked destructive for approval in clients that enforce operation permissions.
 
 **Risk:** `destructive`
 
@@ -187,7 +187,7 @@ await corsair.harvestapi.api.jobs.search({
 
 `jobs.searchSemantic`
 
-Search jobs by meaning and apply workplace, employment, experience and date filters to every result. Reuse the sessionId when paging. This request can return multiple results and needs approval.
+Search jobs by meaning and apply workplace, employment, experience and date filters to every result. Reuse the sessionId when paging and check pagination.hasNextPage for more results. Marked destructive for approval in clients that enforce operation permissions.
 
 **Risk:** `destructive`
 
@@ -215,7 +215,7 @@ await corsair.harvestapi.api.jobs.searchSemantic({
 | `experienceLevel` | `(entry \| senior \| manager \| director \| executive)[]` | No | Filter by experience level. One or multiple values comma-separated. Supported values: 'entry', 'senior', 'manager', 'director', 'executive' |
 | `postedLimit` | `24h \| week \| month` | No | Filter jobs by maximum posted date. Supported values: '24h', 'week', 'month' |
 | `under10Applicants` | `boolean` | No | Set to 'true' to get jobs with under 10 applicants only |
-| `easyApply` | `boolean` | No | Set to 'true' to get Easy Apply jobs only. There is no filter for jobs without Easy Apply: 'false' is answered with status 400 |
+| `easyApply` | `true` | No | Set to 'true' to get Easy Apply jobs only. There is no filter for jobs without Easy Apply: 'false' is answered with status 400 |
 | `page` | `number` | No | Page number from 1 to 40, 25 jobs a page. A page with fewer than 25 jobs is the last; `pagination.hasNextPage` says whether there are more |
 | `sessionId` | `string` | No | A string of your choice (e.g. a UUID), the same for every page of one search: its pages then continue one LinkedIn results list and neither repeat nor skip jobs. Without it each page is searched anew, and later pages can repeat jobs of earlier ones. See https://docs.harvestapi.io/linkedin-api-reference/leads/search-leads#session-id for how sessions are processed |
 
@@ -266,7 +266,8 @@ await corsair.harvestapi.api.jobs.searchSemantic({
   pageNumber?: number | null,
   previousElements?: number | null,
   pageSize?: number | null,
-  paginationToken?: string | null
+  paginationToken?: string | null,
+  hasNextPage?: boolean | null
 } | null
 ```
 </Accordion>

@@ -1168,11 +1168,14 @@
           },
           "location": {
             "type": "string",
+            "minLength": 1,
             "description": "Location as text, e.g. 'United States' or 'Berlin'. A location (this or `geoId`) is required: the search does not search worldwide",
             "x-corsair-in": "query"
           },
           "geoId": {
             "type": "string",
+            "pattern": "^(?!92000000$)[0-9]+$",
+            "minLength": 1,
             "description": "Location as LinkedIn Geo ID. Overrides the location query param. Use the /linkedin/geo-id-search endpoint to find the Geo ID. Worldwide (92000000) is not supported",
             "x-corsair-in": "query"
           },
@@ -1238,6 +1241,7 @@
           },
           "easyApply": {
             "type": "boolean",
+            "const": true,
             "description": "Set to 'true' to get Easy Apply jobs only. There is no filter for jobs without Easy Apply: 'false' is answered with status 400",
             "x-corsair-in": "query"
           },
@@ -1254,6 +1258,14 @@
             "x-corsair-in": "query"
           }
         },
+        "anyOf": [
+          {
+            "required": ["location"]
+          },
+          {
+            "required": ["geoId"]
+          }
+        ],
         "additionalProperties": false,
         "required": ["search"]
       },
@@ -1268,7 +1280,36 @@
           },
           "pagination": {
             "type": "object",
-            "$ref": "Pagination"
+            "properties": {
+              "totalPages": {
+                "type": "integer",
+                "format": "int32"
+              },
+              "totalElements": {
+                "type": "integer",
+                "format": "int32"
+              },
+              "pageNumber": {
+                "type": "integer",
+                "format": "int32"
+              },
+              "previousElements": {
+                "type": "integer",
+                "format": "int32"
+              },
+              "pageSize": {
+                "type": "integer",
+                "format": "int32"
+              },
+              "paginationToken": {
+                "type": "string",
+                "format": "nullable"
+              },
+              "hasNextPage": {
+                "type": "boolean",
+                "description": "Whether another page exists when totals are unavailable."
+              }
+            }
           },
           "status": {
             "type": "integer"
