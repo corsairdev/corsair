@@ -158,11 +158,7 @@ export function createSevenshiftsOperation<Id extends SevenshiftsOperationId>(
 		}
 
 		const reply = await makeSevenshiftsRequest(ctx.key, id, request);
-		const bodyText =
-			typeof reply.body === 'string'
-				? reply.body.replaceAll(ctx.key, '[REDACTED]')
-				: reply.body;
-		const result = safeOutput(bodyText, ctx.key);
+		const result = safeOutput(reply.body);
 		if (operation.response === 'empty' && result === undefined)
 			return { success: true } as unknown as SevenshiftsOperationOutputs[Id];
 		const parsed = getSevenshiftsOutputSchema(id).safeParse(result);

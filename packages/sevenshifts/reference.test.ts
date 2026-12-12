@@ -1,5 +1,6 @@
 import { createCorsair } from 'corsair/core';
 import { sevenshifts } from './index';
+import { vendorError } from './privacy';
 
 const key = 'mock-sevenshifts-token';
 
@@ -275,4 +276,37 @@ it('redacts a short echo clipped by the local diagnostic limit', async () => {
 	await expect(
 		api().logBookComments.create({ company_id: 1, log_book_id: 2, message }),
 	).rejects.toThrow('7shifts 400: [REDACTED] | [REDACTED]');
+});
+
+it('keeps an opaque string identifier and strips a credential field', async () => {
+	reply(
+		Response.json({
+			object: 'companies',
+			data: [{ id: 555, opaqueId: key, api_key: key }],
+		}),
+	);
+	await expect(api().companies.list({})).resolves.toEqual({
+		object: 'companies',
+		data: [{ id: 555, opaqueId: key }],
+	});
+});
+
+it('scrubs an 80k response diagnostic without an email marker in under 100ms', () => {
+	const value = 'x'.repeat(16_000);
+	const start = performance.now();
+	const result = vendorError(
+		{ message: 'x'.repeat(80_000) },
+		key,
+		'logBookComments.create',
+		{
+			method: 'POST',
+			path: '/v2/company/{company_id}/log_book_comments',
+			pathParameters: { company_id: '1' },
+			query: {},
+			body: { message: value },
+		},
+		400,
+	);
+	expect(performance.now() - start).toBeLessThan(100);
+	expect(result.message).toBe('[REDACTED]');
 });

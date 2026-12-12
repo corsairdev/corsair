@@ -268,24 +268,20 @@ function secretLink(url: string) {
 	);
 }
 
-export function safeOutput(value: unknown, key: string, depth = 0): unknown {
+export function safeOutput(value: unknown, depth = 0): unknown {
 	if (depth > 64) return REDACTED;
 	if (typeof value === 'string') {
-		const text =
-			key.length >= 16 && /[a-z]/i.test(key)
-				? value.replaceAll(key, REDACTED)
-				: value;
-		return text.replace(SECRET_LINK, (url) =>
+		return value.replace(SECRET_LINK, (url) =>
 			secretLink(url) ? REDACTED : url,
 		);
 	}
 	if (Array.isArray(value))
-		return value.map((entry) => safeOutput(entry, key, depth + 1));
+		return value.map((entry) => safeOutput(entry, depth + 1));
 	const object = objectOf(value);
 	if (!object) return value;
 	return Object.fromEntries(
 		Object.entries(object)
 			.filter(([field]) => !SECRET_FIELD.test(field))
-			.map(([field, entry]) => [field, safeOutput(entry, key, depth + 1)]),
+			.map(([field, entry]) => [field, safeOutput(entry, depth + 1)]),
 	);
 }
