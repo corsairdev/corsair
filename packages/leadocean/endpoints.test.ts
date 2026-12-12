@@ -488,3 +488,14 @@ it('leaves empty sent text and an empty credential unmarked in the provider reas
 		'LeadOcean 400: Check the filter.',
 	);
 });
+
+it('rejects invalid API key header characters before constructing request headers', async () => {
+	const operation = leadoceanOperations[0]!;
+	await expect(
+		endpointFor(operation.id)(
+			{ ...ctx(), key: 'bad\nkey' },
+			docs.apiExamples[operation.id]?.args ?? {},
+		),
+	).rejects.toThrow(/^API key contains invalid header characters$/);
+	expect(calls).toHaveLength(0);
+});

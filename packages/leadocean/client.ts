@@ -133,6 +133,9 @@ export async function makeLeadoceanRequest(
 	if (!ctx.key) {
 		throw new AuthMissingError('leadocean', 'api_key');
 	}
+	if (/[^!-~]/.test(ctx.key)) {
+		throw new Error('API key contains invalid header characters');
+	}
 	const base = LEADOCEAN_API_BASE;
 	const config = configFor(base, ctx.key, options.timeoutMs);
 	const requestOptions: ApiRequestOptions = {
