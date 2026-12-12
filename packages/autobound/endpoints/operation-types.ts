@@ -747,6 +747,8 @@ export type AutoboundBuyerIntentTopicsResponse = {
 
 export type AutoboundCompaniesSearchResponse = {
 	companies?: Array<{
+		/** Company identifier for filtering contact searches. */
+		id?: string | null;
 		domain?: string | null;
 		name?: string | null;
 		linkedin_url?: string | null;
@@ -829,7 +831,16 @@ export type AutoboundCompanyEnrichResponse = {
 	/** Look up by account only. What the account key is: the lowercase Twitter handle, the YouTube channel ID or the Glassdoor employer ID. Absent on a company lookup. */
 	match_basis?: string | null;
 	company_id?: string | null;
-	ticker?: string | null;
+	ticker?:
+		| string
+		| {
+				symbol?: string | null;
+				exchange?: string | null;
+				status?: string | null;
+				alias_of?: string | null;
+				acquired_by?: string | null;
+		  }
+		| null;
 	profile_only?: boolean | null;
 	/** Each signal omits `company` when it is the top-level `company` (2.8.0); a signal about another company keeps its own. On a look up by account, each signal keeps its own `company` (`null` when the signal has no company) and has `source_account`. */
 	signals?: Array<AutoboundSignalResult> | null;
@@ -1612,6 +1623,8 @@ export type AutoboundSignalTypesWithCountsResponse = {
 		association?: string | null;
 		description?: string | null;
 		count?: number | null;
+		/** Newest signal of this type when freshness is requested. */
+		newest_detected_at?: string | null;
 		/** How often this signal type's data is refreshed */
 		refresh_cadence?: string | null;
 		/** Nominal refresh period in hours */

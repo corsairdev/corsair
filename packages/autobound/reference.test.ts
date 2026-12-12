@@ -475,6 +475,33 @@ it('does not retry the daily preview quota', async () => {
 	expect(request).toHaveBeenCalledTimes(1);
 });
 
+it('returns company IDs, ticker details and counted signal freshness', async () => {
+	const ticker = { symbol: 'AAPL', exchange: 'NASDAQ', status: 'active' };
+	const newest = '2026-12-11T00:00:00Z';
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(reply({ companies: [{ id: 'company_example' }] }))
+		.mockResolvedValueOnce(reply({ ticker, signals: [] }))
+		.mockResolvedValueOnce(
+			reply({
+				signal_types: [{ type: 'news', count: 1, newest_detected_at: newest }],
+			}),
+		);
+	const companies = await corsair.autobound.api.companies.search({
+		signal_types: [],
+	});
+	expect(companies.companies?.[0]?.id).toBe('company_example');
+	await expect(
+		corsair.autobound.api.companies.enrich({ ticker: 'AAPL' }),
+	).resolves.toMatchObject({ ticker });
+	await expect(
+		corsair.autobound.api.signals.listTypes({
+			include_counts: 'true',
+			include_freshness: 'true',
+		}),
+	).resolves.toMatchObject({ signal_types: [{ newest_detected_at: newest }] });
+});
+
 it('accepts array and raw string forms on buyer-intent contact results', async () => {
 	const contacts = [
 		{

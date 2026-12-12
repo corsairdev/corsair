@@ -5042,6 +5042,10 @@
                     "description": "The `like` company it is closest to (its website, or its id when it has no website)."
                   }
                 }
+              },
+              "id": {
+                "type": "string",
+                "description": "Company identifier for filtering contact searches."
               }
             }
           }
@@ -5228,8 +5232,38 @@
           "description": "Company identifier for a ticker lookup."
         },
         "ticker": {
-          "type": "string",
-          "description": "Resolved stock ticker when looking up by ticker."
+          "description": "Resolved stock ticker when looking up by ticker.",
+          "nullable": true,
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "symbol": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "exchange": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "status": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "alias_of": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "acquired_by": {
+                  "type": "string",
+                  "nullable": true
+                }
+              }
+            }
+          ]
         },
         "profile_only": {
           "type": "boolean",
@@ -7501,6 +7535,11 @@
                   "type": "string"
                 },
                 "description": "The known `signal_subtype` vocabulary for this type — the valid values for the search and enrich endpoints' `signal_subtypes` filter. Absent when no vocabulary is known yet for the type. Discovery only: the filter accepts any string (unknown values simply match 0 signals). SEC filing types share content-tag subtypes, so the same value can appear under several sec-* types."
+              },
+              "newest_detected_at": {
+                "type": "string",
+                "nullable": true,
+                "description": "Newest signal of this type when freshness is requested."
               }
             }
           }
