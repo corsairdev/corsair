@@ -14,6 +14,36 @@ export type TripoJsonValue =
 	| TripoJsonValue[]
 	| { [key: string]: TripoJsonValue | undefined };
 
+type TripoStyleImage = { url: string } | { file_token: string };
+type TripoTextureViewAsset =
+	| string
+	| TripoStyleImage
+	| { object: { bucket: string; key: string } };
+type TripoTextureView = {
+	[K in 'front' | 'left' | 'back' | 'right']: Record<K, TripoTextureViewAsset>;
+}['front' | 'left' | 'back' | 'right'];
+type TripoTexturePrompt =
+	| {
+			text: string;
+			style_image?: TripoStyleImage;
+			image?: never;
+			images?: never;
+	  }
+	| {
+			image: string | TripoStyleImage;
+			text?: never;
+			style_image?: never;
+			images?: never;
+	  }
+	| {
+			images:
+				| TripoTextureView[]
+				| [string, string | null, string | null, string | null];
+			text?: never;
+			style_image?: never;
+			image?: never;
+	  };
+
 export const TRIPO_OPERATION_IDS = [
 	'account.getBalance',
 	'account.listUsage',
@@ -532,7 +562,7 @@ export type TripoOperationInputs = {
 		/** Texture model version. */
 		model?: string;
 		/** Texture guidance input. Optional if the model was generated via Tripo.**`text` / `image` / `images` are mutually exclusive — use exactly one (`style_image` may accompany `text`).** */
-		texture_prompt?: Record<string, TripoJsonValue>;
+		texture_prompt?: TripoTexturePrompt;
 		/** Enable PBR material generation. */
 		pbr?: boolean;
 		/** Random seed for texture generation. Using the same seed will produce identical textures. If not set, a random seed will be used each time. To get a model with different textures but the same geometry, keep model_seed unchanged and vary texture_seed. */

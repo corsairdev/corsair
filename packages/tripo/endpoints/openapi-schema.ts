@@ -554,6 +554,32 @@ function buildInputSchema(operation: TripoOperationDefinition): z.ZodType {
 							'transform',
 						);
 					break;
+				case 'models.texture': {
+					const prompt = input.texture_prompt;
+					if (!isRecord(prompt) || !Array.isArray(prompt.images)) break;
+					const images = prompt.images;
+					if (images.every(isRecord)) {
+						const views = new Set(
+							images.flatMap((image) => Object.keys(image)),
+						);
+						if (!views.has('front') || views.size !== images.length)
+							issue(
+								'Provide a front reference and each other view at most once',
+								'texture_prompt',
+							);
+					} else if (
+						typeof images[0] !== 'string' ||
+						!images[0].trim() ||
+						images.filter((image) => typeof image === 'string' && image.trim())
+							.length < 2
+					) {
+						issue(
+							'Provide a front reference and at least one other view',
+							'texture_prompt',
+						);
+					}
+					break;
+				}
 				case 'models.convert':
 					if (
 						(input.scale_mode === undefined) !==

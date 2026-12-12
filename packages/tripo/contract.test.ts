@@ -359,3 +359,35 @@ it('requires a nonblank task status and a batch task map', async () => {
 	);
 	await expect(batch(ctx, { task_ids: [task_id] })).resolves.toEqual(noMatches);
 });
+
+it('validates typed texture guidance and supports omitted views', async () => {
+	const answer = { code: 0, data: { task_id: 'mock-texture-task' } };
+	const fetch = jest.spyOn(globalThis, 'fetch');
+	fetch.mockResolvedValueOnce(Response.json(answer));
+	const texture = createTripoOperation('models.texture');
+	const input = '550e8400-e29b-41d4-a716-446655440000';
+	await expect(
+		texture(ctx, { input, texture_prompt: { text: 123 } } as never),
+	).rejects.toThrow('texture_prompt');
+	await expect(
+		texture(ctx, {
+			input,
+			texture_prompt: { text: 'wood', image: 'file_reference' },
+		} as never),
+	).rejects.toThrow('texture_prompt');
+	await expect(
+		texture(ctx, {
+			input,
+			texture_prompt: {
+				images: [{ left: 'file_left' }, { right: 'file_right' }],
+			},
+		}),
+	).rejects.toThrow('front reference');
+	await expect(
+		texture(ctx, {
+			input,
+			texture_prompt: { images: ['file_front', null, 'file_back', ''] },
+		}),
+	).resolves.toEqual(answer);
+	expect(fetch).toHaveBeenCalledTimes(1);
+});

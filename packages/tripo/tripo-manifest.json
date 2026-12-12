@@ -2137,9 +2137,347 @@
             "description": "Texture model version."
           },
           "texture_prompt": {
-            "type": "object",
-            "additionalProperties": true,
-            "description": "Texture guidance input. Optional if the model was generated via Tripo.**`text` / `image` / `images` are mutually exclusive — use exactly one (`style_image` may accompany `text`).**"
+            "description": "Texture guidance. Supply exactly one of text, image, or images. Text can include a style image. Multi-angle references require the front view and at least one other view.",
+            "oneOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "text": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "style_image": {
+                    "oneOf": [
+                      {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {
+                          "url": {
+                            "type": "string",
+                            "format": "uri"
+                          }
+                        },
+                        "required": ["url"]
+                      },
+                      {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {
+                          "file_token": {
+                            "type": "string",
+                            "minLength": 1
+                          }
+                        },
+                        "required": ["file_token"]
+                      }
+                    ]
+                  }
+                },
+                "required": ["text"]
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "image": {
+                    "oneOf": [
+                      {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {
+                          "url": {
+                            "type": "string",
+                            "format": "uri"
+                          }
+                        },
+                        "required": ["url"]
+                      },
+                      {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {
+                          "file_token": {
+                            "type": "string",
+                            "minLength": 1
+                          }
+                        },
+                        "required": ["file_token"]
+                      }
+                    ]
+                  }
+                },
+                "required": ["image"]
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "images": {
+                    "oneOf": [
+                      {
+                        "type": "array",
+                        "items": {
+                          "oneOf": [
+                            {
+                              "type": "object",
+                              "additionalProperties": false,
+                              "properties": {
+                                "front": {
+                                  "oneOf": [
+                                    {
+                                      "type": "string",
+                                      "minLength": 1
+                                    },
+                                    {
+                                      "type": "object",
+                                      "additionalProperties": false,
+                                      "properties": {
+                                        "url": {
+                                          "type": "string",
+                                          "format": "uri"
+                                        }
+                                      },
+                                      "required": ["url"]
+                                    },
+                                    {
+                                      "type": "object",
+                                      "additionalProperties": false,
+                                      "properties": {
+                                        "file_token": {
+                                          "type": "string",
+                                          "minLength": 1
+                                        }
+                                      },
+                                      "required": ["file_token"]
+                                    },
+                                    {
+                                      "type": "object",
+                                      "additionalProperties": false,
+                                      "properties": {
+                                        "object": {
+                                          "type": "object",
+                                          "additionalProperties": false,
+                                          "properties": {
+                                            "bucket": {
+                                              "type": "string",
+                                              "minLength": 1
+                                            },
+                                            "key": {
+                                              "type": "string",
+                                              "minLength": 1
+                                            }
+                                          },
+                                          "required": ["bucket", "key"]
+                                        }
+                                      },
+                                      "required": ["object"]
+                                    }
+                                  ]
+                                }
+                              },
+                              "required": ["front"]
+                            },
+                            {
+                              "type": "object",
+                              "additionalProperties": false,
+                              "properties": {
+                                "left": {
+                                  "oneOf": [
+                                    {
+                                      "type": "string",
+                                      "minLength": 1
+                                    },
+                                    {
+                                      "type": "object",
+                                      "additionalProperties": false,
+                                      "properties": {
+                                        "url": {
+                                          "type": "string",
+                                          "format": "uri"
+                                        }
+                                      },
+                                      "required": ["url"]
+                                    },
+                                    {
+                                      "type": "object",
+                                      "additionalProperties": false,
+                                      "properties": {
+                                        "file_token": {
+                                          "type": "string",
+                                          "minLength": 1
+                                        }
+                                      },
+                                      "required": ["file_token"]
+                                    },
+                                    {
+                                      "type": "object",
+                                      "additionalProperties": false,
+                                      "properties": {
+                                        "object": {
+                                          "type": "object",
+                                          "additionalProperties": false,
+                                          "properties": {
+                                            "bucket": {
+                                              "type": "string",
+                                              "minLength": 1
+                                            },
+                                            "key": {
+                                              "type": "string",
+                                              "minLength": 1
+                                            }
+                                          },
+                                          "required": ["bucket", "key"]
+                                        }
+                                      },
+                                      "required": ["object"]
+                                    }
+                                  ]
+                                }
+                              },
+                              "required": ["left"]
+                            },
+                            {
+                              "type": "object",
+                              "additionalProperties": false,
+                              "properties": {
+                                "back": {
+                                  "oneOf": [
+                                    {
+                                      "type": "string",
+                                      "minLength": 1
+                                    },
+                                    {
+                                      "type": "object",
+                                      "additionalProperties": false,
+                                      "properties": {
+                                        "url": {
+                                          "type": "string",
+                                          "format": "uri"
+                                        }
+                                      },
+                                      "required": ["url"]
+                                    },
+                                    {
+                                      "type": "object",
+                                      "additionalProperties": false,
+                                      "properties": {
+                                        "file_token": {
+                                          "type": "string",
+                                          "minLength": 1
+                                        }
+                                      },
+                                      "required": ["file_token"]
+                                    },
+                                    {
+                                      "type": "object",
+                                      "additionalProperties": false,
+                                      "properties": {
+                                        "object": {
+                                          "type": "object",
+                                          "additionalProperties": false,
+                                          "properties": {
+                                            "bucket": {
+                                              "type": "string",
+                                              "minLength": 1
+                                            },
+                                            "key": {
+                                              "type": "string",
+                                              "minLength": 1
+                                            }
+                                          },
+                                          "required": ["bucket", "key"]
+                                        }
+                                      },
+                                      "required": ["object"]
+                                    }
+                                  ]
+                                }
+                              },
+                              "required": ["back"]
+                            },
+                            {
+                              "type": "object",
+                              "additionalProperties": false,
+                              "properties": {
+                                "right": {
+                                  "oneOf": [
+                                    {
+                                      "type": "string",
+                                      "minLength": 1
+                                    },
+                                    {
+                                      "type": "object",
+                                      "additionalProperties": false,
+                                      "properties": {
+                                        "url": {
+                                          "type": "string",
+                                          "format": "uri"
+                                        }
+                                      },
+                                      "required": ["url"]
+                                    },
+                                    {
+                                      "type": "object",
+                                      "additionalProperties": false,
+                                      "properties": {
+                                        "file_token": {
+                                          "type": "string",
+                                          "minLength": 1
+                                        }
+                                      },
+                                      "required": ["file_token"]
+                                    },
+                                    {
+                                      "type": "object",
+                                      "additionalProperties": false,
+                                      "properties": {
+                                        "object": {
+                                          "type": "object",
+                                          "additionalProperties": false,
+                                          "properties": {
+                                            "bucket": {
+                                              "type": "string",
+                                              "minLength": 1
+                                            },
+                                            "key": {
+                                              "type": "string",
+                                              "minLength": 1
+                                            }
+                                          },
+                                          "required": ["bucket", "key"]
+                                        }
+                                      },
+                                      "required": ["object"]
+                                    }
+                                  ]
+                                }
+                              },
+                              "required": ["right"]
+                            }
+                          ]
+                        },
+                        "minItems": 2,
+                        "maxItems": 4
+                      },
+                      {
+                        "type": "array",
+                        "items": {
+                          "type": ["string", "null"]
+                        },
+                        "minItems": 4,
+                        "maxItems": 4
+                      }
+                    ]
+                  }
+                },
+                "required": ["images"]
+              }
+            ]
           },
           "pbr": {
             "type": "boolean",
