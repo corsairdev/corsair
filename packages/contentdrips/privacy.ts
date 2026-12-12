@@ -1,3 +1,5 @@
+const secretUrlSegment =
+	/([?&](?:access_token|client_id|api_key|share_key|token|secret|password|code|signature|sig|x-goog-[\w-]+|x-amz-[\w-]+)=)[^&\s"'<>]+/gi;
 const alphanumeric = /[\p{L}\p{N}]/u;
 const secretField =
 	/^(?:authorization|password|pin|passcode|secret|token|signatures|(?:x[_-]?)?(?:api|access|secret|client|idempotency)[_-]?(?:key|token|secret)|refresh[_-]?token|client[_-]?id|share[_-]?key|signing[_-]?secret|signature|headers|ip(?:Address)?|email|phone|latitude|longitude|webhook[_-]?url)$/i;
@@ -77,20 +79,40 @@ export function errorRedactor(
 		for (let index = 0; index < result.length; index++) {
 			if (protect[index]) mask[index] = 0;
 		}
+		for (const match of result.matchAll(secretUrlSegment)) {
+			const prefix = match[1];
+			if (prefix)
+				mask.fill(
+					1,
+					match.index + prefix.length,
+					match.index + match[0].length,
+				);
+		}
+		const normalizeEscapes = (value: string) =>
+			value.replace(/%[a-f0-9]{2}/gi, (code) => code.toLowerCase());
+		const encodedSource = normalizeEscapes(result);
 		for (const credential of secrets) {
 			if (!credential) continue;
-			for (const value of new Set([
-				credential,
-				encodeURIComponent(credential.toWellFormed()),
-				JSON.stringify(credential).slice(1, -1),
-			])) {
+			// Cloud APIs may percent-encode all bytes, including unreserved punctuation.
+			const fullyEncoded = Buffer.from(credential)
+				.toString('hex')
+				.replace(/../g, '%$&');
+			const variants = [
+				[result, credential],
+				[result, JSON.stringify(credential).slice(1, -1)],
+				[
+					encodedSource,
+					normalizeEscapes(encodeURIComponent(credential.toWellFormed())),
+				],
+				[encodedSource, fullyEncoded],
+			] as const;
+			for (const [source, value] of variants) {
 				for (
-					let at = result.indexOf(value);
+					let at = source.indexOf(value);
 					at !== -1;
-					at = result.indexOf(value, at + value.length)
-				) {
+					at = source.indexOf(value, at + value.length)
+				)
 					mask.fill(1, at, at + value.length);
-				}
 			}
 		}
 		let output = '';
@@ -138,8 +160,5 @@ export function cleanVendorOutput(
 }
 
 function maskUrlSecrets(value: string) {
-	return value.replace(
-		/([?&](?:access_token|client_id|api_key|share_key|token|secret|password|code|signature|sig|x-goog-[\w-]+|x-amz-[\w-]+)=)[^&\s"'<>]+/gi,
-		'$1[REDACTED]',
-	);
+	return value.replace(secretUrlSegment, '$1[REDACTED]');
 }
