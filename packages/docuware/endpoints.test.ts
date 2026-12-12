@@ -142,6 +142,7 @@ describe('DocuWare HTTP API', () => {
 			// Model the minimal stored key interface and tenant supplied by the runtime.
 			const ctx = {
 				tenantId,
+				hasExplicitAccount: false,
 				keys: { get_access_token: async () => storedKey },
 			} as unknown as Context;
 			await expect(build?.(ctx, 'endpoint')).resolves.toBe(expected);

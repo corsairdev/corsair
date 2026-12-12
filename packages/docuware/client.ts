@@ -75,6 +75,14 @@ const SUPPORT =
 	/(?<![\w.@-])(?:support@docuware\.com|(?:[\w-]+\.)*docuware\.com)(?![\w.-])/gi;
 const CONTROL_VALUES = new Set(['type', 'sort', 'include']);
 
+export function canUseDefaults(ctx: { tenantId?: string }) {
+	if ((ctx.tenantId ?? 'default') !== 'default') return false;
+	if ('hasExplicitAccount' in ctx) return ctx.hasExplicitAccount === false;
+	// Older SDKs cannot distinguish an explicit account from an unscoped
+	// database call. Only standalone clients can safely use defaults there.
+	return !('keys' in ctx && ctx.keys) && !('database' in ctx && ctx.database);
+}
+
 export async function storedValue(
 	get: () => Promise<string | null | undefined> | undefined,
 ): Promise<string | undefined> {

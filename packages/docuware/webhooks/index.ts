@@ -1,7 +1,7 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import type { CorsairWebhook, RawWebhookRequest } from 'corsair/core';
 import { z } from 'zod';
-import { storedValue } from '../client';
+import { canUseDefaults, storedValue } from '../client';
 import type { DocuWareContext } from '../index';
 
 const base = z.object({
@@ -90,9 +90,7 @@ function handler<Event extends z.infer<typeof event>['event']>(
 				);
 				const org =
 					config ||
-					((ctx.tenantId ?? 'default') === 'default'
-						? ctx.options.webhookOrganizationId
-						: undefined);
+					(canUseDefaults(ctx) ? ctx.options.webhookOrganizationId : undefined);
 				const signature = signatureOf(request.headers);
 				if (
 					!org ||

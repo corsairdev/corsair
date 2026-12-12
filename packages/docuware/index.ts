@@ -9,7 +9,7 @@ import type {
 	RequiredPluginEndpointMeta,
 } from 'corsair/core';
 import { AuthMissingError, getOAuthAccessToken } from 'corsair/core';
-import { cloudUrl, storedValue } from './client';
+import { canUseDefaults, cloudUrl, storedValue } from './client';
 import {
 	docuwareEndpointMeta,
 	docuwareEndpointSchemas,
@@ -155,8 +155,7 @@ export function docuware<const T extends DocuWarePluginOptions>(
 			ctx: KeyBuilderContext<DocuWarePluginOptions, typeof docuwareAuthConfig>,
 			source,
 		) => {
-			const local =
-				(ctx.tenantId ?? 'default') === 'default' ? options : undefined;
+			const local = canUseDefaults(ctx) ? options : undefined;
 			if (source === 'webhook') {
 				const stored = await storedValue(() =>
 					ctx.keys?.get_webhook_secret?.(),
