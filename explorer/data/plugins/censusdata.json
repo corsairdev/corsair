@@ -1,0 +1,267 @@
+{
+  "id": "censusdata",
+  "displayName": "CensusData",
+  "description": "Query CensusData for U.S. Census statistics and discover supported indicators.",
+  "npmPackageName": "@corsair-dev/censusdata",
+  "authTypes": ["api_key"],
+  "defaultAuthType": "api_key",
+  "counts": {
+    "api": 6,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "data",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "api": [
+    {
+      "path": "censusdata.api.documentation.getSkill",
+      "shortPath": "documentation.getSkill",
+      "description": "Returns the US_CENSUS_SKILL.md file contents defining the AI agent skill.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "text",
+            "optional": false,
+            "type": "string",
+            "description": "The response body as text."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string | null",
+            "description": "The content type CensusData answered with."
+          }
+        ]
+      }
+    },
+    {
+      "path": "censusdata.api.queries.get",
+      "shortPath": "queries.get",
+      "description": "Natural Language Query Endpoint (GET). Requires an existing CensusData API key. Check the provider’s signup availability before requesting new access.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "q",
+            "optional": false,
+            "type": "string",
+            "description": "The natural language query for Census data, e.g. 'Compare poverty rates in Utah and Idaho.'"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "error_details",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "summary",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "raw_data",
+            "optional": true,
+            "type": "any[] | null"
+          },
+          {
+            "key": "quota",
+            "optional": true,
+            "type": "{} | null | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "censusdata.api.queries.run",
+      "shortPath": "queries.run",
+      "description": "Natural Language Query Endpoint (POST). Requires an existing CensusData API key. Check the provider’s signup availability before requesting new access.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "query",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "error_details",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "summary",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "raw_data",
+            "optional": true,
+            "type": "any[] | null"
+          },
+          {
+            "key": "quota",
+            "optional": true,
+            "type": "{} | null | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "censusdata.api.service.getHealth",
+      "shortPath": "service.getHealth",
+      "description": "Simple health check endpoint to verify the API and keys are loaded.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "signups_open",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "censusdata.api.variables.explore",
+      "shortPath": "variables.explore",
+      "description": "Search the live US Census Bureau metadata repository for variables matching a keyword or concept. Allows developers, AI agents, and web UI users to discover what is possible without enumerating all 28,000 variables.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "keyword",
+            "optional": false,
+            "type": "string",
+            "description": "Topic keyword to search across all 28,000+ Census variables (e.g. 'veterans', 'internet', 'rent', 'disability')"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "keyword",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "total_found",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "variables",
+            "optional": true,
+            "type": "{ id?: string | null, name?: string | null, label?: string | null, description?: string | null, concept?: string | null, table?: string | null, suggested_query?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "censusdata.api.variables.list",
+      "shortPath": "variables.list",
+      "description": "List variable codes from a selected Census dataset and filter by table or keyword.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "endpoint",
+            "optional": true,
+            "type": "profile | subject | curated",
+            "description": "Dataset endpoint: 'profile' (DP tables), 'subject' (S tables), or 'curated'"
+          },
+          {
+            "key": "category",
+            "optional": true,
+            "type": "string",
+            "description": "Optional table ID filter (e.g. 'DP02', 'S08', 'S17')"
+          },
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string",
+            "description": "Optional keyword search filter"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Max results to return (default 300, max 1000)"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "total_matches",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "variables",
+            "optional": true,
+            "type": "{ id?: string | null, name?: string | null, label?: string | null, description?: string | null, concept?: string | null, table?: string | null, suggested_query?: string | null }[] | null"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

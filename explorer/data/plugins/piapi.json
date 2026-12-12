@@ -1,0 +1,225 @@
+{
+  "id": "piapi",
+  "displayName": "PiAPI",
+  "description": "Run PiAPI's unified image, audio, and video generation tasks.",
+  "npmPackageName": "@corsair-dev/piapi",
+  "authTypes": ["api_key"],
+  "defaultAuthType": "api_key",
+  "counts": {
+    "api": 4,
+    "webhooks": 4,
+    "db": 0
+  },
+  "category": "ai",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": [
+        "api_key",
+        "webhook_signature",
+        "webhook_account_id",
+        "webhook_endpoint"
+      ]
+    }
+  ],
+  "api": [
+    {
+      "path": "piapi.api.account.get",
+      "shortPath": "account.get",
+      "description": "Read the account name, identifier and remaining credits for the API key.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "account_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "remaining_credits",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "equivalent_in_usd",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "piapi.api.tasks.create",
+      "shortPath": "tasks.create",
+      "description": "Submit a billed image, audio, video or other generation task with PiAPI. Select the model and task type, and send that model’s input fields. Poll tasks.get for the result.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "model",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "task_type",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "input",
+            "optional": false,
+            "type": "{}"
+          },
+          {
+            "key": "config",
+            "optional": true,
+            "type": "{ service_mode?: public | private }"
+          },
+          {
+            "key": "notify",
+            "optional": true,
+            "type": "boolean",
+            "description": "Send updates to the webhook configured on the connection."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { code?: number | null, data?: { task_id?: string | null, task_type?: string | null, model?: string | null, status?: string | null, output?: {} | null, meta?: {} | null, detail?: {} | null, error?: {} | null } | null, message?: string | null }"
+      }
+    },
+    {
+      "path": "piapi.api.tasks.get",
+      "shortPath": "tasks.get",
+      "description": "Read the current status and output of a Unified API task. Completed outputs can expire under the model’s retention policy.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "task_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ code?: number | null, data?: { task_id?: string | null, task_type?: string | null, model?: string | null, status?: string | null, output?: {} | null, meta?: {} | null, detail?: {} | null, error?: {} | null } | null, message?: string | null } | { task_id?: string | null, task_type?: string | null, model?: string | null, status?: string | null, output?: {} | null, meta?: {} | null, detail?: {} | null, error?: {} | null }"
+      }
+    },
+    {
+      "path": "piapi.api.tasks.listActive",
+      "shortPath": "tasks.listActive",
+      "description": "List running jobs for the PiAPI account associated with the key.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ tasks?: { task_id?: string | null, task_type?: string | null, model?: string | null, status?: string | null, output?: {} | null, meta?: {} | null, detail?: {} | null, error?: {} | null }[] | null, data?: { task_id?: string | null, task_type?: string | null, model?: string | null, status?: string | null, output?: {} | null, meta?: {} | null, detail?: {} | null, error?: {} | null }[] | null } | { task_id?: string | null, task_type?: string | null, model?: string | null, status?: string | null, output?: {} | null, meta?: {} | null, detail?: {} | null, error?: {} | null }[]"
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "piapi.webhooks.tasks.completed",
+      "shortPath": "tasks.completed",
+      "description": "Receive a completed PiAPI generation.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "timestamp",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ task_id: string, status: pending | processing | completed | failed }"
+          }
+        ]
+      },
+      "usageExample": "piapi({\n    webhookHooks: {\n        tasks: {\n            completed: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "piapi.webhooks.tasks.failed",
+      "shortPath": "tasks.failed",
+      "description": "Receive a failed PiAPI generation.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "timestamp",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ task_id: string, status: pending | processing | completed | failed }"
+          }
+        ]
+      },
+      "usageExample": "piapi({\n    webhookHooks: {\n        tasks: {\n            failed: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "piapi.webhooks.tasks.pending",
+      "shortPath": "tasks.pending",
+      "description": "Receive a PiAPI task creation update.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "timestamp",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ task_id: string, status: pending | processing | completed | failed }"
+          }
+        ]
+      },
+      "usageExample": "piapi({\n    webhookHooks: {\n        tasks: {\n            pending: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "piapi.webhooks.tasks.processing",
+      "shortPath": "tasks.processing",
+      "description": "Receive a processing update on models that support it.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "timestamp",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ task_id: string, status: pending | processing | completed | failed }"
+          }
+        ]
+      },
+      "usageExample": "piapi({\n    webhookHooks: {\n        tasks: {\n            processing: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": []
+}

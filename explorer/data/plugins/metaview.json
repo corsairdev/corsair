@@ -1,0 +1,363 @@
+{
+  "id": "metaview",
+  "displayName": "Metaview",
+  "description": "Query recruiting conversations and reports through the Metaview MCP API.",
+  "npmPackageName": "@corsair-dev/metaview",
+  "authTypes": ["api_key"],
+  "counts": {
+    "api": 12,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "hr",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "api": [
+    {
+      "path": "metaview.api.applicationReviews.list",
+      "shortPath": "applicationReviews.list",
+      "description": "List Metaview application reviews matching a role.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "search_term",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "JsonValue"
+          }
+        ]
+      }
+    },
+    {
+      "path": "metaview.api.conversations.chart",
+      "shortPath": "conversations.chart",
+      "description": "Retrieve time-series interview metrics from Metaview.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "filters",
+            "optional": true,
+            "type": "{ field_id: string, operation: string, value: JsonValue }[]"
+          },
+          {
+            "key": "chart_inputs",
+            "optional": false,
+            "type": "{ metric_id: string, function: string, interval: string, metric_arguments?: Record<string, JsonValue> }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "JsonValue"
+          }
+        ]
+      }
+    },
+    {
+      "path": "metaview.api.conversations.group",
+      "shortPath": "conversations.group",
+      "description": "Group interview conversations and return aggregate metrics.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "filters",
+            "optional": true,
+            "type": "{ field_id: string, operation: string, value: JsonValue }[]"
+          },
+          {
+            "key": "group_by",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "metrics",
+            "optional": true,
+            "type": "JsonValue[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "JsonValue"
+          }
+        ]
+      }
+    },
+    {
+      "path": "metaview.api.conversations.search",
+      "shortPath": "conversations.search",
+      "description": "Find interview conversations and request selected summaries, transcripts or fields. Custom fields can trigger batch evaluation.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "filters",
+            "optional": true,
+            "type": "{ field_id: string, operation: string, value: JsonValue }[]"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "JsonValue"
+          }
+        ]
+      }
+    },
+    {
+      "path": "metaview.api.fields.list",
+      "shortPath": "fields.list",
+      "description": "Find interview fields and aggregation metrics available in Metaview.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "search_term",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "JsonValue"
+          }
+        ]
+      }
+    },
+    {
+      "path": "metaview.api.fields.listValues",
+      "shortPath": "fields.listValues",
+      "description": "Find values available for a Metaview interview field.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "field_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "search_term",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "JsonValue"
+          }
+        ]
+      }
+    },
+    {
+      "path": "metaview.api.noteTemplates.listGroups",
+      "shortPath": "noteTemplates.listGroups",
+      "description": "List Metaview note template groups.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "JsonValue"
+          }
+        ]
+      }
+    },
+    {
+      "path": "metaview.api.reports.create",
+      "shortPath": "reports.create",
+      "description": "Create a shared Metaview report with selected interview fields.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "filters",
+            "optional": true,
+            "type": "{ field_id: string, operation: string, value: JsonValue }[]"
+          },
+          {
+            "key": "field_ids",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "JsonValue"
+          }
+        ]
+      }
+    },
+    {
+      "path": "metaview.api.sourcing.getMessages",
+      "shortPath": "sourcing.getMessages",
+      "description": "Get the messages and results for a sourcing or research thread.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "search_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "JsonValue"
+          }
+        ]
+      }
+    },
+    {
+      "path": "metaview.api.sourcing.getSearch",
+      "shortPath": "sourcing.getSearch",
+      "description": "Get the current details and progress of a sourcing search.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "search_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "JsonValue"
+          }
+        ]
+      }
+    },
+    {
+      "path": "metaview.api.sourcing.listSearches",
+      "shortPath": "sourcing.listSearches",
+      "description": "List sourcing and market research threads.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "JsonValue"
+          }
+        ]
+      }
+    },
+    {
+      "path": "metaview.api.workspace.getContext",
+      "shortPath": "workspace.getContext",
+      "description": "Get the connected user’s Metaview workspace and data access.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "JsonValue"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

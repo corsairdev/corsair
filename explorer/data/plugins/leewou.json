@@ -1,0 +1,3042 @@
+{
+  "id": "leewou",
+  "displayName": "Leewou",
+  "description": "Find creators, read public social content, run creator analyses, and manage workspace lists with Leewou.",
+  "npmPackageName": "@corsair-dev/leewou",
+  "authTypes": ["api_key"],
+  "defaultAuthType": "api_key",
+  "counts": {
+    "api": 49,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "marketing",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "api": [
+    {
+      "path": "leewou.api.account.get",
+      "shortPath": "account.get",
+      "description": "Read the workspace and API-key metadata, the workspace plan and published limits for the key.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "workspace",
+            "optional": true,
+            "type": "{ id?: string | null, name?: string | null | null } | null"
+          },
+          {
+            "key": "api_key",
+            "optional": true,
+            "type": "{ id?: string | null, name?: string | null } | null",
+            "description": "The key making this request."
+          },
+          {
+            "key": "plan",
+            "optional": true,
+            "type": "{ plan?: string | null | null, interval?: string | null | null, status?: string | null, current_period_end?: string | null | null, cancel_at_period_end?: boolean | null } | null | null",
+            "description": "The workspace's API plan. Null without one (free credits and packs still work)."
+          },
+          {
+            "key": "rate_limits",
+            "optional": true,
+            "type": "{ per_key?: { per_second?: number | null, burst?: number | null, at_once?: number | null } | null, groups?: { group?: string | null, per_second?: number | null, burst?: number | null, at_once?: number | null, endpoints?: string[] | null }[] | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "leewou.api.account.getBilling",
+      "shortPath": "account.getBilling",
+      "description": "How the workspace pays for API calls. For accounts billed monthly (postpaid): your rates, the credit limit, the current billing period's calls, credits and amount (in total and by day), and past invoices with their status. Amounts exclude tax. Free.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "model",
+            "optional": true,
+            "type": "string | null",
+            "description": "prepaid: you buy credits up front (see GET /v1/account/credits). postpaid: you're billed monthly for what you used."
+          },
+          {
+            "key": "currency",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "postpaid",
+            "optional": true,
+            "type": "{ rates?: { list_usd_per_credit?: number | null, usd_per_credit?: number | null, volume_usd_per_credit?: number | null, volume_after_calls?: number | null } | null, payment_method?: string | null, subscription_status?: string | null | null, credit_limit?: { credits?: number | null, unpaid_credits?: number | null, available_credits?: number | null } | null, current_period?: { start?: string | null, end?: string | null | null, calls?: number | null, credits?: number | null, standard_credits?: number | null, volume_credits?: number | null, amount_usd?: number | null, invoice_estimate_usd?: number | null, not_yet_reported_credits?: number | null, days?: { date?: string | null, calls?: number | null, credits?: number | null, standard_credits?: number | null, volume_credits?: number | null, amount_usd?: number | null, invoice_estimate_usd?: number | null }[] | null } | null, invoices?: { id?: string | null, created_at?: string | null, status?: string | null, billing_reason?: string | null | null, calls?: number | null, credits?: number | null, standard_credits?: number | null, volume_credits?: number | null, subtotal_usd?: number | null, tax_usd?: number | null, total_usd?: number | null, refunded_usd?: number | null, paid_at?: string | null | null }[] | null } | null | null",
+            "description": "Only for accounts billed monthly."
+          }
+        ]
+      }
+    },
+    {
+      "path": "leewou.api.account.getCredits",
+      "shortPath": "account.getCredits",
+      "description": "Read the available and reserved API credits and grants in the connected workspace.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "charged",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Whether API calls cost credits."
+          },
+          {
+            "key": "balance",
+            "optional": true,
+            "type": "number | null",
+            "description": "API credits available now."
+          },
+          {
+            "key": "reserved",
+            "optional": true,
+            "type": "number | null",
+            "description": "Credits set aside by requests, jobs and exports still running (given back if they cost less)."
+          },
+          {
+            "key": "plan",
+            "optional": true,
+            "type": "{ plan?: string | null | null, interval?: string | null | null, status?: string | null, current_period_end?: string | null | null, cancel_at_period_end?: boolean | null } | null | null",
+            "description": "The workspace's API plan. Null without one (free credits and packs still work)."
+          },
+          {
+            "key": "grants",
+            "optional": true,
+            "type": "{ source?: string | null, credits?: number | null, remaining?: number | null, expires_at?: string | null }[] | null",
+            "description": "Where the balance comes from, soonest to expire first (the order credits are used in)."
+          },
+          {
+            "key": "period_start",
+            "optional": true,
+            "type": "string | null",
+            "description": "The API plan's billing period, else the calendar month."
+          },
+          {
+            "key": "period_end",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "requests",
+            "optional": true,
+            "type": "number | null",
+            "description": "API requests this period, all keys of the workspace."
+          },
+          {
+            "key": "billable_requests",
+            "optional": true,
+            "type": "number | null",
+            "description": "Successful requests to endpoints that cost credits (not job polls, dictionaries, status or account)."
+          }
+        ]
+      }
+    },
+    {
+      "path": "leewou.api.account.getUsage",
+      "shortPath": "account.getUsage",
+      "description": "Requests and credits by day and by endpoint, for any date range up to 400 days, for the whole workspace or one key. Credits come from the billing ledger, so jobs and exports count at their final cost and refunds are taken off. Days are UTC; today's request counts can lag by about 10 seconds. For each request on its own, use GET /v1/account/requests.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "from",
+            "optional": true,
+            "type": "string",
+            "description": "First day, YYYY-MM-DD (default: 29 days before `to`)."
+          },
+          {
+            "key": "to",
+            "optional": true,
+            "type": "string",
+            "description": "Last day, YYYY-MM-DD (default: today)."
+          },
+          {
+            "key": "key",
+            "optional": true,
+            "type": "all | current",
+            "description": "all: every key of the workspace; current: the key making this request."
+          },
+          {
+            "key": "operation",
+            "optional": true,
+            "type": "string",
+            "description": "Only this endpoint, by operation id (e.g. getCreatorReport)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "from",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "to",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "requests",
+            "optional": true,
+            "type": "number | null",
+            "description": "All requests, including failed ones and free endpoints."
+          },
+          {
+            "key": "billable_requests",
+            "optional": true,
+            "type": "number | null",
+            "description": "Successful requests to endpoints that cost credits."
+          },
+          {
+            "key": "credits_charged",
+            "optional": true,
+            "type": "number | null",
+            "description": "Credits charged in the period, jobs and exports included, refunds taken off."
+          },
+          {
+            "key": "days",
+            "optional": true,
+            "type": "{ date?: string | null, requests?: number | null, billable_requests?: number | null, credits_charged?: number | null }[] | null"
+          },
+          {
+            "key": "endpoints",
+            "optional": true,
+            "type": "{ operation?: string | null, endpoint?: string | null, billable?: boolean | null, requests?: number | null, billable_requests?: number | null, credits_charged?: number | null }[] | null",
+            "description": "Most credits first."
+          }
+        ]
+      }
+    },
+    {
+      "path": "leewou.api.account.listRequests",
+      "shortPath": "account.listRequests",
+      "description": "Every request made with the workspace's keys, newest first: when, which endpoint, the status and error code, what it cost, how long it took and where it came from. Kept 400 days. Page with `starting_after` (the `next_cursor` of the page before). Free. Continue with the provider cursor. The result includes the source IP and user agent for each request.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "from",
+            "optional": true,
+            "type": "string | string",
+            "description": "From this day (YYYY-MM-DD, UTC) or instant (ISO 8601)."
+          },
+          {
+            "key": "to",
+            "optional": true,
+            "type": "string | string",
+            "description": "Up to and including this day, or up to this instant."
+          },
+          {
+            "key": "key",
+            "optional": true,
+            "type": "all | current",
+            "description": "all: every key of the workspace; current: the key making this request."
+          },
+          {
+            "key": "operation",
+            "optional": true,
+            "type": "string",
+            "description": "Only this endpoint, by operation id."
+          },
+          {
+            "key": "outcome",
+            "optional": true,
+            "type": "success | error",
+            "description": "success: status below 400; error: 400 and above."
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number",
+            "description": "Only this HTTP status."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Results to return, 1–100."
+          },
+          {
+            "key": "starting_after",
+            "optional": true,
+            "type": "string",
+            "description": "A request id: return the requests before it."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "has_more",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "next_cursor",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Pass as starting_after for the next page."
+          },
+          {
+            "key": "requests",
+            "optional": true,
+            "type": "{ id?: string | null, at?: string | null, method?: string | null, path?: string | null, operation?: string | null, endpoint?: string | null | null, status?: number | null, error_code?: string | null | null, credits_charged?: number | null | null, duration_ms?: number | null, replayed?: boolean | null, ref?: string | null | null, api_key_id?: string | null, ip?: string | null | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "leewou.api.analyses.analyzePurchaseIntent",
+      "shortPath": "analyses.analyzePurchaseIntent",
+      "description": "Reads the comments on a sample of the creator's posts and reports how many show intent to buy (asking for a price, a link, where to buy), their sentiment, and sample comments. Slow by nature: about 5 minutes even for small creators, 10 minutes or more for large ones, so this answers 202 with the job at once (unless you send `Prefer: wait=N`); poll the job every 30 seconds or so. Runs as a job: if it finishes within the wait time (default 30 s; set `Prefer: wait=N` up to 50, or `Prefer: respond-async` to return at once) you get 200 with the result; otherwise 202 with the job, a `Location` header and `Retry-After`, and you poll `GET /v1/jobs/{id}`. The same request from your workspace within the reuse window returns the earlier job instead of running again. Cost: 150 credits.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "platform",
+            "optional": false,
+            "type": "instagram | tiktok | youtube",
+            "description": "Social platform."
+          },
+          {
+            "key": "username",
+            "optional": false,
+            "type": "string",
+            "description": "Handle (with or without @) or profile link."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null",
+            "description": "Job id, for GET /v1/jobs/{id}."
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null",
+            "description": "processing: poll GET /v1/jobs/{id}. completed: result is set. failed: error is set."
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "completed_at",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "input",
+            "optional": true,
+            "type": "{ platform?: string | null, username?: string | null } | null"
+          },
+          {
+            "key": "result",
+            "optional": true,
+            "type": "{ platform?: string | null, username?: string | null, comments_analyzed?: number | null, purchase_intent_comments?: number | null, purchase_intent_share?: number | null | null, sentiment?: { positive?: number | null, neutral?: number | null, negative?: number | null, positive_share?: number | null | null, neutral_share?: number | null | null, negative_share?: number | null | null } | null, posts?: { url?: string | null, analyzed?: boolean | null, comments?: number | null | null, purchase_intent_comments?: number | null | null, positive?: number | null | null, neutral?: number | null | null, negative?: number | null | null }[] | null } | null | null"
+          },
+          {
+            "key": "error",
+            "optional": true,
+            "type": "{ code?: string | null, message?: string | null, details?: any | null } | null | null",
+            "description": "Why the job failed. Null unless status is failed."
+          },
+          {
+            "key": "credits_charged",
+            "optional": true,
+            "type": "number | null | null",
+            "description": "Credits this request cost, once the job has ended: 0 when it failed, or when this request reused a recent identical job. Null while the job runs."
+          }
+        ]
+      }
+    },
+    {
+      "path": "leewou.api.analyses.compareAudiences",
+      "shortPath": "analyses.compareAudiences",
+      "description": "How much 2 to 10 creators on one platform share their followers: each creator's unique and overlapping share, and the combined reach with shared followers counted once. Use it to avoid paying twice for the same people. Creators without audience data are listed in `skipped`. Usually 2 to 30 seconds. Runs as a job: if it finishes within the wait time (default 30 s; set `Prefer: wait=N` up to 50, or `Prefer: respond-async` to return at once) you get 200 with the result; otherwise 202 with the job, a `Location` header and `Retry-After`, and you poll `GET /v1/jobs/{id}`. The same request from your workspace within the reuse window returns the earlier job instead of running again. Cost: 40 per creator compared (creators without audience data are free) credits.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "platform",
+            "optional": false,
+            "type": "instagram | tiktok | youtube",
+            "description": "Social platform."
+          },
+          {
+            "key": "usernames",
+            "optional": false,
+            "type": "string[]",
+            "description": "2 to 10 creators on the same platform."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null",
+            "description": "Job id, for GET /v1/jobs/{id}."
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null",
+            "description": "processing: poll GET /v1/jobs/{id}. completed: result is set. failed: error is set."
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "completed_at",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "input",
+            "optional": true,
+            "type": "{ platform?: string | null, usernames?: string[] | null } | null"
+          },
+          {
+            "key": "result",
+            "optional": true,
+            "type": "{ platform?: string | null, total_followers?: number | null, unique_followers?: number | null, overlap_share?: number | null, creators?: { username?: string | null, id?: string | null | null, followers?: number | null | null, unique_share?: number | null | null, overlap_share?: number | null | null }[] | null, skipped?: { username?: string | null, reason?: string | null }[] | null } | null | null"
+          },
+          {
+            "key": "error",
+            "optional": true,
+            "type": "{ code?: string | null, message?: string | null, details?: any | null } | null | null",
+            "description": "Why the job failed. Null unless status is failed."
+          },
+          {
+            "key": "credits_charged",
+            "optional": true,
+            "type": "number | null | null",
+            "description": "Credits this request cost, once the job has ended: 0 when it failed, or when this request reused a recent identical job. Null while the job runs."
+          }
+        ]
+      }
+    },
+    {
+      "path": "leewou.api.analyses.estimateReach",
+      "shortPath": "analyses.estimateReach",
+      "description": "Instagram only. The estimated reach and impressions of one new reel, post or story by this creator, from their recent performance. A model estimate for planning, not a measurement; estimates for the same creator can vary by a few percent from one run to the next. Usually 3 to 10 seconds. Runs as a job: if it finishes within the wait time (default 30 s; set `Prefer: wait=N` up to 50, or `Prefer: respond-async` to return at once) you get 200 with the result; otherwise 202 with the job, a `Location` header and `Retry-After`, and you poll `GET /v1/jobs/{id}`. The same request from your workspace within the reuse window returns the earlier job instead of running again. Cost: 10 credits.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "platform",
+            "optional": false,
+            "type": "instagram",
+            "description": "instagram (the only platform with estimates)."
+          },
+          {
+            "key": "username",
+            "optional": false,
+            "type": "string",
+            "description": "Handle (with or without @) or profile link."
+          },
+          {
+            "key": "content_type",
+            "optional": true,
+            "type": "reel | post | story",
+            "description": "The kind of content to estimate."
+          },
+          {
+            "key": "format",
+            "optional": true,
+            "type": "image | video",
+            "description": "Stories only: image or video (default video). Posts are image posts; for a video use content_type reel. Reels take no format."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null",
+            "description": "Job id, for GET /v1/jobs/{id}."
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null",
+            "description": "processing: poll GET /v1/jobs/{id}. completed: result is set. failed: error is set."
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "completed_at",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "input",
+            "optional": true,
+            "type": "{ platform?: string | null, username?: string | null, content_type?: string | null, format?: string | null | null } | null",
+            "description": "The request, as understood (handles resolved, emails normalized)."
+          },
+          {
+            "key": "result",
+            "optional": true,
+            "type": "{ platform?: string | null, username?: string | null, content_type?: string | null, format?: string | null | null, estimated_reach?: number | null | null, estimated_impressions?: number | null | null } | null | null"
+          },
+          {
+            "key": "error",
+            "optional": true,
+            "type": "{ code?: string | null, message?: string | null, details?: any | null } | null | null",
+            "description": "Why the job failed. Null unless status is failed."
+          },
+          {
+            "key": "credits_charged",
+            "optional": true,
+            "type": "number | null | null",
+            "description": "Credits this request cost, once the job has ended: 0 when it failed, or when this request reused a recent identical job. Null while the job runs."
+          }
+        ]
+      }
+    },
+    {
+      "path": "leewou.api.analyses.findBrandCollaborations",
+      "shortPath": "analyses.findBrandCollaborations",
+      "description": "Two directions. With `brand`: recent public posts that tag, hashtag or mention the brand, newest first (a few can be older), and the creators behind them: who is talking about a brand right now. Usually 5 to 60 seconds, a few minutes for very popular brands. With `creator`: the brands in the creator's sponsored posts, from their report (answers like a report: immediately when cached, else in seconds). `ad_disclosure` flags posts whose caption carries #ad, #sponsored and the like. Runs as a job: if it finishes within the wait time (default 30 s; set `Prefer: wait=N` up to 50, or `Prefer: respond-async` to return at once) you get 200 with the result; otherwise 202 with the job, a `Location` header and `Retry-After`, and you poll `GET /v1/jobs/{id}`. The same request from your workspace within the reuse window returns the earlier job instead of running again. Cost: 20 (a brand search that finds no post is free) credits.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "platform",
+            "optional": false,
+            "type": "instagram | tiktok | youtube",
+            "description": "Social platform."
+          },
+          {
+            "key": "brand",
+            "optional": true,
+            "type": "string",
+            "description": "A brand: its handle (gymshark, @gymshark), hashtag or name. Returns recent posts about it and the creators behind them."
+          },
+          {
+            "key": "creator",
+            "optional": true,
+            "type": "string",
+            "description": "Or a creator: returns the brands in their sponsored posts. Set brand or creator, not both."
+          },
+          {
+            "key": "match",
+            "optional": true,
+            "type": "mention | hashtag | keyword",
+            "description": "How posts match the brand. mention (Instagram only, the default there): posts that tag @brand. hashtag (default on TikTok and YouTube): #brand. keyword: the words in the caption."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Posts to read, 10 to 100 (brand searches)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null",
+            "description": "Job id, for GET /v1/jobs/{id}."
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null",
+            "description": "processing: poll GET /v1/jobs/{id}. completed: result is set. failed: error is set."
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "completed_at",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "input",
+            "optional": true,
+            "type": "{ platform?: string | null, brand?: string | null | null, creator?: string | null | null, match?: string | null | null, limit?: number | null | null } | null",
+            "description": "The request, as understood (handles resolved, emails normalized)."
+          },
+          {
+            "key": "result",
+            "optional": true,
+            "type": "{ platform?: string | null, brand?: string | null | null, creator?: string | null | null, source?: string | null, match?: string | null | null, posts?: { url?: string | null | null, type?: string | null | null, published_at?: string | null | null, caption?: string | null | null, thumbnail?: string | null | null, likes?: number | null | null, comments?: number | null | null, views?: number | null | null, shares?: number | null | null, creator?: { username?: string | null, url?: string | null | null, picture?: string | null | null } | null, brands?: string[] | null, hashtags?: string[] | null, ad_disclosure?: boolean | null }[] | null, creators?: { username?: string | null, url?: string | null | null, picture?: string | null | null, posts?: number | null, likes?: number | null, comments?: number | null, views?: number | null, last_posted_at?: string | null | null }[] | null, brands?: { name?: string | null, posts?: number | null, last_posted_at?: string | null | null }[] | null } | null | null"
+          },
+          {
+            "key": "error",
+            "optional": true,
+            "type": "{ code?: string | null, message?: string | null, details?: any | null } | null | null",
+            "description": "Why the job failed. Null unless status is failed."
+          },
+          {
+            "key": "credits_charged",
+            "optional": true,
+            "type": "number | null | null",
+            "description": "Credits this request cost, once the job has ended: 0 when it failed, or when this request reused a recent identical job. Null while the job runs."
+          }
+        ]
+      }
+    },
+    {
+      "path": "leewou.api.analyses.findByEmail",
+      "shortPath": "analyses.findByEmail",
+      "description": "Reverse lookup: the Instagram, TikTok and YouTube profiles linked to up to 25 email addresses (a contact list, CRM or signup list). One email can match profiles on several platforms. Usually a few seconds. Runs as a job: if it finishes within the wait time (default 30 s; set `Prefer: wait=N` up to 50, or `Prefer: respond-async` to return at once) you get 200 with the result; otherwise 202 with the job, a `Location` header and `Retry-After`, and you poll `GET /v1/jobs/{id}`. The same request from your workspace within the reuse window returns the earlier job instead of running again. Cost: 4 per matched email credits.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "emails",
+            "optional": false,
+            "type": "string[]",
+            "description": "1 to 25 email addresses. Case doesn't matter; duplicates are merged."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null",
+            "description": "Job id, for GET /v1/jobs/{id}."
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null",
+            "description": "processing: poll GET /v1/jobs/{id}. completed: result is set. failed: error is set."
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "completed_at",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "input",
+            "optional": true,
+            "type": "{ emails?: string[] | null } | null"
+          },
+          {
+            "key": "result",
+            "optional": true,
+            "type": "{ matched?: { email?: string | null, profiles?: { platform?: string | null, username?: string | null, full_name?: string | null | null, url?: string | null | null, picture?: string | null | null, followers?: number | null | null, is_verified?: boolean | null | null }[] | null }[] | null, unmatched?: string[] | null, unresolved?: string[] | null } | null | null"
+          },
+          {
+            "key": "error",
+            "optional": true,
+            "type": "{ code?: string | null, message?: string | null, details?: any | null } | null | null",
+            "description": "Why the job failed. Null unless status is failed."
+          },
+          {
+            "key": "credits_charged",
+            "optional": true,
+            "type": "number | null | null",
+            "description": "Credits this request cost, once the job has ended: 0 when it failed, or when this request reused a recent identical job. Null while the job runs."
+          }
+        ]
+      }
+    },
+    {
+      "path": "leewou.api.analyses.getJob",
+      "shortPath": "analyses.getJob",
+      "description": "The current state of a job started by one of the analysis endpoints. While `status` is `processing`, poll again after the `Retry-After` seconds. Completed jobs keep their result for 30 days. Only jobs from your own workspace are visible. Recheck a processing job after Retry-After. A finished job has a result or failure code.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "Job id (job_…)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | null, type?: string | null, status?: string | null, created_at?: string | null, completed_at?: string | null | null, input?: { platform?: string | null, usernames?: string[] | null } | null, result?: { platform?: string | null, total_followers?: number | null, unique_followers?: number | null, overlap_share?: number | null, creators?: { username?: string | null, id?: string | null | null, followers?: number | null | null, unique_share?: number | null | null, overlap_share?: number | null | null }[] | null, skipped?: { username?: string | null, reason?: string | null }[] | null } | null | null, error?: { code?: string | null, message?: string | null, details?: any | null } | null | null, credits_charged?: number | null | null } | { id?: string | null, type?: string | null, status?: string | null, created_at?: string | null, completed_at?: string | null | null, input?: { emails?: string[] | null } | null, result?: { matched?: { email?: string | null, profiles?: { platform?: string | null, username?: string | null, full_name?: string | null | null, url?: string | null | null, picture?: string | null | null, followers?: number | null | null, is_verified?: boolean | null | null }[] | null }[] | null, unmatched?: string[] | null, unresolved?: string[] | null } | null | null, error?: { code?: string | null, message?: string | null, details?: any | null } | null | null, credits_charged?: number | null | null } | { id?: string | null, type?: string | null, status?: string | null, created_at?: string | null, completed_at?: string | null | null, input?: { platform?: string | null, username?: string | null, content_type?: string | null, format?: string | null | null } | null, result?: { platform?: string | null, username?: string | null, content_type?: string | null, format?: string | null | null, estimated_reach?: number | null | null, estimated_impressions?: number | null | null } | null | null, error?: { code?: string | null, message?: string | null, details?: any | null } | null | null, credits_charged?: number | null | null } | { id?: string | null, type?: string | null, status?: string | null, created_at?: string | null, completed_at?: string | null | null, input?: { platform?: string | null, username?: string | null } | null, result?: { platform?: string | null, username?: string | null, comments_analyzed?: number | null, purchase_intent_comments?: number | null, purchase_intent_share?: number | null | null, sentiment?: { positive?: number | null, neutral?: number | null, negative?: number | null, positive_share?: number | null | null, neutral_share?: number | null | null, negative_share?: number | null | null } | null, posts?: { url?: string | null, analyzed?: boolean | null, comments?: number | null | null, purchase_intent_comments?: number | null | null, positive?: number | null | null, neutral?: number | null | null, negative?: number | null | null }[] | null } | null | null, error?: { code?: string | null, message?: string | null, details?: any | null } | null | null, credits_charged?: number | null | null } | { id?: string | null, type?: string | null, status?: string | null, created_at?: string | null, completed_at?: string | null | null, input?: { platform?: string | null, brand?: string | null | null, creator?: string | null | null, match?: string | null | null, limit?: number | null | null } | null, result?: { platform?: string | null, brand?: string | null | null, creator?: string | null | null, source?: string | null, match?: string | null | null, posts?: { url?: string | null | null, type?: string | null | null, published_at?: string | null | null, caption?: string | null | null, thumbnail?: string | null | null, likes?: number | null | null, comments?: number | null | null, views?: number | null | null, shares?: number | null | null, creator?: { username?: string | null, url?: string | null | null, picture?: string | null | null } | null, brands?: string[] | null, hashtags?: string[] | null, ad_disclosure?: boolean | null }[] | null, creators?: { username?: string | null, url?: string | null | null, picture?: string | null | null, posts?: number | null, likes?: number | null, comments?: number | null, views?: number | null, last_posted_at?: string | null | null }[] | null, brands?: { name?: string | null, posts?: number | null, last_posted_at?: string | null | null }[] | null } | null | null, error?: { code?: string | null, message?: string | null, details?: any | null } | null | null, credits_charged?: number | null | null }"
+      }
+    },
+    {
+      "path": "leewou.api.creators.downloadReport",
+      "shortPath": "creators.downloadReport",
+      "description": "The creator report as the same branded PDF the app exports (profile, performance, growth, content and the full audience breakdown). Answers the PDF file itself. Takes 5 to 20 seconds; a report not in the index yet is computed first, as for POST /v1/creators/report. Cost: 65 (free if the report was paid for in the last 30 days) credits. The API returns PDF bytes. The report can include private workspace data.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "platform",
+            "optional": false,
+            "type": "instagram | tiktok | youtube",
+            "description": "Social platform."
+          },
+          {
+            "key": "username",
+            "optional": false,
+            "type": "string",
+            "description": "Handle (leomessi or @leomessi) or profile link (https://www.instagram.com/leomessi). YouTube also takes a channel id (UC…). A link to one of the creator's posts, reels or videos (or a TikTok share link) works too: it stands for the creator who posted it."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text."
+          }
+        ]
+      }
+    },
+    {
+      "path": "leewou.api.creators.getContacts",
+      "shortPath": "creators.getContacts",
+      "description": "Public contact details for one creator: emails, phone numbers and other channels (other social profiles, Linktree...). Empty arrays when the creator lists none; a handle that doesn't exist also answers empty arrays, and either way the call costs nothing. Cost: 16 when at least one contact is found, else free credits.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "platform",
+            "optional": false,
+            "type": "instagram | tiktok | youtube",
+            "description": "Social platform."
+          },
+          {
+            "key": "username",
+            "optional": false,
+            "type": "string",
+            "description": "Handle (leomessi or @leomessi) or profile link (https://www.instagram.com/leomessi). YouTube also takes a channel id (UC…). A link to one of the creator's posts, reels or videos (or a TikTok share link) works too: it stands for the creator who posted it."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "platform",
+            "optional": true,
+            "type": "string | null",
+            "description": "Social platform."
+          },
+          {
+            "key": "username",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "emails",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "phones",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "{ type?: string | null, value?: string | null }[] | null",
+            "description": "Other public contact channels (socials, Linktree...)."
+          }
+        ]
+      }
+    },
+    {
+      "path": "leewou.api.creators.getProfile",
+      "shortPath": "creators.getProfile",
+      "description": "The creator's current public profile, read live from the platform: name, bio, picture, followers, following, posts, verification, links. Fast (about a second) and light: use it to check a handle, show a creator card or refresh follower counts. Audience and engagement data are in the report. The same profile asked again within 10 minutes is answered from cache (`X-Cache: HIT`). Cost: 2 credits.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "platform",
+            "optional": false,
+            "type": "instagram | tiktok | youtube",
+            "description": "Social platform."
+          },
+          {
+            "key": "username",
+            "optional": false,
+            "type": "string",
+            "description": "Handle (leomessi or @leomessi) or profile link (https://www.instagram.com/leomessi). YouTube also takes a channel id (UC…). A link to one of the creator's posts, reels or videos (or a TikTok share link) works too: it stands for the creator who posted it."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "platform",
+            "optional": true,
+            "type": "string | null",
+            "description": "Social platform."
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "The creator's id on the platform (Instagram user id, TikTok user id, YouTube channel id)."
+          },
+          {
+            "key": "username",
+            "optional": true,
+            "type": "string | null",
+            "description": "Handle, without @."
+          },
+          {
+            "key": "full_name",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Profile URL on the platform."
+          },
+          {
+            "key": "picture",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Profile picture on the platform's own CDN. Platforms expire these links after a few days: download the image if you need to keep it."
+          },
+          {
+            "key": "bio",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "followers",
+            "optional": true,
+            "type": "number | null | null",
+            "description": "Followers (YouTube: subscribers)."
+          },
+          {
+            "key": "following",
+            "optional": true,
+            "type": "number | null | null",
+            "description": "Accounts followed. Instagram and TikTok."
+          },
+          {
+            "key": "posts_count",
+            "optional": true,
+            "type": "number | null | null",
+            "description": "Posts (TikTok and YouTube: videos)."
+          },
+          {
+            "key": "total_views",
+            "optional": true,
+            "type": "number | null | null",
+            "description": "YouTube only: the channel's lifetime views."
+          },
+          {
+            "key": "is_verified",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "is_private",
+            "optional": true,
+            "type": "boolean | null | null"
+          },
+          {
+            "key": "is_business",
+            "optional": true,
+            "type": "boolean | null | null",
+            "description": "Instagram: a business or creator account."
+          },
+          {
+            "key": "category",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Instagram: the account category shown on the profile, if any."
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "Links in the bio."
+          },
+          {
+            "key": "fetched_at",
+            "optional": true,
+            "type": "string | null",
+            "description": "When the profile was read from the platform (ISO 8601)."
+          }
+        ]
+      }
+    },
+    {
+      "path": "leewou.api.creators.getReport",
+      "shortPath": "creators.getReport",
+      "description": "Full analytics for one creator: profile, stats, engagement benchmark, growth history, estimated pricing, content (hashtags, mentions, topics, top/recent/sponsored posts), lookalikes, and the audience breakdown of followers and of engagers (likers on Instagram, commenters on YouTube; none on TikTok). Every list is complete. Use `sections` to return less, or `format: \"summary\"` for a compact digest (a few thousand tokens) made for AI agents. A report fresh in our index answers immediately; otherwise it is computed (usually seconds). A creator analysed for the first time (or being refreshed) answers 503 `data_collecting`: the report takes about 20 minutes, the request starts it, and nothing is charged until it's ready; retry after Retry-After. Send `Prefer: respond-async` to get 202 with `status: \"preparing\"` instead (also free), for clients that treat every 5xx as a failure. What's included, by platform (measured over real reports; ✓ = nearly always, ~ = most creators, – = not on this platform): | Section | Instagram | TikTok | YouTube | |---|---|---|---| | stats: followers, posts, likes, comments, engagement rate | ✓ | ✓ | ✓ | | stats: views / reel plays / shares / saves | reel plays, shares | views, shares, saves | views | | engagement_benchmark, growth (7 months), pricing | ✓ | ✓ | ✓ | | pricing.model / pricing.estimated_gmv | – / ~ | ✓ / ~ | ✓ / – | | content_mix, interests, brand_affinity | ✓ | – | – | | hashtags, mentions | ✓ | ✓ | – | | topics, similar_creators | ✓ | ~ | ~ | | posts.top / recent | up to 20 | up to 10 | up to 10 | | posts.sponsored | when any | when any | – | | audience: countries, genders, ages, languages, notable | ✓ | ✓ | ✓ | | audience: credibility, follower types, cities, states, interests, brands, ethnicities | ✓ | – | – | | engagers | likers, ~ | – (null) | commenters: countries, genders, ages, languages, notable | | gender / age_group of the creator | ~ (inferred) | ~ | ~ | Lists can be empty and single values null when a creator has no data for them; the field descriptions below give the detail. A report can come from data collected while an account was public: POST /v1/creators/profile says whether it is private now (`is_private`). Cost: 65 (free again for the same creator for 30 days, PDF included) credits. A preparation response means the report is not ready. Wait the number of seconds in retry_after_seconds before requesting the report again.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "platform",
+            "optional": false,
+            "type": "instagram | tiktok | youtube",
+            "description": "Social platform."
+          },
+          {
+            "key": "username",
+            "optional": false,
+            "type": "string",
+            "description": "Handle (leomessi or @leomessi) or profile link (https://www.instagram.com/leomessi). YouTube also takes a channel id (UC…). A link to one of the creator's posts, reels or videos (or a TikTok share link) works too: it stands for the creator who posted it."
+          },
+          {
+            "key": "sections",
+            "optional": true,
+            "type": "(stats | benchmark | growth | pricing | content | posts | audience | engagers | similar | contacts)[]",
+            "description": "Return only these sections (profile fields always come back). Default: all. stats: stats and content_mix; benchmark: engagement_benchmark; growth: growth; pricing: pricing; content: interests, brand_affinity, hashtags, mentions, topics; posts: posts; similar: similar_creators; contacts: contacts; audience: audience; engagers: engagers."
+          },
+          {
+            "key": "format",
+            "optional": true,
+            "type": "full | summary",
+            "description": "full: the CreatorReport below. summary: a compact digest for AI agents (a few thousand tokens) in its own, looser shape: plain-language keys (overview, audience, engagers, content, posts, growth, pricing), percentages as numbers from 0 to 100, lists cut to the top entries, and a `format: \"summary\"` field. `sections` doesn't apply to it. Build integrations on full."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ platform?: string | null, id?: string | null | null, username?: string | null, full_name?: string | null | null, url?: string | null | null, picture?: string | null | null, bio?: string | null | null, is_verified?: boolean | null, is_official_artist?: boolean | null | null, account_type?: string | null | null, gender?: string | null | null, age_group?: string | null | null, language?: { code?: string | null, name?: string | null } | null | null, location?: { city?: string | null | null, state?: string | null | null, country?: string | null | null } | null | null, updated_at?: string | null | null, generated_at?: string | null | null, stats?: { followers?: number | null | null, following?: number | null | null, posts?: number | null | null, avg_likes?: number | null | null, avg_comments?: number | null | null, avg_views?: number | null | null, avg_reels_views?: number | null | null, avg_shares?: number | null | null, avg_saves?: number | null | null, engagement_rate?: number | null | null, hidden_likes_share?: number | null | null, sponsored_posts_performance?: number | null | null, livestream?: Record<string, any> | null | null } | null, engagement_benchmark?: { percentile?: number | null | null, median?: number | null | null, bins?: { min?: number | null | null, max?: number | null | null, creators?: number | null, is_median?: boolean | null }[] | null } | null | null, content_mix?: { type?: string | null, share?: number | null | null }[] | null, growth?: { month?: string | null, followers?: number | null | null, following?: number | null | null, avg_likes?: number | null | null, avg_views?: number | null | null, avg_comments?: number | null | null, total_views?: number | null | null, total_likes?: number | null | null, estimated?: boolean | null }[] | null, pricing?: { currency?: string | null, estimates?: { format?: string | null, min?: number | null, max?: number | null }[] | null, factors?: { factor?: string | null, level?: string | null | null, description?: string | null | null }[] | null, model?: Record<string, any> | null | null, estimated_gmv?: { currency?: string | null, min?: number | null | null, max?: number | null | null } | null | null } | null | null, interests?: string[] | null, brand_affinity?: string[] | null, hashtags?: { tag?: string | null, share?: number | null | null }[] | null, mentions?: { username?: string | null, share?: number | null | null }[] | null, topics?: { tag?: string | null, relevance?: number | null | null, usage?: number | null | null }[] | null, posts?: { top?: { type?: string | null | null, url?: string | null | null, title?: string | null | null, caption?: string | null | null, published_at?: string | null | null, thumbnail?: string | null | null, likes?: number | null | null, comments?: number | null | null, views?: number | null | null, plays?: number | null | null, shares?: number | null | null, saves?: number | null | null, mentions?: string[] | null }[] | null, recent?: { type?: string | null | null, url?: string | null | null, title?: string | null | null, caption?: string | null | null, published_at?: string | null | null, thumbnail?: string | null | null, likes?: number | null | null, comments?: number | null | null, views?: number | null | null, plays?: number | null | null, shares?: number | null | null, saves?: number | null | null, mentions?: string[] | null }[] | null, sponsored?: { type?: string | null | null, url?: string | null | null, title?: string | null | null, caption?: string | null | null, published_at?: string | null | null, thumbnail?: string | null | null, likes?: number | null | null, comments?: number | null | null, views?: number | null | null, plays?: number | null | null, shares?: number | null | null, saves?: number | null | null, mentions?: string[] | null }[] | null } | null, similar_creators?: { id?: string | null | null, username?: string | null, full_name?: string | null | null, url?: string | null | null, picture?: string | null | null, followers?: number | null | null, is_verified?: boolean | null }[] | null, contacts?: { type?: string | null, value?: string | null }[] | null, audience?: { basis?: string | null, credibility?: number | null | null, credibility_benchmark?: { percentile?: number | null | null, median?: number | null | null, bins?: { min?: number | null | null, max?: number | null | null, creators?: number | null, is_median?: boolean | null }[] | null } | null | null, follower_types?: { type?: string | null, share?: number | null | null }[] | null, countries?: { code?: string | null, name?: string | null, share?: number | null | null }[] | null, states?: { name?: string | null, share?: number | null | null }[] | null, cities?: { name?: string | null, share?: number | null | null, latitude?: number | null | null, longitude?: number | null | null }[] | null, genders?: { gender?: string | null, share?: number | null | null }[] | null, ages?: { range?: string | null, share?: number | null | null }[] | null, gender_ages?: { gender?: string | null, range?: string | null, share?: number | null | null }[] | null, languages?: { code?: string | null, name?: string | null, share?: number | null | null }[] | null, ethnicities?: { name?: string | null, share?: number | null | null }[] | null, interests?: { name?: string | null, share?: number | null | null }[] | null, brand_affinity?: { name?: string | null, affinity?: number | null | null }[] | null, reachability?: { following?: string | null, share?: number | null | null }[] | null, notable_share?: number | null | null, notable?: { id?: string | null | null, username?: string | null, full_name?: string | null | null, url?: string | null | null, picture?: string | null | null, followers?: number | null | null, is_verified?: boolean | null }[] | null, similar_audiences?: { id?: string | null | null, username?: string | null, full_name?: string | null | null, url?: string | null | null, picture?: string | null | null, followers?: number | null | null, is_verified?: boolean | null }[] | null, not_following_share?: number | null | null, follower_list_hidden?: boolean | null | null } | null | null, engagers?: { basis?: string | null, credibility?: number | null | null, credibility_benchmark?: { percentile?: number | null | null, median?: number | null | null, bins?: { min?: number | null | null, max?: number | null | null, creators?: number | null, is_median?: boolean | null }[] | null } | null | null, follower_types?: { type?: string | null, share?: number | null | null }[] | null, countries?: { code?: string | null, name?: string | null, share?: number | null | null }[] | null, states?: { name?: string | null, share?: number | null | null }[] | null, cities?: { name?: string | null, share?: number | null | null, latitude?: number | null | null, longitude?: number | null | null }[] | null, genders?: { gender?: string | null, share?: number | null | null }[] | null, ages?: { range?: string | null, share?: number | null | null }[] | null, gender_ages?: { gender?: string | null, range?: string | null, share?: number | null | null }[] | null, languages?: { code?: string | null, name?: string | null, share?: number | null | null }[] | null, ethnicities?: { name?: string | null, share?: number | null | null }[] | null, interests?: { name?: string | null, share?: number | null | null }[] | null, brand_affinity?: { name?: string | null, affinity?: number | null | null }[] | null, reachability?: { following?: string | null, share?: number | null | null }[] | null, notable_share?: number | null | null, notable?: { id?: string | null | null, username?: string | null, full_name?: string | null | null, url?: string | null | null, picture?: string | null | null, followers?: number | null | null, is_verified?: boolean | null }[] | null, similar_audiences?: { id?: string | null | null, username?: string | null, full_name?: string | null | null, url?: string | null | null, picture?: string | null | null, followers?: number | null | null, is_verified?: boolean | null }[] | null, not_following_share?: number | null | null, follower_list_hidden?: boolean | null | null } | null | null } | { status?: string | null, platform?: string | null, username?: string | null, retry_after_seconds?: number | null, message?: string | null } | { status?: string | null, platform?: string | null, username?: string | null, retry_after_seconds?: number | null, message?: string | null }"
+      }
+    },
+    {
+      "path": "leewou.api.creators.lookup",
+      "shortPath": "creators.lookup",
+      "description": "Typeahead over the index: creators whose handle or name starts with the query. Useful to pick a seed for `similar_to`.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "platform",
+            "optional": false,
+            "type": "instagram | tiktok | youtube",
+            "description": "Social platform."
+          },
+          {
+            "key": "query",
+            "optional": false,
+            "type": "string",
+            "description": "Part of a handle or name."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Results to return, 1–10."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "creators",
+            "optional": true,
+            "type": "{ id?: string | null | null, username?: string | null, full_name?: string | null | null, picture?: string | null | null, followers?: number | null | null, is_verified?: boolean | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "leewou.api.creators.search",
+      "shortPath": "creators.search",
+      "description": "Find creators on one platform (`platform`) with filters on the creator, their content and their audience. Returns one page of creators and the total number of matches; page through up to 10,000 results. Locations, interests and brands accept ids or names; topics must be tags from the topics endpoint. Rows say how they matched the audience and growth filters (`match`; null when no such filter applies). Best practices 1. Searching by words: put them in `filters.content.keywords`. Keywords reach every creator who has used the words in a caption, and the default sort (keyword relevance) puts the creators who post about them most at the top, so the first pages are the strongest. Add `filters.creator.followers.min` (e.g. 10000) to skip very small accounts, and raise it (e.g. 50000) for bigger creators in the niche while keeping that sort. `sort.by: followers` ranks every account that has mentioned the words, so large general pages (news, entertainment) lead: use it when reach matters more than focus. 2. Topics: start with one broad tag from `GET /v1/dictionaries/topics`, then narrow with bio, location or hashtags. Several tags blend into one narrower topic. 3. Outside English-speaking markets, use the local language for topics and words: in France, `voyage` finds far more travel creators than `travel`. 4. For who someone is (dentist, mum, runner, UGC creator), `filters.creator.bio` is the most precise filter. 5. Search the creator's niche, not your product: for a protein powder, look for fitness creators. 6. Hashtags, caption keywords and interests cast a wide net: good for sizing a market. For a shortlist, rely on topics and bio. 7. Micro and mid-size creators: a page sorted by followers starts at the top of the range, so set `followers.max` (e.g. 150000) with an `engagement_rate.min`, or search one follower band at a time. In small markets, keep the follower floor low (1,000 to 5,000). 8. Leave brand pages out on Instagram with `filters.creator.account_types: [\"personal\", \"creator\"]`. 9. Creators for a country's audience: use `filters.audience.locations`, e.g. `[{\"location\": \"United Kingdom\", \"min_share\": 0.3}]`. YouTube audiences are spread wider, so 0.2 to 0.3 suits it. Audience filters read the creator's followers; set `filters.audience.source` to `followers_or_engagers` to also match creators whose likers (Instagram) or commenters (YouTube) pass, which finds more. 10. `filters.creator.locations` is where the creator says they are based. On YouTube it is the country the channel owner set, so it also returns channels set to that country that post for audiences elsewhere. Add `audience.locations` when the audience matters. 11. Engagement rate is per follower on Instagram and per view on TikTok and YouTube: compare it within one platform. 12. Lookalikes: seed `similar_to` with a well-known creator, or with a brand's own paid creators (find them with `POST /v1/brands/collaborations`). 13. Shortlist with search, decide with `POST /v1/creators/report`: it holds the complete audience breakdown, credibility and sponsored posts. Cost: 1 per creator returned (an empty page is free) credits.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "platform",
+            "optional": false,
+            "type": "instagram | tiktok | youtube",
+            "description": "Social platform."
+          },
+          {
+            "key": "filters",
+            "optional": true,
+            "type": "{ creator?: { followers?: { min?: number, max?: number }, engagement_rate?: { min?: number, max?: number }, avg_likes?: { min?: number, max?: number }, avg_views?: { min?: number, max?: number }, avg_shares?: { min?: number, max?: number }, avg_saves?: { min?: number, max?: number }, posts_count?: { min?: number, max?: number }, follower_growth?: { months?: number, min: number }, likes_growth?: { months?: number, min: number }, views_growth?: { months?: number, min: number }, last_posted_within_days?: number, locations?: (number | string)[], gender?: male | female | known | neutral, username?: { value: string, match?: prefix | exact }, category?: string, age?: { min?: 18 | 25 | 35 | 45 | 65, max?: 18 | 25 | 35 | 45 | 65 }, language?: string, is_verified?: boolean, private_accounts?: exclude | only, has_email?: boolean, has_phone?: boolean, contacts?: { all_of?: (email | phone | instagram | tiktok | youtube | twitter | facebook | snapchat | telegram | whatsapp | linktree | twitch | pinterest | linkedin | viber | wechat | weibo | vk | tumblr | skype | kik | line | kakao)[], any_of?: (email | phone | instagram | tiktok | youtube | twitter | facebook | snapchat | telegram | whatsapp | linktree | twitch | pinterest | linkedin | viber | wechat | weibo | vk | tumblr | skype | kik | line | kakao)[], none_of?: (email | phone | instagram | tiktok | youtube | twitter | facebook | snapchat | telegram | whatsapp | linktree | twitch | pinterest | linkedin | viber | wechat | weibo | vk | tumblr | skype | kik | line | kakao)[] }, bio?: string, bio_phrases?: { all_of?: string[], any_of?: string[], none_of?: string[] }, has_audience_data?: true, has_contacts?: true, account_types?: (personal | business | creator)[], interests?: string[], brands?: (number | string)[], sponsored_brands?: (number | string)[], has_sponsored_posts?: boolean, is_official_artist?: boolean }, content?: { topics?: string[], keywords?: string, exclude_keywords?: string, hashtags?: string[], exclude_hashtags?: string[], mentions?: string[], exclude_mentions?: string[], similar_to?: string }, audience?: { locations?: { location: number | string, min_share?: number }[], gender?: { value: male | female, min_share?: number }, ages?: { range: 18-24 | 25-34 | 35-44 | 45-64 | 65+, min_share?: number }[], language?: { code: string, min_share?: number }, interests?: { interest: string, min_share?: number }[], brands?: (number | string)[], credibility?: { min: number }, similar_to?: string, source?: followers | engagers | followers_or_engagers } }"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "{ by?: followers | engagement_rate | avg_likes | avg_views | posts_count | follower_growth | likes_growth | views_growth | relevance | keyword_relevance | audience_relevance | audience_location | audience_language | audience_gender | audience_age | audience_interests | audience_brands, direction?: desc | asc }"
+          },
+          {
+            "key": "metrics",
+            "optional": true,
+            "type": "{ method?: median | mean, content_type?: all | videos | shorts | streams }",
+            "description": "What average likes, average views and engagement rate mean, in filters, sorts and the rows returned."
+          },
+          {
+            "key": "exclude_saved",
+            "optional": true,
+            "type": "boolean",
+            "description": "Leave out creators already saved in any of your workspace's lists."
+          },
+          {
+            "key": "exclude_hidden",
+            "optional": true,
+            "type": "boolean",
+            "description": "Leave out creators your workspace hid from search results in the app (as the app does)."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "1-based page number."
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number",
+            "description": "Results per page, up to 50."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | null",
+            "description": "Creators matching the filters."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "has_more",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "max_results",
+            "optional": true,
+            "type": "number | null",
+            "description": "How deep results can be paged (10,000)."
+          },
+          {
+            "key": "creators",
+            "optional": true,
+            "type": "{ id?: string | null, username?: string | null, full_name?: string | null | null, url?: string | null, picture?: string | null | null, is_verified?: boolean | null, account_type?: string | null | null, followers?: number | null, engagement_rate?: number | null | null, avg_likes?: number | null | null, avg_views?: number | null | null, bio?: string | null | null, gender?: string | null | null, age_group?: string | null | null, language?: string | null | null, location?: Record<string, any> | null | null, contacts?: { type?: string | null, value?: string | null }[] | null | null, livestream?: Record<string, any> | null | null, match?: Record<string, any> | null | null }[] | null"
+          },
+          {
+            "key": "warnings",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "Adjustments made to the request, e.g. a city widened to its country."
+          }
+        ]
+      }
+    },
+    {
+      "path": "leewou.api.dictionaries.listBrands",
+      "shortPath": "dictionaries.listBrands",
+      "description": "Brands by name, with the ids filters.creator.brands and sponsored_brands accept (Instagram).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "platform",
+            "optional": true,
+            "type": "instagram",
+            "description": "Instagram only (the default)."
+          },
+          {
+            "key": "query",
+            "optional": false,
+            "type": "string",
+            "description": "Part of a brand name, e.g. \"nik\"."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Results to return, 1–50."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "brands",
+            "optional": true,
+            "type": "{ id?: number | null, name?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "leewou.api.dictionaries.listCategories",
+      "shortPath": "dictionaries.listCategories",
+      "description": "Instagram account categories (the label under a profile's name, like \"Fitness Trainer\" or \"Makeup Artist\") containing a word, for filters.creator.category. Without a query, the most common ones.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string",
+            "description": "Part of a category name."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Results to return, 1–100."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "categories",
+            "optional": true,
+            "type": "{ name?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "leewou.api.dictionaries.listHashtags",
+      "shortPath": "dictionaries.listHashtags",
+      "description": "Hashtags close to a word, most literal match first (exact, then starting with it, then containing it), for filters.content.hashtags and exclude_hashtags: the same suggestions as the app's Hashtags filter. Instagram and TikTok (YouTube search has no hashtag filter: use content.keywords or topics).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "platform",
+            "optional": false,
+            "type": "instagram | tiktok",
+            "description": "instagram or tiktok."
+          },
+          {
+            "key": "query",
+            "optional": false,
+            "type": "string",
+            "description": "A word, with or without #."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Results to return, 1–50."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "hashtags",
+            "optional": true,
+            "type": "{ tag?: string | null, exact?: boolean | null, posts?: number | null | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "leewou.api.dictionaries.listInterests",
+      "shortPath": "dictionaries.listInterests",
+      "description": "The interest categories used by filters.creator.interests and filters.audience.interests (Instagram).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "platform",
+            "optional": true,
+            "type": "instagram",
+            "description": "Instagram only (the default)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "interests",
+            "optional": true,
+            "type": "{ id?: string | null, name?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "leewou.api.dictionaries.listLanguages",
+      "shortPath": "dictionaries.listLanguages",
+      "description": "Languages creators post in on this platform, most common first, with their ISO 639-1 codes.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "platform",
+            "optional": false,
+            "type": "instagram | tiktok | youtube",
+            "description": "Social platform."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "languages",
+            "optional": true,
+            "type": "{ code?: string | null, name?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "leewou.api.dictionaries.listLocations",
+      "shortPath": "dictionaries.listLocations",
+      "description": "Countries, regions and cities by name, with the ids search accepts. TikTok and YouTube match countries only, so only countries are returned there.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "platform",
+            "optional": false,
+            "type": "instagram | tiktok | youtube",
+            "description": "Social platform."
+          },
+          {
+            "key": "query",
+            "optional": false,
+            "type": "string",
+            "description": "Place name, e.g. \"Par\"."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Results to return, 1–50."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "locations",
+            "optional": true,
+            "type": "{ id?: number | null, name?: string | null, title?: string | null, type?: string | null, country_code?: string | null | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "leewou.api.dictionaries.listTopics",
+      "shortPath": "dictionaries.listTopics",
+      "description": "Topic tags close to a word, for filters.content.topics. Vocabularies differ per platform (\"beauty\" exists on Instagram but not on TikTok), so look tags up on the platform you search.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "platform",
+            "optional": false,
+            "type": "instagram | tiktok | youtube",
+            "description": "Social platform."
+          },
+          {
+            "key": "query",
+            "optional": false,
+            "type": "string",
+            "description": "A word, with or without #."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Results to return, 1–50."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "topics",
+            "optional": true,
+            "type": "{ tag?: string | null, exact?: boolean | null, posts?: number | null | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "leewou.api.exports.download",
+      "shortPath": "exports.download",
+      "description": "The export file (CSV or Excel) of a completed export, while it hasn't expired (`export_expired`). Read the completed file through the same workspace key. The API returns CSV or Excel bytes.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "listId",
+            "optional": false,
+            "type": "string",
+            "description": "List id."
+          },
+          {
+            "key": "exportId",
+            "optional": false,
+            "type": "string",
+            "description": "Export id."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text."
+          }
+        ]
+      }
+    },
+    {
+      "path": "leewou.api.exports.get",
+      "shortPath": "exports.get",
+      "description": "An export's progress; `download_url` once it is completed. Check progress by export ID and call exports.download only once the export is completed.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "listId",
+            "optional": false,
+            "type": "string",
+            "description": "List id."
+          },
+          {
+            "key": "exportId",
+            "optional": false,
+            "type": "string",
+            "description": "Export id."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "list_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "format",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "total_creators",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "processed",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "credits_charged",
+            "optional": true,
+            "type": "number | null | null",
+            "description": "API credits this export cost, once it has finished (0 if it failed); null while it runs."
+          },
+          {
+            "key": "download_url",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "When completed: GET this (with your API key) to download the file."
+          },
+          {
+            "key": "expires_at",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "When the file stops being downloadable."
+          },
+          {
+            "key": "errors",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "Creators that couldn't be exported, if any."
+          }
+        ]
+      }
+    },
+    {
+      "path": "leewou.api.exports.start",
+      "shortPath": "exports.start",
+      "description": "Start a CSV or Excel export of a list: each creator's profile and metrics, labels, status and notes, and the emails your workspace has for them (unlocked or added in the app: the Email column is empty otherwise), the same file the app exports. Social profile columns (Instagram, YouTube, TikTok, X, Linktree…) come with the audience columns. For a creator's public contact details use POST /v1/creators/contacts. Poll GET /v1/lists/{listId}/exports/{exportId} until `status` is `completed`, then download `download_url`. Audience columns are optional (up to 50 creators). Paid in API credits when the export finishes: 2 per creator, plus 65 per creator with audience columns unless you paid for that creator's report in the last 30 days. The most it can cost is held when it starts (`insufficient_credits` if your balance can't cover it); a failed export costs nothing.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "listId",
+            "optional": false,
+            "type": "string",
+            "description": "List id."
+          },
+          {
+            "key": "format",
+            "optional": true,
+            "type": "csv | xlsx"
+          },
+          {
+            "key": "include_audience",
+            "optional": true,
+            "type": "boolean",
+            "description": "Add audience columns (ages, genders, countries, interests, credibility). Costs a report's price (65 credits) per creator, free for creators whose report you paid for in the last 30 days, and makes their report free for 30 days. Up to 50 creators."
+          },
+          {
+            "key": "only_not_exported",
+            "optional": true,
+            "type": "boolean",
+            "description": "Only creators that weren't in a previous export of this list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "list_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "format",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "total_creators",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "processed",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "credits_charged",
+            "optional": true,
+            "type": "number | null | null",
+            "description": "API credits this export cost, once it has finished (0 if it failed); null while it runs."
+          },
+          {
+            "key": "download_url",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "When completed: GET this (with your API key) to download the file."
+          },
+          {
+            "key": "expires_at",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "When the file stops being downloadable."
+          },
+          {
+            "key": "errors",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "Creators that couldn't be exported, if any."
+          }
+        ]
+      }
+    },
+    {
+      "path": "leewou.api.lists.addCreators",
+      "shortPath": "lists.addCreators",
+      "description": "Add up to 50 creators by handle or profile link. Each is looked up on its platform first; creators already in the list, on another platform than the list's, or not found come back in `skipped` with the reason.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "listId",
+            "optional": false,
+            "type": "string",
+            "description": "List id."
+          },
+          {
+            "key": "creators",
+            "optional": false,
+            "type": "{ username: string, platform?: instagram | tiktok | youtube }[]",
+            "description": "Up to 50 creators per call."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "added",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "skipped",
+            "optional": true,
+            "type": "{ username?: string | null, reason?: string | null }[] | null",
+            "description": "Creators not added, and why (already in the list, wrong platform, not found…)."
+          },
+          {
+            "key": "list",
+            "optional": true,
+            "type": "{ id?: string | null, name?: string | null, description?: string | null | null, platform?: string | null | null, creators_count?: number | null, created_at?: string | null | null, updated_at?: string | null | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "leewou.api.lists.create",
+      "shortPath": "lists.create",
+      "description": "A new creator list in your workspace. Names are unique per workspace; the plan limits how many lists a workspace has (`limit_reached`).",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Unique in the workspace."
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "platform",
+            "optional": true,
+            "type": "instagram | tiktok | youtube",
+            "description": "Social platform."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "platform",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "The platform the list is for; null: creators from any platform."
+          },
+          {
+            "key": "creators_count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "leewou.api.lists.delete",
+      "shortPath": "lists.delete",
+      "description": "Delete a list (for everyone in the workspace, app included). Its creators leave the workspace's All Creators view unless they are in another list; their status, labels and notes are kept and come back if they are saved to a list again. Exports made from the list stay downloadable until they expire.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "listId",
+            "optional": false,
+            "type": "string",
+            "description": "List id."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "deleted",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "leewou.api.lists.get",
+      "shortPath": "lists.get",
+      "description": "Get a list for the connected workspace and return the documented API result.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "listId",
+            "optional": false,
+            "type": "string",
+            "description": "List id."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "platform",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "The platform the list is for; null: creators from any platform."
+          },
+          {
+            "key": "creators_count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "leewou.api.lists.list",
+      "shortPath": "lists.list",
+      "description": "Your workspace's creator lists (the same as in the app), newest first.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "platform",
+            "optional": true,
+            "type": "instagram | tiktok | youtube",
+            "description": "Only lists for this platform."
+          },
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string",
+            "description": "Part of the list name."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "has_more",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "lists",
+            "optional": true,
+            "type": "{ id?: string | null, name?: string | null, description?: string | null | null, platform?: string | null | null, creators_count?: number | null, created_at?: string | null | null, updated_at?: string | null | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "leewou.api.lists.listCreators",
+      "shortPath": "lists.listCreators",
+      "description": "The creators in a list with the details saved in the app: profile snapshot, outreach status, labels, notes, and unlocked or added emails.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "listId",
+            "optional": false,
+            "type": "string",
+            "description": "List id."
+          },
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string",
+            "description": "Part of a handle or name."
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string",
+            "description": "Only creators with this outreach status."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "has_more",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "creators",
+            "optional": true,
+            "type": "{ id?: string | null, platform?: string | null, username?: string | null, creator_id?: string | null | null, full_name?: string | null | null, picture?: string | null | null, url?: string | null | null, followers?: number | null | null, avg_likes?: number | null | null, engagement_rate?: number | null | null, is_verified?: boolean | null | null, status?: string | null, labels?: string[] | null, notes?: string | null, custom_name?: string | null | null, emails?: string[] | null, added_at?: string | null | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "leewou.api.lists.removeCreator",
+      "shortPath": "lists.removeCreator",
+      "description": "Remove one entry (its `id` from the list's creators). Like deleting a list, a creator in no other list leaves All Creators, keeping its status, labels and notes for when it is saved again.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "listId",
+            "optional": false,
+            "type": "string",
+            "description": "List id."
+          },
+          {
+            "key": "entryId",
+            "optional": false,
+            "type": "string",
+            "description": "The creator's entry id in the list (`id` of a ListCreator)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "deleted",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "leewou.api.lists.rename",
+      "shortPath": "lists.rename",
+      "description": "Change a list's name or description.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "listId",
+            "optional": false,
+            "type": "string",
+            "description": "List id."
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "platform",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "The platform the list is for; null: creators from any platform."
+          },
+          {
+            "key": "creators_count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "leewou.api.live.getAudio",
+      "shortPath": "live.getAudio",
+      "description": "A sound's details and the posts that use it (Instagram reels audio, TikTok music), from the sound's link or id. Cost: 2 credits.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "audio",
+            "optional": false,
+            "type": "string",
+            "description": "A sound link (instagram.com/reels/audio/…, tiktok.com/music/…) or its id."
+          },
+          {
+            "key": "platform",
+            "optional": true,
+            "type": "instagram | tiktok",
+            "description": "Required with a bare id; read from the link otherwise."
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "`next_cursor` from the previous page. Omit for the first page."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "platform",
+            "optional": true,
+            "type": "string | null",
+            "description": "Social platform."
+          },
+          {
+            "key": "audio",
+            "optional": true,
+            "type": "{ id?: string | null, title?: string | null | null, artist?: string | null | null, duration_seconds?: number | null | null, posts_count?: number | null | null, url?: string | null | null } | null | null",
+            "description": "On the first page."
+          },
+          {
+            "key": "posts",
+            "optional": true,
+            "type": "{ platform?: string | null, id?: string | null, url?: string | null, type?: string | null, published_at?: string | null | null, title?: string | null | null, caption?: string | null | null, duration_seconds?: number | null | null, thumbnail?: string | null | null, media?: { type?: string | null, url?: string | null | null, thumbnail?: string | null | null }[] | null, download_url?: string | null | null, likes?: number | null | null, comments?: number | null | null, views?: number | null | null, shares?: number | null | null, saves?: number | null | null, is_pinned?: boolean | null | null, is_paid_partnership?: boolean | null | null, hashtags?: string[] | null, mentions?: string[] | null, collaborators?: string[] | null, audio?: { id?: string | null | null, title?: string | null | null, artist?: string | null | null } | null | null, location?: string | null | null, creator?: { username?: string | null | null, full_name?: string | null | null, id?: string | null | null, picture?: string | null | null, is_verified?: boolean | null | null } | null | null }[] | null"
+          },
+          {
+            "key": "next_cursor",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Pass as `cursor` for the next page; null when there are no more."
+          }
+        ]
+      }
+    },
+    {
+      "path": "leewou.api.live.getHashtag",
+      "shortPath": "live.getHashtag",
+      "description": "Recent public posts using a hashtag on Instagram, TikTok or YouTube. To find hashtags themselves, use GET /v1/dictionaries/hashtags. Later pages can repeat a few posts from earlier ones: dedupe on `id`. Cost: 2 credits.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "platform",
+            "optional": false,
+            "type": "instagram | tiktok | youtube",
+            "description": "Social platform."
+          },
+          {
+            "key": "hashtag",
+            "optional": false,
+            "type": "string",
+            "description": "With or without #."
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "`next_cursor` from the previous page. Omit for the first page."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "platform",
+            "optional": true,
+            "type": "string | null",
+            "description": "Social platform."
+          },
+          {
+            "key": "hashtag",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "posts",
+            "optional": true,
+            "type": "{ platform?: string | null, id?: string | null, url?: string | null, type?: string | null, published_at?: string | null | null, title?: string | null | null, caption?: string | null | null, duration_seconds?: number | null | null, thumbnail?: string | null | null, media?: { type?: string | null, url?: string | null | null, thumbnail?: string | null | null }[] | null, download_url?: string | null | null, likes?: number | null | null, comments?: number | null | null, views?: number | null | null, shares?: number | null | null, saves?: number | null | null, is_pinned?: boolean | null | null, is_paid_partnership?: boolean | null | null, hashtags?: string[] | null, mentions?: string[] | null, collaborators?: string[] | null, audio?: { id?: string | null | null, title?: string | null | null, artist?: string | null | null } | null | null, location?: string | null | null, creator?: { username?: string | null | null, full_name?: string | null | null, id?: string | null | null, picture?: string | null | null, is_verified?: boolean | null | null } | null | null }[] | null"
+          },
+          {
+            "key": "next_cursor",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Pass as `cursor` for the next page; null when there are no more."
+          }
+        ]
+      }
+    },
+    {
+      "path": "leewou.api.live.getLinkInBio",
+      "shortPath": "live.getLinkInBio",
+      "description": "A creator's Linktree, Komi, Pillar, lnk.bio or Linkme page, read in one shape: emails, phone numbers, social accounts (with handles you can pass to the creator endpoints), and the other links and products on the page. Find the page in a profile's `links` (POST /v1/creators/profile) or contacts. Cost: 2 credits.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "url",
+            "optional": false,
+            "type": "string",
+            "description": "A Linktree, Komi, Pillar, lnk.bio or Linkme page, like https://linktr.ee/name."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "service",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "username",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "bio",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "picture",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "location",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "emails",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "Email addresses shown on the page, lowercase."
+          },
+          {
+            "key": "phones",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "Phone and WhatsApp numbers shown on the page, digits with a leading + when the page gives the country code."
+          },
+          {
+            "key": "socials",
+            "optional": true,
+            "type": "{ platform?: string | null, url?: string | null, username?: string | null | null }[] | null",
+            "description": "Social accounts on the page: instagram, tiktok, youtube, twitter, facebook, snapchat, threads, twitch, linkedin, pinterest, spotify, soundcloud, apple_music, discord, patreon, telegram, whatsapp…"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "{ title?: string | null | null, url?: string | null, kind?: string | null, price?: number | null | null, currency?: string | null | null }[] | null",
+            "description": "The page's other links and products, in page order. Hidden items are left out."
+          }
+        ]
+      }
+    },
+    {
+      "path": "leewou.api.live.getPlaylist",
+      "shortPath": "live.getPlaylist",
+      "description": "The videos in a YouTube playlist, with the playlist's title, owner and size on the first page. Cost: 2 credits.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string",
+            "description": "A YouTube playlist link (…?list=…)."
+          },
+          {
+            "key": "playlist_id",
+            "optional": true,
+            "type": "string",
+            "description": "Or the playlist id."
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "`next_cursor` from the previous page. Omit for the first page."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "platform",
+            "optional": true,
+            "type": "string | null",
+            "description": "Social platform."
+          },
+          {
+            "key": "playlist",
+            "optional": true,
+            "type": "{ id?: string | null, title?: string | null | null, owner?: string | null | null, videos_count?: number | null | null } | null | null",
+            "description": "On the first page."
+          },
+          {
+            "key": "posts",
+            "optional": true,
+            "type": "{ platform?: string | null, id?: string | null, url?: string | null, type?: string | null, published_at?: string | null | null, title?: string | null | null, caption?: string | null | null, duration_seconds?: number | null | null, thumbnail?: string | null | null, media?: { type?: string | null, url?: string | null | null, thumbnail?: string | null | null }[] | null, download_url?: string | null | null, likes?: number | null | null, comments?: number | null | null, views?: number | null | null, shares?: number | null | null, saves?: number | null | null, is_pinned?: boolean | null | null, is_paid_partnership?: boolean | null | null, hashtags?: string[] | null, mentions?: string[] | null, collaborators?: string[] | null, audio?: { id?: string | null | null, title?: string | null | null, artist?: string | null | null } | null | null, location?: string | null | null, creator?: { username?: string | null | null, full_name?: string | null | null, id?: string | null | null, picture?: string | null | null, is_verified?: boolean | null | null } | null | null }[] | null"
+          },
+          {
+            "key": "next_cursor",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Pass as `cursor` for the next page; null when there are no more."
+          }
+        ]
+      }
+    },
+    {
+      "path": "leewou.api.live.getPost",
+      "shortPath": "live.getPost",
+      "description": "A single post, reel, video or short from its link, with fresh stats, media, caption and (for videos) a download link when the platform exposes one. Cost: 2 credits.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "url",
+            "optional": false,
+            "type": "string",
+            "description": "The post, reel, video or short link."
+          },
+          {
+            "key": "platform",
+            "optional": true,
+            "type": "instagram | tiktok | youtube",
+            "description": "Social platform."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "platform",
+            "optional": true,
+            "type": "string | null",
+            "description": "Social platform."
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null",
+            "description": "The post's id on the platform."
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null",
+            "description": "Instagram: image, carousel, video, reel, story. TikTok: video, photo (slideshow). YouTube: video, short, live."
+          },
+          {
+            "key": "published_at",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "UTC, ISO 8601, to the second."
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "YouTube only."
+          },
+          {
+            "key": "caption",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Line breaks are kept on Instagram and YouTube; TikTok captions come as one line."
+          },
+          {
+            "key": "duration_seconds",
+            "optional": true,
+            "type": "number | null | null",
+            "description": "Videos, rounded to the second."
+          },
+          {
+            "key": "thumbnail",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Platform CDN link (Instagram and TikTok links expire within days)."
+          },
+          {
+            "key": "media",
+            "optional": true,
+            "type": "{ type?: string | null, url?: string | null | null, thumbnail?: string | null | null }[] | null",
+            "description": "Every image or video in the post, in order (carousel items, slideshow photos)."
+          },
+          {
+            "key": "download_url",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "A direct link to the video file when the platform exposes one (TikTok: without watermark when available). Links expire."
+          },
+          {
+            "key": "likes",
+            "optional": true,
+            "type": "number | null | null",
+            "description": "Null when the creator hides likes."
+          },
+          {
+            "key": "comments",
+            "optional": true,
+            "type": "number | null | null"
+          },
+          {
+            "key": "views",
+            "optional": true,
+            "type": "number | null | null",
+            "description": "Plays on Instagram reels, views on TikTok and YouTube."
+          },
+          {
+            "key": "shares",
+            "optional": true,
+            "type": "number | null | null",
+            "description": "TikTok; Instagram when available."
+          },
+          {
+            "key": "saves",
+            "optional": true,
+            "type": "number | null | null",
+            "description": "TikTok, when available."
+          },
+          {
+            "key": "is_pinned",
+            "optional": true,
+            "type": "boolean | null | null",
+            "description": "Pinned to the top of the profile. Null when unknown."
+          },
+          {
+            "key": "is_paid_partnership",
+            "optional": true,
+            "type": "boolean | null | null",
+            "description": "The post carries the platform's paid-partnership label. Null when unknown."
+          },
+          {
+            "key": "hashtags",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "From the caption, lowercase, in order."
+          },
+          {
+            "key": "mentions",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "@handles in the caption, in order."
+          },
+          {
+            "key": "collaborators",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "Co-authors (Instagram collabs)."
+          },
+          {
+            "key": "audio",
+            "optional": true,
+            "type": "{ id?: string | null | null, title?: string | null | null, artist?: string | null | null } | null | null",
+            "description": "The sound used (Instagram reels, TikTok). `id` is the platform's sound id when known; it works with POST /v1/live/audio."
+          },
+          {
+            "key": "location",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "creator",
+            "optional": true,
+            "type": "{ username?: string | null | null, full_name?: string | null | null, id?: string | null | null, picture?: string | null | null, is_verified?: boolean | null | null } | null | null",
+            "description": "Who posted it. `full_name` and `id` can be null."
+          }
+        ]
+      }
+    },
+    {
+      "path": "leewou.api.live.getSponsors",
+      "shortPath": "live.getSponsors",
+      "description": "Whether a YouTube video or Short declares a paid promotion (YouTube's own label), and which brands it appears to promote, inferred from the description, its links, promo codes and what is said, each with a confidence and the evidence. Can take up to 50 seconds on long videos (the transcript is checked). Cost: 4 credits.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "url",
+            "optional": false,
+            "type": "string",
+            "description": "A YouTube video or Short link."
+          },
+          {
+            "key": "platform",
+            "optional": true,
+            "type": "instagram | tiktok | youtube",
+            "description": "Social platform."
+          },
+          {
+            "key": "language",
+            "optional": true,
+            "type": "string",
+            "description": "Two-letter code of the transcript language to check, like en. Default: the video's own."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "platform",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null",
+            "description": "The video's id."
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "creator",
+            "optional": true,
+            "type": "{ username?: string | null | null, full_name?: string | null | null, id?: string | null | null, picture?: string | null | null, is_verified?: boolean | null | null } | null | null"
+          },
+          {
+            "key": "is_paid_promotion",
+            "optional": true,
+            "type": "boolean | null | null",
+            "description": "YouTube's own \"Includes paid promotion\" label: the creator declared a paid promotion. Null when unknown."
+          },
+          {
+            "key": "sponsors",
+            "optional": true,
+            "type": "{ name?: string | null, website?: string | null | null, confidence?: string | null, evidence?: { source?: string | null, text?: string | null }[] | null }[] | null",
+            "description": "Brands the video appears to promote, inferred from its description, the links in it, promo codes and what is said. Inferred, not a YouTube field: weigh `confidence` and `evidence`, and expect the creator's own brands or affiliate links now and then."
+          },
+          {
+            "key": "transcript_checked",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Whether what is said in the video was checked too (some videos have no transcript)."
+          }
+        ]
+      }
+    },
+    {
+      "path": "leewou.api.live.getTranscript",
+      "shortPath": "live.getTranscript",
+      "description": "What is said in a video, reel or short, as text and as timed lines when available. 404 `not_found` when a video has no speech or captions. Cost: 4 credits.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "url",
+            "optional": false,
+            "type": "string",
+            "description": "A video, reel or short link."
+          },
+          {
+            "key": "platform",
+            "optional": true,
+            "type": "instagram | tiktok | youtube",
+            "description": "Social platform."
+          },
+          {
+            "key": "language",
+            "optional": true,
+            "type": "string",
+            "description": "Preferred language code (YouTube and TikTok), e.g. en."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "platform",
+            "optional": true,
+            "type": "string | null",
+            "description": "Social platform."
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "language",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "As the platform reports it (code or name)."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string | null",
+            "description": "The whole transcript."
+          },
+          {
+            "key": "segments",
+            "optional": true,
+            "type": "{ start_seconds?: number | null | null, end_seconds?: number | null | null, text?: string | null }[] | null",
+            "description": "Timed lines, when available."
+          }
+        ]
+      }
+    },
+    {
+      "path": "leewou.api.live.listChannelPlaylists",
+      "shortPath": "live.listChannelPlaylists",
+      "description": "The playlists on a YouTube channel's Playlists tab: title, link, thumbnail and number of videos. Read a playlist's videos with POST /v1/live/playlist. Cost: 2 credits.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "platform",
+            "optional": false,
+            "type": "youtube",
+            "description": "youtube (only YouTube channels have playlists)."
+          },
+          {
+            "key": "username",
+            "optional": false,
+            "type": "string",
+            "description": "Channel handle (with or without @), channel link or channel id (UC…)."
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "`next_cursor` from the previous page. Omit for the first page."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "platform",
+            "optional": true,
+            "type": "string | null",
+            "description": "Social platform."
+          },
+          {
+            "key": "playlists",
+            "optional": true,
+            "type": "{ id?: string | null, title?: string | null | null, url?: string | null, thumbnail?: string | null | null, videos_count?: number | null | null }[] | null"
+          },
+          {
+            "key": "next_cursor",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Pass as `cursor` for the next page; null when there are no more."
+          }
+        ]
+      }
+    },
+    {
+      "path": "leewou.api.live.listComments",
+      "shortPath": "live.listComments",
+      "description": "Comments on a post, reel, video or short. Order: `top` (the platform's ranking) or `newest`; by default newest on Instagram, top on TikTok and YouTube. `sort` in the answer says which order you got, and later pages keep it. Each comment carries `replies_ref` to read its replies. A platform's top order can change between calls. Cost: 2 credits.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "url",
+            "optional": false,
+            "type": "string",
+            "description": "The post, reel, video or short link."
+          },
+          {
+            "key": "platform",
+            "optional": true,
+            "type": "instagram | tiktok | youtube",
+            "description": "Social platform."
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "top | newest",
+            "description": "Preferred order: `top` (the platform's ranking) or `newest`. Default: newest on Instagram, top on TikTok and YouTube. TikTok comments only come in top order. If the preferred order can't be served right now you still get comments, and `sort` in the answer says which order they're in."
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "`next_cursor` from the previous page. Omit for the first page."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "platform",
+            "optional": true,
+            "type": "string | null",
+            "description": "Social platform."
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "string | null",
+            "description": "The order these comments are in. Later pages keep it."
+          },
+          {
+            "key": "comments",
+            "optional": true,
+            "type": "{ id?: string | null | null, text?: string | null, published_at?: string | null | null, likes?: number | null | null, replies?: number | null | null, author?: { username?: string | null | null, display_name?: string | null | null, picture?: string | null | null, is_verified?: boolean | null | null } | null, replies_ref?: string | null | null }[] | null"
+          },
+          {
+            "key": "next_cursor",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Pass as `cursor` for the next page; null when there are no more."
+          }
+        ]
+      }
+    },
+    {
+      "path": "leewou.api.live.listPosts",
+      "shortPath": "live.listPosts",
+      "description": "The creator's latest posts, read live: Instagram posts, reels, tagged posts or stories; TikTok videos; YouTube videos, shorts or lives. Every post comes with its stats, media and caption. Page sizes vary with the platform and type (1 to about 50 posts): follow `next_cursor`. An empty page still costs its credits. Cost: 2 credits.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "platform",
+            "optional": false,
+            "type": "instagram | tiktok | youtube",
+            "description": "Social platform."
+          },
+          {
+            "key": "username",
+            "optional": false,
+            "type": "string",
+            "description": "Handle (with or without @) or profile link. YouTube also takes a channel id (UC…). A link to one of the creator's posts or videos works too."
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "posts | reels | tagged | stories | videos | shorts | lives",
+            "description": "Instagram: posts (default), reels, tagged, stories. TikTok: videos (default). YouTube: videos (default), shorts, lives."
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "latest | popular",
+            "description": "TikTok and YouTube: latest (default) or popular."
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "`next_cursor` from the previous page. Omit for the first page."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "platform",
+            "optional": true,
+            "type": "string | null",
+            "description": "Social platform."
+          },
+          {
+            "key": "posts",
+            "optional": true,
+            "type": "{ platform?: string | null, id?: string | null, url?: string | null, type?: string | null, published_at?: string | null | null, title?: string | null | null, caption?: string | null | null, duration_seconds?: number | null | null, thumbnail?: string | null | null, media?: { type?: string | null, url?: string | null | null, thumbnail?: string | null | null }[] | null, download_url?: string | null | null, likes?: number | null | null, comments?: number | null | null, views?: number | null | null, shares?: number | null | null, saves?: number | null | null, is_pinned?: boolean | null | null, is_paid_partnership?: boolean | null | null, hashtags?: string[] | null, mentions?: string[] | null, collaborators?: string[] | null, audio?: { id?: string | null | null, title?: string | null | null, artist?: string | null | null } | null | null, location?: string | null | null, creator?: { username?: string | null | null, full_name?: string | null | null, id?: string | null | null, picture?: string | null | null, is_verified?: boolean | null | null } | null | null }[] | null"
+          },
+          {
+            "key": "next_cursor",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Pass as `cursor` for the next page; null when there are no more."
+          }
+        ]
+      }
+    },
+    {
+      "path": "leewou.api.live.listReplies",
+      "shortPath": "live.listReplies",
+      "description": "Replies to one comment: pass the comment's `replies_ref` (all platforms), or the post `url` with `comment_id` (Instagram, TikTok). Cost: 2 credits.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "replies_ref",
+            "optional": true,
+            "type": "string",
+            "description": "`replies_ref` from a comment (all platforms)."
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string",
+            "description": "Or the post link with comment_id (Instagram and TikTok)."
+          },
+          {
+            "key": "comment_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "platform",
+            "optional": true,
+            "type": "instagram | tiktok | youtube",
+            "description": "Social platform."
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "`next_cursor` from the previous page. Omit for the first page."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "platform",
+            "optional": true,
+            "type": "string | null",
+            "description": "Social platform."
+          },
+          {
+            "key": "comments",
+            "optional": true,
+            "type": "{ id?: string | null | null, text?: string | null, published_at?: string | null | null, likes?: number | null | null, replies?: number | null | null, author?: { username?: string | null | null, display_name?: string | null | null, picture?: string | null | null, is_verified?: boolean | null | null } | null, replies_ref?: string | null | null }[] | null"
+          },
+          {
+            "key": "next_cursor",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Pass as `cursor` for the next page; null when there are no more."
+          }
+        ]
+      }
+    },
+    {
+      "path": "leewou.api.live.listTrending",
+      "shortPath": "live.listTrending",
+      "description": "What is popular right now. TikTok: the For You feed read from a country (`region`, default US). Instagram: popular reels from the last 7 days, most played first. YouTube: trending Shorts. Each call returns a fresh batch of about 12 (Instagram, TikTok) or 48 (YouTube Shorts) posts that can overlap with the last one; there are no further pages. Cost: 2 credits.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "platform",
+            "optional": false,
+            "type": "instagram | tiktok | youtube",
+            "description": "Social platform."
+          },
+          {
+            "key": "region",
+            "optional": true,
+            "type": "string",
+            "description": "TikTok only: two-letter country to read the feed from (default US). Posts lean towards that country but aren't limited to it."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "platform",
+            "optional": true,
+            "type": "string | null",
+            "description": "Social platform."
+          },
+          {
+            "key": "region",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "TikTok: the country the feed was read from."
+          },
+          {
+            "key": "posts",
+            "optional": true,
+            "type": "{ platform?: string | null, id?: string | null, url?: string | null, type?: string | null, published_at?: string | null | null, title?: string | null | null, caption?: string | null | null, duration_seconds?: number | null | null, thumbnail?: string | null | null, media?: { type?: string | null, url?: string | null | null, thumbnail?: string | null | null }[] | null, download_url?: string | null | null, likes?: number | null | null, comments?: number | null | null, views?: number | null | null, shares?: number | null | null, saves?: number | null | null, is_pinned?: boolean | null | null, is_paid_partnership?: boolean | null | null, hashtags?: string[] | null, mentions?: string[] | null, collaborators?: string[] | null, audio?: { id?: string | null | null, title?: string | null | null, artist?: string | null | null } | null | null, location?: string | null | null, creator?: { username?: string | null | null, full_name?: string | null | null, id?: string | null | null, picture?: string | null | null, is_verified?: boolean | null | null } | null | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "leewou.api.live.searchAccounts",
+      "shortPath": "live.searchAccounts",
+      "description": "Accounts matching a name or keyword, live from the platform's own search (YouTube: channels). For filtered creator discovery use POST /v1/creators/search. Cost: 2 credits.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "platform",
+            "optional": false,
+            "type": "instagram | tiktok | youtube",
+            "description": "Social platform."
+          },
+          {
+            "key": "query",
+            "optional": false,
+            "type": "string",
+            "description": "A name, handle or keyword."
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "`next_cursor` from the previous page. Omit for the first page."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "platform",
+            "optional": true,
+            "type": "string | null",
+            "description": "Social platform."
+          },
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "users",
+            "optional": true,
+            "type": "{ username?: string | null, full_name?: string | null | null, id?: string | null | null, url?: string | null | null, picture?: string | null | null, followers?: number | null | null, is_verified?: boolean | null | null }[] | null"
+          },
+          {
+            "key": "next_cursor",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Pass as `cursor` for the next page; null when there are no more."
+          }
+        ]
+      }
+    },
+    {
+      "path": "leewou.api.service.getStatus",
+      "shortPath": "service.getStatus",
+      "description": "Check whether Leewou reports its API as operational.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "version",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "time",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}
