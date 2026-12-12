@@ -157,7 +157,9 @@ export function fundmomentum<const T extends FundmomentumPluginOptions>(
 			if (source !== 'endpoint') return '';
 			const stored = await tryGetStoredKey(() => ctx.keys?.get_api_key?.());
 			return (
-				stored || (ctx.tenantId === 'default' ? options.key : undefined) || ''
+				stored?.trim() ||
+				(ctx.tenantId === 'default' ? options.key?.trim() : undefined) ||
+				''
 			);
 		},
 	} satisfies InternalFundmomentumPlugin;

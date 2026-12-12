@@ -493,3 +493,16 @@ it('rejects invalid key characters before initializing HTTP headers', async () =
 	);
 	expect(wire).not.toHaveBeenCalled();
 });
+
+it('normalizes spaces around a pasted key before building the auth header', async () => {
+	const wire = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json({}));
+	await makeFundmomentumRequest(
+		{ key: ' mock-valid-key ', options: {} },
+		{ method: 'GET', path: '/_api/v1/usage' },
+	);
+	expect(new Headers(wire.mock.calls[0]?.[1]?.headers).get('X-API-Key')).toBe(
+		'mock-valid-key',
+	);
+});

@@ -156,10 +156,11 @@ export async function makeFundmomentumRequest(
 	ctx: FundmomentumCallContext,
 	options: FundmomentumRequest,
 ): Promise<unknown> {
-	if (!ctx.key && !options.allowMissingKey) {
+	const key = ctx.key.trim();
+	if (!key && !options.allowMissingKey) {
 		throw new AuthMissingError('fundmomentum', 'api_key');
 	}
-	if (ctx.key && !/^[!-~]+$/.test(ctx.key)) {
+	if (key && !/^[!-~]+$/.test(key)) {
 		throw new Error(
 			'Fund Momentum API key contains characters invalid in an HTTP header',
 		);
@@ -168,7 +169,7 @@ export async function makeFundmomentumRequest(
 		ctx,
 		await tryGetStoredKey(() => ctx.keys?.get_api_origin?.()),
 	);
-	const config = configFor(base, ctx.key, options.timeoutMs);
+	const config = configFor(base, key, options.timeoutMs);
 	const requestOptions: ApiRequestOptions = {
 		method: options.method,
 		url: options.path,
@@ -189,7 +190,7 @@ export async function makeFundmomentumRequest(
 		);
 	} catch (error) {
 		if (error instanceof ApiError) {
-			throw withoutRequestData(error, ctx.key, base);
+			throw withoutRequestData(error, key, base);
 		}
 		throw error;
 	}
