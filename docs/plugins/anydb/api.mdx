@@ -1,0 +1,890 @@
+---
+title: "AnyDB API reference"
+sidebarTitle: "API"
+description: "API reference for the AnyDB plugin in Corsair: every `anydb.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Account
+
+### validate
+
+`account.validate`
+
+Check whether the currently configured API key and account email are accepted.
+
+**Risk:** `read`
+
+```ts
+await corsair.anydb.api.account.validate({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: any
+} | {
+  success?: boolean | null,
+  email?: string | null,
+  reason?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Files
+
+### download
+
+`files.download`
+
+Download a file from a record cell. Corsair retrieves and uses the private storage URL internally.
+
+**Risk:** `read`
+
+```ts
+await corsair.anydb.api.files.download({
+	teamid: 'example',
+	adbid: 'example',
+	adoid: 'example',
+	cellpos: 'example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamid` | `string` | Yes | — |
+| `adbid` | `string` | Yes | — |
+| `adoid` | `string` | Yes | — |
+| `cellpos` | `string` | Yes | — |
+| `preview` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+### upload
+
+`files.upload`
+
+Upload a file to an existing record cell. Corsair gets the private upload grant, streams the file to storage, then completes the upload.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.anydb.api.files.upload({
+	teamid: 'example',
+	adbid: 'example',
+	adoid: 'example',
+	cellpos: 'example',
+	file: { base64: 'UHJvamVjdCBOb3Rlcwo=', filename: 'notes.txt', contentType: 'text/plain' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamid` | `string` | Yes | — |
+| `adbid` | `string` | Yes | — |
+| `adoid` | `string` | Yes | — |
+| `cellpos` | `string` | Yes | — |
+| `file` | `string \| object` | Yes | The file to upload. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status: success
+} | {
+  ok: true,
+  status: number,
+  completionUnconfirmed?: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Records
+
+### copy
+
+`records.copy`
+
+Duplicate a record into a selected parent or workspace, using the documented copy options.
+
+**Risk:** `write`
+
+```ts
+await corsair.anydb.api.records.copy({ adoid: 'example', adbid: 'example', teamid: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `adoid` | `string` | Yes | — |
+| `adbid` | `string` | Yes | — |
+| `teamid` | `string` | Yes | — |
+| `dstadbid` | `string` | No | — |
+| `attachto` | `string` | No | — |
+| `attachmentsmode` | `noattachments \| link \| duplicate` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: any
+} | {
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### create
+
+`records.create`
+
+Create a record in the selected workspace. Provide any parent references or template values the record needs.
+
+**Risk:** `write`
+
+```ts
+await corsair.anydb.api.records.create({ adbid: 'example', teamid: 'example', name: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `adbid` | `string` | Yes | — |
+| `teamid` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `attach` | `string` | No | — |
+| `template` | `string` | No | — |
+| `templatename` | `string` | No | — |
+| `content` | `object \| object[]` | No | Record cell values by position. |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+Record<string, {
+  pos: string,
+  value: boolean | number | string | any[] | {
+  } | null,
+  key?: string,
+  type?: string,
+  format?: string,
+  colspan?: number,
+  rowspan?: number,
+  props?: {
+  },
+  expr?: string,
+  msg?: string | null,
+  display?: string,
+  comments?: {
+  }
+}> | {
+  key?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: any
+} | {
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### get
+
+`records.get`
+
+Retrieve one record and its cells using its team, workspace, and record IDs.
+
+**Risk:** `read`
+
+```ts
+await corsair.anydb.api.records.get({ teamid: 'example', adbid: 'example', adoid: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamid` | `string` | Yes | — |
+| `adbid` | `string` | Yes | — |
+| `adoid` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`records.list`
+
+Browse records with optional parent, template, grouping, cell preview and cursor settings.
+
+**Risk:** `read`
+
+```ts
+await corsair.anydb.api.records.list({ adbid: 'example', teamid: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `adbid` | `string` | Yes | — |
+| `teamid` | `string` | Yes | — |
+| `groupby` | `string` | No | — |
+| `templateid` | `string` | No | — |
+| `templatename` | `string` | No | — |
+| `parentid` | `string` | No | — |
+| `pagesize` | `number` | No | — |
+| `lastmarker` | `string` | No | — |
+| `sort` | `string` | No | JSON string |
+| `filter` | `string` | No | JSON string |
+| `previewcells` | `string` | No | JSON string |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### removeFromParents
+
+`records.removeFromParents`
+
+Remove a record from the specified parents. Depending on the workspace and links, this can permanently remove a record that has no parents.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.anydb.api.records.removeFromParents({
+	adoid: 'example',
+	adbid: 'example',
+	teamid: 'example',
+	removefromids: 'example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `adoid` | `string` | Yes | — |
+| `adbid` | `string` | Yes | — |
+| `teamid` | `string` | Yes | — |
+| `removefromids` | `string \| string[]` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: any
+} | {
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### search
+
+`records.search`
+
+Find records matching a text search in the selected workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.anydb.api.records.search({ adbid: 'example', teamid: 'example', search: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `adbid` | `string` | Yes | — |
+| `teamid` | `string` | Yes | — |
+| `search` | `string` | Yes | — |
+| `parentid` | `string` | No | — |
+| `start` | `number` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### update
+
+`records.update`
+
+Update the supplied record metadata or cell values in its workspace.
+
+**Risk:** `write`
+
+```ts
+await corsair.anydb.api.records.update({
+	meta: {
+		adoid: 'example',
+		adbid: 'example',
+		teamid: 'example',
+		icon: 'example',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object` | Yes | — |
+| `content` | `object \| object[]` | No | Record cell values by position. |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  adoid: string,
+  adbid: string,
+  teamid: string,
+  icon?: string,
+  name?: string,
+  description?: string,
+  followup?: number,
+  locked?: boolean,
+  attach?: string,
+  status?: string,
+  assignees?: {
+  }
+}
+```
+</Accordion>
+
+<Accordion title="content full type">
+
+```text
+Record<string, {
+  pos: string,
+  value: boolean | number | string | any[] | {
+  } | null,
+  key?: string,
+  type?: string,
+  format?: string,
+  colspan?: number,
+  rowspan?: number,
+  props?: {
+  },
+  expr?: string,
+  msg?: string | null,
+  display?: string,
+  comments?: {
+  }
+}> | {
+  key?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: any
+} | {
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Shares
+
+### create
+
+`shares.create`
+
+Share a record with the recipient or group and access role selected by the caller.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.anydb.api.shares.create({
+	teamid: 'example',
+	adbid: 'example',
+	adoid: 'example',
+	role: 'viewer',
+	withattachments: 'example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamid` | `string` | Yes | — |
+| `adbid` | `string` | Yes | — |
+| `adoid` | `string` | Yes | — |
+| `role` | `viewer \| editor` | Yes | — |
+| `withattachments` | `string` | Yes | — |
+| `shared_userids` | `string` | No | CSV user IDs |
+| `shared_emails` | `string` | No | CSV emails |
+| `shared_groupids` | `string` | No | CSV group IDs |
+| `name` | `string` | No | — |
+| `share_expiry_enable` | `boolean` | No | — |
+| `share_expiry_date` | `string` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: any
+} | {
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### remove
+
+`shares.remove`
+
+Remove a share and revoke the share-based access to the record.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.anydb.api.shares.remove({ shareid: 'example', teamid: 'example', sharetype: 'form' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shareid` | `string` | Yes | — |
+| `teamid` | `string` | Yes | — |
+| `sharetype` | `form \| item` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: any
+} | {
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Teams
+
+### list
+
+`teams.list`
+
+List the teams accessible to the authenticated account.
+
+**Risk:** `read`
+
+```ts
+await corsair.anydb.api.teams.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Webhooks
+
+### delete
+
+`webhooks.delete`
+
+Permanently remove the webhook and stop sending its subscriptions.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.anydb.api.webhooks.delete({ webhookId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookId` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: any
+} | {
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### subscribe
+
+`webhooks.subscribe`
+
+Subscribe the registered webhook to a record creation, update, or deletion event.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.anydb.api.webhooks.subscribe({ webhookId: 'example', event: 'RECORD_CREATE' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookId` | `string` | Yes | — |
+| `event` | `RECORD_CREATE \| RECORD_UPDATE \| RECORD_DELETE \| RECORD_CRAETE` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: any
+} | {
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### unsubscribe
+
+`webhooks.unsubscribe`
+
+Unsubscribe a registered webhook from a single record event.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.anydb.api.webhooks.unsubscribe({ webhookId: 'example', event: 'RECORD_CREATE' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookId` | `string` | Yes | — |
+| `event` | `RECORD_CREATE \| RECORD_UPDATE \| RECORD_DELETE \| RECORD_CRAETE` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: any
+} | {
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### update
+
+`webhooks.update`
+
+Change the callback metadata, endpoint, or delivery settings for a registered webhook.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.anydb.api.webhooks.update({ webhookId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookId` | `string` | Yes | — |
+| `name` | `string` | No | — |
+| `description` | `string` | No | — |
+| `url` | `string` | No | — |
+| `timeout` | `number` | No | — |
+| `customHeaders` | `Record<string, string>` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: any
+} | {
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Workspaces
+
+### list
+
+`workspaces.list`
+
+List the databases and workspaces available in the selected team.
+
+**Risk:** `read`
+
+```ts
+await corsair.anydb.api.workspaces.list({ teamid: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamid` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

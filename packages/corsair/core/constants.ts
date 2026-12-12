@@ -77,6 +77,7 @@ export const BaseProviders = [
 	'anthropic',
 	'anthropicadministrator',
 	'anyapi',
+	'anydb',
 	'anymailfinder',
 	'apaleo',
 	'api2pdf',
@@ -135,6 +136,7 @@ export const BaseProviders = [
 	'bettercontact',
 	'betterproposals',
 	'betterstack',
+	'bidsketch',
 	'bigcommerce',
 	'bigdatacloud',
 	'bigmailer',
@@ -372,6 +374,7 @@ export const BaseProviders = [
 	'docsumo',
 	'docugenerate',
 	'documenso',
+	'documentero',
 	'documint',
 	'docupilot',
 	'docupost',
@@ -1431,6 +1434,7 @@ export const ProviderDisplayNames = {
 	anthropic: 'Anthropic',
 	anthropicadministrator: 'Anthropic Administrator',
 	anyapi: 'AnyAPI',
+	anydb: 'AnyDB',
 	anymailfinder: 'Anymail Finder',
 	apaleo: 'Apaleo',
 	api2pdf: 'API2PDF',
@@ -1489,6 +1493,7 @@ export const ProviderDisplayNames = {
 	bettercontact: 'BetterContact',
 	betterproposals: 'Better Proposals',
 	betterstack: 'Better Stack',
+	bidsketch: 'Bidsketch',
 	bigcommerce: 'BigCommerce',
 	bigdatacloud: 'BigDataCloud',
 	bigmailer: 'BigMailer',
@@ -1726,6 +1731,7 @@ export const ProviderDisplayNames = {
 	docsumo: 'Docsumo',
 	docugenerate: 'DocuGenerate',
 	documenso: 'Documenso',
+	documentero: 'Documentero',
 	documint: 'Documint',
 	docupilot: 'Docupilot',
 	docupost: 'Docupost',
@@ -2792,6 +2798,7 @@ export type AllProviders =
 	| 'anthropic'
 	| 'anthropicadministrator'
 	| 'anyapi'
+	| 'anydb'
 	| 'anymailfinder'
 	| 'apaleo'
 	| 'api2pdf'
@@ -2850,6 +2857,7 @@ export type AllProviders =
 	| 'bettercontact'
 	| 'betterproposals'
 	| 'betterstack'
+	| 'bidsketch'
 	| 'bigcommerce'
 	| 'bigdatacloud'
 	| 'bigmailer'
@@ -3087,6 +3095,7 @@ export type AllProviders =
 	| 'docsumo'
 	| 'docugenerate'
 	| 'documenso'
+	| 'documentero'
 	| 'documint'
 	| 'docupilot'
 	| 'docupost'
