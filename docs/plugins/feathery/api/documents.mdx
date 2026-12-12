@@ -1,0 +1,204 @@
+---
+title: "Feathery API: Documents"
+sidebarTitle: "Documents"
+description: "Feathery API reference for Documents: 3 `feathery.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Feathery API reference](/plugins/feathery/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## fill
+
+`documents.fill`
+
+Fill a document template and optionally send the result to a specified signer.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.feathery.api.documents.fill({
+	document: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890',
+	field_values: { Name: 'Acme' },
+	signer_email: 'signer@company.com',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `document` | `string` | Yes | The ID of the document to fill |
+| `field_values` | `Record<string, JsonValue>` | No | A mapping of field ID to field value to fill the document |
+| `signer_email` | `string` | No | The document will route to the specified email for signature after being filled |
+| `user_id` | `string` | No | Associate an existing Feathery user with the generated document |
+| `hub_association` | `object` | No | Associate the generated files with a data hub record. |
+
+<AccordionGroup>
+<Accordion title="hub_association full type">
+
+```text
+{
+  hub_id: string,
+  entry_id: string,
+  field?: string | null,
+  label?: string,
+  tags?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: any
+} | {
+  file_url?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`documents.list`
+
+List document templates uploaded by your team.
+
+**Risk:** `read`
+
+```ts
+await corsair.feathery.api.documents.list({ name: 'invoice-template', tags: 'claims;;insurance' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | Get a list of document templates whose names contain this value. |
+| `tags` | `string \| string[]` | No | Tag filter. Use ;; to match any tag in a set (OR operation). Use multiple tags to require multiple sets (AND operation). |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: any
+} | {
+  id?: string | null,
+  name?: string | null,
+  type?: string | null,
+  file?: string | null,
+  tags?: string[] | null,
+  updated_at?: string | null,
+  created_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## uploadMany
+
+`documents.uploadMany`
+
+Upload document template files with optional metadata keyed by filename.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.feathery.api.documents.uploadMany({
+	files: [{ filename: 'contract-template.pdf', base64: 'JVBERi0xLjcK', contentType: 'application/pdf' }],
+	metadata: {
+		'contract-template.pdf': {
+			name: 'contract-template',
+			tags: ['legal', 'sales'],
+			type: 'pdf',
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `files` | `object[]` | Yes | — |
+| `metadata` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="files full type">
+
+```text
+(string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom)[]
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+Record<string, {
+  name?: string,
+  tags?: string[],
+  type?: docx | idml | pdf | pptx | xlsx
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: any
+} | {
+  id?: string | null,
+  name?: string | null,
+  type?: string | null,
+  file?: string | null,
+  tags?: string[] | null,
+  updated_at?: string | null,
+  created_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

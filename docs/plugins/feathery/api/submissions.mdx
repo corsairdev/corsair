@@ -1,0 +1,223 @@
+---
+title: "Feathery API: Submissions"
+sidebarTitle: "Submissions"
+description: "Feathery API reference for Submissions: 3 `feathery.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Feathery API reference](/plugins/feathery/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## exportPdf
+
+`submissions.exportPdf`
+
+Start a single or bulk PDF export. The approved call returns download URLs that may take time to become available.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.feathery.api.submissions.exportPdf({ form_id: 'abcdef', user_id: 'alice_smith_submission' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `form_id` | `string` | Yes | The unique ID of the form whose submission(s) you want to export. |
+| `user_id` | `string` | No | The unique ID of a specific Feathery user/submission to export. Mutually exclusive with date range filters. |
+| `start_time` | `string` | No | Export submissions last submitted at or after this time. Pair with end_time. |
+| `end_time` | `string` | No | Export submissions last submitted at or before this time. Pair with start_time. |
+| `created_after` | `string` | No | Export submissions created at or after this time. Pair with created_before. |
+| `created_before` | `string` | No | Export submissions created at or before this time. Pair with created_after. |
+| `completed` | `boolean` | No | Filter bulk exports to only completed (true) or incomplete (false) submissions. |
+| `webhook` | `string` | No | Callback URL. Once a submission's PDF has finished generating (or fails to generate), Feathery will POST a notification to this URL instead of you needing to poll pdf_url. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: any
+} | {
+  pdf_url?: string | null,
+  results?: {
+    pdf_url?: string | null,
+    user_id?: string | null
+  }[] | null,
+  submission_count?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`submissions.list`
+
+List submission data for a particular form.
+
+**Risk:** `read`
+
+```ts
+await corsair.feathery.api.submissions.list({ form_id: 'aSdsa5', completed: true, page_size: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `form_id` | `string` | Yes | The ID of the Form to get data for. |
+| `user_id` | `string` | No | If specified, only return submissions for the user with this ID. |
+| `start_time` | `string` | No | Limit submissions to after this update time |
+| `end_time` | `string` | No | Limit submissions to before this update time |
+| `created_after` | `string` | No | Limit submissions to after this creation time |
+| `created_before` | `string` | No | Limit submissions to before this creation time |
+| `count` | `number` | No | Limit the number of returned submissions to the specified number (sorted by either last submission time or similarity if fuzzy search is leveraged). |
+| `completed` | `boolean` | No | If specified, only fetch submissions that are either completed or incomplete |
+| `field_search` | `object` | No | — |
+| `fuzzy_search` | `object` | No | — |
+| `fields` | `string` | No | Comma-separated list of field IDs. If specified, limit returned data to the specified field IDs. |
+| `no_field_values` | `boolean` | No | Don't return field data. If this is enabled, you may fetch more records and the endpoint is more performant. |
+| `sort` | `string` | No | If "layout", the returned field values will be sorted in the way fields are laid out in the form. Otherwise, values will be sorted by field ID alphabetically. |
+| `page_size` | `number` | No | By default the API pagination returns 500 results in each page. You can specify a different page size using this parameter up to a maximum of 1000. |
+| `use_cache` | `boolean` | No | If true, results are obtained from a cached source which reduces response time but the data might not reflect the live results and could be a few minutes old. Cached results don't include value_created_at or value_updated_at. |
+| `page` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="field_search full type">
+
+```text
+{
+  field_id: string,
+  value: any
+}
+```
+</Accordion>
+
+<Accordion title="fuzzy_search full type">
+
+```text
+{
+  threshold: number,
+  parameters: {
+    field_id: string,
+    term: string,
+    weight: number
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: any
+} | {
+  count?: number | null,
+  next?: string | null,
+  previous?: any | null,
+  total_pages?: number | null,
+  current_page?: number | null,
+  results?: {
+    values?: {
+    }[] | null,
+    user_id?: string | null,
+    submission_start?: string | null,
+    last_submitted?: string | null,
+    collaborators?: {
+    }[] | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## upsert
+
+`submissions.upsert`
+
+Write field data to a submission and optionally mark it complete or generate documents.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.feathery.api.submissions.upsert({
+	fields: { age: 21 },
+	user_id: 'alice_smith_submission',
+	forms: ['My Form'],
+	complete: true,
+	documents: [{
+		id: 'doc_id',
+		output_location: { sheet: 'sht1', cell: 'D7' },
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `Record<string, JsonValue>` | Yes | A mapping from field identifier (ID or Internal ID) to associated field values to create. For a signature field, pass &#123;"file": &lt;base64 string&gt;, "name": &lt;file name&gt;&#125; |
+| `user_id` | `string` | No | A new or existing user ID. If not provided, a random ID will be generated and returned. |
+| `forms` | `string[]` | No | An array of form IDs to initialize submissions for |
+| `complete` | `boolean` | No | If this submission is complete or incomplete. If the submission already exists and this flag is not specified, the completion status will not be changed. |
+| `documents` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="documents full type">
+
+```text
+{
+  id: string,
+  output_location?: {
+    sheet: string,
+    cell: string
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: any
+} | {
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

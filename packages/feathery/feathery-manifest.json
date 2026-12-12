@@ -1,0 +1,4811 @@
+{
+  "source": "https://api-docs.feathery.io/",
+  "fetched": "2026-12-12",
+  "operations": [
+    {
+      "id": "accounts.get",
+      "method": "GET",
+      "path": "/api/account/",
+      "tag": "Other",
+      "summary": "Retrieve Account Information",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "team": {
+            "type": "string"
+          },
+          "accounts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "email": {
+                  "type": "string"
+                },
+                "role": {
+                  "type": "string"
+                },
+                "id": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "accounts.invite",
+      "method": "POST",
+      "path": "/api/account/invite/",
+      "tag": "Other",
+      "summary": "Invite Accounts",
+      "request": "json",
+      "response": "json",
+      "bodyField": "items",
+      "input": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "email": {
+                  "type": "string",
+                  "description": "The email of the new user to invite"
+                },
+                "role": {
+                  "type": "string",
+                  "enum": ["admin", "editor", "viewer"]
+                },
+                "permission_edit_form_results": {
+                  "type": "boolean",
+                  "description": "If they're allowed to edit form results. Defaults to true."
+                },
+                "permission_invite_collaborators": {
+                  "type": "boolean",
+                  "description": "If they're allowed to invite form collaborators. Defaults to true."
+                },
+                "permission_edit_collaborator_template": {
+                  "type": "boolean",
+                  "description": "If they're allowed to edit form collaborator settings. Defaults to true."
+                },
+                "permission_edit_logic": {
+                  "type": "boolean",
+                  "description": "If they're allowed to edit form custom logic rules. Defaults to true."
+                },
+                "permission_edit_theme": {
+                  "type": "boolean",
+                  "description": "If they're allowed to edit form themes. Defaults to true."
+                },
+                "user_groups": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "pattern": "^(?!\\.{1,2}$).+$"
+                  },
+                  "description": "An array of user group names to add the invited account to"
+                }
+              },
+              "required": ["email"],
+              "additionalProperties": false
+            },
+            "minItems": 1,
+            "x-corsair-in": "rawBody"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["items"]
+      },
+      "output": {
+        "oneOf": [
+          {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          {
+            "type": "object"
+          }
+        ]
+      }
+    },
+    {
+      "id": "accounts.removeMany",
+      "method": "PATCH",
+      "path": "/api/account/uninvite/",
+      "tag": "Other",
+      "summary": "Remove Account",
+      "request": "json",
+      "response": "json",
+      "bodyField": "items",
+      "input": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "email": {
+                  "type": "string",
+                  "description": "The email of the user to remove. Either the account ID or the email needs to be specified."
+                },
+                "account_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "^(?!\\.{1,2}$).+$",
+                  "description": "The account ID of the user to remove. Either the account ID or the email needs to be specified."
+                }
+              },
+              "required": [],
+              "additionalProperties": false
+            },
+            "minItems": 1,
+            "x-corsair-in": "rawBody"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["items"]
+      },
+      "output": {
+        "oneOf": [
+          {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          {
+            "type": "object"
+          }
+        ]
+      }
+    },
+    {
+      "id": "accounts.updateMany",
+      "method": "PATCH",
+      "path": "/api/account/",
+      "tag": "Other",
+      "summary": "Edit Account",
+      "request": "json",
+      "response": "json",
+      "bodyField": "items",
+      "input": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "email": {
+                  "type": "string",
+                  "description": "The email of the account to edit"
+                },
+                "account_id": {
+                  "type": "string",
+                  "description": "The ID of the account to edit. Either the account ID or the email must be specified."
+                },
+                "role": {
+                  "type": "string",
+                  "enum": ["admin", "editor", "viewer"]
+                },
+                "permission_edit_form_results": {
+                  "type": "boolean",
+                  "description": "If they're allowed to edit form results."
+                },
+                "permission_invite_collaborators": {
+                  "type": "boolean",
+                  "description": "If they're allowed to invite form collaborators."
+                },
+                "permission_edit_collaborator_template": {
+                  "type": "boolean",
+                  "description": "If they're allowed to edit form collaborator settings."
+                },
+                "permission_edit_logic": {
+                  "type": "boolean",
+                  "description": "If they're allowed to edit form custom logic rules."
+                },
+                "permission_edit_theme": {
+                  "type": "boolean",
+                  "description": "Iif they're allowed to edit form themes."
+                }
+              },
+              "required": [],
+              "additionalProperties": false
+            },
+            "minItems": 1,
+            "x-corsair-in": "rawBody"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["items"]
+      },
+      "output": {
+        "oneOf": [
+          {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          {
+            "type": "object"
+          }
+        ]
+      }
+    },
+    {
+      "id": "computerAgents.getRun",
+      "method": "GET",
+      "path": "/api/computer-agent/{agent_id}/run/{run_id}/",
+      "tag": "Other",
+      "summary": "Retrieve a Computer Agent Run",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "agent_id": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^(?!\\.{1,2}$).+$",
+            "x-corsair-in": "path"
+          },
+          "run_id": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^(?!\\.{1,2}$).+$",
+            "x-corsair-in": "path"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["agent_id", "run_id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "agent": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "result": {
+            "type": "object",
+            "properties": {
+              "status": {
+                "type": "string"
+              },
+              "notes": {
+                "type": "string"
+              },
+              "confirmation_number": {
+                "type": "string"
+              },
+              "field_mismatches": {
+                "type": "array",
+                "items": {}
+              }
+            }
+          },
+          "error": {
+            "type": "string"
+          },
+          "run_url": {
+            "type": "string"
+          },
+          "user_id": {
+            "type": "string"
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "policy_number": {
+                "type": "string"
+              },
+              "loss_date": {
+                "type": "string"
+              }
+            }
+          },
+          "file_values": {
+            "type": "object",
+            "properties": {
+              "claim_receipt": {
+                "type": "array",
+                "items": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "created_at": {
+            "type": "string"
+          },
+          "started_at": {
+            "type": "string"
+          },
+          "finished_at": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "id": "computerAgents.listRuns",
+      "method": "GET",
+      "path": "/api/computer-agent/{agent_id}/run/",
+      "tag": "Other",
+      "summary": "List Computer Agent Runs",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "agent_id": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^(?!\\.{1,2}$).+$",
+            "x-corsair-in": "path"
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["agent_id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "count": {
+            "type": "integer"
+          },
+          "next": {},
+          "previous": {},
+          "total_pages": {
+            "type": "integer"
+          },
+          "current_page": {
+            "type": "integer"
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "agent": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string"
+                },
+                "result": {
+                  "type": "object"
+                },
+                "error": {
+                  "type": "string"
+                },
+                "run_url": {
+                  "type": "string"
+                },
+                "user_id": {
+                  "type": "string"
+                },
+                "data": {
+                  "type": "object"
+                },
+                "file_values": {
+                  "type": "object"
+                },
+                "created_at": {
+                  "type": "string"
+                },
+                "started_at": {
+                  "type": "string"
+                },
+                "finished_at": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "dataHubEntries.act",
+      "method": "POST",
+      "path": "/api/data-hub/{hub_id}/action/",
+      "tag": "Other",
+      "summary": "Perform a Hub Entry Action",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "hub_id": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^(?!\\.{1,2}$).+$",
+            "x-corsair-in": "path"
+          },
+          "operation": {
+            "type": "string",
+            "enum": ["create", "get", "update", "delete"],
+            "description": "The action to perform on hub entries."
+          },
+          "data": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "A mapping of hub field keys to values. Used as the entry data for create/update, or as filter criteria for get. Relation fields go in relations instead. See File Fields for writing a file field."
+          },
+          "relations": {
+            "type": "object",
+            "additionalProperties": {
+              "oneOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "add": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "remove": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "required": [],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "entry_id": {
+            "type": "string",
+            "description": "The ID of an existing entry. Required for update and delete unless where is sent. If provided for get, returns that single entry."
+          },
+          "where": {
+            "type": "array",
+            "items": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "entry_id": {
+                      "type": "string"
+                    }
+                  },
+                  "required": ["entry_id"],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "field_id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "pattern": "^(?!\\.{1,2}$).+$"
+                    },
+                    "operator": {
+                      "type": "string",
+                      "enum": [
+                        "equals",
+                        "not_equals",
+                        "in",
+                        "not_in",
+                        "greater_than",
+                        "greater_than_or_equal",
+                        "less_than",
+                        "less_than_or_equal",
+                        "contains",
+                        "not_contains",
+                        "starts_with",
+                        "ends_with",
+                        "is_empty",
+                        "is_filled"
+                      ]
+                    },
+                    "value": {}
+                  },
+                  "required": ["field_id"],
+                  "additionalProperties": false
+                }
+              ]
+            },
+            "minItems": 1
+          },
+          "fields": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "^(?!\\.{1,2}$).+$"
+            },
+            "description": "For get only. A list of field keys to include in the response. If omitted, all fields are returned. Name a relation field to get its links, or <relation>.<column> to also get that column of each linked record. Keys that don't match a field are ignored."
+          },
+          "sort": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^(?!\\.{1,2}$).+$",
+            "description": "For get only. A field key, or <relation>.<column> to sort by a linked record's column. Entries without a value come last."
+          },
+          "sort_direction": {
+            "type": "string",
+            "enum": ["asc", "desc"],
+            "description": "For get only. Defaults to asc."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "For get only. Return at most this many entries, from 1 to 1,000. With no sort, the newest entries are returned first."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["hub_id", "operation"]
+      },
+      "output": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "data": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "age": {
+                    "type": "integer"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "data": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string"
+                    },
+                    "age": {
+                      "type": "integer"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "object",
+            "properties": {
+              "deleted": {
+                "type": "boolean"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "dataHubEntries.list",
+      "method": "GET",
+      "path": "/api/data-hub/{hub_id}/entry/",
+      "tag": "Other",
+      "summary": "List Hub Entries",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "hub_id": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^(?!\\.{1,2}$).+$",
+            "x-corsair-in": "path"
+          },
+          "fields": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^(?!\\.{1,2}$).+$",
+            "description": "Comma-separated field keys to return. If omitted, every field and relation field is returned. Can include up to 10 <relation>.<column> paths, which add that column of each linked record.",
+            "x-corsair-in": "query"
+          },
+          "filter": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "A stringified JSON object of field keys to values. Only entries whose fields exactly equal those values are returned. Relation fields can't be filtered here.",
+            "x-corsair-in": "query"
+          },
+          "verification": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^(?!\\.{1,2}$).+$",
+            "description": "verified (default), unverified or all.",
+            "x-corsair-in": "query"
+          },
+          "updated_after": {
+            "type": "string",
+            "description": "Only return entries whose data or links changed at or after this time.",
+            "x-corsair-in": "query"
+          },
+          "updated_before": {
+            "type": "string",
+            "description": "Only return entries whose data or links changed at or before this time.",
+            "x-corsair-in": "query"
+          },
+          "sort": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^(?!\\.{1,2}$).+$",
+            "description": "created_at or updated_at, where updated_at is the last time the entry's data or links changed. Defaults to updated_at when updated_after or updated_before is sent, otherwise created_at.",
+            "x-corsair-in": "query"
+          },
+          "sort_direction": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^(?!\\.{1,2}$).+$",
+            "description": "ascending or descending. Defaults to ascending when updated_after or updated_before is sent, otherwise descending.",
+            "x-corsair-in": "query"
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "The page to return. Defaults to 1.",
+            "x-corsair-in": "query"
+          },
+          "page_size": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Entries per page. Defaults to 50, at most 100.",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["hub_id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "count": {
+            "type": "integer"
+          },
+          "next": {},
+          "previous": {},
+          "total_pages": {
+            "type": "integer"
+          },
+          "current_page": {
+            "type": "integer"
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "verified": {
+                  "type": "boolean"
+                },
+                "data": {
+                  "type": "object"
+                },
+                "relations": {
+                  "type": "object"
+                },
+                "created_at": {
+                  "type": "string"
+                },
+                "updated_at": {
+                  "type": "string"
+                },
+                "relations_updated_at": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "documents.fill",
+      "method": "POST",
+      "path": "/api/document/fill/",
+      "tag": "Other",
+      "summary": "Fill or Sign a Document Template",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "document": {
+            "type": "string",
+            "description": "The ID of the document to fill"
+          },
+          "field_values": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "A mapping of field ID to field value to fill the document"
+          },
+          "signer_email": {
+            "type": "string",
+            "description": "The document will route to the specified email for signature after being filled"
+          },
+          "user_id": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^(?!\\.{1,2}$).+$",
+            "description": "Associate an existing Feathery user with the generated document"
+          },
+          "hub_association": {
+            "type": "object",
+            "x-corsair-in": "body",
+            "description": "Associate the generated files with a data hub record.",
+            "properties": {
+              "hub_id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "entry_id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "field": {
+                "type": "string",
+                "nullable": true
+              },
+              "label": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "tags": {
+                "type": "array",
+                "maxItems": 50,
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": ["hub_id", "entry_id"],
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false,
+        "required": ["document"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "file_url": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "id": "documents.list",
+      "method": "GET",
+      "path": "/api/document/template/",
+      "tag": "Other",
+      "summary": "List Document Templates",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^(?!\\.{1,2}$).+$",
+            "description": "Get a list of document templates whose names contain this value.",
+            "x-corsair-in": "query"
+          },
+          "tags": {
+            "description": "Tag filter. Use ;; to match any tag in a set (OR operation). Use multiple tags to require multiple sets (AND operation).",
+            "x-corsair-in": "query",
+            "oneOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "^(?!\\.{1,2}$).+$"
+              },
+              {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "^(?!\\.{1,2}$).+$"
+                }
+              }
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "type": {
+              "type": "string"
+            },
+            "file": {
+              "type": "string"
+            },
+            "tags": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "updated_at": {
+              "type": "string"
+            },
+            "created_at": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "documents.uploadMany",
+      "method": "POST",
+      "path": "/api/document/template/",
+      "tag": "Other",
+      "summary": "Bulk Upload Document Templates",
+      "request": "multipart",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "files": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "binary"
+            },
+            "minItems": 1
+          },
+          "metadata": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "^(?!\\.{1,2}$).+$"
+                },
+                "tags": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "pattern": "^(?!\\.{1,2}$).+$"
+                  }
+                },
+                "type": {
+                  "type": "string",
+                  "enum": ["docx", "idml", "pdf", "pptx", "xlsx"]
+                }
+              },
+              "required": [],
+              "additionalProperties": false
+            }
+          }
+        },
+        "additionalProperties": false,
+        "required": ["files"]
+      },
+      "output": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "type": {
+              "type": "string"
+            },
+            "file": {
+              "type": "string"
+            },
+            "tags": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "updated_at": {
+              "type": "string"
+            },
+            "created_at": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "envelopes.delete",
+      "method": "DELETE",
+      "path": "/api/document/envelope/{envelope_id}/",
+      "tag": "Other",
+      "summary": "Delete Document Envelope",
+      "request": "none",
+      "response": "json",
+      "emptyOk": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "envelope_id": {
+            "type": "string",
+            "x-corsair-in": "path"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["envelope_id"]
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "envelopes.list",
+      "method": "GET",
+      "path": "/api/document/envelope/",
+      "tag": "Other",
+      "summary": "List Document Envelopes",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^(?!\\.{1,2}$).+$",
+            "description": "Either document or user, specifying how to look up envelopes of interest.",
+            "x-corsair-in": "query",
+            "enum": ["document", "user"]
+          },
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^(?!\\.{1,2}$).+$",
+            "description": "If method is document, this is the document ID. If method is user, this is the user ID.",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["type", "id"]
+      },
+      "output": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "document": {
+              "type": "string"
+            },
+            "user": {
+              "type": "string"
+            },
+            "signer": {
+              "type": "string"
+            },
+            "sender": {
+              "type": "string"
+            },
+            "file": {
+              "type": "string"
+            },
+            "type": {
+              "type": "string"
+            },
+            "viewed": {
+              "type": "boolean"
+            },
+            "signed": {
+              "type": "boolean"
+            },
+            "tags": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "created_at": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "extractionRuns.list",
+      "method": "GET",
+      "path": "/api/ai/run/batch/{extraction_id}/",
+      "tag": "Other",
+      "summary": "List Extraction Runs",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "extraction_id": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^(?!\\.{1,2}$).+$",
+            "x-corsair-in": "path"
+          },
+          "start_time": {
+            "type": "string",
+            "description": "Fetch runs that started after this start time",
+            "x-corsair-in": "query"
+          },
+          "end_time": {
+            "type": "string",
+            "description": "Fetch runs that started before this end time",
+            "x-corsair-in": "query"
+          },
+          "user_id": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^(?!\\.{1,2}$).+$",
+            "description": "Fetch runs that were triggered for a specific user / submission",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["extraction_id"]
+      },
+      "output": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "user_id": {
+              "type": "string"
+            },
+            "file_name": {
+              "type": "string"
+            },
+            "success": {
+              "type": "boolean"
+            },
+            "approved": {
+              "type": "boolean"
+            },
+            "approver": {
+              "type": "string"
+            },
+            "identity": {
+              "type": "string"
+            },
+            "inbound_message": {},
+            "email_extracted_at": {
+              "type": "string"
+            },
+            "document_extracted_at": {
+              "type": "string"
+            },
+            "data": {
+              "type": "array",
+              "items": {
+                "type": "object"
+              }
+            },
+            "created_at": {
+              "type": "string"
+            },
+            "updated_at": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "extractions.get",
+      "method": "GET",
+      "path": "/api/ai/extraction/{extraction_id}/",
+      "tag": "Other",
+      "summary": "Retrieve an Extraction",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "extraction_id": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^(?!\\.{1,2}$).+$",
+            "x-corsair-in": "path"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["extraction_id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "file_type": {
+            "type": "string"
+          },
+          "extraction_type": {
+            "type": "string"
+          },
+          "merge_files": {
+            "type": "boolean"
+          },
+          "check_continuous_pages": {
+            "type": "boolean"
+          },
+          "accept_spreadsheets": {
+            "type": "boolean"
+          },
+          "confidence_scores_enabled": {
+            "type": "boolean"
+          },
+          "context_rules": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "file_sources": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "internal_id": {
+                  "type": "string"
+                },
+                "source": {
+                  "type": "string"
+                },
+                "type": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "file_filter_query": {
+            "type": "string"
+          },
+          "page_filter": {},
+          "queries": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "question_type": {
+                  "type": "string"
+                },
+                "entities": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "criteria": {
+                  "type": "string"
+                },
+                "data_validation_rules": {
+                  "type": "array",
+                  "items": {}
+                },
+                "properties": {
+                  "type": "object"
+                },
+                "save_to_fields": {
+                  "type": "array",
+                  "items": {
+                    "type": "object"
+                  }
+                },
+                "run_email_mode": {
+                  "type": "string"
+                },
+                "created_at": {
+                  "type": "string"
+                },
+                "updated_at": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "variants": {
+            "type": "array",
+            "items": {}
+          },
+          "rules": {
+            "type": "array",
+            "items": {}
+          },
+          "integrations": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "created_at": {
+            "type": "string"
+          },
+          "updated_at": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "id": "extractions.list",
+      "method": "GET",
+      "path": "/api/ai/extraction/",
+      "tag": "Other",
+      "summary": "List Extractions",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "count": {
+            "type": "integer"
+          },
+          "next": {},
+          "previous": {},
+          "results": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "file_type": {
+                  "type": "string"
+                },
+                "extraction_type": {
+                  "type": "string"
+                },
+                "created_at": {
+                  "type": "string"
+                },
+                "updated_at": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "extractions.run",
+      "method": "POST",
+      "path": "/api/ai/run/{extraction_id}/",
+      "tag": "Other",
+      "summary": "Extract Data from Documents",
+      "request": "multipart",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "extraction_id": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^(?!\\.{1,2}$).+$",
+            "x-corsair-in": "path"
+          },
+          "files": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "binary"
+            },
+            "minItems": 1
+          },
+          "webhook": {
+            "type": "object",
+            "properties": {
+              "url": {
+                "type": "string"
+              },
+              "waitForBoundingBoxes": {
+                "type": "boolean"
+              },
+              "waitForConfidenceScores": {
+                "type": "boolean"
+              }
+            },
+            "required": ["url"],
+            "additionalProperties": false
+          },
+          "hub_association": {
+            "type": "object",
+            "x-corsair-in": "body",
+            "description": "Associate the generated files with a data hub record.",
+            "properties": {
+              "hub_id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "entry_id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "field": {
+                "type": "string",
+                "nullable": true
+              },
+              "label": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "tags": {
+                "type": "array",
+                "maxItems": 50,
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": ["hub_id", "entry_id"],
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false,
+        "required": ["extraction_id", "files"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "user_id": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "id": "formDefaults.get",
+      "method": "GET",
+      "path": "/api/form/default/",
+      "tag": "Other",
+      "summary": "Retrieve Form Defaults",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "defaults": {
+            "type": "object",
+            "properties": {
+              "clear_hide_if_fields": {
+                "type": "boolean"
+              },
+              "track_users": {
+                "type": "boolean"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "formDefaults.update",
+      "method": "PATCH",
+      "path": "/api/form/default/",
+      "tag": "Other",
+      "summary": "Set Form Defaults",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "redirect_url": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^(?!\\.{1,2}$).+$",
+            "description": "null",
+            "format": "uri",
+            "nullable": true
+          },
+          "error_type": {
+            "type": "string",
+            "description": "html5",
+            "enum": ["html5", "inline"]
+          },
+          "autocomplete": {
+            "type": "boolean",
+            "description": "true"
+          },
+          "autofocus": {
+            "type": "boolean",
+            "description": "true"
+          },
+          "enter_submit": {
+            "type": "boolean",
+            "description": "true"
+          },
+          "autoscroll": {
+            "type": "string",
+            "description": "top_of_form",
+            "enum": ["none", "top_of_form", "top_of_window"]
+          },
+          "brand_position": {
+            "type": "string",
+            "description": "bottom_right",
+            "enum": ["top_left", "top_right", "bottom_left", "bottom_right"]
+          },
+          "complete_required_fields_submission": {
+            "type": "boolean",
+            "description": "true"
+          },
+          "completion_behavior": {
+            "type": "string",
+            "description": "\"\"",
+            "enum": ["", "redirect", "show_completed_screen"]
+          },
+          "track_users": {
+            "type": "boolean",
+            "description": "true"
+          },
+          "save_user_data": {
+            "type": "boolean",
+            "description": "true"
+          },
+          "save_user_location": {
+            "type": "boolean",
+            "description": "false"
+          },
+          "is_authenticated": {
+            "type": "string",
+            "description": "none",
+            "enum": ["none", "email_login", "sso"]
+          },
+          "hide_logout_button": {
+            "type": "boolean",
+            "description": "false"
+          },
+          "allow_edits": {
+            "type": "boolean",
+            "description": "true"
+          },
+          "save_hide_if_fields": {
+            "type": "boolean",
+            "description": "false"
+          },
+          "clear_hide_if_fields": {
+            "type": "boolean",
+            "description": "false"
+          },
+          "save_url_params": {
+            "type": "boolean",
+            "description": "false"
+          },
+          "track_hashes": {
+            "type": "boolean",
+            "description": "true"
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "defaults": {
+            "type": "object",
+            "properties": {
+              "clear_hide_if_fields": {
+                "type": "boolean"
+              },
+              "error_type": {
+                "type": "string"
+              },
+              "track_users": {
+                "type": "boolean"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "forms.copy",
+      "method": "POST",
+      "path": "/api/form/copy/",
+      "tag": "Other",
+      "summary": "Copy a Form",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "form_name": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^(?!\\.{1,2}$).+$",
+            "description": "The name of your new form"
+          },
+          "copy_form_id": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^(?!\\.{1,2}$).+$",
+            "description": "The ID of the form to be copied"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["form_name", "copy_form_id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "active": {
+            "type": "boolean"
+          },
+          "created_at": {
+            "type": "string"
+          },
+          "updated_at": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "id": "forms.create",
+      "method": "POST",
+      "path": "/api/form/",
+      "tag": "Other",
+      "summary": "Create a Form",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "form_name": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^(?!\\.{1,2}$).+$",
+            "description": "The name of the new form being created (must be unique)"
+          },
+          "template_form_id": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^(?!\\.{1,2}$).+$",
+            "description": "The ID of the template form to copy from"
+          },
+          "steps": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "step_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "^(?!\\.{1,2}$).+$",
+                  "description": "The ID of the new step to create, unique to the form"
+                },
+                "template_step_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "^(?!\\.{1,2}$).+$",
+                  "description": "The ID of the step to copy from the original form. If not specified, a step will be auto-created with a single column layout."
+                },
+                "origin": {
+                  "type": "boolean",
+                  "description": "true if this step is the first of the form. Defaults to false"
+                },
+                "images": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "minLength": 1,
+                        "pattern": "^(?!\\.{1,2}$).+$",
+                        "description": "The ID of the image to edit. If template_step_id is specified, it must be from that step."
+                      },
+                      "source_url": {
+                        "type": "string",
+                        "minLength": 1,
+                        "pattern": "^(?!\\.{1,2}$).+$",
+                        "description": "A new image URL"
+                      },
+                      "asset": {
+                        "type": "string",
+                        "minLength": 1,
+                        "pattern": "^(?!\\.{1,2}$).+$",
+                        "description": "The name of the image asset to inherit from. This asset must belong to the template form's theme."
+                      }
+                    },
+                    "required": ["id", "source_url"],
+                    "additionalProperties": false
+                  }
+                },
+                "videos": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "minLength": 1,
+                        "pattern": "^(?!\\.{1,2}$).+$",
+                        "description": "The ID of the video to edit. If template_step_id is specified, it must be from that step."
+                      },
+                      "source_url": {
+                        "type": "string",
+                        "minLength": 1,
+                        "pattern": "^(?!\\.{1,2}$).+$",
+                        "description": "A new video URL"
+                      },
+                      "asset": {
+                        "type": "string",
+                        "minLength": 1,
+                        "pattern": "^(?!\\.{1,2}$).+$",
+                        "description": "The name of the video asset to inherit from. This asset must belong to the template form's theme."
+                      }
+                    },
+                    "required": ["id", "source_url"],
+                    "additionalProperties": false
+                  }
+                },
+                "progress_bars": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "minLength": 1,
+                        "pattern": "^(?!\\.{1,2}$).+$",
+                        "description": "The ID of the progress bar to edit. If template_step_id is specified, it must be from that step."
+                      },
+                      "progress": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "description": "The percentage of progress to display between 0 and 100",
+                        "maximum": 100
+                      },
+                      "asset": {
+                        "type": "string",
+                        "minLength": 1,
+                        "pattern": "^(?!\\.{1,2}$).+$",
+                        "description": "The name of the progress bar asset to inherit from. This asset must belong to the template form's theme."
+                      }
+                    },
+                    "required": ["id", "progress"],
+                    "additionalProperties": false
+                  }
+                },
+                "texts": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "minLength": 1,
+                        "pattern": "^(?!\\.{1,2}$).+$",
+                        "description": "The ID of the text element to edit. If template_step_id is specified, it must be from that step."
+                      },
+                      "text": {
+                        "type": "string",
+                        "minLength": 1,
+                        "description": "The new text to display"
+                      },
+                      "asset": {
+                        "type": "string",
+                        "minLength": 1,
+                        "pattern": "^(?!\\.{1,2}$).+$",
+                        "description": "The name of the text asset to inherit from. This asset must belong to the template form's theme."
+                      }
+                    },
+                    "required": ["id", "text"],
+                    "additionalProperties": false
+                  }
+                },
+                "buttons": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "minLength": 1,
+                        "pattern": "^(?!\\.{1,2}$).+$",
+                        "description": "The ID of the button to edit. If template_step_id is specified, it must be from that step."
+                      },
+                      "text": {
+                        "type": "string",
+                        "minLength": 1,
+                        "pattern": "^(?!\\.{1,2}$).+$",
+                        "description": "Text to display on the new button"
+                      },
+                      "asset": {
+                        "type": "string",
+                        "minLength": 1,
+                        "pattern": "^(?!\\.{1,2}$).+$",
+                        "description": "The name of the button asset to inherit from. This asset must belong to the template form's theme."
+                      }
+                    },
+                    "required": ["id", "text"],
+                    "additionalProperties": false
+                  }
+                },
+                "fields": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "minLength": 1,
+                        "pattern": "^(?!\\.{1,2}$).+$",
+                        "description": "The ID of the field to copy. If template_step_id is specified, it must be from that step."
+                      },
+                      "field_id": {
+                        "type": "string",
+                        "minLength": 1,
+                        "pattern": "^(?!\\.{1,2}$).+$",
+                        "description": "The ID to set for the field on the new step. If this ID references an existing field, it will automatically link to the field's properties and user data. If field_id isn't specified, it will be automatically generated."
+                      },
+                      "type": {
+                        "type": "string",
+                        "minLength": 1,
+                        "pattern": "^(?!\\.{1,2}$).+$",
+                        "description": "The new field type"
+                      },
+                      "description": {
+                        "type": "string",
+                        "minLength": 1,
+                        "pattern": "^(?!\\.{1,2}$).+$",
+                        "description": "The label / description of the field"
+                      },
+                      "required": {
+                        "type": "boolean",
+                        "description": "Does the user need to fill out this field before submitting the step? Defaults to true"
+                      },
+                      "max_length": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "description": "Maximum length of the field value"
+                      },
+                      "min_length": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "description": "Minimum length of the field value"
+                      },
+                      "placeholder": {
+                        "type": "string",
+                        "minLength": 1,
+                        "pattern": "^(?!\\.{1,2}$).+$",
+                        "description": "New placeholder text for the field"
+                      },
+                      "tooltipText": {
+                        "type": "string",
+                        "minLength": 1,
+                        "pattern": "^(?!\\.{1,2}$).+$",
+                        "description": "New tooltip text for the field"
+                      },
+                      "submit_trigger": {
+                        "type": "string",
+                        "minLength": 1,
+                        "pattern": "^(?!\\.{1,2}$).+$",
+                        "description": "Does filling out the field trigger submission of the current step? Options are \"auto\" or \"none\""
+                      },
+                      "metadata": {
+                        "type": "object",
+                        "additionalProperties": true,
+                        "description": "Specifies field options and file types"
+                      },
+                      "asset": {
+                        "type": "string",
+                        "minLength": 1,
+                        "pattern": "^(?!\\.{1,2}$).+$",
+                        "description": "The name of the field asset to inherit from. This asset must belong to the template form's theme."
+                      }
+                    },
+                    "required": ["id"],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": ["step_id"],
+              "additionalProperties": false
+            },
+            "minItems": 1
+          },
+          "navigation_rules": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "previous_step_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "^(?!\\.{1,2}$).+$",
+                  "description": "The step the user is coming from."
+                },
+                "next_step_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "^(?!\\.{1,2}$).+$",
+                  "description": "The step the user is going to."
+                },
+                "trigger": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "^(?!\\.{1,2}$).+$",
+                  "description": "How navigation is trigger - \"click\", \"change\", or \"load\""
+                },
+                "element_type": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "^(?!\\.{1,2}$).+$",
+                  "description": "What type of element triggers navigation - \"button\", \"field\", or \"text\""
+                },
+                "element_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "^(?!\\.{1,2}$).+$",
+                  "description": "The ID of the element on the previous step that triggers navigation."
+                },
+                "rules": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "comparison": {
+                        "type": "string",
+                        "minLength": 1,
+                        "pattern": "^(?!\\.{1,2}$).+$",
+                        "description": "Comparison - \"equal\", \"not_equal\""
+                      },
+                      "field_key": {
+                        "type": "string",
+                        "description": "The ID of the field whose value is being used for this comparison"
+                      },
+                      "value": {
+                        "type": "string",
+                        "description": "The value to compare the field value against"
+                      }
+                    },
+                    "required": ["comparison", "field_key", "value"],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "previous_step_id",
+                "next_step_id",
+                "trigger",
+                "element_type",
+                "element_id",
+                "rules"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "logic_rules": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "^(?!\\.{1,2}$).+$",
+                  "description": "The name of the logic rule"
+                },
+                "code": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "The Javascript code to run in the logic rule"
+                },
+                "trigger_event": {
+                  "type": "string",
+                  "enum": [
+                    "change",
+                    "load",
+                    "form_complete",
+                    "submit",
+                    "error",
+                    "view",
+                    "action"
+                  ],
+                  "description": "The event that triggers the logic rule to run"
+                },
+                "steps": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "pattern": "^(?!\\.{1,2}$).+$"
+                  },
+                  "description": "If trigger_event is 'submit' or 'load', the step IDs that will trigger the rule to run."
+                },
+                "elements": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "pattern": "^(?!\\.{1,2}$).+$"
+                  },
+                  "description": "If trigger_event is 'change', 'error', 'view', 'or 'action', the elements that will trigger the rule to run."
+                },
+                "description": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "^(?!\\.{1,2}$).+$",
+                  "description": "A description of the logic rule"
+                },
+                "index": {
+                  "type": "number",
+                  "description": ""
+                }
+              },
+              "required": ["name", "code", "trigger_event"],
+              "additionalProperties": false
+            }
+          },
+          "enabled": {
+            "type": "boolean",
+            "description": "If the created form should be enabled or disabled. If not specified, will inherit the status of the template form."
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "form_name",
+          "template_form_id",
+          "steps",
+          "navigation_rules"
+        ]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "id": "forms.delete",
+      "method": "DELETE",
+      "path": "/api/form/{form_id}/",
+      "tag": "Other",
+      "summary": "Delete a Form",
+      "request": "json",
+      "response": "json",
+      "emptyOk": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "form_id": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^(?!\\.{1,2}$).+$",
+            "x-corsair-in": "path"
+          },
+          "confirm_delete": {
+            "type": "boolean",
+            "enum": [true]
+          }
+        },
+        "additionalProperties": false,
+        "required": ["form_id", "confirm_delete"]
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "forms.get",
+      "method": "GET",
+      "path": "/api/form/{form_id}/",
+      "tag": "Other",
+      "summary": "Retrieve a Form Schema",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "form_id": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^(?!\\.{1,2}$).+$",
+            "x-corsair-in": "path"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["form_id"]
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "forms.list",
+      "method": "GET",
+      "path": "/api/form/",
+      "tag": "Other",
+      "summary": "List Forms",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "tags": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^(?!\\.{1,2}$).+$",
+            "description": "Only return forms that have all of these tags in a comma-separated list.",
+            "x-corsair-in": "query"
+          },
+          "active": {
+            "type": "boolean",
+            "description": "Only return forms that are active or inactive.",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "active": {
+              "type": "boolean"
+            },
+            "created_at": {
+              "type": "string"
+            },
+            "updated_at": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "forms.update",
+      "method": "PATCH",
+      "path": "/api/form/{form_id}/",
+      "tag": "Other",
+      "summary": "Update a Form",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "form_id": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^(?!\\.{1,2}$).+$",
+            "x-corsair-in": "path"
+          },
+          "enabled": {
+            "type": "boolean",
+            "description": "Whether the form should be enabled or disabled"
+          },
+          "form_name": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^(?!\\.{1,2}$).+$",
+            "description": "The new name to set for the form"
+          },
+          "translations": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "A mapping of default text to translations"
+          },
+          "integrations": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "enum": ["webhook"]
+                },
+                "active": {
+                  "type": "boolean"
+                },
+                "metadata": {
+                  "type": "object",
+                  "properties": {
+                    "webhook": {
+                      "type": "string"
+                    },
+                    "test_webhook": {
+                      "type": "string"
+                    },
+                    "trigger": {
+                      "type": "string",
+                      "enum": ["data_received", "form_completion"]
+                    }
+                  },
+                  "required": ["webhook"],
+                  "additionalProperties": false
+                }
+              },
+              "required": ["type", "metadata"],
+              "additionalProperties": false
+            }
+          },
+          "logic_rules": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "^(?!\\.{1,2}$).+$",
+                  "description": "The name of the logic rule"
+                },
+                "code": {
+                  "type": "object",
+                  "additionalProperties": true
+                },
+                "trigger_event": {
+                  "type": "string",
+                  "enum": [
+                    "change",
+                    "load",
+                    "form_complete",
+                    "submit",
+                    "error",
+                    "view",
+                    "action"
+                  ],
+                  "description": "The event that triggers the logic rule to run"
+                },
+                "steps": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "pattern": "^(?!\\.{1,2}$).+$"
+                  },
+                  "description": "If trigger_event is 'submit' or 'load', the step IDs that will trigger the rule to run."
+                },
+                "elements": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "pattern": "^(?!\\.{1,2}$).+$"
+                  },
+                  "description": "If trigger_event is 'change', 'error', 'view', 'or 'action', the elements that will trigger the rule to run."
+                },
+                "description": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "^(?!\\.{1,2}$).+$",
+                  "description": "A description of the logic rule"
+                },
+                "index": {
+                  "type": "number",
+                  "description": ""
+                },
+                "id": {
+                  "type": "string"
+                }
+              },
+              "required": ["name", "code", "trigger_event"],
+              "additionalProperties": false
+            }
+          },
+          "shared_codes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "^(?!\\.{1,2}$).+$"
+                },
+                "code": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              },
+              "required": ["name", "code"],
+              "additionalProperties": false
+            }
+          },
+          "fields": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "^(?!\\.{1,2}$).+$"
+                },
+                "tags": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              },
+              "required": ["id", "tags"],
+              "additionalProperties": false
+            }
+          }
+        },
+        "additionalProperties": false,
+        "required": ["form_id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "form_name": {
+            "type": "string"
+          },
+          "rules": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "description": {
+                  "type": "string"
+                },
+                "trigger_event": {
+                  "type": "string"
+                },
+                "index": {
+                  "type": "integer"
+                },
+                "steps": {
+                  "type": "array",
+                  "items": {}
+                },
+                "code": {
+                  "type": "object"
+                },
+                "elements": {
+                  "type": "array",
+                  "items": {}
+                },
+                "enabled": {
+                  "type": "boolean"
+                },
+                "valid": {
+                  "type": "boolean"
+                },
+                "mode": {
+                  "type": "string"
+                },
+                "created_at": {
+                  "type": "string"
+                },
+                "updated_at": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "shared_codes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "code": {
+                  "type": "string"
+                },
+                "valid": {
+                  "type": "boolean"
+                },
+                "created_at": {
+                  "type": "string"
+                },
+                "updated_at": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "hiddenFields.create",
+      "method": "POST",
+      "path": "/api/field/hidden/",
+      "tag": "Other",
+      "summary": "Create Hidden Fields",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 100,
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "^(?!\\.{1,2}$).+$",
+                  "description": "A new unique ID for the hidden field to create"
+                },
+                "type": {
+                  "type": "string",
+                  "enum": ["json_value", "number_value", "text_value"]
+                },
+                "server_side": {
+                  "type": "boolean",
+                  "description": "Whether the field is server-side only"
+                },
+                "tags": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "description": "An object mapping string keys to string values. Max 10KB."
+                }
+              },
+              "additionalProperties": false,
+              "required": ["id", "type", "server_side"]
+            },
+            "x-corsair-in": "rawBody"
+          }
+        },
+        "required": ["items"],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "internal_id": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "server_side": {
+            "type": "boolean"
+          },
+          "tags": {
+            "type": "object",
+            "properties": {
+              "category": {
+                "type": "string"
+              },
+              "group": {
+                "type": "string"
+              }
+            }
+          },
+          "created_at": {
+            "type": "string"
+          },
+          "updated_at": {
+            "type": "string"
+          }
+        }
+      },
+      "bodyField": "items"
+    },
+    {
+      "id": "hiddenFields.deleteMany",
+      "method": "DELETE",
+      "path": "/api/field/hidden/delete/",
+      "tag": "Other",
+      "summary": "Delete Hidden Fields",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "field_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "^(?!\\.{1,2}$).+$"
+            },
+            "description": "The unique IDs of the hidden fields to delete"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["field_ids"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "field_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "hiddenFields.list",
+      "method": "GET",
+      "path": "/api/field/hidden/",
+      "tag": "Other",
+      "summary": "List Hidden Fields",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "internal_id": {
+              "type": "string"
+            },
+            "type": {
+              "type": "string"
+            },
+            "server_side": {
+              "type": "boolean"
+            },
+            "tags": {
+              "type": "object",
+              "properties": {
+                "category": {
+                  "type": "string"
+                },
+                "group": {
+                  "type": "string"
+                }
+              }
+            },
+            "created_at": {
+              "type": "string"
+            },
+            "updated_at": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "hiddenFields.updateMany",
+      "method": "PATCH",
+      "path": "/api/field/hidden/detail/",
+      "tag": "Other",
+      "summary": "Edit Hidden Fields",
+      "request": "json",
+      "response": "json",
+      "bodyField": "items",
+      "input": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "^(?!\\.{1,2}$).+$",
+                  "description": "The unique ID of the hidden field to edit"
+                },
+                "type": {
+                  "type": "string",
+                  "enum": ["json_value", "number_value", "text_value"]
+                },
+                "server_side": {
+                  "type": "boolean",
+                  "description": "Whether the field is server-side only"
+                },
+                "tags": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "description": "An object mapping string keys to string values. Replaces the field's existing tags. Max 10KB."
+                }
+              },
+              "required": ["id"],
+              "additionalProperties": false
+            },
+            "minItems": 1,
+            "x-corsair-in": "rawBody"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["items"]
+      },
+      "output": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "internal_id": {
+              "type": "string"
+            },
+            "type": {
+              "type": "string"
+            },
+            "server_side": {
+              "type": "boolean"
+            },
+            "tags": {
+              "type": "object",
+              "properties": {
+                "category": {
+                  "type": "string"
+                },
+                "group": {
+                  "type": "string"
+                }
+              }
+            },
+            "created_at": {
+              "type": "string"
+            },
+            "updated_at": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "logs.listAudit",
+      "method": "GET",
+      "path": "/api/logs/audit/",
+      "tag": "Other",
+      "summary": "List Audit Log Events",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "start": {
+            "type": "string",
+            "description": "Only return events at or after this time. Defaults to 7 days before end.",
+            "x-corsair-in": "query"
+          },
+          "end": {
+            "type": "string",
+            "description": "Only return events at or before this time. Defaults to now. The range between start and end may span at most 90 days.",
+            "x-corsair-in": "query"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "login",
+              "data",
+              "bulk_export",
+              "config_change",
+              "permission_denied"
+            ],
+            "x-corsair-in": "query"
+          },
+          "action": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^(?!\\.{1,2}$).+$",
+            "description": "Only return events with this action, e.g. view, create, update, delete, login, publish, export.",
+            "x-corsair-in": "query"
+          },
+          "actor_id": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^(?!\\.{1,2}$).+$",
+            "description": "Only return events performed by this actor: a dashboard user's ID, or the ID of the mode (Live/Test) whose API key was used.",
+            "x-corsair-in": "query"
+          },
+          "resource_id": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^(?!\\.{1,2}$).+$",
+            "description": "Only return events about this resource, e.g. a form or submission internal ID.",
+            "x-corsair-in": "query"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Events per page. Defaults to 100, maximum 500. May be sent alongside cursor to change the page size.",
+            "x-corsair-in": "query"
+          },
+          "cursor": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^(?!\\.{1,2}$).+$",
+            "description": "The next_cursor from a previous response. Resumes a pending query or fetches the next page. Cannot be combined with the filters above.",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "next_cursor": {
+            "type": "string"
+          },
+          "events": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "event_id": {
+                  "type": "string"
+                },
+                "timestamp": {
+                  "type": "string"
+                },
+                "category": {
+                  "type": "string"
+                },
+                "action": {
+                  "type": "string"
+                },
+                "actor_type": {
+                  "type": "string"
+                },
+                "actor_id": {
+                  "type": "string"
+                },
+                "actor_label": {
+                  "type": "string"
+                },
+                "resource_type": {
+                  "type": "string"
+                },
+                "resource_id": {
+                  "type": "string"
+                },
+                "resource_label": {
+                  "type": "string"
+                },
+                "form_id": {
+                  "type": "string"
+                },
+                "ip": {
+                  "type": "string"
+                },
+                "user_agent": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "retry_after": {
+            "type": "number"
+          }
+        }
+      }
+    },
+    {
+      "id": "logs.listConnectorErrors",
+      "method": "GET",
+      "path": "/api/logs/api-connector/{form_id}/",
+      "tag": "Other",
+      "summary": "List API Connector Errors",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "form_id": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^(?!\\.{1,2}$).+$",
+            "x-corsair-in": "path"
+          },
+          "start_time": {
+            "type": "string",
+            "description": "Only return errors after this time.",
+            "x-corsair-in": "query"
+          },
+          "end_time": {
+            "type": "string",
+            "description": "Only return errors before this time.",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["form_id"]
+      },
+      "output": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "url": {
+              "type": "string"
+            },
+            "status_code": {
+              "type": "integer"
+            },
+            "created_at": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "logs.listEmailIssues",
+      "method": "GET",
+      "path": "/api/logs/email/issues/",
+      "tag": "Other",
+      "summary": "List Email Issues",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "event_type": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^(?!\\.{1,2}$).+$",
+            "description": "Either 'Bounce' or 'Complaint'. Defaults to both.",
+            "x-corsair-in": "query"
+          },
+          "start_time": {
+            "type": "string",
+            "description": "Only return emails sent after this time.",
+            "x-corsair-in": "query"
+          },
+          "end_time": {
+            "type": "string",
+            "description": "Only return emails sent before this time.",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "event_type": {
+              "type": "string"
+            },
+            "recipients": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "rejected_recipients": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "subject": {
+              "type": "string"
+            },
+            "sender": {
+              "type": "string"
+            },
+            "created_at": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "logs.listExtractionEmails",
+      "method": "GET",
+      "path": "/api/logs/email/extraction/{extraction_id}/",
+      "tag": "Other",
+      "summary": "List Forwarded AI Extraction Emails",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "extraction_id": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^(?!\\.{1,2}$).+$",
+            "x-corsair-in": "path"
+          },
+          "start_time": {
+            "type": "string",
+            "description": "Only return emails forwarded after this time.",
+            "x-corsair-in": "query"
+          },
+          "end_time": {
+            "type": "string",
+            "description": "Only return emails forwarded before this time.",
+            "x-corsair-in": "query"
+          },
+          "user_id": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^(?!\\.{1,2}$).+$",
+            "description": "The user (if identified) who triggered the AI extraction.",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["extraction_id"]
+      },
+      "output": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "sender": {
+              "type": "string"
+            },
+            "subject": {
+              "type": "string"
+            },
+            "group_name": {
+              "type": "string"
+            },
+            "prefix": {
+              "type": "string"
+            },
+            "recipients": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "created_at": {
+              "type": "string"
+            },
+            "user_id": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "logs.listFormEmails",
+      "method": "GET",
+      "path": "/api/logs/email/form/{form_id}/",
+      "tag": "Other",
+      "summary": "List Emails Sent From Form",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "form_id": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^(?!\\.{1,2}$).+$",
+            "x-corsair-in": "path"
+          },
+          "start_time": {
+            "type": "string",
+            "description": "Only return emails sent after this time.",
+            "x-corsair-in": "query"
+          },
+          "end_time": {
+            "type": "string",
+            "description": "Only return emails sent before this time.",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["form_id"]
+      },
+      "output": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "template_id": {
+              "type": "string"
+            },
+            "recipients": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "subject": {
+              "type": "string"
+            },
+            "created_at": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "logs.listQuikRequests",
+      "method": "GET",
+      "path": "/api/logs/quik/{form_id}/",
+      "tag": "Other",
+      "summary": "List Quik Integration Requests",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "form_id": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^(?!\\.{1,2}$).+$",
+            "x-corsair-in": "path"
+          },
+          "start_time": {
+            "type": "string",
+            "description": "Only return requests after this time.",
+            "x-corsair-in": "query"
+          },
+          "end_time": {
+            "type": "string",
+            "description": "Only return errors before this time.",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["form_id"]
+      },
+      "output": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "url": {
+              "type": "string"
+            },
+            "status_code": {
+              "type": "integer"
+            },
+            "created_at": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "logs.listWebhookErrors",
+      "method": "GET",
+      "path": "/api/logs/webhook/{form_id}/",
+      "tag": "Other",
+      "summary": "List Webhook Errors",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "form_id": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^(?!\\.{1,2}$).+$",
+            "x-corsair-in": "path"
+          },
+          "start_time": {
+            "type": "string",
+            "description": "Only return errors after this time.",
+            "x-corsair-in": "query"
+          },
+          "end_time": {
+            "type": "string",
+            "description": "Only return errors before this time.",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["form_id"]
+      },
+      "output": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "url": {
+              "type": "string"
+            },
+            "status_code": {
+              "type": "integer"
+            },
+            "created_at": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "oneTimeLinks.create",
+      "method": "POST",
+      "path": "/api/form/one-time-link/",
+      "tag": "Other",
+      "summary": "Create a One-Time Link",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "form": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^(?!\\.{1,2}$).+$",
+            "description": "The ID, slug, or name of the form the link opens."
+          },
+          "user_id": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^(?!\\.{1,2}$).+$",
+            "description": "A new or existing user ID. If not provided, a random ID is generated and returned. An existing user ID reuses that submission instead of starting a new one, except with collaborator_email, which needs a new user ID."
+          },
+          "fields": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "A mapping from field identifier (ID or Internal ID) to the value to prefill on the submission. Prefilled values do not trigger field change rules or integrations."
+          },
+          "expires_in": {
+            "type": "integer",
+            "minimum": 1,
+            "nullable": true
+          },
+          "expires_at": {
+            "type": "string",
+            "nullable": true
+          },
+          "single_use": {
+            "type": "boolean",
+            "description": "A single-use link binds to the first device that opens it, and is refused everywhere else. Defaults to true. Send false for a link that can be reopened on any device until it expires."
+          },
+          "collaborator_email": {
+            "type": "string",
+            "description": "The collaborator the link is for. Only supported on collaborative forms, and required when the form accepts collaborative submissions only."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["form"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          },
+          "user_id": {
+            "type": "string"
+          },
+          "collaborator_id": {},
+          "expires_at": {
+            "type": "string"
+          },
+          "single_use": {
+            "type": "boolean"
+          },
+          "status": {
+            "type": "string"
+          },
+          "redeemed_at": {},
+          "revoked_at": {}
+        }
+      }
+    },
+    {
+      "id": "oneTimeLinks.list",
+      "method": "GET",
+      "path": "/api/form/one-time-link/",
+      "tag": "Other",
+      "summary": "List One-Time Links",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "form": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^(?!\\.{1,2}$).+$",
+            "description": "Only return links for this form, specified by ID, slug, or name.",
+            "x-corsair-in": "query"
+          },
+          "user_id": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^(?!\\.{1,2}$).+$",
+            "description": "Only return links for this submission.",
+            "x-corsair-in": "query"
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "count": {
+            "type": "integer"
+          },
+          "next": {},
+          "previous": {},
+          "total_pages": {
+            "type": "integer"
+          },
+          "current_page": {
+            "type": "integer"
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "user_id": {
+                  "type": "string"
+                },
+                "collaborator_id": {},
+                "expires_at": {
+                  "type": "string"
+                },
+                "single_use": {
+                  "type": "boolean"
+                },
+                "status": {
+                  "type": "string"
+                },
+                "redeemed_at": {
+                  "type": "string"
+                },
+                "revoked_at": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "oneTimeLinks.revoke",
+      "method": "DELETE",
+      "path": "/api/form/one-time-link/{link_id}/",
+      "tag": "Other",
+      "summary": "Revoke a One-Time Link",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "link_id": {
+            "type": "string",
+            "x-corsair-in": "path"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["link_id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "user_id": {
+            "type": "string"
+          },
+          "collaborator_id": {},
+          "expires_at": {
+            "type": "string"
+          },
+          "single_use": {
+            "type": "boolean"
+          },
+          "status": {
+            "type": "string"
+          },
+          "redeemed_at": {
+            "type": "string"
+          },
+          "revoked_at": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "id": "submissions.exportPdf",
+      "method": "POST",
+      "path": "/api/form/submission/pdf/",
+      "tag": "Other",
+      "summary": "Export Form Submission PDF",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "form_id": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^(?!\\.{1,2}$).+$",
+            "description": "The unique ID of the form whose submission(s) you want to export."
+          },
+          "user_id": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^(?!\\.{1,2}$).+$",
+            "description": "The unique ID of a specific Feathery user/submission to export. Mutually exclusive with date range filters."
+          },
+          "start_time": {
+            "type": "string",
+            "description": "Export submissions last submitted at or after this time. Pair with end_time."
+          },
+          "end_time": {
+            "type": "string",
+            "description": "Export submissions last submitted at or before this time. Pair with start_time."
+          },
+          "created_after": {
+            "type": "string",
+            "description": "Export submissions created at or after this time. Pair with created_before."
+          },
+          "created_before": {
+            "type": "string",
+            "description": "Export submissions created at or before this time. Pair with created_after."
+          },
+          "completed": {
+            "type": "boolean",
+            "description": "Filter bulk exports to only completed (true) or incomplete (false) submissions."
+          },
+          "webhook": {
+            "type": "string",
+            "description": "Callback URL. Once a submission's PDF has finished generating (or fails to generate), Feathery will POST a notification to this URL instead of you needing to poll pdf_url."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["form_id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "pdf_url": {
+            "type": "string"
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "pdf_url": {
+                  "type": "string"
+                },
+                "user_id": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "submission_count": {
+            "type": "integer"
+          }
+        }
+      }
+    },
+    {
+      "id": "submissions.list",
+      "method": "GET",
+      "path": "/api/form/submission/",
+      "tag": "Other",
+      "summary": "List Form Submissions",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "form_id": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^(?!\\.{1,2}$).+$",
+            "description": "The ID of the Form to get data for.",
+            "x-corsair-in": "query"
+          },
+          "user_id": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^(?!\\.{1,2}$).+$",
+            "description": "If specified, only return submissions for the user with this ID.",
+            "x-corsair-in": "query"
+          },
+          "start_time": {
+            "type": "string",
+            "description": "Limit submissions to after this update time",
+            "x-corsair-in": "query"
+          },
+          "end_time": {
+            "type": "string",
+            "description": "Limit submissions to before this update time",
+            "x-corsair-in": "query"
+          },
+          "created_after": {
+            "type": "string",
+            "description": "Limit submissions to after this creation time",
+            "x-corsair-in": "query"
+          },
+          "created_before": {
+            "type": "string",
+            "description": "Limit submissions to before this creation time",
+            "x-corsair-in": "query"
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Limit the number of returned submissions to the specified number (sorted by either last submission time or similarity if fuzzy search is leveraged).",
+            "x-corsair-in": "query"
+          },
+          "completed": {
+            "type": "boolean",
+            "description": "If specified, only fetch submissions that are either completed or incomplete",
+            "x-corsair-in": "query"
+          },
+          "field_search": {
+            "type": "object",
+            "properties": {
+              "field_id": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "^(?!\\.{1,2}$).+$"
+              },
+              "value": {}
+            },
+            "required": ["field_id", "value"],
+            "additionalProperties": false,
+            "x-corsair-in": "query"
+          },
+          "fuzzy_search": {
+            "type": "object",
+            "properties": {
+              "threshold": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "parameters": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "field_id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "pattern": "^(?!\\.{1,2}$).+$"
+                    },
+                    "term": {
+                      "type": "string",
+                      "minLength": 1,
+                      "pattern": "^(?!\\.{1,2}$).+$"
+                    },
+                    "weight": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    }
+                  },
+                  "required": ["field_id", "term", "weight"],
+                  "additionalProperties": false
+                },
+                "minItems": 1
+              }
+            },
+            "required": ["threshold", "parameters"],
+            "additionalProperties": false,
+            "x-corsair-in": "query"
+          },
+          "fields": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^(?!\\.{1,2}$).+$",
+            "description": "Comma-separated list of field IDs. If specified, limit returned data to the specified field IDs.",
+            "x-corsair-in": "query"
+          },
+          "no_field_values": {
+            "type": "boolean",
+            "description": "Don't return field data. If this is enabled, you may fetch more records and the endpoint is more performant.",
+            "x-corsair-in": "query"
+          },
+          "sort": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^(?!\\.{1,2}$).+$",
+            "description": "If \"layout\", the returned field values will be sorted in the way fields are laid out in the form. Otherwise, values will be sorted by field ID alphabetically.",
+            "x-corsair-in": "query"
+          },
+          "page_size": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "By default the API pagination returns 500 results in each page. You can specify a different page size using this parameter up to a maximum of 1000.",
+            "x-corsair-in": "query"
+          },
+          "use_cache": {
+            "type": "boolean",
+            "description": "If true, results are obtained from a cached source which reduces response time but the data might not reflect the live results and could be a few minutes old. Cached results don't include value_created_at or value_updated_at.",
+            "x-corsair-in": "query"
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["form_id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "count": {
+            "type": "integer"
+          },
+          "next": {
+            "type": "string"
+          },
+          "previous": {},
+          "total_pages": {
+            "type": "integer"
+          },
+          "current_page": {
+            "type": "integer"
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "values": {
+                  "type": "array",
+                  "items": {
+                    "type": "object"
+                  }
+                },
+                "user_id": {
+                  "type": "string"
+                },
+                "submission_start": {
+                  "type": "string"
+                },
+                "last_submitted": {
+                  "type": "string"
+                },
+                "collaborators": {
+                  "type": "array",
+                  "items": {
+                    "type": "object"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "submissions.upsert",
+      "method": "POST",
+      "path": "/api/form/submission/",
+      "tag": "Other",
+      "summary": "Create or Update Form Submissions",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "fields": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "A mapping from field identifier (ID or Internal ID) to associated field values to create. For a signature field, pass {\"file\": <base64 string>, \"name\": <file name>}"
+          },
+          "user_id": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^(?!\\.{1,2}$).+$",
+            "description": "A new or existing user ID. If not provided, a random ID will be generated and returned."
+          },
+          "forms": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "^(?!\\.{1,2}$).+$"
+            },
+            "description": "An array of form IDs to initialize submissions for"
+          },
+          "complete": {
+            "type": "boolean",
+            "description": "If this submission is complete or incomplete. If the submission already exists and this flag is not specified, the completion status will not be changed."
+          },
+          "documents": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "^(?!\\.{1,2}$).+$"
+                },
+                "output_location": {
+                  "type": "object",
+                  "properties": {
+                    "sheet": {
+                      "type": "string",
+                      "minLength": 1,
+                      "pattern": "^(?!\\.{1,2}$).+$"
+                    },
+                    "cell": {
+                      "type": "string",
+                      "minLength": 1,
+                      "pattern": "^(?!\\.{1,2}$).+$"
+                    }
+                  },
+                  "required": ["sheet", "cell"],
+                  "additionalProperties": false
+                }
+              },
+              "required": ["id"],
+              "additionalProperties": false
+            }
+          }
+        },
+        "additionalProperties": false,
+        "required": ["fields"]
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "users.delete",
+      "method": "DELETE",
+      "path": "/api/user/{id}/",
+      "tag": "Other",
+      "summary": "Delete a User",
+      "request": "none",
+      "response": "json",
+      "emptyOk": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^(?!\\.{1,2}$).+$",
+            "x-corsair-in": "path"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["id"]
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "users.ensure",
+      "method": "POST",
+      "path": "/api/user/",
+      "tag": "Other",
+      "summary": "Create and Fetch a User",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^(?!\\.{1,2}$).+$",
+            "description": "Your unique user ID"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "created_at": {
+            "type": "string"
+          },
+          "updated_at": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "id": "users.getSession",
+      "method": "GET",
+      "path": "/api/user/{user_id}/session/",
+      "tag": "Other",
+      "summary": "Get User Form Session",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "user_id": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^(?!\\.{1,2}$).+$",
+            "x-corsair-in": "path"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["user_id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "auth_id": {
+            "type": "string"
+          },
+          "internal_id": {
+            "type": "string"
+          },
+          "forms": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "current_step_id": {
+                  "type": "string"
+                },
+                "completed_at": {},
+                "name": {
+                  "type": "string"
+                },
+                "track_location": {
+                  "type": "boolean"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "users.list",
+      "method": "GET",
+      "path": "/api/user/",
+      "tag": "Other",
+      "summary": "List All Users",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "created_after": {
+            "type": "string",
+            "description": "Limit users to after this creation time",
+            "x-corsair-in": "query"
+          },
+          "created_before": {
+            "type": "string",
+            "description": "Limit users to before this creation time",
+            "x-corsair-in": "query"
+          },
+          "filter_field_id": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^(?!\\.{1,2}$).+$",
+            "description": "The ID of a form or hidden field to filter users by.",
+            "x-corsair-in": "query"
+          },
+          "filter_field_value": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^(?!\\.{1,2}$).+$",
+            "description": "The value of the field to filter on. Paired with filter_field_id to only return users who have this field value.",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "created_at": {
+              "type": "string"
+            },
+            "updated_at": {
+              "type": "string"
+            },
+            "collaborators": {
+              "type": "array",
+              "items": {}
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "users.listEvents",
+      "method": "GET",
+      "path": "/api/user/{user_id}/event/",
+      "tag": "Other",
+      "summary": "Get User Events",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "user_id": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^(?!\\.{1,2}$).+$",
+            "x-corsair-in": "path"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["user_id"]
+      },
+      "output": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "form_name": {
+              "type": "string"
+            },
+            "events": {
+              "type": "array",
+              "items": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "users.listFields",
+      "method": "GET",
+      "path": "/api/field/",
+      "tag": "Other",
+      "summary": "List All Data for a User",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^(?!\\.{1,2}$).+$",
+            "description": "Your unique user ID",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "type": {
+              "type": "string"
+            },
+            "display_text": {
+              "type": "string"
+            },
+            "value": {
+              "type": "string"
+            },
+            "created_at": {
+              "type": "string"
+            },
+            "updated_at": {
+              "type": "string"
+            },
+            "value_created_at": {
+              "type": "string"
+            },
+            "value_updated_at": {
+              "type": "string"
+            },
+            "internal_id": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "workspaces.create",
+      "method": "POST",
+      "path": "/api/workspace/",
+      "tag": "Other",
+      "summary": "Create a Workspace",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^(?!\\.{1,2}$).+$",
+            "description": "The human-readable name of the workspace, e.g. \"Company 1\""
+          },
+          "logo": {
+            "type": "string",
+            "description": "A URL to the logo to display in this workspace"
+          },
+          "brand_url": {
+            "type": "string",
+            "description": "A link to the brand website"
+          },
+          "brand_favicon": {
+            "type": "string",
+            "description": "A link to the brand favicon to display"
+          },
+          "brand_name": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^(?!\\.{1,2}$).+$",
+            "description": "The name of the white label brand"
+          },
+          "brand_primary_color": {
+            "type": "string",
+            "pattern": "^#?[\\da-fA-F]{6}$",
+            "description": "6-digit hex code of the primary color of the brand"
+          },
+          "brand_secondary_color": {
+            "type": "string",
+            "pattern": "^#?[\\da-fA-F]{6}$",
+            "description": "6-digit hex code of the secondary color of the brand"
+          },
+          "features": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "Key-value pairs of account features. Available options are live_forms (# of live forms available), submissions (# of submissions available in current cycle), cycle_interval (month or year for billing tracking), and ab_testing (is AB testing enabled)"
+          },
+          "disabled_global_tabs": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": ["themes", "ab_tests", "all_users"]
+            },
+            "description": "Hide specific tabs from the global workspace dashboard."
+          },
+          "disabled_form_tabs": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": ["flow", "integrations", "results", "settings"]
+            },
+            "description": "Hide specific tabs from the form editor."
+          },
+          "disabled_form_settings": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "form_properties",
+                "form_behavior",
+                "user_tracking",
+                "data_tracking",
+                "seo",
+                "international_support",
+                "form_promotion",
+                "delete"
+              ]
+            },
+            "description": "Hide specific tabs from form settings."
+          },
+          "disabled_form_elements": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "^(?!\\.{1,2}$).+$"
+            },
+            "description": "Hide specific elements from the form designer element selector. Element type enums can be found here."
+          },
+          "enabled_integrations": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "^(?!\\.{1,2}$).+$"
+            },
+            "description": "Only enable specific form integrations for the workspace. Specify a list of integration types to enable."
+          },
+          "metadata": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "Key-value pairs of arbitrary metadata to configure and identify this workspace"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["name"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "logo": {
+            "type": "string"
+          },
+          "brand_url": {
+            "type": "string"
+          },
+          "brand_favicon": {
+            "type": "string"
+          },
+          "brand_name": {
+            "type": "string"
+          },
+          "brand_primary_color": {
+            "type": "string"
+          },
+          "brand_secondary_color": {
+            "type": "string"
+          },
+          "features": {
+            "type": "object",
+            "properties": {}
+          },
+          "disabled_global_tabs": {
+            "type": "array",
+            "items": {}
+          },
+          "disabled_form_tabs": {
+            "type": "array",
+            "items": {}
+          },
+          "disabled_form_settings": {
+            "type": "array",
+            "items": {}
+          },
+          "disabled_form_elements": {
+            "type": "array",
+            "items": {}
+          },
+          "enabled_integrations": {
+            "type": "array",
+            "items": {}
+          },
+          "metadata": {
+            "type": "object",
+            "properties": {
+              "tag1": {
+                "type": "string"
+              }
+            }
+          },
+          "accounts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "email": {
+                  "type": "string"
+                },
+                "role": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "created_at": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "id": "workspaces.createForm",
+      "method": "POST",
+      "path": "/api/workspace/{workspace_id}/create-template-form/",
+      "tag": "Other",
+      "summary": "Populate Workspace with Template Form",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "workspace_id": {
+            "type": "string",
+            "x-corsair-in": "path"
+          },
+          "form_name": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^(?!\\.{1,2}$).+$",
+            "description": "The name of the new form to create."
+          },
+          "template_id": {
+            "type": "string",
+            "description": "The ID of the form template to populate in the workspace."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["workspace_id", "form_name", "template_id"]
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "workspaces.delete",
+      "method": "DELETE",
+      "path": "/api/workspace/{workspace_id}/",
+      "tag": "Other",
+      "summary": "Delete a Workspace",
+      "request": "none",
+      "response": "json",
+      "emptyOk": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "workspace_id": {
+            "type": "string",
+            "x-corsair-in": "path"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["workspace_id"]
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "workspaces.get",
+      "method": "GET",
+      "path": "/api/workspace/{workspace_id}/",
+      "tag": "Other",
+      "summary": "Retrieve a Workspace",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "workspace_id": {
+            "type": "string",
+            "x-corsair-in": "path"
+          },
+          "submission_data": {
+            "type": "boolean",
+            "description": "If set to true, each workspace's submission data will be fetched as well.",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["workspace_id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "logo": {
+            "type": "string"
+          },
+          "brand_url": {
+            "type": "string"
+          },
+          "brand_favicon": {
+            "type": "string"
+          },
+          "brand_name": {
+            "type": "string"
+          },
+          "brand_primary_color": {
+            "type": "string"
+          },
+          "brand_secondary_color": {
+            "type": "string"
+          },
+          "features": {
+            "type": "object",
+            "properties": {}
+          },
+          "disabled_global_tabs": {
+            "type": "array",
+            "items": {}
+          },
+          "disabled_form_tabs": {
+            "type": "array",
+            "items": {}
+          },
+          "disabled_form_settings": {
+            "type": "array",
+            "items": {}
+          },
+          "disabled_form_elements": {
+            "type": "array",
+            "items": {}
+          },
+          "enabled_integrations": {
+            "type": "array",
+            "items": {}
+          },
+          "metadata": {
+            "type": "object",
+            "properties": {
+              "tag1": {
+                "type": "string"
+              }
+            }
+          },
+          "accounts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "email": {
+                  "type": "string"
+                },
+                "role": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "created_at": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "id": "workspaces.list",
+      "method": "GET",
+      "path": "/api/workspace/",
+      "tag": "Other",
+      "summary": "List All Workspaces",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "submission_data": {
+            "type": "boolean",
+            "description": "If set to true, each workspace's submission data will be fetched as well.",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "logo": {
+              "type": "string"
+            },
+            "brand_url": {
+              "type": "string"
+            },
+            "brand_favicon": {
+              "type": "string"
+            },
+            "brand_name": {
+              "type": "string"
+            },
+            "brand_primary_color": {
+              "type": "string"
+            },
+            "brand_secondary_color": {
+              "type": "string"
+            },
+            "features": {
+              "type": "object",
+              "properties": {}
+            },
+            "disabled_global_tabs": {
+              "type": "array",
+              "items": {}
+            },
+            "disabled_form_tabs": {
+              "type": "array",
+              "items": {}
+            },
+            "disabled_form_settings": {
+              "type": "array",
+              "items": {}
+            },
+            "disabled_form_elements": {
+              "type": "array",
+              "items": {}
+            },
+            "enabled_integrations": {
+              "type": "array",
+              "items": {}
+            },
+            "metadata": {
+              "type": "object",
+              "properties": {
+                "tag1": {
+                  "type": "string"
+                }
+              }
+            },
+            "accounts": {
+              "type": "array",
+              "items": {
+                "type": "object"
+              }
+            },
+            "created_at": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "workspaces.listFormReport",
+      "method": "GET",
+      "path": "/api/workspace/report/form/",
+      "tag": "Other",
+      "summary": "Workspace Form Report",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Page number. Defaults to 1.",
+            "x-corsair-in": "query"
+          },
+          "page_size": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Results per page. Defaults to 50, max 100.",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "count": {
+            "type": "integer"
+          },
+          "next": {},
+          "previous": {},
+          "total_pages": {
+            "type": "integer"
+          },
+          "current_page": {
+            "type": "integer"
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "created_at": {
+                  "type": "string"
+                },
+                "forms": {
+                  "type": "array",
+                  "items": {
+                    "type": "object"
+                  }
+                },
+                "form_field_stats": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "field_types": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "workspaces.listSubmissionReport",
+      "method": "GET",
+      "path": "/api/workspace/report/submissions/",
+      "tag": "Other",
+      "summary": "Workspace Submission Report",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Page number. Defaults to 1.",
+            "x-corsair-in": "query"
+          },
+          "page_size": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Results per page. Defaults to 50, max 100.",
+            "x-corsair-in": "query"
+          },
+          "billing_cycle_offset": {
+            "type": "integer",
+            "minimum": 0,
+            "x-corsair-in": "query"
+          },
+          "hidden_field_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "^(?!\\.{1,2}$).+$"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "^(?!\\.{1,2}$).+$"
+                },
+                "minItems": 1,
+                "maxItems": 10
+              }
+            ],
+            "description": "Hidden field ID(s) to include per-workspace submission counts for. Can be repeated (?hidden_field_id=a&hidden_field_id=b). Max 10 distinct values.",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "count": {
+            "type": "integer"
+          },
+          "next": {},
+          "previous": {},
+          "total_pages": {
+            "type": "integer"
+          },
+          "current_page": {
+            "type": "integer"
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "created_at": {
+                  "type": "string"
+                },
+                "submissions": {
+                  "type": "integer"
+                },
+                "hidden_field_counts": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "cycle_start": {
+            "type": "string"
+          },
+          "cycle_end": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "id": "workspaces.update",
+      "method": "PATCH",
+      "path": "/api/workspace/{workspace_id}/",
+      "tag": "Other",
+      "summary": "Update a Workspace",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "workspace_id": {
+            "type": "string",
+            "x-corsair-in": "path"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^(?!\\.{1,2}$).+$",
+            "description": "The human-readable name of the workspace, e.g. \"Company 1\""
+          },
+          "logo": {
+            "type": "string",
+            "description": "A URL to the logo to display in this workspace"
+          },
+          "brand_url": {
+            "type": "string",
+            "description": "A link to the brand website"
+          },
+          "brand_favicon": {
+            "type": "string",
+            "description": "A link to the brand favicon to display"
+          },
+          "brand_name": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^(?!\\.{1,2}$).+$",
+            "description": "The name of the white label brand"
+          },
+          "brand_primary_color": {
+            "type": "string",
+            "pattern": "^#?[\\da-fA-F]{6}$",
+            "description": "6-digit hex code of the primary color of the brand"
+          },
+          "brand_secondary_color": {
+            "type": "string",
+            "pattern": "^#?[\\da-fA-F]{6}$",
+            "description": "6-digit hex code of the secondary color of the brand"
+          },
+          "features": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "Key-value pairs of account features. Available options are live_forms (# of live forms available), submissions (# of submissions available in current cycle), cycle_interval (month or year for billing tracking), and ab_testing (is AB testing enabled)"
+          },
+          "disabled_global_tabs": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": ["themes", "ab_tests", "all_users"]
+            },
+            "description": "Hide specific tabs from the global workspace dashboard."
+          },
+          "disabled_form_tabs": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": ["flow", "integrations", "results", "settings"]
+            },
+            "description": "Hide specific tabs from the form editor."
+          },
+          "disabled_form_settings": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "form_properties",
+                "form_behavior",
+                "user_tracking",
+                "data_tracking",
+                "seo",
+                "international_support",
+                "delete"
+              ]
+            },
+            "description": "Hide specific tabs from form settings."
+          },
+          "disabled_form_elements": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "^(?!\\.{1,2}$).+$"
+            },
+            "description": "Hide specific elements from the form designer element selector. Element type enums can be found here."
+          },
+          "enabled_integrations": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "^(?!\\.{1,2}$).+$"
+            },
+            "description": "Only enable specific form integrations for the workspace. Specify a list of integration types to enable."
+          },
+          "metadata": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "Key-value pairs of arbitrary metadata to configure and identify this workspace"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["workspace_id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "logo": {
+            "type": "string"
+          },
+          "brand_url": {
+            "type": "string"
+          },
+          "brand_favicon": {
+            "type": "string"
+          },
+          "brand_name": {
+            "type": "string"
+          },
+          "brand_primary_color": {
+            "type": "string"
+          },
+          "brand_secondary_color": {
+            "type": "string"
+          },
+          "features": {
+            "type": "object",
+            "properties": {}
+          },
+          "disabled_global_tabs": {
+            "type": "array",
+            "items": {}
+          },
+          "disabled_form_tabs": {
+            "type": "array",
+            "items": {}
+          },
+          "disabled_form_settings": {
+            "type": "array",
+            "items": {}
+          },
+          "disabled_form_elements": {
+            "type": "array",
+            "items": {}
+          },
+          "enabled_integrations": {
+            "type": "array",
+            "items": {}
+          },
+          "metadata": {
+            "type": "object",
+            "properties": {
+              "tag1": {
+                "type": "string"
+              }
+            }
+          },
+          "accounts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "email": {
+                  "type": "string"
+                },
+                "role": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "created_at": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  ],
+  "definitions": {}
+}
