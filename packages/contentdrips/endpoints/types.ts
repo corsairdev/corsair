@@ -5,6 +5,7 @@ export const EndpointInputSchemas = {
 	'renders.createCarousel': endpointSchemas['renders.createCarousel'].input,
 	'jobs.getStatus': endpointSchemas['jobs.getStatus'].input,
 	'jobs.getResult': endpointSchemas['jobs.getResult'].input,
+	'jobs.download': endpointSchemas['jobs.download'].input,
 	'queue.getStats': endpointSchemas['queue.getStats'].input,
 };
 export const EndpointOutputSchemas = {
@@ -12,6 +13,7 @@ export const EndpointOutputSchemas = {
 	'renders.createCarousel': endpointSchemas['renders.createCarousel'].output,
 	'jobs.getStatus': endpointSchemas['jobs.getStatus'].output,
 	'jobs.getResult': endpointSchemas['jobs.getResult'].output,
+	'jobs.download': endpointSchemas['jobs.download'].output,
 	'queue.getStats': endpointSchemas['queue.getStats'].output,
 };
 export type ContentdripsOperationId = keyof typeof EndpointInputSchemas;

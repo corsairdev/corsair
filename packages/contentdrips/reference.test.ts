@@ -1,6 +1,8 @@
 import { createCorsair } from 'corsair/core';
+import { resolveFileInput } from 'corsair/http';
 import { createIntegrationAndAccount, createTestDatabase } from 'corsair/tests';
 import { contentdrips, contentdripsEndpointSchemas } from './index';
+import { cleanVendorOutput, errorRedactor } from './privacy';
 
 const key = 'unit-render-credential';
 const jobId = 'a1b2c3d4-e5f6-7890-abcd-ef1234567890';
@@ -416,4 +418,67 @@ it('reports unreadable responses without repeating an accepted render', async ()
 		body: { warning: expect.stringContaining('Check the provider') },
 	});
 	expect(fetch).toHaveBeenCalledTimes(2);
+});
+
+it('redacts numeric and punctuation-only secrets from vendor text and numeric echoes', () => {
+	const scrub = errorRedactor(['87654'], {
+		options: { PIN: 63214, password: '!?%', limit: 42 },
+	});
+	expect(scrub('87654 63214 !?% %21%3F%25 42')).toBe(
+		'[REDACTED] [REDACTED] [REDACTED] %21%3F%25 42',
+	);
+	expect(scrub('echo=' + encodeURIComponent('!?%'))).toBe('echo=[REDACTED]');
+	expect(cleanVendorOutput({ result: 87654, count: 42 }, ['87654'])).toEqual({
+		result: '[REDACTED]',
+		count: 42,
+	});
+});
+
+it('redacts the complete submitted text before rewriting URLs', () => {
+	const value =
+		'Appointment request for Test Person https://example.com/?token=opaque';
+	const scrub = errorRedactor([], { content: value });
+	expect(scrub('Invalid text: ' + value)).toBe('Invalid text: [REDACTED]');
+	expect(scrub('See https://example.com/?token=opaque')).toBe(
+		'See https://example.com/?token=[REDACTED]',
+	);
+});
+
+jest.mock('corsair/http', () => ({
+	...jest.requireActual('corsair/http'),
+	resolveFileInput: jest.fn(),
+}));
+
+it('downloads a requested carousel page without exposing its signed URL', async () => {
+	const jobId = 'cf392cd6-b1bd-4d5d-a0e4-3d0973a85708';
+	const publicUrl = 'https://example.com/page-1.png';
+	const signedUrl = 'https://example.com/page-2.png?X-Amz-Signature=demo-only';
+	const result = { export_url: [publicUrl, signedUrl] };
+	const bytes = Uint8Array.from([137, 80, 78, 71]);
+	jest
+		.mocked(resolveFileInput)
+		.mockResolvedValueOnce({
+			bytes,
+			contentType: 'image/png',
+			filename: 'page-2.png',
+			file: new File([bytes], 'page-2.png'),
+		});
+	jest
+		.mocked(fetch)
+		.mockResolvedValueOnce(Response.json(result))
+		.mockResolvedValueOnce(Response.json(result));
+	const { jobs } = createCorsair({
+		plugins: [contentdrips({ key: 'mock-download-key' })],
+	}).contentdrips.api;
+	await expect(jobs.getResult({ jobId })).resolves.toEqual({
+		export_url: [publicUrl, null],
+	});
+	await expect(jobs.download({ jobId, page: 2 })).resolves.toMatchObject({
+		contentType: 'image/png',
+		contentBase64: 'iVBORw==',
+	});
+	expect(resolveFileInput).toHaveBeenCalledWith(
+		{ url: signedUrl },
+		{ maxBytes: 25 * 1024 * 1024 },
+	);
 });

@@ -10,11 +10,61 @@ description: "API reference for the ContentDrips plugin in Corsair: every `conte
 
 ## Jobs
 
+### download
+
+`jobs.download`
+
+Download a completed graphic or a carousel page through its job ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.contentdrips.api.jobs.download({ jobId: 'cf392cd6-b1bd-4d5d-a0e4-3d0973a85708', page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string` | Yes | — |
+| `page` | `number` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  contentBase64?: string,
+  text?: string,
+  contentType: string,
+  byteLength: number,
+  filename?: string,
+  contentOmitted?: not_requested | over_limit,
+  fileId?: string
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
 ### getResult
 
 `jobs.getResult`
 
-Get the exported file URL or the list of carousel frame URLs after the render completes.
+Read public export URLs. A protected export appears as null; download it by page with jobs.download.
 
 **Risk:** `read`
 
@@ -39,7 +89,7 @@ await corsair.contentdrips.api.jobs.getResult({ jobId: 'a1b2c3d4-e5f6-7890-abcd-
 {
   date?: string | null,
   type?: string | null,
-  export_url?: string | string[] | null
+  export_url?: string | (string | null)[] | null
 } | {
   ok: true,
   status: number

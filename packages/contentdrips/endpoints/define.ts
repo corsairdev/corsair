@@ -6,6 +6,7 @@ import type { ContentdripsContext } from '../index';
 type Verb = 'GET' | 'POST';
 type Options = {
 	omitActiveJobs?: true;
+	download?: true;
 	body?: string;
 };
 
@@ -61,6 +62,7 @@ export function define<S extends z.ZodRawShape, O extends z.ZodType>(
 			path,
 			body,
 			values,
+			downloadPage: options.download ? Number(values.page ?? 1) : undefined,
 		});
 		if (answer.bodyUnavailable)
 			return {

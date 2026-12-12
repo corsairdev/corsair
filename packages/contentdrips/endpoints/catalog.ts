@@ -1,5 +1,6 @@
 // Wire routes and schemas from the vendor API reference.
 import type { RequiredPluginEndpointSchemas } from 'corsair/core';
+import { FileOutputSchema } from 'corsair/http';
 import { z } from 'zod';
 import { define } from './define';
 import { carouselBody, graphicBody } from './render-inputs';
@@ -48,9 +49,18 @@ const operations = {
 		z.looseObject({
 			date: z.string().nullish(),
 			type: z.string().nullish(),
-			export_url: z.union([z.string(), z.array(z.string())]).nullish(),
+			export_url: z
+				.union([z.string(), z.array(z.string().nullable())])
+				.nullish(),
 		}),
 		{},
+	),
+	'jobs.download': define(
+		'GET',
+		'/job/{jobId}/result',
+		{ jobId: z.uuid(), page: z.int().min(1).optional() },
+		FileOutputSchema,
+		{ download: true },
 	),
 	'queue.getStats': define(
 		'GET',
@@ -78,6 +88,7 @@ export const endpoints = {
 	jobs: {
 		getStatus: operations['jobs.getStatus'].endpoint,
 		getResult: operations['jobs.getResult'].endpoint,
+		download: operations['jobs.download'].endpoint,
 	},
 	queue: {
 		getStats: operations['queue.getStats'].endpoint,
@@ -99,6 +110,10 @@ export const endpointSchemas = {
 	'jobs.getResult': {
 		input: operations['jobs.getResult'].input,
 		output: operations['jobs.getResult'].output,
+	},
+	'jobs.download': {
+		input: operations['jobs.download'].input,
+		output: operations['jobs.download'].output,
 	},
 	'queue.getStats': {
 		input: operations['queue.getStats'].input,
@@ -123,7 +138,12 @@ export const meta = {
 	'jobs.getResult': {
 		riskLevel: 'read',
 		description:
-			'Get the exported file URL or the list of carousel frame URLs after the render completes.',
+			'Read public export URLs. A protected export appears as null; download it by page with jobs.download.',
+	},
+	'jobs.download': {
+		riskLevel: 'read',
+		description:
+			'Download a completed graphic or a carousel page through its job ID.',
 	},
 	'queue.getStats': {
 		riskLevel: 'read',

@@ -1,5 +1,5 @@
 import { setTimeout as delay } from 'node:timers/promises';
-import { ApiError } from 'corsair/http';
+import { ApiError, resolveFileInput, toFileOutput } from 'corsair/http';
 import type { ContentdripsContext } from './index';
 import { cleanVendorOutput, errorRedactor } from './privacy';
 
@@ -8,6 +8,7 @@ type Request = {
 	path: string;
 	body: unknown;
 	values: Record<string, unknown>;
+	downloadPage?: number;
 };
 
 function record(value: unknown): Record<string, unknown> {
@@ -26,6 +27,40 @@ function retryDelay(response: Response, attempt: number) {
 		return Number.isFinite(wait) ? Math.max(0, wait) : undefined;
 	}
 	return response.status === 429 ? undefined : 1000 * 2 ** attempt;
+}
+
+function exportUrl(value: unknown) {
+	if (typeof value !== 'string' || value.includes('[REDACTED]'))
+		return undefined;
+	try {
+		const url = new URL(value);
+		if (url.protocol === 'https:' && !url.username && !url.password)
+			return value;
+	} catch {
+		return;
+	}
+}
+
+async function downloadResult(data: unknown, page: number) {
+	const addresses = record(data).export_url;
+	const candidate = exportUrl(
+		Array.isArray(addresses)
+			? addresses[page - 1]
+			: page === 1
+				? addresses
+				: undefined,
+	);
+	if (!candidate)
+		throw new Error('No ContentDrips export is available for that page.');
+	try {
+		const file = await resolveFileInput(
+			{ url: candidate },
+			{ maxBytes: 25 * 1024 * 1024 },
+		);
+		return toFileOutput(file.bytes, file.contentType);
+	} catch {
+		throw new Error('ContentDrips could not download the export.');
+	}
 }
 
 export async function requestContentdrips(
@@ -84,7 +119,9 @@ export async function requestContentdrips(
 				bodyUnavailable: true,
 			};
 		}
-		throw new Error('ContentDrips response body could not be read.');
+		if (response.ok)
+			throw new Error('ContentDrips response body could not be read.');
+		raw = '';
 	}
 	let data: unknown;
 	if (raw.trim()) {
@@ -94,11 +131,31 @@ export async function requestContentdrips(
 			data = raw;
 		}
 	}
-	if (response.ok)
-		return { status: response.status, value: cleanVendorOutput(data, [key]) };
+	if (response.ok) {
+		if (request.downloadPage !== undefined)
+			return {
+				status: response.status,
+				value: await downloadResult(data, request.downloadPage),
+			};
+		const value = cleanVendorOutput(data, [key]);
+		if (!request.path.endsWith('/result'))
+			return { status: response.status, value };
+		const result = record(value);
+		const addresses = result.export_url;
+		if (!addresses) return { status: response.status, value };
+		const visible = Array.isArray(addresses)
+			? addresses.map((address) => exportUrl(address) ?? null)
+			: (exportUrl(addresses) ?? null);
+		return {
+			status: response.status,
+			value: { ...result, export_url: visible },
+		};
+	}
 	const scrub = errorRedactor([key], values);
 	const text = (v: unknown) =>
-		typeof v === 'string' ? scrub(v.slice(0, 4096)) : undefined;
+		typeof v === 'string' || typeof v === 'number'
+			? scrub(String(v)).slice(0, 4096)
+			: undefined;
 	const info = record(data);
 	const error = record(info.error);
 	const bodyErrors = Array.isArray(info.errors) ? info.errors : [];
