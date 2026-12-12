@@ -161,4 +161,14 @@ describe('instacart endpoints', () => {
 		expect(api.body).toBeUndefined();
 		expect(JSON.stringify(api.request)).not.toContain('test-key');
 	});
+
+	it('rejects a key with control characters before sending it', async () => {
+		await expect(
+			calls().retailers.list({ key: 'test-key\u0000', options: {} } as never, {
+				postal_code: '94105',
+				country_code: 'US',
+			}),
+		).rejects.toThrow('api_key');
+		expect(mockRequest).not.toHaveBeenCalled();
+	});
 });

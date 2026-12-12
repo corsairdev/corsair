@@ -24,7 +24,7 @@ export async function instacartRequest<T>(args: {
 	query?: Record<string, string>;
 	body?: Record<string, unknown>;
 }): Promise<T> {
-	if (!args.key.trim() || /[\r\n]/.test(args.key)) {
+	if (!args.key.trim() || /[\u0000-\u001f\u007f]/.test(args.key)) {
 		throw new AuthMissingError('instacart', 'api_key');
 	}
 	const config: OpenAPIConfig = {
