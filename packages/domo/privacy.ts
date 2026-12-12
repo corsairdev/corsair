@@ -175,11 +175,15 @@ export function protectDomoOutput(value: unknown, secrets: string[]): unknown {
 			if (secret.length >= 6 || value === secret)
 				markValue(value, secret, spans);
 		const url = URL.parse(value);
-		return url &&
-			['http:', 'https:'].includes(url.protocol) &&
-			SIGNED_QUERY.test(value)
-			? REDACTED
-			: mask(value, spans);
+		const sensitive =
+			url &&
+			/^https?:$/.test(url.protocol) &&
+			[...url.searchParams.keys()].some(
+				(key) =>
+					!['key', 'code'].includes(key.toLowerCase()) &&
+					SIGNED_QUERY.test(`?${key}=`),
+			);
+		return sensitive ? REDACTED : mask(value, spans);
 	}
 	if (Array.isArray(value))
 		return value.map((item) => protectDomoOutput(item, secrets));

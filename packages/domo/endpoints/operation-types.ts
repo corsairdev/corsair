@@ -401,12 +401,7 @@ export type DomoOperationInputs = {
 		type?: {
 			id?: string;
 			/** Connector-specific settings accepted by the selected account type. */
-			properties?: {
-				password?: string;
-				authenticateBy?: string;
-				url?: string;
-				username?: string;
-			};
+			properties?: Record<string, DomoJsonValue>;
 		};
 	};
 	'accounts.delete': {
@@ -430,12 +425,7 @@ export type DomoOperationInputs = {
 		type?: {
 			id: string;
 			/** Connector-specific settings accepted by the selected account type. */
-			properties?: {
-				password?: string;
-				authenticateBy?: string;
-				url?: string;
-				username?: string;
-			};
+			properties?: Record<string, DomoJsonValue>;
 		};
 	};
 	'activity.list': {
