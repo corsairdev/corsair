@@ -18,7 +18,6 @@ import { PermissionRequiredError } from './errors/permission-required';
 /** Per-account modes: plugin id → account (its id, ref or label) → mode. */
 export type AccountModes = Record<string, Record<string, PermissionMode>>;
 
-/** Per-plugin modes: plugin id → mode. */
 export type PluginModes = Record<string, PermissionMode>;
 
 /**
@@ -112,7 +111,6 @@ export function strictestMode(
 	);
 }
 
-// A plugin id is caller data: `constructor` must not read Object.prototype.
 function own<T>(
 	map: Record<string, T> | undefined,
 	key: string,
