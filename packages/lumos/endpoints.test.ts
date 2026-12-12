@@ -450,11 +450,19 @@ test('an accepted sync with no job ID returns provider status and a masked ackno
 });
 
 test('sends knowledge attachment bytes as a multipart file', async () => {
-	reply(201, { title: 'Service Desk Setup' });
-	await lumosEndpointsNested.knowledge.createKnowledgeContext(ctx(), {
-		title: 'Service Desk Setup',
-		file: { base64: 'YQ==', filename: 'guide.txt', contentType: 'text/plain' },
-	});
+	const fileUrl =
+		'https://downloads.example.test/guide.txt?signature=mock-file-signature';
+	reply(201, { title: 'Service Desk Setup', file_url: fileUrl });
+	await expect(
+		lumosEndpointsNested.knowledge.createKnowledgeContext(ctx(), {
+			title: 'Service Desk Setup',
+			file: {
+				base64: 'YQ==',
+				filename: 'guide.txt',
+				contentType: 'text/plain',
+			},
+		}),
+	).resolves.toMatchObject({ file_url: fileUrl });
 	const upload = (calls[0]?.body as FormData).get('file');
 	expect(upload).toBeInstanceOf(Blob);
 	expect(await (upload as Blob).text()).toBe('a');

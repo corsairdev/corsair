@@ -284,39 +284,45 @@ const WEBHOOK_PRIVATE =
 export function sanitizeLumosResponse(
 	value: unknown,
 	key: string,
-	webhook = false,
-	depth = 0,
+	options: { webhook?: boolean; preserveKnowledgeAttachments?: boolean } = {},
 ): unknown {
-	if (depth > 48) return '[REDACTED]';
-	if (typeof value === 'string') {
-		const safe =
-			key && (value === key || key.length >= 6)
-				? value.replaceAll(key, '[REDACTED]')
-				: value;
-		const unsigned = safe.replace(
-			/([?&](?:token|signature|sig|x-amz-[\w-]+)=)[^&#\s]+/gi,
-			'$1[REDACTED]',
-		);
-		return webhook
-			? withoutEmailAddresses(unsigned).replace(PHONE, '[REDACTED]')
-			: unsigned;
-	}
-	if (Array.isArray(value))
-		return value.map((entry) =>
-			sanitizeLumosResponse(entry, key, webhook, depth + 1),
-		);
-	if (!value || typeof value !== 'object') return value;
-	return Object.fromEntries(
-		Object.entries(value)
-			.filter(
-				([name]) =>
-					!OUTPUT_SECRET.test(name) && !(webhook && WEBHOOK_PRIVATE.test(name)),
+	// Provider JSON can contain new fields before the SDK has a response schema for them.
+	function scrub(current: unknown, depth: number, field?: string): unknown {
+		if (depth > 48) return '[REDACTED]';
+		if (typeof current === 'string') {
+			const safe =
+				key && (current === key || key.length >= 6)
+					? current.replaceAll(key, '[REDACTED]')
+					: current;
+			if (
+				options.preserveKnowledgeAttachments &&
+				!options.webhook &&
+				field === 'file_url' &&
+				safe.startsWith('https://')
 			)
-			.map(([name, child]) => [
-				name,
-				sanitizeLumosResponse(child, key, webhook, depth + 1),
-			]),
-	);
+				return safe;
+			const unsigned = safe.replace(
+				/([?&](?:token|signature|sig|x-amz-[\w-]+)=)[^&#\s]+/gi,
+				'$1[REDACTED]',
+			);
+			return options.webhook
+				? withoutEmailAddresses(unsigned).replace(PHONE, '[REDACTED]')
+				: unsigned;
+		}
+		if (Array.isArray(current))
+			return current.map((entry) => scrub(entry, depth + 1));
+		if (!current || typeof current !== 'object') return current;
+		return Object.fromEntries(
+			Object.entries(current)
+				.filter(
+					([name]) =>
+						!OUTPUT_SECRET.test(name) &&
+						!(options.webhook && WEBHOOK_PRIVATE.test(name)),
+				)
+				.map(([name, child]) => [name, scrub(child, depth + 1, name)]),
+		);
+	}
+	return scrub(value, 0);
 }
 
 // The connection endpoint returns schema definitions, not stored credentials.

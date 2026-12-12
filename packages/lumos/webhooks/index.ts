@@ -128,7 +128,7 @@ const activity: CorsairWebhook<LumosContext, unknown, Payload> = {
 			};
 		}
 		const data = siemPayload.parse(
-			sanitizeLumosResponse(checked.data, ctx.key, true),
+			sanitizeLumosResponse(checked.data, ctx.key, { webhook: true }),
 		);
 		return { success: true, statusCode: 200, data };
 	},

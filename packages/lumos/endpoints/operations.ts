@@ -273,7 +273,9 @@ export function createLumosOperation<Id extends LumosOperationId>(
 		const response =
 			id === 'integrations.getIntegrationConnectionSchema'
 				? sanitizeLumosConnectionSchema(data, ctx.key)
-				: sanitizeLumosResponse(data, ctx.key);
+				: sanitizeLumosResponse(data, ctx.key, {
+						preserveKnowledgeAttachments: id.startsWith('knowledge.'),
+					});
 		const parsedOutput = getLumosOutputSchema(id).safeParse(response);
 		if (parsedOutput.success)
 			return parsedOutput.data as LumosOperationOutputs[Id];
@@ -284,7 +286,11 @@ export function createLumosOperation<Id extends LumosOperationId>(
 				responseVerified: false,
 				...(response === undefined
 					? {}
-					: { response: sanitizeLumosResponse(response, ctx.key, true) }),
+					: {
+							response: sanitizeLumosResponse(response, ctx.key, {
+								webhook: true,
+							}),
+						}),
 			} as LumosOperationOutputs[Id];
 		throw new Error(
 			`Lumos ${id} response did not match its documented schema: ${describeIssues(id, parsedOutput.error.issues, 'output', 3)}`,
