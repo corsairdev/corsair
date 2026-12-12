@@ -38,10 +38,10 @@ describe('adobefirefly plugin', () => {
 		expect(Object.keys(plugin.endpointMeta ?? {}).sort()).toEqual(ids);
 		expect(Object.keys(plugin.endpointSchemas ?? {}).sort()).toEqual(ids);
 		expect(plugin.options?.authType).toBe('api_key');
-		expect(plugin.authConfig?.api_key?.account).toContain('client_secret');
+		expect(plugin.authConfig?.api_key).toEqual({});
 	});
 
-	it('uses stored values first and falls back to default options for empty individual fields', async () => {
+	it('uses the stored project credentials ahead of default options', async () => {
 		const token = jest
 			.spyOn(globalThis, 'fetch')
 			.mockResolvedValueOnce(
@@ -57,10 +57,13 @@ describe('adobefirefly plugin', () => {
 				scope: 'firefly_api',
 			};
 			const keys = {
-				get_client_id: async () => 'stored-client',
-				get_client_secret: async () => '',
-				get_scope: async () => null,
-				get_user_token: async () => 'user-token',
+				get_api_key: async () =>
+					JSON.stringify({
+						clientId: 'stored-client',
+						clientSecret: 'stored-secret',
+						scope: 'firefly_api,ff_apis',
+						userToken: 'user-token',
+					}),
 			};
 			await expect(
 				keyBuilderOf(adobefirefly(options))(
@@ -76,10 +79,68 @@ describe('adobefirefly plugin', () => {
 			);
 			const body = token.mock.calls[0]?.[1]?.body as URLSearchParams;
 			expect(body.get('client_id')).toBe('stored-client');
-			expect(body.get('client_secret')).toBe('fallback-secret');
-			expect(body.get('scope')).toBe('firefly_api');
+			expect(body.get('client_secret')).toBe('stored-secret');
+			expect(body.get('scope')).toBe('firefly_api,ff_apis');
 		} finally {
 			token.mockRestore();
+		}
+	});
+
+	it('rejects malformed stored credentials without sending the options to Adobe', async () => {
+		const options = {
+			clientId: 'fallback-client',
+			clientSecret: 'fallback-secret',
+		};
+		const fetch = jest
+			.spyOn(globalThis, 'fetch')
+			.mockRejectedValue(new Error('Unexpected request'));
+		try {
+			await expect(
+				keyBuilderOf(adobefirefly(options))(
+					{
+						tenantId: 'default',
+						options,
+						keys: { get_api_key: async () => 'invalid-json' },
+					},
+					'endpoint',
+				),
+			).rejects.toBeInstanceOf(AuthMissingError);
+			expect(fetch).not.toHaveBeenCalled();
+		} finally {
+			fetch.mockRestore();
+		}
+	});
+
+	it('uses default project options when the stored credential is empty', async () => {
+		const options = {
+			clientId: 'option-project',
+			clientSecret: 'option-secret',
+		};
+		const fetch = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(
+				Response.json({ access_token: 'test-option-token', expires_in: 3600 }),
+			);
+		try {
+			await expect(
+				keyBuilderOf(adobefirefly(options))(
+					{
+						tenantId: 'default',
+						options,
+						keys: { get_api_key: async () => null },
+					},
+					'endpoint',
+				),
+			).resolves.toBe(
+				JSON.stringify({
+					clientId: 'option-project',
+					token: 'test-option-token',
+				}),
+			);
+			const form = fetch.mock.calls[0]?.[1]?.body as URLSearchParams;
+			expect(form.get('client_secret')).toBe('option-secret');
+		} finally {
+			fetch.mockRestore();
 		}
 	});
 

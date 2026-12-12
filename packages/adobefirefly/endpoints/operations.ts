@@ -177,6 +177,9 @@ function maskResultAssetUrls(value: unknown): unknown {
 	);
 }
 
+const FIREFLY_ASSET_MAX_BYTES = 100_000_000;
+
+// The job result is untrusted and its asset shape depends on the operation.
 async function downloadJobOutput(raw: unknown, index: number) {
 	const result = record(record(raw).result);
 	const outputs = Array.isArray(result.outputs)
@@ -204,7 +207,7 @@ async function downloadJobOutput(raw: unknown, index: number) {
 		if (url.protocol !== 'https:' || url.username || url.password || url.port)
 			throw new Error('Invalid asset URL');
 		asset = await downloadPublicFile(url.href, {
-			maxBytes: 100_000_000,
+			maxBytes: FIREFLY_ASSET_MAX_BYTES,
 			timeoutMs: 120_000,
 		});
 	} catch {
@@ -212,6 +215,7 @@ async function downloadJobOutput(raw: unknown, index: number) {
 	}
 	const file = toFileOutput(asset.bytes, asset.contentType, {
 		filename: asset.filename,
+		maxBytes: FIREFLY_ASSET_MAX_BYTES,
 	});
 	if (file.contentOmitted === 'over_limit' && !file.fileId)
 		throw new Error(

@@ -38,11 +38,9 @@ export type AdobeFireflyPluginOptions = {
 	permissions?: PluginPermissionsConfig<typeof adobefireflyEndpointsNested>;
 };
 
-/** One API key per connected account, sent in the `Authorization` header. */
+/** Store the Firefly project credentials together in one encrypted account key. */
 export const adobefireflyAuthConfig = {
-	api_key: {
-		account: ['client_id', 'client_secret', 'scope', 'user_token'] as const,
-	},
+	api_key: {},
 } as const satisfies PluginAuthConfig;
 
 export type AdobeFireflyContext = CorsairPluginContext<

@@ -494,6 +494,29 @@ it('downloads an asset from the published video result shape', async () => {
 	expect(JSON.stringify(summary)).not.toContain('sig=hidden');
 });
 
+it('returns an explicitly requested video over the default inline limit in the SDK', async () => {
+	const url = 'https://storage.example.test/video.mp4?sig=hidden';
+	reply(200, {
+		jobId: 'urn:ff:jobs:example',
+		status: 'succeeded',
+		result: { outputs: [{ video: { url } }] },
+	});
+	jest.mocked(downloadPublicFile).mockResolvedValueOnce({
+		url,
+		bytes: new Uint8Array(1_000_000),
+		contentType: 'video/mp4',
+		filename: 'sample.mp4',
+	} as Awaited<ReturnType<typeof downloadPublicFile>>);
+	const output = await endpointFor('jobs.get')(ctx(), {
+		jobId: 'urn:ff:jobs:example',
+		download: true,
+	});
+	expect(output).toMatchObject({
+		byteLength: 1_000_000,
+		contentBase64: expect.any(String),
+	});
+});
+
 it('masks keys containing an echoed API token from provider errors', async () => {
 	reply(403, {
 		message: 'Request rejected',

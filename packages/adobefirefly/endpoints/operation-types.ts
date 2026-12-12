@@ -348,6 +348,8 @@ export type AdobeFireflyJobOutput = {
 	seed?: number | null;
 	/** The generated output image. */
 	image?: AdobeFireflyPublicBinaryOutput | null;
+	/** The generated output video. */
+	video?: AdobeFireflyPublicBinaryOutput | null;
 };
 
 /** Returned when the job is pending, running, failed, cancelled, cancel_pending, or timeout. */

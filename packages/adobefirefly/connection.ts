@@ -32,6 +32,12 @@ const responseSchema = z.object({
 	access_token: z.string().min(1),
 	expires_in: z.number().positive(),
 });
+const projectSchema = z.object({
+	clientId: z.string().min(1),
+	clientSecret: z.string().min(1),
+	scope: z.string().min(1).optional(),
+	userToken: z.string().min(1).optional(),
+});
 const credentialsSchema = z.object({
 	clientId: z.string().min(1),
 	token: z.string().min(1),
@@ -76,19 +82,22 @@ async function exchange(
 export async function resolveAdobeFireflyCredential(
 	ctx: AdobeFireflyKeyBuilderContext,
 ): Promise<string> {
-	const [savedId, savedSecret, savedScope, savedUser] = await Promise.all([
-		tryGetStoredKey(async () => ctx.keys?.get_client_id()),
-		tryGetStoredKey(async () => ctx.keys?.get_client_secret()),
-		tryGetStoredKey(async () => ctx.keys?.get_scope()),
-		tryGetStoredKey(async () => ctx.keys?.get_user_token()),
-	]);
-	const options = ctx.tenantId === 'default' ? ctx.options : {};
-	const clientId = savedId || options.clientId;
-	const secret = savedSecret || options.clientSecret;
-	const scope = savedScope || options.scope || defaultScope;
-	const userToken = savedUser || options.userToken;
-	if (!clientId || !secret)
+	const saved = await tryGetStoredKey(async () => ctx.keys?.get_api_key());
+	let project: ReturnType<typeof projectSchema.safeParse>;
+	try {
+		project = projectSchema.safeParse(
+			saved ? JSON.parse(saved) : ctx.tenantId === 'default' ? ctx.options : {},
+		);
+	} catch {
 		throw new AuthMissingError('adobefirefly', 'api_key');
+	}
+	if (!project.success) throw new AuthMissingError('adobefirefly', 'api_key');
+	const {
+		clientId,
+		clientSecret: secret,
+		scope = defaultScope,
+		userToken,
+	} = project.data;
 	const id = JSON.stringify([ctx.tenantId, clientId, scope]);
 	let entry = tokens.get(id);
 	if (
