@@ -224,6 +224,28 @@ it('accepts an empty collection and rejects an empty response body on reads', as
 	);
 });
 
+it('preserves fractional proposal totals from the API', async () => {
+	const proposal = { ...responses['proposals.get'][0], total: 7385.47 };
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(response(proposal));
+	await expect(
+		client.bidsketch.api.proposals.get({ proposal_id: 11051955 }),
+	).resolves.toEqual(proposal);
+});
+
+it('does not acknowledge a delete when its successful response is unreadable', async () => {
+	const unreadable = new ReadableStream({
+		start(controller) {
+			controller.error(new Error('stream closed'));
+		},
+	});
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(new Response(unreadable));
+	await expect(
+		client.bidsketch.api.clients.delete({ client_id: 4815162342 }),
+	).rejects.toThrow('returned an unreadable response');
+});
+
 it('masks a numeric token echoed as a number in a successful record', async () => {
 	const client = createCorsair({ plugins: [bidsketch({ key: '792101' })] });
 	jest

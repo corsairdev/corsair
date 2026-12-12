@@ -102,7 +102,11 @@ async function send(
 		}).catch(() => {
 			throw new Error('Bidsketch could not be reached');
 		});
-		const text = await response.text().catch(() => undefined);
+		const text = await response.text().catch(() => {
+			if (response.ok)
+				throw new Error('Bidsketch returned an unreadable response');
+			return undefined;
+		});
 		let result: unknown;
 		if (text?.trim()) {
 			try {
