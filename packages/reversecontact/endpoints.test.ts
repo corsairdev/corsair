@@ -427,3 +427,18 @@ it('rejects invalid API key header characters before constructing request header
 	).rejects.toThrow(/^API key contains invalid header characters$/);
 	expect(calls).toHaveLength(0);
 });
+
+it('normalizes permitted surrounding key whitespace without exposing it', async () => {
+	const operation = reversecontactOperations[0]!;
+	reply(400, { message: 'Key fixture-key was rejected.' });
+	await expect(
+		endpointFor(operation.id)(
+			{ ...ctx(), key: '  fixture-key  ' },
+			docs.apiExamples[operation.id]?.args ?? {},
+		),
+	).rejects.toMatchObject({
+		status: 400,
+		message: expect.stringContaining('Key [REDACTED] was rejected.'),
+	});
+	expect(calls).toHaveLength(1);
+});
