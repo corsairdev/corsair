@@ -1,0 +1,146 @@
+---
+title: "Gem API: Board Offices"
+sidebarTitle: "Board Offices"
+description: "Gem API reference for Board Offices: 2 `gem.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Gem API reference](/plugins/gem/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`boardOffices.get`
+
+Get a single office by its `id`.
+
+**Risk:** `read`
+
+```ts
+await corsair.gem.api.boardOffices.get({ vanity_url_path: 'engineering-team', office_id: '9f3abbdfceb62bef7a95b871' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vanity_url_path` | `string` | Yes | — |
+| `office_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The unique identifier for the office, automatically generated when the location was created. |
+| `name` | `string \| null` | No | The name of the office as defined in the 'Display name' field when the location was created. |
+| `location` | `object \| null` | No | Information regarding the location of the office. |
+| `parent_id` | `string \| null` | No | The automatically-generated id of the parent office if one exists, otherwise null. |
+| `child_ids` | `string[] \| null` | No | The automatically-generated ids of any child offices if they exist, otherwise blank. |
+| `parent_office_external_id` | `string \| null` | No | The external id of the parent office if one exists. Only populated when data is imported from Greenhouse; otherwise, the value is null. |
+| `child_office_external_ids` | `string[] \| null` | No | The external ids of any child offices if they exist. Only populated when data is imported from Greenhouse; otherwise, the value is an empty array. |
+| `deleted_at` | `string \| null` | No | The date and time at which the office was deleted. Only populated when data is imported from Greenhouse. |
+| `departments` | `object[] \| null` | No | Departments that have at least one published job post at this office. Each department carries the slim job posts at this office under it. |
+
+<AccordionGroup>
+<Accordion title="location full type">
+
+```text
+{
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="departments full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  parent_id?: string | null,
+  child_ids?: string[] | null,
+  jobs?: {
+    id?: string | null,
+    title?: string | null,
+    updated_at?: string | null,
+    absolute_url?: string | null,
+    location?: {
+      name?: string | null
+    } | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`boardOffices.list`
+
+Lists all of a team's offices.
+
+**Risk:** `read`
+
+```ts
+await corsair.gem.api.boardOffices.list({ vanity_url_path: 'engineering-team' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vanity_url_path` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offices` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="offices full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  location?: {
+    name?: string | null
+  } | null,
+  parent_id?: string | null,
+  child_ids?: string[] | null,
+  parent_office_external_id?: string | null,
+  child_office_external_ids?: string[] | null,
+  deleted_at?: string | null,
+  departments?: {
+    id?: string | null,
+    name?: string | null,
+    parent_id?: string | null,
+    child_ids?: string[] | null,
+    jobs?: {
+      id?: string | null,
+      title?: string | null,
+      updated_at?: string | null,
+      absolute_url?: string | null,
+      location?: {
+        name?: string | null
+      } | null
+    }[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
