@@ -211,7 +211,7 @@ it('redacts a clipped resume echo from JazzHR diagnostics', async () => {
 	const attachment = 'QUJD'.repeat(32_768);
 	mockFetch(
 		response(400, {
-			message: `Invalid attachment: ${attachment.slice(0, 200)}`,
+			message: `Invalid attachment: ${attachment.slice(0, 200)}...`,
 		}),
 	);
 	await expect(
@@ -221,7 +221,7 @@ it('redacts a clipped resume echo from JazzHR diagnostics', async () => {
 			email: 'candidate@example.test',
 			'base64-resume': attachment,
 		}),
-	).rejects.toThrow('Invalid attachment: [REDACTED]');
+	).rejects.toThrow('Invalid attachment: [REDACTED]...');
 });
 
 it('rejects invalid calendar dates and accepts a large standard-base64 attachment', async () => {
