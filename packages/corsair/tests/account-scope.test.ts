@@ -9,7 +9,7 @@ import {
 import { createAccountKeyManager } from '../core/auth/key-manager';
 import type { CorsairTenantWrapper } from '../core/client';
 import { runWithMode } from '../core/permissions';
-import type { CorsairPlugin } from '../core/plugins';
+import type { CorsairPlugin, KeyBuilderContext } from '../core/plugins';
 import { getCorsairInternal } from '../core/utils/corsair-instance';
 import { setupCorsair } from '../setup';
 import type {
@@ -120,7 +120,7 @@ describe('withTenant account scope', () => {
 			const probe = (id: string): CorsairPlugin => ({
 				...demo,
 				id,
-				keyBuilder: (ctx) => {
+				keyBuilder: (ctx: KeyBuilderContext<{ authType: 'oauth_2' }>) => {
 					seen.push([id, ctx.hasExplicitAccount]);
 					return '';
 				},
