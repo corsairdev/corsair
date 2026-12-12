@@ -12,7 +12,7 @@ Part of the [Reverse Contact API reference](/plugins/reversecontact/api), which 
 
 `credits.getUsage`
 
-Returns workspace credit balance and rate limit status. On a monthly plan, data.cachedAllowance reports the daily cached allowance (day, allowance, used, billedResults, remaining, resetsAt and history). The historyDays query parameter sets how many past days history holds (default 30, at most 90). Otherwise data is null. The balance and the rate limits are in the quotas block. Credits: 0 (free). Free.
+Returns workspace credit balance and rate limit status. For plans with cached allowances, data.cachedAllowance reports the daily allowance (day, allowance, used, billedResults, remaining, resetsAt and history). The optional historyDays query parameter selects 0 to 90 days of history and defaults to 30. Other plans return null for data. The balance and the rate limits are in the quotas block. Credits: 0 (free). Free.
 
 **Risk:** `read`
 
@@ -20,20 +20,49 @@ Returns workspace credit balance and rate limit status. On a monthly plan, data.
 await corsair.reversecontact.api.credits.getUsage({});
 ```
 
-**Input:** _empty object_
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `historyDays` | `number` | No | Number of prior UTC days to include in allowance history. The API defaults to 30. Use 0 to skip the history. |
+
 
 
 **Output**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `success` | `boolean \| null` | No | — |
-| `data` | `any & null \| null` | No | — |
+| `success` | `true \| null` | No | — |
+| `data` | `object \| null` | No | — |
 | `error` | `null \| null` | No | — |
 | `quotas` | `object \| null` | No | — |
 | `metadata` | `object \| null` | No | — |
 
 <AccordionGroup>
+<Accordion title="data full type">
+
+```text
+any & (
+  {
+    cachedAllowance?: {
+      day?: string | null,
+      allowance?: number | null | null,
+      used?: number | null,
+      billedResults?: number | null,
+      remaining?: number | null | null,
+      resetsAt?: string | null,
+      history?: {
+        day?: string | null,
+        allowance?: number | null | null,
+        used?: number | null,
+        billedResults?: number | null
+      }[] | null
+    } | null | null
+  } | null
+) | null
+```
+</Accordion>
+
 <Accordion title="quotas full type">
 
 ```text

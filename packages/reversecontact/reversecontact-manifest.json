@@ -858,7 +858,15 @@
       "response": "json",
       "input": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "historyDays": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 90,
+            "description": "Number of prior UTC days to include in allowance history. The API defaults to 30. Use 0 to skip the history.",
+            "x-corsair-in": "query"
+          }
+        }
       },
       "output": {
         "allOf": [
@@ -869,8 +877,57 @@
             "type": "object",
             "properties": {
               "data": {
-                "type": "null",
-                "description": "Always null for this endpoint"
+                "type": ["object", "null"],
+                "description": "Daily cached allowance when available for the workspace plan.",
+                "properties": {
+                  "cachedAllowance": {
+                    "type": ["object", "null"],
+                    "description": "Current allowance and history. Null when the counter is unavailable.",
+                    "properties": {
+                      "day": {
+                        "type": "string",
+                        "description": "UTC date in YYYY-MM-DD format."
+                      },
+                      "allowance": {
+                        "type": ["number", "null"]
+                      },
+                      "used": {
+                        "type": "number"
+                      },
+                      "billedResults": {
+                        "type": "number"
+                      },
+                      "remaining": {
+                        "type": ["number", "null"]
+                      },
+                      "resetsAt": {
+                        "type": "string",
+                        "description": "When the allowance resets, in ISO 8601 format."
+                      },
+                      "history": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "day": {
+                              "type": "string",
+                              "description": "UTC date in YYYY-MM-DD format."
+                            },
+                            "allowance": {
+                              "type": ["number", "null"]
+                            },
+                            "used": {
+                              "type": "number"
+                            },
+                            "billedResults": {
+                              "type": "number"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
               }
             },
             "additionalProperties": false

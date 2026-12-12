@@ -153,17 +153,17 @@ export const reversecontactEndpointMeta = {
 			'Returns metadata for every filter accepted by organization search. Credits: 0 (free). Free.',
 	},
 	'companies.search': {
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		description:
 			'Search the Reverse Contact database for organizations matching filters (AND-combined) and return full organization profiles. Pass metadata.nextCursor back as cursor for the next page. perPage defaults to 25 and is capped at 100. Results are at data.data and cursor metadata at data.metadata. Filters are strictly validated: unknown fields, blank values and values outside a closed vocabulary return 422 with the offending field and suggestions, and cost 0 credits. Credits: 1 per organization delivered, 0 within the daily cached allowance of a paid plan. A page with no organization costs 0. 1 credit per company delivered. Free within the daily cached allowance of a paid plan. A page with no company is free.',
 	},
 	'companies.searchByPrompt': {
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		description:
 			'Describe the organizations to find in plain language: the prompt is read into Organization Search filters, then the matching full organization profiles are returned as an Organization Search page. The filters applied and anything the prompt asked for that no filter covers are returned at data.interpretation. Pass metadata.nextCursor back as cursor with the same prompt for the next page: a prompt keeps the filters it was read into for 24 hours, so every page runs on the same filters. Send filters only through the prompt; to set them explicitly, use /v2/search/companies. A prompt no filter can be read from returns 422 NO_FILTERS_INTERPRETED and costs 0 credits. Credits: 1 per request for the search itself, even when no organization matches, plus 1 per organization delivered. A prompt refused before the search costs 0. 1 credit per request for the search, even when no company matches, plus 1 credit per company delivered. Outside the daily cached allowance.',
 	},
 	'companies.startLiveProfile': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Triggers a fresh scrape of a company profile from either a Social URL or Reverse Contact company id. Provide exactly one; replies immediately with a webhookId. Retrieve the result via GET /v2/webhooks/{webhookId} or an optional webhookUrl callback. Credits: 3 (live), debited when the task is created and kept when the company is not found (company-not-found). 3 credits, taken when the task is created and kept when the company is not found (`company-not-found`).',
 	},
@@ -173,22 +173,22 @@ export const reversecontactEndpointMeta = {
 			'Asynchronously finds email addresses from a Social profile URL, a Reverse Contact person id (prs_...), or a person name with company domain. emailType chooses professional (default), personal, or either. The request is acknowledged with data.webhookId and data.pollUrl. Poll GET /v2/webhooks/{webhookId} for the email array in data.result, or receive it on the optional webhookUrl callback. Credits: billed on the emails found, not on emailType: 10 for a professional email, 30 for a personal one, so an any lookup costs 10, 30 or 40 (40 only when it finds both); 0 when no email is found. The request debits 10 (30 for personal and any) and the result settles the difference. 10 credits when a professional email is found, 30 for a personal one, 40 when an any lookup finds both. Taken when the task is created and settled on what is found: a lookup that finds no email is refunded.',
 	},
 	'contacts.startEmailVerification': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Asynchronously checks whether an email address can receive mail and returns valid, risky, invalid or unknown. The request is acknowledged with data.webhookId and data.pollUrl. Poll GET /v2/webhooks/{webhookId} for the verdict in data.result (ContactEmailVerifyResult), or receive it on the optional webhookUrl callback. Credits: 3 per verdict, whatever it says, an invalid address included. A check that fails is refunded. 3 credits per verdict, an invalid address included. A check that fails before its verdict is refunded.',
 	},
 	'contacts.startPhoneSearch': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Asynchronously finds phone numbers from a Social profile URL, a Reverse Contact person id (prs_...), or a person name with company domain. The request is acknowledged with data.webhookId and data.pollUrl. Poll GET /v2/webhooks/{webhookId} for the phone array in data.result, or receive it on the optional webhookUrl callback. Credits: 100 when a phone number is found, 0 when no phone number is found. Enabled by default; the endpoint returns 410 for a workspace without phone finding access. 100 credits when a phone number is found. Taken when the task is created: a lookup that finds no number is refunded.',
 	},
 	'credits.getUsage': {
 		riskLevel: 'read',
 		description:
-			'Returns workspace credit balance and rate limit status. On a monthly plan, data.cachedAllowance reports the daily cached allowance (day, allowance, used, billedResults, remaining, resetsAt and history). The historyDays query parameter sets how many past days history holds (default 30, at most 90). Otherwise data is null. The balance and the rate limits are in the quotas block. Credits: 0 (free). Free.',
+			'Returns workspace credit balance and rate limit status. For plans with cached allowances, data.cachedAllowance reports the daily allowance (day, allowance, used, billedResults, remaining, resetsAt and history). The optional historyDays query parameter selects 0 to 90 days of history and defaults to 30. Other plans return null for data. The balance and the rate limits are in the quotas block. Credits: 0 (free). Free.',
 	},
 	'feedback.send': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Sends a product suggestion or problem report to the Reverse Contact support team. Replies reach the API key owner or the workspace owner. Optional requestId attaches server-side diagnostics for a request from the same workspace. Up to five new feedback or MCP support tickets per workspace per UTC day. Unavailable during a trial. An identical report from the same requester returns the existing ticket for 24 hours. Credits: 0 (free). Free.',
 	},
@@ -273,7 +273,7 @@ export const reversecontactEndpointMeta = {
 			'Synchronously resolves a person from any combination of email, first name, last name, and company domain/name. Returns the full profile of the matched person nested under data.person, with the full profiles of the alternative candidates under data.alternativePersons and data.isFullProfile telling whether the full profile could be assembled. Credits: 5 when a person is found, full profile included. 404 is free. 5 credits when a person is found, full profile included. A 404 is free.',
 	},
 	'people.findSimilar': {
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		description:
 			'Find the people who look like one seed profile, given by Social profile URL or Reverse Contact person id. The search is built from the seed: its current function and sub-function, seniority and location. The seed is never among the results. Returns full profiles as a People Search page: results at data.data and cursor metadata at data.metadata. Pass metadata.nextCursor back as cursor with the same seed for the next page. Search filters are refused with 422 LOOKALIKE_FILTERS_NOT_SUPPORTED and cost 0 credits. A seed not yet in the search index returns 404 and costs 0 credits. Credits: 1 per profile delivered. A page with no profile costs 0. 1 credit per profile delivered, outside the daily cached allowance. A page with no profile is free.',
 	},
@@ -288,17 +288,17 @@ export const reversecontactEndpointMeta = {
 			'Returns metadata for every filter accepted by people search. Credits: 0 (free). Free.',
 	},
 	'people.search': {
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		description:
 			'Search the Reverse Contact database for people matching filters (AND-combined) and return full profiles. Pass metadata.nextCursor back as cursor for the next page. perPage defaults to 25 and is capped at 100. Results are at data.data and cursor metadata at data.metadata. Filters are strictly validated: unknown fields, blank values and values outside a closed vocabulary return 422 with the offending field and suggestions, and cost 0 credits. Credits: 1 per profile delivered after privacy filtering, 0 within the daily cached allowance of a paid plan. Zero results are free. 1 credit per profile delivered. Free within the daily cached allowance of a paid plan. A page with no profile is free.',
 	},
 	'people.searchByPrompt': {
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		description:
 			'Describe the people to find in plain language: the prompt is read into People Search filters, then the matching full profiles are returned as a People Search page. The filters applied and anything the prompt asked for that no filter covers are returned at data.interpretation. Pass metadata.nextCursor back as cursor with the same prompt for the next page: a prompt keeps the filters it was read into for 24 hours, so every page runs on the same filters. A cursor sent with filters other than the ones that produced it returns 400 and costs 0 credits. Send filters only through the prompt; to set them explicitly, use /v2/search/people. A prompt no filter can be read from returns 422 NO_FILTERS_INTERPRETED and costs 0 credits. Credits: 1 per request for the search itself, even when no profile matches, plus 1 per profile delivered. A prompt refused before the search costs 0. 1 credit per request for the search, even when no profile matches, plus 1 credit per profile delivered. Outside the daily cached allowance.',
 	},
 	'people.startLiveProfile': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Triggers a fresh scrape of a person profile from either a Social URL or Reverse Contact person id. Provide exactly one; replies immediately with a webhookId. Retrieve the result via GET /v2/webhooks/{webhookId} or an optional webhookUrl callback. Credits: 3 (live), debited when the task is created and kept when the profile is not found (person-not-found). 3 credits, taken when the task is created and kept when the profile is not found (`person-not-found`).',
 	},

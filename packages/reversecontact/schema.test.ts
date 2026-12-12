@@ -162,6 +162,11 @@ describe('risk levels (R8)', () => {
 			'people.count',
 			'people.enrich',
 			'people.getProfile',
+			'people.searchByPrompt',
+			'people.search',
+			'people.findSimilar',
+			'companies.searchByPrompt',
+			'companies.search',
 		];
 		const wrong = reversecontactOperations
 			.filter((o) => o.method !== 'GET' && !readPosts.includes(o.id))
@@ -173,6 +178,22 @@ describe('risk levels (R8)', () => {
 			)
 			.map((o) => o.id);
 		expect(wrong).toEqual([]);
+	});
+
+	it('requires approval for paid job starts and support messages', () => {
+		const approvalRequired = [
+			'companies.startLiveProfile',
+			'contacts.startEmailSearch',
+			'contacts.startEmailVerification',
+			'contacts.startPhoneSearch',
+			'feedback.send',
+			'people.startLiveProfile',
+		] as const;
+		for (const operation of approvalRequired) {
+			expect(reversecontactEndpointMeta[operation].riskLevel).toBe(
+				'destructive',
+			);
+		}
 	});
 
 	it('gives every operation a description', () => {

@@ -117,7 +117,7 @@ function mediaTypeFor(options: ReversecontactRequest): string | undefined {
 }
 
 // Streaming file responses need a byte budget before any buffering.
-const MAX_DOWNLOAD_BYTES = 25 * 1024 * 1024;
+export const REVERSECONTACT_DOWNLOAD_MAX_BYTES = 25 * 1024 * 1024;
 async function sendFile(
 	ctx: ReversecontactCallContext,
 	options: ReversecontactRequest,
@@ -174,7 +174,10 @@ async function sendFile(
 	}
 	const tooLarge =
 		'Reverse Contact export exceeds 25 MiB. Read job rows in pages when available.';
-	if (Number(response.headers.get('Content-Length')) > MAX_DOWNLOAD_BYTES) {
+	if (
+		Number(response.headers.get('Content-Length')) >
+		REVERSECONTACT_DOWNLOAD_MAX_BYTES
+	) {
 		await response.body?.cancel().catch(() => undefined);
 		throw new Error(tooLarge);
 	}
@@ -186,7 +189,7 @@ async function sendFile(
 			for (;;) {
 				const { done, value } = await reader.read();
 				if (done) break;
-				if (value.byteLength > MAX_DOWNLOAD_BYTES - size) {
+				if (value.byteLength > REVERSECONTACT_DOWNLOAD_MAX_BYTES - size) {
 					await reader.cancel().catch(() => undefined);
 					throw new Error(tooLarge);
 				}

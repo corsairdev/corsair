@@ -4,7 +4,10 @@ import { logEventFromContext } from 'corsair/core';
 import type { BinaryResponse } from 'corsair/http';
 import { toFileOutput } from 'corsair/http';
 import type { ReversecontactRequest } from '../client';
-import { makeReversecontactRequest } from '../client';
+import {
+	makeReversecontactRequest,
+	REVERSECONTACT_DOWNLOAD_MAX_BYTES,
+} from '../client';
 import type { ReversecontactContext } from '../index';
 import type { ReversecontactOperationDefinition } from './manifest';
 import {
@@ -246,9 +249,16 @@ export function createReversecontactOperation<
 			if (!isUsableFile(operation, binary.bytes, binary.contentType)) {
 				throw new Error(`Reversecontact ${id} answered without a file`);
 			}
-			result = toFileOutput(binary.bytes, binary.contentType, {
+			const file = toFileOutput(binary.bytes, binary.contentType, {
 				filename: fileNameFor(id, binary.contentType),
+				maxBytes: REVERSECONTACT_DOWNLOAD_MAX_BYTES,
 			});
+			if (file.contentOmitted === 'over_limit') {
+				throw new Error(
+					`Reversecontact ${id} could not deliver the downloaded file`,
+				);
+			}
+			result = file;
 		} else {
 			result = await makeReversecontactRequest(ctx, request);
 			// Core hands back a non-JSON body as a string; an HTML page there is a

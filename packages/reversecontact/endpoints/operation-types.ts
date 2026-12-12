@@ -2096,7 +2096,7 @@ export type ReversecontactV2Quotas = {
 };
 
 export type ReversecontactV2SuccessEnvelope = {
-	success?: boolean | null;
+	success?: true | null;
 	data?: ReversecontactJsonValue | null;
 	error?: null;
 	quotas?: ReversecontactV2Quotas | null;
@@ -2271,7 +2271,10 @@ export type ReversecontactOperationInputs = {
 		/** Optional HTTPS URL for the result callback */
 		webhookUrl?: string;
 	};
-	'credits.getUsage': Record<string, never>;
+	'credits.getUsage': {
+		/** Number of prior UTC days to include in allowance history, from 0 to 90. The API defaults to 30. */
+		historyDays?: number;
+	};
 	'feedback.send': {
 		subject: string;
 		/** Plain text. Leave out personal data and credentials. */
@@ -2961,8 +2964,23 @@ export type ReversecontactOperationOutputs = {
 		data?: ReversecontactContactPhoneAckData | null;
 	};
 	'credits.getUsage': ReversecontactV2SuccessEnvelope & {
-		/** Always null for this endpoint */
-		data?: null;
+		/** The cached allowance, when available for the workspace plan. */
+		data?: {
+			cachedAllowance?: {
+				day?: string | null;
+				allowance?: number | null;
+				used?: number | null;
+				billedResults?: number | null;
+				remaining?: number | null;
+				resetsAt?: string | null;
+				history?: Array<{
+					day?: string | null;
+					allowance?: number | null;
+					used?: number | null;
+					billedResults?: number | null;
+				}> | null;
+			} | null;
+		} | null;
 	};
 	'feedback.send': ReversecontactV2SuccessEnvelope & {
 		data?: {

@@ -34,7 +34,7 @@ await corsair.reversecontact.api.people.autocomplete({ field: 'positionTitle', q
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `success` | `boolean \| null` | No | — |
+| `success` | `true \| null` | No | — |
 | `data` | `object \| null` | No | — |
 | `error` | `null \| null` | No | — |
 | `quotas` | `object \| null` | No | — |
@@ -164,7 +164,7 @@ await corsair.reversecontact.api.people.checkProfile({ url: 'https://www.linkedi
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `success` | `boolean \| null` | No | — |
+| `success` | `true \| null` | No | — |
 | `data` | `object \| null` | No | — |
 | `error` | `null \| null` | No | — |
 | `quotas` | `object \| null` | No | — |
@@ -411,7 +411,7 @@ await corsair.reversecontact.api.people.count({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `success` | `boolean \| null` | No | — |
+| `success` | `true \| null` | No | — |
 | `data` | `object \| null` | No | — |
 | `error` | `null \| null` | No | — |
 | `quotas` | `object \| null` | No | — |
@@ -539,7 +539,7 @@ await corsair.reversecontact.api.people.enrich({ email: 'ada@example.com' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `success` | `boolean \| null` | No | — |
+| `success` | `true \| null` | No | — |
 | `data` | `object \| null` | No | — |
 | `error` | `null \| null` | No | — |
 | `quotas` | `object \| null` | No | — |
@@ -878,7 +878,7 @@ any & {
 
 Find the people who look like one seed profile, given by Social profile URL or Reverse Contact person id. The search is built from the seed: its current function and sub-function, seniority and location. The seed is never among the results. Returns full profiles as a People Search page: results at data.data and cursor metadata at data.metadata. Pass metadata.nextCursor back as cursor with the same seed for the next page. Search filters are refused with 422 LOOKALIKE_FILTERS_NOT_SUPPORTED and cost 0 credits. A seed not yet in the search index returns 404 and costs 0 credits. Credits: 1 per profile delivered. A page with no profile costs 0. 1 credit per profile delivered, outside the daily cached allowance. A page with no profile is free.
 
-**Risk:** `destructive`
+**Risk:** `read`
 
 ```ts
 await corsair.reversecontact.api.people.findSimilar({ url: 'https://www.linkedin.com/in/example-person', perPage: 10 });
@@ -899,7 +899,7 @@ await corsair.reversecontact.api.people.findSimilar({ url: 'https://www.linkedin
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `success` | `boolean \| null` | No | — |
+| `success` | `true \| null` | No | — |
 | `data` | `object \| null` | No | — |
 | `error` | `null \| null` | No | — |
 | `quotas` | `object \| null` | No | — |
@@ -1119,7 +1119,7 @@ await corsair.reversecontact.api.people.getProfile({ url: 'https://www.linkedin.
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `success` | `boolean \| null` | No | — |
+| `success` | `true \| null` | No | — |
 | `data` | `object \| null` | No | — |
 | `error` | `null \| null` | No | — |
 | `quotas` | `object \| null` | No | — |
@@ -1326,7 +1326,7 @@ await corsair.reversecontact.api.people.getSearchFields({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `success` | `boolean \| null` | No | — |
+| `success` | `true \| null` | No | — |
 | `data` | `object \| null` | No | — |
 | `error` | `null \| null` | No | — |
 | `quotas` | `object \| null` | No | — |
@@ -1440,7 +1440,7 @@ any & {
 
 Search the Reverse Contact database for people matching filters (AND-combined) and return full profiles. Pass metadata.nextCursor back as cursor for the next page. perPage defaults to 25 and is capped at 100. Results are at data.data and cursor metadata at data.metadata. Filters are strictly validated: unknown fields, blank values and values outside a closed vocabulary return 422 with the offending field and suggestions, and cost 0 credits. Credits: 1 per profile delivered after privacy filtering, 0 within the daily cached allowance of a paid plan. Zero results are free. 1 credit per profile delivered. Free within the daily cached allowance of a paid plan. A page with no profile is free.
 
-**Risk:** `destructive`
+**Risk:** `read`
 
 ```ts
 await corsair.reversecontact.api.people.search({ perPage: 10 });
@@ -1580,7 +1580,7 @@ await corsair.reversecontact.api.people.search({ perPage: 10 });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `success` | `boolean \| null` | No | — |
+| `success` | `true \| null` | No | — |
 | `data` | `object \| null` | No | — |
 | `error` | `null \| null` | No | — |
 | `quotas` | `object \| null` | No | — |
@@ -1781,7 +1781,7 @@ any & {
 
 Describe the people to find in plain language: the prompt is read into People Search filters, then the matching full profiles are returned as a People Search page. The filters applied and anything the prompt asked for that no filter covers are returned at data.interpretation. Pass metadata.nextCursor back as cursor with the same prompt for the next page: a prompt keeps the filters it was read into for 24 hours, so every page runs on the same filters. A cursor sent with filters other than the ones that produced it returns 400 and costs 0 credits. Send filters only through the prompt; to set them explicitly, use /v2/search/people. A prompt no filter can be read from returns 422 NO_FILTERS_INTERPRETED and costs 0 credits. Credits: 1 per request for the search itself, even when no profile matches, plus 1 per profile delivered. A prompt refused before the search costs 0. 1 credit per request for the search, even when no profile matches, plus 1 credit per profile delivered. Outside the daily cached allowance.
 
-**Risk:** `destructive`
+**Risk:** `read`
 
 ```ts
 await corsair.reversecontact.api.people.searchByPrompt({ prompt: 'Software engineers in New York', perPage: 10 });
@@ -1801,7 +1801,7 @@ await corsair.reversecontact.api.people.searchByPrompt({ prompt: 'Software engin
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `success` | `boolean \| null` | No | — |
+| `success` | `true \| null` | No | — |
 | `data` | `object \| null` | No | — |
 | `error` | `null \| null` | No | — |
 | `quotas` | `object \| null` | No | — |
@@ -2084,7 +2084,7 @@ any & {
 
 Triggers a fresh scrape of a person profile from either a Social URL or Reverse Contact person id. Provide exactly one; replies immediately with a webhookId. Retrieve the result via GET /v2/webhooks/&#123;webhookId&#125; or an optional webhookUrl callback. Credits: 3 (live), debited when the task is created and kept when the profile is not found (person-not-found). 3 credits, taken when the task is created and kept when the profile is not found (`person-not-found`).
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.reversecontact.api.people.startLiveProfile({ url: 'https://www.linkedin.com/in/example-person' });
@@ -2104,7 +2104,7 @@ await corsair.reversecontact.api.people.startLiveProfile({ url: 'https://www.lin
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `success` | `boolean \| null` | No | — |
+| `success` | `true \| null` | No | — |
 | `data` | `object \| null` | No | — |
 | `error` | `null \| null` | No | — |
 | `quotas` | `object \| null` | No | — |

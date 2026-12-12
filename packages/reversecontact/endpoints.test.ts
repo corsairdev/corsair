@@ -334,8 +334,8 @@ it('submits a contact job with a replay key and polls the documented result rout
 	});
 });
 
-it('requests NDJSON on the results URL and returns the passed file bytes', async () => {
-	const file = '{"row":1}\n';
+it('returns standalone NDJSON downloads above the default inline limit', async () => {
+	const file = '{"row":1}\n'.repeat(80_000);
 	reply(200, file, 'application/x-ndjson');
 	await expect(
 		reversecontactEndpointsNested.tasks.downloadResults(ctx(), {
@@ -402,6 +402,35 @@ it('preserves numeric balances and rejects a usage response without JSON', async
 	await expect(
 		reversecontactEndpointsNested.credits.getUsage(ctx(), {}),
 	).rejects.toThrow(/empty or unreadable JSON response/i);
+});
+
+it('requests usage history and returns the daily cached allowance', async () => {
+	const cachedAllowance = {
+		day: '2026-12-07',
+		allowance: 3000,
+		used: 1240,
+		billedResults: 0,
+		remaining: 1760,
+		resetsAt: '2026-12-08T00:00:00.000Z',
+		history: [
+			{ day: '2026-12-06', allowance: 3000, used: 3000, billedResults: 412 },
+		],
+	};
+	reply(200, { success: true, data: { cachedAllowance }, error: null });
+	const usage = await reversecontactEndpointsNested.credits.getUsage(ctx(), {
+		historyDays: 7,
+	});
+	expect(usage.data?.cachedAllowance).toEqual(cachedAllowance);
+	expect(calls[0]?.url).toBe(
+		'https://api.reversecontact.com/v2/usage?historyDays=7',
+	);
+});
+
+it('rejects a failed usage envelope returned with HTTP 200', async () => {
+	reply(200, { success: false, data: null });
+	await expect(
+		reversecontactEndpointsNested.credits.getUsage(ctx(), {}),
+	).rejects.toThrow(/schema: success/i);
 });
 
 it('keeps the diagnostic when an optional opaque query field is empty', async () => {
