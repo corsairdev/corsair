@@ -446,6 +446,29 @@ export function detrackOperationFor(id: string): DetrackOperationDefinition {
 
 function buildInputSchema(operation: DetrackOperationDefinition): z.ZodType {
 	const schema = schemaFromOpenApi(operation.input, 'request', new Map());
+	if (operation.id === 'jobs.create') {
+		return schema.superRefine((input, ctx) => {
+			if (!isRecord(input) || !isRecord(input.data)) return;
+			const { data } = input;
+			const hasAddress = [
+				'address',
+				'address_1',
+				'address_2',
+				'address_3',
+			].some(
+				(field) =>
+					typeof data[field] === 'string' && data[field].trim().length > 0,
+			);
+			if (!hasAddress) {
+				ctx.addIssue({
+					code: 'custom',
+					path: ['data', 'address'],
+					message:
+						'Provide address or one of address_1, address_2, or address_3',
+				});
+			}
+		});
+	}
 	if (operation.id !== 'routes.plan') return schema;
 	return schema.superRefine((input, ctx) => {
 		if (!isRecord(input) || !isRecord(input.data)) return;
