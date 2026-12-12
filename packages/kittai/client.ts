@@ -54,12 +54,20 @@ export async function requestKitt(key: string, request: KittRequest) {
 		};
 
 	const parsed = errorResponse.safeParse(value);
-	const error = parsed.success ? parsed.data.error : undefined;
+	const details = parsed.success ? parsed.data : undefined;
+	const error = details?.error;
 	const reason =
-		(parsed.success ? parsed.data.message : undefined) ??
+		details?.message ??
 		(typeof error === 'string' ? error : error?.message) ??
 		(typeof value === 'string' ? value : undefined);
 	const message = reason ? scrub(reason).slice(0, 4_096) : undefined;
+	const code = details?.response_code;
+	const safeCode =
+		typeof code === 'string'
+			? scrub(code).slice(0, 256)
+			: code != null && scrub(String(code)) === String(code)
+				? code
+				: undefined;
 	throw new ApiError(
 		{ method, url: 'Kitt AI API' },
 		{
@@ -67,7 +75,7 @@ export async function requestKitt(key: string, request: KittRequest) {
 			statusText: '',
 			ok: false,
 			url: url.origin,
-			body: { message },
+			body: { message, response_code: safeCode },
 		},
 		`Kitt AI HTTP ${response.status}${message ? `: ${message}` : ''}`,
 	);

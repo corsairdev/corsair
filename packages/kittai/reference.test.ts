@@ -80,23 +80,33 @@ it.each(['402', '!@#'])(
 	'masks an error echo for a digit or punctuation only key',
 	async (credential) => {
 		mockFetch().mockResolvedValueOnce(
-			Response.json({ message: `Key ${credential} rejected` }, { status: 401 }),
+			Response.json(
+				{ message: `Key ${credential} rejected`, response_code: credential },
+				{ status: 401 },
+			),
 		);
-		await expect(api(credential).credentials.test({})).rejects.toThrow(
-			'Key [REDACTED] rejected',
-		);
+		await expect(api(credential).credentials.test({})).rejects.toMatchObject({
+			message: expect.stringContaining('Key [REDACTED] rejected'),
+			body: { response_code: '[REDACTED]' },
+		});
 	},
 );
 
 it('retains useful vendor error text for empty optional values and leaves HTTP 402 to the caller', async () => {
 	mockFetch().mockResolvedValueOnce(
-		Response.json({ message: 'Concurrency limit reached' }, { status: 402 }),
+		Response.json(
+			{ message: 'Concurrency limit reached', response_code: 402 },
+			{ status: 402 },
+		),
 	);
 	await expect(
 		api().emails.verify({
 			body: { email: 'jamie@example.com', customData: '' },
 		}),
-	).rejects.toThrow('Concurrency limit reached');
+	).rejects.toMatchObject({
+		status: 402,
+		body: { message: 'Concurrency limit reached', response_code: 402 },
+	});
 	expect(fetch).toHaveBeenCalledTimes(1);
 	expect(
 		errorRedactor([''], { fullName: '', api_key: '' })('Not authorized'),
@@ -141,7 +151,7 @@ it('uses stored keys before default options and isolates custom tenants', async 
 				updated_at: now,
 				config: {},
 				dek: undefined,
-			} as never)
+			})
 			.execute();
 		const app = createCorsair({
 			plugins: [kittai({ key })],
