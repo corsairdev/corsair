@@ -131,6 +131,7 @@ function diagnosticScrubber(
 	const data = [...values].flatMap(spellings);
 	const credentials = [...secrets].flatMap(spellings);
 	return (text: string) => {
+		const truncated = text.length > 16_384;
 		text = text.slice(0, 16_384);
 		const marks = new Uint8Array(text.length);
 		const markPattern = (pattern: RegExp, state: number) => {
@@ -144,29 +145,35 @@ function diagnosticScrubber(
 		) => {
 			for (const value of values) {
 				if (!value) continue;
-				const anchor = value.slice(0, 64);
-				for (
-					let at = text.indexOf(anchor);
-					at !== -1;
-					at = text.indexOf(anchor, at + 1)
-				) {
-					if (
-						!text.startsWith(value, at) &&
-						!(
-							value.length > text.length - at &&
-							value.startsWith(text.slice(at))
-						)
-					)
-						continue;
-					if (
-						shortBoundary &&
-						value.length < 6 &&
-						(/[\w]/.test(text[at - 1] ?? '') ||
-							/[\w]/.test(text[at + value.length] ?? ''))
-					)
-						continue;
-					marks.fill(state, at, at + value.length);
+				const needle = value.slice(0, text.length);
+				const fallback = new Uint16Array(needle.length);
+				for (let i = 1, matched = 0; i < needle.length; i++) {
+					while (matched && needle[i] !== needle[matched])
+						matched = fallback[matched - 1] ?? 0;
+					if (needle[i] === needle[matched]) matched++;
+					fallback[i] = matched;
 				}
+
+				let markedUntil = 0;
+				let matched = 0;
+				const mark = (start: number, end: number) => {
+					const touchesWord =
+						/[\w]/.test(text[start - 1] ?? '') || /[\w]/.test(text[end] ?? '');
+					if (shortBoundary && value.length < 6 && touchesWord) return;
+					marks.fill(state, Math.max(start, markedUntil), end);
+					markedUntil = Math.max(markedUntil, end);
+				};
+				for (let i = 0; i < text.length; i++) {
+					while (matched && text[i] !== needle[matched])
+						matched = fallback[matched - 1] ?? 0;
+					if (text[i] === needle[matched]) matched++;
+					if (matched === needle.length && matched > 0) {
+						mark(i - matched + 1, i + 1);
+						matched = fallback[matched - 1] ?? 0;
+					}
+				}
+				// A long value can continue past the diagnostic truncation boundary.
+				if (truncated && matched > 0) mark(text.length - matched, text.length);
 			}
 		};
 		markValues(data, 1, true);

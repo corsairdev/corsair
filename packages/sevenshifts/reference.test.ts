@@ -243,3 +243,16 @@ it('redacts a short name and preserves the redaction of an echoed long private n
 		}),
 	).rejects.toThrow('Invalid private note: [REDACTED]');
 });
+
+it('bounds redaction work when a long submitted string has many overlapping prefixes', async () => {
+	const message = `${'a'.repeat(16_000)}b`;
+	const fetch = reply(
+		Response.json({ message: `${'a'.repeat(80_000)}c` }, { status: 400 }),
+	);
+	const start = performance.now();
+	await expect(
+		api().logBookComments.create({ company_id: 1, log_book_id: 2, message }),
+	).rejects.toThrow('7shifts 400');
+	expect(performance.now() - start).toBeLessThan(100);
+	expect(fetch).toHaveBeenCalledTimes(1);
+});
