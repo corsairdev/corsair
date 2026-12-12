@@ -1,0 +1,59 @@
+{
+  "id": "alttextlab",
+  "displayName": "AltTextLab",
+  "description": "Generate image alt text and read AltTextLab account credits.",
+  "npmPackageName": "@corsair-dev/alttextlab",
+  "authTypes": ["api_key"],
+  "counts": {
+    "api": 2,
+    "webhooks": 0,
+    "db": 0
+  },
+  "docsUrl": "https://www.alttextlab.com/docs/api",
+  "category": "design",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "api": [
+    {
+      "path": "alttextlab.api.account.get",
+      "shortPath": "account.get",
+      "description": "Read the active plan, credit balance, and when the next credits arrive.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ planName?: string | null, isActive?: boolean | null, credits?: string | number | null, nextReceiving?: string | null, nextReceivingAt?: string | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "alttextlab.api.altText.generate",
+      "shortPath": "altText.generate",
+      "description": "Generate alt text for a public image URL or base64 image. A generated result consumes one credit. Failed generations do not spend credits.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ imageUrl?: string, imageRaw?: string, lang?: af | sq | am | ar | hy | as | ay | az | bm | eu | be | bn | bho | bs | bg | ca | ceb | zh-hans | zh-hant | zh-cn | zh-tw | co | hr | cs | da | dv | doi | nl | en | en-gb | eo | et | ee | fil | fi | fr | fy | gl | ka | de | el | gn | gu | ht | ha | haw | he | hi | hmn | hu | is | ig | ilo | id | ga | it | ja | jv | kn | kk | km | rw | gom | ko | kri | ku | ckb | ky | lo | la | lv | ln | lt | lg | lb | mk | mai | mg | ms | ml | mt | mi | mr | mni-mtei | lus | mn | my | ne | no | ny | or | om | ps | fa | pl | pt | pa | qu | ro | ru | sm | sa | gd | nso | sr | st | sn | sd | si | sk | sl | so | es | su | sw | sv | tl | tg | ta | tt | te | th | ti | ts | tr | tk | ak | uk | ur | ug | uz | vi | cy | xh | yi | yo | zu, style?: descriptive | neutral | matter-of-fact | minimal, keywords?: string[], ecommerce?: { product?: string, brand?: string, color?: string, material?: string }, context?: { personName?: string, pageTitle?: string, sectionHeading?: string, description?: string, surroundingText?: string }, customFields?: Record<string, string> }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | null, imageUrl?: string | null, lang?: string | null, result?: string | null, status?: string | null, style?: string | null, keywords?: string[] | null, count?: number | null, ecommerce?: { product?: string | null, brand?: string | null, color?: string | null, material?: string | null } | null, customFields?: Record<string, string> | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

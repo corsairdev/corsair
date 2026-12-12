@@ -1,0 +1,383 @@
+{
+  "id": "rocketadmin",
+  "displayName": "Rocketadmin",
+  "description": "List database connections and tables, inspect columns, and manage table rows through Rocketadmin.",
+  "npmPackageName": "@corsair-dev/rocketadmin",
+  "authTypes": [],
+  "counts": {
+    "api": 11,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "databases",
+  "auth": [],
+  "api": [
+    {
+      "path": "rocketadmin.api.connections.list",
+      "shortPath": "connections.list",
+      "description": "List database connections visible to the API key holder. Returns connection metadata and access levels.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ connections: { connection: { id: string, title?: string | null, type?: string | null, database?: string | null, schema?: string | null, isTestConnection?: boolean, isFrozen?: boolean, masterEncryption?: boolean }, accessLevel?: string }[], connectionsCount?: number } | { ok: true, status: number, responseVerified?: false, response?: any }"
+      }
+    },
+    {
+      "path": "rocketadmin.api.rows.create",
+      "shortPath": "rows.create",
+      "description": "Insert a row from a map of column values. Inserts can fire table actions configured by the connection owner.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "connectionId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "tableName",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "values",
+            "optional": false,
+            "type": "Record<string, JsonValue>"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ row: Record<string, JsonValue>, primaryColumns?: { column_name: string }[] | null, structure?: { column_name: string, data_type?: string, auto_increment?: boolean, allow_null?: boolean, isExcluded?: boolean, character_maximum_length?: number | null }[] | null } | boolean | { ok: true, status: number, responseVerified?: false, response?: any }"
+      }
+    },
+    {
+      "path": "rocketadmin.api.rows.delete",
+      "shortPath": "rows.delete",
+      "description": "Delete a row identified by its full primary key. Deletion can fire table actions and cannot be undone in Rocketadmin.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "connectionId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "tableName",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "_uncached",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "primaryKey",
+            "optional": false,
+            "type": "Record<string, string | number | boolean>"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ row: Record<string, JsonValue>, primaryColumns?: { column_name: string }[] | null, structure?: { column_name: string, data_type?: string, auto_increment?: boolean, allow_null?: boolean, isExcluded?: boolean, character_maximum_length?: number | null }[] | null } | { ok: true, status: number, responseVerified?: false, response?: any }"
+      }
+    },
+    {
+      "path": "rocketadmin.api.rows.deleteMany",
+      "shortPath": "rows.deleteMany",
+      "description": "Permanently delete rows by explicit primary keys. Each composite key must include every primary-key column.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "connectionId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "tableName",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "primaryKeys",
+            "optional": false,
+            "type": "Record<string, string | number | boolean>[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "boolean | { ok: true, status: number, responseVerified?: false, response?: any }"
+      }
+    },
+    {
+      "path": "rocketadmin.api.rows.get",
+      "shortPath": "rows.get",
+      "description": "Fetch a row by its primary key. Supply all primary-key columns for a composite key.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "connectionId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "tableName",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "_uncached",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "primaryKey",
+            "optional": false,
+            "type": "Record<string, string | number | boolean>"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ row: Record<string, JsonValue>, primaryColumns?: { column_name: string }[] | null, structure?: { column_name: string, data_type?: string, auto_increment?: boolean, allow_null?: boolean, isExcluded?: boolean, character_maximum_length?: number | null }[] | null } | { ok: true, status: number, responseVerified?: false, response?: any }"
+      }
+    },
+    {
+      "path": "rocketadmin.api.rows.importCsv",
+      "shortPath": "rows.importCsv",
+      "description": "Import up to 25 MiB of CSV records into a table. Imported records can trigger table actions.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "connectionId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "tableName",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "file",
+            "optional": false,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string }",
+            "description": "A file: a public URL to it, or {url, filename?, contentType?}, or {base64, filename?, contentType?} for a small one."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ success: boolean } | { ok: true, status: number, responseVerified?: false, response?: any }"
+      }
+    },
+    {
+      "path": "rocketadmin.api.rows.list",
+      "shortPath": "rows.list",
+      "description": "Read table rows with pagination, search, sorting, and optional column filters. Send page and perPage together. Look at pagination.lastPage to check for another page.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "connectionId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "tableName",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "_uncached",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "perPage",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "sort_by",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "sort_order",
+            "optional": true,
+            "type": "ASC | DESC"
+          },
+          {
+            "key": "filters",
+            "optional": true,
+            "type": "Record<string, { startswith?: string, endswith?: string, contains?: string, icontains?: string, gt?: string | number | boolean, lt?: string | number | boolean, gte?: string | number | boolean, lte?: string | number | boolean, eq?: string | number | boolean | null, empty?: boolean, in?: (string | number | boolean)[], between?: [string | number | boolean, string | number | boolean] }>"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ rows: Record<string, JsonValue>[], primaryColumns?: { column_name: string }[] | null, structure?: { column_name: string, data_type?: string, auto_increment?: boolean, allow_null?: boolean, isExcluded?: boolean, character_maximum_length?: number | null }[] | null, pagination?: { total: number, lastPage: number, perPage: number, currentPage: number } | null } | { ok: true, status: number, responseVerified?: false, response?: any }"
+      }
+    },
+    {
+      "path": "rocketadmin.api.rows.update",
+      "shortPath": "rows.update",
+      "description": "Set column values on one row identified by its full primary key. An update can trigger configured table actions.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "connectionId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "tableName",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "_uncached",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "primaryKey",
+            "optional": false,
+            "type": "Record<string, string | number | boolean>"
+          },
+          {
+            "key": "values",
+            "optional": false,
+            "type": "Record<string, JsonValue>"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ row: Record<string, JsonValue>, primaryColumns?: { column_name: string }[] | null, structure?: { column_name: string, data_type?: string, auto_increment?: boolean, allow_null?: boolean, isExcluded?: boolean, character_maximum_length?: number | null }[] | null } | { ok: true, status: number, responseVerified?: false, response?: any }"
+      }
+    },
+    {
+      "path": "rocketadmin.api.rows.updateMany",
+      "shortPath": "rows.updateMany",
+      "description": "Set the same column values on rows selected by explicit primary keys. Updates can fire configured table actions.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "connectionId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "tableName",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "primaryKeys",
+            "optional": false,
+            "type": "Record<string, string | number | boolean>[]"
+          },
+          {
+            "key": "newValues",
+            "optional": false,
+            "type": "Record<string, JsonValue>"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ success: boolean } | { ok: true, status: number, responseVerified?: false, response?: any }"
+      }
+    },
+    {
+      "path": "rocketadmin.api.tables.getStructure",
+      "shortPath": "tables.getStructure",
+      "description": "Read column definitions and primary columns for a table. Set fresh to true to fetch directly from the database.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "connectionId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "tableName",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "fresh",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ structure: { column_name: string, data_type?: string, auto_increment?: boolean, allow_null?: boolean, isExcluded?: boolean, character_maximum_length?: number | null }[], primaryColumns?: { column_name: string }[] | null } | { ok: true, status: number, responseVerified?: false, response?: any }"
+      }
+    },
+    {
+      "path": "rocketadmin.api.tables.list",
+      "shortPath": "tables.list",
+      "description": "List tables and their categories for a Rocketadmin connection. Set hidden to true to include hidden tables when permissions allow it.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "connectionId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "hidden",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ tables: { table: string, display_name?: string | null, isView?: boolean }[], table_categories?: { category_id: string, category_name?: string | null, category_color?: string | null, tables?: string[] }[] | null } | { ok: true, status: number, responseVerified?: false, response?: any }"
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

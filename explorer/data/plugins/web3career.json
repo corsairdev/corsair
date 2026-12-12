@@ -1,0 +1,132 @@
+{
+  "id": "web3career",
+  "displayName": "Web3 Career",
+  "description": "Search published Web3 jobs and retrieve their RSS feed.",
+  "npmPackageName": "@corsair-dev/web3career",
+  "authTypes": ["api_key"],
+  "defaultAuthType": "api_key",
+  "counts": {
+    "api": 2,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "hr",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "api": [
+    {
+      "path": "web3career.api.jobs.rss",
+      "shortPath": "jobs.rss",
+      "description": "Fetch the filtered RSS feed. Preserve the provider’s attribution links when displaying entries.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tag",
+            "optional": true,
+            "type": "string",
+            "description": "Filter by a single tag, skill, or category. Must be an exact slug from the supported tags list. Only one tag per request — multi-tag searches require separate API calls. Invalid tags silently return empty results."
+          },
+          {
+            "key": "country",
+            "optional": true,
+            "type": "string",
+            "description": "Filter by country using a lowercase, hyphenated slug (e.g., `united-states`, `united-kingdom`, `germany`). Do not use country names, ISO codes, or abbreviations. Invalid slugs silently return empty results."
+          },
+          {
+            "key": "remote",
+            "optional": true,
+            "type": "true",
+            "description": "Set to `true` to return only remote positions. Omit entirely to return all jobs (remote and on-site). There is no `false` value — omission is \"show all\"."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Number of job listings to return. Defaults to approximately 20 if omitted. There is no offset or cursor parameter — results are always the most recent listings."
+          },
+          {
+            "key": "show_description",
+            "optional": true,
+            "type": "boolean",
+            "description": "Set to `false` to exclude job descriptions from the response. Reduces payload size significantly. Descriptions may contain raw HTML when included."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "text",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "web3career.api.jobs.search",
+      "shortPath": "jobs.search",
+      "description": "Search the latest job listings. Use apply_url unchanged for follow-link attribution.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tag",
+            "optional": true,
+            "type": "string",
+            "description": "Filter by a single tag, skill, or category. Must be an exact slug from the supported tags list. Only one tag per request — multi-tag searches require separate API calls. Invalid tags silently return empty results."
+          },
+          {
+            "key": "country",
+            "optional": true,
+            "type": "string",
+            "description": "Filter by country using a lowercase, hyphenated slug (e.g., `united-states`, `united-kingdom`, `germany`). Do not use country names, ISO codes, or abbreviations. Invalid slugs silently return empty results."
+          },
+          {
+            "key": "remote",
+            "optional": true,
+            "type": "true",
+            "description": "Set to `true` to return only remote positions. Omit entirely to return all jobs (remote and on-site). There is no `false` value — omission is \"show all\"."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Number of job listings to return. Defaults to approximately 20 if omitted. There is no offset or cursor parameter — results are always the most recent listings."
+          },
+          {
+            "key": "show_description",
+            "optional": true,
+            "type": "boolean",
+            "description": "Set to `false` to exclude job descriptions from the response. Reduces payload size significantly. Descriptions may contain raw HTML when included."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "jobs",
+            "optional": true,
+            "type": "{ id?: number | string | null, title?: string | null, company?: string | null, location?: string | null | null, remote?: boolean | null | null, description?: string | null | null, tags?: string[] | null, apply_url?: string | null, url?: string | null | null, salary?: string | null | null, postedAt?: string | null | null, is_remote?: boolean | null, date?: string | null | null, date_epoch?: number | null | null, country?: string | null | null, city?: string | null | null, salary_min_value?: string | null | number | null | null, salary_max_value?: string | null | number | null | null, estimated_min_salary?: number | null | null, estimated_max_salary?: number | null | null, estimated_avg_salary?: number | null | null, salary_currency?: string | null | null, salary_unit?: string | null | null }[] | null"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

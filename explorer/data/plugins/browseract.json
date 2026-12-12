@@ -1,0 +1,198 @@
+{
+  "id": "browseract",
+  "displayName": "BrowserAct",
+  "description": "Run and monitor BrowserAct workflow tasks.",
+  "npmPackageName": "@corsair-dev/browseract",
+  "authTypes": [],
+  "counts": {
+    "api": 8,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "developer",
+  "auth": [],
+  "api": [
+    {
+      "path": "browseract.api.tasks.get",
+      "shortPath": "tasks.get",
+      "description": "Get the status, output, and execution steps of a task.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "task_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ status: string, id: string, workflow_id?: string, created_at?: string, finished_at?: string | null, output?: { string?: string | null, files?: string[] } | null, steps?: { id: string, status: string, step_goal?: string }[] | null, task_failure_info?: { code: string, message: string } | null } | { ok: true, status: number, responseVerified?: false, response?: any }"
+      }
+    },
+    {
+      "path": "browseract.api.tasks.list",
+      "shortPath": "tasks.list",
+      "description": "List tasks with an optional workflow filter and pagination.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "workflow_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ page: number, limit: number, total_pages: number, total_count: number, items: { status: string, id: string, workflow_id?: string, created_at?: string, finished_at?: string | null, output?: { string?: string | null, files?: string[] } | null, steps?: { id: string, status: string, step_goal?: string }[] | null, task_failure_info?: { code: string, message: string } | null }[] } | { ok: true, status: number, responseVerified?: false, response?: any }"
+      }
+    },
+    {
+      "path": "browseract.api.tasks.resume",
+      "shortPath": "tasks.resume",
+      "description": "Resume execution of a paused task, which can consume credits.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "task_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, responseVerified?: false, response?: any } | { ok: true, status: number, responseVerified?: false, response?: any }"
+      }
+    },
+    {
+      "path": "browseract.api.tasks.run",
+      "shortPath": "tasks.run",
+      "description": "Start an existing workflow. Workflow execution can consume account credits.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "workflow_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "input_parameters",
+            "optional": true,
+            "type": "{ name: string, value: string }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string } | { ok: true, status: number, responseVerified?: false, response?: any }"
+      }
+    },
+    {
+      "path": "browseract.api.tasks.status",
+      "shortPath": "tasks.status",
+      "description": "Read the current state of a task.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "task_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ status: string } | { ok: true, status: number, responseVerified?: false, response?: any }"
+      }
+    },
+    {
+      "path": "browseract.api.tasks.stop",
+      "shortPath": "tasks.stop",
+      "description": "Permanently stop a running task.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "task_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, responseVerified?: false, response?: any } | { ok: true, status: number, responseVerified?: false, response?: any }"
+      }
+    },
+    {
+      "path": "browseract.api.workflows.get",
+      "shortPath": "workflows.get",
+      "description": "Get a published workflow and its input parameter names.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "workflow_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string, name: string, description?: string | null, created_at?: string, publish_at?: string | null, input_parameters?: { name: string, default_enabled?: boolean }[] } | { ok: true, status: number, responseVerified?: false, response?: any }"
+      }
+    },
+    {
+      "path": "browseract.api.workflows.list",
+      "shortPath": "workflows.list",
+      "description": "List available workflows and their pagination totals.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ page: number, limit: number, total_pages: number, total_count: number, items: { id: string, name: string, description?: string | null, created_at?: string, publish_at?: string | null }[] } | { ok: true, status: number, responseVerified?: false, response?: any }"
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

@@ -1,0 +1,479 @@
+{
+  "id": "anthropic",
+  "displayName": "Anthropic",
+  "description": "Generate Claude messages, count input tokens, discover models, manage Message Batches, and work with Claude Files.",
+  "npmPackageName": "@corsair-dev/anthropic",
+  "authTypes": [],
+  "counts": {
+    "api": 15,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "ai",
+  "auth": [],
+  "api": [
+    {
+      "path": "anthropic.api.batches.cancel",
+      "shortPath": "batches.cancel",
+      "description": "Request cancellation of an in-progress Message Batch. Requests that already completed can still be billed.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string, type?: message_batch, processing_status: in_progress | canceling | ended, request_counts?: { processing: number, succeeded: number, errored: number, canceled: number, expired: number } | null, created_at?: string | null, ended_at?: string | null, expires_at?: string | null, archived_at?: string | null, cancel_initiated_at?: string | null } | { ok: true, status: number, responseVerified?: false, response?: any }"
+      }
+    },
+    {
+      "path": "anthropic.api.batches.create",
+      "shortPath": "batches.create",
+      "description": "Submit up to 100,000 Messages requests in one paid batch. Each request supplies a custom_id to correlate results, and Anthropic bills each successful result at batch token rates.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "requests",
+            "optional": false,
+            "type": "{ custom_id: string, params: { model: string, messages: { role: user | assistant, content: string | ({ type: text, text: string, citations?: JsonValue[] | null, cache_control?: { type: ephemeral, ttl?: 5m | 1h } | null } | { type: image, source: { type: base64, media_type: image/jpeg | image/png | image/gif | image/webp, data: string } | { type: file, file_id: string } | { type: url, url: string }, cache_control?: { type: ephemeral, ttl?: 5m | 1h } | null } | { type: document, source: { type: base64, media_type: application/pdf, data: string } | { type: text, media_type: text/plain, data: string } | { type: file, file_id: string } | { type: url, url: string }, title?: string | null, context?: string | null, citations?: { enabled?: boolean } | null, cache_control?: { type: ephemeral, ttl?: 5m | 1h } | null } | { type: tool_use, id: string, name: string, input: Record<string, JsonValue>, caller?: JsonValue, toolset_name?: string | null, cache_control?: { type: ephemeral, ttl?: 5m | 1h } | null } | { type: tool_result, tool_use_id: string, content?: string | ({ type: text, text: string, citations?: JsonValue[] | null, cache_control?: { type: ephemeral, ttl?: 5m | 1h } | null } | { type: image, source: { type: base64, media_type: image/jpeg | image/png | image/gif | image/webp, data: string } | { type: file, file_id: string } | { type: url, url: string }, cache_control?: { type: ephemeral, ttl?: 5m | 1h } | null } | { type: document, source: { type: base64, media_type: application/pdf, data: string } | { type: text, media_type: text/plain, data: string } | { type: file, file_id: string } | { type: url, url: string }, title?: string | null, context?: string | null, citations?: { enabled?: boolean } | null, cache_control?: { type: ephemeral, ttl?: 5m | 1h } | null })[], is_error?: boolean, cache_control?: { type: ephemeral, ttl?: 5m | 1h } | null } | { type: thinking, thinking: string, signature: string } | { type: redacted_thinking, data: string })[] }[], system?: string | { type: text, text: string, citations?: JsonValue[] | null, cache_control?: { type: ephemeral, ttl?: 5m | 1h } | null }[], cache_control?: { type: ephemeral, ttl?: 5m | 1h } | null, tools?: { name: string, type?: custom | null, description?: string, input_schema: { type: object }, cache_control?: { type: ephemeral, ttl?: 5m | 1h } | null, defer_loading?: boolean, strict?: boolean, input_examples?: Record<string, JsonValue>[] }[], tool_choice?: { type: auto, disable_parallel_tool_use?: boolean } | { type: any, disable_parallel_tool_use?: boolean } | { type: none } | { type: tool, name: string, disable_parallel_tool_use?: boolean }, speed?: standard | fast | null, thinking?: { type: enabled, budget_tokens: number } | { type: disabled } | { type: adaptive }, output_config?: { effort?: low | medium | high | xhigh | max | null, format?: { type: json_schema, schema: Record<string, JsonValue> } | null }, max_tokens: number, stop_sequences?: string[], service_tier?: auto | standard_only, inference_geo?: string | null, metadata?: { user_id?: string | null }, stream?: false } }[]"
+          },
+          {
+            "key": "user_profile_id",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string, type?: message_batch, processing_status: in_progress | canceling | ended, request_counts?: { processing: number, succeeded: number, errored: number, canceled: number, expired: number } | null, created_at?: string | null, ended_at?: string | null, expires_at?: string | null, archived_at?: string | null, cancel_initiated_at?: string | null } | { ok: true, status: number, responseVerified?: false, response?: any }"
+      }
+    },
+    {
+      "path": "anthropic.api.batches.delete",
+      "shortPath": "batches.delete",
+      "description": "Permanently delete an ended Message Batch and its results.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string, type?: message_batch_deleted } | { ok: true, status: number, responseVerified?: false, response?: any }"
+      }
+    },
+    {
+      "path": "anthropic.api.batches.get",
+      "shortPath": "batches.get",
+      "description": "Retrieve a Message Batch and check its processing status and request counts.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string, type?: message_batch, processing_status: in_progress | canceling | ended, request_counts?: { processing: number, succeeded: number, errored: number, canceled: number, expired: number } | null, created_at?: string | null, ended_at?: string | null, expires_at?: string | null, archived_at?: string | null, cancel_initiated_at?: string | null } | { ok: true, status: number, responseVerified?: false, response?: any }"
+      }
+    },
+    {
+      "path": "anthropic.api.batches.getResults",
+      "shortPath": "batches.getResults",
+      "description": "Read a completed Message Batch’s JSONL results as records. Match each result to its request by custom_id. Responses are capped at 25 MiB.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ results: { custom_id: string, result: { type: succeeded, message: { id: string, type?: message, role?: assistant, model?: string, content: { type: string }[], stop_reason?: string | null, stop_sequence?: string | null, usage?: { input_tokens: number, output_tokens: number } | null } } | { type: errored, error: { type: string } } | { type: canceled } | { type: expired } }[] } | { ok: true, status: number, responseVerified?: false, response?: any }"
+      }
+    },
+    {
+      "path": "anthropic.api.batches.list",
+      "shortPath": "batches.list",
+      "description": "List Message Batches in the workspace. Continue with after_id set to the previous page’s last_id.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "before_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "after_id",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ data: { id: string, type?: message_batch, processing_status: in_progress | canceling | ended, request_counts?: { processing: number, succeeded: number, errored: number, canceled: number, expired: number } | null, created_at?: string | null, ended_at?: string | null, expires_at?: string | null, archived_at?: string | null, cancel_initiated_at?: string | null }[], first_id: string | null, last_id: string | null, has_more: boolean } | { ok: true, status: number, responseVerified?: false, response?: any }"
+      }
+    },
+    {
+      "path": "anthropic.api.files.delete",
+      "shortPath": "files.delete",
+      "description": "Permanently delete a file and revoke access through its file ID.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string, type?: file_deleted } | { ok: true, status: number, responseVerified?: false, response?: any }"
+      }
+    },
+    {
+      "path": "anthropic.api.files.download",
+      "shortPath": "files.download",
+      "description": "Download a generated file with downloadable set to true. The integration caps the download at 25 MiB.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ contentBase64?: string, text?: string, contentType: string, byteLength: number, filename?: string, contentOmitted?: not_requested | over_limit, fileId?: string } | { ok: true, status: number, responseVerified?: false, response?: any }"
+      }
+    },
+    {
+      "path": "anthropic.api.files.get",
+      "shortPath": "files.get",
+      "description": "Get a file’s metadata, including MIME type, size, and whether Anthropic allows it to be downloaded.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string, type?: file, created_at?: string | null, expires_at?: string | null, filename?: string | null, mime_type?: string | null, size_bytes?: number | null, downloadable?: boolean | null } | { ok: true, status: number, responseVerified?: false, response?: any }"
+      }
+    },
+    {
+      "path": "anthropic.api.files.list",
+      "shortPath": "files.list",
+      "description": "List uploaded and generated files. Continue with the returned next_page cursor, or request a specific set of up to 100 file IDs.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "ids",
+            "optional": true,
+            "type": "string[] | null"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ data: { id: string, type?: file, created_at?: string | null, expires_at?: string | null, filename?: string | null, mime_type?: string | null, size_bytes?: number | null, downloadable?: boolean | null }[], next_page: string | null } | { ok: true, status: number, responseVerified?: false, response?: any }"
+      }
+    },
+    {
+      "path": "anthropic.api.files.upload",
+      "shortPath": "files.upload",
+      "description": "Upload a file to the Claude workspace for reference in later Messages calls. Supply a file directly or by public URL. The optional expiration permanently removes access to its bytes.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "file",
+            "optional": false,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string }",
+            "description": "A file: a public URL to it, or {url, filename?, contentType?}, or {base64, filename?, contentType?} for a small one."
+          },
+          {
+            "key": "expires_in_seconds",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string, type?: file, created_at?: string | null, expires_at?: string | null, filename?: string | null, mime_type?: string | null, size_bytes?: number | null, downloadable?: boolean | null } | { ok: true, status: number, responseVerified?: false, response?: any }"
+      }
+    },
+    {
+      "path": "anthropic.api.messages.countTokens",
+      "shortPath": "messages.countTokens",
+      "description": "Estimate input tokens for a message, system prompt, attachments, and tool declarations without generating a response.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "model",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "messages",
+            "optional": false,
+            "type": "{ role: user | assistant, content: string | ({ type: text, text: string, citations?: JsonValue[] | null, cache_control?: { type: ephemeral, ttl?: 5m | 1h } | null } | { type: image, source: { type: base64, media_type: image/jpeg | image/png | image/gif | image/webp, data: string } | { type: file, file_id: string } | { type: url, url: string }, cache_control?: { type: ephemeral, ttl?: 5m | 1h } | null } | { type: document, source: { type: base64, media_type: application/pdf, data: string } | { type: text, media_type: text/plain, data: string } | { type: file, file_id: string } | { type: url, url: string }, title?: string | null, context?: string | null, citations?: { enabled?: boolean } | null, cache_control?: { type: ephemeral, ttl?: 5m | 1h } | null } | { type: tool_use, id: string, name: string, input: Record<string, JsonValue>, caller?: JsonValue, toolset_name?: string | null, cache_control?: { type: ephemeral, ttl?: 5m | 1h } | null } | { type: tool_result, tool_use_id: string, content?: string | ({ type: text, text: string, citations?: JsonValue[] | null, cache_control?: { type: ephemeral, ttl?: 5m | 1h } | null } | { type: image, source: { type: base64, media_type: image/jpeg | image/png | image/gif | image/webp, data: string } | { type: file, file_id: string } | { type: url, url: string }, cache_control?: { type: ephemeral, ttl?: 5m | 1h } | null } | { type: document, source: { type: base64, media_type: application/pdf, data: string } | { type: text, media_type: text/plain, data: string } | { type: file, file_id: string } | { type: url, url: string }, title?: string | null, context?: string | null, citations?: { enabled?: boolean } | null, cache_control?: { type: ephemeral, ttl?: 5m | 1h } | null })[], is_error?: boolean, cache_control?: { type: ephemeral, ttl?: 5m | 1h } | null } | { type: thinking, thinking: string, signature: string } | { type: redacted_thinking, data: string })[] }[]"
+          },
+          {
+            "key": "system",
+            "optional": true,
+            "type": "string | { type: text, text: string, citations?: JsonValue[] | null, cache_control?: { type: ephemeral, ttl?: 5m | 1h } | null }[]"
+          },
+          {
+            "key": "cache_control",
+            "optional": true,
+            "type": "{ type: ephemeral, ttl?: 5m | 1h } | null"
+          },
+          {
+            "key": "tools",
+            "optional": true,
+            "type": "{ name: string, type?: custom | null, description?: string, input_schema: { type: object }, cache_control?: { type: ephemeral, ttl?: 5m | 1h } | null, defer_loading?: boolean, strict?: boolean, input_examples?: Record<string, JsonValue>[] }[]"
+          },
+          {
+            "key": "tool_choice",
+            "optional": true,
+            "type": "{ type: auto, disable_parallel_tool_use?: boolean } | { type: any, disable_parallel_tool_use?: boolean } | { type: none } | { type: tool, name: string, disable_parallel_tool_use?: boolean }"
+          },
+          {
+            "key": "speed",
+            "optional": true,
+            "type": "standard | fast | null"
+          },
+          {
+            "key": "thinking",
+            "optional": true,
+            "type": "{ type: enabled, budget_tokens: number } | { type: disabled } | { type: adaptive }"
+          },
+          {
+            "key": "output_config",
+            "optional": true,
+            "type": "{ effort?: low | medium | high | xhigh | max | null, format?: { type: json_schema, schema: Record<string, JsonValue> } | null }"
+          },
+          {
+            "key": "user_profile_id",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ input_tokens: number } | { ok: true, status: number, responseVerified?: false, response?: any }"
+      }
+    },
+    {
+      "path": "anthropic.api.messages.create",
+      "shortPath": "messages.create",
+      "description": "Generate one Claude response from a conversation. Supports text, images, documents, and caller-defined tool declarations and results. Anthropic bills input and output tokens and model-dependent options.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "model",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "messages",
+            "optional": false,
+            "type": "{ role: user | assistant, content: string | ({ type: text, text: string, citations?: JsonValue[] | null, cache_control?: { type: ephemeral, ttl?: 5m | 1h } | null } | { type: image, source: { type: base64, media_type: image/jpeg | image/png | image/gif | image/webp, data: string } | { type: file, file_id: string } | { type: url, url: string }, cache_control?: { type: ephemeral, ttl?: 5m | 1h } | null } | { type: document, source: { type: base64, media_type: application/pdf, data: string } | { type: text, media_type: text/plain, data: string } | { type: file, file_id: string } | { type: url, url: string }, title?: string | null, context?: string | null, citations?: { enabled?: boolean } | null, cache_control?: { type: ephemeral, ttl?: 5m | 1h } | null } | { type: tool_use, id: string, name: string, input: Record<string, JsonValue>, caller?: JsonValue, toolset_name?: string | null, cache_control?: { type: ephemeral, ttl?: 5m | 1h } | null } | { type: tool_result, tool_use_id: string, content?: string | ({ type: text, text: string, citations?: JsonValue[] | null, cache_control?: { type: ephemeral, ttl?: 5m | 1h } | null } | { type: image, source: { type: base64, media_type: image/jpeg | image/png | image/gif | image/webp, data: string } | { type: file, file_id: string } | { type: url, url: string }, cache_control?: { type: ephemeral, ttl?: 5m | 1h } | null } | { type: document, source: { type: base64, media_type: application/pdf, data: string } | { type: text, media_type: text/plain, data: string } | { type: file, file_id: string } | { type: url, url: string }, title?: string | null, context?: string | null, citations?: { enabled?: boolean } | null, cache_control?: { type: ephemeral, ttl?: 5m | 1h } | null })[], is_error?: boolean, cache_control?: { type: ephemeral, ttl?: 5m | 1h } | null } | { type: thinking, thinking: string, signature: string } | { type: redacted_thinking, data: string })[] }[]"
+          },
+          {
+            "key": "system",
+            "optional": true,
+            "type": "string | { type: text, text: string, citations?: JsonValue[] | null, cache_control?: { type: ephemeral, ttl?: 5m | 1h } | null }[]"
+          },
+          {
+            "key": "cache_control",
+            "optional": true,
+            "type": "{ type: ephemeral, ttl?: 5m | 1h } | null"
+          },
+          {
+            "key": "tools",
+            "optional": true,
+            "type": "{ name: string, type?: custom | null, description?: string, input_schema: { type: object }, cache_control?: { type: ephemeral, ttl?: 5m | 1h } | null, defer_loading?: boolean, strict?: boolean, input_examples?: Record<string, JsonValue>[] }[]"
+          },
+          {
+            "key": "tool_choice",
+            "optional": true,
+            "type": "{ type: auto, disable_parallel_tool_use?: boolean } | { type: any, disable_parallel_tool_use?: boolean } | { type: none } | { type: tool, name: string, disable_parallel_tool_use?: boolean }"
+          },
+          {
+            "key": "speed",
+            "optional": true,
+            "type": "standard | fast | null"
+          },
+          {
+            "key": "thinking",
+            "optional": true,
+            "type": "{ type: enabled, budget_tokens: number } | { type: disabled } | { type: adaptive }"
+          },
+          {
+            "key": "output_config",
+            "optional": true,
+            "type": "{ effort?: low | medium | high | xhigh | max | null, format?: { type: json_schema, schema: Record<string, JsonValue> } | null }"
+          },
+          {
+            "key": "max_tokens",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "stop_sequences",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "service_tier",
+            "optional": true,
+            "type": "auto | standard_only"
+          },
+          {
+            "key": "inference_geo",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ user_id?: string | null }"
+          },
+          {
+            "key": "stream",
+            "optional": true,
+            "type": "false"
+          },
+          {
+            "key": "user_profile_id",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string, type?: message, role?: assistant, model?: string, content: { type: string }[], stop_reason?: string | null, stop_sequence?: string | null, usage?: { input_tokens: number, output_tokens: number } | null } | { ok: true, status: number, responseVerified?: false, response?: any }"
+      }
+    },
+    {
+      "path": "anthropic.api.models.get",
+      "shortPath": "models.get",
+      "description": "Get information about an available Claude model. An alias resolves to its underlying model ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string, type?: model, display_name?: string | null, created_at?: string | null, capabilities?: Record<string, JsonValue> | null } | { ok: true, status: number, responseVerified?: false, response?: any }"
+      }
+    },
+    {
+      "path": "anthropic.api.models.list",
+      "shortPath": "models.list",
+      "description": "List models accessible to the current API key. Continue with after_id set to the previous page’s last_id.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "before_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "after_id",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ data: { id: string, type?: model, display_name?: string | null, created_at?: string | null, capabilities?: Record<string, JsonValue> | null }[], first_id: string | null, last_id: string | null, has_more: boolean } | { ok: true, status: number, responseVerified?: false, response?: any }"
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

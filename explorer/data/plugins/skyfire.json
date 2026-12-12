@@ -1,0 +1,1827 @@
+{
+  "id": "skyfire",
+  "displayName": "Skyfire",
+  "description": "Skyfire API v1 integration covering KYA/PAY tokens, Directory discovery, Seller Services, Agent balance and source IP allowlists, Organization Users, Organization Agents, Agent API Keys, and Agent Groups.",
+  "npmPackageName": "@corsair-dev/skyfire",
+  "authTypes": ["api_key"],
+  "defaultAuthType": "api_key",
+  "counts": {
+    "api": 41,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "finance",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "api": [
+    {
+      "path": "skyfire.api.agent.getBalance",
+      "shortPath": "agent.getBalance",
+      "description": "Get available, held, pending charge, and pending deposit wallet balances for the agent",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "available",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "heldAmount",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "pendingCharges",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "pendingDeposits",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "skyfire.api.agent.getSourceIps",
+      "shortPath": "agent.getSourceIps",
+      "description": "Get the configured source IP allowlist for the agent",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "string[]"
+      }
+    },
+    {
+      "path": "skyfire.api.agent.setSourceIps",
+      "shortPath": "agent.setSourceIps",
+      "description": "Set the source IP allowlist for the authenticated agent",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sourceIps",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "void"
+      }
+    },
+    {
+      "path": "skyfire.api.agentApiKeys.activate",
+      "shortPath": "agentApiKeys.activate",
+      "description": "Re-enable a deactivated API key for an organization user agent",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "userId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "agentId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "apiKeyId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "void"
+      }
+    },
+    {
+      "path": "skyfire.api.agentApiKeys.create",
+      "shortPath": "agentApiKeys.create",
+      "description": "Create a new API key for an active organization user agent",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "userId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "agentId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "notes",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "apiKey",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "lastFour",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "active",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "notes",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "createdAt",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "skyfire.api.agentApiKeys.deactivate",
+      "shortPath": "agentApiKeys.deactivate",
+      "description": "Disable an API key for an organization user agent without deleting it",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "userId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "agentId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "apiKeyId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "void"
+      }
+    },
+    {
+      "path": "skyfire.api.agentApiKeys.list",
+      "shortPath": "agentApiKeys.list",
+      "description": "List active and inactive API keys for an organization user’s agent with cursor pagination",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "userId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "agentId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "pageCursor",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, lastFour: string, active: boolean, notes?: string, createdAt: string }[]"
+          },
+          {
+            "key": "nextPageCursor",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "skyfire.api.agentGroups.create",
+      "shortPath": "agentGroups.create",
+      "description": "Create a new active agent group in the organization",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "description",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "description",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "active",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "createdAt",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "updatedAt",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "skyfire.api.agentGroups.enrollUser",
+      "shortPath": "agentGroups.enrollUser",
+      "description": "Enroll an organization user in an agent group, minting a buyer agent instance and API key",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "agentGroupId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "userId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "userId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "agentId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "agentGroupId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "displayName",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "apiKey",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "skyfire.api.agentGroups.get",
+      "shortPath": "agentGroups.get",
+      "description": "Fetch a single organization agent group by ID",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "agentGroupId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "description",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "active",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "createdAt",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "updatedAt",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "skyfire.api.agentGroups.list",
+      "shortPath": "agentGroups.list",
+      "description": "List organization agent groups with optional inactive filter and cursor pagination",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "includeInactive",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "pageCursor",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string, name: string, description: string | null, active: boolean, createdAt: string, updatedAt: string }[]"
+      }
+    },
+    {
+      "path": "skyfire.api.agentGroups.listAgents",
+      "shortPath": "agentGroups.listAgents",
+      "description": "List enrolled (and optionally unenrolled) user agent instances in an agent group",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "agentGroupId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "includeUnenrolled",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "pageCursor",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ userId: string, agentId: string, displayName: string, agentActive: boolean, status: active | inactive | group_inactive, enrolled: boolean, enrolledAt: string, unenrolledAt: string | null }[]"
+      }
+    },
+    {
+      "path": "skyfire.api.agentGroups.unenrollUser",
+      "shortPath": "agentGroups.unenrollUser",
+      "description": "Unenroll a user from an agent group, permanently deactivating the instance agent and removing its cards",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "agentGroupId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "userId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "void"
+      }
+    },
+    {
+      "path": "skyfire.api.agentGroups.update",
+      "shortPath": "agentGroups.update",
+      "description": "Rename, update description, pause, or reactivate an organization agent group",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "agentGroupId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "active",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "description",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "active",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "createdAt",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "updatedAt",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "skyfire.api.directory.getService",
+      "shortPath": "directory.getService",
+      "description": "Get details for a single directory service by service ID",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "serviceId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "description",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "tags",
+            "optional": false,
+            "type": "string[]"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "API | WEB_PAGE | VERIFIED_DOMAIN | MCP_SERVER_LOCAL | MCP_SERVER_REMOTE | FETCH_AGENT"
+          },
+          {
+            "key": "price",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "priceModel",
+            "optional": false,
+            "type": "PAY_PER_USE | SUBSCRIPTION | PAY_PER_MB | CUSTOM"
+          },
+          {
+            "key": "minimumTokenAmount",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "humanIdentityRequirement",
+            "optional": false,
+            "type": "{ identityLevels?: string[], organization: string[], individual: string[] }"
+          },
+          {
+            "key": "seller",
+            "optional": false,
+            "type": "{ id: string, name: string, identityLevel?: string }"
+          },
+          {
+            "key": "openApiSpecUrl",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "websiteUrl",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "fetchAgentProfileUrl",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "mcpServerUrl",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "acceptedTokens",
+            "optional": true,
+            "type": "(kya | pay | kya-pay)[]"
+          },
+          {
+            "key": "createdAt",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "updatedAt",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "skyfire.api.directory.getServicesByAgent",
+      "shortPath": "directory.getServicesByAgent",
+      "description": "List directory services belonging to a specific seller agent",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "agentId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, name: string, description: string, tags: string[], type: API | WEB_PAGE | VERIFIED_DOMAIN | MCP_SERVER_LOCAL | MCP_SERVER_REMOTE | FETCH_AGENT, price: string, priceModel: PAY_PER_USE | SUBSCRIPTION | PAY_PER_MB | CUSTOM, minimumTokenAmount: string, humanIdentityRequirement: { identityLevels?: string[], organization: string[], individual: string[] }, seller: { id: string, name: string, identityLevel?: string }, openApiSpecUrl?: string, websiteUrl?: string, fetchAgentProfileUrl?: string, mcpServerUrl?: string, acceptedTokens?: (kya | pay | kya-pay)[], createdAt: string, updatedAt: string }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "skyfire.api.directory.listServices",
+      "shortPath": "directory.listServices",
+      "description": "List all approved and active services in the Skyfire Directory",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, name: string, description: string, tags: string[], type: API | WEB_PAGE | VERIFIED_DOMAIN | MCP_SERVER_LOCAL | MCP_SERVER_REMOTE | FETCH_AGENT, price: string, priceModel: PAY_PER_USE | SUBSCRIPTION | PAY_PER_MB | CUSTOM, minimumTokenAmount: string, humanIdentityRequirement: { identityLevels?: string[], organization: string[], individual: string[] }, seller: { id: string, name: string, identityLevel?: string }, openApiSpecUrl?: string, websiteUrl?: string, fetchAgentProfileUrl?: string, mcpServerUrl?: string, acceptedTokens?: (kya | pay | kya-pay)[], createdAt: string, updatedAt: string }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "skyfire.api.directory.listTags",
+      "shortPath": "directory.listTags",
+      "description": "List all tags available for searching directory services",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "skyfire.api.directory.searchServicesByTags",
+      "shortPath": "directory.searchServicesByTags",
+      "description": "Search directory services matching comma-delimited tags",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "commaDelimitedTags",
+            "optional": false,
+            "type": "string | string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, name: string, description: string, tags: string[], type: API | WEB_PAGE | VERIFIED_DOMAIN | MCP_SERVER_LOCAL | MCP_SERVER_REMOTE | FETCH_AGENT, price: string, priceModel: PAY_PER_USE | SUBSCRIPTION | PAY_PER_MB | CUSTOM, minimumTokenAmount: string, humanIdentityRequirement: { identityLevels?: string[], organization: string[], individual: string[] }, seller: { id: string, name: string, identityLevel?: string }, openApiSpecUrl?: string, websiteUrl?: string, fetchAgentProfileUrl?: string, mcpServerUrl?: string, acceptedTokens?: (kya | pay | kya-pay)[], createdAt: string, updatedAt: string }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "skyfire.api.organizationAgents.createBuyer",
+      "shortPath": "organizationAgents.createBuyer",
+      "description": "Create an ungrouped buyer agent with a wallet and initial API key for an organization user",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "userId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "displayName",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "apiKey",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "skyfire.api.organizationAgents.createSeller",
+      "shortPath": "organizationAgents.createSeller",
+      "description": "Create a seller agent with a wallet and initial API key for an organization user",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "userId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "displayName",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "apiKey",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "skyfire.api.organizationAgents.list",
+      "shortPath": "organizationAgents.list",
+      "description": "List an organization user’s agents and their enrolled payment cards",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "userId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "agentGroupId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ agentId: string, displayName: string, agentType: BUYER | SELLER, active: boolean, status: active | inactive | group_inactive, agentGroupId: string | null, cards: { id: string, network: string, lastFour: string, suspended: boolean }[], preferredCardId: string | null }[]"
+      }
+    },
+    {
+      "path": "skyfire.api.organizationAgents.update",
+      "shortPath": "organizationAgents.update",
+      "description": "Rename, deactivate, or reactivate an ungrouped agent owned by an organization user",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "userId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "agentId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "displayName",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "active",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "void"
+      }
+    },
+    {
+      "path": "skyfire.api.organizationUsers.activate",
+      "shortPath": "organizationUsers.activate",
+      "description": "Reactivate a deactivated organization user and their agents",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "userId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "void"
+      }
+    },
+    {
+      "path": "skyfire.api.organizationUsers.create",
+      "shortPath": "organizationUsers.create",
+      "description": "Create an organization user with a buyer agent, wallet, and API key (and admin key if ADMIN)",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "role",
+            "optional": false,
+            "type": "MEMBER | ADMIN"
+          },
+          {
+            "key": "agentGroupId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "userId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "buyerAgent",
+            "optional": false,
+            "type": "{ id: string, apiKey: string }"
+          },
+          {
+            "key": "userApiKey",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "skyfire.api.organizationUsers.createSessionToken",
+      "shortPath": "organizationUsers.createSessionToken",
+      "description": "Create a short-lived 5-minute session token for a user in the organization",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "userId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "string"
+      }
+    },
+    {
+      "path": "skyfire.api.organizationUsers.deactivate",
+      "shortPath": "organizationUsers.deactivate",
+      "description": "Deactivate an organization user and revoke access for their agents",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "userId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "void"
+      }
+    },
+    {
+      "path": "skyfire.api.organizationUsers.get",
+      "shortPath": "organizationUsers.get",
+      "description": "Fetch a single organization user by user ID",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "userId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "organizationId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "email",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "isAdmin",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "orgMemberRole",
+            "optional": false,
+            "type": "ADMIN | MEMBER | REPRESENTATIVE"
+          },
+          {
+            "key": "isActive",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "agents",
+            "optional": true,
+            "type": "{ agentId: string, agentType: BUYER | SELLER, accounts?: { accountId: string, network: string, active: boolean, suspended: boolean, createdAt: string }[] }[]"
+          },
+          {
+            "key": "createdAt",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "skyfire.api.organizationUsers.getByEmail",
+      "shortPath": "organizationUsers.getByEmail",
+      "description": "Fetch a single organization user by exact case-insensitive email address",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "organizationId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "email",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "isAdmin",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "orgMemberRole",
+            "optional": false,
+            "type": "ADMIN | MEMBER | REPRESENTATIVE"
+          },
+          {
+            "key": "isActive",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "agents",
+            "optional": true,
+            "type": "{ agentId: string, agentType: BUYER | SELLER, accounts?: { accountId: string, network: string, active: boolean, suspended: boolean, createdAt: string }[] }[]"
+          },
+          {
+            "key": "createdAt",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "skyfire.api.organizationUsers.list",
+      "shortPath": "organizationUsers.list",
+      "description": "List organization users with cursor pagination and optional JSON filter criteria",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "pageCursor",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "filter",
+            "optional": true,
+            "type": "string | { id?: string, email?: string, identifier?: string, active?: boolean, admin?: boolean, orgMemberRole?: ADMIN | MEMBER | REPRESENTATIVE }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, organizationId: string, email: string, isAdmin: boolean, orgMemberRole: ADMIN | MEMBER | REPRESENTATIVE, isActive: boolean, agents?: { agentId: string, agentType: BUYER | SELLER, accounts?: { accountId: string, network: string, active: boolean, suspended: boolean, createdAt: string }[] }[], createdAt: string }[]"
+          },
+          {
+            "key": "nextPageCursor",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "skyfire.api.organizationUsers.setPersonalData",
+      "shortPath": "organizationUsers.setPersonalData",
+      "description": "Set verified personal identity data for an active organization user",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "userId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ person?: { firstName?: string, middleName?: string, lastName?: string, birthdate?: string, ids?: { type?: string, number?: string, issueDate?: string, expirationDate?: string, issuingAuthority?: string }[] }, phoneNumbers?: { type?: Mobile | Home | Work | Other, countryCode?: string, areaCode?: string, number?: string }[], emailAddresses?: { type?: Personal | Work | Other, address?: string }[], addresses?: { type?: Home | Work | Other, street1?: string, street2?: string, street3?: string, city?: string, state?: string, zip?: string, countryCode?: string, locale?: string }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "void"
+      }
+    },
+    {
+      "path": "skyfire.api.sellerServices.activate",
+      "shortPath": "sellerServices.activate",
+      "description": "Activate an approved seller service belonging to the agent",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sellerServiceId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "void"
+      }
+    },
+    {
+      "path": "skyfire.api.sellerServices.create",
+      "shortPath": "sellerServices.create",
+      "description": "Create a new seller service belonging to the authenticated agent",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "description",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "tags",
+            "optional": false,
+            "type": "string[]"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "API | WEB_PAGE | MCP_SERVER_REMOTE | MCP_SERVER_LOCAL | FETCH_AGENT"
+          },
+          {
+            "key": "price",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "priceModel",
+            "optional": false,
+            "type": "PAY_PER_USE | SUBSCRIPTION | PAY_PER_MB | CUSTOM"
+          },
+          {
+            "key": "minimumTokenAmount",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "mcpServerUrl",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "openApiSpecUrl",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "websiteUrl",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "fetchAgentProfileUrl",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "humanIdentityRequirement",
+            "optional": false,
+            "type": "{ individual: string[], organization: string[] }"
+          },
+          {
+            "key": "termsOfService",
+            "optional": true,
+            "type": "{ url: string, required: boolean }"
+          },
+          {
+            "key": "acceptedTokens",
+            "optional": true,
+            "type": "(kya | pay | kya-pay)[]"
+          },
+          {
+            "key": "maxTokenTTLSeconds",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "description",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "tags",
+            "optional": false,
+            "type": "string[]"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "API | WEB_PAGE | VERIFIED_DOMAIN | MCP_SERVER_LOCAL | MCP_SERVER_REMOTE | FETCH_AGENT"
+          },
+          {
+            "key": "price",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "priceModel",
+            "optional": false,
+            "type": "PAY_PER_USE | SUBSCRIPTION | PAY_PER_MB | CUSTOM"
+          },
+          {
+            "key": "minimumTokenAmount",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "humanIdentityRequirement",
+            "optional": false,
+            "type": "{ identityLevels?: string[], organization: string[], individual: string[] }"
+          },
+          {
+            "key": "openApiSpecUrl",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "websiteUrl",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "fetchAgentProfileUrl",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "mcpServerUrl",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "termsOfService",
+            "optional": true,
+            "type": "{ url: string, required: boolean }"
+          },
+          {
+            "key": "acceptedTokens",
+            "optional": true,
+            "type": "(kya | pay | kya-pay)[]"
+          },
+          {
+            "key": "maxTokenTTLSeconds",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "seller",
+            "optional": false,
+            "type": "{ id: string, name: string, identityLevel?: string }"
+          },
+          {
+            "key": "createdAt",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "updatedAt",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "active",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "approved",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "skyfire.api.sellerServices.deactivate",
+      "shortPath": "sellerServices.deactivate",
+      "description": "Deactivate a seller service belonging to the agent",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sellerServiceId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "void"
+      }
+    },
+    {
+      "path": "skyfire.api.sellerServices.get",
+      "shortPath": "sellerServices.get",
+      "description": "Get details for a single seller service owned by the agent",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sellerServiceId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "description",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "tags",
+            "optional": false,
+            "type": "string[]"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "API | WEB_PAGE | VERIFIED_DOMAIN | MCP_SERVER_LOCAL | MCP_SERVER_REMOTE | FETCH_AGENT"
+          },
+          {
+            "key": "price",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "priceModel",
+            "optional": false,
+            "type": "PAY_PER_USE | SUBSCRIPTION | PAY_PER_MB | CUSTOM"
+          },
+          {
+            "key": "minimumTokenAmount",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "humanIdentityRequirement",
+            "optional": false,
+            "type": "{ identityLevels?: string[], organization: string[], individual: string[] }"
+          },
+          {
+            "key": "openApiSpecUrl",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "websiteUrl",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "fetchAgentProfileUrl",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "mcpServerUrl",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "termsOfService",
+            "optional": true,
+            "type": "{ url: string, required: boolean }"
+          },
+          {
+            "key": "acceptedTokens",
+            "optional": true,
+            "type": "(kya | pay | kya-pay)[]"
+          },
+          {
+            "key": "maxTokenTTLSeconds",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "seller",
+            "optional": false,
+            "type": "{ id: string, name: string, identityLevel?: string }"
+          },
+          {
+            "key": "createdAt",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "updatedAt",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "active",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "approved",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "skyfire.api.sellerServices.list",
+      "shortPath": "sellerServices.list",
+      "description": "List all seller services belonging to the authenticated agent",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, name: string, description: string, tags: string[], type: API | WEB_PAGE | VERIFIED_DOMAIN | MCP_SERVER_LOCAL | MCP_SERVER_REMOTE | FETCH_AGENT, price: string, priceModel: PAY_PER_USE | SUBSCRIPTION | PAY_PER_MB | CUSTOM, minimumTokenAmount: string, humanIdentityRequirement: { identityLevels?: string[], organization: string[], individual: string[] }, openApiSpecUrl?: string, websiteUrl?: string, fetchAgentProfileUrl?: string, mcpServerUrl?: string, termsOfService?: { url: string, required: boolean }, acceptedTokens?: (kya | pay | kya-pay)[], maxTokenTTLSeconds?: number, seller: { id: string, name: string, identityLevel?: string }, createdAt: string, updatedAt: string, active: boolean, approved: boolean }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "skyfire.api.sellerServices.update",
+      "shortPath": "sellerServices.update",
+      "description": "Update metadata, pricing, terms, or accepted tokens on a seller service",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sellerServiceId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "minimumTokenAmount",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "price",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "termsOfService",
+            "optional": true,
+            "type": "{ url: string, required: boolean }"
+          },
+          {
+            "key": "acceptedTokens",
+            "optional": true,
+            "type": "(kya | pay | kya-pay)[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "void"
+      }
+    },
+    {
+      "path": "skyfire.api.tokens.charge",
+      "shortPath": "tokens.charge",
+      "description": "Charge a buyer-issued pay or kya-pay token to collect payment as a seller agent",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "token",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "chargeAmount",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "amountCharged",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "remainingBalance",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "skyfire.api.tokens.create",
+      "shortPath": "tokens.create",
+      "description": "Create a kya, pay, or kya-pay token for an onboarded or external seller as a buyer agent",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "kya | pay | kya-pay"
+          },
+          {
+            "key": "buyerTag",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "tokenAmount",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "sellerServiceId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "sellerDomainOrUrl",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "expiresAt",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "identityPermissions",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "accountId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "additionalInfo",
+            "optional": true,
+            "type": "{ card: { transaction: { url?: string, externalReferenceId?: string, productId?: string, productName?: string, productDescription?: string, productPrice?: number, quantity?: number, prompt?: string }, iframeData: { assuranceData: { identifier?: string, rpID?: string, fidoBlob?: string, register?: boolean, verificationData?: { verificationType: string, verificationEntity: string, verificationMethod: string, verificationResults: string, verificationTimestamp: string, verificationEvents?: string[], additionalData?: string }[], eci?: string }, browserData?: { browserHeader: string, browserLanguage: string, browserColorDepth: string, browserScreenHeight: string, browserScreenWidth: string, browserTimeZone: string, userAgent: string, ipAddress: string, browserJavaEnabled: boolean, browserJavascriptEnabled: boolean } } }, authorizationMetadata?: { browserUserAgent: string, browserTimeZone: string, browserIpAddress: string, browserAuthTimestamp: number, browserLanguage: string, browserFingerprint: string } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "token",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "skyfire.api.tokens.getCharges",
+      "shortPath": "tokens.getCharges",
+      "description": "List paginated charges recorded against a pay or kya-pay token",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tokenId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "pageCursor",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ tokenId: string, chargeId: string, claimId: string, value: string, chargedAt: string, settledAt?: string | null, network: string, tokenType?: pay | kya-pay, audience?: string, subject?: string, sellerServiceId?: string }[]"
+          },
+          {
+            "key": "nextPageCursor",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "skyfire.api.tokens.introspect",
+      "shortPath": "tokens.introspect",
+      "description": "Check whether a kya, pay, or kya-pay token is valid and retrieve its remaining balance",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "token",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "isValid",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "expiresAt",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "chargeableUntil",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "remainingBalance",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "validationError",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

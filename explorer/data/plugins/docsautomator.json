@@ -1,0 +1,741 @@
+{
+  "id": "docsautomator",
+  "displayName": "DocsAutomator",
+  "description": "Manage DocsAutomator automations, generate documents, and track signing sessions.",
+  "npmPackageName": "@corsair-dev/docsautomator",
+  "authTypes": ["api_key"],
+  "defaultAuthType": "api_key",
+  "counts": {
+    "api": 17,
+    "webhooks": 1,
+    "db": 0
+  },
+  "category": "docs",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": [
+        "api_key",
+        "webhook_signature",
+        "webhook_workspace_id",
+        "webhook_secret"
+      ]
+    }
+  ],
+  "api": [
+    {
+      "path": "docsautomator.api.automations.create",
+      "shortPath": "automations.create",
+      "description": "Creates a new automation with the specified data source and optional Google Doc template. PDF templates are uploaded through the DocsAutomator app. A new automation starts in test mode (`isPreview: true`): its documents are watermarked and free. To make live documents, switch it to live with `updateAutomation` and `{\"isPreview\": false}`.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "title",
+            "optional": false,
+            "type": "string",
+            "description": "Name for the automation."
+          },
+          {
+            "key": "dataSourceName",
+            "optional": false,
+            "type": "Airtable | API | ClickUp | Glide | Google Sheets | Make | n8n | Noloco | SmartSuite | Zapier",
+            "description": "The data source type."
+          },
+          {
+            "key": "docTemplateLink",
+            "optional": true,
+            "type": "string",
+            "description": "Google Doc template URL."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: any } | { message?: string | null, newAutomation?: { _id?: string | null, title?: string | null, dataSource?: { name?: string | null } | null, dataSourceName?: string | null, docTemplateLink?: string | null, newDocumentNameField?: string | null, isActive?: boolean | null, isPreview?: boolean | null, saveGoogleDoc?: boolean | null, locale?: string | null, formatNumbersWithLocale?: boolean | null, pdfExpiration?: string | null | null, dateCreated?: string | null, lastPreviewPdf?: string | null, options?: { lineDeletions?: string[] | null, markdownPlaceholders?: string[] | null, hiddenPlaceholders?: string[] | null, uniqueValuePlaceholders?: string[] | null, placeholderDescriptions?: Record<string, string> | null, placeholderFormats?: Record<string, { type?: string | null, config?: {} | null }> | null, imageOptions?: Record<string, { width?: number | null }> | null } | null, esignature?: { enabled?: boolean | null, closeType?: string | null, recipientCount?: number | null, signers?: { signer?: number | null, role?: string | null | null, emailSource?: string | null, email?: string | null | null, name?: string | null | null }[] | null } | null, description?: string | null | null, attachmentField?: string | null, overwriteAttachment?: boolean | null, attachPdfToClickUpTask?: boolean | null, clickUpAttachmentFieldId?: string | null, dateFormat?: { day?: string | null, month?: string | null, year?: string | null, hour12?: string | null } | null, fields?: string | null, imageOptions?: { quality?: string | null, maxWidth?: number | null } | null, googleDocDestinationFolderUrl?: string | null, googleDocUrlField?: string | null, pdfUrlField?: string | null, saveWordDoc?: boolean | null, saveWordInDriveFolderId?: string | null, saveWordSubfolderName?: string | null, wordAttachmentField?: string | null, overwriteWordAttachment?: boolean | null, approval?: { enabled?: boolean | null, approvers?: string[] | null, rule?: string | null, condition?: {} | null | null, requireAccount?: boolean | null, approverFields?: {}[] | null } | null } | null }"
+      }
+    },
+    {
+      "path": "docsautomator.api.automations.delete",
+      "shortPath": "automations.delete",
+      "description": "Permanently deletes an automation and all its settings. This action cannot be undone.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "docId",
+            "optional": false,
+            "type": "string",
+            "description": "The automation ID to delete."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: any } | { message?: string | null }"
+      }
+    },
+    {
+      "path": "docsautomator.api.automations.duplicate",
+      "shortPath": "automations.duplicate",
+      "description": "Creates a copy of an existing automation with ' COPY' appended to the title. The copy starts in test mode (`isPreview: true`).",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "automationId",
+            "optional": false,
+            "type": "string",
+            "description": "The automation ID to duplicate."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: any } | { newAutomationId?: string | null }"
+      }
+    },
+    {
+      "path": "docsautomator.api.automations.get",
+      "shortPath": "automations.get",
+      "description": "Retrieves a single automation by ID with full configuration details.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "automationId",
+            "optional": true,
+            "type": "string",
+            "description": "The automation ID. Either `automationId` or `docId` is required."
+          },
+          {
+            "key": "docId",
+            "optional": true,
+            "type": "string",
+            "description": "Alternative to `automationId`."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { automation?: { _id?: string | null, title?: string | null, dataSource?: { name?: string | null } | null, dataSourceName?: string | null, docTemplateLink?: string | null, newDocumentNameField?: string | null, isActive?: boolean | null, isPreview?: boolean | null, saveGoogleDoc?: boolean | null, locale?: string | null, formatNumbersWithLocale?: boolean | null, pdfExpiration?: string | null | null, dateCreated?: string | null, lastPreviewPdf?: string | null, options?: { lineDeletions?: string[] | null, markdownPlaceholders?: string[] | null, hiddenPlaceholders?: string[] | null, uniqueValuePlaceholders?: string[] | null, placeholderDescriptions?: Record<string, string> | null, placeholderFormats?: Record<string, { type?: string | null, config?: {} | null }> | null, imageOptions?: Record<string, { width?: number | null }> | null } | null, esignature?: { enabled?: boolean | null, closeType?: string | null, recipientCount?: number | null, signers?: { signer?: number | null, role?: string | null | null, emailSource?: string | null, email?: string | null | null, name?: string | null | null }[] | null } | null, description?: string | null | null, attachmentField?: string | null, overwriteAttachment?: boolean | null, attachPdfToClickUpTask?: boolean | null, clickUpAttachmentFieldId?: string | null, dateFormat?: { day?: string | null, month?: string | null, year?: string | null, hour12?: string | null } | null, fields?: string | null, imageOptions?: { quality?: string | null, maxWidth?: number | null } | null, googleDocDestinationFolderUrl?: string | null, googleDocUrlField?: string | null, pdfUrlField?: string | null, saveWordDoc?: boolean | null, saveWordInDriveFolderId?: string | null, saveWordSubfolderName?: string | null, wordAttachmentField?: string | null, overwriteWordAttachment?: boolean | null, approval?: { enabled?: boolean | null, approvers?: string[] | null, rule?: string | null, condition?: {} | null | null, requireAccount?: boolean | null, approverFields?: {}[] | null } | null } | null }"
+      }
+    },
+    {
+      "path": "docsautomator.api.automations.list",
+      "shortPath": "automations.list",
+      "description": "Retrieves all automations in the workspace with their configuration details.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { automations?: { _id?: string | null, title?: string | null, dataSource?: { name?: string | null } | null, dataSourceName?: string | null, docTemplateLink?: string | null, newDocumentNameField?: string | null, isActive?: boolean | null, isPreview?: boolean | null, saveGoogleDoc?: boolean | null, locale?: string | null, formatNumbersWithLocale?: boolean | null, pdfExpiration?: string | null | null, dateCreated?: string | null, lastPreviewPdf?: string | null, options?: { lineDeletions?: string[] | null, markdownPlaceholders?: string[] | null, hiddenPlaceholders?: string[] | null, uniqueValuePlaceholders?: string[] | null, placeholderDescriptions?: Record<string, string> | null, placeholderFormats?: Record<string, { type?: string | null, config?: {} | null }> | null, imageOptions?: Record<string, { width?: number | null }> | null } | null, esignature?: { enabled?: boolean | null, closeType?: string | null, recipientCount?: number | null, signers?: { signer?: number | null, role?: string | null | null, emailSource?: string | null, email?: string | null | null, name?: string | null | null }[] | null } | null, description?: string | null | null, attachmentField?: string | null, overwriteAttachment?: boolean | null, attachPdfToClickUpTask?: boolean | null, clickUpAttachmentFieldId?: string | null, dateFormat?: { day?: string | null, month?: string | null, year?: string | null, hour12?: string | null } | null, fields?: string | null, imageOptions?: { quality?: string | null, maxWidth?: number | null } | null, googleDocDestinationFolderUrl?: string | null, googleDocUrlField?: string | null, pdfUrlField?: string | null, saveWordDoc?: boolean | null, saveWordInDriveFolderId?: string | null, saveWordSubfolderName?: string | null, wordAttachmentField?: string | null, overwriteWordAttachment?: boolean | null, approval?: { enabled?: boolean | null, approvers?: string[] | null, rule?: string | null, condition?: {} | null | null, requireAccount?: boolean | null, approverFields?: {}[] | null } | null }[] | null }"
+      }
+    },
+    {
+      "path": "docsautomator.api.automations.update",
+      "shortPath": "automations.update",
+      "description": "Updates an existing automation's settings. Send only the settings you want to change. Settings you leave out keep their values. A text, number, true-or-false or list setting is replaced by the value you send. An object setting is merged: keys you send change, and keys you leave out stay. Some settings inside an object are always replaced whole; their descriptions say so. `GET /automation` returns every setting with its current value.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "docId",
+            "optional": false,
+            "type": "string",
+            "description": "The automation ID to update."
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string",
+            "description": "Automation name. It cannot be empty."
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string",
+            "description": "What the automation is for and what data it needs, at most 2,000 characters. API clients and AI tools read it to pick the right automation."
+          },
+          {
+            "key": "docTemplateLink",
+            "optional": true,
+            "type": "string",
+            "description": "Google Doc template URL."
+          },
+          {
+            "key": "newDocumentNameField",
+            "optional": true,
+            "type": "string",
+            "description": "The field in your data source whose value becomes the file name of new documents."
+          },
+          {
+            "key": "attachmentField",
+            "optional": true,
+            "type": "string",
+            "description": "The field in your data source that receives the PDF."
+          },
+          {
+            "key": "overwriteAttachment",
+            "optional": true,
+            "type": "boolean",
+            "description": "`true` replaces the file already in the attachment field. `false` adds the new PDF next to it."
+          },
+          {
+            "key": "attachPdfToClickUpTask",
+            "optional": true,
+            "type": "boolean",
+            "description": "ClickUp only. Attach the PDF to the task."
+          },
+          {
+            "key": "clickUpAttachmentFieldId",
+            "optional": true,
+            "type": "string",
+            "description": "ClickUp only. The id of a Files custom field that receives the PDF. Send an empty text (`\"\"`) to attach the PDF to the task itself."
+          },
+          {
+            "key": "locale",
+            "optional": true,
+            "type": "string",
+            "description": "Locale for date and number formatting (for example `en-us`, `de-de`)."
+          },
+          {
+            "key": "dateFormat",
+            "optional": true,
+            "type": "{ day?: numeric | 2-digit, month?: numeric | 2-digit | long | short | narrow, year?: numeric | 2-digit, hour12?: true | false | \"\" }",
+            "description": "How dates are written. Merges with the stored object."
+          },
+          {
+            "key": "formatNumbersWithLocale",
+            "optional": true,
+            "type": "boolean",
+            "description": "Format numbers in the automation's locale."
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "string",
+            "description": "The mapping of placeholders to data source fields, as JSON text (a string, not an object), for example `\"{\\\"client_name\\\":\\\"fldXXXX\\\"}\"` with an Airtable field id. The mapping is replaced whole. Send every placeholder mapping you want to keep."
+          },
+          {
+            "key": "isActive",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether the automation is active."
+          },
+          {
+            "key": "isPreview",
+            "optional": true,
+            "type": "boolean",
+            "description": "Test mode. `true` makes watermarked test documents, `false` makes live documents. New automations and copies start with `true`. Going live needs a confirmed account email."
+          },
+          {
+            "key": "pdfExpiration",
+            "optional": true,
+            "type": "never | immediate | oneday | threedays | oneweek | twoweeks | onemonth | threemonths | sixmonths | oneyear | null",
+            "description": "PDF expiration period. `never` (the default) keeps PDFs until you delete them, `immediate` deletes them about 5 minutes after generation, and other values set the expiration window."
+          },
+          {
+            "key": "imageOptions",
+            "optional": true,
+            "type": "{ quality?: low | eco | good | best, maxWidth?: number }",
+            "description": "Quality and largest width of every image in the document. Lower quality and a smaller width make smaller files. Merges with the stored object."
+          },
+          {
+            "key": "saveGoogleDoc",
+            "optional": true,
+            "type": "boolean",
+            "description": "Save a Google Doc copy next to the PDF."
+          },
+          {
+            "key": "googleDocDestinationFolderUrl",
+            "optional": true,
+            "type": "string",
+            "description": "Google Drive folder URL for saved documents."
+          },
+          {
+            "key": "googleDocUrlField",
+            "optional": true,
+            "type": "string",
+            "description": "The field in your data source that receives the link to the Google Doc copy."
+          },
+          {
+            "key": "pdfUrlField",
+            "optional": true,
+            "type": "string",
+            "description": "The field in your data source that receives the link to the PDF."
+          },
+          {
+            "key": "saveWordDoc",
+            "optional": true,
+            "type": "boolean",
+            "description": "Also save a Word (.docx) file."
+          },
+          {
+            "key": "saveWordInDriveFolderId",
+            "optional": true,
+            "type": "string",
+            "description": "The id of the Google Drive folder for the Word file."
+          },
+          {
+            "key": "saveWordSubfolderName",
+            "optional": true,
+            "type": "string",
+            "description": "A subfolder for the Word file inside that folder. It can contain placeholders."
+          },
+          {
+            "key": "wordAttachmentField",
+            "optional": true,
+            "type": "string",
+            "description": "The field in your data source that receives the Word file."
+          },
+          {
+            "key": "overwriteWordAttachment",
+            "optional": true,
+            "type": "boolean",
+            "description": "`true` replaces the Word file already in the field. `false` adds the new one next to it."
+          },
+          {
+            "key": "options",
+            "optional": true,
+            "type": "{ lineDeletions?: string[], markdownPlaceholders?: string[], hiddenPlaceholders?: string[], uniqueValuePlaceholders?: string[], placeholderDescriptions?: Record<string, string>, placeholderFormats?: Record<string, { type: number | date | boolean, config?: {} }>, imageOptions?: Record<string, { width?: number }> }",
+            "description": "Settings for single placeholders. Send only the settings you want to change. Each list or map you send replaces the stored one whole. `GET /automation` returns the current values."
+          },
+          {
+            "key": "esignature",
+            "optional": true,
+            "type": "{}",
+            "description": "The signing or acceptance step, in the shape `GET /automation` returns it. Setting up signers for the first time switches signing on, unless you also send `enabled`. Merges with the stored object. `signers` and `notificationRecipients` are replaced as whole lists. Each email template in `emailConfig` (`invitation`, `reminder`, `completion`) is replaced whole. An invalid value is refused with a 400."
+          },
+          {
+            "key": "approval",
+            "optional": true,
+            "type": "{ enabled?: boolean, approvers?: string[], rule?: all | any, condition?: {} | null, requireAccount?: boolean }",
+            "description": "Approval before a document goes out. Business plan and up; on other plans the only change allowed is `{\"enabled\": false}`. Approvers from data source fields are set in the app only. Merges with the stored object."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: any } | { message?: string | null, updatedAutomation?: { _id?: string | null, title?: string | null, dataSource?: { name?: string | null } | null, dataSourceName?: string | null, docTemplateLink?: string | null, newDocumentNameField?: string | null, isActive?: boolean | null, isPreview?: boolean | null, saveGoogleDoc?: boolean | null, locale?: string | null, formatNumbersWithLocale?: boolean | null, pdfExpiration?: string | null | null, dateCreated?: string | null, lastPreviewPdf?: string | null, options?: { lineDeletions?: string[] | null, markdownPlaceholders?: string[] | null, hiddenPlaceholders?: string[] | null, uniqueValuePlaceholders?: string[] | null, placeholderDescriptions?: Record<string, string> | null, placeholderFormats?: Record<string, { type?: string | null, config?: {} | null }> | null, imageOptions?: Record<string, { width?: number | null }> | null } | null, esignature?: { enabled?: boolean | null, closeType?: string | null, recipientCount?: number | null, signers?: { signer?: number | null, role?: string | null | null, emailSource?: string | null, email?: string | null | null, name?: string | null | null }[] | null } | null, description?: string | null | null, attachmentField?: string | null, overwriteAttachment?: boolean | null, attachPdfToClickUpTask?: boolean | null, clickUpAttachmentFieldId?: string | null, dateFormat?: { day?: string | null, month?: string | null, year?: string | null, hour12?: string | null } | null, fields?: string | null, imageOptions?: { quality?: string | null, maxWidth?: number | null } | null, googleDocDestinationFolderUrl?: string | null, googleDocUrlField?: string | null, pdfUrlField?: string | null, saveWordDoc?: boolean | null, saveWordInDriveFolderId?: string | null, saveWordSubfolderName?: string | null, wordAttachmentField?: string | null, overwriteWordAttachment?: boolean | null, approval?: { enabled?: boolean | null, approvers?: string[] | null, rule?: string | null, condition?: {} | null | null, requireAccount?: boolean | null, approverFields?: {}[] | null } | null } | null }"
+      }
+    },
+    {
+      "path": "docsautomator.api.documents.create",
+      "shortPath": "documents.create",
+      "description": "Triggers document generation from an automation template (Google Doc or PDF). Supports sync mode (waits for result) and async mode (returns a job ID for polling). The response includes PDF and optional Google Doc URLs. When the automation has e-signatures enabled and the template contains e-sign placeholders, a signing session is automatically created and included in the response.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "automationId",
+            "optional": true,
+            "type": "string",
+            "description": "The automation ID to execute."
+          },
+          {
+            "key": "docId",
+            "optional": true,
+            "type": "string",
+            "description": "Also accepted instead of `automationId`, so existing integrations keep working. Send only one of the two: different values in `automationId` and `docId` fail with HTTP 400."
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{}",
+            "description": "Key-value pairs for template placeholders. Keys must match placeholder names in your template (Google Doc syntax or PDF placeholder names). Line items are also included inside this object as `line_items_1`, `line_items_2`, etc. — each is an array of objects whose keys match line item placeholder names. Use the `children` key within line item objects for nested line items (up to 2 levels)."
+          },
+          {
+            "key": "documentName",
+            "optional": true,
+            "type": "string",
+            "description": "Custom name for the generated document. Overrides the automation's document name setting."
+          },
+          {
+            "key": "async",
+            "optional": true,
+            "type": "boolean",
+            "description": "When `true`, returns immediately with a `jobId` (HTTP 202). Poll `GET /job/{jobId}` for the result. When `false` (default), the request blocks until the document is ready (up to 5 minutes)."
+          },
+          {
+            "key": "webhookParams",
+            "optional": true,
+            "type": "{}",
+            "description": "Custom parameters passed through to webhook notifications and stored on signing sessions. Returned in webhook payloads as `webhookParams` (an identical `additionalParams` key also exists, kept only for legacy integrations). The trigger record identifier (`recId`, Notion `pageId`, ClickUp `taskId`, Google Sheets `rowNumber`) is folded in automatically — your own keys are never overwritten."
+          },
+          {
+            "key": "existingPdfs",
+            "optional": true,
+            "type": "string[]",
+            "description": "PDF URLs to merge or prepend to the generated document."
+          },
+          {
+            "key": "docTemplateLink",
+            "optional": true,
+            "type": "string",
+            "description": "Override the automation's Google Doc template URL for this request only."
+          },
+          {
+            "key": "wordTemplateLink",
+            "optional": true,
+            "type": "string",
+            "description": "Word templates only. An https link to a .docx file (up to 25 MB) to use instead of the automation's Word template for this request only. The data, mapping, signing and output settings still come from the automation in docId."
+          },
+          {
+            "key": "wordTemplateBase64",
+            "optional": true,
+            "type": "string",
+            "description": "Word templates only. The .docx file itself, base64 encoded (up to 25 MB before encoding), to use instead of the automation's Word template for this request only. Send either wordTemplateLink or wordTemplateBase64, not both."
+          },
+          {
+            "key": "pdfTemplateLink",
+            "optional": true,
+            "type": "string",
+            "description": "PDF templates only. An https link to a PDF (up to 25 MB) to use as the background for this request only. The automation's saved fields are placed on it at their saved positions; the PDF must have every page that holds a saved field. On a page with a different size, fields keep their distance from the top-left corner and are not scaled, and the response lists the page in warnings."
+          },
+          {
+            "key": "pdfTemplateBase64",
+            "optional": true,
+            "type": "string",
+            "description": "PDF templates only. The PDF itself, base64 encoded (up to 25 MB before encoding), to use as the background for this request only. Send either pdfTemplateLink or pdfTemplateBase64, not both."
+          },
+          {
+            "key": "recipients",
+            "optional": true,
+            "type": "{ signer?: number, email: string, name?: string }[]",
+            "description": "Who signs or accepts this document. Each entry names one of the automation's signers by number and gives the person's email and, optionally, name. A listed signer's email and name replace the saved ones for this document only; signers you leave out keep their saved setup. The automation decides how many signers there are, so this never adds a signer. `signer` can be left out when the automation has exactly one signer and is required when it has two or more. Required for each signer whose email source is Given with each request. Works for every data source, including requests with a record ID. The request fails before anything is generated when a signer number does not exist, a signer is listed twice, an email is invalid, or the automation has no signing or acceptance step. Nothing is saved on the automation."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: any } | { message?: string | null, pdfUrl?: string | null | null, documentName?: string | null, googleDocUrl?: string | null, savePdfGoogleDriveUrl?: string | null, savePdfGoogleDriveFileId?: string | null, signingSessionId?: string | null, signingStatus?: string | null, approval?: { status?: string | null, rule?: string | null, condition?: {} | null | null, approvers?: { name?: string | null, email?: string | null }[] | null } | null, status?: string | null } | { message?: string | null, jobId?: string | null, logId?: string | null }"
+      }
+    },
+    {
+      "path": "docsautomator.api.documents.getJob",
+      "shortPath": "documents.getJob",
+      "description": "Check the status of an async document creation job. Poll this endpoint after receiving a `jobId` from `POST /createDocument` with `async: true`. Progress values: 10% (queued) → 20% (fetching data) → 30% (processing template) → 40% (generating PDF) → 100% (complete).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "jobId",
+            "optional": false,
+            "type": "string",
+            "description": "The job ID returned from async document creation."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { jobId?: string | null, status?: string | null, progress?: number | null, createdAt?: string | null, processedOn?: string | null, finishedOn?: string | null, result?: { message?: string | null, pdfUrl?: string | null | null, documentName?: string | null, googleDocUrl?: string | null, savePdfGoogleDriveUrl?: string | null, savePdfGoogleDriveFileId?: string | null, signingSessionId?: string | null, signingStatus?: string | null, approval?: { status?: string | null, rule?: string | null, condition?: {} | null | null, approvers?: { name?: string | null, email?: string | null }[] | null } | null, status?: string | null } | null, attempts?: number | null }"
+      }
+    },
+    {
+      "path": "docsautomator.api.documents.getQueueStats",
+      "shortPath": "documents.getQueueStats",
+      "description": "Returns the number of your workspace's document generation jobs in each state. Every count covers your workspace only. The queue keeps completed jobs for a few hours and failed jobs for 7 days, so older jobs are not counted.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { waiting?: number | null, active?: number | null, completed?: number | null, failed?: number | null, delayed?: number | null }"
+      }
+    },
+    {
+      "path": "docsautomator.api.email.sendTest",
+      "shortPath": "email.sendTest",
+      "description": "Sends a test email with a sample PDF attachment to verify your email configuration. Rate limited to 25 emails per hour per automation.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "automationId",
+            "optional": false,
+            "type": "string",
+            "description": "The automation ID."
+          },
+          {
+            "key": "recipient",
+            "optional": false,
+            "type": "string",
+            "description": "Email address to send the test to."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: any } | { success?: boolean | null, message?: string | null, rateLimit?: { remaining?: number | null, resetAt?: string | null } | null }"
+      }
+    },
+    {
+      "path": "docsautomator.api.signing.cancel",
+      "shortPath": "signing.cancel",
+      "description": "Cancels an active signing session. Cannot cancel sessions that are already completed.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sessionId",
+            "optional": false,
+            "type": "string",
+            "description": "The signing session ID."
+          },
+          {
+            "key": "reason",
+            "optional": true,
+            "type": "string",
+            "description": "Optional cancellation reason."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: any } | { success?: boolean | null, message?: string | null }"
+      }
+    },
+    {
+      "path": "docsautomator.api.signing.get",
+      "shortPath": "signing.get",
+      "description": "Returns comprehensive signing session information including signer statuses, e-sign fields with positions, document hashes, and completion timestamps.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sessionId",
+            "optional": false,
+            "type": "string",
+            "description": "The signing session ID."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { id?: string | null, documentName?: string | null, status?: string | null, closeType?: string | null, signingOrder?: string | null, deliveryMethod?: string | null, currentSignerIndex?: number | null, originalPdfUrl?: string | null, signedPdfUrl?: string | null | null, originalDocumentHash?: string | null, signedDocumentHash?: string | null | null, esignFields?: { fieldId?: string | null, type?: string | null, label?: string | null, required?: boolean | null, value?: string | null | null, signedAt?: string | null | null, signerIndex?: number | null }[] | null, signers?: { index?: number | null, email?: string | null, name?: string | null, role?: string | null, status?: string | null, invitedAt?: string | null | null, openedAt?: string | null | null, signedAt?: string | null | null, consentGivenAt?: string | null | null, signingDurationSeconds?: number | null | null }[] | null, reminderEnabled?: boolean | null, reminderDays?: number | null, webhookParams?: {} | null | null, expiresAt?: string | null, completedAt?: string | null | null, createdAt?: string | null }"
+      }
+    },
+    {
+      "path": "docsautomator.api.signing.getAudit",
+      "shortPath": "signing.getAudit",
+      "description": "Returns the complete chronological audit trail for a signing session, including all events like invitations, views, signatures, and completions.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sessionId",
+            "optional": false,
+            "type": "string",
+            "description": "The signing session ID."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { sessionId?: string | null, events?: { id?: string | null, eventType?: string | null, actorType?: string | null, actorEmail?: string | null, actorSignerIndex?: number | null | null, fieldId?: string | null | null, fieldType?: string | null | null, metadata?: {} | null, ipAddress?: string | null, userAgent?: string | null, timestamp?: string | null }[] | null }"
+      }
+    },
+    {
+      "path": "docsautomator.api.signing.list",
+      "shortPath": "signing.list",
+      "description": "Retrieves signing sessions with optional filtering by status or signer email. Returns paginated results.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "pending | in_progress | completed | declined | cancelled",
+            "description": "Filter by session status."
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string",
+            "description": "Filter by signer email (partial match, case-insensitive)."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Results per page (max 250)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { sessions?: { id?: string | null, documentName?: string | null, status?: string | null, closeType?: string | null, signingOrder?: string | null, signers?: { index?: number | null, email?: string | null, name?: string | null, status?: string | null }[] | null, webhookParams?: {} | null | null, expiresAt?: string | null, completedAt?: string | null | null, createdAt?: string | null }[] | null, pagination?: { page?: number | null, limit?: number | null, total?: number | null, pages?: number | null } | null }"
+      }
+    },
+    {
+      "path": "docsautomator.api.signing.resend",
+      "shortPath": "signing.resend",
+      "description": "Resends the signing invitation email to a specific signer. Useful when the original email was missed or expired.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sessionId",
+            "optional": false,
+            "type": "string",
+            "description": "The signing session ID."
+          },
+          {
+            "key": "signerIndex",
+            "optional": false,
+            "type": "number",
+            "description": "The signer index (1-based)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: any } | { success?: boolean | null, message?: string | null }"
+      }
+    },
+    {
+      "path": "docsautomator.api.templates.duplicate",
+      "shortPath": "templates.duplicate",
+      "description": "Creates a copy of the Google Doc template associated with an automation. The new template is saved to your Google Drive.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "automationId",
+            "optional": false,
+            "type": "string",
+            "description": "The automation ID."
+          },
+          {
+            "key": "newTemplateName",
+            "optional": true,
+            "type": "string",
+            "description": "Custom name for the duplicated template. Defaults to the automation title."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: any } | { message?: string | null, newTemplateId?: string | null, url?: string | null }"
+      }
+    },
+    {
+      "path": "docsautomator.api.templates.listPlaceholders",
+      "shortPath": "templates.listPlaceholders",
+      "description": "Extracts and returns all placeholders from the automation's Google Doc template. Placeholders are grouped into `main` (top-level) and line item groups (`line_items_1`, `line_items_2`, etc.).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "automationId",
+            "optional": true,
+            "type": "string",
+            "description": "The automation ID. The automation must have a template configured. Either `automationId` or `docId` is required."
+          },
+          {
+            "key": "docId",
+            "optional": true,
+            "type": "string",
+            "description": "Alternative to `automationId`."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { placeholders?: { main?: string[] | null, line_items_1?: string[] | null, line_items_2?: string[] | null } | null }"
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "docsautomator.webhooks.events.notification",
+      "shortPath": "events.notification",
+      "description": "A document or signing session changed in DocsAutomator. Webhook parameters include recognized record and row identifiers for correlation.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "document.created | document.approval_rejected | esign.session_created | esign.session_completed | esign.session_expired | esign.session_declined | esign.email_sent | esign.email_failed | esign.signer_signed | esign.approval_requested | esign.approval_approved | esign.approval_rejected"
+          },
+          {
+            "key": "documentName",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "pdfUrl",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "googleDocUrl",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "signedPdfUrl",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "sessionId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "logId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "webhookParams",
+            "optional": false,
+            "type": "{ recId: string, pageId: string, taskId: string, recordId: string, rowNumber: number }"
+          },
+          {
+            "key": "additionalParams",
+            "optional": false,
+            "type": "{ recId: string, pageId: string, taskId: string, recordId: string, rowNumber: number }"
+          }
+        ]
+      },
+      "usageExample": "docsautomator({\n    webhookHooks: {\n        events: {\n            notification: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": []
+}

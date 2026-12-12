@@ -1,0 +1,1919 @@
+{
+  "id": "livestorm",
+  "displayName": "Livestorm",
+  "description": "Manage Livestorm events, sessions, attendees, teams, asynchronous registration jobs and webhooks.",
+  "npmPackageName": "@corsair-dev/livestorm",
+  "authTypes": ["api_key"],
+  "defaultAuthType": "api_key",
+  "counts": {
+    "api": 40,
+    "webhooks": 10,
+    "db": 0
+  },
+  "category": "crm",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": [
+        "api_key",
+        "webhook_signature",
+        "webhook_organization_id",
+        "webhook_signing_secret"
+      ]
+    }
+  ],
+  "api": [
+    {
+      "path": "livestorm.api.events.addTag",
+      "shortPath": "events.addTag",
+      "description": "Assign a tag to an event. If the tag does not exist, it will be created.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "Event ID"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ type: string, attributes?: { title: string } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | null, type?: string | null, attributes?: { title?: string | null } | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "livestorm.api.events.create",
+      "shortPath": "events.create",
+      "description": "Create a new event or duplicate an existing one.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ type: string, attributes?: { copy_from_event_id?: string, owner_id?: string, title?: string, slug?: string, everyone_can_speak?: boolean, detailed_registration_page_enabled?: boolean, light_registration_page_enabled?: boolean, description?: string, recording_enabled?: boolean, recording_public?: boolean, show_in_company_page?: boolean, chat_enabled?: boolean, questions_enabled?: boolean, polls_enabled?: boolean }, relationships?: { sessions?: { type?: string, attributes?: { estimated_started_at?: string, timezone?: string } }[] | null } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | null, type?: string | null, attributes?: { title?: string | null | null, slug?: string | null | null, status?: string | null | null, detailed_registration_page_enabled?: boolean | null | null, light_registration_page_enabled?: boolean | null | null, recording_enabled?: boolean | null | null, recording_public?: boolean | null | null, show_in_company_page?: boolean | null | null, chat_enabled?: boolean | null | null, questions_enabled?: boolean | null | null, polls_enabled?: boolean | null | null, registration_link?: string | null | null, estimated_duration?: number | null | null, registration_page_enabled?: boolean | null, everyone_can_speak?: boolean | null, description?: string | null | null, language?: string | null | null, published_at?: number | null | null, created_at?: number | null | null, updated_at?: number | null | null, owner?: {} | null, sessions_count?: number | null | null, fields?: { id?: string | null, type?: string | null, order?: number | null, required?: boolean | null }[] | null } | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "livestorm.api.events.createSession",
+      "shortPath": "events.createSession",
+      "description": "Create a new session for an event.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "Event ID"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ type: string, attributes?: { estimated_started_at?: string | null, timezone?: string | null, name?: string | null }, relationships?: { people?: { data?: { type?: string, id?: string, role?: string } }[] | null } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | null, type?: string | null, attributes?: { event_type_id?: string | null | null, status?: string | null, timezone?: string | null, name?: string | null, room_link?: string | null, attendees_count?: number | null, duration?: number | null | null, estimated_started_at?: number | null, started_at?: number | null | null, ended_at?: number | null | null, canceled_at?: number | null | null, created_at?: number | null, updated_at?: number | null, registrants_count?: number | null | null } | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "livestorm.api.events.delete",
+      "shortPath": "events.delete",
+      "description": "Delete a single event.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "Event ID"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "Livestorm accepted the call; it answered with no body."
+          }
+        ]
+      }
+    },
+    {
+      "path": "livestorm.api.events.get",
+      "shortPath": "events.get",
+      "description": "Retrieve a single event.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "Event ID"
+          },
+          {
+            "key": "include",
+            "optional": true,
+            "type": "tags[]",
+            "description": "Include Related Data"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | null, type?: string | null, attributes?: { title?: string | null | null, slug?: string | null | null, status?: string | null | null, detailed_registration_page_enabled?: boolean | null | null, light_registration_page_enabled?: boolean | null | null, recording_enabled?: boolean | null | null, recording_public?: boolean | null | null, show_in_company_page?: boolean | null | null, chat_enabled?: boolean | null | null, questions_enabled?: boolean | null | null, polls_enabled?: boolean | null | null, registration_link?: string | null | null, estimated_duration?: number | null | null, registration_page_enabled?: boolean | null, everyone_can_speak?: boolean | null, description?: string | null | null, language?: string | null | null, published_at?: number | null | null, created_at?: number | null | null, updated_at?: number | null | null, owner?: {} | null, sessions_count?: number | null | null, fields?: { id?: string | null, type?: string | null, order?: number | null, required?: boolean | null }[] | null } | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "livestorm.api.events.getPerson",
+      "shortPath": "events.getPerson",
+      "description": "Get the details of someone who engaged with an event (who either registered or attended a session of this event).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_id",
+            "optional": false,
+            "type": "string",
+            "description": "Event ID"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "People ID"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | null, type?: string | null, attributes?: { role?: string | null, created_at?: number | null | null, updated_at?: number | null | null, timezone?: string | null | null, first_name?: string | null | null, last_name?: string | null | null, email?: string | null | null, avatar_link?: string | null | null, registrant_detail?: {} | null | null } | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "livestorm.api.events.list",
+      "shortPath": "events.list",
+      "description": "List the events of your workspace.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page[number]",
+            "optional": true,
+            "type": "string",
+            "description": "Page index to be returned"
+          },
+          {
+            "key": "page[size]",
+            "optional": true,
+            "type": "string",
+            "description": "Number of record to be returned by page"
+          },
+          {
+            "key": "filter[title]",
+            "optional": true,
+            "type": "string",
+            "description": "Filter Events by title"
+          },
+          {
+            "key": "filter[everyone_can_speak]",
+            "optional": true,
+            "type": "string",
+            "description": "Filter Events by everyone_can_speak"
+          },
+          {
+            "key": "filter[scheduling_status]",
+            "optional": true,
+            "type": "string",
+            "description": "Filter Events by scheduling_status (live, upcoming, on_demand, ended, not_started, draft, cancelled, not_scheduled)"
+          },
+          {
+            "key": "filter[created_since]",
+            "optional": true,
+            "type": "string",
+            "description": "Filter Events which ‘created_at’ attribute starts from the given date (expressed as a Unix timestamp or an ISO 8601 date)."
+          },
+          {
+            "key": "filter[created_until]",
+            "optional": true,
+            "type": "string",
+            "description": "Filter Events which ‘created_at’ attribute ends with the given date (expressed as a Unix timestamp or an ISO 8601 date)."
+          },
+          {
+            "key": "filter[updated_since]",
+            "optional": true,
+            "type": "string",
+            "description": "Filter Events which ‘updated_at’ attribute starts from the given date (expressed as a Unix timestamp or an ISO 8601 date)."
+          },
+          {
+            "key": "filter[updated_until]",
+            "optional": true,
+            "type": "string",
+            "description": "Filter Events which ‘updated_at’ attribute ends with the given date (expressed as a Unix timestamp or an ISO 8601 date)."
+          },
+          {
+            "key": "filter[tag]",
+            "optional": true,
+            "type": "string",
+            "description": "Filter Events by tag title (case-insensitive, comma-separated for multiple tags)"
+          },
+          {
+            "key": "include",
+            "optional": true,
+            "type": "(sessions | tags)[]",
+            "description": "Include Related Data"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | null, type?: string | null, attributes?: { title?: string | null | null, slug?: string | null | null, status?: string | null | null, detailed_registration_page_enabled?: boolean | null | null, light_registration_page_enabled?: boolean | null | null, recording_enabled?: boolean | null | null, recording_public?: boolean | null | null, show_in_company_page?: boolean | null | null, chat_enabled?: boolean | null | null, questions_enabled?: boolean | null | null, polls_enabled?: boolean | null | null, registration_link?: string | null | null, estimated_duration?: number | null | null, registration_page_enabled?: boolean | null, everyone_can_speak?: boolean | null, description?: string | null | null, language?: string | null | null, published_at?: number | null | null, created_at?: number | null | null, updated_at?: number | null | null, owner?: {} | null, sessions_count?: number | null | null, fields?: { id?: string | null, type?: string | null, order?: number | null, required?: boolean | null }[] | null } | null }[] | null",
+            "description": "Data"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ current_page?: number | null, previous_page?: number | null, next_page?: number | null, record_count?: number | null, page_count?: number | null, items_per_page?: number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "livestorm.api.events.listPeople",
+      "shortPath": "events.listPeople",
+      "description": "List all the people linked to all the sessions of an event.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "Event ID"
+          },
+          {
+            "key": "page[number]",
+            "optional": true,
+            "type": "string",
+            "description": "Page index to be returned"
+          },
+          {
+            "key": "page[size]",
+            "optional": true,
+            "type": "string",
+            "description": "Number of record to be returned by page"
+          },
+          {
+            "key": "filter[role]",
+            "optional": true,
+            "type": "string",
+            "description": "Filter People by role : 'participant', 'team_member'"
+          },
+          {
+            "key": "filter[email]",
+            "optional": true,
+            "type": "string",
+            "description": "Filter People by their email (exact match)"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | null, type?: string | null, attributes?: { role?: string | null, created_at?: number | null | null, updated_at?: number | null | null, timezone?: string | null | null, first_name?: string | null | null, last_name?: string | null | null, email?: string | null | null, avatar_link?: string | null | null, registrant_detail?: {} | null | null } | null }[] | null",
+            "description": "Data"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ current_page?: number | null, previous_page?: number | null, next_page?: number | null, record_count?: number | null, page_count?: number | null, items_per_page?: number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "livestorm.api.events.listSessions",
+      "shortPath": "events.listSessions",
+      "description": "List all the sessions of an event.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "Event ID"
+          },
+          {
+            "key": "page[number]",
+            "optional": true,
+            "type": "string",
+            "description": "Page index to be returned"
+          },
+          {
+            "key": "page[size]",
+            "optional": true,
+            "type": "string",
+            "description": "Number of record to be returned by page"
+          },
+          {
+            "key": "filter[status]",
+            "optional": true,
+            "type": "string",
+            "description": "Filter Sessions by status : 'upcoming', 'live', 'on_demand', 'past', 'past_not_started', 'canceled', 'draft'"
+          },
+          {
+            "key": "filter[date_from]",
+            "optional": true,
+            "type": "string",
+            "description": "Filter Sessions which ‘estimated_started_at’ attribute starts from the given date (expressed as a Unix timestamp or an ISO 8601 date)."
+          },
+          {
+            "key": "filter[date_to]",
+            "optional": true,
+            "type": "string",
+            "description": "Filter Sessions which ‘estimated_started_at’ attribute ends with the given date (expressed as a Unix timestamp or an ISO 8601 date)."
+          },
+          {
+            "key": "filter[created_since]",
+            "optional": true,
+            "type": "string",
+            "description": "Filter Sessions which ‘created_at’ attribute starts from the given date (expressed as a Unix timestamp or an ISO 8601 date)."
+          },
+          {
+            "key": "filter[created_until]",
+            "optional": true,
+            "type": "string",
+            "description": "Filter Sessions which ‘created_at’ attribute ends with the given date (expressed as a Unix timestamp or an ISO 8601 date)."
+          },
+          {
+            "key": "filter[updated_since]",
+            "optional": true,
+            "type": "string",
+            "description": "Filter Sessions which ‘updated_at’ attribute starts from the given date (expressed as a Unix timestamp or an ISO 8601 date)."
+          },
+          {
+            "key": "filter[updated_until]",
+            "optional": true,
+            "type": "string",
+            "description": "Filter Sessions which ‘updated_at’ attribute ends with the given date (expressed as a Unix timestamp or an ISO 8601 date)."
+          },
+          {
+            "key": "filter[include_breakout_rooms]",
+            "optional": true,
+            "type": "string",
+            "description": "Filter Sessions depending upon if they are breakout room sessions or not"
+          },
+          {
+            "key": "include",
+            "optional": true,
+            "type": "(event | people)[]",
+            "description": "Include Related Data"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | null, type?: string | null, attributes?: { event_type_id?: string | null | null, status?: string | null, timezone?: string | null, name?: string | null, room_link?: string | null, attendees_count?: number | null, duration?: number | null | null, estimated_started_at?: number | null, started_at?: number | null | null, ended_at?: number | null | null, canceled_at?: number | null | null, created_at?: number | null, updated_at?: number | null, registrants_count?: number | null | null } | null }[] | null",
+            "description": "Data"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ current_page?: number | null, previous_page?: number | null, next_page?: number | null, record_count?: number | null, page_count?: number | null, items_per_page?: number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "livestorm.api.events.removeTag",
+      "shortPath": "events.removeTag",
+      "description": "Remove a tag from an event. The tag itself is not deleted.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "Event ID"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ type: string, attributes?: { title: string } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "Livestorm accepted the call; it answered with no body."
+          }
+        ]
+      }
+    },
+    {
+      "path": "livestorm.api.events.replace",
+      "shortPath": "events.replace",
+      "description": "Update an event with its full list of attributes.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "Event ID"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ type: string, attributes?: { owner_id?: string, title?: string, slug?: string, status?: string, everyone_can_speak?: boolean, detailed_registration_page_enabled?: boolean, light_registration_page_enabled?: boolean, description?: string, recording_enabled?: boolean, recording_public?: boolean, show_in_company_page?: boolean, chat_enabled?: boolean, questions_enabled?: boolean, polls_enabled?: boolean } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | null, type?: string | null, attributes?: { title?: string | null | null, slug?: string | null | null, status?: string | null | null, detailed_registration_page_enabled?: boolean | null | null, light_registration_page_enabled?: boolean | null | null, recording_enabled?: boolean | null | null, recording_public?: boolean | null | null, show_in_company_page?: boolean | null | null, chat_enabled?: boolean | null | null, questions_enabled?: boolean | null | null, polls_enabled?: boolean | null | null, registration_link?: string | null | null, estimated_duration?: number | null | null, registration_page_enabled?: boolean | null, everyone_can_speak?: boolean | null, description?: string | null | null, language?: string | null | null, published_at?: number | null | null, created_at?: number | null | null, updated_at?: number | null | null, owner?: {} | null, sessions_count?: number | null | null, fields?: { id?: string | null, type?: string | null, order?: number | null, required?: boolean | null }[] | null } | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "livestorm.api.events.update",
+      "shortPath": "events.update",
+      "description": "Partially update an event with some of its attributes.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "Event ID"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ type: string, attributes?: { owner_id?: string, title?: string, slug?: string, status?: string, everyone_can_speak?: boolean, detailed_registration_page_enabled?: boolean, light_registration_page_enabled?: boolean, description?: string, recording_enabled?: boolean, recording_public?: boolean, show_in_company_page?: boolean, chat_enabled?: boolean, questions_enabled?: boolean, polls_enabled?: boolean } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | null, type?: string | null, attributes?: { title?: string | null | null, slug?: string | null | null, status?: string | null | null, detailed_registration_page_enabled?: boolean | null | null, light_registration_page_enabled?: boolean | null | null, recording_enabled?: boolean | null | null, recording_public?: boolean | null | null, show_in_company_page?: boolean | null | null, chat_enabled?: boolean | null | null, questions_enabled?: boolean | null | null, polls_enabled?: boolean | null | null, registration_link?: string | null | null, estimated_duration?: number | null | null, registration_page_enabled?: boolean | null, everyone_can_speak?: boolean | null, description?: string | null | null, language?: string | null | null, published_at?: number | null | null, created_at?: number | null | null, updated_at?: number | null | null, owner?: {} | null, sessions_count?: number | null | null, fields?: { id?: string | null, type?: string | null, order?: number | null, required?: boolean | null }[] | null } | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "livestorm.api.identity.getOrganization",
+      "shortPath": "identity.getOrganization",
+      "description": "Get the currently connected workspace organization.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | null, type?: string | null, attributes?: { name?: string | null | null, slug?: string | null | null, parent_id?: string | null | null } | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "livestorm.api.identity.ping",
+      "shortPath": "identity.ping",
+      "description": "Test whether your API token or OAuth2 access token works.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "Livestorm accepted the call; it answered with no body."
+          }
+        ]
+      }
+    },
+    {
+      "path": "livestorm.api.jobs.get",
+      "shortPath": "jobs.get",
+      "description": "Retrieve job's status.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "Job ID"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | null, type?: string | null, attributes?: { status?: string | null, total_items?: number | null, total_processed_items?: number | null, total_failed?: number | null, total_succeeded?: number | null } | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "livestorm.api.jobs.listTasks",
+      "shortPath": "jobs.listTasks",
+      "description": "List all the tasks of a job.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "Job ID"
+          },
+          {
+            "key": "page[number]",
+            "optional": true,
+            "type": "string",
+            "description": "Page index to be returned"
+          },
+          {
+            "key": "page[size]",
+            "optional": true,
+            "type": "string",
+            "description": "Number of record to be returned by page"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | null, type?: string | null, attributes?: { status?: string | null, errors?: { first_name?: string | null, code?: string | null, message?: string | null }[] | null | null, data?: { fields?: { id?: string | null, type?: string | null, email?: string | null }[] | null } | null } | null, status?: string | null, errors?: { first_name?: string | null, code?: string | null, message?: string | null }[] | null | null, data?: { fields?: { id?: string | null, type?: string | null, email?: string | null }[] | null } | null }[] | null",
+            "description": "Data"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ current_page?: number | null, previous_page?: number | null, next_page?: number | null, record_count?: number | null, page_count?: number | null, items_per_page?: number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "livestorm.api.people.get",
+      "shortPath": "people.get",
+      "description": "Retrieve someone's details.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "People ID"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | null, type?: string | null, attributes?: { role?: string | null, created_at?: number | null | null, updated_at?: number | null | null, timezone?: string | null | null, first_name?: string | null | null, last_name?: string | null | null, email?: string | null | null, avatar_link?: string | null | null } | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "livestorm.api.people.list",
+      "shortPath": "people.list",
+      "description": "List all the people belonging to your workspace, who engaged with one of your event sessions at some point, including your team members.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page[number]",
+            "optional": true,
+            "type": "string",
+            "description": "Page index to be returned"
+          },
+          {
+            "key": "page[size]",
+            "optional": true,
+            "type": "string",
+            "description": "Number of record to be returned by page"
+          },
+          {
+            "key": "filter[role]",
+            "optional": true,
+            "type": "string",
+            "description": "Filter People by role : 'participant', 'team_member'"
+          },
+          {
+            "key": "filter[email]",
+            "optional": true,
+            "type": "string",
+            "description": "Filter People by their email (exact match)"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | null, type?: string | null, attributes?: { role?: string | null, created_at?: number | null | null, updated_at?: number | null | null, timezone?: string | null | null, first_name?: string | null | null, last_name?: string | null | null, email?: string | null | null, avatar_link?: string | null | null } | null }[] | null",
+            "description": "Data"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ current_page?: number | null, previous_page?: number | null, next_page?: number | null, record_count?: number | null, page_count?: number | null, items_per_page?: number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "livestorm.api.people.listAttributes",
+      "shortPath": "people.listAttributes",
+      "description": "List the people_attributes of your workspace.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page[number]",
+            "optional": true,
+            "type": "string",
+            "description": "Page index to be returned"
+          },
+          {
+            "key": "page[size]",
+            "optional": true,
+            "type": "string",
+            "description": "Number of record to be returned by page"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "string",
+            "description": "Sortable Fields: (-)slug, name, placeholder, created_at, updated_at"
+          },
+          {
+            "key": "filter[builtin]",
+            "optional": true,
+            "type": "string",
+            "description": "Filter PeopleAttributes by builtin"
+          },
+          {
+            "key": "filter[description]",
+            "optional": true,
+            "type": "string",
+            "description": "Filter PeopleAttributes by description"
+          },
+          {
+            "key": "filter[name]",
+            "optional": true,
+            "type": "string",
+            "description": "Filter PeopleAttributes by name"
+          },
+          {
+            "key": "filter[placeholder]",
+            "optional": true,
+            "type": "string",
+            "description": "Filter PeopleAttributes by placeholder"
+          },
+          {
+            "key": "filter[slug]",
+            "optional": true,
+            "type": "string",
+            "description": "Filter PeopleAttributes by slug"
+          },
+          {
+            "key": "filter[type]",
+            "optional": true,
+            "type": "string",
+            "description": "Filter PeopleAttributes by type (text, email, avatar, url, consent, unique_select, multiple_select)"
+          },
+          {
+            "key": "filter[user_id]",
+            "optional": true,
+            "type": "string",
+            "description": "Filter PeopleAttributes by user_id"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | null, type?: string | null, attributes?: { slug?: string | null | null, type?: string | null | null, builtin?: boolean | null | null, name?: string | null | null, placeholder?: string | null | null, description?: string | null | null, user_id?: string | null | null, options?: { label?: string | null, value?: string | null, position?: number | null }[] | null } | null }[] | null",
+            "description": "Data"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ current_page?: number | null, previous_page?: number | null, next_page?: number | null, record_count?: number | null, page_count?: number | null, items_per_page?: number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "livestorm.api.sessions.delete",
+      "shortPath": "sessions.delete",
+      "description": "Delete a single session.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "Session ID"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "Livestorm accepted the call; it answered with no body."
+          }
+        ]
+      }
+    },
+    {
+      "path": "livestorm.api.sessions.get",
+      "shortPath": "sessions.get",
+      "description": "Retrieve a single session.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "Session ID"
+          },
+          {
+            "key": "include",
+            "optional": true,
+            "type": "(event | people | chat_messages | questions | recordings)[]",
+            "description": "Include Related Data"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | null, type?: string | null, attributes?: { event_type_id?: string | null | null, status?: string | null, timezone?: string | null, name?: string | null, room_link?: string | null, attendees_count?: number | null, duration?: number | null | null, estimated_started_at?: number | null, started_at?: number | null | null, ended_at?: number | null | null, canceled_at?: number | null | null, created_at?: number | null, updated_at?: number | null, registrants_count?: number | null | null } | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "livestorm.api.sessions.getPerson",
+      "shortPath": "sessions.getPerson",
+      "description": "Get the details of someone who engaged with a session (who either registered or attended the session).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "session_id",
+            "optional": false,
+            "type": "string",
+            "description": "Session ID"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "People ID"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | null, type?: string | null, attributes?: { role?: string | null, created_at?: number | null | null, updated_at?: number | null | null, timezone?: string | null | null, first_name?: string | null | null, last_name?: string | null | null, email?: string | null | null, avatar_link?: string | null | null, registrant_detail?: {} | null | null, messages_count?: number | null, questions_count?: number | null, votes_count?: number | null, up_votes_count?: number | null } | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "livestorm.api.sessions.list",
+      "shortPath": "sessions.list",
+      "description": "List all your event sessions.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page[number]",
+            "optional": true,
+            "type": "string",
+            "description": "Page index to be returned"
+          },
+          {
+            "key": "page[size]",
+            "optional": true,
+            "type": "string",
+            "description": "Number of record to be returned by page"
+          },
+          {
+            "key": "filter[status]",
+            "optional": true,
+            "type": "string",
+            "description": "Filter Sessions by status : 'upcoming', 'live', 'on_demand', 'past', 'past_not_started', 'canceled', 'draft'"
+          },
+          {
+            "key": "filter[date_from]",
+            "optional": true,
+            "type": "string",
+            "description": "Filter Sessions which ‘estimated_started_at’ attribute starts from the given date (expressed as a Unix timestamp or an ISO 8601 date)."
+          },
+          {
+            "key": "filter[date_to]",
+            "optional": true,
+            "type": "string",
+            "description": "Filter Sessions which ‘estimated_started_at’ attribute ends with the given date (expressed as a Unix timestamp or an ISO 8601 date)."
+          },
+          {
+            "key": "filter[created_since]",
+            "optional": true,
+            "type": "string",
+            "description": "Filter Sessions which ‘created_at’ attribute starts from the given date (expressed as a Unix timestamp or an ISO 8601 date)."
+          },
+          {
+            "key": "filter[created_until]",
+            "optional": true,
+            "type": "string",
+            "description": "Filter Sessions which ‘created_at’ attribute ends with the given date (expressed as a Unix timestamp or an ISO 8601 date)."
+          },
+          {
+            "key": "filter[updated_since]",
+            "optional": true,
+            "type": "string",
+            "description": "Filter Sessions which ‘updated_at’ attribute starts from the given date (expressed as a Unix timestamp or an ISO 8601 date)."
+          },
+          {
+            "key": "filter[updated_until]",
+            "optional": true,
+            "type": "string",
+            "description": "Filter Sessions which ‘updated_at’ attribute ends with the given date (expressed as a Unix timestamp or an ISO 8601 date)."
+          },
+          {
+            "key": "filter[include_breakout_rooms]",
+            "optional": true,
+            "type": "string",
+            "description": "Filter Sessions depending upon if they are breakout room sessions or not"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | null, type?: string | null, attributes?: { event_type_id?: string | null | null, status?: string | null, timezone?: string | null, name?: string | null, room_link?: string | null, attendees_count?: number | null, duration?: number | null | null, estimated_started_at?: number | null, started_at?: number | null | null, ended_at?: number | null | null, canceled_at?: number | null | null, created_at?: number | null, updated_at?: number | null, registrants_count?: number | null | null } | null }[] | null",
+            "description": "Data"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ current_page?: number | null, previous_page?: number | null, next_page?: number | null, record_count?: number | null, page_count?: number | null, items_per_page?: number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "livestorm.api.sessions.listChatMessages",
+      "shortPath": "sessions.listChatMessages",
+      "description": "List all the chat messages of a session.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "Session ID"
+          },
+          {
+            "key": "page[number]",
+            "optional": true,
+            "type": "string",
+            "description": "Page index to be returned"
+          },
+          {
+            "key": "page[size]",
+            "optional": true,
+            "type": "string",
+            "description": "Number of record to be returned by page"
+          },
+          {
+            "key": "include",
+            "optional": true,
+            "type": "people[]",
+            "description": "Include Related Data"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | null, type?: string | null, attributes?: { from_guest_speaker?: boolean | null, from_team_member?: boolean | null, author_id?: string | null, text_content?: string | null | null, html_content?: string | null | null, created_at?: number | null | null, updated_at?: number | null | null } | null }[] | null",
+            "description": "Data"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ current_page?: number | null, previous_page?: number | null, next_page?: number | null, record_count?: number | null, page_count?: number | null, items_per_page?: number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "livestorm.api.sessions.listPeople",
+      "shortPath": "sessions.listPeople",
+      "description": "List all the participants of a session.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "Session ID"
+          },
+          {
+            "key": "page[number]",
+            "optional": true,
+            "type": "string",
+            "description": "Page index to be returned"
+          },
+          {
+            "key": "page[size]",
+            "optional": true,
+            "type": "string",
+            "description": "Number of record to be returned by page"
+          },
+          {
+            "key": "filter[role]",
+            "optional": true,
+            "type": "string",
+            "description": "Filter People by role : 'participant', 'team_member'"
+          },
+          {
+            "key": "filter[attended]",
+            "optional": true,
+            "type": "boolean",
+            "description": "Filter People that attend or not the Session"
+          },
+          {
+            "key": "filter[email]",
+            "optional": true,
+            "type": "string",
+            "description": "Filter People by their email (exact match)"
+          },
+          {
+            "key": "filter[created_since]",
+            "optional": true,
+            "type": "string",
+            "description": "Filter People which ‘created_at’ attribute starts from the given date (expressed as a Unix timestamp or an ISO 8601 date)."
+          },
+          {
+            "key": "filter[created_until]",
+            "optional": true,
+            "type": "string",
+            "description": "Filter People which ‘created_at’ attribute ends with the given date (expressed as a Unix timestamp or an ISO 8601 date)."
+          },
+          {
+            "key": "filter[updated_since]",
+            "optional": true,
+            "type": "string",
+            "description": "Filter People which ‘updated_at’ attribute starts from the given date (expressed as a Unix timestamp or an ISO 8601 date)."
+          },
+          {
+            "key": "filter[updated_until]",
+            "optional": true,
+            "type": "string",
+            "description": "Filter People which ‘updated_at’ attribute ends with the given date (expressed as a Unix timestamp or an ISO 8601 date)."
+          },
+          {
+            "key": "include",
+            "optional": true,
+            "type": "(event | session)[]",
+            "description": "Include Related Data"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | null, type?: string | null, attributes?: { role?: string | null, created_at?: number | null | null, updated_at?: number | null | null, timezone?: string | null | null, first_name?: string | null | null, last_name?: string | null | null, email?: string | null | null, avatar_link?: string | null | null, registrant_detail?: {} | null | null, messages_count?: number | null, questions_count?: number | null, votes_count?: number | null, up_votes_count?: number | null } | null }[] | null",
+            "description": "Data"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ current_page?: number | null, previous_page?: number | null, next_page?: number | null, record_count?: number | null, page_count?: number | null, items_per_page?: number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "livestorm.api.sessions.listQuestions",
+      "shortPath": "sessions.listQuestions",
+      "description": "List all the questions of a session.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "Session ID"
+          },
+          {
+            "key": "page[number]",
+            "optional": true,
+            "type": "string",
+            "description": "Page index to be returned"
+          },
+          {
+            "key": "page[size]",
+            "optional": true,
+            "type": "string",
+            "description": "Number of record to be returned by page"
+          },
+          {
+            "key": "include",
+            "optional": true,
+            "type": "(asker | responder)[]",
+            "description": "Include Related Data"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | null, type?: string | null, attributes?: { question?: string | null, session_id?: string | null, event_id?: string | null, response?: string | null | null, response_orally?: boolean | null | null, responded_at?: number | null | null, created_at?: number | null | null, updated_at?: number | null | null } | null }[] | null",
+            "description": "Data"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ current_page?: number | null, previous_page?: number | null, next_page?: number | null, record_count?: number | null, page_count?: number | null, items_per_page?: number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "livestorm.api.sessions.listRecordings",
+      "shortPath": "sessions.listRecordings",
+      "description": "List all the recordings of a session.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "Session ID"
+          },
+          {
+            "key": "page[number]",
+            "optional": true,
+            "type": "string",
+            "description": "Page index to be returned"
+          },
+          {
+            "key": "page[size]",
+            "optional": true,
+            "type": "string",
+            "description": "Number of record to be returned by page"
+          },
+          {
+            "key": "url_expires_in[seconds]",
+            "optional": true,
+            "type": "string",
+            "description": "Time before URL link expires. Accepts values between 3600 and 604800 seconds (1 hour to 7 days), and default to 12 hours if not used"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | null, type?: string | null, attributes?: { event_id?: string | null, session_id?: string | null, file_type?: string | null, mime_type?: string | null | null, file_size?: number | null | null, file_name?: string | null | null, url?: string | null | null, url_generated_at?: number | null | null, url_expires_in?: number | null | null } | null }[] | null",
+            "description": "Data"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ current_page?: number | null, previous_page?: number | null, next_page?: number | null, record_count?: number | null, page_count?: number | null, items_per_page?: number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "livestorm.api.sessions.register",
+      "shortPath": "sessions.register",
+      "description": "Register a new participant for a session (either an external registrant or internal team member).",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "Session ID"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ type: string, attributes?: { fields?: { id?: string, value?: string }[] | null, referrer?: string | null, utm_source?: string | null, utm_medium?: string | null, utm_term?: string | null, utm_content?: string | null, utm_campaign?: string | null } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | null, type?: string | null, attributes?: { role?: string | null, created_at?: number | null | null, updated_at?: number | null | null, timezone?: string | null | null, first_name?: string | null | null, last_name?: string | null | null, email?: string | null | null, avatar_link?: string | null | null, registrant_detail?: { connection_link?: string | null } | null | null } | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "livestorm.api.sessions.registerBulk",
+      "shortPath": "sessions.registerBulk",
+      "description": "Creates a job for registering multiple registrants to a session in the connected Livestorm workspace.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "Session ID"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ type: string, attributes?: { tasks?: { fields: { id?: string, value?: string }[], referrer?: string | null, utm_source?: string | null, utm_medium?: string | null, utm_term?: string | null, utm_content?: string | null, utm_campaign?: string | null }[] } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | null, type?: string | null, attributes?: { organization_id?: string | null, source?: string | null, status?: string | null, total_tasks?: number | null, total_processed_tasks?: number | null, total_fail?: number | null, total_success?: number | null | null, avatar_link?: string | null | null, input?: { fields?: { id?: string | null, value?: string | null }[] | null, referrer?: string | null, utm_source?: string | null, utm_medium?: string | null, utm_term?: string | null, utm_content?: string | null, utm_campaign?: string | null }[] | null, total_items?: number | null, total_processed_items?: number | null, total_failed?: number | null, total_succeeded?: number | null } | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "livestorm.api.sessions.removePerson",
+      "shortPath": "sessions.removePerson",
+      "description": "Remove a registrant from a session using his/her ID.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "Session ID"
+          },
+          {
+            "key": "people_id",
+            "optional": false,
+            "type": "string",
+            "description": "People ID"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "Livestorm accepted the call; it answered with no body."
+          }
+        ]
+      }
+    },
+    {
+      "path": "livestorm.api.sessions.removePersonByEmail",
+      "shortPath": "sessions.removePersonByEmail",
+      "description": "Remove a registrant from a session using his/her email address.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "Session ID"
+          },
+          {
+            "key": "filter[email]",
+            "optional": false,
+            "type": "string",
+            "description": "Email"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "Livestorm accepted the call; it answered with no body."
+          }
+        ]
+      }
+    },
+    {
+      "path": "livestorm.api.sessions.replace",
+      "shortPath": "sessions.replace",
+      "description": "Update a session with its full list of attributes.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "Session ID"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ type: string, attributes?: { estimated_started_at?: string | null, timezone?: string | null, name?: string | null } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | null, type?: string | null, attributes?: { event_type_id?: string | null | null, status?: string | null, timezone?: string | null, name?: string | null, room_link?: string | null, attendees_count?: number | null, duration?: number | null | null, estimated_started_at?: number | null, started_at?: number | null | null, ended_at?: number | null | null, canceled_at?: number | null | null, created_at?: number | null, updated_at?: number | null, registrants_count?: number | null | null } | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "livestorm.api.sessions.update",
+      "shortPath": "sessions.update",
+      "description": "Partially update a session with some of its attributes.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "Session ID"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ type: string, attributes?: { estimated_started_at?: string | null, timezone?: string | null, name?: string | null } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | null, type?: string | null, attributes?: { event_type_id?: string | null | null, status?: string | null, timezone?: string | null, name?: string | null, room_link?: string | null, attendees_count?: number | null, duration?: number | null | null, estimated_started_at?: number | null, started_at?: number | null | null, ended_at?: number | null | null, canceled_at?: number | null | null, created_at?: number | null, updated_at?: number | null, registrants_count?: number | null | null } | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "livestorm.api.sessions.updatePerson",
+      "shortPath": "sessions.updatePerson",
+      "description": "Update a contact's registration data for a specific session. This endpoint allows updating UTM tracking data (referrer, utm_source, utm_medium, etc.) and custom registration fields. Protected fields like email cannot be modified. For a team member, it also sets their role on this session (session_role). The role adds to the event's default roles, the member's event-level role and their workspace role: a lower session role does not remove what those already allow, so an event organizer set to session viewer stays an organizer. The event owner's session role cannot be set.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "period_id",
+            "optional": false,
+            "type": "string",
+            "description": "Session ID"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "Contact (Person) ID"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ type: string, attributes?: { referrer?: string | null, utm_source?: string | null, utm_medium?: string | null, utm_term?: string | null, utm_content?: string | null, utm_campaign?: string | null, session_role?: organizer | moderator | speaker | viewer, fields?: { id: string, value?: string | string[] | null }[] | null } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | null, type?: string | null, attributes?: { role?: string | null, created_at?: number | null | null, updated_at?: number | null | null, timezone?: string | null | null, first_name?: string | null | null, last_name?: string | null | null, email?: string | null | null, avatar_link?: string | null | null, registrant_detail?: { event_id?: string | null, session_id?: string | null, created_at?: number | null, updated_at?: number | null, referrer?: string | null | null, utm_source?: string | null | null, utm_medium?: string | null | null, utm_term?: string | null | null, utm_content?: string | null | null, utm_campaign?: string | null | null, fields?: { id?: string | null, type?: string | null, value?: string | string[] | null | null }[] | null } | null | null, messages_count?: number | null, questions_count?: number | null, votes_count?: number | null, up_votes_count?: number | null } | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "livestorm.api.users.create",
+      "shortPath": "users.create",
+      "description": "Create a new team member user.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ type: string, attributes?: { email?: string | null, role?: host | moderator | null } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | null, type?: string | null, attributes?: { role?: string | null, created_at?: number | null | null, updated_at?: number | null | null, timezone?: string | null | null, first_name?: string | null | null, last_name?: string | null | null, email?: string | null | null, avatar_link?: string | null | null, locale?: string | null | null, pending_invite?: boolean | null | null, website_link?: string | null | null, linkedin_link?: string | null | null, facebook_link?: string | null | null, twitter_handle?: string | null | null } | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "livestorm.api.users.delete",
+      "shortPath": "users.delete",
+      "description": "Delete a team member user.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "User ID"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "Livestorm accepted the call; it answered with no body."
+          }
+        ]
+      }
+    },
+    {
+      "path": "livestorm.api.users.list",
+      "shortPath": "users.list",
+      "description": "List organization team members.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page[number]",
+            "optional": true,
+            "type": "string",
+            "description": "Page index to be returned"
+          },
+          {
+            "key": "page[size]",
+            "optional": true,
+            "type": "string",
+            "description": "Number of record to be returned by page"
+          },
+          {
+            "key": "filter[pending_invite]",
+            "optional": true,
+            "type": "string",
+            "description": "Filter Team Members by pending_invite"
+          },
+          {
+            "key": "filter[role]",
+            "optional": true,
+            "type": "string",
+            "description": "Filter People by role : 'host', 'moderator'"
+          },
+          {
+            "key": "filter[email]",
+            "optional": true,
+            "type": "string",
+            "description": "Filter Team Members by their email (case insensitive)"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | null, type?: string | null, attributes?: { role?: string | null, workspace_role?: string | null, account_id?: string | null, created_at?: number | null | null, updated_at?: number | null | null, timezone?: string | null | null, first_name?: string | null | null, last_name?: string | null | null, email?: string | null | null, avatar_link?: string | null | null, locale?: string | null | null, pending_invite?: boolean | null | null, website_link?: string | null | null, linkedin_link?: string | null | null, facebook_link?: string | null | null, twitter_handle?: string | null | null } | null }[] | null",
+            "description": "Data"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ current_page?: number | null, previous_page?: number | null, next_page?: number | null, record_count?: number | null, page_count?: number | null, items_per_page?: number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "livestorm.api.webhooks.create",
+      "shortPath": "webhooks.create",
+      "description": "Create a new webhook subscription.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ type: string, attributes?: { url?: string | null, event?: string | null } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | null, type?: string | null, attributes?: { url?: string | null | null, event?: string | null | null, created_at?: number | null | null, updated_at?: number | null | null } | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "livestorm.api.webhooks.delete",
+      "shortPath": "webhooks.delete",
+      "description": "Delete a single webhook subscription.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "Webhook ID"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "Livestorm accepted the call; it answered with no body."
+          }
+        ]
+      }
+    },
+    {
+      "path": "livestorm.api.webhooks.list",
+      "shortPath": "webhooks.list",
+      "description": "List all your webhook subscriptions.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page[number]",
+            "optional": true,
+            "type": "string",
+            "description": "Page index to be returned"
+          },
+          {
+            "key": "page[size]",
+            "optional": true,
+            "type": "string",
+            "description": "Number of record to be returned by page"
+          },
+          {
+            "key": "filter[event]",
+            "optional": true,
+            "type": "string",
+            "description": "Filter Webhooks by event : event.published, event.created, session.started, session.ended, session.created, people.registered, people.attended, people.not_attended, people.watched_replay, job.ended"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | null, type?: string | null, attributes?: { url?: string | null | null, event?: string | null | null, created_at?: number | null | null, updated_at?: number | null | null } | null }[] | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ current_page?: number | null, previous_page?: number | null, next_page?: number | null, record_count?: number | null, page_count?: number | null, items_per_page?: number | null } | null"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "livestorm.webhooks.events.eventCreated",
+      "shortPath": "events.eventCreated",
+      "description": "Livestorm sends event.created when the subscribed activity occurs.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, type: string, attributes: {}, meta: { webhook: { id: string, event: event.created, organization_id: string } } }"
+          },
+          {
+            "key": "included",
+            "optional": true,
+            "type": "{}[]"
+          }
+        ]
+      },
+      "usageExample": "livestorm({\n    webhookHooks: {\n        events: {\n            eventCreated: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "livestorm.webhooks.events.eventPublished",
+      "shortPath": "events.eventPublished",
+      "description": "Livestorm sends event.published when the subscribed activity occurs.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, type: string, attributes: {}, meta: { webhook: { id: string, event: event.published, organization_id: string } } }"
+          },
+          {
+            "key": "included",
+            "optional": true,
+            "type": "{}[]"
+          }
+        ]
+      },
+      "usageExample": "livestorm({\n    webhookHooks: {\n        events: {\n            eventPublished: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "livestorm.webhooks.events.jobEnded",
+      "shortPath": "events.jobEnded",
+      "description": "Livestorm sends job.ended when the subscribed activity occurs.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, type: string, attributes: {}, meta: { webhook: { id: string, event: job.ended, organization_id: string } } }"
+          },
+          {
+            "key": "included",
+            "optional": true,
+            "type": "{}[]"
+          }
+        ]
+      },
+      "usageExample": "livestorm({\n    webhookHooks: {\n        events: {\n            jobEnded: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "livestorm.webhooks.events.personAttended",
+      "shortPath": "events.personAttended",
+      "description": "Livestorm sends people.attended when the subscribed activity occurs.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, type: string, attributes: {}, meta: { webhook: { id: string, event: people.attended, organization_id: string } } }"
+          },
+          {
+            "key": "included",
+            "optional": true,
+            "type": "{}[]"
+          }
+        ]
+      },
+      "usageExample": "livestorm({\n    webhookHooks: {\n        events: {\n            personAttended: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "livestorm.webhooks.events.personNotAttended",
+      "shortPath": "events.personNotAttended",
+      "description": "Livestorm sends people.not_attended when the subscribed activity occurs.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, type: string, attributes: {}, meta: { webhook: { id: string, event: people.not_attended, organization_id: string } } }"
+          },
+          {
+            "key": "included",
+            "optional": true,
+            "type": "{}[]"
+          }
+        ]
+      },
+      "usageExample": "livestorm({\n    webhookHooks: {\n        events: {\n            personNotAttended: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "livestorm.webhooks.events.personRegistered",
+      "shortPath": "events.personRegistered",
+      "description": "Livestorm sends people.registered when the subscribed activity occurs.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, type: string, attributes: {}, meta: { webhook: { id: string, event: people.registered, organization_id: string } } }"
+          },
+          {
+            "key": "included",
+            "optional": true,
+            "type": "{}[]"
+          }
+        ]
+      },
+      "usageExample": "livestorm({\n    webhookHooks: {\n        events: {\n            personRegistered: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "livestorm.webhooks.events.personWatchedReplay",
+      "shortPath": "events.personWatchedReplay",
+      "description": "Livestorm sends people.watched_replay when the subscribed activity occurs.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, type: string, attributes: {}, meta: { webhook: { id: string, event: people.watched_replay, organization_id: string } } }"
+          },
+          {
+            "key": "included",
+            "optional": true,
+            "type": "{}[]"
+          }
+        ]
+      },
+      "usageExample": "livestorm({\n    webhookHooks: {\n        events: {\n            personWatchedReplay: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "livestorm.webhooks.events.sessionCreated",
+      "shortPath": "events.sessionCreated",
+      "description": "Livestorm sends session.created when the subscribed activity occurs.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, type: string, attributes: {}, meta: { webhook: { id: string, event: session.created, organization_id: string } } }"
+          },
+          {
+            "key": "included",
+            "optional": true,
+            "type": "{}[]"
+          }
+        ]
+      },
+      "usageExample": "livestorm({\n    webhookHooks: {\n        events: {\n            sessionCreated: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "livestorm.webhooks.events.sessionEnded",
+      "shortPath": "events.sessionEnded",
+      "description": "Livestorm sends session.ended when the subscribed activity occurs.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, type: string, attributes: {}, meta: { webhook: { id: string, event: session.ended, organization_id: string } } }"
+          },
+          {
+            "key": "included",
+            "optional": true,
+            "type": "{}[]"
+          }
+        ]
+      },
+      "usageExample": "livestorm({\n    webhookHooks: {\n        events: {\n            sessionEnded: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "livestorm.webhooks.events.sessionStarted",
+      "shortPath": "events.sessionStarted",
+      "description": "Livestorm sends session.started when the subscribed activity occurs.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, type: string, attributes: {}, meta: { webhook: { id: string, event: session.started, organization_id: string } } }"
+          },
+          {
+            "key": "included",
+            "optional": true,
+            "type": "{}[]"
+          }
+        ]
+      },
+      "usageExample": "livestorm({\n    webhookHooks: {\n        events: {\n            sessionStarted: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": []
+}
