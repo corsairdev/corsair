@@ -153,12 +153,12 @@ export const reversecontactEndpointMeta = {
 			'Returns metadata for every filter accepted by organization search. Credits: 0 (free). Free.',
 	},
 	'companies.search': {
-		riskLevel: 'read',
+		riskLevel: 'destructive',
 		description:
 			'Search the Reverse Contact database for organizations matching filters (AND-combined) and return full organization profiles. Pass metadata.nextCursor back as cursor for the next page. perPage defaults to 25 and is capped at 100. Results are at data.data and cursor metadata at data.metadata. Filters are strictly validated: unknown fields, blank values and values outside a closed vocabulary return 422 with the offending field and suggestions, and cost 0 credits. Credits: 1 per organization delivered, 0 within the daily cached allowance of a paid plan. A page with no organization costs 0. 1 credit per company delivered. Free within the daily cached allowance of a paid plan. A page with no company is free.',
 	},
 	'companies.searchByPrompt': {
-		riskLevel: 'read',
+		riskLevel: 'destructive',
 		description:
 			'Describe the organizations to find in plain language: the prompt is read into Organization Search filters, then the matching full organization profiles are returned as an Organization Search page. The filters applied and anything the prompt asked for that no filter covers are returned at data.interpretation. Pass metadata.nextCursor back as cursor with the same prompt for the next page: a prompt keeps the filters it was read into for 24 hours, so every page runs on the same filters. Send filters only through the prompt; to set them explicitly, use /v2/search/companies. A prompt no filter can be read from returns 422 NO_FILTERS_INTERPRETED and costs 0 credits. Credits: 1 per request for the search itself, even when no organization matches, plus 1 per organization delivered. A prompt refused before the search costs 0. 1 credit per request for the search, even when no company matches, plus 1 credit per company delivered. Outside the daily cached allowance.',
 	},
@@ -273,7 +273,7 @@ export const reversecontactEndpointMeta = {
 			'Synchronously resolves a person from any combination of email, first name, last name, and company domain/name. Returns the full profile of the matched person nested under data.person, with the full profiles of the alternative candidates under data.alternativePersons and data.isFullProfile telling whether the full profile could be assembled. Credits: 5 when a person is found, full profile included. 404 is free. 5 credits when a person is found, full profile included. A 404 is free.',
 	},
 	'people.findSimilar': {
-		riskLevel: 'read',
+		riskLevel: 'destructive',
 		description:
 			'Find the people who look like one seed profile, given by Social profile URL or Reverse Contact person id. The search is built from the seed: its current function and sub-function, seniority and location. The seed is never among the results. Returns full profiles as a People Search page: results at data.data and cursor metadata at data.metadata. Pass metadata.nextCursor back as cursor with the same seed for the next page. Search filters are refused with 422 LOOKALIKE_FILTERS_NOT_SUPPORTED and cost 0 credits. A seed not yet in the search index returns 404 and costs 0 credits. Credits: 1 per profile delivered. A page with no profile costs 0. 1 credit per profile delivered, outside the daily cached allowance. A page with no profile is free.',
 	},
@@ -288,12 +288,12 @@ export const reversecontactEndpointMeta = {
 			'Returns metadata for every filter accepted by people search. Credits: 0 (free). Free.',
 	},
 	'people.search': {
-		riskLevel: 'read',
+		riskLevel: 'destructive',
 		description:
 			'Search the Reverse Contact database for people matching filters (AND-combined) and return full profiles. Pass metadata.nextCursor back as cursor for the next page. perPage defaults to 25 and is capped at 100. Results are at data.data and cursor metadata at data.metadata. Filters are strictly validated: unknown fields, blank values and values outside a closed vocabulary return 422 with the offending field and suggestions, and cost 0 credits. Credits: 1 per profile delivered after privacy filtering, 0 within the daily cached allowance of a paid plan. Zero results are free. 1 credit per profile delivered. Free within the daily cached allowance of a paid plan. A page with no profile is free.',
 	},
 	'people.searchByPrompt': {
-		riskLevel: 'read',
+		riskLevel: 'destructive',
 		description:
 			'Describe the people to find in plain language: the prompt is read into People Search filters, then the matching full profiles are returned as a People Search page. The filters applied and anything the prompt asked for that no filter covers are returned at data.interpretation. Pass metadata.nextCursor back as cursor with the same prompt for the next page: a prompt keeps the filters it was read into for 24 hours, so every page runs on the same filters. A cursor sent with filters other than the ones that produced it returns 400 and costs 0 credits. Send filters only through the prompt; to set them explicitly, use /v2/search/people. A prompt no filter can be read from returns 422 NO_FILTERS_INTERPRETED and costs 0 credits. Credits: 1 per request for the search itself, even when no profile matches, plus 1 per profile delivered. A prompt refused before the search costs 0. 1 credit per request for the search, even when no profile matches, plus 1 credit per profile delivered. Outside the daily cached allowance.',
 	},

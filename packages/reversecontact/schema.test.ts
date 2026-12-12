@@ -162,11 +162,6 @@ describe('risk levels (R8)', () => {
 			'people.count',
 			'people.enrich',
 			'people.getProfile',
-			'people.searchByPrompt',
-			'people.search',
-			'people.findSimilar',
-			'companies.searchByPrompt',
-			'companies.search',
 		];
 		const wrong = reversecontactOperations
 			.filter((o) => o.method !== 'GET' && !readPosts.includes(o.id))
@@ -178,6 +173,28 @@ describe('risk levels (R8)', () => {
 			)
 			.map((o) => o.id);
 		expect(wrong).toEqual([]);
+	});
+
+	it.each([
+		'companies.search',
+		'companies.searchByPrompt',
+		'people.search',
+		'people.searchByPrompt',
+		'people.findSimilar',
+	] as const)(
+		'marks %s destructive because charges scale with results',
+		(id) => {
+			expect(reversecontactEndpointMeta[id].riskLevel).toBe('destructive');
+		},
+	);
+
+	it('keeps single profile lookups available in readonly mode', () => {
+		expect(reversecontactEndpointMeta['companies.getProfile'].riskLevel).toBe(
+			'read',
+		);
+		expect(reversecontactEndpointMeta['people.getProfile'].riskLevel).toBe(
+			'read',
+		);
 	});
 
 	it('requires approval for paid job starts and support messages', () => {

@@ -41,11 +41,15 @@ describe('reversecontact plugin', () => {
 		expect(plugin.authConfig).toEqual({ api_key: {} });
 	});
 
-	it('falls back to the default tenant option when a stored key is unavailable', async () => {
+	it('uses the factory key for an unscoped default with no saved key', async () => {
 		const plugin = reversecontact({ key: 'from-options' });
 		await expect(
 			keyBuilderOf(plugin)(
-				{ tenantId: 'default', keys: { get_api_key: async () => null } },
+				{
+					tenantId: 'default',
+					hasExplicitAccount: false,
+					keys: { get_api_key: async () => null },
+				},
 				'endpoint',
 			),
 		).resolves.toBe('from-options');
