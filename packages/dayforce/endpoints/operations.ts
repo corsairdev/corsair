@@ -159,7 +159,9 @@ export function createDayforceOperation<Id extends DayforceOperationId>(
 			request.body = operation.bodyField ? rawBody : body.data;
 			if (
 				request.method === 'PATCH' &&
-				!Object.keys(body.data as Record<string, unknown>).length
+				!Object.values(body.data as Record<string, unknown>).some(
+					(value) => value !== undefined,
+				)
 			) {
 				throw new Error('Dayforce updates require at least one field in data.');
 			}

@@ -53,6 +53,7 @@ export type DayforceOperationInputs = {
 	'departments.create': {
 		isValidateOnly?: boolean;
 		data: {
+			[field: string]: DayforceJsonValue | undefined;
 			XRefCode: string;
 			ShortName?: string;
 			LongName?: string;
@@ -66,6 +67,7 @@ export type DayforceOperationInputs = {
 		xrefCode: string;
 		isValidateOnly?: boolean;
 		data: {
+			[field: string]: DayforceJsonValue | undefined;
 			XRefCode?: string;
 			ShortName?: string;
 			LongName?: string;
@@ -74,6 +76,7 @@ export type DayforceOperationInputs = {
 	'employees.create': {
 		isValidateOnly?: boolean;
 		data: {
+			[field: string]: DayforceJsonValue | undefined;
 			XRefCode: string;
 			ShortName?: string;
 			LongName?: string;
@@ -118,6 +121,7 @@ export type DayforceOperationInputs = {
 		xrefCode: string;
 		isValidateOnly?: boolean;
 		data: {
+			[field: string]: DayforceJsonValue | undefined;
 			XRefCode?: string;
 			ShortName?: string;
 			LongName?: string;
@@ -141,6 +145,7 @@ export type DayforceOperationInputs = {
 	'jobs.create': {
 		isValidateOnly?: boolean;
 		data: {
+			[field: string]: DayforceJsonValue | undefined;
 			XRefCode: string;
 			ShortName?: string;
 			LongName?: string;
@@ -154,6 +159,7 @@ export type DayforceOperationInputs = {
 		xrefCode: string;
 		isValidateOnly?: boolean;
 		data: {
+			[field: string]: DayforceJsonValue | undefined;
 			XRefCode?: string;
 			ShortName?: string;
 			LongName?: string;
@@ -162,6 +168,7 @@ export type DayforceOperationInputs = {
 	'orgUnits.create': {
 		isValidateOnly?: boolean;
 		data: {
+			[field: string]: DayforceJsonValue | undefined;
 			XRefCode: string;
 			ShortName?: string;
 			LongName?: string;
@@ -178,6 +185,7 @@ export type DayforceOperationInputs = {
 		xrefCode: string;
 		isValidateOnly?: boolean;
 		data: {
+			[field: string]: DayforceJsonValue | undefined;
 			XRefCode?: string;
 			ShortName?: string;
 			LongName?: string;
@@ -190,6 +198,7 @@ export type DayforceOperationInputs = {
 	'positions.create': {
 		isValidateOnly?: boolean;
 		data: {
+			[field: string]: DayforceJsonValue | undefined;
 			XRefCode: string;
 			ShortName?: string;
 			LongName?: string;
@@ -205,6 +214,7 @@ export type DayforceOperationInputs = {
 		xrefCode: string;
 		isValidateOnly?: boolean;
 		data: {
+			[field: string]: DayforceJsonValue | undefined;
 			XRefCode?: string;
 			ShortName?: string;
 			LongName?: string;

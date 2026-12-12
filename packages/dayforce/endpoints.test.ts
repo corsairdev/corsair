@@ -322,3 +322,40 @@ it('retries a short Retry-After once for reads and never waits on a long one', a
 	);
 	expect(mock).toHaveBeenCalledTimes(4);
 });
+
+it('accepts an empty 200 write response and rejects undefined-only update data locally', async () => {
+	const mock = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(identity())
+		.mockResolvedValueOnce(respond(undefined));
+	const ctx = context();
+	await expect(
+		dayforceEndpointsNested.departments.update(ctx, {
+			xrefCode: 'DEP',
+			isValidateOnly: true,
+			data: { ShortName: 'Mock' },
+		}),
+	).resolves.toEqual({});
+	await expect(
+		dayforceEndpointsNested.departments.update(ctx, {
+			xrefCode: 'DEP',
+			data: { ShortName: undefined },
+		}),
+	).rejects.toThrow('require at least one field');
+	expect(mock).toHaveBeenCalledTimes(2);
+});
+
+it('accepts additional JSON fields on the documented employee data model', async () => {
+	const mock = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(identity())
+		.mockResolvedValueOnce(respond({ Data: { XRefCode: 'EMP-1' } }));
+	await dayforceEndpointsNested.employees.create(context(), {
+		isValidateOnly: true,
+		data: { XRefCode: 'EMP-1', BirthDate: '1990-01-01' },
+	});
+	expect(JSON.parse(String(mock.mock.calls[1]?.[1]?.body))).toEqual({
+		XRefCode: 'EMP-1',
+		BirthDate: '1990-01-01',
+	});
+});

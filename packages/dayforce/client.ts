@@ -292,7 +292,22 @@ export async function makeDayforceRequest(
 			await new Promise((resolve) => setTimeout(resolve, retryAfter));
 			continue;
 		}
-		const data: unknown = await response.json().catch(() => undefined);
+		const text = await response.text().catch(() => undefined);
+		if (response.ok && text === undefined) {
+			const consequence =
+				request.method === 'GET' ? '' : ' The write may already have applied.';
+			throw new Error(
+				`Could not read the Dayforce response (HTTP ${response.status}).${consequence}`,
+			);
+		}
+		let data: unknown;
+		if (text?.trim()) {
+			try {
+				data = JSON.parse(text);
+			} catch {
+				// Errors only reveal the status. Successful malformed JSON is rejected by the caller.
+			}
+		}
 		const result = objectOf(data);
 		const messages = result?.ProcessResults ?? result?.processResults;
 		const failed =
@@ -319,9 +334,10 @@ export async function makeDayforceRequest(
 			);
 		}
 		if (
-			data === undefined &&
-			response.status === 204 &&
-			request.method !== 'GET'
+			text !== undefined &&
+			!text.trim() &&
+			request.method !== 'GET' &&
+			(response.status === 200 || response.status === 204)
 		)
 			return {};
 		return safeOutput(data);
