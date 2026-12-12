@@ -10,17 +10,46 @@ const payload = fixtures.webhooks.find(
 it.each(fixtures.webhooks)(
 	'accepts Hub replay for $name without the custom header',
 	async ({ payload, name }) => {
-		const app = createCorsair({ plugins: [demodesk()] });
+		const after = jest.fn();
+		const app = createCorsair({
+			plugins: [
+				demodesk({
+					webhookHooks: {
+						events: {
+							recordingUploaded: { after },
+							recordingTranscriptionPostprocessed: { after },
+						},
+					},
+				}),
+			],
+		});
 		const key = `events.${name}` as keyof typeof demodeskWebhookSchemas;
 		expect(
 			demodeskWebhookSchemas[key].response.safeParse(payload).success,
 		).toBe(true);
-		await expect(
-			processWebhook(app, {}, JSON.stringify(payload), undefined, {
+		const result = await processWebhook(
+			app,
+			{},
+			JSON.stringify(payload),
+			undefined,
+			{
 				plugin: 'demodesk',
 				hubVerified: true,
-			}),
-		).resolves.toMatchObject({ response: { success: true } });
+			},
+		);
+		expect(result.response?.success).toBe(true);
+		if (payload.data.type === 'recordings')
+			expect(after).toHaveBeenCalledWith(
+				expect.anything(),
+				expect.objectContaining({
+					data: expect.objectContaining({
+						data: expect.objectContaining({
+							attributes: { token: payload.data.attributes.token },
+						}),
+					}),
+				}),
+				undefined,
+			);
 	},
 );
 

@@ -36,15 +36,18 @@ it.each(fixtures.routes)(
 				}),
 			);
 			jest.mocked(downloadPublicFile).mockResolvedValueOnce({
-				bytes: Uint8Array.from([1, 2, 3]),
+				bytes: new Uint8Array(1024 * 1024),
 				contentType: 'video/mp4',
 				url: downloadUrl,
 			});
 			expect(await run(row.args)).toMatchObject({
-				byteLength: 3,
+				byteLength: 1024 * 1024,
 				contentType: 'video/mp4',
+				contentBase64: expect.any(String),
 			});
-			expect(downloadPublicFile).toHaveBeenCalledWith(downloadUrl);
+			expect(downloadPublicFile).toHaveBeenCalledWith(downloadUrl, {
+				maxBytes: 25 * 1024 * 1024,
+			});
 		} else {
 			jest
 				.mocked(fetch)

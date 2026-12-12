@@ -2,10 +2,22 @@ import { z } from 'zod';
 import { event } from './verify';
 
 // Preserve identifiers and timing metadata without forwarding customer content.
-function demodeskEvent<T extends string, R extends 'demos' | 'recordings'>(
-	action: T,
-	resourceType: R,
-) {
+const meetingAttributes = z.object({
+	startDate: z.iso.datetime({ offset: true }).nullish().catch(undefined),
+	endDate: z.iso.datetime({ offset: true }).nullish().catch(undefined),
+	duration: z.number().nullish().catch(undefined),
+});
+const recordingAttributes = z.object({
+	demoId: z.number().nullish().catch(undefined),
+	// The recording token identifies a resource. Its API lookup still needs a Bearer key.
+	token: z.string().min(1).nullish().catch(undefined),
+});
+
+function demodeskEvent<
+	T extends string,
+	R extends 'demos' | 'recordings',
+	A extends z.ZodType,
+>(action: T, resourceType: R, attributes: A) {
 	return event(
 		action,
 		z.object({
@@ -26,36 +38,34 @@ function demodeskEvent<T extends string, R extends 'demos' | 'recordings'>(
 			data: z.object({
 				id: z.string(),
 				type: z.literal(resourceType),
-				attributes: z.object({
-					demoId: z.number().nullish().catch(undefined),
-					startDate: z.iso
-						.datetime({ offset: true })
-						.nullish()
-						.catch(undefined),
-					endDate: z.iso.datetime({ offset: true }).nullish().catch(undefined),
-					duration: z.number().nullish().catch(undefined),
-				}),
+				attributes,
 			}),
 		}),
 	);
 }
 
+function meetingEvent<T extends string>(action: T) {
+	return demodeskEvent(action, 'demos', meetingAttributes);
+}
+
 const events = {
-	meetingScheduled: demodeskEvent('demo.scheduled', 'demos'),
-	meetingRescheduled: demodeskEvent('demo.rescheduled', 'demos'),
-	meetingHandedOver: demodeskEvent('demo.handovered', 'demos'),
-	meetingCanceled: demodeskEvent('demo.canceled', 'demos'),
-	meetingStarted: demodeskEvent('demo.started', 'demos'),
-	meetingEnded: demodeskEvent('demo.ended', 'demos'),
-	meetingCallNoteUpdated: demodeskEvent('demo.call_note_updated', 'demos'),
-	meetingEventResponseUpdated: demodeskEvent(
-		'demo.event_response_updated',
-		'demos',
+	meetingScheduled: meetingEvent('demo.scheduled'),
+	meetingRescheduled: meetingEvent('demo.rescheduled'),
+	meetingHandedOver: meetingEvent('demo.handovered'),
+	meetingCanceled: meetingEvent('demo.canceled'),
+	meetingStarted: meetingEvent('demo.started'),
+	meetingEnded: meetingEvent('demo.ended'),
+	meetingCallNoteUpdated: meetingEvent('demo.call_note_updated'),
+	meetingEventResponseUpdated: meetingEvent('demo.event_response_updated'),
+	recordingUploaded: demodeskEvent(
+		'recording.uploaded',
+		'recordings',
+		recordingAttributes,
 	),
-	recordingUploaded: demodeskEvent('recording.uploaded', 'recordings'),
 	recordingTranscriptionPostprocessed: demodeskEvent(
 		'recording.transcription_postprocessed',
 		'recordings',
+		recordingAttributes,
 	),
 };
 export const webhooks = {
