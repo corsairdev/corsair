@@ -69,7 +69,9 @@ export const errorHandlers = {
 		},
 		// A priced POST may have completed before an error response reached us.
 		handler: async (error: Error) =>
-			error instanceof ApiError && error.request.method === 'GET'
+			error instanceof ApiError &&
+			error.request.method === 'GET' &&
+			error.retryAfter === undefined
 				? { maxRetries: 2, retryStrategy: 'exponential_backoff' as const }
 				: { maxRetries: 0 },
 	},

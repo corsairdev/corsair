@@ -450,6 +450,17 @@ export function leewouOperationFor(id: string): LeewouOperationDefinition {
 
 function buildInputSchema(operation: LeewouOperationDefinition): z.ZodType {
 	const schema = schemaFromOpenApi(operation.input, 'request', new Map());
+	if (
+		operation.id === 'analyses.findBrandCollaborations' &&
+		schema instanceof z.ZodObject
+	) {
+		return schema.refine(
+			({ brand, creator }) => (brand === undefined) !== (creator === undefined),
+			{
+				message: 'Provide one brand or creator target',
+			},
+		);
+	}
 	// With no body every field is a path, query or header parameter, so an
 	// unknown key can only be a mistake (it would be dropped silently).
 	return operation.request === 'none' && schema instanceof z.ZodObject

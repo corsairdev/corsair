@@ -158,6 +158,7 @@ export async function makeLeewouRequest(
 		headers: options.headers,
 		body: options.body,
 		mediaType: mediaTypeFor(options),
+		includeServerRetryAfter: true,
 		...(options.responseType ? { responseType: options.responseType } : {}),
 	};
 	try {

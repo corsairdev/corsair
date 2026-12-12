@@ -1708,15 +1708,11 @@ export type LeewouOperationInputs = {
 	};
 	'analyses.findBrandCollaborations': {
 		platform: LeewouPlatformInput;
-		/** A brand: its handle (gymshark, @gymshark), hashtag or name. Returns recent posts about it and the creators behind them. */
-		brand?: string;
-		/** Or a creator: returns the brands in their sponsored posts. Set brand or creator, not both. */
-		creator?: string;
 		/** How posts match the brand. mention (Instagram only, the default there): posts that tag @brand. hashtag (default on TikTok and YouTube): #brand. keyword: the words in the caption. */
 		match?: 'mention' | 'hashtag' | 'keyword';
 		/** Posts to read, 10 to 100 (brand searches). */
 		limit?: number;
-	};
+	} & ({ brand: string; creator?: never } | { brand?: never; creator: string });
 	'analyses.findByEmail': {
 		/** 1 to 25 email addresses. Case doesn't matter; duplicates are merged. */
 		emails: Array<string>;
@@ -1956,13 +1952,12 @@ export type LeewouOperationInputs = {
 		url: string;
 	};
 	'live.getPlaylist': {
-		/** A YouTube playlist link (…?list=…). */
-		url?: string;
-		/** Or the playlist id. */
-		playlist_id?: string;
 		/** `next_cursor` from the previous page. Omit for the first page. */
 		cursor?: string;
-	};
+	} & (
+		| { url: string; playlist_id?: string }
+		| { url?: string; playlist_id: string }
+	);
 	'live.getPost': {
 		/** The post, reel, video or short link. */
 		url: string;
@@ -2020,15 +2015,13 @@ export type LeewouOperationInputs = {
 		cursor?: string;
 	};
 	'live.listReplies': {
-		/** `replies_ref` from a comment (all platforms). */
-		replies_ref?: string;
-		/** Or the post link with comment_id (Instagram and TikTok). */
-		url?: string;
-		comment_id?: string;
 		platform?: LeewouPlatformInput;
 		/** `next_cursor` from the previous page. Omit for the first page. */
 		cursor?: string;
-	};
+	} & (
+		| { replies_ref: string; url?: string; comment_id?: string }
+		| { replies_ref?: string; url: string; comment_id: string }
+	);
 	'live.listTrending': {
 		platform: LeewouPlatformInput;
 		/** TikTok only: two-letter country to read the feed from (default US). Posts lean towards that country but aren't limited to it. */

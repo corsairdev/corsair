@@ -268,7 +268,7 @@ export const leewouEndpointMeta = {
 	'exports.start': {
 		riskLevel: 'destructive',
 		description:
-			"Start a CSV or Excel export of a list: each creator's profile and metrics, labels, status and notes, and the emails your workspace has for them (unlocked or added in the app: the Email column is empty otherwise), the same file the app exports. Social profile columns (Instagram, YouTube, TikTok, X, Linktree…) come with the audience columns. For a creator's public contact details use POST /v1/creators/contacts. Poll GET /v1/lists/{listId}/exports/{exportId} until `status` is `completed`, then download `download_url`. Audience columns are optional (up to 50 creators). Paid in API credits when the export finishes: 2 per creator, plus 80 per creator with audience columns unless you paid for that creator's report in the last 30 days. The most it can cost is held when it starts (`insufficient_credits` if your balance can't cover it); a failed export costs nothing. Cost: 2 per creator exported, plus 65 per creator with audience columns (free for creators whose report you paid for in the last 30 days); charged when the export finishes, nothing if it fails credits.",
+			"Start a CSV or Excel export of a list: each creator's profile and metrics, labels, status and notes, and the emails your workspace has for them (unlocked or added in the app: the Email column is empty otherwise), the same file the app exports. Social profile columns (Instagram, YouTube, TikTok, X, Linktree…) come with the audience columns. For a creator's public contact details use POST /v1/creators/contacts. Poll GET /v1/lists/{listId}/exports/{exportId} until `status` is `completed`, then download `download_url`. Audience columns are optional (up to 50 creators). Paid in API credits when the export finishes: 2 per creator, plus 65 per creator with audience columns unless you paid for that creator's report in the last 30 days. The most it can cost is held when it starts (`insufficient_credits` if your balance can't cover it); a failed export costs nothing.",
 	},
 	'lists.addCreators': {
 		riskLevel: 'destructive',
@@ -310,12 +310,12 @@ export const leewouEndpointMeta = {
 		description: "Change a list's name or description.",
 	},
 	'live.getAudio': {
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		description:
 			"A sound's details and the posts that use it (Instagram reels audio, TikTok music), from the sound's link or id. Cost: 2 credits.",
 	},
 	'live.getHashtag': {
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		description:
 			'Recent public posts using a hashtag on Instagram, TikTok or YouTube. To find hashtags themselves, use GET /v1/dictionaries/hashtags. Later pages can repeat a few posts from earlier ones: dedupe on `id`. Cost: 2 credits.',
 	},
@@ -325,7 +325,7 @@ export const leewouEndpointMeta = {
 			"A creator's Linktree, Komi, Pillar, lnk.bio or Linkme page, read in one shape: emails, phone numbers, social accounts (with handles you can pass to the creator endpoints), and the other links and products on the page. Find the page in a profile's `links` (POST /v1/creators/profile) or contacts. Cost: 2 credits.",
 	},
 	'live.getPlaylist': {
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		description:
 			"The videos in a YouTube playlist, with the playlist's title, owner and size on the first page. Cost: 2 credits.",
 	},
@@ -345,32 +345,32 @@ export const leewouEndpointMeta = {
 			'What is said in a video, reel or short, as text and as timed lines when available. 404 `not_found` when a video has no speech or captions. Cost: 4 credits.',
 	},
 	'live.listChannelPlaylists': {
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		description:
 			"The playlists on a YouTube channel's Playlists tab: title, link, thumbnail and number of videos. Read a playlist's videos with POST /v1/live/playlist. Cost: 2 credits.",
 	},
 	'live.listComments': {
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		description:
 			"Comments on a post, reel, video or short. Order: `top` (the platform's ranking) or `newest`; by default newest on Instagram, top on TikTok and YouTube. `sort` in the answer says which order you got, and later pages keep it. Each comment carries `replies_ref` to read its replies. A platform's top order can change between calls. Cost: 2 credits.",
 	},
 	'live.listPosts': {
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		description:
 			"The creator's latest posts, read live: Instagram posts, reels, tagged posts or stories; TikTok videos; YouTube videos, shorts or lives. Every post comes with its stats, media and caption. Page sizes vary with the platform and type (1 to about 50 posts): follow `next_cursor`. An empty page still costs its credits. Cost: 2 credits.",
 	},
 	'live.listReplies': {
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		description:
 			"Replies to one comment: pass the comment's `replies_ref` (all platforms), or the post `url` with `comment_id` (Instagram, TikTok). Cost: 2 credits.",
 	},
 	'live.listTrending': {
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		description:
 			'What is popular right now. TikTok: the For You feed read from a country (`region`, default US). Instagram: popular reels from the last 7 days, most played first. YouTube: trending Shorts. Each call returns a fresh batch of about 12 (Instagram, TikTok) or 48 (YouTube Shorts) posts that can overlap with the last one; there are no further pages. Cost: 2 credits.',
 	},
 	'live.searchAccounts': {
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		description:
 			"Accounts matching a name or keyword, live from the platform's own search (YouTube: channels). For filtered creator discovery use POST /v1/creators/search. Cost: 2 credits.",
 	},

@@ -176,3 +176,19 @@ it('rejects malformed header characters before constructing Bearer auth', async 
 	);
 	expect(wire).not.toHaveBeenCalled();
 });
+
+it('preserves the retry time on a provider server error', async () => {
+	const wire = jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		Response.json(
+			{
+				error: { code: 'temporarily_unavailable', message: 'Try again later' },
+			},
+			{ status: 503, headers: { 'Retry-After': '120' } },
+		),
+	);
+	await expect(api().account.getCredits({})).rejects.toMatchObject({
+		status: 503,
+		retryAfter: 120_000,
+	});
+	expect(wire).toHaveBeenCalledTimes(1);
+});

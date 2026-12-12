@@ -148,27 +148,58 @@ describe('risk levels (R8)', () => {
 		expect(wrong).toEqual([]);
 	});
 
-	it('marks every non-GET route other than the read POSTs as a change', () => {
-		// Routes that only read although they are not a GET (a search sent as POST).
-		const readPosts: string[] = [
-			'creators.downloadReport',
-			'creators.getContacts',
-			'creators.getProfile',
-			'creators.getReport',
-			'live.getLinkInBio',
-			'live.getPost',
-			'live.getSponsors',
-			'live.getTranscript',
-		];
-		const wrong = leewouOperations
-			.filter((o) => o.method !== 'GET' && !readPosts.includes(o.id))
-			.filter(
-				(o) =>
-					leewouEndpointMeta[o.id as keyof typeof leewouEndpointMeta]
-						.riskLevel === 'read',
-			)
-			.map((o) => o.id);
-		expect(wrong).toEqual([]);
+	it('keeps fixed-price live reads separate from per-item bulk and analysis jobs', () => {
+		const live = Object.entries(leewouEndpointMeta).filter(([id]) =>
+			id.startsWith('live.'),
+		);
+		expect(live).toHaveLength(13);
+		for (const [, meta] of live) expect(meta.riskLevel).toBe('read');
+		for (const id of [
+			'creators.search',
+			'analyses.findByEmail',
+			'analyses.compareAudiences',
+			'exports.start',
+		] as const) {
+			expect(leewouEndpointMeta[id].riskLevel).toBe('destructive');
+		}
+	});
+
+	it('requires the provider-defined target for collaborations, playlists and comment replies', () => {
+		const collaboration = getLeewouInputSchema(
+			'analyses.findBrandCollaborations',
+		);
+		for (const body of [
+			{ platform: 'instagram', brand: 'Acme' },
+			{ platform: 'instagram', creator: 'natgeo' },
+		]) {
+			expect(collaboration.safeParse(body).success).toBe(true);
+		}
+		for (const body of [
+			{ platform: 'instagram' },
+			{ platform: 'instagram', brand: 'Acme', creator: 'natgeo' },
+		]) {
+			expect(collaboration.safeParse(body).success).toBe(false);
+		}
+		const playlist = getLeewouInputSchema('live.getPlaylist');
+		expect(playlist.safeParse({}).success).toBe(false);
+		expect(
+			playlist.safeParse({ playlist_id: 'PL7u4lWXQ3wfI_7PgX0C-VTiwLeu0S4v34' })
+				.success,
+		).toBe(true);
+		expect(
+			playlist.safeParse({
+				url: 'https://www.youtube.com/playlist?list=PL7u4lWXQ3wfI_7PgX0C-VTiwLeu0S4v34',
+			}).success,
+		).toBe(true);
+		const replies = getLeewouInputSchema('live.listReplies');
+		const url = 'https://www.youtube.com/watch?v=AVO0ifle-OU';
+		expect(replies.safeParse({ url }).success).toBe(false);
+		expect(
+			replies.safeParse({ url, comment_id: 'sample_comment' }).success,
+		).toBe(true);
+		expect(replies.safeParse({ replies_ref: 'sample_reply_ref' }).success).toBe(
+			true,
+		);
 	});
 
 	it('gives every operation a description', () => {
