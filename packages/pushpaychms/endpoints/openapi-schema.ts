@@ -473,20 +473,6 @@ export function getPushpayChmsInputSchema(
 	return schema;
 }
 
-const accepted = z.strictObject({
-	ok: z.literal(true),
-	status: z.number().int(),
-	body: z.unknown().optional(),
-});
-
-function asAcceptedEnvelope(output: PushpayChmsOpenApiSchema) {
-	return (
-		isRecord(output.properties) &&
-		Object.hasOwn(output.properties, 'ok') &&
-		Object.hasOwn(output.properties, 'status')
-	);
-}
-
 function buildOutputSchema(
 	operation: PushpayChmsOperationDefinition,
 ): z.ZodType {
@@ -496,14 +482,7 @@ function buildOutputSchema(
 			status: z.number().int(),
 			body: z.unknown().optional(),
 		});
-	const schema = schemaFromOpenApi(
-		operation.output,
-		'response',
-		definitionCache,
-	);
-	return operation.output && asAcceptedEnvelope(operation.output)
-		? accepted
-		: z.union([accepted, schema]);
+	return schemaFromOpenApi(operation.output, 'response', definitionCache);
 }
 
 export function getPushpayChmsOutputSchema(id: string): z.ZodType {

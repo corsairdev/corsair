@@ -159,10 +159,11 @@ export function createPushpayChmsOperation<Id extends PushpayChmsOperationId>(
 			echoes.push({ text: refreshed.token, exact: false });
 			response = await send(url, init, retrySafe);
 		}
-		const raw =
-			response.ok && operation.method === 'GET'
-				? await readBody(response)
-				: await readBody(response).catch(() => undefined);
+		const raw = await readBody(response).catch(() => {
+			if (response.ok)
+				throw new Error(`Could not read Pushpay ChMS ${id} response`);
+			return undefined;
+		});
 		if (!response.ok)
 			throw providerError(
 				operation.method,
@@ -178,24 +179,15 @@ export function createPushpayChmsOperation<Id extends PushpayChmsOperationId>(
 			(data, secret) => maskOutput(data, secret),
 			raw,
 		);
-		if (operation.response === 'empty')
-			return {
-				success: true,
-				status: response.status,
-				body: masked,
-			} as unknown as PushpayChmsOperationOutputs[Id];
-		const done = { ok: true, status: response.status };
 		const result =
-			operation.paginated && masked !== undefined
-				? { data: masked, pagination: pageHeaders(response.headers) }
-				: (masked ?? done);
+			operation.response === 'empty'
+				? { success: true, status: response.status, body: masked }
+				: operation.paginated && masked !== undefined
+					? { data: masked, pagination: pageHeaders(response.headers) }
+					: masked;
 		const output = getPushpayChmsOutputSchema(id).safeParse(result);
-		if (output.success) return output.data as PushpayChmsOperationOutputs[Id];
-		if (operation.method !== 'GET')
-			return {
-				...done,
-				body: masked,
-			} as unknown as PushpayChmsOperationOutputs[Id];
+		if (result !== undefined && output.success)
+			return output.data as PushpayChmsOperationOutputs[Id];
 		throw new Error(
 			`Pushpay ChMS ${id} response did not match its documented schema`,
 		);

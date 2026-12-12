@@ -120,7 +120,7 @@ it('follows workflow pagination using bracketed array filters and the returned p
 
 it('sends a private individual file as the documented multipart fields', async () => {
 	const fetch = fetchMock().mockResolvedValueOnce(
-		response({ id: 14, label: 'Sunday roster' }, 201),
+		response([{ id: 14, file: { description: 'Sunday roster' } }]),
 	);
 	await createPushpayChmsOperation('files.uploadIndividualFile')(ctx, {
 		id: 101,
@@ -373,3 +373,31 @@ it.each(['stepIndividuals.complete', 'stepIndividuals.update'] as const)(
 		expect(fetch).not.toHaveBeenCalled();
 	},
 );
+
+it('sends the documented compact date for a calendar occurrence', async () => {
+	const fetch = fetchMock()
+		.mockResolvedValueOnce(response({ id: 4445 }))
+		.mockResolvedValueOnce(response({ id: 4445 }));
+	await createPushpayChmsOperation('events.get')(ctx, {
+		id: 4445,
+		occurrence: '20261101',
+	});
+	await createPushpayChmsOperation('events.update')(ctx, {
+		id: 4445,
+		occurrence: '20261101',
+	});
+	expect(fetch.mock.calls[0]?.[0]).toBe(
+		'https://api.ccbchurch.com/events/4445?occurrence=20261101',
+	);
+	expect(JSON.parse(String(fetch.mock.calls[1]?.[1]?.body))).toMatchObject({
+		occurrence: '20261101',
+	});
+});
+
+it('rejects a nonconforming write response without resending the write', async () => {
+	const fetch = fetchMock().mockResolvedValueOnce(response([]));
+	await expect(
+		createPushpayChmsOperation('events.update')(ctx, { id: 4445 }),
+	).rejects.toThrow('Pushpay ChMS events.update response did not match');
+	expect(fetch).toHaveBeenCalledTimes(1);
+});
