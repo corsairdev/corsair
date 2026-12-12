@@ -239,7 +239,15 @@ describe('icypeas on managed pricing', () => {
 					providerJobId: 'edhcaqIBMJ6yNOJywgbw',
 				}),
 			);
-			await corsair.icypeas.api.results.list({ id: started.item?._id ?? '' });
+			await corsair.icypeas.api.results.list({
+				id: started.item?._id ?? '',
+				limit: 100,
+				next: true,
+			});
+			expect(net.toProvider()[1]?.body).toEqual({
+				id: started.item?._id,
+				mode: 'single',
+			});
 			const read = net.toHub().find((h) => h.body.operation === 'results.list');
 			expect(read?.body).toEqual(
 				expect.objectContaining({ jobId: 'edhcaqIBMJ6yNOJywgbw' }),
@@ -250,6 +258,22 @@ describe('icypeas on managed pricing', () => {
 					providerStatus: 'NOT_FOUND',
 				}),
 			);
+		} finally {
+			testDb.cleanup();
+		}
+	});
+
+	it('does not return or report results from a different search', async () => {
+		const net = mockNetwork(() => ({
+			success: true,
+			items: [{ _id: 'other', status: 'FOUND' }],
+		}));
+		const { corsair, testDb } = await createClient();
+		try {
+			await expect(
+				corsair.icypeas.api.results.list({ id: 'requested' }),
+			).rejects.toThrow(/requested search/);
+			expect(net.jobReports()).toHaveLength(0);
 		} finally {
 			testDb.cleanup();
 		}
@@ -267,6 +291,10 @@ describe('icypeas on managed pricing', () => {
 				/managed_pricing/,
 			);
 			await expect(api.results.list({})).rejects.toThrow(/`id`/);
+			await expect(api.results.list({ id: '  ' })).rejects.toThrow(/`id`/);
+			await expect(api.results.list({ id: 'x', mode: 'bulk' })).rejects.toThrow(
+				/single/,
+			);
 			await expect(
 				api.results.list({ id: 'x', file: 'some-bulk' }),
 			).rejects.toThrow(/file/);

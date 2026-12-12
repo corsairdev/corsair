@@ -47,8 +47,11 @@ export function managedPricingRefusal(
 			? (input as Record<string, unknown>)
 			: {};
 	if (operation === 'results.list') {
-		if (typeof fields.id !== 'string' || fields.id.length === 0) {
+		if (typeof fields.id !== 'string' || !fields.id.trim()) {
 			return "icypeas: results.list reads one search by its `id` with authType 'managed_pricing'. Pass the `item._id` the search returned; listing every result on the shared account isn't available.";
+		}
+		if (fields.mode !== undefined && fields.mode !== 'single') {
+			return "icypeas: results.list requires mode 'single' with authType 'managed_pricing'.";
 		}
 		if (fields.file !== undefined) {
 			return "icypeas: results.list by bulk `file` isn't available with authType 'managed_pricing'. Pass the search's `id` only.";
