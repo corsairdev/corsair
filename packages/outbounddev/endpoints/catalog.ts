@@ -128,7 +128,7 @@ const outputSchema7 = z.looseObject({
 				preferred_name: z.string().nullish(),
 				names: z.array(z.string()).nullish(),
 				domains: z.array(z.string()).nullish(),
-				linkedin_primary_slug: z.unknown().nullish(),
+				linkedin_primary_slug: z.string().nullish(),
 				standard_industries: z.array(z.string()).nullish(),
 				naics_codes: z.array(z.string()).nullish(),
 				tags: z.array(z.string()).nullish(),
@@ -437,7 +437,7 @@ const outputSchema21 = z.looseObject({
 });
 const inputSchema22 = z.strictObject({
 	name: z.string().min(1).max(255).optional(),
-	folderId: z.string().min(24).max(24).optional(),
+	folderId: z.string().min(24).max(24).nullish(),
 	folderName: z.string().min(1).max(120).optional(),
 });
 const outputSchema23 = z.looseObject({
@@ -528,11 +528,18 @@ const inputSchema24 = z.strictObject({
 const inputSchema25 = z.strictObject({
 	companies: z
 		.array(
-			z.strictObject({
-				preferred_name: z.string().optional(),
-				domains: z.array(z.string()).optional(),
-				linkedin_primary_slug: z.string().optional(),
-			}),
+			// Search rows also contain display fields. Forward just the identifiers the add route uses.
+			z
+				.object({
+					preferred_name: z.string().nullish(),
+					domains: z.array(z.string()).nullish(),
+					linkedin_primary_slug: z.string().nullish(),
+				})
+				.transform((row) => ({
+					preferred_name: row.preferred_name ?? undefined,
+					domains: row.domains ?? undefined,
+					linkedin_primary_slug: row.linkedin_primary_slug ?? undefined,
+				})),
 		)
 		.min(1)
 		.max(100),
@@ -2385,7 +2392,7 @@ const operations = {
 			email: z.string().nullish(),
 			status: z.string().nullish(),
 		}),
-		{ idempotency: true, body: true, long: true },
+		{ read: true, idempotency: true, body: true, long: true },
 	),
 	'jobs.get': define(
 		'GET',
@@ -2611,7 +2618,7 @@ const operations = {
 				.optional(),
 		},
 		z.looseObject({ id: z.string().nullish(), status: z.string().nullish() }),
-		{ idempotency: true },
+		{ long: true, idempotency: true },
 	),
 	'campaigns.pause': define(
 		'POST',
@@ -2793,7 +2800,7 @@ const operations = {
 			body: inputSchema50,
 		},
 		outputSchema51,
-		{ body: true },
+		{ long: true, body: true },
 	),
 	'campaigns.addStepsRegenerate': define(
 		'POST',
@@ -2809,7 +2816,7 @@ const operations = {
 			totalStepCount: z.number().nullish(),
 			regeneratedStepCount: z.number().nullish(),
 		}),
-		{},
+		{ long: true },
 	),
 	'campaigns.updateSteps': define(
 		'PATCH',
@@ -2852,7 +2859,7 @@ const operations = {
 			stepId: z.string().min(24).max(24).regex(new RegExp('^[0-9a-fA-F]+$')),
 		},
 		outputSchema53,
-		{ read: true },
+		{ long: true, read: true },
 	),
 	'campaigns.addStepsCopyVariant': define(
 		'POST',
@@ -2902,7 +2909,7 @@ const operations = {
 			fromEmail: z.string().nullish(),
 			subject: z.string().nullish(),
 		}),
-		{ idempotency: true, body: true },
+		{ long: true, idempotency: true, body: true },
 	),
 	'campaigns.getQueue': define(
 		'GET',
@@ -3127,7 +3134,7 @@ const operations = {
 			pageId: z.string().min(24).max(24).regex(new RegExp('^[0-9a-fA-F]+$')),
 		},
 		outputSchema63,
-		{},
+		{ long: true },
 	),
 	'writingStyles.list': define(
 		'GET',
@@ -3174,7 +3181,7 @@ const operations = {
 				.regex(new RegExp('^[0-9a-fA-F]+$')),
 		},
 		outputSchema66,
-		{ read: true },
+		{},
 	),
 	'exclusions.list': define('GET', '/v1/exclusions', {}, outputSchema67, {
 		read: true,
@@ -3310,7 +3317,7 @@ const operations = {
 			messageId: z.string().nullish(),
 			status: z.string().nullish(),
 		}),
-		{ idempotency: true, body: true },
+		{ long: true, idempotency: true, body: true },
 	),
 	'messages.send': define(
 		'POST',
@@ -3330,7 +3337,7 @@ const operations = {
 			messageId: z.string().nullish(),
 			status: z.string().nullish(),
 		}),
-		{ idempotency: true, body: true },
+		{ long: true, idempotency: true, body: true },
 	),
 	'linkedin.sendInvitation': define(
 		'POST',
@@ -3354,7 +3361,7 @@ const operations = {
 			publicIdentifier: z.string().nullish(),
 			linkedinUrl: z.string().nullish(),
 		}),
-		{ idempotency: true, body: true },
+		{ long: true, idempotency: true, body: true },
 	),
 	'me.get': define('GET', '/v1/me', {}, outputSchema76, { read: true }),
 	'me.revoke': define('POST', '/v1/me/revoke', {}, ack, { emptyStatus: 204 }),
@@ -3379,7 +3386,9 @@ const operations = {
 					'free_credit',
 				])
 				.optional(),
-			cursor: z.int().min(1).optional(),
+			cursor: z
+				.union([z.int().min(1), z.string().regex(/^[1-9]\d*$/)])
+				.optional(),
 			pageSize: z.int().min(1).max(100).optional(),
 		},
 		outputSchema79,
@@ -4268,7 +4277,7 @@ export const meta = {
 			"Enrich a list's people. Enriches the people on one of your people lists in a job: finds the work email, phone number or both that each row lacks, and saves what was found on the rows. `find` and `providers` work as on `POST /v1/people/enrich`.",
 	},
 	'emails.verify': {
-		riskLevel: 'write',
+		riskLevel: 'read',
 		description: 'Verify an email address.',
 	},
 	'jobs.get': { riskLevel: 'read', description: 'Get a job.' },
@@ -4437,7 +4446,7 @@ export const meta = {
 			"Preview a step. Writes a step for the first person on the campaign's lists, as they would get it, and answers it with that person. Nothing is saved or sent. A campaign with nobody to write for answers `422` `step_preview_unavailable`.",
 	},
 	'campaigns.addStepsCopyVariant': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			"Copy an A/B variant. Replaces the steps of one variant of an A/B split with copies of the other's, so you can change one thing and compare. `stepId` is the split. A step that is not a split answers `422` `step_not_a_split`.",
 	},
@@ -4557,7 +4566,7 @@ export const meta = {
 		description: 'Delete a tracking domain.',
 	},
 	'trackingDomains.verify': {
-		riskLevel: 'read',
+		riskLevel: 'write',
 		description: 'Check a tracking domain now.',
 	},
 	'exclusions.list': { riskLevel: 'read', description: 'List exclusions.' },

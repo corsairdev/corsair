@@ -173,3 +173,121 @@ it('prefers a stored key and falls back to the default option', async () => {
 		cleanup();
 	}
 });
+
+it('scrubs an echoed key across the cutoff and inside a JSON string', async () => {
+	const credential = 'unit-outbound-truncation-key-012345';
+	const message = `${'a'.repeat(4_065)} ${credential}`;
+	mockFetch()
+		.mockResolvedValueOnce(
+			Response.json({ error: { message } }, { status: 400 }),
+		)
+		.mockResolvedValueOnce(
+			Response.json(`Rejected ${credential}`, { status: 401 }),
+		);
+	const run = () => api(credential).me.get({});
+	await expect(run()).rejects.toThrow('[REDACTED]');
+	await expect(run()).rejects.toThrow('Rejected [REDACTED]');
+});
+
+it('exposes terminal Retry-After values in milliseconds', async () => {
+	mockFetch().mockResolvedValueOnce(
+		Response.json({}, { status: 429, headers: { 'Retry-After': '21' } }),
+	);
+	await expect(api().me.get({})).rejects.toMatchObject({ retryAfter: 21_000 });
+	expect(fetch).toHaveBeenCalledTimes(1);
+});
+
+it('unfiles a list and passes only company identifiers when adding a search row', async () => {
+	const listId = 'a'.repeat(24);
+	const company = {
+		preferred_name: 'Example Co',
+		domains: ['example.com'],
+		names: ['Example Company'],
+	};
+	const client = api();
+	mockFetch()
+		.mockResolvedValueOnce(Response.json({}))
+		.mockResolvedValueOnce(Response.json({ data: [company] }))
+		.mockResolvedValueOnce(Response.json({ companyIds: ['example-company'] }));
+	await client.lists.update({ listId, body: { folderId: null } });
+	const results = await client.companies.search({
+		body: { query: 'Example Company' },
+	});
+	if (!('data' in results) || !results.data)
+		throw new Error('Missing company search data.');
+	await client.lists.addCompanies({
+		listId,
+		body: { companies: results.data },
+	});
+	expect(JSON.parse(String(mockFetch().mock.calls[0]?.[1]?.body))).toEqual({
+		folderId: null,
+	});
+	expect(JSON.parse(String(mockFetch().mock.lastCall?.[1]?.body))).toEqual({
+		companies: [
+			{ preferred_name: company.preferred_name, domains: company.domains },
+		],
+	});
+});
+
+it('accepts the next wallet cursor returned as a string', async () => {
+	mockFetch()
+		.mockResolvedValueOnce(Response.json({ nextCursor: '41' }))
+		.mockResolvedValueOnce(Response.json({}));
+	const client = api();
+	const first = await client.wallet.getTransactions({});
+	expect(first).toMatchObject({ nextCursor: '41' });
+	await client.wallet.getTransactions({ cursor: '41' });
+	expect(String(mockFetch().mock.lastCall?.[0])).toBe(
+		'https://api.outbound.dev/v1/wallet/transactions?cursor=41',
+	);
+});
+
+it('keeps the constructor credential out of an explicitly selected secondary account', async () => {
+	const { db, cleanup } = createTestDatabase();
+	try {
+		await createIntegrationAndAccount(db, 'outbounddev', 'default');
+		const now = new Date();
+		await db
+			.insertInto('corsair_accounts')
+			.values({
+				id: 'outbounddev-secondary',
+				integration_id: 'outbounddev-integration',
+				tenant_id: 'default',
+				created_at: now,
+				updated_at: now,
+				config: {},
+				dek: null,
+			})
+			.execute();
+		const app = createCorsair({
+			plugins: [outbounddev({ key })],
+			database: db,
+			multiTenancy: true,
+			multiAccount: true,
+			kek: Buffer.alloc(32, 6).toString('base64'),
+		});
+		await app.keys.outbounddev.issue_new_dek();
+		const selected = app.withTenant('default', {
+			accounts: { outbounddev: 'outbounddev-secondary' },
+		}).outbounddev;
+		await selected.keys.issue_new_dek();
+		mockFetch().mockResolvedValueOnce(Response.json({ org: {} }));
+		await expect(selected.api.me.get({})).rejects.toThrow();
+		expect(fetch).not.toHaveBeenCalled();
+		await selected.keys.set_api_key('unit-secondary-key');
+		await expect(selected.api.me.get({})).resolves.toEqual({ org: {} });
+		expect(
+			new Headers(mockFetch().mock.lastCall?.[1]?.headers).get('Authorization'),
+		).toBe('Bearer unit-secondary-key');
+	} finally {
+		cleanup();
+	}
+});
+
+it('masks short customer names without removing the reason', () => {
+	expect(
+		errorRedactor([], { firstName: 'Al', lastName: 'Li' })(
+			'Row for Al Li is missing an email.',
+		),
+	).toBe('Row for [REDACTED] [REDACTED] is missing an email.');
+});

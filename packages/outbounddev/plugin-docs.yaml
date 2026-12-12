@@ -5,7 +5,7 @@ docsUrl: https://docs.outbound.dev
 recommendedAuth: api_key
 domain: outbound.dev
 overviewNote: |
-  Connect an outbound.dev API key. The plugin supports search, enrichment, lists, sending accounts, campaigns, conversations, jobs and usage. Create API keys, connect LinkedIn seats, and add funds in the vendor console. Search, batch enrichment, campaign activation, sending, and billable account connections require approval. Vendor quotas are shared by organization. For writes that expose an idempotency key, reuse the same value when retrying the same request.
+  Connect an outbound.dev API key. The plugin supports search, enrichment, lists, sending accounts, campaigns, conversations, jobs and usage. Create API keys, connect LinkedIn seats, and add funds in the vendor console. Search, batch enrichment, campaign activation, sending, and billable account connections are destructive operations. Use cautious mode to require approval for them. Vendor quotas are shared by organization. For writes that expose an idempotency key, reuse the same value when retrying the same request.
 examples:
   read:
     path: me.get
@@ -63,7 +63,7 @@ apiExamples:
   lists.listRows:
     args: {"listId": "aaaaaaaaaaaaaaaaaaaaaaaa", "pageSize": 1, "cursor": "example", "sortBy": "example", "sortOrder": "asc", "filters": "example"}
   lists.addRows:
-    args: {"listId": "aaaaaaaaaaaaaaaaaaaaaaaa", "body": {"rows": [{}]}}
+    args: {"listId": "aaaaaaaaaaaaaaaaaaaaaaaa", "body": {"rows": [{"email": "person@example.com"}]}}
   lists.addPeople:
     args: {"listId": "aaaaaaaaaaaaaaaaaaaaaaaa", "body": {"personIds": ["aaaaaaaaaaaaaaaaaaaaaaaa"]}}
   lists.removePeople:
@@ -121,7 +121,7 @@ apiExamples:
   campaigns.get:
     args: {"campaignId": "aaaaaaaaaaaaaaaaaaaaaaaa"}
   campaigns.update:
-    args: {"campaignId": "aaaaaaaaaaaaaaaaaaaaaaaa", "body": {}}
+    args: {"campaignId": "aaaaaaaaaaaaaaaaaaaaaaaa", "body": {"name": "December outreach"}}
   campaigns.delete:
     args: {"campaignId": "aaaaaaaaaaaaaaaaaaaaaaaa"}
   campaigns.duplicate:
@@ -235,7 +235,7 @@ apiExamples:
   conversations.reply:
     args: {"conversationId": "example", "idempotencyKey": "example", "body": {"channel": "email", "content": "example"}}
   messages.send:
-    args: {"idempotencyKey": "example", "body": {"channel": "email", "content": "example"}}
+    args: {"idempotencyKey": "example", "body": {"channel": "email", "from": "sender@example.com", "to": ["person@example.com"], "subject": "Scheduling a meeting", "content": "What time works for your team?"}}
   linkedin.sendInvitation:
     args: {"idempotencyKey": "example", "body": {"accountId": "example", "linkedinUrl": "https://www.linkedin.com/in/example-person"}}
   me.get:
