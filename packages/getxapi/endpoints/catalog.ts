@@ -144,7 +144,7 @@ export const getxapiEndpointMeta = {
 	'articles.get': {
 		riskLevel: 'read',
 		description:
-			'Get a public article by tweet or article ID. Vendor price: $0.001 per request.',
+			'Get a public article by the ID of the post that wraps it. Vendor price: $0.001 per request.',
 	},
 	'communities.get': {
 		riskLevel: 'read',

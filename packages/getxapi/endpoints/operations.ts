@@ -68,7 +68,15 @@ export function createGetxapiOperation<Id extends GetxapiOperationId>(
 			} else if (location === 'query') {
 				query.append(
 					wire,
-					Array.isArray(value) ? value.join(',') : String(value),
+					Array.isArray(value)
+						? value
+								.map((item) =>
+									id === 'posts.getMany' && wire === 'tweet_ids'
+										? postId(String(item))
+										: String(item),
+								)
+								.join(',')
+						: String(value),
 				);
 			} else if (location === 'body') {
 				body[wire] = value;
@@ -113,6 +121,14 @@ export function createGetxapiOperation<Id extends GetxapiOperationId>(
 				: maskOutput(raw);
 
 		const done = { ok: true as const, status: response.status };
+		const delivery = asRecord(masked);
+		if (
+			id === 'webhooks.sendTest' &&
+			(typeof delivery.delivered !== 'boolean' ||
+				typeof delivery.http_status !== 'number')
+		) {
+			return { ...done, body: masked } as GetxapiOperationOutputs[Id];
+		}
 		const result = masked;
 		if (result === undefined) {
 			if (operation.method === 'GET')
@@ -127,4 +143,11 @@ export function createGetxapiOperation<Id extends GetxapiOperationId>(
 			`GetXAPI ${id} response did not match its documented schema`,
 		);
 	};
+}
+
+function postId(value: string) {
+	// The input schema accepts only numeric ids and supported post URLs.
+	return /^\d+$/.test(value)
+		? value
+		: (/\/status\/(\d+)/.exec(value)?.[1] ?? value);
 }

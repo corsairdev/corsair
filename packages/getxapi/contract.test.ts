@@ -209,3 +209,67 @@ it('prefers the connection key and falls back on the default tenant', async () =
 		db.cleanup();
 	}
 });
+
+it('rejects packed batch entries and accepts X URLs as a single post id', async () => {
+	const posts = createGetxapiOperation('posts.getMany');
+	const users = createGetxapiOperation('users.getMany');
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			Response.json({ status: 'success', data: { tweets: [], not_found: [] } }),
+		);
+	await expect(posts(ctx, { tweet_ids: ['1,2'] })).rejects.toThrow('tweet_ids');
+	await expect(users(ctx, { user_ids: ['3,4'] })).rejects.toThrow('user_ids');
+	await expect(
+		posts(ctx, {
+			tweet_ids: ['https://x.com/space/status/1815432109876543210'],
+		}),
+	).resolves.toBeDefined();
+	expect(
+		new URL(String(fetch.mock.calls[0]?.[0])).searchParams.get('tweet_ids'),
+	).toBe('1815432109876543210');
+});
+
+it('rejects unusable inputs and separates an unrecognized 2xx body from a delivery result', async () => {
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			Response.json({ delivered: 'false', http_status: 401 }),
+		);
+	await expect(
+		createGetxapiOperation('articles.get')(ctx, { article_id: '101' } as never),
+	).rejects.toThrow('id');
+	const monitor_id = 'b7e2c910-4f38-4a5d-9c81-2e6a7f0d3b45';
+	await expect(
+		createGetxapiOperation('monitors.update')(ctx, { monitor_id }),
+	).rejects.toThrow('action');
+	await expect(
+		createGetxapiOperation('webhooks.sendTest')(ctx, {
+			webhook_id: '8f14e45f-ceea-467a-9f2b-1c3d4e5f6a7b',
+		}),
+	).resolves.toEqual({
+		ok: true,
+		status: 200,
+		body: { delivered: 'false', http_status: 401 },
+	});
+	expect(fetch).toHaveBeenCalledTimes(1);
+});
+
+it('redacts oversized request echoes and preserves HTTP error status on malformed UTF-16', async () => {
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			Response.json({ error: 'Bad x%EF%BF%BD query' }, { status: 400 }),
+		);
+	const malformed = 'query-x' + String.fromCharCode(0xd800);
+	await expect(
+		createGetxapiOperation('posts.search')(ctx, {
+			q: malformed,
+			product: 'Latest',
+		}),
+	).rejects.toMatchObject({ status: 400 });
+	const echoes: Echo[] = [];
+	collectEcho('A'.repeat(250_000), {}, 'screenshot', echoes);
+	expect(scrubText('Bad AAAAAA screenshot', echoes)).toBe('[REDACTED]');
+	expect(fetch).toHaveBeenCalledTimes(1);
+});

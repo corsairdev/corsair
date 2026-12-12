@@ -50,13 +50,26 @@ export function collectEcho(
 	name: string,
 	echoes: Echo[],
 	secret = isCredentialField(name),
+	depth = 0,
 ) {
+	if (echoes.length > 100) return;
+	if (depth > 32) {
+		echoes.push({ text: ' '.repeat(4_097), exact: true });
+		return;
+	}
 	if (typeof schema.$ref === 'string') {
 		schema = asRecord(getxapiDefinitions[schema.$ref]);
 	}
 	if (Array.isArray(value)) {
 		for (const item of value)
-			collectEcho(item, asRecord(schema.items), name, echoes, secret);
+			collectEcho(
+				item,
+				asRecord(schema.items),
+				name,
+				echoes,
+				secret,
+				depth + 1,
+			);
 	} else if (value !== null && typeof value === 'object') {
 		for (const [field, item] of Object.entries(value)) {
 			collectEcho(
@@ -65,6 +78,7 @@ export function collectEcho(
 				field,
 				echoes,
 				secret || isCredentialField(field),
+				depth + 1,
 			);
 		}
 	} else if (
@@ -85,6 +99,7 @@ export function collectEcho(
 			secret ||
 			text.length >= 3 ||
 			PERSON_NAME.test(normalized(name)) ||
+			(name === 'search' && text.length >= 2) ||
 			/ids?$/i.test(name)
 		) {
 			echoes.push({ text, exact: !secret });
@@ -107,6 +122,8 @@ function escapeRegex(text: string) {
 
 export function scrubText(message: string, echoes: readonly Echo[]) {
 	if (message.length > 16_384) return REDACTED;
+	if (echoes.length > 100 || echoes.some(({ text }) => text.length > 4_096))
+		return REDACTED;
 	const protectedSpans = Array.from(
 		message.matchAll(VENDOR),
 		(match) => [match.index, match.index + match[0].length] as const,
@@ -119,7 +136,10 @@ export function scrubText(message: string, echoes: readonly Echo[]) {
 		if (!text || (exact && !HAS_TEXT.test(text))) continue;
 		const spellings = new Set([
 			text,
-			encodeURIComponent(text),
+			new URLSearchParams({ v: text })
+				.toString()
+				.slice(2)
+				.replaceAll('+', '%20'),
 			new URLSearchParams({ v: text }).toString().slice(2),
 		]);
 		for (const spelling of spellings) {
@@ -140,6 +160,10 @@ export function scrubText(message: string, echoes: readonly Echo[]) {
 		if (exact || !text) continue;
 		for (const spelling of new Set([
 			text,
+			new URLSearchParams({ v: text })
+				.toString()
+				.slice(2)
+				.replaceAll('+', '%20'),
 			new URLSearchParams({ v: text }).toString().slice(2),
 		])) {
 			for (

@@ -14,7 +14,7 @@ pnpm add @corsair-dev/getxapi
 |-----------|--------------|------|-------------|
 | `account.get` | `getxapi.api.account.get` | `read` | Get your GetXAPI account details, credit balance, and usage summary via API. Free endpoint, 30 requests/min. |
 | `account.listPayments` | `getxapi.api.account.listPayments` | `read` | Get your GetXAPI payment and top-up history via API. Free endpoint, 30 requests/min. |
-| `articles.get` | `getxapi.api.articles.get` | `read` | Get a public article by tweet or article ID. Vendor price: $0.001 per request. |
+| `articles.get` | `getxapi.api.articles.get` | `read` | Get a public article by the ID of the post that wraps it. Vendor price: $0.001 per request. |
 | `communities.get` | `getxapi.api.communities.get` | `read` | Get X community details (name, banner, members, rules, admins, topic). $0.001 per call. |
 | `feedback.get` | `getxapi.api.feedback.get` | `read` | One report by id: its state (new, triaged, shipped, declined) and any note from us. Free, no credits used. |
 | `feedback.list` | `getxapi.api.feedback.list` | `read` | Your account's reports, newest first, optionally filtered by state. Recovers an id you did not save. Free, no credits used. |

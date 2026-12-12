@@ -681,9 +681,7 @@ export type GetxapiOperationInputs = {
 	'account.listPayments': Record<string, never>;
 	'articles.get': {
 		/** Wrapper tweet ID of the article (public read). Provide either `id` OR `article_id` — not both. */
-		id?: string;
-		/** Article entity `rest_id` (owner-only read). Requires `auth_token`. Returned by `/article/list` and `/article/create`. Provide either `id` OR `article_id` — not both. */
-		article_id?: string;
+		id: string;
 	};
 	'communities.get': {
 		/** Numeric community ID (from x.com/i/communities/<id>). */
@@ -758,7 +756,7 @@ export type GetxapiOperationInputs = {
 		id: string;
 	};
 	'posts.getMany': {
-		/** Comma-separated tweet ids, up to 100. Aliases: tweetIds, ids. */
+		/** Provide one numeric post ID or X post URL per array entry. */
 		tweet_ids: Array<string>;
 	};
 	'posts.getThread': {
@@ -825,7 +823,7 @@ export type GetxapiOperationInputs = {
 		userId: string;
 	};
 	'users.getMany': {
-		/** Comma-separated numeric user ids, up to 100. Aliases: userIds, ids. */
+		/** Provide one numeric user ID per array entry. */
 		user_ids: Array<string>;
 	};
 	'users.getStatus': {
@@ -954,15 +952,53 @@ export type GetxapiOperationOutputs = {
 		| { ok: true; status: number; body?: unknown };
 	'lists.listMembers': GetxapiListMembersResponse;
 	'monitors.create':
-		| Record<string, GetxapiJsonValue>
+		| {
+				monitor_id?: string | null;
+				target_user_id?: string | null;
+				current_username?: string | null;
+				requested_tier?: string | null;
+				effective_tier?: string | null;
+				include_replies?: boolean | null;
+				status?: string | null;
+				webhook_id?: string | null;
+				last_tweet_id?: string | null;
+				match_count_24h?: number | null;
+				created_at?: string | null;
+				userName?: string | null;
+				tier?: string | null;
+				reactivated?: boolean | null;
+		  }
 		| { ok: true; status: number; body?: unknown };
 	'monitors.delete':
-		| Record<string, GetxapiJsonValue>
+		| {
+				status?: string | null;
+				monitor_id?: string | null;
+		  }
 		| { ok: true; status: number; body?: unknown };
 	'monitors.getHealth': Record<string, GetxapiJsonValue>;
-	'monitors.list': Record<string, GetxapiJsonValue>;
+	'monitors.list': {
+		monitors?: Array<{
+			monitor_id?: string | null;
+			target_user_id?: string | null;
+			current_username?: string | null;
+			requested_tier?: string | null;
+			effective_tier?: string | null;
+			include_replies?: boolean | null;
+			status?: string | null;
+			webhook_id?: string | null;
+			last_tweet_id?: string | null;
+			match_count_24h?: number | null;
+			created_at?: string | null;
+		}> | null;
+	};
 	'monitors.update':
-		| Record<string, GetxapiJsonValue>
+		| {
+				monitor_id?: string | null;
+				status?: string | null;
+				requested_tier?: string | null;
+				include_replies?: boolean | null;
+				webhook_id?: string | null;
+		  }
 		| { ok: true; status: number; body?: unknown };
 	'posts.get': GetxapiTweetDetailResponse;
 	'posts.getMany': GetxapiTweetBatchResponse;
@@ -1006,10 +1042,24 @@ export type GetxapiOperationOutputs = {
 	'users.listVerifiedFollowers': GetxapiVerifiedFollowersResponse;
 	'users.search': GetxapiUserSearchResponse;
 	'webhooks.delete':
-		| Record<string, GetxapiJsonValue>
+		| {
+				status?: string | null;
+				webhook_id?: string | null;
+		  }
 		| { ok: true; status: number; body?: unknown };
-	'webhooks.list': Record<string, GetxapiJsonValue>;
+	'webhooks.list': {
+		webhooks?: Array<{
+			webhook_id?: string | null;
+			url?: string | null;
+			status?: string | null;
+			created_at?: string | null;
+		}> | null;
+	};
 	'webhooks.sendTest':
-		| Record<string, GetxapiJsonValue>
+		| {
+				delivered?: boolean | null;
+				http_status?: number | null;
+				error?: string | null;
+		  }
 		| { ok: true; status: number; body?: unknown };
 };

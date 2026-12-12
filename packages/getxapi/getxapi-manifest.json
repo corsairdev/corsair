@@ -52,23 +52,10 @@
             "minLength": 1,
             "description": "Wrapper tweet ID of the article (public read). Provide either `id` OR `article_id` — not both.",
             "x-corsair-in": "query"
-          },
-          "article_id": {
-            "type": "string",
-            "minLength": 1,
-            "description": "Article entity `rest_id` (owner-only read). Requires `auth_token`. Returned by `/article/list` and `/article/create`. Provide either `id` OR `article_id` — not both.",
-            "x-corsair-in": "query"
           }
         },
-        "anyOf": [
-          {
-            "required": ["id"]
-          },
-          {
-            "required": ["article_id"]
-          }
-        ],
-        "additionalProperties": false
+        "additionalProperties": false,
+        "required": ["id"]
       },
       "output": {
         "$ref": "ArticleResponse"
@@ -380,7 +367,54 @@
         "required": ["userName", "webhook_id"]
       },
       "output": {
-        "type": "object"
+        "type": "object",
+        "properties": {
+          "monitor_id": {
+            "type": "string"
+          },
+          "target_user_id": {
+            "type": "string"
+          },
+          "current_username": {
+            "type": "string"
+          },
+          "requested_tier": {
+            "type": "string"
+          },
+          "effective_tier": {
+            "type": "string"
+          },
+          "include_replies": {
+            "type": "boolean"
+          },
+          "status": {
+            "type": "string"
+          },
+          "webhook_id": {
+            "type": "string"
+          },
+          "last_tweet_id": {
+            "type": "string",
+            "nullable": true
+          },
+          "match_count_24h": {
+            "type": "number"
+          },
+          "created_at": {
+            "type": "string"
+          },
+          "userName": {
+            "type": "string"
+          },
+          "tier": {
+            "type": "string"
+          },
+          "reactivated": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": true,
+        "required": ["monitor_id"]
       }
     },
     {
@@ -403,7 +437,17 @@
         "required": ["monitor_id"]
       },
       "output": {
-        "type": "object"
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "monitor_id": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": true,
+        "required": ["monitor_id"]
       }
     },
     {
@@ -437,7 +481,55 @@
         "additionalProperties": false
       },
       "output": {
-        "type": "object"
+        "type": "object",
+        "properties": {
+          "monitors": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "monitor_id": {
+                  "type": "string"
+                },
+                "target_user_id": {
+                  "type": "string"
+                },
+                "current_username": {
+                  "type": "string"
+                },
+                "requested_tier": {
+                  "type": "string"
+                },
+                "effective_tier": {
+                  "type": "string"
+                },
+                "include_replies": {
+                  "type": "boolean"
+                },
+                "status": {
+                  "type": "string"
+                },
+                "webhook_id": {
+                  "type": "string"
+                },
+                "last_tweet_id": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "match_count_24h": {
+                  "type": "number"
+                },
+                "created_at": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": true,
+              "required": []
+            }
+          }
+        },
+        "additionalProperties": true,
+        "required": ["monitors"]
       }
     },
     {
@@ -473,11 +565,44 @@
             "description": "Turn reply delivery on or off"
           }
         },
+        "anyOf": [
+          {
+            "required": ["action"]
+          },
+          {
+            "required": ["tier"]
+          },
+          {
+            "required": ["webhook_id"]
+          },
+          {
+            "required": ["include_replies"]
+          }
+        ],
         "additionalProperties": false,
         "required": ["monitor_id"]
       },
       "output": {
-        "type": "object"
+        "type": "object",
+        "properties": {
+          "monitor_id": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "requested_tier": {
+            "type": "string"
+          },
+          "include_replies": {
+            "type": "boolean"
+          },
+          "webhook_id": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": true,
+        "required": ["monitor_id"]
       }
     },
     {
@@ -521,11 +646,12 @@
             "minLength": 1,
             "items": {
               "type": "string",
-              "minLength": 1
+              "minLength": 1,
+              "pattern": "^(?:\\d+|https?://(?:www\\.|mobile\\.)?(?:x|twitter)\\.com/(?:[A-Za-z0-9_]+|i/web)/status/\\d+(?:[/?#][^,\\s]*)?)$"
             },
             "minItems": 1,
             "maxItems": 100,
-            "description": "Comma-separated tweet ids, up to 100. Aliases: tweetIds, ids.",
+            "description": "Provide one numeric post ID or X post URL per array entry.",
             "x-corsair-in": "query",
             "x-corsair-join": ","
           }
@@ -893,11 +1019,12 @@
             "minLength": 1,
             "items": {
               "type": "string",
-              "minLength": 1
+              "minLength": 1,
+              "pattern": "^\\d+$"
             },
             "minItems": 1,
             "maxItems": 100,
-            "description": "Comma-separated numeric user ids, up to 100. Aliases: userIds, ids.",
+            "description": "Provide one numeric user ID per array entry.",
             "x-corsair-in": "query",
             "x-corsair-join": ","
           }
@@ -1361,7 +1488,17 @@
         "required": ["webhook_id"]
       },
       "output": {
-        "type": "object"
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "webhook_id": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": true,
+        "required": ["status", "webhook_id"]
       }
     },
     {
@@ -1378,7 +1515,33 @@
         "additionalProperties": false
       },
       "output": {
-        "type": "object"
+        "type": "object",
+        "properties": {
+          "webhooks": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "webhook_id": {
+                  "type": "string"
+                },
+                "url": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string"
+                },
+                "created_at": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": true,
+              "required": []
+            }
+          }
+        },
+        "additionalProperties": true,
+        "required": ["webhooks"]
       }
     },
     {
@@ -1401,7 +1564,21 @@
         "required": ["webhook_id"]
       },
       "output": {
-        "type": "object"
+        "type": "object",
+        "properties": {
+          "delivered": {
+            "type": "boolean"
+          },
+          "http_status": {
+            "type": "number"
+          },
+          "error": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": true,
+        "required": ["delivered", "http_status"]
       }
     }
   ],

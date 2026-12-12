@@ -132,10 +132,17 @@ function event(
 	return {
 		match: ({ body }) => payload.safeParse(decode(body)).data?.type === type,
 		handler: async (ctx, request) => {
-			const data = payload.safeParse(
+			const data = payload.safeParse(decode(request.payload));
+			const signed = payload.safeParse(
 				decode(request.rawBody ?? request.payload),
 			);
-			if (!data.success || data.data.type !== type) {
+			if (
+				!data.success ||
+				!signed.success ||
+				data.data.type !== type ||
+				signed.data.type !== type ||
+				data.data.delivery_id !== signed.data.delivery_id
+			) {
 				return {
 					success: false,
 					statusCode: 400,
