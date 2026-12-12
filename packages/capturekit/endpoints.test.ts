@@ -214,6 +214,54 @@ it('retains the documented quota summary without the API key value', async () =>
 	});
 });
 
+it('returns requested analysis contact fields and keeps credentials out of result data', async () => {
+	const email = 'contact@example.test';
+	const resource = 'https://www.example.test/item?key=article';
+	const data = {
+		email,
+		emails: [email],
+		resource,
+		x_api_key: key,
+		credential_echo: key,
+	};
+	const expected = {
+		email,
+		emails: [email],
+		resource,
+		credential_echo: '[REDACTED]',
+	};
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			Response.json({ success: true, data, email: 'operator@example.test' }),
+		)
+		.mockResolvedValueOnce(
+			Response.json({
+				id: 'job-1',
+				status: 'CompletedJob',
+				args: { url: resource },
+				result: { data },
+			}),
+		);
+	await expect(
+		api().pages.analyze({
+			url: resource,
+			custom_response: { email: 'Public contact email' },
+		}),
+	).resolves.toEqual({ success: true, data: expected });
+	await expect(api().jobs.get({ id: 'job-1' })).resolves.toEqual({
+		id: 'job-1',
+		status: 'CompletedJob',
+		result: { data: expected },
+	});
+});
+
+it('returns a documented terminal job status', async () => {
+	const job = { id: 'job-1', status: 'Error', success: false };
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(Response.json(job));
+	await expect(api().jobs.get({ id: 'job-1' })).resolves.toEqual(job);
+});
+
 it('fails a metered content read when the body is malformed', async () => {
 	jest
 		.spyOn(globalThis, 'fetch')

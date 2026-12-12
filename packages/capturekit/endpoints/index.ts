@@ -129,7 +129,23 @@ function operation<Input extends z.ZodType, Output extends z.ZodType>(
 			const nativeFile =
 				request.responseMode === 'capture' &&
 				FileOutputSchema.safeParse(decoded).success;
-			data = nativeFile ? decoded : scrubOutput(decoded, secrets);
+			let contentRoot: 'data' | 'result' | 'text' | undefined;
+			if (request.responseMode === 'text' && typeof decoded === 'string')
+				contentRoot = 'text';
+			if (id === 'pages.analyze' || id === 'pages.getContent')
+				contentRoot = 'data';
+			if (
+				id === 'jobs.get' &&
+				decoded &&
+				typeof decoded === 'object' &&
+				'status' in decoded &&
+				decoded.status === 'CompletedJob' &&
+				!('success' in decoded && decoded.success === false)
+			)
+				contentRoot = 'result';
+			data = nativeFile
+				? decoded
+				: scrubOutput(decoded, secrets, false, contentRoot);
 			if (id === 'account.getUsage')
 				data = retainUsageKeyInfo(decoded, data, ctx.key);
 		} catch (error) {
@@ -192,7 +208,14 @@ const jsonOutput = z.looseObject({
 });
 const job = z.looseObject({
 	id: jobId,
-	status: z.enum(['Queued', 'Running', 'CompletedJob']),
+	status: z.enum([
+		'Queued',
+		'Running',
+		'CompletedJob',
+		'Error',
+		'NotFound',
+		'BadRequest',
+	]),
 	progress: z.number().min(0).max(100).nullish(),
 	success: z.boolean().nullish(),
 	result: z.json().nullish(),

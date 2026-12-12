@@ -6,11 +6,14 @@ export const MAX_RESPONSE_BYTES = 25 * 1024 * 1024;
 const MAX_ERROR_TEXT = 16 * 1024;
 const REDACTED = '[REDACTED]';
 const SECRET_FIELD =
-	/^(?:authorization|(?:x[-_])?api[-_]?key|access[-_]?token|refresh[-_]?token|x[-_]?auth[-_]?token|password|secret|credentials?|signature|api[-_]?secret|s3[-_]?secret[-_]?key|s3[-_]?access[-_]?key[-_]?id|secret[-_]?key|access[-_]?key|private[-_]?key|token|pin|args|emails|email(?:[-_]?address)?)$/i;
+	/^(?:authorization|(?:x[-_])?api[-_]?key|access[-_]?token|refresh[-_]?token|x[-_]?auth[-_]?token|password|secret|credentials?|signature|api[-_]?secret|s3[-_]?secret[-_]?key|s3[-_]?access[-_]?key[-_]?id|secret[-_]?key|access[-_]?key|private[-_]?key|token|pin|args)$/i;
+const CONTACT_FIELD = /^(?:emails|email(?:[-_]?address)?)$/i;
 const PRIVATE_TEXT =
 	/[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}|(?<![\w-])(?:\+?\d[ .()-]?){9,15}\d(?![\w-])/g;
 const SIGNED_PARAM =
 	/([?&](?:token|key|api_key|access_key|signature|x-amz-[\w-]+)=)[^&#\s"'<>]+/gi;
+const CONTENT_SIGNED_PARAM =
+	/([?&](?:access[-_]?token|token|(?:x[-_])?api[-_]?key|access[-_]?key|sig(?:nature)?|x-(?:amz|goog)-[\w-]+|key-pair-id)=)[^&#\s"'<>]+/gi;
 const SUPPORT =
 	/(?<![\w.@-])(?:support@capturekit\.dev|(?:[\w-]+\.)*capturekit\.dev)(?![\w.-])/gi;
 const CONTROL_VALUES = new Set(['order', 'ordering']);
@@ -121,37 +124,55 @@ export function scrubOutput(
 	value: unknown,
 	keys: readonly string[],
 	unverified = false,
-	depth = 0,
+	contentRoot?: 'data' | 'result' | 'text',
 ): unknown {
-	if (typeof value === 'number' && keys.includes(String(value)))
-		return REDACTED;
-	if (typeof value === 'string') {
-		let clean = value;
-		for (const key of keys) {
-			if (key && (value === key || key.length >= 6))
-				clean = clean.replaceAll(key, REDACTED);
+	return scrubValue(value, 0, contentRoot === 'text');
+
+	// Provider JSON has an open result object with fields returned by the analyzed page.
+	function scrubValue(
+		value: unknown,
+		depth: number,
+		isContent: boolean,
+	): unknown {
+		if (typeof value === 'number' && keys.includes(String(value)))
+			return REDACTED;
+		if (typeof value === 'string') {
+			let clean = value;
+			for (const key of keys) {
+				if (key && (value === key || key.length >= 6))
+					clean = clean.replaceAll(key, REDACTED);
+			}
+			clean = clean.replace(
+				isContent ? CONTENT_SIGNED_PARAM : SIGNED_PARAM,
+				`$1${REDACTED}`,
+			);
+			return unverified
+				? clean.length > MAX_ERROR_TEXT
+					? REDACTED
+					: clean.replace(PRIVATE_TEXT, REDACTED)
+				: clean;
 		}
-		clean = clean.replace(SIGNED_PARAM, `$1${REDACTED}`);
-		return unverified
-			? clean.length > MAX_ERROR_TEXT
-				? REDACTED
-				: clean.replace(PRIVATE_TEXT, REDACTED)
-			: clean;
-	}
-	if (depth > 48) return REDACTED;
-	if (Array.isArray(value))
-		return value.map((entry) =>
-			scrubOutput(entry, keys, unverified, depth + 1),
+		if (depth > 48) return REDACTED;
+		if (Array.isArray(value))
+			return value.map((entry) => scrubValue(entry, depth + 1, isContent));
+		if (!value || typeof value !== 'object') return value;
+		return Object.fromEntries(
+			Object.entries(value)
+				.filter(
+					([name]) =>
+						!SECRET_FIELD.test(name) &&
+						(isContent || !CONTACT_FIELD.test(name)),
+				)
+				.map(([name, entry]) => [
+					name,
+					scrubValue(
+						entry,
+						depth + 1,
+						isContent || (depth === 0 && name === contentRoot),
+					),
+				]),
 		);
-	if (!value || typeof value !== 'object') return value;
-	return Object.fromEntries(
-		Object.entries(value)
-			.filter(([name]) => !SECRET_FIELD.test(name))
-			.map(([name, entry]) => [
-				name,
-				scrubOutput(entry, keys, unverified, depth + 1),
-			]),
-	);
+	}
 }
 
 export async function responseBytes(response: Response): Promise<Uint8Array> {
