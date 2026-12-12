@@ -1,15 +1,21 @@
 const REDACTED = '[REDACTED]';
 const CREDENTIAL =
 	/^(?:authorization|headers|requestheaders|webhook[_ -]?headers|provider|provider_url|password|passcode|pin|otp|secret|auth|token|access[_ -]?token|refresh[_ -]?token|api[_ -]?(?:token|key)|private[_ -]?key|refresh[_ -]?secret|captcha[_ -]?secret|client[_ -]?secret|webhook[_ -]?(?:secret|url)|email_settings|form_pending_submission_key|stripe[_ -]?secret|verification[_ -]?token|file_url|edit_link|edit_url|submission_hash|smtp_password|share[_ -]?(?:id|token)|.*share[_ -]?id)$/i;
-const URL_CANDIDATE = /https?:\/\/[^\s",<>]+/gi;
+const URL_CANDIDATE = /https?(?::|\\u003a)(?:\\?\/|\\u002f){2}[^\s"<>]+/gi;
+const JSON_URL_ESCAPE = /\\(?:u([0-9a-f]{4})|([/\\]))/gi;
 const PRIVATE_QUERY = /^(?:token|signature|sig|access_key|x-amz-[\w-]+)$/i;
 const EMBEDDED_PRIVATE_QUERY =
 	/(?:[?&]|%3f|%26)(?:token|signature|sig|access_key|x-amz-[\w-]+)(?:=|%3d)/i;
 
 function isPrivateLink(candidate: string): boolean {
-	if (EMBEDDED_PRIVATE_QUERY.test(candidate)) return true;
+	const address = candidate
+		.replace(JSON_URL_ESCAPE, (_, code: string | undefined, escaped: string) =>
+			code ? String.fromCharCode(Number.parseInt(code, 16)) : escaped,
+		)
+		.replaceAll('&amp;', '&');
+	if (EMBEDDED_PRIVATE_QUERY.test(address)) return true;
 	try {
-		const parsed = new URL(candidate.replaceAll('&amp;', '&'));
+		const parsed = new URL(address);
 		return [...parsed.searchParams.keys()].some((key) =>
 			PRIVATE_QUERY.test(key),
 		);

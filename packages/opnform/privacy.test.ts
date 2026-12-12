@@ -56,3 +56,10 @@ it('masks signed URLs nested inside a public URL parameter', () => {
 		'https://public.example/?next=https://files.example/file?signature=private';
 	expect(maskPrivateLinks(`attachment=${link}`)).toBe('attachment=[REDACTED]');
 });
+
+it('masks JSON-escaped signed URLs without rewriting the surrounding text', () => {
+	const text = String.raw`{ "url": "https:\/\/files.example\/report?signature=private", "id": 9007199254740993 }`;
+	expect(maskOpnFormOutput({ text }, 'fixture-key')).toEqual({
+		text: '{ "url": "[REDACTED]", "id": 9007199254740993 }',
+	});
+});
