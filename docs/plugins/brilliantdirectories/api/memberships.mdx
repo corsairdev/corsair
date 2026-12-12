@@ -1,0 +1,633 @@
+---
+title: "Brilliant Directories API: Memberships"
+sidebarTitle: "Memberships"
+description: "Brilliant Directories API reference for Memberships: 7 `brilliantdirectories.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Brilliant Directories API reference](/plugins/brilliantdirectories/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## count
+
+`memberships.count`
+
+Count matching memberships records using the same filters as the list operation.
+
+**Risk:** `read`
+
+```ts
+await corsair.brilliantdirectories.api.memberships.count({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `property` | `string \| string[]` | No | Column or columns to filter. Pass an array for multiple clauses. |
+| `property_value` | `string \| string[]` | No | Value or values to compare. Supply an array for multiple clauses. |
+| `property_logic` | `string \| string[]` | No | Comparison operator or operators. |
+| `property_connector` | `AND \| OR \| and \| or` | No | — |
+| `since_days` | `number` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null,
+  message?: {
+  }[] | {
+  } | string | number | null,
+  total?: number | null,
+  current_page?: number | null,
+  total_pages?: number | null,
+  next_page?: string | null,
+  prev_page?: string | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## create
+
+`memberships.create`
+
+Create a Membership Plan using the directory’s subscription_types resource.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.brilliantdirectories.api.memberships.create({
+	subscription_name: 'Silver Member',
+	subscription_type: 'member',
+	profile_type: 'paid',
+	monthly_amount: 9.99,
+	yearly_amount: 99.99,
+	sub_active: 1,
+	searchable: 1,
+	search_priority: 2,
+	payment_default: 'yearly',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscription_name` | `string` | Yes | Display name for this membership plan required on create |
+| `subscription_type` | `string` | Yes | Plan category; typically member for paid/free plans required on create |
+| `monthly_amount` | `number` | No | Monthly billing price (EG 19.99 ); null if not offered |
+| `yearly_amount` | `number` | No | Annual billing price; null if not offered |
+| `profile_type` | `string` | Yes | Profile classification; common values: paid , free , claim required on create |
+| `photo_limit` | `number` | No | Not a Membership Plan photo setting. This is an older, single gallery-wide photo cap that is not updated when the plan's photo settings change and does not correspond to any field on the Membership Plan edit screen. It still gates the portfolio gallery upload step, and it is also read by the pre-Bootstrap plan-comparison pricing page, where any value of 1000 or above renders as the word "Unlimited" — which is why plans commonly return the historic sentinel 10000 even though no such number appears anywhere in the admin area. For per-post-type photo limits, read data_settings_photo_limit . |
+| `style_limit` | `number` | No | Number of custom style options available to members |
+| `service_limit` | `string` | No | Maximum number of services/items members can list; 0 for unlimited |
+| `website_link` | `number` | No | Whether members can display a website link: 1 yes, 0 no |
+| `social_link` | `number` | No | Whether members can display social media links: 1 yes, 0 no |
+| `sub_active` | `number` | No | Whether this plan is active and available for signup: 1 active, 0 inactive |
+| `lead_price` | `number \| null` | No | Price charged per lead delivered to members on this plan; null to disable lead pricing |
+| `location_limit` | `string` | No | Maximum number of service area locations; 0 for unlimited |
+| `show_phone` | `number` | No | Whether the phone number is displayed on the profile: 1 yes, 0 no |
+| `index_rule` | `number` | No | Search engine indexing rule for member profiles on this plan |
+| `nofollow_links` | `number` | No | Whether outbound links from member profiles use nofollow : 1 yes, 0 no |
+| `payment_default` | `string` | No | Default billing cycle pre-selected at checkout; typically yearly or monthly |
+| `menu_name` | `string` | No | Label used for this plan in navigation menus; blank uses subscription_name |
+| `profile_layout` | `string` | No | Profile page layout template ID for members on this plan |
+| `searchable` | `number` | No | Whether members on this plan appear in directory search results: 1 yes, 0 no |
+| `search_priority` | `number` | No | Sort order priority in search results; lower numbers appear first |
+| `about_form` | `string` | No | Form slug used for the About/bio section of the member profile |
+| `listing_details_form` | `string` | No | Form slug used for the Listing Details section of the member profile |
+| `contact_details_form` | `string` | No | Form slug used for the Contact Details section of the member profile |
+| `receive_messages` | `number` | No | Maximum number of messages members can receive; 0 for unlimited |
+| `location_settings` | `string` | No | Comma-separated location granularity options available to members (EG State,County,City,Zip ) |
+| `data_settings` | `string` | No | Comma-separated list of post type IDs available to members on this plan |
+| `data_settings_read` | `string` | No | Comma-separated list of post type IDs members can read (view) on this plan |
+| `login_redirect` | `string` | No | URL path members are redirected to after login (EG /account/home ) |
+| `initial_amount` | `number` | No | One-time setup or initiation fee charged at signup; null if not applicable |
+| `page_header` | `string` | No | Widget name or ID to render as the page header on member profile pages |
+| `page_footer` | `string` | No | Widget name or ID to render as the page footer on member profile pages |
+| `display_ads` | `number` | No | Whether ads are displayed on member profile pages: 1 yes, 0 no |
+| `category_badge` | `string` | No | Badge label displayed in category/search listings for members on this plan |
+| `profile_badge` | `string` | No | Badge label displayed on the member profile page for this plan |
+| `subscription_filename` | `string` | No | Image filename associated with this plan (EG a plan icon or badge graphic) |
+| `signup_sidebar` | `string` | No | Widget name displayed in the sidebar during the signup flow for this plan |
+| `profile_sidebar` | `string` | No | Widget name displayed in the sidebar on member profile pages |
+| `signup_email_template` | `string` | No | Email template slug sent to new members when they sign up for this plan |
+| `upgrade_email_template` | `string` | No | Email template slug sent to members when they upgrade to this plan |
+| `signup_promotion_widget` | `string` | No | Widget name or ID displayed as a promotion during signup for this plan |
+| `revision_timestamp` | `string` | No | Timestamp of the last modification to this plan record (auto-managed) |
+| `search_membership_permissions` | `string` | No | Comma-separated list of membership types that can view members on this plan in search results |
+| `upgradable_membership` | `string` | No | Comma-separated list of plan IDs members can upgrade to from this plan |
+| `hide_specialties` | `number` | No | Whether the specialties/skills section is hidden for members on this plan: 1 hidden, 0 visible |
+| `show_logo_upload` | `number` | No | Whether members on this plan may upload a logo. Enforced on upload alongside show_profile_photo . |
+| `coverPhoto` | `number` | No | Whether members on this plan may upload a cover photo. It gates the cover photo upload control in the member account area and the display of the cover photo on the profile. This setting belongs to the Profile Cover Photo add-on: the control only appears on the Membership Plan screen when that add-on is active, so on a site without it the stored value has no effect. Note the camel-case spelling, which differs from every neighbouring field. |
+| `enable_profile_map` | `number` | No | Whether the location map is shown on member profiles |
+| `profile_statistics` | `number` | No | Whether profile view statistics are available to members |
+| `profile_connection_banner_position` | `string` | No | Placement of the profile connection banner (EG below_profile_photo ) |
+| `show_about_tab` | `number` | No | Whether the About tab is shown on the profile |
+| `show_contact_detail` | `number` | No | Whether the Contact Details tab is shown on the profile |
+| `show_listing_details` | `number` | No | Whether the Listing Details tab is shown on the profile |
+| `show_breadcrumbs` | `number` | No | Whether breadcrumb navigation is shown on member pages |
+| `about_order` | `number` | No | Display order of the About section on the profile |
+| `contact_details_order` | `number` | No | Display order of the Contact Details section |
+| `listing_details_order` | `number` | No | Display order of the Listing Details section |
+| `location_map_order` | `number` | No | Display order of the location map section |
+| `user_quote_order` | `number` | No | Display order of the member quote section |
+| `list_services_areas_order` | `number` | No | Display order of the services and service-areas section |
+| `membership_restriction` | `number` | No | Which profile pages are restricted for this plan |
+| `data_settings_limit` | `string` | No | Maximum number of posts a member on this plan may create, per post type |
+| `data_settings_photo_limit` | `string` | No | Maximum number of photos per post, per post type, as configured on the Membership Plan edit screen. Only post types built on the Multi-Photo Post template appear here, because they are the only ones that accept multiple photos. The limit is applied by the Photo Albums Limit add-on when a member uploads to an album, so on a site without that add-on the stored value has no effect. This setting is unrelated to the older photo_limit column. |
+| `data_post_limitted` | `string` | No | Whether the post limit is enforced for that post type. The doubled "t" is in the stored key name. |
+| `data_price_limit` | `string` | No | Price charged to a member on this plan to create a post of that type |
+| `data_favorite_read` | `string` | No | Comma-separated list of post type IDs a member on this plan may add to favourites |
+| `quarterly_amount` | `number` | No | Quarterly billing price |
+| `semiyearly_amount` | `number` | No | Six-monthly billing price |
+| `biennially_amount` | `number` | No | Two-yearly billing price |
+| `triennially_amount` | `number` | No | Three-yearly billing price |
+| `hide_monthly_amount` | `number` | No | Whether the monthly price is hidden at checkout |
+| `hide_quarterly_amount` | `number` | No | Whether the quarterly price is hidden at checkout |
+| `hide_semiyearly_amount` | `number` | No | Whether the six-monthly price is hidden at checkout |
+| `hide_yearly_amount` | `number` | No | Whether the yearly price is hidden at checkout |
+| `hide_biennially_amount` | `number` | No | Whether the two-yearly price is hidden at checkout |
+| `hide_triennially_amount` | `number` | No | Whether the three-yearly price is hidden at checkout |
+| `hide_initial_amount` | `number` | No | Whether the one-time setup fee is hidden at checkout |
+| `custom_checkout_url` | `string` | No | Custom checkout destination for this plan |
+| `auto_activate` | `string` | No | Member status immediately after signup. Observed values: active , hold_req_admin , inactive . |
+| `status_after_upgrade` | `string` | No | Member status after upgrading to this plan. Observed values: keep , hold_req_admin . |
+| `disallow_signups` | `number` | No | Whether new signups to this plan are blocked |
+| `signup_redirect` | `string` | No | URL path a member lands on after signing up (EG /account/home ) |
+| `signup_form` | `string` | No | Form slug used for the signup flow on this plan (EG signup_free ) |
+| `signup_email_admin` | `number` | No | Whether the site admin is emailed on signup |
+| `upgrade_email_admin` | `number` | No | Whether the site admin is emailed on upgrade |
+| `show_order_summary_signup` | `number` | No | Whether the order summary is shown during signup |
+| `show_order_summary_upgrade` | `number` | No | Whether the order summary is shown during upgrade |
+| `show_promo_code_signup` | `string` | No | Promo code field placement during signup (EG left ) |
+| `show_promo_code_upgrade` | `string` | No | Promo code field placement during upgrade |
+| `enable_free_trial` | `number` | No | Whether a free trial is offered on this plan |
+| `enable_free_trial_options` | `string` | No | Free trial variant (EG free_trial_option_no_cc for no card required) |
+| `enable_free_trial_period` | `number` | No | Free trial length in days |
+| `claim_link_join_page` | `string` | No | Destination of the claim-listing join link (EG /join ) |
+| `listing_type` | `string` | No | Listing classification for this plan (EG Individual ) |
+| `show_fb_login_btn` | `number` | No | Whether the Facebook login button is shown |
+| `show_google_login_btn` | `number` | No | Whether the Google login button is shown |
+| `conversion_tracking_code` | `string` | No | Widget name holding conversion tracking markup fired on signup |
+| `promote_feature_verify` | `number` | No | Whether the verification feature is promoted to members on this plan |
+| `show_dashboard_steps` | `number` | No | Whether the getting-started steps are shown on the member dashboard |
+| `show_dashboard_progress_bar` | `number` | No | Whether the profile completion progress bar is shown |
+| `show_dashboard_manage_listing` | `number` | No | Whether the Manage Listing panel is shown |
+| `show_dashboard_account_details` | `number` | No | Whether the Account Details panel is shown |
+| `show_dashboard_qr_code` | `number` | No | Whether the profile QR code is shown |
+| `show_dashboard_member_badge` | `number` | No | Whether the member badge is shown |
+| `show_dashboard_transaction_history` | `number` | No | Whether transaction history is shown |
+| `show_add_content` | `number` | No | Whether the Add Content control is shown |
+| `show_business_toolkit` | `number` | No | Whether the business toolkit is shown |
+| `show_subaccounts_tab` | `number` | No | Whether the sub-accounts tab is shown |
+| `hide_parent_accounts` | `number` | No | Whether parent accounts are hidden from sub-account holders |
+| `delete_sub_accounts` | `number` | No | Whether members may delete their own sub-accounts |
+| `hide_billing_links` | `number` | No | Whether billing links are hidden from the dashboard |
+| `hide_notifications` | `number` | No | Whether dashboard notifications are hidden |
+| `display_ads_dashboard` | `number` | No | Whether ads are displayed on the member dashboard |
+| `user_dashboard_header_widget` | `string` | No | Widget rendered at the top of the member dashboard |
+| `user_dashboard_footer_widget` | `string` | No | Widget rendered at the bottom of the member dashboard |
+| `membership_dashboard_header_content` | `string` | No | Raw HTML rendered in the dashboard header for this plan |
+| `reviews_enabled` | `number` | No | Whether members on this plan can receive reviews |
+| `accept_delete_reviews` | `number` | No | Whether members may accept or delete reviews on their profile |
+| `admin_accept_delete_reviews` | `number` | No | Whether review accept/delete is restricted to the site admin |
+| `hide_reviews_rating_options` | `number` | No | Whether the detailed rating options are hidden on the review form |
+| `reply_visitor_review` | `number` | No | Whether members may reply to visitor reviews |
+| `allow_review_images` | `number` | No | Whether images may be attached to reviews |
+| `enable_direct_messages` | `number` | No | Whether direct messaging is enabled for this plan |
+| `enable_sending_chat_messages` | `number` | No | Whether members may send chat messages |
+| `enable_receiving_chat_messages` | `number` | No | Whether members may receive chat messages |
+| `chat_perms_migrated` | `number` | No | Internal marker recording that chat permissions were migrated to the two fields above |
+| `enable_click_Call` | `number` | No | Whether click-to-call is enabled. Note the capital C in the stored key name. |
+| `enable_post_feed` | `number` | No | Whether the post feed is enabled for this plan |
+| `fav_button` | `number` | No | Whether the favourite button is shown on profiles |
+| `enable_credits` | `number` | No | Whether the credits system is enabled for this plan |
+| `enable_credits_signup` | `number` | No | Credits granted on signup |
+| `enable_credits_upgrade` | `number` | No | Credits granted on upgrade |
+| `enable_credits_referrals` | `number` | No | Whether referral credits are enabled |
+| `enable_credits_referrals_amount` | `number` | No | Credits granted per successful referral |
+| `referral_credits` | `number` | No | Referral credit balance setting for this plan |
+| `enable_chatgpt` | `number` | No | AI writing assistant availability for members on this plan |
+| `free_stock_images` | `number` | No | Whether free stock image search is available |
+| `stock_libraries` | `string` | No | Comma-separated stock image libraries enabled (EG pexel,pixabay,giphy,unsplash, ). A trailing comma is normal. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null,
+  message?: {
+  }[] | {
+  } | string | number | null,
+  total?: number | null,
+  current_page?: number | null,
+  total_pages?: number | null,
+  next_page?: string | null,
+  prev_page?: string | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`memberships.delete`
+
+Delete a Membership Plan using the directory’s subscription_types resource.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.brilliantdirectories.api.memberships.delete({ subscription_id: 4 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscription_id` | `number` | Yes | Unique plan ID (primary key, read-only) |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null,
+  message?: {
+  }[] | {
+  } | string | number | null,
+  total?: number | null,
+  current_page?: number | null,
+  total_pages?: number | null,
+  next_page?: string | null,
+  prev_page?: string | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`memberships.get`
+
+Retrieve a Membership Plan using the directory’s subscription_types resource.
+
+**Risk:** `read`
+
+```ts
+await corsair.brilliantdirectories.api.memberships.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null,
+  message?: {
+  }[] | {
+  } | string | number | null,
+  total?: string | null,
+  current_page?: number | string | null,
+  total_pages?: number | string | null,
+  next_page?: string | null,
+  prev_page?: string | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`memberships.list`
+
+List Membership Plans using the directory’s subscription_types resource.
+
+**Risk:** `read`
+
+```ts
+await corsair.brilliantdirectories.api.memberships.list({ limit: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Records per page. Defaults to 25. |
+| `page` | `string` | No | The next_page or prev_page cursor returned by the API. |
+| `property` | `string \| string[]` | No | Column or columns to filter. Pass an array for multiple clauses. |
+| `property_value` | `string \| string[]` | No | Value or values to compare. Supply an array for multiple clauses. |
+| `property_logic` | `string \| string[]` | No | Comparison operator or operators. |
+| `property_connector` | `AND \| OR \| and \| or` | No | — |
+| `since_days` | `number` | No | — |
+| `order_column` | `string` | No | Comma-separated sort columns. |
+| `group_by` | `string` | No | Column or comma-separated columns to aggregate. |
+| `property_operator` | `AND \| OR \| and \| or \| = \| eq \| equals \| != \| <> \| ne \| neq \| not_equals \| > \| gt \| >= \| gte \| < \| lt \| <= \| lte \| like \| not like \| not_like \| in \| not in \| not_in \| is null \| is_null \| is not null \| is_not_null \| is set \| is_set \| is not set \| is_not_set \| between \| starts with \| starts_with \| not starts with \| not_starts_with \| ends with \| ends_with \| not ends with \| not_ends_with \| contains \| not contains \| not_contains \| since days \| since_days \| until days \| until_days \| since date \| since_date \| until date \| until_date \| between dates \| between_dates \| year eq \| year_eq \| not year eq \| not_year_eq \| month eq \| month_eq \| not month eq \| not_month_eq \| day eq \| day_eq \| not day eq \| not_day_eq \| length eq \| length_eq \| length lt \| length_lt \| length gt \| length_gt \| length between \| length_between \| (AND \| OR \| and \| or \| = \| eq \| equals \| != \| <> \| ne \| neq \| not_equals \| > \| gt \| >= \| gte \| < \| lt \| <= \| lte \| like \| not like \| not_like \| in \| not in \| not_in \| is null \| is_null \| is not null \| is_not_null \| is set \| is_set \| is not set \| is_not_set \| between \| starts with \| starts_with \| not starts with \| not_starts_with \| ends with \| ends_with \| not ends with \| not_ends_with \| contains \| not contains \| not_contains \| since days \| since_days \| until days \| until_days \| since date \| since_date \| until date \| until_date \| between dates \| between_dates \| year eq \| year_eq \| not year eq \| not_year_eq \| month eq \| month_eq \| not month eq \| not_month_eq \| day eq \| day_eq \| not day eq \| not_day_eq \| length eq \| length_eq \| length lt \| length_lt \| length gt \| length_gt \| length between \| length_between)[]` | No | AND or OR per filter clause. A legacy comparison operator is accepted when property_logic is omitted. |
+| `order_type` | `string` | No | Sort direction or comma-separated directions. |
+| `seed` | `number` | No | Random sort seed. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null,
+  message?: {
+  }[] | {
+  } | string | number | null,
+  total?: string | null,
+  current_page?: number | string | null,
+  total_pages?: number | string | null,
+  next_page?: string | null,
+  prev_page?: string | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listFields
+
+`memberships.listFields`
+
+List writable fields and their metadata for the subscription_types resource.
+
+**Risk:** `read`
+
+```ts
+await corsair.brilliantdirectories.api.memberships.listFields({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+}[] | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`memberships.update`
+
+Both stored plan columns and plan dashboard settings can be updated through this endpoint — a setting such as show_profile_photo is written to the plan's key/value store exactly as a column such as monthly_amount is written to the table.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.brilliantdirectories.api.memberships.update({
+	subscription_id: 4,
+	monthly_amount: 14.99,
+	yearly_amount: 149.99,
+	show_profile_photo: 1,
+	show_logo_upload: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscription_name` | `string` | No | Display name for this membership plan required on create |
+| `subscription_type` | `string` | No | Plan category; typically member for paid/free plans required on create |
+| `monthly_amount` | `number` | No | Monthly billing price (EG 19.99 ); null if not offered |
+| `yearly_amount` | `number` | No | Annual billing price; null if not offered |
+| `profile_type` | `string` | No | Profile classification; common values: paid , free , claim required on create |
+| `photo_limit` | `number` | No | Not a Membership Plan photo setting. This is an older, single gallery-wide photo cap that is not updated when the plan's photo settings change and does not correspond to any field on the Membership Plan edit screen. It still gates the portfolio gallery upload step, and it is also read by the pre-Bootstrap plan-comparison pricing page, where any value of 1000 or above renders as the word "Unlimited" — which is why plans commonly return the historic sentinel 10000 even though no such number appears anywhere in the admin area. For per-post-type photo limits, read data_settings_photo_limit . |
+| `style_limit` | `number` | No | Number of custom style options available to members |
+| `service_limit` | `string` | No | Maximum number of services/items members can list; 0 for unlimited |
+| `website_link` | `number` | No | Whether members can display a website link: 1 yes, 0 no |
+| `social_link` | `number` | No | Whether members can display social media links: 1 yes, 0 no |
+| `sub_active` | `number` | No | Whether this plan is active and available for signup: 1 active, 0 inactive |
+| `lead_price` | `number` | No | Price charged per lead delivered to members on this plan. |
+| `location_limit` | `string` | No | Maximum number of service area locations; 0 for unlimited |
+| `show_phone` | `number` | No | Whether the phone number is displayed on the profile: 1 yes, 0 no |
+| `index_rule` | `number` | No | Search engine indexing rule for member profiles on this plan |
+| `nofollow_links` | `number` | No | Whether outbound links from member profiles use nofollow : 1 yes, 0 no |
+| `payment_default` | `string` | No | Default billing cycle pre-selected at checkout; typically yearly or monthly |
+| `menu_name` | `string` | No | Label used for this plan in navigation menus; blank uses subscription_name |
+| `profile_layout` | `string` | No | Profile page layout template ID for members on this plan |
+| `searchable` | `number` | No | Whether members on this plan appear in directory search results: 1 yes, 0 no |
+| `search_priority` | `number` | No | Sort order priority in search results; lower numbers appear first |
+| `about_form` | `string` | No | Form slug used for the About/bio section of the member profile |
+| `listing_details_form` | `string` | No | Form slug used for the Listing Details section of the member profile |
+| `contact_details_form` | `string` | No | Form slug used for the Contact Details section of the member profile |
+| `receive_messages` | `number` | No | Maximum number of messages members can receive; 0 for unlimited |
+| `location_settings` | `string` | No | Comma-separated location granularity options available to members (EG State,County,City,Zip ) |
+| `data_settings` | `string` | No | Comma-separated list of post type IDs available to members on this plan |
+| `data_settings_read` | `string` | No | Comma-separated list of post type IDs members can read (view) on this plan |
+| `login_redirect` | `string` | No | URL path members are redirected to after login (EG /account/home ) |
+| `initial_amount` | `number` | No | One-time setup or initiation fee charged at signup; null if not applicable |
+| `page_header` | `string` | No | Widget name or ID to render as the page header on member profile pages |
+| `page_footer` | `string` | No | Widget name or ID to render as the page footer on member profile pages |
+| `display_ads` | `number` | No | Whether ads are displayed on member profile pages: 1 yes, 0 no |
+| `category_badge` | `string` | No | Badge label displayed in category/search listings for members on this plan |
+| `profile_badge` | `string` | No | Badge label displayed on the member profile page for this plan |
+| `subscription_filename` | `string` | No | Image filename associated with this plan (EG a plan icon or badge graphic) |
+| `signup_sidebar` | `string` | No | Widget name displayed in the sidebar during the signup flow for this plan |
+| `profile_sidebar` | `string` | No | Widget name displayed in the sidebar on member profile pages |
+| `signup_email_template` | `string` | No | Email template slug sent to new members when they sign up for this plan |
+| `upgrade_email_template` | `string` | No | Email template slug sent to members when they upgrade to this plan |
+| `signup_promotion_widget` | `string` | No | Widget name or ID displayed as a promotion during signup for this plan |
+| `revision_timestamp` | `string` | No | Timestamp of the last modification to this plan record (auto-managed) |
+| `search_membership_permissions` | `string` | No | Comma-separated list of membership types that can view members on this plan in search results |
+| `upgradable_membership` | `string` | No | Comma-separated list of plan IDs members can upgrade to from this plan |
+| `hide_specialties` | `number` | No | Whether the specialties/skills section is hidden for members on this plan: 1 hidden, 0 visible |
+| `show_logo_upload` | `number` | No | Whether members on this plan may upload a logo. Enforced on upload alongside show_profile_photo . |
+| `coverPhoto` | `number` | No | Whether members on this plan may upload a cover photo. It gates the cover photo upload control in the member account area and the display of the cover photo on the profile. This setting belongs to the Profile Cover Photo add-on: the control only appears on the Membership Plan screen when that add-on is active, so on a site without it the stored value has no effect. Note the camel-case spelling, which differs from every neighbouring field. |
+| `enable_profile_map` | `number` | No | Whether the location map is shown on member profiles |
+| `profile_statistics` | `number` | No | Whether profile view statistics are available to members |
+| `profile_connection_banner_position` | `string` | No | Placement of the profile connection banner (EG below_profile_photo ) |
+| `show_about_tab` | `number` | No | Whether the About tab is shown on the profile |
+| `show_contact_detail` | `number` | No | Whether the Contact Details tab is shown on the profile |
+| `show_listing_details` | `number` | No | Whether the Listing Details tab is shown on the profile |
+| `show_breadcrumbs` | `number` | No | Whether breadcrumb navigation is shown on member pages |
+| `about_order` | `number` | No | Display order of the About section on the profile |
+| `contact_details_order` | `number` | No | Display order of the Contact Details section |
+| `listing_details_order` | `number` | No | Display order of the Listing Details section |
+| `location_map_order` | `number` | No | Display order of the location map section |
+| `user_quote_order` | `number` | No | Display order of the member quote section |
+| `list_services_areas_order` | `number` | No | Display order of the services and service-areas section |
+| `membership_restriction` | `number` | No | Which profile pages are restricted for this plan |
+| `data_settings_limit` | `string` | No | Maximum number of posts a member on this plan may create, per post type |
+| `data_settings_photo_limit` | `string` | No | Maximum number of photos per post, per post type, as configured on the Membership Plan edit screen. Only post types built on the Multi-Photo Post template appear here, because they are the only ones that accept multiple photos. The limit is applied by the Photo Albums Limit add-on when a member uploads to an album, so on a site without that add-on the stored value has no effect. This setting is unrelated to the older photo_limit column. |
+| `data_post_limitted` | `string` | No | Whether the post limit is enforced for that post type. The doubled "t" is in the stored key name. |
+| `data_price_limit` | `string` | No | Price charged to a member on this plan to create a post of that type |
+| `data_favorite_read` | `string` | No | Comma-separated list of post type IDs a member on this plan may add to favourites |
+| `quarterly_amount` | `number` | No | Quarterly billing price |
+| `semiyearly_amount` | `number` | No | Six-monthly billing price |
+| `biennially_amount` | `number` | No | Two-yearly billing price |
+| `triennially_amount` | `number` | No | Three-yearly billing price |
+| `hide_monthly_amount` | `number` | No | Whether the monthly price is hidden at checkout |
+| `hide_quarterly_amount` | `number` | No | Whether the quarterly price is hidden at checkout |
+| `hide_semiyearly_amount` | `number` | No | Whether the six-monthly price is hidden at checkout |
+| `hide_yearly_amount` | `number` | No | Whether the yearly price is hidden at checkout |
+| `hide_biennially_amount` | `number` | No | Whether the two-yearly price is hidden at checkout |
+| `hide_triennially_amount` | `number` | No | Whether the three-yearly price is hidden at checkout |
+| `hide_initial_amount` | `number` | No | Whether the one-time setup fee is hidden at checkout |
+| `custom_checkout_url` | `string` | No | Custom checkout destination for this plan |
+| `auto_activate` | `string` | No | Member status immediately after signup. Observed values: active , hold_req_admin , inactive . |
+| `status_after_upgrade` | `string` | No | Member status after upgrading to this plan. Observed values: keep , hold_req_admin . |
+| `disallow_signups` | `number` | No | Whether new signups to this plan are blocked |
+| `signup_redirect` | `string` | No | URL path a member lands on after signing up (EG /account/home ) |
+| `signup_form` | `string` | No | Form slug used for the signup flow on this plan (EG signup_free ) |
+| `signup_email_admin` | `number` | No | Whether the site admin is emailed on signup |
+| `upgrade_email_admin` | `number` | No | Whether the site admin is emailed on upgrade |
+| `show_order_summary_signup` | `number` | No | Whether the order summary is shown during signup |
+| `show_order_summary_upgrade` | `number` | No | Whether the order summary is shown during upgrade |
+| `show_promo_code_signup` | `string` | No | Promo code field placement during signup (EG left ) |
+| `show_promo_code_upgrade` | `string` | No | Promo code field placement during upgrade |
+| `enable_free_trial` | `number` | No | Whether a free trial is offered on this plan |
+| `enable_free_trial_options` | `string` | No | Free trial variant (EG free_trial_option_no_cc for no card required) |
+| `enable_free_trial_period` | `number` | No | Free trial length in days |
+| `claim_link_join_page` | `string` | No | Destination of the claim-listing join link (EG /join ) |
+| `listing_type` | `string` | No | Listing classification for this plan (EG Individual ) |
+| `show_fb_login_btn` | `number` | No | Whether the Facebook login button is shown |
+| `show_google_login_btn` | `number` | No | Whether the Google login button is shown |
+| `conversion_tracking_code` | `string` | No | Widget name holding conversion tracking markup fired on signup |
+| `promote_feature_verify` | `number` | No | Whether the verification feature is promoted to members on this plan |
+| `show_dashboard_steps` | `number` | No | Whether the getting-started steps are shown on the member dashboard |
+| `show_dashboard_progress_bar` | `number` | No | Whether the profile completion progress bar is shown |
+| `show_dashboard_manage_listing` | `number` | No | Whether the Manage Listing panel is shown |
+| `show_dashboard_account_details` | `number` | No | Whether the Account Details panel is shown |
+| `show_dashboard_qr_code` | `number` | No | Whether the profile QR code is shown |
+| `show_dashboard_member_badge` | `number` | No | Whether the member badge is shown |
+| `show_dashboard_transaction_history` | `number` | No | Whether transaction history is shown |
+| `show_add_content` | `number` | No | Whether the Add Content control is shown |
+| `show_business_toolkit` | `number` | No | Whether the business toolkit is shown |
+| `show_subaccounts_tab` | `number` | No | Whether the sub-accounts tab is shown |
+| `hide_parent_accounts` | `number` | No | Whether parent accounts are hidden from sub-account holders |
+| `delete_sub_accounts` | `number` | No | Whether members may delete their own sub-accounts |
+| `hide_billing_links` | `number` | No | Whether billing links are hidden from the dashboard |
+| `hide_notifications` | `number` | No | Whether dashboard notifications are hidden |
+| `display_ads_dashboard` | `number` | No | Whether ads are displayed on the member dashboard |
+| `user_dashboard_header_widget` | `string` | No | Widget rendered at the top of the member dashboard |
+| `user_dashboard_footer_widget` | `string` | No | Widget rendered at the bottom of the member dashboard |
+| `membership_dashboard_header_content` | `string` | No | Raw HTML rendered in the dashboard header for this plan |
+| `reviews_enabled` | `number` | No | Whether members on this plan can receive reviews |
+| `accept_delete_reviews` | `number` | No | Whether members may accept or delete reviews on their profile |
+| `admin_accept_delete_reviews` | `number` | No | Whether review accept/delete is restricted to the site admin |
+| `hide_reviews_rating_options` | `number` | No | Whether the detailed rating options are hidden on the review form |
+| `reply_visitor_review` | `number` | No | Whether members may reply to visitor reviews |
+| `allow_review_images` | `number` | No | Whether images may be attached to reviews |
+| `enable_direct_messages` | `number` | No | Whether direct messaging is enabled for this plan |
+| `enable_sending_chat_messages` | `number` | No | Whether members may send chat messages |
+| `enable_receiving_chat_messages` | `number` | No | Whether members may receive chat messages |
+| `chat_perms_migrated` | `number` | No | Internal marker recording that chat permissions were migrated to the two fields above |
+| `enable_click_Call` | `number` | No | Whether click-to-call is enabled. Note the capital C in the stored key name. |
+| `enable_post_feed` | `number` | No | Whether the post feed is enabled for this plan |
+| `fav_button` | `number` | No | Whether the favourite button is shown on profiles |
+| `enable_credits` | `number` | No | Whether the credits system is enabled for this plan |
+| `enable_credits_signup` | `number` | No | Credits granted on signup |
+| `enable_credits_upgrade` | `number` | No | Credits granted on upgrade |
+| `enable_credits_referrals` | `number` | No | Whether referral credits are enabled |
+| `enable_credits_referrals_amount` | `number` | No | Credits granted per successful referral |
+| `referral_credits` | `number` | No | Referral credit balance setting for this plan |
+| `enable_chatgpt` | `number` | No | AI writing assistant availability for members on this plan |
+| `free_stock_images` | `number` | No | Whether free stock image search is available |
+| `stock_libraries` | `string` | No | Comma-separated stock image libraries enabled (EG pexel,pixabay,giphy,unsplash, ). A trailing comma is normal. |
+| `__clear_fields` | `string` | No | Comma-separated base fields to clear. |
+| `subscription_id` | `number` | Yes | Unique plan ID (primary key, read-only) |
+| `show_profile_photo` | `number` | No | Whether members on this plan may upload a profile photo. This is the flag the platform actually enforces on upload, and it supersedes the legacy profile_photo column. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null,
+  message?: {
+  }[] | {
+  } | string | number | null,
+  total?: number | null,
+  current_page?: number | null,
+  total_pages?: number | null,
+  next_page?: string | null,
+  prev_page?: string | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

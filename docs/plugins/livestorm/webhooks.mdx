@@ -1,0 +1,697 @@
+---
+title: "Livestorm webhooks"
+sidebarTitle: "Webhooks"
+description: "Livestorm incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+---
+
+The Livestorm plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/livestorm/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `events`
+  - `eventCreated` (`events.eventCreated`)
+  - `eventPublished` (`events.eventPublished`)
+  - `jobEnded` (`events.jobEnded`)
+  - `personAttended` (`events.personAttended`)
+  - `personNotAttended` (`events.personNotAttended`)
+  - `personRegistered` (`events.personRegistered`)
+  - `personWatchedReplay` (`events.personWatchedReplay`)
+  - `sessionCreated` (`events.sessionCreated`)
+  - `sessionEnded` (`events.sessionEnded`)
+  - `sessionStarted` (`events.sessionStarted`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // A refusal (bad signature) carries no status and answers 400; a handler
+    // that threw comes back with 500, so the sender retries it.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Events
+
+### Event Created
+
+`events.eventCreated`
+
+Livestorm sends event.created when the subscribed activity occurs.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `included` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  type: string,
+  attributes: {
+  },
+  meta: {
+    webhook: {
+      id: string,
+      event: event.created,
+      organization_id: string
+    }
+  }
+}
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+livestorm({
+    webhookHooks: {
+        events: {
+            eventCreated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Event Published
+
+`events.eventPublished`
+
+Livestorm sends event.published when the subscribed activity occurs.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `included` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  type: string,
+  attributes: {
+  },
+  meta: {
+    webhook: {
+      id: string,
+      event: event.published,
+      organization_id: string
+    }
+  }
+}
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+livestorm({
+    webhookHooks: {
+        events: {
+            eventPublished: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Job Ended
+
+`events.jobEnded`
+
+Livestorm sends job.ended when the subscribed activity occurs.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `included` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  type: string,
+  attributes: {
+  },
+  meta: {
+    webhook: {
+      id: string,
+      event: job.ended,
+      organization_id: string
+    }
+  }
+}
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+livestorm({
+    webhookHooks: {
+        events: {
+            jobEnded: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Person Attended
+
+`events.personAttended`
+
+Livestorm sends people.attended when the subscribed activity occurs.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `included` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  type: string,
+  attributes: {
+  },
+  meta: {
+    webhook: {
+      id: string,
+      event: people.attended,
+      organization_id: string
+    }
+  }
+}
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+livestorm({
+    webhookHooks: {
+        events: {
+            personAttended: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Person Not Attended
+
+`events.personNotAttended`
+
+Livestorm sends people.not_attended when the subscribed activity occurs.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `included` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  type: string,
+  attributes: {
+  },
+  meta: {
+    webhook: {
+      id: string,
+      event: people.not_attended,
+      organization_id: string
+    }
+  }
+}
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+livestorm({
+    webhookHooks: {
+        events: {
+            personNotAttended: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Person Registered
+
+`events.personRegistered`
+
+Livestorm sends people.registered when the subscribed activity occurs.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `included` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  type: string,
+  attributes: {
+  },
+  meta: {
+    webhook: {
+      id: string,
+      event: people.registered,
+      organization_id: string
+    }
+  }
+}
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+livestorm({
+    webhookHooks: {
+        events: {
+            personRegistered: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Person Watched Replay
+
+`events.personWatchedReplay`
+
+Livestorm sends people.watched_replay when the subscribed activity occurs.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `included` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  type: string,
+  attributes: {
+  },
+  meta: {
+    webhook: {
+      id: string,
+      event: people.watched_replay,
+      organization_id: string
+    }
+  }
+}
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+livestorm({
+    webhookHooks: {
+        events: {
+            personWatchedReplay: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Session Created
+
+`events.sessionCreated`
+
+Livestorm sends session.created when the subscribed activity occurs.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `included` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  type: string,
+  attributes: {
+  },
+  meta: {
+    webhook: {
+      id: string,
+      event: session.created,
+      organization_id: string
+    }
+  }
+}
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+livestorm({
+    webhookHooks: {
+        events: {
+            sessionCreated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Session Ended
+
+`events.sessionEnded`
+
+Livestorm sends session.ended when the subscribed activity occurs.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `included` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  type: string,
+  attributes: {
+  },
+  meta: {
+    webhook: {
+      id: string,
+      event: session.ended,
+      organization_id: string
+    }
+  }
+}
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+livestorm({
+    webhookHooks: {
+        events: {
+            sessionEnded: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Session Started
+
+`events.sessionStarted`
+
+Livestorm sends session.started when the subscribed activity occurs.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `included` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  type: string,
+  attributes: {
+  },
+  meta: {
+    webhook: {
+      id: string,
+      event: session.started,
+      organization_id: string
+    }
+  }
+}
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+livestorm({
+    webhookHooks: {
+        events: {
+            sessionStarted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---

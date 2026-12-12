@@ -1,0 +1,180 @@
+---
+title: "Channel3 API: Price Tracking"
+sidebarTitle: "Price Tracking"
+description: "Channel3 API reference for Price Tracking: 4 `channel3.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Channel3 API reference](/plugins/channel3/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## listHistory
+
+`priceTracking.listHistory`
+
+Get price history for a canonical product.
+
+**Risk:** `read`
+
+```ts
+await corsair.channel3.api.priceTracking.listHistory({ canonical_product_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `canonical_product_id` | `string` | Yes | — |
+| `days` | `number` | No | Number of days of history to fetch (default 90, max 90) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `canonical_product_id` | `string \| null` | No | — |
+| `product_title` | `string \| null \| null` | No | — |
+| `history` | `object[] \| null` | No | — |
+| `statistics` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="history full type">
+
+```text
+{
+  timestamp?: string | null,
+  price?: number | null,
+  currency?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="statistics full type">
+
+```text
+{
+  mean?: number | null,
+  std_dev?: number | null,
+  min_price?: number | null,
+  max_price?: number | null,
+  current_price?: number | null,
+  current_status?: string | null,
+  currency?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSubscriptions
+
+`priceTracking.listSubscriptions`
+
+List your active price tracking subscriptions.
+
+**Risk:** `read`
+
+```ts
+await corsair.channel3.api.priceTracking.listSubscriptions({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string \| null` | No | Pagination cursor |
+| `limit` | `number` | No | Max results (1-100) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `next_cursor` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  canonical_product_id?: string | null,
+  subscription_status?: string | null,
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## start
+
+`priceTracking.start`
+
+Start tracking prices for a canonical product.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.channel3.api.priceTracking.start({ canonical_product_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `canonical_product_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `canonical_product_id` | `string \| null` | No | — |
+| `subscription_status` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+
+
+
+---
+
+## stop
+
+`priceTracking.stop`
+
+Stop tracking prices for a canonical product.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.channel3.api.priceTracking.stop({ canonical_product_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `canonical_product_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `canonical_product_id` | `string \| null` | No | — |
+| `subscription_status` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+
+
+
+---

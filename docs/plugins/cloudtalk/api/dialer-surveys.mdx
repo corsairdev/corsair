@@ -1,0 +1,386 @@
+---
+title: "CloudTalk API: Dialer Surveys"
+sidebarTitle: "Dialer Surveys"
+description: "CloudTalk API reference for Dialer Surveys: 5 `cloudtalk.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [CloudTalk API reference](/plugins/cloudtalk/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createASurvey
+
+`dialerSurveys.createASurvey`
+
+Create a survey.
+
+**Risk:** `write`
+
+```ts
+await corsair.cloudtalk.api.dialerSurveys.createASurvey({
+	body: {
+		name: 'Post-call qualification',
+		questions: [{
+			label: 'Was the customer interested?',
+			type: 'radio',
+			is_required: true,
+			display_order: 0,
+			options: [{ label: 'Yes', display_order: 0 }, { label: 'No', display_order: 1 }],
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  questions?: {
+    label: string,
+    type: text | textarea | radio | checkbox | select,
+    is_required?: boolean,
+    display_order?: number,
+    options?: {
+      label: string,
+      display_order?: number
+    }[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  is_archived?: boolean | null,
+  questions?: {
+    id?: string | null,
+    label?: string | null,
+    type?: string | null,
+    is_required?: boolean | null,
+    display_order?: number | null,
+    options?: {
+      id?: any | null,
+      label?: any | null,
+      display_order?: any | null
+    }[] | null
+  }[] | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getASurvey
+
+`dialerSurveys.getASurvey`
+
+Get a survey.
+
+**Risk:** `read`
+
+```ts
+await corsair.cloudtalk.api.dialerSurveys.getASurvey({ surveyId: 'Example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `surveyId` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  is_archived?: boolean | null,
+  questions?: {
+    id?: string | null,
+    label?: string | null,
+    type?: string | null,
+    is_required?: boolean | null,
+    display_order?: number | null,
+    options?: {
+      id?: any | null,
+      label?: any | null,
+      display_order?: any | null
+    }[] | null
+  }[] | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listSurveys
+
+`dialerSurveys.listSurveys`
+
+List surveys.
+
+**Risk:** `read`
+
+```ts
+await corsair.cloudtalk.api.dialerSurveys.listSurveys({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `include_archived` | `boolean` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    name?: string | null,
+    is_archived?: boolean | null,
+    question_count?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  }[] | null,
+  meta?: {
+    nextCursor?: string | null | null
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## renameOrArchiveASurvey
+
+`dialerSurveys.renameOrArchiveASurvey`
+
+Rename or archive a survey.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cloudtalk.api.dialerSurveys.renameOrArchiveASurvey({
+	surveyId: 'Example',
+	body: { is_archived: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `surveyId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  is_archived?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  is_archived?: boolean | null,
+  questions?: {
+    id?: string | null,
+    label?: string | null,
+    type?: string | null,
+    is_required?: boolean | null,
+    display_order?: number | null,
+    options?: {
+      id?: any | null,
+      label?: any | null,
+      display_order?: any | null
+    }[] | null
+  }[] | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## replaceASurveysQuestions
+
+`dialerSurveys.replaceASurveysQuestions`
+
+Replace a survey's questions.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cloudtalk.api.dialerSurveys.replaceASurveysQuestions({
+	surveyId: 'Example',
+	body: {
+		questions: [{
+			label: 'Was the customer interested?',
+			type: 'radio',
+			is_required: true,
+			display_order: 0,
+			options: [{ label: 'Yes', display_order: 0 }, { label: 'No', display_order: 1 }],
+		}, {
+			label: 'Notes',
+			type: 'textarea',
+			is_required: false,
+			display_order: 1,
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `surveyId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  questions: {
+    label: string,
+    type: text | textarea | radio | checkbox | select,
+    is_required?: boolean,
+    display_order?: number,
+    options?: {
+      label: string,
+      display_order?: number
+    }[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  is_archived?: boolean | null,
+  questions?: {
+    id?: string | null,
+    label?: string | null,
+    type?: string | null,
+    is_required?: boolean | null,
+    display_order?: number | null,
+    options?: {
+      id?: any | null,
+      label?: any | null,
+      display_order?: any | null
+    }[] | null
+  }[] | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

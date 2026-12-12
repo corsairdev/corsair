@@ -1,0 +1,5903 @@
+{
+  "source": "https://api.trychannel3.com/openapi.json",
+  "fetched": "2026-12-12",
+  "operations": [
+    {
+      "id": "brands.get",
+      "method": "GET",
+      "path": "/v1/brands/{brand_id}",
+      "tag": "v1",
+      "summary": "Brand Detail",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "brand_id": {
+            "type": "string",
+            "x-corsair-in": "path"
+          },
+          "country": {
+            "anyOf": [
+              {
+                "$ref": "CountryCode"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "ISO 3166-1 alpha-2 country code that `best_commission_rate` is scoped to. Defaults to 'US' when unset.",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["brand_id"]
+      },
+      "output": {
+        "$ref": "Brand"
+      }
+    },
+    {
+      "id": "brands.list",
+      "method": "GET",
+      "path": "/v1/brands",
+      "tag": "v1",
+      "summary": "List Brands",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "maximum": 100,
+            "minimum": 1,
+            "description": "Max items per page (1-100).",
+            "default": 20,
+            "x-corsair-in": "query"
+          },
+          "cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Pagination cursor returned by a prior call. Omit for the first page.",
+            "x-corsair-in": "query"
+          },
+          "category_ids": {
+            "anyOf": [
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "If provided, only brands selling in these categories will be returned. Accepts category slugs. Categories that do not exist, or that are not available for search, are rejected with a 422.",
+            "x-corsair-in": "query"
+          },
+          "country": {
+            "anyOf": [
+              {
+                "$ref": "CountryCode"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "ISO 3166-1 alpha-2 country code that `best_commission_rate` is scoped to. Defaults to 'US' when unset.",
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "$ref": "PaginatedListBrandsResponse"
+      }
+    },
+    {
+      "id": "brands.search",
+      "method": "GET",
+      "path": "/v1/brands/search",
+      "tag": "v1",
+      "summary": "Search Brands",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "Free-text query (e.g. 'Nike', 'lululemon').",
+            "x-corsair-in": "query"
+          },
+          "limit": {
+            "type": "integer",
+            "maximum": 20,
+            "minimum": 1,
+            "description": "Maximum number of brands to return.",
+            "default": 5,
+            "x-corsair-in": "query"
+          },
+          "category_ids": {
+            "anyOf": [
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "If provided, only brands selling in these categories will be matched. Accepts category slugs. Categories that do not exist, or that are not available for search, are rejected with a 422.",
+            "x-corsair-in": "query"
+          },
+          "country": {
+            "anyOf": [
+              {
+                "$ref": "CountryCode"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "ISO 3166-1 alpha-2 country code that `best_commission_rate` is scoped to. Defaults to 'US' when unset.",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["query"]
+      },
+      "output": {
+        "$ref": "SearchBrandsResponse"
+      }
+    },
+    {
+      "id": "categories.get",
+      "method": "GET",
+      "path": "/v1/categories/{slug}",
+      "tag": "v1",
+      "summary": "Category Detail",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["slug"]
+      },
+      "output": {
+        "$ref": "Category"
+      }
+    },
+    {
+      "id": "categories.list",
+      "method": "GET",
+      "path": "/v1/categories",
+      "tag": "v1",
+      "summary": "List Categories",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "roots_only": {
+            "type": "boolean",
+            "description": "If true, return only top-level (root) categories.",
+            "default": false,
+            "x-corsair-in": "query"
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "1-indexed page number.",
+            "default": 1,
+            "x-corsair-in": "query"
+          },
+          "page_size": {
+            "type": "integer",
+            "maximum": 100,
+            "minimum": 1,
+            "description": "Items per page.",
+            "default": 20,
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "$ref": "PaginatedListCategoriesResponse"
+      }
+    },
+    {
+      "id": "categories.search",
+      "method": "GET",
+      "path": "/v1/categories/search",
+      "tag": "v1",
+      "summary": "Search Categories",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "Free-text query (e.g. 'sofas', 'yoga mats').",
+            "x-corsair-in": "query"
+          },
+          "limit": {
+            "type": "integer",
+            "maximum": 20,
+            "minimum": 1,
+            "description": "Maximum number of categories to return.",
+            "default": 5,
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["query"]
+      },
+      "output": {
+        "$ref": "SearchCategoriesResponse"
+      }
+    },
+    {
+      "id": "collections.create",
+      "method": "POST",
+      "path": "/v1/collections",
+      "tag": "collections",
+      "summary": "Create Collection",
+      "request": "json",
+      "response": "json",
+      "singleAttempt": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Display name. Defaults to 'Collection {n}' for this account or user."
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 1000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Optional vendor-facing notes for this collection."
+          },
+          "user_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Optional partner user id. Scopes the collection to one end user and serves as the default x-user-id on collection-scoped search, browse, and conversation requests when the caller omits that header."
+          },
+          "clauses": {
+            "items": {
+              "$ref": "CollectionClauseInput"
+            },
+            "type": "array",
+            "description": "OR across clauses. Within a clause, brand_ids, website_ids, and category_ids are ORed inside each list and ANDed across lists. Exclusions narrow that clause only and do not apply across the OR. Empty is allowed so a collection can be created before any items are added."
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {
+        "$ref": "CollectionResponse"
+      }
+    },
+    {
+      "id": "collections.delete",
+      "method": "DELETE",
+      "path": "/v1/collections/{collection_id}",
+      "tag": "collections",
+      "summary": "Delete Collection",
+      "request": "none",
+      "response": "json",
+      "singleAttempt": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "collection_id": {
+            "type": "string",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["collection_id"]
+      },
+      "output": {}
+    },
+    {
+      "id": "collections.get",
+      "method": "GET",
+      "path": "/v1/collections/{collection_id}",
+      "tag": "collections",
+      "summary": "Get Collection",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "collection_id": {
+            "type": "string",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["collection_id"]
+      },
+      "output": {
+        "$ref": "CollectionResponse"
+      }
+    },
+    {
+      "id": "collections.list",
+      "method": "GET",
+      "path": "/v1/collections",
+      "tag": "collections",
+      "summary": "List Collections",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "user_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Optional partner user id. When provided, returns only that user's collections. When omitted, returns all collections for this API key.",
+            "x-corsair-in": "query"
+          },
+          "page_token": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Opaque token from a previous list response.",
+            "x-corsair-in": "query"
+          },
+          "limit": {
+            "type": "integer",
+            "maximum": 100,
+            "minimum": 1,
+            "default": 50,
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "$ref": "PaginatedCollectionsResponse"
+      }
+    },
+    {
+      "id": "collections.update",
+      "method": "PATCH",
+      "path": "/v1/collections/{collection_id}",
+      "tag": "collections",
+      "summary": "Patch Collection",
+      "request": "json",
+      "response": "json",
+      "singleAttempt": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "collection_id": {
+            "type": "string",
+            "x-corsair-in": "path"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 1000
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "add_clauses": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "CollectionClauseInput"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "replace_clauses": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "CollectionClause"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Replace existing clauses in place by clause_id. Position in the clauses list is unchanged."
+          },
+          "remove_clause_ids": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "required": ["collection_id"]
+      },
+      "output": {
+        "$ref": "CollectionResponse"
+      }
+    },
+    {
+      "id": "conversations.createTurn",
+      "method": "POST",
+      "path": "/v1/conversations",
+      "tag": "v1",
+      "summary": "Create Turn",
+      "request": "json",
+      "response": "json",
+      "timeoutMs": 120000,
+      "singleAttempt": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "userId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Optional user identifier to attribute clicks and sales to a user in your system. Channel3 appends it to buy URLs in the response.",
+            "x-corsair-in": "header",
+            "x-corsair-header": "x-user-id",
+            "x-corsair-name": "x-user-id"
+          },
+          "message": {
+            "$ref": "UserMessage"
+          },
+          "conversation_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Existing thread to continue. When omitted, a new thread is created and its id returned."
+          },
+          "filters": {
+            "anyOf": [
+              {
+                "$ref": "SearchFilters"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Pinned catalog filters applied to every product search in this turn."
+          },
+          "config": {
+            "$ref": "SearchConfig",
+            "description": "Optional search configuration."
+          },
+          "context": {
+            "anyOf": [
+              {
+                "$ref": "ConversationContext"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "stream": {
+            "type": "boolean",
+            "const": false,
+            "default": false,
+            "description": "Receive the complete turn as a buffered JSON response."
+          }
+        },
+        "required": ["message"]
+      },
+      "output": {
+        "$ref": "TurnResult"
+      }
+    },
+    {
+      "id": "conversations.get",
+      "method": "GET",
+      "path": "/v1/conversations/{conversation_id}",
+      "tag": "v1",
+      "summary": "Get Conversation",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "conversation_id": {
+            "type": "string",
+            "x-corsair-in": "path"
+          },
+          "limit": {
+            "type": "integer",
+            "maximum": 200,
+            "minimum": 1,
+            "default": 50,
+            "x-corsair-in": "query"
+          },
+          "cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["conversation_id"]
+      },
+      "output": {
+        "$ref": "ConversationDetail"
+      }
+    },
+    {
+      "id": "conversations.revokeClientToken",
+      "method": "POST",
+      "path": "/v1/conversations/client_tokens/revoke",
+      "tag": "v1",
+      "summary": "Revoke Client Token",
+      "request": "json",
+      "response": "empty",
+      "singleAttempt": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string"
+          }
+        },
+        "required": ["token"]
+      }
+    },
+    {
+      "id": "health.get",
+      "method": "GET",
+      "path": "/v0/health",
+      "tag": "channel3-api",
+      "summary": "Health Check",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "id": "priceTracking.listHistory",
+      "method": "GET",
+      "path": "/v0/price-tracking/history/{canonical_product_id}",
+      "tag": "price-tracking",
+      "summary": "Get Price History",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "canonical_product_id": {
+            "type": "string",
+            "x-corsair-in": "path"
+          },
+          "days": {
+            "type": "integer",
+            "maximum": 90,
+            "minimum": 1,
+            "description": "Number of days of history to fetch (default 90, max 90)",
+            "default": 90,
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["canonical_product_id"]
+      },
+      "output": {
+        "$ref": "PriceHistoryResponse"
+      }
+    },
+    {
+      "id": "priceTracking.listSubscriptions",
+      "method": "GET",
+      "path": "/v0/price-tracking/subscriptions",
+      "tag": "price-tracking",
+      "summary": "List Subscriptions",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Pagination cursor",
+            "x-corsair-in": "query"
+          },
+          "limit": {
+            "type": "integer",
+            "maximum": 100,
+            "minimum": 1,
+            "description": "Max results (1-100)",
+            "default": 20,
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "$ref": "PaginatedSubscriptionsResponse"
+      }
+    },
+    {
+      "id": "priceTracking.start",
+      "method": "POST",
+      "path": "/v0/price-tracking/start",
+      "tag": "price-tracking",
+      "summary": "Start Tracking",
+      "request": "json",
+      "response": "json",
+      "singleAttempt": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "canonical_product_id": {
+            "type": "string"
+          }
+        },
+        "required": ["canonical_product_id"]
+      },
+      "output": {
+        "$ref": "SubscriptionResponse"
+      }
+    },
+    {
+      "id": "priceTracking.stop",
+      "method": "POST",
+      "path": "/v0/price-tracking/stop",
+      "tag": "price-tracking",
+      "summary": "Stop Tracking",
+      "request": "json",
+      "response": "json",
+      "singleAttempt": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "canonical_product_id": {
+            "type": "string"
+          }
+        },
+        "required": ["canonical_product_id"]
+      },
+      "output": {
+        "$ref": "SubscriptionResponse"
+      }
+    },
+    {
+      "id": "products.browse",
+      "method": "POST",
+      "path": "/v1/browse",
+      "tag": "v1",
+      "summary": "Browse",
+      "request": "json",
+      "response": "json",
+      "singleAttempt": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "userId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Optional user identifier to attribute clicks and sales to a user in your system. Channel3 appends it to buy URLs in the response.",
+            "x-corsair-in": "header",
+            "x-corsair-header": "x-user-id",
+            "x-corsair-name": "x-user-id"
+          },
+          "conversationIdHeader": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Strongly recommended. Identifies the shopper conversation this request belongs to. Send the same value on each catalog call in that conversation so analytics can group them. 1-64 characters: letters, numbers, underscores, and hyphens.",
+            "x-corsair-in": "header",
+            "x-corsair-header": "x-conversation-id",
+            "x-corsair-name": "x-conversation-id"
+          },
+          "filters": {
+            "$ref": "SearchFilters",
+            "description": "Filters to browse by. At least one of `brand_ids`, `category_ids`, or `website_ids` must be provided, unless `config.collection_id` is set."
+          },
+          "limit": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1.0,
+                "maximum": 30
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Optional limit on the number of results. Default is 20, max is 30.",
+            "default": 20
+          },
+          "page_token": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Opaque token from a previous browse response to fetch the next page. Browsing is limited to 5 pages; `next_page_token` is null on the final page."
+          },
+          "config": {
+            "$ref": "BaseConfig",
+            "description": "Optional configuration."
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {
+        "$ref": "SearchResponse"
+      }
+    },
+    {
+      "id": "products.createSticker",
+      "method": "POST",
+      "path": "/experimental/sticker",
+      "tag": "v1",
+      "summary": "Get a product sticker",
+      "request": "json",
+      "response": "json",
+      "timeoutMs": 120000,
+      "singleAttempt": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Product page URL of a product already in the Channel3 catalog."
+          },
+          "product_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Channel3 product ID."
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {
+        "$ref": "StickerResponse"
+      }
+    },
+    {
+      "id": "products.findCommission",
+      "method": "POST",
+      "path": "/v1/monetize",
+      "tag": "v1",
+      "summary": "Monetize URL",
+      "request": "json",
+      "response": "json",
+      "singleAttempt": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "userId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Optional user identifier to attribute clicks and sales to a user in your system. Channel3 appends it to buy URLs in the response.",
+            "x-corsair-in": "header",
+            "x-corsair-header": "x-user-id",
+            "x-corsair-name": "x-user-id"
+          },
+          "url": {
+            "type": "string",
+            "description": "The URL of the product to monetize"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["url"]
+      },
+      "output": {
+        "$ref": "MonetizeResponse"
+      }
+    },
+    {
+      "id": "products.findInImage",
+      "method": "POST",
+      "path": "/experimental/find-products-in-image",
+      "tag": "v1",
+      "summary": "Find products in an image",
+      "request": "json",
+      "response": "json",
+      "timeoutMs": 120000,
+      "singleAttempt": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "userId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Optional user identifier to attribute clicks and sales to a user in your system. Channel3 appends it to buy URLs in the response.",
+            "x-corsair-in": "header",
+            "x-corsair-header": "x-user-id",
+            "x-corsair-name": "x-user-id"
+          },
+          "image_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Publicly accessible URL of the image."
+          },
+          "base64_image": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Base64 encoded image bytes (no data URI prefix)."
+          },
+          "limit": {
+            "type": "integer",
+            "maximum": 30.0,
+            "minimum": 1.0,
+            "description": "Max catalog matches per detected thing.",
+            "default": 10
+          },
+          "filters": {
+            "$ref": "SearchFilters",
+            "description": "Applied identically to every per-thing catalog search."
+          },
+          "config": {
+            "$ref": "BaseConfig",
+            "description": "Locale and optional collection scope."
+          },
+          "max_things": {
+            "type": "integer",
+            "maximum": 6.0,
+            "minimum": 1.0,
+            "description": "Cap on named objects to detect and search.",
+            "default": 6
+          },
+          "return_masks": {
+            "type": "boolean",
+            "description": "Include each thing's segmentation mask in `masks`. `masks` is null when the detector produced no mask for a thing.",
+            "default": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {
+        "$ref": "FindProductsInImageResponse"
+      }
+    },
+    {
+      "id": "products.findSimilar",
+      "method": "POST",
+      "path": "/v1/similar",
+      "tag": "v1",
+      "summary": "Similar Products",
+      "request": "json",
+      "response": "json",
+      "singleAttempt": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "userId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Optional user identifier to attribute clicks and sales to a user in your system. Channel3 appends it to buy URLs in the response.",
+            "x-corsair-in": "header",
+            "x-corsair-header": "x-user-id",
+            "x-corsair-name": "x-user-id"
+          },
+          "conversationIdHeader": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Strongly recommended. Identifies the shopper conversation this request belongs to. Send the same value on each catalog call in that conversation so analytics can group them. 1-64 characters: letters, numbers, underscores, and hyphens.",
+            "x-corsair-in": "header",
+            "x-corsair-header": "x-conversation-id",
+            "x-corsair-name": "x-conversation-id"
+          },
+          "product_id": {
+            "type": "string",
+            "description": "Canonical product ID to find similar products for."
+          },
+          "limit": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1.0,
+                "maximum": 30
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Optional limit on the number of results. Default is 20, max is 30.",
+            "default": 20
+          },
+          "filters": {
+            "$ref": "SearchFilters",
+            "description": "Optional filters. Search will only consider products that match all of the filters."
+          },
+          "config": {
+            "$ref": "BaseConfig",
+            "description": "Optional configuration."
+          },
+          "page_token": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Opaque token from a previous similar response to fetch the next page of results."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["product_id"]
+      },
+      "output": {
+        "$ref": "SearchResponse"
+      }
+    },
+    {
+      "id": "products.get",
+      "method": "GET",
+      "path": "/v1/products/{product_id}",
+      "tag": "v1",
+      "summary": "Product Detail",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "product_id": {
+            "type": "string",
+            "x-corsair-in": "path"
+          },
+          "website_ids": {
+            "anyOf": [
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Optional list of website IDs to constrain the buy URL to, relevant if multiple merchants exist. Accepts website IDs or domains (e.g. \"nike.com\").",
+            "x-corsair-in": "query"
+          },
+          "language": {
+            "anyOf": [
+              {
+                "$ref": "LanguageCode"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "ISO 639-1 language code. Matches any language when unset; defaults to 'en' only when country and currency are also unset.",
+            "x-corsair-in": "query"
+          },
+          "country": {
+            "anyOf": [
+              {
+                "$ref": "CountryCode"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "ISO 3166-1 alpha-2 country code. When unset with `currency` also unset, inferred from `language` (e.g. fr -> FR), defaulting to 'US'; matches any country when `currency` is set.",
+            "x-corsair-in": "query"
+          },
+          "currency": {
+            "anyOf": [
+              {
+                "$ref": "CurrencyCode"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "ISO 4217 currency code. When unset, inferred from `country` (e.g. GB -> GBP); falls back to 'USD' only when all three locale fields are unset.",
+            "x-corsair-in": "query"
+          },
+          "length_unit": {
+            "anyOf": [
+              {
+                "$ref": "LengthUnit"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Preferred unit for length dimensions (length/width/height). When unset, dimensions are returned in the unit the merchant stated.",
+            "x-corsair-in": "query"
+          },
+          "weight_unit": {
+            "anyOf": [
+              {
+                "$ref": "WeightUnit"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Preferred unit for weight dimensions. When unset, weight is returned in the unit the merchant stated.",
+            "x-corsair-in": "query"
+          },
+          "userId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Optional user identifier to attribute clicks and sales to a user in your system. Channel3 appends it to buy URLs in the response.",
+            "x-corsair-in": "header",
+            "x-corsair-header": "x-user-id",
+            "x-corsair-name": "x-user-id"
+          },
+          "conversationIdHeader": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Strongly recommended. Identifies the shopper conversation this request belongs to. Send the same value on each catalog call in that conversation so analytics can group them. 1-64 characters: letters, numbers, underscores, and hyphens.",
+            "x-corsair-in": "header",
+            "x-corsair-header": "x-conversation-id",
+            "x-corsair-name": "x-conversation-id"
+          }
+        },
+        "required": ["product_id"]
+      },
+      "output": {
+        "$ref": "Product"
+      }
+    },
+    {
+      "id": "products.lookup",
+      "method": "POST",
+      "path": "/v1/lookup",
+      "tag": "v1",
+      "summary": "Lookup Product",
+      "request": "json",
+      "response": "json",
+      "singleAttempt": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "userId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Optional user identifier to attribute clicks and sales to a user in your system. Channel3 appends it to buy URLs in the response.",
+            "x-corsair-in": "header",
+            "x-corsair-header": "x-user-id",
+            "x-corsair-name": "x-user-id"
+          },
+          "url": {
+            "type": "string",
+            "description": "The URL of the product to look up"
+          },
+          "max_staleness_hours": {
+            "type": "integer",
+            "minimum": 1.0,
+            "description": "Maximum age (in hours) of cached product data before forcing a fresh lookup. Defaults to 3 hours.",
+            "default": 3
+          },
+          "realtime_fetch": {
+            "type": "boolean",
+            "description": "Fetch the product page live when the URL is not in the Channel3 catalog or its data is older than max_staleness_hours. When false, only catalog products are returned: stale data is returned as-is, and URLs not in the catalog return 404.",
+            "default": true
+          }
+        },
+        "additionalProperties": false,
+        "required": ["url"]
+      },
+      "output": {
+        "$ref": "LookupResponse"
+      }
+    },
+    {
+      "id": "products.search",
+      "method": "POST",
+      "path": "/v1/search",
+      "tag": "v1",
+      "summary": "Search",
+      "request": "json",
+      "response": "json",
+      "singleAttempt": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "userId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Optional user identifier to attribute clicks and sales to a user in your system. Channel3 appends it to buy URLs in the response.",
+            "x-corsair-in": "header",
+            "x-corsair-header": "x-user-id",
+            "x-corsair-name": "x-user-id"
+          },
+          "conversationIdHeader": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Strongly recommended. Identifies the shopper conversation this request belongs to. Send the same value on each catalog call in that conversation so analytics can group them. 1-64 characters: letters, numbers, underscores, and hyphens.",
+            "x-corsair-in": "header",
+            "x-corsair-header": "x-conversation-id",
+            "x-corsair-name": "x-conversation-id"
+          },
+          "query": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Search query. At least one of `query`, `image_url`, `base64_image`, or `page_token` must be provided."
+          },
+          "image_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Image URL. At least one of `query`, `image_url`, `base64_image`, or `page_token` must be provided."
+          },
+          "base64_image": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Base64 encoded image. At least one of `query`, `image_url`, `base64_image`, or `page_token` must be provided."
+          },
+          "limit": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1.0,
+                "maximum": 30
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Optional limit on the number of results. Default is 20, max is 30.",
+            "default": 20
+          },
+          "filters": {
+            "$ref": "SearchFilters",
+            "description": "Optional filters. Search will only consider products that match all of the filters."
+          },
+          "config": {
+            "$ref": "SearchConfig",
+            "description": "Optional configuration"
+          },
+          "page_token": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Opaque token from a previous search response to fetch the next page of results."
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {
+        "$ref": "SearchResponse"
+      }
+    },
+    {
+      "id": "products.searchByImage",
+      "method": "POST",
+      "path": "/v1/image-search",
+      "tag": "v1",
+      "summary": "Image Search",
+      "request": "json",
+      "response": "json",
+      "timeoutMs": 60000,
+      "singleAttempt": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "userId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Optional user identifier to attribute clicks and sales to a user in your system. Channel3 appends it to buy URLs in the response.",
+            "x-corsair-in": "header",
+            "x-corsair-header": "x-user-id",
+            "x-corsair-name": "x-user-id"
+          },
+          "conversationIdHeader": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Strongly recommended. Identifies the shopper conversation this request belongs to. Send the same value on each catalog call in that conversation so analytics can group them. 1-64 characters: letters, numbers, underscores, and hyphens.",
+            "x-corsair-in": "header",
+            "x-corsair-header": "x-conversation-id",
+            "x-corsair-name": "x-conversation-id"
+          },
+          "image_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Publicly accessible URL of the image to search with."
+          },
+          "base64_image": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Base64 encoded image bytes (no data URI prefix)."
+          },
+          "limit": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1.0,
+                "maximum": 30
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Optional limit on the number of results. Default is 20, max is 30.",
+            "default": 20
+          },
+          "filters": {
+            "$ref": "SearchFilters",
+            "description": "Optional filters. Search will only consider products that match all of the filters."
+          },
+          "config": {
+            "$ref": "BaseConfig",
+            "description": "Optional configuration."
+          },
+          "page_token": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Opaque token from a previous image-search response to fetch the next page of results."
+          },
+          "segment": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Image segmentation mode. None (default) disables segmentation. \"AUTO\" segments and crops the main product automatically. A custom string (e.g. \"shoe\", \"mug\") segments the specified object."
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {
+        "$ref": "SearchResponse"
+      }
+    },
+    {
+      "id": "reporting.getUsage",
+      "method": "GET",
+      "path": "/v1/reporting/usage",
+      "tag": "v1",
+      "summary": "Get API Usage",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "start_date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Inclusive start of the window (ISO 8601 datetime with optional offset, e.g. 2026-08-01T00:00:00-04:00). Offset-aware values are converted to UTC; naive values are treated as UTC.",
+            "x-corsair-in": "query"
+          },
+          "end_date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Inclusive end of the window (ISO 8601 datetime with optional offset, e.g. 2026-08-01T23:59:59-04:00). Offset-aware values are converted to UTC; naive values are treated as UTC.",
+            "x-corsair-in": "query"
+          },
+          "timezone": {
+            "type": "string",
+            "description": "IANA timezone used to bucket requests into calendar days (e.g. America/New_York). Defaults to UTC.",
+            "default": "UTC",
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "$ref": "UsageResponse"
+      }
+    },
+    {
+      "id": "reporting.listClicks",
+      "method": "GET",
+      "path": "/v1/reporting/clicks",
+      "tag": "v1",
+      "summary": "List Clicks",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "start_date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Inclusive start of the window (ISO 8601 datetime with optional offset, e.g. 2026-08-01T00:00:00-04:00). Offset-aware values are converted to UTC; naive values are treated as UTC.",
+            "x-corsair-in": "query"
+          },
+          "end_date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Inclusive end of the window (ISO 8601 datetime with optional offset, e.g. 2026-08-01T23:59:59-04:00). Offset-aware values are converted to UTC; naive values are treated as UTC.",
+            "x-corsair-in": "query"
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Page number (1-indexed).",
+            "default": 1,
+            "x-corsair-in": "query"
+          },
+          "limit": {
+            "type": "integer",
+            "maximum": 100,
+            "minimum": 1,
+            "description": "Items per page (max 100).",
+            "default": 20,
+            "x-corsair-in": "query"
+          },
+          "user_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Filter results to clicks or transactions for this user.",
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "$ref": "ClicksResponse"
+      }
+    },
+    {
+      "id": "reporting.listTransactions",
+      "method": "GET",
+      "path": "/v1/reporting/transactions",
+      "tag": "v1",
+      "summary": "List Transactions",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "start_date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Inclusive start of the window (ISO 8601 datetime with optional offset, e.g. 2026-08-01T00:00:00-04:00). Offset-aware values are converted to UTC; naive values are treated as UTC.",
+            "x-corsair-in": "query"
+          },
+          "end_date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Inclusive end of the window (ISO 8601 datetime with optional offset, e.g. 2026-08-01T23:59:59-04:00). Offset-aware values are converted to UTC; naive values are treated as UTC.",
+            "x-corsair-in": "query"
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Page number (1-indexed).",
+            "default": 1,
+            "x-corsair-in": "query"
+          },
+          "limit": {
+            "type": "integer",
+            "maximum": 100,
+            "minimum": 1,
+            "description": "Items per page (max 100).",
+            "default": 20,
+            "x-corsair-in": "query"
+          },
+          "user_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Filter results to clicks or transactions for this user.",
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "$ref": "TransactionsResponse"
+      }
+    },
+    {
+      "id": "reporting.submitFeedback",
+      "method": "POST",
+      "path": "/v1/reporting/feedback",
+      "tag": "v1",
+      "summary": "Submit feedback",
+      "request": "json",
+      "response": "json",
+      "singleAttempt": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "category": {
+            "$ref": "FeedbackCategory",
+            "description": "The kind of feedback."
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 4000,
+            "minLength": 1,
+            "description": "What happened, including any inputs, status codes, or product IDs that help us reproduce it. Leave out API keys and other secrets."
+          },
+          "endpoint": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The API endpoint this feedback is about, e.g. `/v1/lookup`."
+          }
+        },
+        "required": ["category", "description"]
+      },
+      "output": {
+        "$ref": "FeedbackResponse"
+      }
+    },
+    {
+      "id": "reviews.list",
+      "method": "GET",
+      "path": "/v1/products/{product_id}/reviews",
+      "tag": "product-reviews",
+      "summary": "List product reviews",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "product_id": {
+            "type": "string",
+            "x-corsair-in": "path"
+          },
+          "cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Pagination cursor",
+            "x-corsair-in": "query"
+          },
+          "limit": {
+            "type": "integer",
+            "maximum": 100,
+            "minimum": 1,
+            "description": "Max results (1-100)",
+            "default": 20,
+            "x-corsair-in": "query"
+          },
+          "reviewer_type": {
+            "anyOf": [
+              {
+                "$ref": "ReviewerType"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Filter by \"human\" or \"agent\"",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["product_id"]
+      },
+      "output": {
+        "$ref": "PaginatedProductReviewsResponse"
+      }
+    },
+    {
+      "id": "reviews.submit",
+      "method": "POST",
+      "path": "/v1/products/{product_id}/reviews",
+      "tag": "product-reviews",
+      "summary": "Submit a product review",
+      "request": "json",
+      "response": "json",
+      "singleAttempt": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "product_id": {
+            "type": "string",
+            "x-corsair-in": "path"
+          },
+          "rating": {
+            "type": "integer",
+            "maximum": 5.0,
+            "minimum": 1.0,
+            "description": "Star rating from 1 to 5."
+          },
+          "review_text": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 4000,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Optional written review."
+          },
+          "reviewer": {
+            "$ref": "Reviewer"
+          },
+          "user_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Optional stable identifier for the reviewer in your system. Each user can review a product once. Without it, every request creates a new review, up to 100 per product."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["product_id", "rating", "reviewer"]
+      },
+      "output": {
+        "$ref": "ProductReviewResponse"
+      }
+    },
+    {
+      "id": "subscriptions.cancel",
+      "method": "DELETE",
+      "path": "/v1/product-subscriptions/{subscription_id}",
+      "tag": "product-subscriptions",
+      "summary": "Cancel Product Subscription",
+      "request": "none",
+      "response": "json",
+      "singleAttempt": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "subscription_id": {
+            "type": "string",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["subscription_id"]
+      },
+      "output": {
+        "$ref": "ProductSubscriptionResponse"
+      }
+    },
+    {
+      "id": "subscriptions.create",
+      "method": "POST",
+      "path": "/v1/product-subscriptions",
+      "tag": "product-subscriptions",
+      "summary": "Create Product Subscription",
+      "request": "json",
+      "response": "json",
+      "singleAttempt": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "product_id": {
+            "type": "string",
+            "description": "Canonical product ID, as returned by /v1/products or /v1/lookup. Lookup IDs are canonicalized automatically. When `selection` picks another product (e.g. another color), the subscription is created on that product"
+          },
+          "events": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "offer.price.changed",
+                "offer.availability.changed",
+                "offer.created",
+                "offer.deleted"
+              ]
+            },
+            "type": "array",
+            "minItems": 1,
+            "description": "Offer event types to receive."
+          },
+          "domains": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Restrict events to offers on these merchant domains (e.g. nike.com, max 25). Omitted = every offer."
+          },
+          "selection": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "SelectedOption"
+                },
+                "type": "array",
+                "minItems": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The variant to watch: one {name, label} per option in `variants.options` on the product detail or lookup response; `variants.selected` can be passed as is. Required when the product has variant options, omitted when it has none. A value that is its own product (e.g. another color) subscribes you to that product, and the response's `product_id` is that product."
+          }
+        },
+        "required": ["product_id", "events"]
+      },
+      "output": {
+        "$ref": "ProductSubscriptionResponse"
+      }
+    },
+    {
+      "id": "subscriptions.get",
+      "method": "GET",
+      "path": "/v1/product-subscriptions/{subscription_id}",
+      "tag": "product-subscriptions",
+      "summary": "Get Product Subscription",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "subscription_id": {
+            "type": "string",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["subscription_id"]
+      },
+      "output": {
+        "$ref": "ProductSubscriptionResponse"
+      }
+    },
+    {
+      "id": "subscriptions.list",
+      "method": "GET",
+      "path": "/v1/product-subscriptions",
+      "tag": "product-subscriptions",
+      "summary": "List Product Subscriptions",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "$ref": "ProductSubscriptionStatus",
+            "description": "Filter by status (\"active\" or \"cancelled\", default \"active\")",
+            "default": "active",
+            "x-corsair-in": "query"
+          },
+          "cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Pagination cursor",
+            "x-corsair-in": "query"
+          },
+          "limit": {
+            "type": "integer",
+            "maximum": 100,
+            "minimum": 1,
+            "description": "Max results (1-100)",
+            "default": 20,
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "$ref": "PaginatedProductSubscriptionsResponse"
+      }
+    },
+    {
+      "id": "ucp.getBuyerProfile",
+      "method": "GET",
+      "path": "/ucp/agent-profiles/{version}/buyer.json",
+      "tag": "ucp-profile",
+      "summary": "Channel3 buyer agent UCP profile",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "string",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["version"]
+      },
+      "output": {}
+    },
+    {
+      "id": "ucp.getCatalogProfile",
+      "method": "GET",
+      "path": "/.well-known/ucp",
+      "tag": "ucp-well-known",
+      "summary": "Channel3 UCP catalog profile",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {}
+    },
+    {
+      "id": "ucp.getCatalogProfileVersion",
+      "method": "GET",
+      "path": "/.well-known/ucp/{version}",
+      "tag": "ucp-well-known",
+      "summary": "Channel3 UCP catalog profile (versioned)",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "string",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["version"]
+      },
+      "output": {}
+    },
+    {
+      "id": "websites.get",
+      "method": "GET",
+      "path": "/v1/websites/{website_id}",
+      "tag": "v1",
+      "summary": "Website Detail",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "website_id": {
+            "type": "string",
+            "x-corsair-in": "path"
+          },
+          "country": {
+            "anyOf": [
+              {
+                "$ref": "CountryCode"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "ISO 3166-1 alpha-2 country code that `best_commission_rate` is scoped to. Defaults to 'US' when unset.",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["website_id"]
+      },
+      "output": {
+        "$ref": "Website"
+      }
+    },
+    {
+      "id": "websites.list",
+      "method": "GET",
+      "path": "/v1/websites",
+      "tag": "v1",
+      "summary": "List Websites",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "maximum": 100,
+            "minimum": 1,
+            "description": "Max items per page (1-100).",
+            "default": 20,
+            "x-corsair-in": "query"
+          },
+          "cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Pagination cursor returned by a prior call. Omit for the first page.",
+            "x-corsair-in": "query"
+          },
+          "category_ids": {
+            "anyOf": [
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "If provided, only websites selling in these categories will be returned. Accepts category slugs. Categories that do not exist, or that are not available for search, are rejected with a 422.",
+            "x-corsair-in": "query"
+          },
+          "country": {
+            "anyOf": [
+              {
+                "$ref": "CountryCode"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "ISO 3166-1 alpha-2 country code that `best_commission_rate` is scoped to. Defaults to 'US' when unset.",
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "$ref": "PaginatedListWebsitesResponse"
+      }
+    },
+    {
+      "id": "websites.search",
+      "method": "GET",
+      "path": "/v1/websites/search",
+      "tag": "v1",
+      "summary": "Search Websites",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "Free-text query (e.g. 'Nordstrom', 'nike.com').",
+            "x-corsair-in": "query"
+          },
+          "limit": {
+            "type": "integer",
+            "maximum": 20,
+            "minimum": 1,
+            "description": "Maximum number of websites to return.",
+            "default": 5,
+            "x-corsair-in": "query"
+          },
+          "category_ids": {
+            "anyOf": [
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "If provided, only websites selling in these categories will be matched. Accepts category slugs. Categories that do not exist, or that are not available for search, are rejected with a 422.",
+            "x-corsair-in": "query"
+          },
+          "country": {
+            "anyOf": [
+              {
+                "$ref": "CountryCode"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "ISO 3166-1 alpha-2 country code that `best_commission_rate` is scoped to. Defaults to 'US' when unset.",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["query"]
+      },
+      "output": {
+        "$ref": "SearchWebsitesResponse"
+      }
+    }
+  ],
+  "definitions": {
+    "Age": {
+      "type": "string",
+      "enum": ["newborn", "infant", "toddler", "kids", "adult"]
+    },
+    "AngleUnit": {
+      "type": "string",
+      "enum": ["\u00b0"]
+    },
+    "ApiProductImageType": {
+      "type": "string",
+      "enum": [
+        "hero",
+        "lifestyle",
+        "on_model",
+        "detail",
+        "scale_reference",
+        "angle_view",
+        "flat_lay",
+        "in_use",
+        "packaging",
+        "size_chart",
+        "product_information",
+        "merchant_information"
+      ],
+      "description": "Product image type classification for API responses."
+    },
+    "AssistantMessage": {
+      "properties": {
+        "role": {
+          "type": "string",
+          "const": "assistant",
+          "default": "assistant"
+        },
+        "parts": {
+          "items": {
+            "oneOf": [
+              {
+                "$ref": "TextPart"
+              },
+              {
+                "$ref": "ToolPart"
+              }
+            ]
+          },
+          "type": "array"
+        },
+        "suggestions": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array",
+          "description": "Tap-ready follow-up messages offered after this reply."
+        }
+      },
+      "type": "object"
+    },
+    "BaseConfig": {
+      "properties": {
+        "language": {
+          "anyOf": [
+            {
+              "$ref": "LanguageCode"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "ISO 639-1 language code. When unset, inferred from ``country`` (preferred) then ``currency``, defaulting to ``en``."
+        },
+        "country": {
+          "anyOf": [
+            {
+              "$ref": "CountryCode"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "ISO 3166-1 alpha-2 country code. When unset with ``currency`` also unset, inferred from ``language`` (e.g. ``fr`` \u2192 ``FR``), defaulting to ``US``. May stay unset for pan-region storefronts (e.g. ``currency=EUR`` with no specific country)."
+        },
+        "currency": {
+          "anyOf": [
+            {
+              "$ref": "CurrencyCode"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "ISO 4217 currency code. When unset, inferred from ``country`` (e.g. ``GB`` \u2192 ``GBP``), defaulting to ``USD``."
+        },
+        "length_unit": {
+          "anyOf": [
+            {
+              "$ref": "LengthUnit"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Preferred unit for length dimensions (length/width/height) in responses. A request dimension filter's unit for the field takes precedence; when neither is set, the merchant's stated unit is returned."
+        },
+        "weight_unit": {
+          "anyOf": [
+            {
+              "$ref": "WeightUnit"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Preferred unit for weight dimensions in responses. A request dimension filter's weight unit takes precedence; when neither is set, the merchant's stated unit is returned."
+        },
+        "collection_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Optional saved collection to scope this request. Clauses are ORed. Within a clause, brand/website/category lists are ORed inside each list and ANDed across lists. Request filters further narrow results but cannot widen the collection scope."
+        },
+        "offer_refresh_timeout_ms": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "maximum": 10000.0,
+              "minimum": 2000.0
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Check each returned offer against the merchant's live site, waiting up to this many milliseconds (2000-10000). Offers whose page or variant is gone are dropped and offers found out of stock are returned as out of stock. Adds up to this much latency. Restricted: requests from accounts without access are rejected with 403."
+        }
+      },
+      "additionalProperties": false,
+      "type": "object",
+      "description": "Shared request config: locale, optional collection scope, and optional real-time offer refresh."
+    },
+    "Brand": {
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "logo_url": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "description": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "best_commission_rate": {
+          "type": "number",
+          "description": "The maximum commission rate for the brand in the requested country (default 'US'), as a percentage",
+          "default": 0.0
+        }
+      },
+      "type": "object",
+      "required": ["id", "name"]
+    },
+    "CatalogDisplayPayload": {
+      "properties": {
+        "products": {
+          "items": {
+            "$ref": "Product"
+          },
+          "type": "array"
+        },
+        "things": {
+          "items": {
+            "$ref": "CatalogThingGroup"
+          },
+          "type": "array"
+        },
+        "next_page_token": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "api_call_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "out_of_scope": {
+          "type": "boolean",
+          "default": false
+        }
+      },
+      "additionalProperties": true,
+      "type": "object",
+      "description": "Client-facing catalog tool result shown on the stream and on ``ToolPart``."
+    },
+    "CatalogThingGroup": {
+      "properties": {
+        "thing": {
+          "type": "string"
+        },
+        "matches": {
+          "items": {
+            "$ref": "Product"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object",
+      "required": ["thing"],
+      "description": "One detected object from find-products-in-image and its catalog matches."
+    },
+    "CatalogToolError": {
+      "properties": {
+        "error": {
+          "type": "string"
+        },
+        "is_error": {
+          "type": "boolean",
+          "const": true,
+          "default": true
+        },
+        "products": {
+          "items": {
+            "$ref": "Product"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object",
+      "required": ["error"]
+    },
+    "Category": {
+      "properties": {
+        "slug": {
+          "type": "string",
+          "description": "URL-friendly slug (e.g. 'sofas')"
+        },
+        "title": {
+          "type": "string",
+          "description": "Human-readable category title"
+        },
+        "path": {
+          "items": {
+            "$ref": "CategoryRef"
+          },
+          "type": "array",
+          "description": "Hierarchical path as a structured list, root first; the last entry is this category itself"
+        },
+        "has_children": {
+          "type": "boolean",
+          "description": "Whether this category has subcategories"
+        },
+        "description": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Natural-language description of products in this category"
+        },
+        "children": {
+          "items": {
+            "$ref": "CategoryRef"
+          },
+          "type": "array",
+          "description": "Direct subcategories only (one level)"
+        },
+        "attributes": {
+          "items": {
+            "$ref": "CategoryAttribute"
+          },
+          "type": "array",
+          "description": "Structured attributes applicable to this category, with their allowed values. Enum attributes are usable as keys in `SearchFilters.attributes`, numeric ones in `SearchFilters.numeric_attributes`. Includes the variant axes ('color', 'size', 'shoe-size') where the category defines them; those match against each offer's variant options."
+        }
+      },
+      "type": "object",
+      "required": ["slug", "title", "has_children"],
+      "description": "Full category representation used in detail responses."
+    },
+    "CategoryAttribute": {
+      "properties": {
+        "slug": {
+          "type": "string",
+          "description": "URL-friendly identifier (e.g. 'color', 'frame-color')"
+        },
+        "name": {
+          "type": "string",
+          "description": "Human-readable attribute name (e.g. 'Color')"
+        },
+        "values": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array",
+          "description": "Allowed values for this attribute. May be empty when no enumerated value set is defined."
+        },
+        "type": {
+          "type": "string",
+          "enum": ["enum", "numeric"],
+          "description": "'enum' attributes filter with `SearchFilters.attributes` on `values`; 'numeric' attributes filter with `SearchFilters.numeric_attributes` using one of `units`.",
+          "default": "enum"
+        },
+        "subtype": {
+          "anyOf": [
+            {
+              "$ref": "MeasurementDimension"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Kind of measurement a numeric attribute holds (e.g. 'length', 'volume'); null for enum attributes."
+        },
+        "units": {
+          "anyOf": [
+            {
+              "items": {
+                "anyOf": [
+                  {
+                    "$ref": "LengthUnit"
+                  },
+                  {
+                    "$ref": "VolumeUnit"
+                  },
+                  {
+                    "$ref": "WeightUnit"
+                  },
+                  {
+                    "$ref": "CountUnit"
+                  },
+                  {
+                    "$ref": "TemperatureUnit"
+                  },
+                  {
+                    "$ref": "PowerUnit"
+                  },
+                  {
+                    "$ref": "LuminousFluxUnit"
+                  },
+                  {
+                    "$ref": "TimeUnit"
+                  },
+                  {
+                    "$ref": "DataRateUnit"
+                  },
+                  {
+                    "$ref": "FrequencyUnit"
+                  },
+                  {
+                    "$ref": "AngleUnit"
+                  },
+                  {
+                    "$ref": "SoundLevelUnit"
+                  }
+                ]
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Units a numeric attribute's range can be stated in; null for enum attributes."
+        }
+      },
+      "type": "object",
+      "required": ["slug", "name"],
+      "description": "A structured attribute (e.g. Color, Size) applicable to a category."
+    },
+    "CategoryRef": {
+      "properties": {
+        "slug": {
+          "type": "string",
+          "description": "URL-friendly slug (e.g. 'sofas')"
+        },
+        "title": {
+          "type": "string",
+          "description": "Human-readable category title"
+        }
+      },
+      "type": "object",
+      "required": ["slug", "title"],
+      "description": "Lean reference to a category, used in path and children arrays."
+    },
+    "CategorySummary": {
+      "properties": {
+        "slug": {
+          "type": "string",
+          "description": "URL-friendly slug (e.g. 'sofas')"
+        },
+        "title": {
+          "type": "string",
+          "description": "Human-readable category title"
+        },
+        "path": {
+          "items": {
+            "$ref": "CategoryRef"
+          },
+          "type": "array",
+          "description": "Hierarchical path as a structured list, root first; the last entry is this category itself"
+        },
+        "has_children": {
+          "type": "boolean",
+          "description": "Whether this category has subcategories"
+        }
+      },
+      "type": "object",
+      "required": ["slug", "title", "has_children"],
+      "description": "Lean category representation used in search hits and list rows."
+    },
+    "Click": {
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Click event ID."
+        },
+        "timestamp": {
+          "type": "string",
+          "description": "When the click occurred, returned with a UTC offset (Z)."
+        },
+        "user_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Partner-supplied user identifier from the buy URL, if provided."
+        },
+        "product": {
+          "anyOf": [
+            {
+              "$ref": "ReportingProduct"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Matched product, if known."
+        },
+        "city": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Click city, if available."
+        },
+        "country": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Click country, if available."
+        }
+      },
+      "type": "object",
+      "required": ["id", "timestamp"],
+      "description": "A single click event."
+    },
+    "ClicksResponse": {
+      "properties": {
+        "summary": {
+          "$ref": "ClicksSummary"
+        },
+        "items": {
+          "items": {
+            "$ref": "Click"
+          },
+          "type": "array"
+        },
+        "page": {
+          "type": "integer",
+          "description": "Current page (1-indexed)."
+        },
+        "limit": {
+          "type": "integer",
+          "description": "Page size."
+        },
+        "total_count": {
+          "type": "integer",
+          "description": "Total matching clicks in the date range."
+        },
+        "has_more": {
+          "type": "boolean",
+          "description": "Whether more pages are available."
+        },
+        "start_date": {
+          "type": "string",
+          "description": "Inclusive start of the resolved query window."
+        },
+        "end_date": {
+          "type": "string",
+          "description": "Inclusive end of the resolved query window."
+        }
+      },
+      "type": "object",
+      "required": [
+        "summary",
+        "items",
+        "page",
+        "limit",
+        "total_count",
+        "has_more",
+        "start_date",
+        "end_date"
+      ],
+      "description": "Paginated clicks for a vendor over a date range."
+    },
+    "ClicksSummary": {
+      "properties": {
+        "total_clicks": {
+          "type": "integer",
+          "description": "Total clicks in the date range."
+        }
+      },
+      "type": "object",
+      "required": ["total_clicks"],
+      "description": "Aggregate click stats for the requested date range."
+    },
+    "CollectionClause": {
+      "properties": {
+        "brand_ids": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "OR within this list (any slot). AND with the clause's other lists. OR against other clauses."
+        },
+        "website_ids": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Merchant ids; OR within this list (any matching offer). AND with the clause's other lists. Domains are accepted on write and stored as merchant ids. Also scopes displayed offers for products matched only by website-scoped clauses."
+        },
+        "category_ids": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "OR within this list. AND with the clause's other lists."
+        },
+        "product_ids": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "exclude_brand_ids": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Clause-only; products missing a brand id still match."
+        },
+        "exclude_website_ids": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Clause-only; domains become ids; another offer keeps the product."
+        },
+        "exclude_category_ids": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Clause-only; products missing category_ids still match."
+        },
+        "exclude_product_ids": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Clause-only; canonical product ids dropped from this clause's matches. Does not count as scope on its own."
+        },
+        "clause_id": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "type": "object",
+      "required": ["clause_id"],
+      "description": "Persisted clause with a stable server-minted id."
+    },
+    "CollectionClauseInput": {
+      "properties": {
+        "brand_ids": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "OR within this list (any slot). AND with the clause's other lists. OR against other clauses."
+        },
+        "website_ids": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Merchant ids; OR within this list (any matching offer). AND with the clause's other lists. Domains are accepted on write and stored as merchant ids. Also scopes displayed offers for products matched only by website-scoped clauses."
+        },
+        "category_ids": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "OR within this list. AND with the clause's other lists."
+        },
+        "product_ids": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "exclude_brand_ids": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Clause-only; products missing a brand id still match."
+        },
+        "exclude_website_ids": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Clause-only; domains become ids; another offer keeps the product."
+        },
+        "exclude_category_ids": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Clause-only; products missing category_ids still match."
+        },
+        "exclude_product_ids": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Clause-only; canonical product ids dropped from this clause's matches. Does not count as scope on its own."
+        }
+      },
+      "additionalProperties": false,
+      "type": "object",
+      "description": "Clause payload for create / add_clauses (server mints clause_id)."
+    },
+    "CollectionResponse": {
+      "properties": {
+        "collection_id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "description": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "user_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "clauses": {
+          "items": {
+            "$ref": "CollectionClause"
+          },
+          "type": "array"
+        },
+        "created_at": {
+          "type": "string"
+        },
+        "updated_at": {
+          "type": "string"
+        }
+      },
+      "type": "object",
+      "required": [
+        "collection_id",
+        "name",
+        "clauses",
+        "created_at",
+        "updated_at"
+      ]
+    },
+    "ColorMatch": {
+      "type": "string",
+      "enum": ["strict", "standard", "loose"],
+      "description": "How tightly a product's colors must match the requested palette."
+    },
+    "Condition": {
+      "type": "string",
+      "enum": ["new", "used"],
+      "description": "Offer condition. 'refurbished' is deprecated: rejected as a filter value, coerced to None on responses."
+    },
+    "ConversationContext": {
+      "properties": {
+        "user_context": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Who the conversation is with (profile, preferences, session facts)."
+        },
+        "application_context": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "What platform or surface is hosting this conversation."
+        },
+        "disable_markdown": {
+          "type": "boolean",
+          "description": "Ask for plain-text replies. Tool prompts skip Markdown links and comparison tables.",
+          "default": false
+        }
+      },
+      "type": "object",
+      "description": "Partner-supplied context pinned to the top of a conversation thread."
+    },
+    "ConversationDetail": {
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "created_at": {
+          "type": "integer"
+        },
+        "user_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "context": {
+          "anyOf": [
+            {
+              "$ref": "ConversationContext"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "items": {
+          "items": {
+            "oneOf": [
+              {
+                "$ref": "UserMessage"
+              },
+              {
+                "$ref": "AssistantMessage"
+              }
+            ]
+          },
+          "type": "array"
+        },
+        "next_cursor": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Pass as ``cursor`` to fetch the next page. Null when no more items."
+        },
+        "has_more": {
+          "type": "boolean",
+          "default": false
+        }
+      },
+      "type": "object",
+      "required": ["id", "created_at", "items"],
+      "description": "Thread metadata plus one page of its message history."
+    },
+    "CountUnit": {
+      "type": "string",
+      "enum": ["count"]
+    },
+    "CountryCode": {
+      "type": "string",
+      "enum": [
+        "US",
+        "GB",
+        "EU",
+        "AU",
+        "CA",
+        "IE",
+        "DE",
+        "AT",
+        "FR",
+        "BE",
+        "IT",
+        "ES",
+        "NL",
+        "SE",
+        "FI",
+        "PT",
+        "CZ",
+        "GR",
+        "RO",
+        "CH",
+        "PL"
+      ],
+      "description": "ISO 3166-1 alpha-2 country code (plus the pan-region ``EU``)."
+    },
+    "CurrencyCode": {
+      "type": "string",
+      "enum": [
+        "USD",
+        "CAD",
+        "AUD",
+        "GBP",
+        "EUR",
+        "SEK",
+        "CZK",
+        "RON",
+        "CHF",
+        "PLN"
+      ],
+      "description": "ISO 4217 currency code."
+    },
+    "DataRateUnit": {
+      "type": "string",
+      "enum": ["Mbps", "Gbps", "MB/s", "GB/s"]
+    },
+    "DetectedThing": {
+      "properties": {
+        "thing": {
+          "type": "string",
+          "description": "Visual noun used for detection, e.g. 'desk'."
+        },
+        "bbox": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "integer"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Axis-aligned box [x1, y1, x2, y2] in `image_size` pixels."
+        },
+        "category_ids": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Category slugs applied to this thing's catalog search. Same values as `filters.category_ids` on `/v1/search`."
+        },
+        "gender": {
+          "anyOf": [
+            {
+              "$ref": "Gender"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Gender filter applied to this thing's catalog search, same values as `filters.gender` on `/v1/search`. Taken from the visual noun's wearer when present."
+        },
+        "matches": {
+          "items": {
+            "$ref": "Product"
+          },
+          "type": "array",
+          "description": "Catalog matches for this thing, descending score."
+        },
+        "masks": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "ThingMask"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "With `return_masks`: one mask per physical object, several when the thing is a pair (e.g. two shoes)."
+        }
+      },
+      "type": "object",
+      "required": ["thing"]
+    },
+    "Dimensions": {
+      "properties": {
+        "length": {
+          "anyOf": [
+            {
+              "$ref": "LengthDimension"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "width": {
+          "anyOf": [
+            {
+              "$ref": "LengthDimension"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "height": {
+          "anyOf": [
+            {
+              "$ref": "LengthDimension"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "weight": {
+          "anyOf": [
+            {
+              "$ref": "WeightDimension"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "type": "object",
+      "description": "Physical dimensions of a product offer. Members are null when unknown. Values are standardized to the supported unit set; a merchant-stated value whose unit is not one of those units is omitted rather than shown."
+    },
+    "FeedbackCategory": {
+      "type": "string",
+      "enum": [
+        "error_response",
+        "performance",
+        "incorrect_behavior",
+        "data_issue",
+        "documentation",
+        "other"
+      ]
+    },
+    "FeedbackResponse": {
+      "properties": {
+        "feedback_id": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string",
+          "const": "received",
+          "default": "received"
+        },
+        "created_at": {
+          "type": "string"
+        }
+      },
+      "type": "object",
+      "required": ["feedback_id", "created_at"]
+    },
+    "FindProductsInImageResponse": {
+      "properties": {
+        "things": {
+          "items": {
+            "$ref": "DetectedThing"
+          },
+          "type": "array"
+        },
+        "image_size": {
+          "items": {
+            "type": "integer"
+          },
+          "type": "array",
+          "description": "[width, height] of the image the boxes are relative to."
+        }
+      },
+      "type": "object",
+      "required": ["things", "image_size"]
+    },
+    "FrequencyUnit": {
+      "type": "string",
+      "enum": ["Hz", "kHz", "MHz", "GHz", "fps"]
+    },
+    "Gender": {
+      "type": "string",
+      "enum": ["male", "female"],
+      "description": "Product gender. 'unisex' is deprecated: coerced to None on input, never emitted."
+    },
+    "ImagePart": {
+      "properties": {
+        "type": {
+          "type": "string",
+          "const": "image",
+          "default": "image"
+        },
+        "url": {
+          "type": "string"
+        }
+      },
+      "type": "object",
+      "required": ["url"],
+      "description": "An image by URL. ``data:`` URIs are uploaded and rewritten server-side."
+    },
+    "ImageSearchInput": {
+      "properties": {
+        "image_url": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "query": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "LanguageCode": {
+      "type": "string",
+      "enum": [
+        "en",
+        "de",
+        "fr",
+        "it",
+        "es",
+        "nl",
+        "sv",
+        "fi",
+        "pt",
+        "cs",
+        "el",
+        "ro",
+        "pl"
+      ],
+      "description": "ISO 639-1 language code."
+    },
+    "LengthDimension": {
+      "properties": {
+        "number": {
+          "type": "number"
+        },
+        "unit": {
+          "$ref": "LengthUnit",
+          "description": "The unit from the request's dimension filters when one was given (the value is converted to it); otherwise the unit the merchant stated."
+        }
+      },
+      "type": "object",
+      "required": ["number", "unit"],
+      "description": "A length measurement, in one of the supported length units."
+    },
+    "LengthUnit": {
+      "type": "string",
+      "enum": ["mm", "cm", "m", "in", "ft"]
+    },
+    "LookupResponse": {
+      "properties": {
+        "product": {
+          "$ref": "Product"
+        }
+      },
+      "type": "object",
+      "required": ["product"],
+      "description": "Response from the /v1/lookup endpoint."
+    },
+    "LuminousFluxUnit": {
+      "type": "string",
+      "enum": ["lm"]
+    },
+    "MaskRle": {
+      "properties": {
+        "size": {
+          "items": {
+            "type": "integer"
+          },
+          "type": "array",
+          "description": "Mask resolution as [height, width]."
+        },
+        "counts": {
+          "type": "string",
+          "description": "Space-separated column-major run lengths alternating 0 and 1, starting with a 0-run."
+        }
+      },
+      "type": "object",
+      "required": ["size", "counts"],
+      "description": "A binary mask as COCO uncompressed run-length encoding."
+    },
+    "MeasurementDimension": {
+      "type": "string",
+      "enum": [
+        "length",
+        "volume",
+        "unitless",
+        "weight",
+        "count",
+        "temperature",
+        "power",
+        "luminous_flux",
+        "time",
+        "data_rate",
+        "frequency",
+        "angle",
+        "sound_level"
+      ],
+      "description": "Unit dimensions a numeric attribute can measure; each has a ``_MEASUREMENT_SCALES`` entry."
+    },
+    "MonetizeOffer": {
+      "properties": {
+        "url": {
+          "type": "string",
+          "description": "buy.trychannel3.com deeplink. Clicks are tracked and routed through the highest-paying affiliate network for the merchant."
+        },
+        "domain": {
+          "type": "string",
+          "description": "Merchant domain, e.g. nordstrom.com"
+        },
+        "max_commission_rate": {
+          "type": "number",
+          "description": "Maximum post-take-rate commission for the merchant, as a decimal (0.05 = 5%). 'Max' because the realized rate may be lower.",
+          "default": 0.0
+        }
+      },
+      "type": "object",
+      "required": ["url", "domain"]
+    },
+    "MonetizeResponse": {
+      "properties": {
+        "offers": {
+          "items": {
+            "$ref": "MonetizeOffer"
+          },
+          "type": "array",
+          "description": "Monetizable offers, sorted by max_commission_rate descending."
+        }
+      },
+      "type": "object",
+      "description": "Response from the /v1/monetize endpoint \u2014 just the list of offers."
+    },
+    "Money": {
+      "properties": {
+        "amount": {
+          "type": "number",
+          "description": "Amount in the given currency."
+        },
+        "currency": {
+          "type": "string",
+          "description": "ISO 4217 currency code, like USD, EUR or GBP."
+        }
+      },
+      "type": "object",
+      "required": ["amount", "currency"],
+      "description": "An amount of money in a currency."
+    },
+    "OfferAvailabilityStatus": {
+      "type": "string",
+      "enum": ["InStock", "OutOfStock"],
+      "description": "The two availability values the public API emits on offers. Internal ``AvailabilityStatus`` values are collapsed to these via ``AvailabilityStatus.to_api()``."
+    },
+    "OfferRefundType": {
+      "type": "string",
+      "enum": ["full_refund", "store_credit", "exchange"],
+      "description": "A form of refund a merchant offers for a return."
+    },
+    "OfferReturnMethod": {
+      "type": "string",
+      "enum": ["mail", "in_store", "drop_off", "kiosk"],
+      "description": "A way a shopper can send a return back to the merchant."
+    },
+    "OfferReturnOption": {
+      "properties": {
+        "window_days": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Return window, in days as stated by the merchant (business or calendar days are not distinguished). Null when not stated."
+        },
+        "free": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Whether returns under these terms cost the shopper nothing. Null when not stated."
+        },
+        "return_fee": {
+          "anyOf": [
+            {
+              "$ref": "Money"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Return shipping fee charged to the shopper. Null when not stated, or not stated in the offer's currency."
+        },
+        "restocking_fee_percent": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Restocking fee in percentage points of the item price (15 means 15%). Null when not stated."
+        },
+        "restocking_fee_amount": {
+          "anyOf": [
+            {
+              "$ref": "Money"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Restocking fee as a fixed amount. Null when not stated, or not stated in the offer's currency."
+        },
+        "refund_types": {
+          "items": {
+            "$ref": "OfferRefundType"
+          },
+          "type": "array",
+          "description": "Forms of refund offered. Empty when not stated."
+        },
+        "return_methods": {
+          "items": {
+            "$ref": "OfferReturnMethod"
+          },
+          "type": "array",
+          "description": "Ways the shopper can send the item back. Empty when not stated."
+        }
+      },
+      "type": "object",
+      "description": "One set of return terms the merchant offers in the offer's market."
+    },
+    "OfferReturnPolicy": {
+      "properties": {
+        "accepted": {
+          "type": "boolean",
+          "description": "Whether the merchant accepts returns."
+        },
+        "window_days": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Shortest stated return window, in days as stated by the merchant (business or calendar days are not distinguished). Null when not stated."
+        },
+        "window_unlimited": {
+          "type": "boolean",
+          "description": "Whether returns are accepted with no time limit.",
+          "default": false
+        },
+        "free": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Whether returns cost the shopper nothing: false when any stated terms charge a fee. Null when not stated."
+        },
+        "return_fee": {
+          "anyOf": [
+            {
+              "$ref": "Money"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Highest stated return shipping fee. Null when not stated, or not stated in the offer's currency."
+        },
+        "restocking_fee": {
+          "type": "boolean",
+          "description": "True when the merchant states a restocking fee. False when none is stated.",
+          "default": false
+        },
+        "refund_types": {
+          "items": {
+            "$ref": "OfferRefundType"
+          },
+          "type": "array",
+          "description": "Forms of refund offered under every set of terms. Empty when not stated or not shared by every set of terms."
+        },
+        "return_methods": {
+          "items": {
+            "$ref": "OfferReturnMethod"
+          },
+          "type": "array",
+          "description": "Ways to send the item back offered under every set of terms. Empty when not stated or not shared by every set of terms."
+        },
+        "options": {
+          "items": {
+            "$ref": "OfferReturnOption"
+          },
+          "type": "array",
+          "description": "Each distinct set of return terms, shortest window first."
+        }
+      },
+      "type": "object",
+      "required": ["accepted"],
+      "description": "The merchant's return terms for this offer's market, summarized from its published policies."
+    },
+    "OfferShippingOption": {
+      "properties": {
+        "name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Service name as the merchant states it, like Standard or Express. Null when not stated."
+        },
+        "cost": {
+          "anyOf": [
+            {
+              "$ref": "Money"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Cost of this service in the offer's currency. Null when not stated, or not stated in the offer's currency."
+        },
+        "free_minimum": {
+          "anyOf": [
+            {
+              "$ref": "Money"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Order value at which this service ships free; 0 when it always ships free. Null when not stated, or not stated in the offer's currency."
+        },
+        "delivery_days_max": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Upper bound of this service's stated transit time, in days as stated by the merchant (business or calendar days are not distinguished), excluding handling. Null when not stated."
+        },
+        "delivery_days_min": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Lower bound of this service's stated transit time, in days as stated by the merchant (business or calendar days are not distinguished), excluding handling, rounded down to whole days; 0 when the stated minimum is under a day. Null when the merchant states no range or the range cannot be read."
+        }
+      },
+      "type": "object",
+      "description": "One shipping service the merchant offers in the offer's market."
+    },
+    "OfferShippingPolicy": {
+      "properties": {
+        "free_shipping_minimum": {
+          "anyOf": [
+            {
+              "$ref": "Money"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Lowest order value at which a shipping option is free; 0 when shipping is always free. Null when no free-shipping threshold is known in the offer's currency."
+        },
+        "shipping_cost": {
+          "anyOf": [
+            {
+              "$ref": "Money"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Lowest paid shipping rate the merchant states, in the offer's currency. Null when standard shipping is always free, or no rate is stated in the offer's currency."
+        },
+        "delivery_days_max": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Upper bound of the slowest service's stated transit time, in days as stated by the merchant (business or calendar days are not distinguished), excluding handling. Null when not stated."
+        },
+        "fastest_delivery_days": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Lowest upper bound of stated transit time across services, in days as stated by the merchant (business or calendar days are not distinguished), excluding handling. Null when not stated."
+        },
+        "options": {
+          "items": {
+            "$ref": "OfferShippingOption"
+          },
+          "type": "array",
+          "description": "Shipping services, standard service first, then by transit time."
+        }
+      },
+      "type": "object",
+      "description": "The merchant's shipping terms for this offer's market, summarized from its published policies."
+    },
+    "OptionValue": {
+      "properties": {
+        "label": {
+          "type": "string",
+          "description": "The display value of the option value (e.g. 'Blue')"
+        },
+        "exists": {
+          "type": "boolean",
+          "description": "Whether the option value exists on the product, or is a configuration only present on another variant of the same product. For example, a shirt that comes in multiple colors, but only one color is available in Size XL."
+        },
+        "available": {
+          "anyOf": [
+            {
+              "$ref": "OfferAvailabilityStatus"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The availability status of the option value. None when returned on search results, hydrated only on get product detail requests."
+        },
+        "thumbnail_url": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "For options that reference different products, this is the URL of the thumbnail image for the option value. E.g., a shoe that comes in multiple colors will have an OptionValue for each color with a thumbnail_url set."
+        },
+        "product_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The product id that represents this value. Variants that point to different products will have this field set, as well as thumbnail_url for displaying selector icons."
+        }
+      },
+      "type": "object",
+      "required": ["label", "exists"],
+      "description": "One value of one variant option (e.g. 'Blue' under 'Color')"
+    },
+    "PaginatedCollectionsResponse": {
+      "properties": {
+        "items": {
+          "items": {
+            "$ref": "CollectionResponse"
+          },
+          "type": "array"
+        },
+        "next_page_token": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "type": "object",
+      "required": ["items"]
+    },
+    "PaginatedListBrandsResponse": {
+      "properties": {
+        "items": {
+          "items": {
+            "$ref": "Brand"
+          },
+          "type": "array",
+          "description": "List of brands"
+        },
+        "next_cursor": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Cursor to fetch the next page of results. Null if no more results."
+        }
+      },
+      "type": "object",
+      "required": ["items"]
+    },
+    "PaginatedListCategoriesResponse": {
+      "properties": {
+        "items": {
+          "items": {
+            "$ref": "CategorySummary"
+          },
+          "type": "array",
+          "description": "Categories in this page"
+        },
+        "page": {
+          "type": "integer",
+          "description": "1-indexed page number returned"
+        },
+        "page_size": {
+          "type": "integer",
+          "description": "Number of items per page"
+        },
+        "total": {
+          "type": "integer",
+          "description": "Total number of categories matching the query"
+        }
+      },
+      "type": "object",
+      "required": ["items", "page", "page_size", "total"]
+    },
+    "PaginatedListWebsitesResponse": {
+      "properties": {
+        "items": {
+          "items": {
+            "$ref": "Website"
+          },
+          "type": "array",
+          "description": "List of websites"
+        },
+        "next_cursor": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Cursor to fetch the next page of results. Null if no more results."
+        }
+      },
+      "type": "object",
+      "required": ["items"]
+    },
+    "PaginatedProductReviewsResponse": {
+      "properties": {
+        "items": {
+          "items": {
+            "$ref": "ProductReviewResponse"
+          },
+          "type": "array"
+        },
+        "next_cursor": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "type": "object",
+      "required": ["items"]
+    },
+    "PaginatedProductSubscriptionsResponse": {
+      "properties": {
+        "items": {
+          "items": {
+            "$ref": "ProductSubscriptionResponse"
+          },
+          "type": "array"
+        },
+        "next_cursor": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "type": "object",
+      "required": ["items"]
+    },
+    "PaginatedSubscriptionsResponse": {
+      "properties": {
+        "items": {
+          "items": {
+            "$ref": "SubscriptionResponse"
+          },
+          "type": "array"
+        },
+        "next_cursor": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "type": "object",
+      "required": ["items"]
+    },
+    "PowerUnit": {
+      "type": "string",
+      "enum": ["W", "kW"]
+    },
+    "Price": {
+      "properties": {
+        "price": {
+          "type": "number",
+          "description": "The current price of the product, including any discounts."
+        },
+        "compare_at_price": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The original price of the product before any discounts."
+        },
+        "currency": {
+          "type": "string",
+          "description": "The currency code of the product, like USD, EUR, GBP, etc."
+        }
+      },
+      "type": "object",
+      "required": ["price", "currency"]
+    },
+    "PriceHistoryPoint": {
+      "properties": {
+        "timestamp": {
+          "type": "string"
+        },
+        "price": {
+          "type": "number"
+        },
+        "currency": {
+          "type": "string"
+        }
+      },
+      "type": "object",
+      "required": ["timestamp", "price", "currency"]
+    },
+    "PriceHistoryResponse": {
+      "properties": {
+        "canonical_product_id": {
+          "type": "string"
+        },
+        "product_title": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "history": {
+          "items": {
+            "$ref": "PriceHistoryPoint"
+          },
+          "type": "array"
+        },
+        "statistics": {
+          "anyOf": [
+            {
+              "$ref": "PriceStatistics"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "type": "object",
+      "required": ["canonical_product_id"]
+    },
+    "PriceStatistics": {
+      "properties": {
+        "mean": {
+          "type": "number"
+        },
+        "std_dev": {
+          "type": "number"
+        },
+        "min_price": {
+          "type": "number"
+        },
+        "max_price": {
+          "type": "number"
+        },
+        "current_price": {
+          "type": "number"
+        },
+        "current_status": {
+          "$ref": "PriceStatus"
+        },
+        "currency": {
+          "type": "string"
+        }
+      },
+      "type": "object",
+      "required": [
+        "mean",
+        "std_dev",
+        "min_price",
+        "max_price",
+        "current_price",
+        "current_status",
+        "currency"
+      ]
+    },
+    "PriceStatus": {
+      "type": "string",
+      "enum": ["low", "typical", "high"]
+    },
+    "Product": {
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "description": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "brands": {
+          "items": {
+            "$ref": "ProductBrand"
+          },
+          "type": "array",
+          "description": "Ordered list of brands."
+        },
+        "images": {
+          "items": {
+            "$ref": "ProductImage"
+          },
+          "type": "array"
+        },
+        "category": {
+          "anyOf": [
+            {
+              "$ref": "CategorySummary"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The single category this product belongs to, as a structured `CategorySummary` (slug, title, path, has_children)."
+        },
+        "gender": {
+          "anyOf": [
+            {
+              "$ref": "Gender"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "age": {
+          "anyOf": [
+            {
+              "$ref": "Age"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Target age group. Age-agnostic products are typically returned as 'adult'."
+        },
+        "materials": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "key_features": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "colors": {
+          "items": {
+            "$ref": "ProductColor"
+          },
+          "type": "array",
+          "description": "Colors of the product's sticker (else its cleaned main image), ordered by pixel share (descending)."
+        },
+        "sticker_url": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Square transparent-background image of the product, suited to variant pickers. Null when the product has no qualifying image."
+        },
+        "offers": {
+          "items": {
+            "$ref": "ProductOffer"
+          },
+          "type": "array",
+          "description": "All merchant offers for this product in the requested locale."
+        },
+        "variants": {
+          "anyOf": [
+            {
+              "$ref": "Variants"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Variant interaction state \u2014 options, selected. Absent when the product has no variations."
+        },
+        "structured_attributes": {
+          "additionalProperties": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "type": "object",
+          "description": "Structured attributes extracted for this product, keyed by attribute handle (e.g. 'color', 'material'). Values are the canonical allowed values for that handle."
+        },
+        "ratings": {
+          "anyOf": [
+            {
+              "$ref": "ProductRatings"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Cross-merchant rating rollup. Null when no merchant has a usable product rating."
+        }
+      },
+      "type": "object",
+      "required": ["id", "title"],
+      "description": "Product with detailed information."
+    },
+    "ProductBrand": {
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "type": "object",
+      "required": ["id", "name"]
+    },
+    "ProductColor": {
+      "properties": {
+        "hex": {
+          "type": "string",
+          "description": "sRGB hex string, e.g. '#a1b2c3'"
+        },
+        "percentage": {
+          "type": "number",
+          "description": "Fraction of foreground pixels in [0, 1]; 1.0 is 100%."
+        }
+      },
+      "type": "object",
+      "required": ["hex", "percentage"],
+      "description": "A color of the cleaned main product image; visual share, not composition or the Color variant axis."
+    },
+    "ProductIdsInput": {
+      "properties": {
+        "product_ids": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "ProductImage": {
+      "properties": {
+        "url": {
+          "type": "string"
+        },
+        "cleaned_url": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Background-removed square image on Channel3 CDN when available. Use for product grids; ``url`` is the regular hosted shot."
+        },
+        "is_main_image": {
+          "type": "boolean",
+          "default": false
+        },
+        "shot_type": {
+          "anyOf": [
+            {
+              "$ref": "ApiProductImageType"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "alt_text": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "type": "object",
+      "required": ["url"],
+      "description": "Product image with metadata."
+    },
+    "ProductOffer": {
+      "properties": {
+        "url": {
+          "type": "string"
+        },
+        "domain": {
+          "type": "string"
+        },
+        "price": {
+          "$ref": "Price"
+        },
+        "availability": {
+          "$ref": "OfferAvailabilityStatus"
+        },
+        "condition": {
+          "anyOf": [
+            {
+              "$ref": "Condition"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Condition of this merchant offer (new or used). Null when condition is unknown."
+        },
+        "max_commission_rate": {
+          "type": "number",
+          "description": "The maximum commission rate for the merchant, as a decimal fraction: 0 is no commission, 0.5 is 50% commission. 'Max' because the actual commission rate may be lower due to vendor-specific affiliate rules.",
+          "default": 0.0
+        },
+        "dimensions": {
+          "anyOf": [
+            {
+              "$ref": "Dimensions"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Deprecated: read the `overall-length`, `overall-width`, `overall-height` and `overall-weight` attributes in the product's `structured_attributes` instead. Physical dimensions of this offer. Null when unknown.",
+          "deprecated": true
+        },
+        "shipping_policy": {
+          "anyOf": [
+            {
+              "$ref": "OfferShippingPolicy"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The merchant's shipping terms for this offer. Returned by /v1/search and /v1/products/{id}. Null on other endpoints and when the merchant's terms are unknown."
+        },
+        "return_policy": {
+          "anyOf": [
+            {
+              "$ref": "OfferReturnPolicy"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The merchant's return terms for this offer. Returned by /v1/search and /v1/products/{id}. Null on other endpoints and when the merchant's terms are unknown."
+        }
+      },
+      "type": "object",
+      "required": ["url", "domain", "price", "availability"]
+    },
+    "ProductRatings": {
+      "properties": {
+        "value": {
+          "type": "number",
+          "description": "Average on a 0\u20135 scale, weighted by each merchant's review count."
+        },
+        "count": {
+          "type": "integer",
+          "description": "Total review count after collapsing identical merchant pools."
+        },
+        "source_count": {
+          "type": "integer",
+          "description": "Distinct merchant rating pools that contributed."
+        }
+      },
+      "type": "object",
+      "required": ["value", "count", "source_count"],
+      "description": "Count-weighted rating rollup across merchants that sell this product."
+    },
+    "ProductReviewResponse": {
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "product_id": {
+          "type": "string"
+        },
+        "rating": {
+          "type": "integer"
+        },
+        "review_text": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "reviewer": {
+          "$ref": "Reviewer"
+        },
+        "created_at": {
+          "type": "string"
+        }
+      },
+      "type": "object",
+      "required": ["id", "product_id", "rating", "reviewer", "created_at"]
+    },
+    "ProductSubscriptionResponse": {
+      "properties": {
+        "subscription_id": {
+          "type": "string"
+        },
+        "product_id": {
+          "type": "string",
+          "description": "The product subscribed to. Differs from the requested `product_id` when the selection picked another product."
+        },
+        "events": {
+          "items": {
+            "type": "string",
+            "enum": [
+              "offer.price.changed",
+              "offer.availability.changed",
+              "offer.created",
+              "offer.deleted"
+            ]
+          },
+          "type": "array"
+        },
+        "domains": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "selection": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "StoredSelection"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The variant the subscription watches, including the values that identify the product itself (e.g. its color); null when nothing is pinned."
+        },
+        "locale": {
+          "$ref": "WebhookLocale"
+        },
+        "status": {
+          "$ref": "ProductSubscriptionStatus",
+          "description": "Lifecycle status: \"active\" or \"cancelled\""
+        },
+        "created_at": {
+          "type": "string"
+        }
+      },
+      "type": "object",
+      "required": [
+        "subscription_id",
+        "product_id",
+        "events",
+        "locale",
+        "status",
+        "created_at"
+      ],
+      "description": "A product subscription's scope and lifecycle state."
+    },
+    "ProductSubscriptionStatus": {
+      "type": "string",
+      "enum": ["active", "cancelled"]
+    },
+    "PublicTransactionStatus": {
+      "type": "string",
+      "enum": ["pending", "paid"],
+      "description": "Vendor-facing transaction status (approved is surfaced as pending)."
+    },
+    "ReportingProduct": {
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Canonical product ID."
+        },
+        "title": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Product title."
+        },
+        "image_url": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Product image URL."
+        }
+      },
+      "type": "object",
+      "required": ["id"],
+      "description": "Compact product reference on click/transaction items."
+    },
+    "Reviewer": {
+      "properties": {
+        "type": {
+          "$ref": "ReviewerType",
+          "description": "Whether a human or an AI agent wrote this review."
+        },
+        "display_name": {
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 100,
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Name shown publicly with the review. Reviews without a name are shown as 'Anonymous reviewer'."
+        }
+      },
+      "additionalProperties": false,
+      "type": "object",
+      "required": ["type"]
+    },
+    "ReviewerType": {
+      "type": "string",
+      "enum": ["human", "agent"]
+    },
+    "Sale": {
+      "type": "string",
+      "enum": ["on_sale"]
+    },
+    "SearchBrandsResponse": {
+      "properties": {
+        "brands": {
+          "items": {
+            "$ref": "Brand"
+          },
+          "type": "array",
+          "description": "Brands matching the query, ordered by relevance."
+        }
+      },
+      "type": "object",
+      "required": ["brands"]
+    },
+    "SearchCategoriesResponse": {
+      "properties": {
+        "categories": {
+          "items": {
+            "$ref": "CategorySummary"
+          },
+          "type": "array",
+          "description": "Categories matching the query, ordered by relevance."
+        }
+      },
+      "type": "object",
+      "required": ["categories"]
+    },
+    "SearchColorsFilter": {
+      "properties": {
+        "palette": {
+          "items": {
+            "$ref": "SearchFilterColor"
+          },
+          "type": "array",
+          "description": "Colors required in matching products. Treated as an AND condition."
+        },
+        "match": {
+          "$ref": "ColorMatch",
+          "description": "How tightly colors must match: 'strict', 'standard', or 'loose'.",
+          "default": "standard"
+        }
+      },
+      "additionalProperties": false,
+      "type": "object",
+      "required": ["palette"],
+      "description": "[Beta] Color filter wrapper. Holds required colors and optional match mode."
+    },
+    "SearchConfig": {
+      "properties": {
+        "language": {
+          "anyOf": [
+            {
+              "$ref": "LanguageCode"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "ISO 639-1 language code. When unset, inferred from ``country`` (preferred) then ``currency``, defaulting to ``en``."
+        },
+        "country": {
+          "anyOf": [
+            {
+              "$ref": "CountryCode"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "ISO 3166-1 alpha-2 country code. When unset with ``currency`` also unset, inferred from ``language`` (e.g. ``fr`` \u2192 ``FR``), defaulting to ``US``. May stay unset for pan-region storefronts (e.g. ``currency=EUR`` with no specific country)."
+        },
+        "currency": {
+          "anyOf": [
+            {
+              "$ref": "CurrencyCode"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "ISO 4217 currency code. When unset, inferred from ``country`` (e.g. ``GB`` \u2192 ``GBP``), defaulting to ``USD``."
+        },
+        "length_unit": {
+          "anyOf": [
+            {
+              "$ref": "LengthUnit"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Preferred unit for length dimensions (length/width/height) in responses. A request dimension filter's unit for the field takes precedence; when neither is set, the merchant's stated unit is returned."
+        },
+        "weight_unit": {
+          "anyOf": [
+            {
+              "$ref": "WeightUnit"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Preferred unit for weight dimensions in responses. A request dimension filter's weight unit takes precedence; when neither is set, the merchant's stated unit is returned."
+        },
+        "collection_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Optional saved collection to scope this request. Clauses are ORed. Within a clause, brand/website/category lists are ORed inside each list and ANDed across lists. Request filters further narrow results but cannot widen the collection scope."
+        },
+        "offer_refresh_timeout_ms": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "maximum": 10000.0,
+              "minimum": 2000.0
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Check each returned offer against the merchant's live site, waiting up to this many milliseconds (2000-10000). Offers whose page or variant is gone are dropped and offers found out of stock are returned as out of stock. Adds up to this much latency. Restricted: requests from accounts without access are rejected with 403."
+        },
+        "mode": {
+          "$ref": "SearchMode",
+          "description": "Search strategy. `default` (recommended) combines lexical + semantic search and is right for most use cases. `keyword` is lexical only \u2014 use it for real-time, low-latency needs like ad targeting. `agentic` uses an LLM to plan multiple structured sub-searches for complex queries, with higher latency than the other modes.",
+          "default": "default"
+        }
+      },
+      "additionalProperties": false,
+      "type": "object",
+      "description": "Search request config: ``BaseConfig`` plus ``mode``."
+    },
+    "SearchFilterColor": {
+      "properties": {
+        "hex": {
+          "type": "string",
+          "description": "sRGB hex string, e.g. '#a1b2c3'"
+        },
+        "percentage": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Percentage of color, where 1.0 is 100%"
+        }
+      },
+      "type": "object",
+      "required": ["hex"],
+      "description": "A single color requirement for the color filter."
+    },
+    "SearchFilterDimensions": {
+      "properties": {
+        "length": {
+          "anyOf": [
+            {
+              "$ref": "SearchFilterLengthDimension"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "width": {
+          "anyOf": [
+            {
+              "$ref": "SearchFilterLengthDimension"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "height": {
+          "anyOf": [
+            {
+              "$ref": "SearchFilterLengthDimension"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "weight": {
+          "anyOf": [
+            {
+              "$ref": "SearchFilterWeightDimension"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "type": "object",
+      "description": "Physical-dimension range filters, matched against the same offer. Matching products have at least one offer satisfying every provided range (alongside any locale/price/availability filters). Values are compared with a small relative tolerance. An offer with no dimension data for a filtered field does not match; note that when a single merchant on a product reports a dimension it is shared across that product's offers, so a matching offer may not itself surface that dimension in the response."
+    },
+    "SearchFilterLengthDimension": {
+      "properties": {
+        "min": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Minimum value, in `unit`. Inclusive."
+        },
+        "max": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Maximum value, in `unit`. Inclusive."
+        },
+        "unit": {
+          "$ref": "LengthUnit",
+          "description": "Unit that min/max are expressed in"
+        }
+      },
+      "additionalProperties": false,
+      "type": "object",
+      "required": ["unit"]
+    },
+    "SearchFilterNumericAttribute": {
+      "properties": {
+        "min": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Minimum value, in `unit`. Inclusive."
+        },
+        "max": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Maximum value, in `unit`. Inclusive."
+        },
+        "unit": {
+          "anyOf": [
+            {
+              "$ref": "LengthUnit"
+            },
+            {
+              "$ref": "VolumeUnit"
+            },
+            {
+              "$ref": "WeightUnit"
+            },
+            {
+              "$ref": "CountUnit"
+            },
+            {
+              "$ref": "TemperatureUnit"
+            },
+            {
+              "$ref": "PowerUnit"
+            },
+            {
+              "$ref": "LuminousFluxUnit"
+            },
+            {
+              "$ref": "TimeUnit"
+            },
+            {
+              "$ref": "DataRateUnit"
+            },
+            {
+              "$ref": "FrequencyUnit"
+            },
+            {
+              "$ref": "AngleUnit"
+            },
+            {
+              "$ref": "SoundLevelUnit"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Unit that min/max are expressed in: one of the attribute's Category Detail `units`. Omit for a unitless attribute (one whose `units` is empty)."
+        }
+      },
+      "additionalProperties": false,
+      "type": "object",
+      "description": "Inclusive range on a numeric attribute, matched against one offer."
+    },
+    "SearchFilterPrice": {
+      "properties": {
+        "min_price": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Minimum price, in dollars and cents"
+        },
+        "max_price": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Maximum price, in dollars and cents"
+        }
+      },
+      "additionalProperties": false,
+      "type": "object",
+      "description": "Price filter for search. Values are inclusive."
+    },
+    "SearchFilterWeightDimension": {
+      "properties": {
+        "min": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Minimum value, in `unit`. Inclusive."
+        },
+        "max": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Maximum value, in `unit`. Inclusive."
+        },
+        "unit": {
+          "$ref": "WeightUnit",
+          "description": "Unit that min/max are expressed in"
+        }
+      },
+      "additionalProperties": false,
+      "type": "object",
+      "required": ["unit"]
+    },
+    "SearchFilters": {
+      "properties": {
+        "brand_ids": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "If provided, only products from these brands will be returned"
+        },
+        "gender": {
+          "anyOf": [
+            {
+              "$ref": "Gender"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "conditions": {
+          "items": {
+            "$ref": "Condition"
+          },
+          "type": "array",
+          "minItems": 1,
+          "description": "Offer conditions to match (OR). Defaults to ['new'], which also matches offers whose condition is unknown. Pass every value to disable condition filtering."
+        },
+        "age": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "Age"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Filter by age group. Age-agnostic products are treated as adult products."
+        },
+        "price": {
+          "anyOf": [
+            {
+              "$ref": "SearchFilterPrice"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "If provided, only products within this price range will be returned"
+        },
+        "availability": {
+          "items": {
+            "$ref": "OfferAvailabilityStatus"
+          },
+          "type": "array",
+          "minItems": 1,
+          "description": "Offer availability statuses to match (OR). Defaults to ['InStock']. An offer with no availability data counts as 'InStock'. Pass every value to disable availability filtering."
+        },
+        "sale": {
+          "anyOf": [
+            {
+              "$ref": "Sale"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "If 'on_sale', only products with at least one on-sale offer (priced below its compare-at price) for the requested locale are returned. If omitted, no filter."
+        },
+        "website_ids": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "If provided, only products from these websites will be returned. Accepts website IDs or domains (e.g. \"nike.com\")."
+        },
+        "category_ids": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "If provided, only products from these categories will be returned. Accepts category slugs. Categories that do not exist, or that are not available for search, are rejected with a 422."
+        },
+        "exclude_brand_ids": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "If provided, products from these brands will be excluded from the results"
+        },
+        "exclude_website_ids": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "If provided, products from these websites will be excluded from the results. Accepts website IDs or domains (e.g. \"nike.com\")."
+        },
+        "exclude_category_ids": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "If provided, products in these categories (or their descendants) will be excluded from the results. Accepts category slugs. Categories that do not exist are rejected with a 422."
+        },
+        "colors": {
+          "anyOf": [
+            {
+              "$ref": "SearchColorsFilter"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "[Beta: filter is experimental and may be changed] If provided, find products containing all of these colors."
+        },
+        "attributes": {
+          "anyOf": [
+            {
+              "additionalProperties": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "If provided, only products matching these key/value constraints will be returned. Keys are attribute handles (e.g. 'color', 'material') and values are lists of allowed values (OR within a key, AND across keys). When a category filter is also supplied, all keys must be valid attributes of at least one of the requested categories. See `Category.attributes` for the valid keys and values per category."
+        },
+        "dimensions": {
+          "anyOf": [
+            {
+              "$ref": "SearchFilterDimensions"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Deprecated: filter on the `overall-length`, `overall-width`, `overall-height` and `overall-weight` keys of `numeric_attributes` instead. If provided, only products with at least one offer whose physical dimensions satisfy every given range will be returned. Offer dimensions in responses are converted to the units used here.",
+          "deprecated": true
+        },
+        "numeric_attributes": {
+          "anyOf": [
+            {
+              "additionalProperties": {
+                "$ref": "SearchFilterNumericAttribute"
+              },
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "If provided, only products with at least one offer within every given range will be returned, and only those offers are included. Keys are numeric attribute handles (Category Detail attributes of type 'numeric'). Values are an inclusive min/max in `unit`, e.g. {\"screen-size\": {\"max\": 15, \"unit\": \"in\"}}. When a category filter is also supplied, every key must be an attribute of at least one of the requested categories."
+        },
+        "requires_sticker": {
+          "type": "boolean",
+          "description": "If true, only products with a sticker image (a non-null `sticker_url`) will be returned.",
+          "default": false
+        }
+      },
+      "additionalProperties": false,
+      "type": "object",
+      "description": "Search filters for the search API."
+    },
+    "SearchMode": {
+      "type": "string",
+      "enum": ["keyword", "default", "agentic"],
+      "description": "Search strategy. ``default`` (recommended) combines lexical and semantic search and is the right choice for most use cases. ``keyword`` runs lexical search only \u2014 use it for real-time, low-latency needs such as ad targeting. ``agentic`` uses an LLM to plan multiple structured sub-searches for complex queries, with higher latency than the other modes."
+    },
+    "SearchProductsInput": {
+      "properties": {
+        "query": {
+          "type": "string",
+          "default": ""
+        }
+      },
+      "type": "object",
+      "required": ["query"]
+    },
+    "SearchResponse": {
+      "properties": {
+        "products": {
+          "items": {
+            "$ref": "Product"
+          },
+          "type": "array"
+        },
+        "next_page_token": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Token to fetch the next page. Null when no more results."
+        }
+      },
+      "type": "object",
+      "required": ["products"],
+      "description": "v1 paginated search response."
+    },
+    "SearchWebsitesResponse": {
+      "properties": {
+        "websites": {
+          "items": {
+            "$ref": "Website"
+          },
+          "type": "array",
+          "description": "Websites matching the query, ordered by relevance."
+        }
+      },
+      "type": "object",
+      "required": ["websites"]
+    },
+    "SelectedOption": {
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "The name of the selected option (e.g. 'Color', 'Size')"
+        },
+        "label": {
+          "type": "string",
+          "description": "The display value of the selected option (e.g. 'Blue', 'XL')"
+        }
+      },
+      "type": "object",
+      "required": ["name", "label"],
+      "description": "One effective selection on a product, post server-side relaxation."
+    },
+    "SimilarProductsInput": {
+      "properties": {
+        "product_ids": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "query": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "SoundLevelUnit": {
+      "type": "string",
+      "enum": ["dB"]
+    },
+    "StickerResponse": {
+      "properties": {
+        "product_id": {
+          "type": "string",
+          "description": "Channel3 product ID the sticker shows."
+        },
+        "sticker_url": {
+          "type": "string",
+          "description": "Square transparent-background WebP of the product."
+        }
+      },
+      "type": "object",
+      "required": ["product_id", "sticker_url"]
+    },
+    "StoredSelection": {
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "label": {
+          "type": "string"
+        },
+        "value_key": {
+          "type": "string"
+        }
+      },
+      "type": "object",
+      "required": ["name", "label", "value_key"],
+      "description": "One selected option value (e.g. Size = L); `value_key` is the standardized identifier for the value, or the page label itself for a page selection."
+    },
+    "SubscriptionResponse": {
+      "properties": {
+        "canonical_product_id": {
+          "type": "string"
+        },
+        "subscription_status": {
+          "$ref": "SubscriptionStatus"
+        },
+        "created_at": {
+          "type": "string"
+        }
+      },
+      "type": "object",
+      "required": ["canonical_product_id", "subscription_status", "created_at"]
+    },
+    "SubscriptionStatus": {
+      "type": "string",
+      "enum": ["active", "cancelled"]
+    },
+    "TemperatureUnit": {
+      "type": "string",
+      "enum": ["\u00b0F", "\u00b0C", "K"]
+    },
+    "TextPart": {
+      "properties": {
+        "type": {
+          "type": "string",
+          "const": "text",
+          "default": "text"
+        },
+        "text": {
+          "type": "string"
+        }
+      },
+      "type": "object",
+      "required": ["text"]
+    },
+    "ThingMask": {
+      "properties": {
+        "bbox": {
+          "items": {
+            "type": "integer"
+          },
+          "type": "array",
+          "description": "Box [x1, y1, x2, y2] in `image_size` pixels the mask covers."
+        },
+        "rle": {
+          "$ref": "MaskRle",
+          "description": "COCO uncompressed RLE at the detector's resolution; stretch `size` [h, w] onto `bbox`."
+        }
+      },
+      "type": "object",
+      "required": ["bbox", "rle"],
+      "description": "One object's segmentation mask over its box."
+    },
+    "TimeUnit": {
+      "type": "string",
+      "enum": ["min", "h", "day", "year"]
+    },
+    "ToolPart": {
+      "properties": {
+        "type": {
+          "type": "string",
+          "const": "tool",
+          "default": "tool"
+        },
+        "tool_call_id": {
+          "type": "string"
+        },
+        "tool_name": {
+          "type": "string"
+        },
+        "input": {
+          "anyOf": [
+            {
+              "$ref": "SearchProductsInput"
+            },
+            {
+              "$ref": "ProductIdsInput"
+            },
+            {
+              "$ref": "UrlLookupInput"
+            },
+            {
+              "$ref": "ImageSearchInput"
+            },
+            {
+              "$ref": "SimilarProductsInput"
+            }
+          ]
+        },
+        "output": {
+          "anyOf": [
+            {
+              "$ref": "CatalogDisplayPayload"
+            },
+            {
+              "$ref": "CatalogToolError"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "type": "object",
+      "required": ["tool_call_id", "tool_name"],
+      "description": "One catalog tool call and its display payload from an assistant turn."
+    },
+    "Transaction": {
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Transaction ID."
+        },
+        "order_amount": {
+          "type": "number",
+          "description": "Order amount in the transaction currency."
+        },
+        "commission_amount": {
+          "type": "number",
+          "description": "Vendor net commission (after Channel3 take rate)."
+        },
+        "status": {
+          "$ref": "PublicTransactionStatus",
+          "description": "pending (includes network-approved) or paid."
+        },
+        "purchased_at": {
+          "type": "string",
+          "description": "Purchase timestamp, returned with a UTC offset (Z)."
+        },
+        "user_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Partner-supplied user identifier from the originating click, if provided."
+        },
+        "product": {
+          "anyOf": [
+            {
+              "$ref": "ReportingProduct"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Matched product, if known."
+        },
+        "brand_name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Brand name, if known."
+        },
+        "city": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Purchase city, if available."
+        },
+        "country": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Purchase country, if available."
+        }
+      },
+      "type": "object",
+      "required": [
+        "id",
+        "order_amount",
+        "commission_amount",
+        "status",
+        "purchased_at"
+      ],
+      "description": "A single CPA transaction."
+    },
+    "TransactionsResponse": {
+      "properties": {
+        "summary": {
+          "$ref": "TransactionsSummary"
+        },
+        "items": {
+          "items": {
+            "$ref": "Transaction"
+          },
+          "type": "array"
+        },
+        "page": {
+          "type": "integer",
+          "description": "Current page (1-indexed)."
+        },
+        "limit": {
+          "type": "integer",
+          "description": "Page size."
+        },
+        "total_count": {
+          "type": "integer",
+          "description": "Total matching transactions in the date range."
+        },
+        "has_more": {
+          "type": "boolean",
+          "description": "Whether more pages are available."
+        },
+        "start_date": {
+          "type": "string",
+          "description": "Inclusive start of the resolved query window. Always returned with a UTC offset (Z); request values with other offsets are converted."
+        },
+        "end_date": {
+          "type": "string",
+          "description": "Inclusive end of the resolved query window. Always returned with a UTC offset (Z); request values with other offsets are converted."
+        }
+      },
+      "type": "object",
+      "required": [
+        "summary",
+        "items",
+        "page",
+        "limit",
+        "total_count",
+        "has_more",
+        "start_date",
+        "end_date"
+      ],
+      "description": "Paginated transactions for a vendor over a date range."
+    },
+    "TransactionsSummary": {
+      "properties": {
+        "total_count": {
+          "type": "integer",
+          "description": "Total transactions in the date range."
+        },
+        "total_commission": {
+          "type": "number",
+          "description": "Sum of vendor net commission (pending + paid) for the date range."
+        },
+        "pending_commission": {
+          "type": "number",
+          "description": "Vendor net commission still pending payout."
+        },
+        "paid_commission": {
+          "type": "number",
+          "description": "Vendor net commission already paid out."
+        },
+        "total_gmv": {
+          "type": "number",
+          "description": "Gross merchandise value: sum of order_amount across the transactions counted in total_count, not reduced by commission or take rate."
+        }
+      },
+      "type": "object",
+      "required": [
+        "total_count",
+        "total_commission",
+        "pending_commission",
+        "paid_commission",
+        "total_gmv"
+      ],
+      "description": "Aggregate transaction stats for the requested date range."
+    },
+    "TurnResult": {
+      "properties": {
+        "conversation_id": {
+          "type": "string"
+        },
+        "turn_id": {
+          "type": "string"
+        },
+        "usage": {
+          "$ref": "TurnUsage"
+        },
+        "message": {
+          "$ref": "AssistantMessage"
+        }
+      },
+      "type": "object",
+      "required": ["conversation_id", "turn_id", "usage", "message"],
+      "description": "Buffered equivalent of a streamed turn (``stream: false``)."
+    },
+    "TurnUsage": {
+      "properties": {
+        "credits_charged": {
+          "type": "integer",
+          "description": "API credits charged for this turn: 1 for the turn plus each catalog tool billed at its public-API rate."
+        },
+        "searches_run": {
+          "type": "integer",
+          "description": "Catalog searches executed during this turn."
+        }
+      },
+      "type": "object",
+      "required": ["credits_charged", "searches_run"]
+    },
+    "UrlLookupInput": {
+      "properties": {
+        "url": {
+          "type": "string",
+          "default": ""
+        }
+      },
+      "type": "object"
+    },
+    "UsageDay": {
+      "properties": {
+        "date": {
+          "type": "string",
+          "description": "Calendar day (YYYY-MM-DD) in the requested timezone."
+        },
+        "total_requests": {
+          "type": "integer",
+          "description": "All API requests made on this day."
+        },
+        "counts": {
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "type": "object",
+          "description": "Request count per endpoint for this day, keyed by endpoint name."
+        }
+      },
+      "type": "object",
+      "required": ["date", "total_requests", "counts"],
+      "description": "API request counts for one calendar day, split by endpoint."
+    },
+    "UsageResponse": {
+      "properties": {
+        "endpoints": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array",
+          "description": "Distinct endpoint names present in the range, sorted."
+        },
+        "days": {
+          "items": {
+            "$ref": "UsageDay"
+          },
+          "type": "array",
+          "description": "One entry per day with at least one request, oldest first."
+        },
+        "total_requests": {
+          "type": "integer",
+          "description": "All API requests in the date range."
+        },
+        "start_date": {
+          "type": "string",
+          "description": "Inclusive start of the resolved query window."
+        },
+        "end_date": {
+          "type": "string",
+          "description": "Inclusive end of the resolved query window."
+        },
+        "timezone": {
+          "type": "string",
+          "description": "IANA timezone used to bucket days."
+        }
+      },
+      "type": "object",
+      "required": [
+        "endpoints",
+        "days",
+        "total_requests",
+        "start_date",
+        "end_date",
+        "timezone"
+      ],
+      "description": "Daily API request counts per endpoint for a vendor over a date range."
+    },
+    "UserMessage": {
+      "properties": {
+        "role": {
+          "type": "string",
+          "const": "user",
+          "default": "user"
+        },
+        "parts": {
+          "items": {
+            "oneOf": [
+              {
+                "$ref": "TextPart"
+              },
+              {
+                "$ref": "ImagePart"
+              }
+            ]
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "VariantOption": {
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "The name of the option (e.g. 'Color', 'Size')"
+        },
+        "values": {
+          "items": {
+            "$ref": "OptionValue"
+          },
+          "type": "array",
+          "description": "The values of the option (e.g. ['Blue', 'Red', 'Green'])"
+        }
+      },
+      "type": "object",
+      "required": ["name", "values"],
+      "description": "One dimension of a product family (e.g. 'Color', 'Size')."
+    },
+    "Variants": {
+      "properties": {
+        "options": {
+          "items": {
+            "$ref": "VariantOption"
+          },
+          "type": "array"
+        },
+        "selected": {
+          "items": {
+            "$ref": "SelectedOption"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object",
+      "required": ["options", "selected"],
+      "description": "Wrapper for variant-interaction state on a Product. Holds `options` and `selected`. `options` represent all of the configuration options for the product. `selected` represents the currently selected option values."
+    },
+    "VolumeUnit": {
+      "type": "string",
+      "enum": ["ml", "l", "fl oz", "qt", "gal", "cu ft"]
+    },
+    "WebhookLocale": {
+      "properties": {
+        "language": {
+          "$ref": "LanguageCode"
+        },
+        "country": {
+          "anyOf": [
+            {
+              "$ref": "CountryCode"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "currency": {
+          "$ref": "CurrencyCode"
+        }
+      },
+      "type": "object",
+      "required": ["language", "currency"],
+      "description": "The locale the subscription reads the product in."
+    },
+    "Website": {
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "url": {
+          "type": "string"
+        },
+        "logo_url": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "description": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "best_commission_rate": {
+          "type": "number",
+          "description": "The maximum commission rate for the website in the requested country (default 'US'), as a percentage",
+          "default": 0.0
+        },
+        "countries": {
+          "items": {
+            "$ref": "CountryCode"
+          },
+          "type": "array",
+          "description": "Countries where this website has offers indexed in the catalog. Pass one in the X-Channel3-Country header to get this website's products there. Empty when the website has no products indexed yet."
+        }
+      },
+      "type": "object",
+      "required": ["id", "url"]
+    },
+    "WeightDimension": {
+      "properties": {
+        "number": {
+          "type": "number"
+        },
+        "unit": {
+          "$ref": "WeightUnit",
+          "description": "The unit from the request's dimension filters when one was given (the value is converted to it); otherwise the unit the merchant stated."
+        }
+      },
+      "type": "object",
+      "required": ["number", "unit"],
+      "description": "A weight measurement, in one of the supported weight units."
+    },
+    "WeightUnit": {
+      "type": "string",
+      "enum": ["mg", "g", "kg", "oz", "lb"]
+    }
+  }
+}

@@ -1,0 +1,110 @@
+---
+title: "Digits API: Reports"
+sidebarTitle: "Reports"
+description: "Digits API reference for Reports: 2 `digits.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Digits API reference](/plugins/digits/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`reports.get`
+
+Get a single report by its ID. Requires scope: `reports:read`.
+
+**Risk:** `read`
+
+```ts
+await corsair.digits.api.reports.get({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Report's Digits-assigned ID. |
+| `entityId` | `string` | No | Entity's Digits-assigned ID, obtained from entity discovery. Required unless external_id is supplied or the token already identifies the entity. |
+| `entityExternalId` | `string` | No | Entity's caller-assigned ID in the authorizing organization's namespace. Alternative to id for organization-level tokens; not a source or transaction ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Report's Digits-assigned ID. |
+| `title` | `string \| null` | No | — |
+| `periodStart` | `string \| null` | No | The first day of the report's period (inclusive) |
+| `periodEnd` | `string \| null` | No | The last day of the report's period (inclusive) |
+| `status` | `string \| null` | No | — |
+| `authorId` | `string \| null` | No | User ID of the report's author. |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`reports.list`
+
+List reports. Requires scope: `reports:read`.
+
+**Risk:** `read`
+
+```ts
+await corsair.digits.api.reports.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | The number of items to return per request. Default and max size is 100. |
+| `cursor` | `string` | No | Cursor for pagination. |
+| `entityId` | `string` | No | Entity's Digits-assigned ID, obtained from entity discovery. Required unless external_id is supplied or the token already identifies the entity. |
+| `entityExternalId` | `string` | No | Entity's caller-assigned ID in the authorizing organization's namespace. Alternative to id for organization-level tokens; not a source or transaction ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reports` | `object[] \| null` | No | — |
+| `next` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="reports full type">
+
+```text
+{
+  id?: string | null,
+  title?: string | null,
+  periodStart?: string | null,
+  periodEnd?: string | null,
+  status?: string | null,
+  authorId?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="next full type">
+
+```text
+{
+  cursor?: string | null,
+  more?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

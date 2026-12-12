@@ -1,0 +1,2410 @@
+---
+title: "Jinko API: Trips"
+sidebarTitle: "Trips"
+description: "Jinko API reference for Trips: 7 `jinko.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Jinko API reference](/plugins/jinko/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## checkout
+
+`trips.checkout`
+
+Create a hosted checkout link for the traveler to review and pay.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jinko.api.trips.checkout({ trip_id: 'trip_1048576' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `trip_id` | `string` | Yes | — |
+| `client_reference_id` | `string` | No | Your own reference for this booking, such as your user, order or session id: 1 to 200 printable ASCII characters. Every webhook event about the booking carries it back unchanged as `client_reference_id`, so you can route the event in your own systems. Omit it on a later checkout to keep the value already sent; send another value to replace it until payment starts. Once payment has started the value is fixed: a different value, or a first value, is refused with 409 `TRIP_STATE_CONFLICT`. While the payment is still in progress, a checkout that sends the same value again is accepted, so you can send it on every checkout call. Once the booking is complete, checkout refuses any call on that trip with 409 `TRIP_STATE_CONFLICT`, with or without this field. Do not put personal or payment data in it. |
+| `intent` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="intent full type">
+
+```text
+{
+  user_intent?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `quote_id` | `string \| null` | No | The quote this checkout priced. Pass it as `quote_id` to the typed agent payment, or to the MCP `submit_agent_payment`, to pay exactly this quote. A quote whose checkout answered `status: partial` cannot be paid: replace or remove the failed items and check out again. |
+| `quoted_cart_id` | `number \| null` | No | Deprecated: use `quote_id` instead. The same quote as an integer. |
+| `accepted_payment_types` | `object[] \| null` | No | — |
+| `checkout_url` | `string \| null` | No | The Jinko page where the traveler pays. Absent when `status` is `partial`: the trip cannot be paid until the items that could not be priced are replaced or removed. |
+| `status` | `string \| null` | No | Checkout state. `ready` — every item is priced and the trip can be paid. `partial` — some items could not be priced: each of them carries `quote_status: failed` and, when the cause is known, a `failure_reason`. The trip cannot be paid: the response carries no `checkout_url`, no `agent_spt_params`, no `accepted_payment_types` entries and no `expires_at`, and a payment is refused with **410 `QUOTE_EXPIRED`** and `reason: partial_quote`. Replace or remove the failed items, then call checkout again; after `provider_error`, calling checkout again on the unchanged trip prices the item again. A trip that is still pricing, or whose pricing failed entirely, is answered with an error instead of a status. `fulfilling` — the trip holds only free products (special meals and assistance requested after ticketing) and is being fulfilled now: there is no `checkout_url`, nothing to pay, and no `expires_at`. |
+| `expires_at` | `string \| null` | No | When the quote behind this checkout lapses (RFC 3339). At most one hour from the call, and earlier when an offer in the trip carries a shorter deadline of its own (some airline fares last twenty minutes from their search). It is NOT a price hold: the supplier guarantees neither the price nor availability for the window, so an offer can lapse inside it. Nor is it the lifetime of `checkout_url`, which works for 7 days, or until 48 hours after the trip's booking ended when that comes first; `POST /v1/checkout` on the same trip gives a new link. With `payment_stays_open`, a payment is taken after this instant and the price and the product are checked again after it. If both held, the booking goes ahead. If the price dropped, the lower price is booked and charged, and `price_change` on `booking.completed` says so. If the price rose or the product is gone, nothing is booked or charged, and `booking.failed` says why. Without it, a payment after this instant is refused: `POST /v1/agent_payment/submit` answers **410 `QUOTE_EXPIRED`** and no payment object is created. To recover, call `POST /v1/checkout` again on the same trip, and pay against the new `expires_at`. The hosted page then shows the price as expired, and the customer has to be sent a fresh checkout. A quote can also stop being payable before this instant if the trip's travelers change after pricing: payment is then refused with **410 `QUOTE_EXPIRED`** and `reason: travelers_changed`. The same holds when an item is added to the trip or removed from it after pricing (`reason: items_changed`). Absent when `status` is `partial`: that trip cannot be paid. Absent on a trip that holds only free products: it is fulfilled at checkout and has nothing to pay. |
+| `payment_stays_open` | `boolean \| null` | No | True when a payment of any type is still taken after `expires_at`, because the price and the product are checked after payment. Absent means a payment after `expires_at` is refused with 410 `QUOTE_EXPIRED`. |
+| `payment_type` | `string \| null` | No | Which payment rail this trip is on. None of the values means payment has been collected: checkout only prices the trip, and you must still act to get it paid. `intent` — nothing has been charged or authorized yet; this is what a trip created through this API returns. Send the traveler to `checkout_url` to pay on the Jinko checkout page, or pay programmatically with POST /v1/agent_payment/submit using a type listed in `accepted_payment_types`. `checkout` — a payment page is already open for this trip; send the traveler to `checkout_url` to complete it. `agent` — a programmatic payment was already submitted for this quote through POST /v1/agent_payment/submit; check its outcome before submitting again. To choose how to pay, read `accepted_payment_types` and `agent_spt_params`, not this field. `none` — the trip holds only free products and is fulfilled at checkout; nothing is paid. |
+| `total_amount` | `object \| null` | No | — |
+| `total_amount_money` | `object \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="accepted_payment_types full type">
+
+```text
+{
+  type?: string | null,
+  card_kinds?: string[] | null,
+  collector?: string | null,
+  submit_url?: string | null,
+  requires?: {
+    headers?: string[] | null,
+    fields?: string[] | null
+  } | null,
+  authentication?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="total_amount full type">
+
+```text
+{
+  amount?: number | null,
+  value?: number | null,
+  currency?: string | null,
+  decimal_places?: number | null,
+  display?: string | null
+}& any | null
+```
+</Accordion>
+
+<Accordion title="total_amount_money full type">
+
+```text
+{
+  value?: number | null,
+  currency?: string | null,
+  decimal_places?: number | null,
+  display?: string | null
+}& any | null
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  collector?: string | null,
+  item_id?: string | null,
+  kind?: string | null,
+  offer_id?: string | null,
+  trip_item_token?: string | null,
+  hotel_id?: string | null,
+  special_requests?: string[] | null,
+  booking_scope?: string | null,
+  num_rooms?: number | null,
+  rooms?: {
+    occupancy_number?: number | null,
+    room_id?: string | null,
+    mapped_room_id?: number | null,
+    room_name?: string | null,
+    rate_id?: string | null,
+    occupancy?: {
+      adults?: number | null,
+      children_ages?: number[] | null
+    } | null,
+    board_type?: string | null,
+    board_name?: string | null,
+    max_occupancy?: number | null,
+    taxes_and_fees?: {
+      amount?: number | null,
+      currency?: string | null,
+      amount_money?: {
+        value?: number | null,
+        currency?: string | null,
+        decimal_places?: number | null,
+        display?: string | null
+      }& any | null,
+      description?: string | null,
+      included?: boolean | null,
+      display?: string | null
+    }[] | null,
+    policies?: {
+      type?: string | null,
+      description?: string | null,
+      fee_amount?: number | null,
+      fee_currency?: string | null,
+      fee_amount_money?: {
+        value?: number | null,
+        currency?: string | null,
+        decimal_places?: number | null,
+        display?: string | null
+      }& any | null
+    }[] | null,
+    is_refundable?: boolean | null,
+    cancellation_policy?: {
+      cancel_time?: string | null,
+      amount?: number | null,
+      currency?: string | null,
+      type?: string | null,
+      display?: string | null,
+      amount_money?: {
+        value?: number | null,
+        currency?: string | null,
+        decimal_places?: number | null,
+        display?: string | null
+      }& any | null,
+      percent?: number | null,
+      nights?: number | null
+    }[] | null,
+    free_cancellation_until?: string | null,
+    payment_types?: string[] | null,
+    remarks?: string | null
+  }[] | null,
+  price?: {
+    amount?: number | null,
+    value?: number | null,
+    currency?: string | null,
+    decimal_places?: number | null,
+    display?: string | null
+  }& any | null,
+  price_money?: {
+    value?: number | null,
+    currency?: string | null,
+    decimal_places?: number | null,
+    display?: string | null
+  }& any | null,
+  service_fee_money?: {
+    value?: number | null,
+    currency?: string | null,
+    decimal_places?: number | null,
+    display?: string | null
+  }& any | null,
+  quote_status?: string | null,
+  failure_reason?: string | null,
+  pax_count?: number | null,
+  available_ancillaries?: {
+    offer_id?: string | null,
+    type?: string | null,
+    ssr_code?: string | null,
+    label?: string | null,
+    display_label?: string | null,
+    description?: string | null,
+    price_per_unit?: {
+      amount?: number | null,
+      value?: number | null,
+      currency?: string | null,
+      decimal_places?: number | null,
+      display?: string | null
+    }& any | null,
+    price_per_unit_money?: {
+      value?: number | null,
+      currency?: string | null,
+      decimal_places?: number | null,
+      display?: string | null
+    }& any | null,
+    scope?: string | null,
+    segment_ref_ids?: string[] | null,
+    seat_map?: {
+      segment_ref_id?: string | null,
+      flight_number?: string | null,
+      seats?: {
+        seat_number?: string | null,
+        available?: boolean | null,
+        chargeable?: boolean | null,
+        price?: {
+          amount?: number | null,
+          value?: number | null,
+          currency?: string | null,
+          decimal_places?: number | null,
+          display?: string | null
+        }& any | null,
+        price_money?: {
+          value?: number | null,
+          currency?: string | null,
+          decimal_places?: number | null,
+          display?: string | null
+        }& any | null,
+        characteristics?: string[] | null
+      }[] | null
+    } | null,
+    seat_map_status?: string | null,
+    per_pax?: boolean | null,
+    max_quantity?: number | null,
+    applicable_pax_types?: string[] | null,
+    paid_at?: string | null
+  }[] | null,
+  selected_ancillaries?: {
+    offer_id?: string | null,
+    traveler_ref?: string | null,
+    pax_ref_id?: string | null,
+    quantity?: number | null,
+    type?: string | null,
+    ssr_code?: string | null,
+    display_label?: string | null,
+    seat_number?: string | null,
+    segment_ref_ids?: string[] | null,
+    price?: {
+      amount?: number | null,
+      value?: number | null,
+      currency?: string | null,
+      decimal_places?: number | null,
+      display?: string | null
+    }& any | null,
+    price_money?: {
+      value?: number | null,
+      currency?: string | null,
+      decimal_places?: number | null,
+      display?: string | null
+    }& any | null,
+    status?: string | null,
+    refund_policy?: string | null,
+    not_charged?: boolean | null,
+    failure_reason?: string | null
+  }[] | null,
+  price_changed?: boolean | null,
+  original_price?: {
+    amount?: number | null,
+    value?: number | null,
+    currency?: string | null,
+    decimal_places?: number | null,
+    display?: string | null
+  }& any | null,
+  original_price_money?: {
+    value?: number | null,
+    currency?: string | null,
+    decimal_places?: number | null,
+    display?: string | null
+  }& any | null,
+  price_change?: {
+    original?: {
+      amount?: number | null,
+      value?: number | null,
+      currency?: string | null,
+      decimal_places?: number | null,
+      display?: string | null
+    }& any | null,
+    current?: {
+      amount?: number | null,
+      value?: number | null,
+      currency?: string | null,
+      decimal_places?: number | null,
+      display?: string | null
+    }& any | null,
+    delta?: {
+      amount?: number | null,
+      value?: number | null,
+      currency?: string | null,
+      decimal_places?: number | null,
+      display?: string | null
+    }& any | null,
+    original_money?: {
+      value?: number | null,
+      currency?: string | null,
+      decimal_places?: number | null,
+      display?: string | null
+    }& any | null,
+    current_money?: {
+      value?: number | null,
+      currency?: string | null,
+      decimal_places?: number | null,
+      display?: string | null
+    }& any | null,
+    delta_money?: {
+      value?: number | null,
+      currency?: string | null,
+      decimal_places?: number | null,
+      display?: string | null
+    }& any | null
+  } | null,
+  required_attributes?: {
+    source?: string | null,
+    per_passenger?: string[] | null,
+    booking?: string[] | null,
+    per_passenger_conditional?: string[] | null,
+    booking_conditional?: string[] | null
+  } | null,
+  hotel_terms?: {
+    terms_as_of?: string | null,
+    taxes_breakdown?: {
+      amount?: number | null,
+      currency?: string | null,
+      amount_money?: {
+        value?: number | null,
+        currency?: string | null,
+        decimal_places?: number | null,
+        display?: string | null
+      }& any | null,
+      description?: string | null,
+      included?: boolean | null,
+      display?: string | null
+    }[] | null,
+    cancellation_schedule?: {
+      cancel_time?: string | null,
+      amount?: number | null,
+      currency?: string | null,
+      type?: string | null,
+      display?: string | null,
+      amount_money?: {
+        value?: number | null,
+        currency?: string | null,
+        decimal_places?: number | null,
+        display?: string | null
+      }& any | null,
+      percent?: number | null,
+      nights?: number | null
+    }[] | null,
+    free_cancellation_until?: string | null,
+    is_refundable?: boolean | null,
+    board_type?: string | null,
+    board_name?: string | null,
+    payment_types?: string[] | null,
+    room_name?: string | null,
+    room_capacity?: number | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`trips.get`
+
+Fetch the full lifecycle state of a trip.
+
+**Risk:** `read`
+
+```ts
+await corsair.jinko.api.trips.get({ trip_id: '101' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `trip_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `seat_map_url` | `string \| null` | No | Link to a page where the traveller picks seats on a visual seat map. Present only when a flight item has a seat-map session. Expires; read the trip again for a fresh link. |
+| `payment_attempt` | `object \| null` | No | — |
+| `trip_id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | Where the trip is in its lifecycle, as one value for the whole trip. The booking’s progress after payment is `booking_state` (GET /v1/trip/&#123;trip_id&#125;); the four booking values below (`fulfilling`, `fulfilled`, `partially_fulfilled`, `failed`) are deprecated in favour of it and still sent. `draft`: being built or priced, nothing paid. `fulfilling`: payment was submitted and booking started. Then exactly one outcome: `fulfilled` (`booking_state` `completed`), `partially_fulfilled` (`partial`) or `failed` (`failed`). `cancelled`: replaced by a new trip when it was re-shopped. `expired`: the trip lapsed under a limit that no longer applies. A trip left unpaid stays open, so no new trip reaches this state. On an expired trip, adding items, setting travelers and checkout are refused with `TRIP_EXPIRED`; any other state that refuses a write answers `TRIP_STATE_CONFLICT` and names the state here. Start a new trip — an expired one cannot be revived. `quoting`, `quoted` and `fulfillment_prepared` are reserved and not currently set; quote progress is in `quote.status`. |
+| `travelers` | `object[] \| null` | No | — |
+| `contact` | `object \| null` | No | — |
+| `hotel_room_guests` | `object \| null` | No | Optional primary adult room-contact overrides keyed by the returned hotel item_id/product_id. Each product array is non-empty and occupancy_number values are unique positive room slots. A single-room stay takes one contact, at occupancy_number 1, who is the room's lead guest at the hotel in place of the first adult traveler (the room is still booked for the trip travelers it was priced for); a stay of several rooms takes one contact per room slot. Every hotel item sold in production and to sandbox partners takes room contacts; only internal test configurations sell hotel items that take none, and those are booked under their first adult traveler. Naming such an item, a slot the item does not have, or a key that is not a hotel item of the trip is refused with 400 BAD_REQUEST, the message says which, and nothing in the request is kept. A single-room stay with no contact named is booked under its first adult traveler, and trip reads list no contact for it. On a stay of several rooms, rooms take the trip travelers in occupancy_number order, each room as many as it was priced for (the hotel_search `occupancies`, adults counted by age at check-in): with rooms of 2 and 1 adults and travelers [A, B, C], room 1 holds A and B and room 2 holds C. A contact named here who is one of the trip travelers is placed in that room first, and the other travelers fill the remaining places in order; a contact who is not a trip traveler is only that room's contact. An omitted slot uses the first adult of its room, with the trip contact email, as the room contact. Once the trip has adult travelers and a contact email, trip reads return the resolved contact of every room before checkout, so each room contact can be confirmed before paying. The read lists contacts only: who else is in each room follows from the traveler order and each room's priced party. The trip must already exist because the keys refer to its items. |
+| `items` | `object[] \| null` | No | — |
+| `total_amount` | `object \| null` | No | — |
+| `total_amount_money` | `object \| null` | No | — |
+| `quote` | `object \| null` | No | Latest pricing attempt. POST /v1/trip does not start pricing; POST /v1/checkout starts it and waits for success or failure. Reading the trip does not trigger pricing. A failed quote has no payable price. |
+| `fulfillment` | `object \| null` | No | — |
+| `booking_state` | `string \| null` | No | The booking’s progress once payment has started; absent before. `awaiting_payment`: waiting for the payment to be confirmed. `processing`: booking with the suppliers. Then one outcome: `completed` (every item booked), `partial` (some items booked), `failed` (nothing booked) or `cancelled`. `needs_review`: held for a person at Jinko to resolve; not final. `fulfillment.status` keeps the detailed status behind it. |
+| `booking_ref` | `string \| null` | No | The Jinko booking reference for this trip — the value `POST /v1/get_booking`, cancel, refund and exchange take as `booking_ref`, and the `booking_ref` every webhook event carries. Present as soon as booking has been scheduled for the trip, which can be before payment completes (a hosted checkout still in progress, or a declined agent submit, leaves the booking `awaiting_payment`). Presence does not mean paid: read `booking_state`. The value never changes afterwards. One per trip. |
+| `bookings` | `object[] \| null` | No | One entry per item with a booking reference, including items whose booking was attempted and failed. The supplier confirmation can be empty on failed items; the Jinko reference is the trip-level `booking_ref`. |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="payment_attempt full type">
+
+```text
+{
+  payment_attempt_id?: string | null,
+  trip_id?: string | null,
+  quote_id?: string | null,
+  quoted_cart_id?: number | null,
+  fulfillment_cart_id?: number | null,
+  payment_status?: string | null,
+  booking_status?: string | null,
+  failure_reason?: string | null | null,
+  items?: {
+    booked_item_id?: string | null,
+    item_id?: number | null,
+    outcome?: string | null,
+    failure_reason?: string | null | null
+  }[] | null,
+  booking_ref?: string | null,
+  payment_error?: {
+    code?: string | null,
+    message?: string | null
+  } | null | null,
+  recovery?: {
+    action?: string | null,
+    replacement_credential_required?: boolean | null
+  } | null,
+  recovery_status?: string | null,
+  quote_expires_at?: string | null,
+  retry_after_seconds?: number | null,
+  authentication?: {
+    url?: string | null,
+    expires_at?: string | null
+  } | null,
+  money?: {
+    authorized?: {
+      amount?: number | null,
+      value?: number | null,
+      currency?: string | null,
+      decimal_places?: number | null,
+      display?: string | null
+    } | null,
+    captured?: {
+      amount?: number | null,
+      value?: number | null,
+      currency?: string | null,
+      decimal_places?: number | null,
+      display?: string | null
+    } | null,
+    released?: {
+      amount?: number | null,
+      value?: number | null,
+      currency?: string | null,
+      decimal_places?: number | null,
+      display?: string | null
+    } | null,
+    refunded?: {
+      amount?: number | null,
+      value?: number | null,
+      currency?: string | null,
+      decimal_places?: number | null,
+      display?: string | null
+    } | null,
+    externally_reimbursed?: {
+      amount?: number | null,
+      value?: number | null,
+      currency?: string | null,
+      decimal_places?: number | null,
+      display?: string | null
+    } | null,
+    resolution_status?: string | null,
+    refund_reference?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="travelers full type">
+
+```text
+{
+  traveler_ref?: string | null,
+  pax_ref_id?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  date_of_birth?: string | null,
+  gender?: string | null,
+  traveler_type?: string | null,
+  passenger_type?: string | null,
+  identity_documents?: {
+    passport?: {
+      status?: string | null,
+      invalid_fields?: string[] | null
+    } | null,
+    known_traveler_number?: {
+      status?: string | null,
+      invalid_fields?: string[] | null
+    } | null,
+    redress_number?: {
+      status?: string | null,
+      invalid_fields?: string[] | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="contact full type">
+
+```text
+{
+  email?: string | null,
+  phone?: string | null,
+  title?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="hotel_room_guests full type">
+
+```text
+Record<string, {
+  occupancy_number?: number | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  email?: string | null
+}[]> | null
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  collector?: string | null,
+  item_id?: string | null,
+  kind?: string | null,
+  offer_id?: string | null,
+  trip_item_token?: string | null,
+  hotel_id?: string | null,
+  special_requests?: string[] | null,
+  booking_scope?: string | null,
+  num_rooms?: number | null,
+  rooms?: {
+    occupancy_number?: number | null,
+    room_id?: string | null,
+    mapped_room_id?: number | null,
+    room_name?: string | null,
+    rate_id?: string | null,
+    occupancy?: {
+      adults?: number | null,
+      children_ages?: number[] | null
+    } | null,
+    board_type?: string | null,
+    board_name?: string | null,
+    max_occupancy?: number | null,
+    taxes_and_fees?: {
+      amount?: number | null,
+      currency?: string | null,
+      amount_money?: {
+        value?: number | null,
+        currency?: string | null,
+        decimal_places?: number | null,
+        display?: string | null
+      }& any | null,
+      description?: string | null,
+      included?: boolean | null,
+      display?: string | null
+    }[] | null,
+    policies?: {
+      type?: string | null,
+      description?: string | null,
+      fee_amount?: number | null,
+      fee_currency?: string | null,
+      fee_amount_money?: {
+        value?: number | null,
+        currency?: string | null,
+        decimal_places?: number | null,
+        display?: string | null
+      }& any | null
+    }[] | null,
+    is_refundable?: boolean | null,
+    cancellation_policy?: {
+      cancel_time?: string | null,
+      amount?: number | null,
+      currency?: string | null,
+      type?: string | null,
+      display?: string | null,
+      amount_money?: {
+        value?: number | null,
+        currency?: string | null,
+        decimal_places?: number | null,
+        display?: string | null
+      }& any | null,
+      percent?: number | null,
+      nights?: number | null
+    }[] | null,
+    free_cancellation_until?: string | null,
+    payment_types?: string[] | null,
+    remarks?: string | null
+  }[] | null,
+  price?: {
+    amount?: number | null,
+    value?: number | null,
+    currency?: string | null,
+    decimal_places?: number | null,
+    display?: string | null
+  }& any | null,
+  price_money?: {
+    value?: number | null,
+    currency?: string | null,
+    decimal_places?: number | null,
+    display?: string | null
+  }& any | null,
+  service_fee_money?: {
+    value?: number | null,
+    currency?: string | null,
+    decimal_places?: number | null,
+    display?: string | null
+  }& any | null,
+  quote_status?: string | null,
+  failure_reason?: string | null,
+  pax_count?: number | null,
+  available_ancillaries?: {
+    offer_id?: string | null,
+    type?: string | null,
+    ssr_code?: string | null,
+    label?: string | null,
+    display_label?: string | null,
+    description?: string | null,
+    price_per_unit?: {
+      amount?: number | null,
+      value?: number | null,
+      currency?: string | null,
+      decimal_places?: number | null,
+      display?: string | null
+    }& any | null,
+    price_per_unit_money?: {
+      value?: number | null,
+      currency?: string | null,
+      decimal_places?: number | null,
+      display?: string | null
+    }& any | null,
+    scope?: string | null,
+    segment_ref_ids?: string[] | null,
+    seat_map?: {
+      segment_ref_id?: string | null,
+      flight_number?: string | null,
+      seats?: {
+        seat_number?: string | null,
+        available?: boolean | null,
+        chargeable?: boolean | null,
+        price?: {
+          amount?: number | null,
+          value?: number | null,
+          currency?: string | null,
+          decimal_places?: number | null,
+          display?: string | null
+        }& any | null,
+        price_money?: {
+          value?: number | null,
+          currency?: string | null,
+          decimal_places?: number | null,
+          display?: string | null
+        }& any | null,
+        characteristics?: string[] | null
+      }[] | null
+    } | null,
+    seat_map_status?: string | null,
+    per_pax?: boolean | null,
+    max_quantity?: number | null,
+    applicable_pax_types?: string[] | null,
+    paid_at?: string | null
+  }[] | null,
+  selected_ancillaries?: {
+    offer_id?: string | null,
+    traveler_ref?: string | null,
+    pax_ref_id?: string | null,
+    quantity?: number | null,
+    type?: string | null,
+    ssr_code?: string | null,
+    display_label?: string | null,
+    seat_number?: string | null,
+    segment_ref_ids?: string[] | null,
+    price?: {
+      amount?: number | null,
+      value?: number | null,
+      currency?: string | null,
+      decimal_places?: number | null,
+      display?: string | null
+    }& any | null,
+    price_money?: {
+      value?: number | null,
+      currency?: string | null,
+      decimal_places?: number | null,
+      display?: string | null
+    }& any | null,
+    status?: string | null,
+    refund_policy?: string | null,
+    not_charged?: boolean | null,
+    failure_reason?: string | null
+  }[] | null,
+  price_changed?: boolean | null,
+  original_price?: {
+    amount?: number | null,
+    value?: number | null,
+    currency?: string | null,
+    decimal_places?: number | null,
+    display?: string | null
+  }& any | null,
+  original_price_money?: {
+    value?: number | null,
+    currency?: string | null,
+    decimal_places?: number | null,
+    display?: string | null
+  }& any | null,
+  price_change?: {
+    original?: {
+      amount?: number | null,
+      value?: number | null,
+      currency?: string | null,
+      decimal_places?: number | null,
+      display?: string | null
+    }& any | null,
+    current?: {
+      amount?: number | null,
+      value?: number | null,
+      currency?: string | null,
+      decimal_places?: number | null,
+      display?: string | null
+    }& any | null,
+    delta?: {
+      amount?: number | null,
+      value?: number | null,
+      currency?: string | null,
+      decimal_places?: number | null,
+      display?: string | null
+    }& any | null,
+    original_money?: {
+      value?: number | null,
+      currency?: string | null,
+      decimal_places?: number | null,
+      display?: string | null
+    }& any | null,
+    current_money?: {
+      value?: number | null,
+      currency?: string | null,
+      decimal_places?: number | null,
+      display?: string | null
+    }& any | null,
+    delta_money?: {
+      value?: number | null,
+      currency?: string | null,
+      decimal_places?: number | null,
+      display?: string | null
+    }& any | null
+  } | null,
+  required_attributes?: {
+    source?: string | null,
+    per_passenger?: string[] | null,
+    booking?: string[] | null,
+    per_passenger_conditional?: string[] | null,
+    booking_conditional?: string[] | null
+  } | null,
+  hotel_terms?: {
+    terms_as_of?: string | null,
+    taxes_breakdown?: {
+      amount?: number | null,
+      currency?: string | null,
+      amount_money?: {
+        value?: number | null,
+        currency?: string | null,
+        decimal_places?: number | null,
+        display?: string | null
+      }& any | null,
+      description?: string | null,
+      included?: boolean | null,
+      display?: string | null
+    }[] | null,
+    cancellation_schedule?: {
+      cancel_time?: string | null,
+      amount?: number | null,
+      currency?: string | null,
+      type?: string | null,
+      display?: string | null,
+      amount_money?: {
+        value?: number | null,
+        currency?: string | null,
+        decimal_places?: number | null,
+        display?: string | null
+      }& any | null,
+      percent?: number | null,
+      nights?: number | null
+    }[] | null,
+    free_cancellation_until?: string | null,
+    is_refundable?: boolean | null,
+    board_type?: string | null,
+    board_name?: string | null,
+    payment_types?: string[] | null,
+    room_name?: string | null,
+    room_capacity?: number | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="total_amount full type">
+
+```text
+{
+  amount?: number | null,
+  value?: number | null,
+  currency?: string | null,
+  decimal_places?: number | null,
+  display?: string | null
+}& any | null
+```
+</Accordion>
+
+<Accordion title="total_amount_money full type">
+
+```text
+{
+  value?: number | null,
+  currency?: string | null,
+  decimal_places?: number | null,
+  display?: string | null
+}& any | null
+```
+</Accordion>
+
+<Accordion title="quote full type">
+
+```text
+{
+  quote_id?: string | null,
+  quoted_cart_id?: number | null,
+  status?: string | null,
+  expires_at?: string | null,
+  payment_stays_open?: boolean | null,
+  failure_reason?: string | null,
+  failure_message?: string | null,
+  invalid_reason?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="fulfillment full type">
+
+```text
+{
+  fulfillment_cart_id?: number | null,
+  status?: string | null,
+  phase?: string | null,
+  failure_reason?: string | null,
+  price_change?: {
+    original_money?: {
+      value?: number | null,
+      currency?: string | null,
+      decimal_places?: number | null,
+      display?: string | null
+    }& any | null,
+    current_money?: {
+      value?: number | null,
+      currency?: string | null,
+      decimal_places?: number | null,
+      display?: string | null
+    }& any | null,
+    delta_money?: {
+      value?: number | null,
+      currency?: string | null,
+      decimal_places?: number | null,
+      display?: string | null
+    }& any | null
+  } | null,
+  scheduled_at?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="bookings full type">
+
+```text
+{
+  collector?: string | null,
+  item_id?: string | null,
+  kind?: string | null,
+  supplier_references?: {
+    issuer?: string | null,
+    reference?: string | null
+  }[] | null,
+  booking_reference?: string | null,
+  pnr?: string | null,
+  supplier_hold_released?: boolean | null,
+  offer_id?: string | null,
+  trip_item_token?: string | null,
+  hotel_id?: string | null,
+  special_requests?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPaymentAttempt
+
+`trips.getPaymentAttempt`
+
+Read a payment attempt outcome.
+
+**Risk:** `read`
+
+```ts
+await corsair.jinko.api.trips.getPaymentAttempt({ trip_id: '101', payment_attempt_id: '101' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `trip_id` | `string` | Yes | — |
+| `payment_attempt_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payment_attempt_id` | `string \| null` | No | — |
+| `trip_id` | `string \| null` | No | The trip this attempt pays, written with a `trip_` prefix (`trip_1048576`); the trip answers carry the same id without it (`1048576`). Strip the prefix to compare the two. |
+| `quote_id` | `string \| null` | No | The quote this payment is taken against. |
+| `quoted_cart_id` | `number \| null` | No | Deprecated: use `quote_id` instead. The same quote as an integer. |
+| `fulfillment_cart_id` | `number \| null` | No | Deprecated: use `booking_ref` instead. An internal number for the booking this payment funds. |
+| `payment_status` | `string \| null` | No | — |
+| `booking_status` | `string \| null` | No | The detailed status of the booking this payment started, `not_scheduled` until booking begins. `booking_state` on GET /v1/trip/&#123;trip_id&#125; is its summary. |
+| `failure_reason` | `string \| null \| null` | No | Why the booking failed, when it failed after payment and the cause is known: `offer_unavailable`, `price_changed`, `booking_not_created` (the supplier holds no booking; nothing was booked and no money was taken), `booking_cancelled_at_provider`, `ticketing_refused`. Null otherwise. For `offer_unavailable`, the supplier no longer sells the priced offer. Nothing was booked and the card authorisation was released. Search again and book a new offer. The `booking.failed` webhook carries the same reason with a sentence to show the traveller (`failure_message`). |
+| `items` | `object[] \| null` | No | — |
+| `booking_ref` | `string \| null` | No | The booking reference. Absent until the booking has one; never null. |
+| `payment_error` | `object \| null` | No | Why the payment has not gone through, or null. On the `checkout_url` payment page, a card the issuer declines (`card_declined`) or whose authentication fails (`authentication_failed`) is reported here while `payment_status` stays `pending` and `recovery.action` is `poll`: the payer can use another card on the same page until this payment's `quote_expires_at`. It returns to null when a card is authorized. `CARD_ALIAS_EXPIRED`: The submitted card details can no longer be used for this payment. Follow `recovery.action`; when it is `retry_new_key`: Submit the card again on the pay hostname with a new Idempotency-Key. |
+| `recovery` | `object \| null` | No | — |
+| `recovery_status` | `string \| null` | No | — |
+| `quote_expires_at` | `string \| null` | No | Deadline for completing this payment (RFC 3339). It is the quote deadline the checkout response and the trip's `quote` call `expires_at`, unless they say `payment_stays_open`: then this payment has its own, later deadline. |
+| `retry_after_seconds` | `number \| null` | No | Seconds to wait before reading the payment attempt again. Present only while `recovery.action` is `poll`; absent otherwise, never null. |
+| `authentication` | `object \| null` | No | Where the customer authenticates when `recovery.action` is `authenticate`: open `url` before `expires_at`. For a Shared Payment Token (`spt`), `url` is a Jinko-hosted page that needs the token's hashed value: read the issued token's `next_action.use_stripe_sdk.value` with your own Stripe secret key and open `url + "#hv=" + <value>`, passing the value unchanged. The value travels in the URL fragment, which keeps it out of server logs. |
+| `money` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  booked_item_id?: string | null,
+  item_id?: number | null,
+  outcome?: string | null,
+  failure_reason?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="payment_error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="recovery full type">
+
+```text
+{
+  action?: string | null,
+  replacement_credential_required?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="authentication full type">
+
+```text
+{
+  url?: string | null,
+  expires_at?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="money full type">
+
+```text
+{
+  authorized?: {
+    amount?: number | null,
+    value?: number | null,
+    currency?: string | null,
+    decimal_places?: number | null,
+    display?: string | null
+  } | null,
+  captured?: {
+    amount?: number | null,
+    value?: number | null,
+    currency?: string | null,
+    decimal_places?: number | null,
+    display?: string | null
+  } | null,
+  released?: {
+    amount?: number | null,
+    value?: number | null,
+    currency?: string | null,
+    decimal_places?: number | null,
+    display?: string | null
+  } | null,
+  refunded?: {
+    amount?: number | null,
+    value?: number | null,
+    currency?: string | null,
+    decimal_places?: number | null,
+    display?: string | null
+  } | null,
+  externally_reimbursed?: {
+    amount?: number | null,
+    value?: number | null,
+    currency?: string | null,
+    decimal_places?: number | null,
+    display?: string | null
+  } | null,
+  resolution_status?: string | null,
+  refund_reference?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAncillaries
+
+`trips.listAncillaries`
+
+List purchasable ancillaries for a trip (no checkout).
+
+**Risk:** `read`
+
+```ts
+await corsair.jinko.api.trips.listAncillaries({ trip_id: '101' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `trip_id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  trip_id?: string | null,
+  status?: string | null,
+  quote_id?: string | null,
+  quoted_cart_id?: number | null,
+  expires_at?: string | null,
+  retry_after_seconds?: number | null,
+  items?: {
+    collector?: string | null,
+    item_id?: string | null,
+    kind?: string | null,
+    offer_id?: string | null,
+    trip_item_token?: string | null,
+    hotel_id?: string | null,
+    special_requests?: string[] | null,
+    booking_scope?: string | null,
+    num_rooms?: number | null,
+    rooms?: {
+      occupancy_number?: number | null,
+      room_id?: string | null,
+      mapped_room_id?: number | null,
+      room_name?: string | null,
+      rate_id?: string | null,
+      occupancy?: {
+        adults?: number | null,
+        children_ages?: number[] | null
+      } | null,
+      board_type?: string | null,
+      board_name?: string | null,
+      max_occupancy?: number | null,
+      taxes_and_fees?: {
+        amount?: number | null,
+        currency?: string | null,
+        amount_money?: {
+          value?: number | null,
+          currency?: string | null,
+          decimal_places?: number | null,
+          display?: string | null
+        }& any | null,
+        description?: string | null,
+        included?: boolean | null,
+        display?: string | null
+      }[] | null,
+      policies?: {
+        type?: string | null,
+        description?: string | null,
+        fee_amount?: number | null,
+        fee_currency?: string | null,
+        fee_amount_money?: {
+          value?: number | null,
+          currency?: string | null,
+          decimal_places?: number | null,
+          display?: string | null
+        }& any | null
+      }[] | null,
+      is_refundable?: boolean | null,
+      cancellation_policy?: {
+        cancel_time?: string | null,
+        amount?: number | null,
+        currency?: string | null,
+        type?: string | null,
+        display?: string | null,
+        amount_money?: {
+          value?: number | null,
+          currency?: string | null,
+          decimal_places?: number | null,
+          display?: string | null
+        }& any | null,
+        percent?: number | null,
+        nights?: number | null
+      }[] | null,
+      free_cancellation_until?: string | null,
+      payment_types?: string[] | null,
+      remarks?: string | null
+    }[] | null,
+    price?: {
+      amount?: number | null,
+      value?: number | null,
+      currency?: string | null,
+      decimal_places?: number | null,
+      display?: string | null
+    }& any | null,
+    price_money?: {
+      value?: number | null,
+      currency?: string | null,
+      decimal_places?: number | null,
+      display?: string | null
+    }& any | null,
+    service_fee_money?: {
+      value?: number | null,
+      currency?: string | null,
+      decimal_places?: number | null,
+      display?: string | null
+    }& any | null,
+    quote_status?: string | null,
+    failure_reason?: string | null,
+    pax_count?: number | null,
+    available_ancillaries?: {
+      offer_id?: string | null,
+      type?: string | null,
+      ssr_code?: string | null,
+      label?: string | null,
+      display_label?: string | null,
+      description?: string | null,
+      price_per_unit?: {
+        amount?: number | null,
+        value?: number | null,
+        currency?: string | null,
+        decimal_places?: number | null,
+        display?: string | null
+      }& any | null,
+      price_per_unit_money?: {
+        value?: number | null,
+        currency?: string | null,
+        decimal_places?: number | null,
+        display?: string | null
+      }& any | null,
+      scope?: string | null,
+      segment_ref_ids?: string[] | null,
+      seat_map?: {
+        segment_ref_id?: string | null,
+        flight_number?: string | null,
+        seats?: {
+          seat_number?: string | null,
+          available?: boolean | null,
+          chargeable?: boolean | null,
+          price?: {
+            amount?: number | null,
+            value?: number | null,
+            currency?: string | null,
+            decimal_places?: number | null,
+            display?: string | null
+          }& any | null,
+          price_money?: {
+            value?: number | null,
+            currency?: string | null,
+            decimal_places?: number | null,
+            display?: string | null
+          }& any | null,
+          characteristics?: string[] | null
+        }[] | null
+      } | null,
+      seat_map_status?: string | null,
+      per_pax?: boolean | null,
+      max_quantity?: number | null,
+      applicable_pax_types?: string[] | null,
+      paid_at?: string | null
+    }[] | null,
+    selected_ancillaries?: {
+      offer_id?: string | null,
+      traveler_ref?: string | null,
+      pax_ref_id?: string | null,
+      quantity?: number | null,
+      type?: string | null,
+      ssr_code?: string | null,
+      display_label?: string | null,
+      seat_number?: string | null,
+      segment_ref_ids?: string[] | null,
+      price?: {
+        amount?: number | null,
+        value?: number | null,
+        currency?: string | null,
+        decimal_places?: number | null,
+        display?: string | null
+      }& any | null,
+      price_money?: {
+        value?: number | null,
+        currency?: string | null,
+        decimal_places?: number | null,
+        display?: string | null
+      }& any | null,
+      status?: string | null,
+      refund_policy?: string | null,
+      not_charged?: boolean | null,
+      failure_reason?: string | null
+    }[] | null,
+    price_changed?: boolean | null,
+    original_price?: {
+      amount?: number | null,
+      value?: number | null,
+      currency?: string | null,
+      decimal_places?: number | null,
+      display?: string | null
+    }& any | null,
+    original_price_money?: {
+      value?: number | null,
+      currency?: string | null,
+      decimal_places?: number | null,
+      display?: string | null
+    }& any | null,
+    price_change?: {
+      original?: {
+        amount?: number | null,
+        value?: number | null,
+        currency?: string | null,
+        decimal_places?: number | null,
+        display?: string | null
+      }& any | null,
+      current?: {
+        amount?: number | null,
+        value?: number | null,
+        currency?: string | null,
+        decimal_places?: number | null,
+        display?: string | null
+      }& any | null,
+      delta?: {
+        amount?: number | null,
+        value?: number | null,
+        currency?: string | null,
+        decimal_places?: number | null,
+        display?: string | null
+      }& any | null,
+      original_money?: {
+        value?: number | null,
+        currency?: string | null,
+        decimal_places?: number | null,
+        display?: string | null
+      }& any | null,
+      current_money?: {
+        value?: number | null,
+        currency?: string | null,
+        decimal_places?: number | null,
+        display?: string | null
+      }& any | null,
+      delta_money?: {
+        value?: number | null,
+        currency?: string | null,
+        decimal_places?: number | null,
+        display?: string | null
+      }& any | null
+    } | null,
+    required_attributes?: {
+      source?: string | null,
+      per_passenger?: string[] | null,
+      booking?: string[] | null,
+      per_passenger_conditional?: string[] | null,
+      booking_conditional?: string[] | null
+    } | null,
+    hotel_terms?: {
+      terms_as_of?: string | null,
+      taxes_breakdown?: {
+        amount?: number | null,
+        currency?: string | null,
+        amount_money?: {
+          value?: number | null,
+          currency?: string | null,
+          decimal_places?: number | null,
+          display?: string | null
+        }& any | null,
+        description?: string | null,
+        included?: boolean | null,
+        display?: string | null
+      }[] | null,
+      cancellation_schedule?: {
+        cancel_time?: string | null,
+        amount?: number | null,
+        currency?: string | null,
+        type?: string | null,
+        display?: string | null,
+        amount_money?: {
+          value?: number | null,
+          currency?: string | null,
+          decimal_places?: number | null,
+          display?: string | null
+        }& any | null,
+        percent?: number | null,
+        nights?: number | null
+      }[] | null,
+      free_cancellation_until?: string | null,
+      is_refundable?: boolean | null,
+      board_type?: string | null,
+      board_name?: string | null,
+      payment_types?: string[] | null,
+      room_name?: string | null,
+      room_capacity?: number | null
+    } | null
+  }[] | null
+} | {
+  trip_id?: string | null,
+  status?: string | null,
+  quote_id?: string | null,
+  quoted_cart_id?: number | null,
+  expires_at?: string | null,
+  retry_after_seconds?: number | null,
+  items?: {
+    collector?: string | null,
+    item_id?: string | null,
+    kind?: string | null,
+    offer_id?: string | null,
+    trip_item_token?: string | null,
+    hotel_id?: string | null,
+    special_requests?: string[] | null,
+    booking_scope?: string | null,
+    num_rooms?: number | null,
+    rooms?: {
+      occupancy_number?: number | null,
+      room_id?: string | null,
+      mapped_room_id?: number | null,
+      room_name?: string | null,
+      rate_id?: string | null,
+      occupancy?: {
+        adults?: number | null,
+        children_ages?: number[] | null
+      } | null,
+      board_type?: string | null,
+      board_name?: string | null,
+      max_occupancy?: number | null,
+      taxes_and_fees?: {
+        amount?: number | null,
+        currency?: string | null,
+        amount_money?: {
+          value?: number | null,
+          currency?: string | null,
+          decimal_places?: number | null,
+          display?: string | null
+        }& any | null,
+        description?: string | null,
+        included?: boolean | null,
+        display?: string | null
+      }[] | null,
+      policies?: {
+        type?: string | null,
+        description?: string | null,
+        fee_amount?: number | null,
+        fee_currency?: string | null,
+        fee_amount_money?: {
+          value?: number | null,
+          currency?: string | null,
+          decimal_places?: number | null,
+          display?: string | null
+        }& any | null
+      }[] | null,
+      is_refundable?: boolean | null,
+      cancellation_policy?: {
+        cancel_time?: string | null,
+        amount?: number | null,
+        currency?: string | null,
+        type?: string | null,
+        display?: string | null,
+        amount_money?: {
+          value?: number | null,
+          currency?: string | null,
+          decimal_places?: number | null,
+          display?: string | null
+        }& any | null,
+        percent?: number | null,
+        nights?: number | null
+      }[] | null,
+      free_cancellation_until?: string | null,
+      payment_types?: string[] | null,
+      remarks?: string | null
+    }[] | null,
+    price?: {
+      amount?: number | null,
+      value?: number | null,
+      currency?: string | null,
+      decimal_places?: number | null,
+      display?: string | null
+    }& any | null,
+    price_money?: {
+      value?: number | null,
+      currency?: string | null,
+      decimal_places?: number | null,
+      display?: string | null
+    }& any | null,
+    service_fee_money?: {
+      value?: number | null,
+      currency?: string | null,
+      decimal_places?: number | null,
+      display?: string | null
+    }& any | null,
+    quote_status?: string | null,
+    failure_reason?: string | null,
+    pax_count?: number | null,
+    available_ancillaries?: {
+      offer_id?: string | null,
+      type?: string | null,
+      ssr_code?: string | null,
+      label?: string | null,
+      display_label?: string | null,
+      description?: string | null,
+      price_per_unit?: {
+        amount?: number | null,
+        value?: number | null,
+        currency?: string | null,
+        decimal_places?: number | null,
+        display?: string | null
+      }& any | null,
+      price_per_unit_money?: {
+        value?: number | null,
+        currency?: string | null,
+        decimal_places?: number | null,
+        display?: string | null
+      }& any | null,
+      scope?: string | null,
+      segment_ref_ids?: string[] | null,
+      seat_map?: {
+        segment_ref_id?: string | null,
+        flight_number?: string | null,
+        seats?: {
+          seat_number?: string | null,
+          available?: boolean | null,
+          chargeable?: boolean | null,
+          price?: {
+            amount?: number | null,
+            value?: number | null,
+            currency?: string | null,
+            decimal_places?: number | null,
+            display?: string | null
+          }& any | null,
+          price_money?: {
+            value?: number | null,
+            currency?: string | null,
+            decimal_places?: number | null,
+            display?: string | null
+          }& any | null,
+          characteristics?: string[] | null
+        }[] | null
+      } | null,
+      seat_map_status?: string | null,
+      per_pax?: boolean | null,
+      max_quantity?: number | null,
+      applicable_pax_types?: string[] | null,
+      paid_at?: string | null
+    }[] | null,
+    selected_ancillaries?: {
+      offer_id?: string | null,
+      traveler_ref?: string | null,
+      pax_ref_id?: string | null,
+      quantity?: number | null,
+      type?: string | null,
+      ssr_code?: string | null,
+      display_label?: string | null,
+      seat_number?: string | null,
+      segment_ref_ids?: string[] | null,
+      price?: {
+        amount?: number | null,
+        value?: number | null,
+        currency?: string | null,
+        decimal_places?: number | null,
+        display?: string | null
+      }& any | null,
+      price_money?: {
+        value?: number | null,
+        currency?: string | null,
+        decimal_places?: number | null,
+        display?: string | null
+      }& any | null,
+      status?: string | null,
+      refund_policy?: string | null,
+      not_charged?: boolean | null,
+      failure_reason?: string | null
+    }[] | null,
+    price_changed?: boolean | null,
+    original_price?: {
+      amount?: number | null,
+      value?: number | null,
+      currency?: string | null,
+      decimal_places?: number | null,
+      display?: string | null
+    }& any | null,
+    original_price_money?: {
+      value?: number | null,
+      currency?: string | null,
+      decimal_places?: number | null,
+      display?: string | null
+    }& any | null,
+    price_change?: {
+      original?: {
+        amount?: number | null,
+        value?: number | null,
+        currency?: string | null,
+        decimal_places?: number | null,
+        display?: string | null
+      }& any | null,
+      current?: {
+        amount?: number | null,
+        value?: number | null,
+        currency?: string | null,
+        decimal_places?: number | null,
+        display?: string | null
+      }& any | null,
+      delta?: {
+        amount?: number | null,
+        value?: number | null,
+        currency?: string | null,
+        decimal_places?: number | null,
+        display?: string | null
+      }& any | null,
+      original_money?: {
+        value?: number | null,
+        currency?: string | null,
+        decimal_places?: number | null,
+        display?: string | null
+      }& any | null,
+      current_money?: {
+        value?: number | null,
+        currency?: string | null,
+        decimal_places?: number | null,
+        display?: string | null
+      }& any | null,
+      delta_money?: {
+        value?: number | null,
+        currency?: string | null,
+        decimal_places?: number | null,
+        display?: string | null
+      }& any | null
+    } | null,
+    required_attributes?: {
+      source?: string | null,
+      per_passenger?: string[] | null,
+      booking?: string[] | null,
+      per_passenger_conditional?: string[] | null,
+      booking_conditional?: string[] | null
+    } | null,
+    hotel_terms?: {
+      terms_as_of?: string | null,
+      taxes_breakdown?: {
+        amount?: number | null,
+        currency?: string | null,
+        amount_money?: {
+          value?: number | null,
+          currency?: string | null,
+          decimal_places?: number | null,
+          display?: string | null
+        }& any | null,
+        description?: string | null,
+        included?: boolean | null,
+        display?: string | null
+      }[] | null,
+      cancellation_schedule?: {
+        cancel_time?: string | null,
+        amount?: number | null,
+        currency?: string | null,
+        type?: string | null,
+        display?: string | null,
+        amount_money?: {
+          value?: number | null,
+          currency?: string | null,
+          decimal_places?: number | null,
+          display?: string | null
+        }& any | null,
+        percent?: number | null,
+        nights?: number | null
+      }[] | null,
+      free_cancellation_until?: string | null,
+      is_refundable?: boolean | null,
+      board_type?: string | null,
+      board_name?: string | null,
+      payment_types?: string[] | null,
+      room_name?: string | null,
+      room_capacity?: number | null
+    } | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## searchFlights
+
+`trips.searchFlights`
+
+Get live flight pricing.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jinko.api.trips.searchFlights({
+	origin: 'JFK',
+	destination: 'CDG',
+	departure_date: '2026-09-01',
+	return_date: '2026-09-08',
+	trip_type: 'roundtrip',
+	cabin_class: 'economy',
+	adults: 1,
+	max_stops: 1,
+	checked_bag_included: true,
+	currency: 'USD',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `origin` | `string` | No | 3-letter IATA city or airport code. See `origin_type` for how an untyped code is read. `origin` and `destination` must differ. A 3-letter code the platform’s location catalog does not recognise is not refused: it is searched as an airport, and if no provider sells it the search answers `result: no_matches`. A place name instead of a code (`PORTO`) is never searched: it is refused with 400 `BAD_REQUEST`, and `message` names the field. Where the platform knows places with that name, `message` also lists their codes. The platform never picks one: send the IATA code of the place meant. |
+| `destination` | `string` | No | 3-letter IATA city or airport code. See `destination_type` for how an untyped code is read: LAX alone is the Los Angeles CITY; send `destination_type: "airport"` for the airport only. `origin` and `destination` must differ. A 3-letter code the platform’s location catalog does not recognise is not refused: it is searched as an airport, and if no provider sells it the search answers `result: no_matches`. A place name instead of a code (`PORTO`) is never searched: it is refused with 400 `BAD_REQUEST`, and `message` names the field. Where the platform knows places with that name, `message` also lists their codes. The platform never picks one: send the IATA code of the place meant. |
+| `origin_type` | `city \| airport` | No | How to read the code: `city` searches every airport of the city, `airport` only that one airport. Omit it and the platform applies one rule: a code that names a multi-airport city is searched as the city; every other code is searched as the airport. Untyped NYC, LON or PAR is the city; untyped JFK, LHR or CDG is the airport; and untyped LAX, MIA or LAS — codes a city shares with its main airport — is the CITY, so results can land at any airport of that city. If the user named the airport, send `airport`; if they named the city, omit the field. The provider decides which airports a city holds, so a city search can return airports the catalog does not list under that code: searched as a city, LAX returns Ontario (ONT) fares, often as the cheapest offers. Each offer’s legs carry the airports flown; the offer-level `origin` / `destination` carry the city. A city code is never searched as an airport it is not: sent as `airport`, a city code such as PAR is searched as the city, and a city code whose own airport has no airline service (ORL, HAR, REK) is searched at the airport the city’s flights use (MCO, MDT, KEF), typed or not. The response’s `warnings` then names the field to change. |
+| `destination_type` | `city \| airport` | No | How to read the code: `city` searches every airport of the city, `airport` only that one airport. Omit it and the platform applies one rule: a code that names a multi-airport city is searched as the city; every other code is searched as the airport. Untyped NYC, LON or PAR is the city; untyped JFK, LHR or CDG is the airport; and untyped LAX, MIA or LAS — codes a city shares with its main airport — is the CITY, so results can land at any airport of that city. If the user named the airport, send `airport`; if they named the city, omit the field. The provider decides which airports a city holds, so a city search can return airports the catalog does not list under that code: searched as a city, LAX returns Ontario (ONT) fares, often as the cheapest offers. Each offer’s legs carry the airports flown; the offer-level `origin` / `destination` carry the city. A city code is never searched as an airport it is not: sent as `airport`, a city code such as PAR is searched as the city, and a city code whose own airport has no airline service (ORL, HAR, REK) is searched at the airport the city’s flights use (MCO, MDT, KEF), typed or not. The response’s `warnings` then names the field to change. |
+| `departure_date` | `string` | No | Departure date, `YYYY-MM-DD`: the local date at `origin`. Required in search mode, with `origin` and `destination`; not allowed beside `offer_token`. A date that does not exist on the calendar (`2026-02-30`) is refused with 422 naming the field. Live search accepts dates up to 380 days ahead, counted from today on the UTC+14 clock: a later date is refused with 400 `BAD_REQUEST`, and the message names the field and the latest date accepted. Price check and the cache-backed endpoints (`flight_calendar`, `find_dates`, `lowest_fare`, `find_destination`) have no such limit. |
+| `return_date` | `string` | No | Return date, `YYYY-MM-DD`, on or after `departure_date` (a same-day return is valid). Sending it makes the search a round trip; see `trip_type`. Up to 380 days ahead, as for `departure_date`: a later date is refused with 400 `BAD_REQUEST`, and the message names `return_date`. |
+| `trip_type` | `oneway \| roundtrip` | No | `oneway` or `roundtrip`. Omit it and `return_date` decides: present is a round trip, absent a one-way trip. `roundtrip` requires `return_date`, and `oneway` refuses it (422 naming `return_date`). |
+| `cabin_class` | `economy \| premium_economy \| business \| first \| null` | No | Omit this field or send `null` to let the provider default the search to economy without applying a cabin filter. Send an explicit enum value to require each fare’s representative cabin to equal it. The representative cabin is the cabin on the longest flight segment; shorter connecting segments may use another cabin. One exception: a `business` search also takes `first` fares whose every flight is within the United States, Puerto Rico or the US Virgin Islands, because US airlines sell the premium cabin of a domestic flight as first and have no business cabin there; such fares keep `cabin_class` `first`. An omitted or `null` cabin applies no cabin filter. |
+| `direct_only` | `boolean` | No | DEPRECATED — send `max_stops: 0` instead. Still accepted: `direct_only` is folded into `max_stops` (`true` becomes `max_stops: 0`) before the search runs, so only `max_stops` reaches the platform. Setting it beside a non-zero `max_stops` is rejected. |
+| `max_stops` | `number` | No | Maximum stops per leg: `0` non-stop (the way to ask for direct flights), `1` one connection, `2` two. Applies to every leg of the trip. |
+| `multi_fare` | `boolean` | No | Branded fare ladder: several fares per itinerary (upsell options). Defaults to `true` when omitted; send `false` for a single fare per itinerary and a smaller response. An offer carries at most 10 fares, the cheapest fare of each cabin kept first; a provider that sells no fare ladder returns a single fare either way. |
+| `max_total` | `number` | No | Drop fares whose total price (all passengers) exceeds this cap, in `currency`, major units. A fare priced in another currency is usually converted to `currency` with the platform’s FX rate before the comparison, but not always: a provider whose first priced offer is already in `currency` drops its offers in other currencies as unverifiable instead of converting them. A fare whose currency cannot be converted is not returned. |
+| `include_carriers` | `string[]` | No | Keep only itineraries marketed by these IATA carriers. Matching means every segment is marketed by a listed carrier (codeshares count by marketing carrier). When nothing matches, the search returns no offers with `result: no_matches`; the platform never widens to other carriers. |
+| `exclude_carriers` | `string[]` | No | Drop itineraries marketed by these IATA carriers. Must not overlap `include_carriers`. |
+| `departure_time_range` | `object` | No | — |
+| `arrival_time_range` | `object` | No | — |
+| `return_departure_time_range` | `object` | No | — |
+| `return_arrival_time_range` | `object` | No | — |
+| `connection_time_min_minutes` | `number` | No | Shortest acceptable layover, in minutes, applied to every connection of every leg. Must not exceed `connection_time_max_minutes`. Conservative, like `refundable_only`: an itinerary with a connection whose times are unknown cannot be checked and is dropped. |
+| `connection_time_max_minutes` | `number` | No | Longest acceptable layover, in minutes, applied to every connection of every leg. Conservative in the same way as `connection_time_min_minutes`: a connection whose times are unknown drops the itinerary. |
+| `max_total_duration_minutes` | `number` | No | Cap each leg’s door-to-door elapsed travel time, in minutes. |
+| `refundable_only` | `boolean` | No | Keep only fares that can be cancelled before departure (with or without a fee). Conservative: a fare whose rules the platform cannot verify is DROPPED, so carriers that publish no rule data disappear under this filter. The filter reads the before-departure cancellation rules only; `is_refundable` on a returned fare is a wider reading of the same rules (it is `true` on a fare whose only decided rule allows cancellation after departure), so the flag is not this filter. |
+| `changeable_only` | `boolean` | No | Keep only fares that allow a voluntary change. Conservative in the same way as `refundable_only`: unverifiable fares are dropped. The filter reads the before-departure change rules only; `is_changeable` on a returned fare is the wider reading `refundable_only` describes. |
+| `checked_bag_included` | `boolean` | No | Keep only fares whose price already includes a checked bag on EVERY segment. Conservative, like `refundable_only`: a segment that states no allowance makes the fare unverifiable and it is dropped. The response flag of the same name is read from the first segment that states an allowance, not from every segment, so without this filter a fare flagged `checked_bag_included: true` can still lack a free bag on a later segment. |
+| `single_carrier_only` | `boolean` | No | Keep only itineraries marketed end-to-end by one carrier. |
+| `via_airports` | `string[]` | No | Restrict connections to these airports: an itinerary qualifies only when EVERY connection is one of them. Non-stop itineraries have no connection to check and are kept. Some providers are asked for at most the first 9 listed airports per leg; the whole list is still applied to what they return. |
+| `exclude_via_airports` | `string[]` | No | Ban connections at these airports. Must not overlap `via_airports`. |
+| `aircraft_types` | `string[]` | No | Keep only itineraries whose every segment flies one of these IATA equipment codes. Conservative, like `refundable_only`: a segment whose equipment is unknown makes the itinerary unverifiable and it is dropped, so a provider that reports no equipment (see `aircraft` on the segment) disappears under this filter entirely. |
+| `origin_alternate_airports` | `string[]` | No | ADDITIONAL departure airports searched alongside `origin`. Widening only — the anchor in `origin` is always searched, so this can add results but never remove any. THE ANCHOR DECIDES RANKING AND TRUNCATION, which makes the two airports NOT interchangeable: measured on one route, anchor `JFK` with alternate `EWR` returned 15 JFK / 35 EWR, while anchor `EWR` with alternate `JFK` returned 2 JFK / 48 EWR — 13 itineraries differed between the two. Put the airport that matters most in `origin`. Works with an airport or a city anchor: `origin` NYC with `["BOS"]` searches New York's airports and Boston; an alternate inside the city is redundant and harmless. On a round trip the platform mirrors the list onto the return leg, so it also covers where the return lands. Some providers search only the anchor. |
+| `destination_alternate_airports` | `string[]` | No | ADDITIONAL arrival airports searched alongside `destination`. Widening only — the anchor in `destination` is always searched, so this can add results but never remove any. THE ANCHOR DECIDES RANKING AND TRUNCATION, which makes the two airports NOT interchangeable the same way `origin_alternate_airports` describes: put the airport that matters most in `destination`. Works with an airport or a city anchor, as `origin_alternate_airports` describes. On a round trip the platform mirrors the list onto the return leg, so it also covers where the return departs from. Some providers search only the anchor. |
+| `nearby_airports` | `boolean` | No | Also search the alternate airports around each leg’s origin and destination. Widening: more results, not fewer. |
+| `same_connection_airport_only` | `boolean` | No | Keep only itineraries whose connections leave from the same airport they arrived at (no cross-town transfer). |
+| `same_origin_airport_only` | `boolean` | No | Keep only round trips that return to the airport the trip departed from. Round trip only: on a one-way search it is accepted and has no effect. |
+| `same_turnaround_airport_only` | `boolean` | No | Keep only round trips whose return departs from the airport the outbound arrived at. Round trip only: on a one-way search it is accepted and has no effect. |
+| `limit` | `number` | No | TOTAL number of flights to return (1–300), not a per-page size: `limit: 5` returns at most five flights. Search mode only. Omit to let the platform choose: the cheapest flight plus up to 100 alternatives, so up to 101 flights. Applied after the cross-provider merge and sort, so it only trims the returned set — the providers still bound the real count. |
+| `max_wait_seconds` | `number` | No | Search mode only. The longest the search waits for results, in seconds (5–55). When set, the search stops waiting this many seconds after the request reaches Jinko and answers with the offers found by then, which may be fewer than a search without it returns. When none had been found, `offers` is empty, `result` is `timed_out` and `instruction` says how to search again. Omit it to wait for every result. |
+| `adults` | `number` | No | Adult travelers (12+). At most 9 travellers who need a seat: `adults + children` ≤ 9. Lap infants are not counted. |
+| `children` | `number` | No | Child travelers (2–11). At most 9 travellers who need a seat: `adults + children` ≤ 9. Lap infants are not counted. |
+| `infants` | `number` | No | Infant travelers (under 2), traveling on an adult’s lap. Seated infants (own seat) are not supported. |
+| `currency` | `string` | No | ISO 4217 currency code, case-insensitive (`eur` is `EUR`): prices come back with the upper-case code and a `display`. Defaults to USD. A currency the platform cannot price in is refused with 400. |
+| `locale` | `string` | No | — |
+| `offer_token` | `string` | No | Price-check mode: re-price one known offer instead of searching a route. Route and filter fields are not allowed beside it (422); the passenger counts and `currency` are. Two kinds of token behave differently. A cached-itinerary `offer_token` from `flight_calendar`, `find_dates`, `lowest_fare`, `find_destination` or a price monitor is re-shopped LIVE on its route and dates in its cabin with no stop or carrier constraint: `offers[0]` is the cheapest live offer with the same flights and cabin when one exists, `exact_match_found` says whether it did, and up to 100 alternatives follow. An `offer_id` from an earlier `flight_search`, or the `trip_item_token` of one of its fares, is answered from the cache of that search without re-pricing (`exact_match_found: true`), unless the passenger counts or `currency` differ, in which case it is re-shopped; a `trip_item_token` is answered as its `offer_id`, with every fare of that offer. Once every fare of the cached offer has passed its `expires_at` it answers `410 OFFER_EXPIRED`: search again. A `flight_search` result needs no price check before booking: pass its `trip_item_token` to `POST /v1/trip` as `add_item.trip_item_token`. |
+| `intent` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="departure_time_range full type">
+
+```text
+{
+  earliest?: string,
+  latest?: string
+}& any
+```
+</Accordion>
+
+<Accordion title="arrival_time_range full type">
+
+```text
+{
+  earliest?: string,
+  latest?: string
+}& any
+```
+</Accordion>
+
+<Accordion title="return_departure_time_range full type">
+
+```text
+{
+  earliest?: string,
+  latest?: string
+}& any
+```
+</Accordion>
+
+<Accordion title="return_arrival_time_range full type">
+
+```text
+{
+  earliest?: string,
+  latest?: string
+}& any
+```
+</Accordion>
+
+<Accordion title="intent full type">
+
+```text
+{
+  user_intent?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offers` | `object[] \| null` | No | — |
+| `exact_match_found` | `boolean \| null` | No | Price-check mode only (request carried `offer_token`): true when `offers[0]` has the same flights and cabin as the cached offer. When false, the cached offer was not found and any `offers` are other flights. Absent in search mode. |
+| `result` | `string \| null` | No | Search mode only, and only when `offers` is empty. Absent when offers were found. `no_matches` means the search completed and no offer matched: `empty_reason` says why and `instruction`, which matches it, says what to do next. `timed_out` means the request set `max_wait_seconds` and no offer had been found when that wait ended: the search had not finished, so it does not show whether flights exist; relay `instruction`. Without `max_wait_seconds`, a search that could not be completed at all answers an error instead (`UPSTREAM_REJECTED`, `UPSTREAM_ERROR`, `UPSTREAM_UNAVAILABLE` or `UPSTREAM_TIMEOUT`), never an empty list. |
+| `empty_reason` | `string & any \| null` | No | — |
+| `instruction` | `string \| null` | No | Present with `result`: what to tell the user or do next. With `no_matches` it matches `empty_reason`: it names the price cap and the cheapest offer found, the filters sent, or the reason no date or filter change will help. With `timed_out` it asks to search again with a higher `max_wait_seconds`, or without it. |
+| `warnings` | `object[] \| null` | No | Search mode only. Present when the search did not run exactly as the request was written, with offers or without them (`no_matches`); absent when it did. Each item names the request field to change. Nothing has to be done for the offers returned: they are the answer to the corrected search. |
+
+<AccordionGroup>
+<Accordion title="offers full type">
+
+```text
+{
+  offer_id?: string | null,
+  origin?: {
+    code?: string | null,
+    name?: string | null
+  } | null,
+  destination?: {
+    code?: string | null,
+    name?: string | null
+  } | null,
+  is_round_trip?: boolean | null,
+  total_duration_minutes?: number | null,
+  outbound?: {
+    slice_id?: string | null,
+    origin?: string | null,
+    destination?: string | null,
+    departure_datetime?: string | null,
+    arrival_datetime?: string | null,
+    duration_minutes?: number | null,
+    airline?: string | null,
+    airline_name?: string | null,
+    stops?: number | null,
+    stop_infos?: {
+      airport_code?: string | null,
+      duration_minutes?: number | null
+    }[] | null,
+    segments?: {
+      airline?: string | null,
+      airline_name?: string | null,
+      flight_number?: string | null,
+      aircraft?: string | null,
+      aircraft_name?: string | null,
+      departure_airport?: string | null,
+      departure_airport_name?: string | null,
+      departure_city?: string | null,
+      departure_time?: string | null,
+      arrival_airport?: string | null,
+      arrival_airport_name?: string | null,
+      arrival_city?: string | null,
+      arrival_time?: string | null,
+      duration_minutes?: number | null,
+      layover_minutes?: number | null,
+      operating_carrier?: string | null
+    }[] | null
+  } | null,
+  inbound?: {
+    slice_id?: string | null,
+    origin?: string | null,
+    destination?: string | null,
+    departure_datetime?: string | null,
+    arrival_datetime?: string | null,
+    duration_minutes?: number | null,
+    airline?: string | null,
+    airline_name?: string | null,
+    stops?: number | null,
+    stop_infos?: {
+      airport_code?: string | null,
+      duration_minutes?: number | null
+    }[] | null,
+    segments?: {
+      airline?: string | null,
+      airline_name?: string | null,
+      flight_number?: string | null,
+      aircraft?: string | null,
+      aircraft_name?: string | null,
+      departure_airport?: string | null,
+      departure_airport_name?: string | null,
+      departure_city?: string | null,
+      departure_time?: string | null,
+      arrival_airport?: string | null,
+      arrival_airport_name?: string | null,
+      arrival_city?: string | null,
+      arrival_time?: string | null,
+      duration_minutes?: number | null,
+      layover_minutes?: number | null,
+      operating_carrier?: string | null
+    }[] | null
+  } | null,
+  additional_legs?: {
+    slice_id?: string | null,
+    origin?: string | null,
+    destination?: string | null,
+    departure_datetime?: string | null,
+    arrival_datetime?: string | null,
+    duration_minutes?: number | null,
+    airline?: string | null,
+    airline_name?: string | null,
+    stops?: number | null,
+    stop_infos?: {
+      airport_code?: string | null,
+      duration_minutes?: number | null
+    }[] | null,
+    segments?: {
+      airline?: string | null,
+      airline_name?: string | null,
+      flight_number?: string | null,
+      aircraft?: string | null,
+      aircraft_name?: string | null,
+      departure_airport?: string | null,
+      departure_airport_name?: string | null,
+      departure_city?: string | null,
+      departure_time?: string | null,
+      arrival_airport?: string | null,
+      arrival_airport_name?: string | null,
+      arrival_city?: string | null,
+      arrival_time?: string | null,
+      duration_minutes?: number | null,
+      layover_minutes?: number | null,
+      operating_carrier?: string | null
+    }[] | null
+  }[] | null,
+  fares?: {
+    trip_item_token?: string | null,
+    searched_at?: string | null,
+    expires_at?: string | null,
+    cabin_class?: string | null,
+    brand_name?: string | null,
+    total_price?: {
+      amount?: number | null,
+      value?: number | null,
+      currency?: string | null,
+      decimal_places?: number | null,
+      display?: string | null
+    } | null,
+    price_per_person?: {
+      value?: number | null,
+      currency?: string | null,
+      decimal_places?: number | null,
+      display?: string | null
+    } | null,
+    included_baggage?: {
+      pieces?: number | null,
+      weight?: number | null,
+      weight_unit?: string | null,
+      dimensions?: string | null,
+      description?: string | null
+    }& any | null,
+    carry_on_baggage?: {
+      pieces?: number | null,
+      weight?: number | null,
+      weight_unit?: string | null,
+      dimensions?: string | null,
+      description?: string | null
+    }& any | null,
+    is_changeable?: boolean | null,
+    is_refundable?: boolean | null,
+    refund_policy?: string | null,
+    change_policy?: string | null,
+    checked_bag_included?: boolean | null,
+    slices?: {
+      slice_id?: string | null,
+      brand_name?: string | null,
+      cabin_class?: string | null,
+      included_baggage?: {
+        pieces?: number | null,
+        weight?: number | null,
+        weight_unit?: string | null,
+        dimensions?: string | null,
+        description?: string | null
+      }& any | null,
+      carry_on_baggage?: {
+        pieces?: number | null,
+        weight?: number | null,
+        weight_unit?: string | null,
+        dimensions?: string | null,
+        description?: string | null
+      }& any | null,
+      checked_bag_included?: boolean | null,
+      is_changeable?: boolean | null,
+      is_refundable?: boolean | null,
+      change_policy?: string | null,
+      refund_policy?: string | null
+    }[] | null,
+    service_fee?: {
+      value?: number | null,
+      currency?: string | null,
+      decimal_places?: number | null,
+      display?: string | null
+    }& any | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  code?: string | null,
+  field?: string | null,
+  message?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## selectAncillaries
+
+`trips.selectAncillaries`
+
+Select ancillaries (baggage, seats, meals) for a trip item.
+
+**Risk:** `write`
+
+```ts
+await corsair.jinko.api.trips.selectAncillaries({
+	trip_id: 'trip_1048576',
+	item_id: 'itm_4b91c2',
+	selections: [{ offer_id: 'anc_3f9a1c27e4b8d051', traveler_ref: 'pax_1', quantity: 1 }, {
+		offer_id: 'anc_9b04e7d2c6a1f835',
+		traveler_ref: 'pax_1',
+		segment_ref_ids: ['seg_1'],
+		seat_number: '14A',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `trip_id` | `string` | Yes | — |
+| `item_id` | `string` | Yes | — |
+| `selections` | `object[]` | Yes | — |
+| `intent` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="selections full type">
+
+```text
+{
+  offer_id: string,
+  category?: string,
+  traveler_ref?: string,
+  segment_ref_ids?: string[],
+  seat_number?: string,
+  journey_ref_id?: string,
+  quantity?: number
+}[]
+```
+</Accordion>
+
+<Accordion title="intent full type">
+
+```text
+{
+  user_intent?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `trip_id` | `string \| null` | No | — |
+| `item_id` | `string \| null` | No | The trip item the selection applied to — `items[].item_id` on the trip. |
+| `quoted_item_id` | `number \| null` | No | Deprecated: use `item_id` instead. An internal number for the priced item. |
+| `selected_ancillaries` | `object[] \| null` | No | — |
+| `total_with_ancillaries` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="selected_ancillaries full type">
+
+```text
+{
+  offer_id?: string | null,
+  traveler_ref?: string | null,
+  pax_ref_id?: string | null,
+  quantity?: number | null,
+  type?: string | null,
+  ssr_code?: string | null,
+  display_label?: string | null,
+  seat_number?: string | null,
+  segment_ref_ids?: string[] | null,
+  price?: {
+    amount?: number | null,
+    value?: number | null,
+    currency?: string | null,
+    decimal_places?: number | null,
+    display?: string | null
+  }& any | null,
+  price_money?: {
+    value?: number | null,
+    currency?: string | null,
+    decimal_places?: number | null,
+    display?: string | null
+  }& any | null,
+  status?: string | null,
+  refund_policy?: string | null,
+  not_charged?: boolean | null,
+  failure_reason?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="total_with_ancillaries full type">
+
+```text
+{
+  amount?: number | null,
+  value?: number | null,
+  currency?: string | null,
+  decimal_places?: number | null,
+  display?: string | null
+}& any | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`trips.update`
+
+Create and manage a trip: add or remove items and set travelers.
+
+**Risk:** `write`
+
+```ts
+await corsair.jinko.api.trips.update({
+	trip_id: 'trip_1048576',
+	add_item: { trip_item_token: 'sample-offer-token' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `trip_id` | `string` | No | — |
+| `add_item` | `object` | No | — |
+| `remove_item` | `object` | No | — |
+| `upsert_travelers` | `object` | No | — |
+| `hotel_room_guests` | `object` | No | Optional primary adult room-contact overrides keyed by the returned hotel item_id/product_id. Each product array is non-empty and occupancy_number values are unique positive room slots. A single-room stay takes one contact, at occupancy_number 1, who is the room's lead guest at the hotel in place of the first adult traveler (the room is still booked for the trip travelers it was priced for); a stay of several rooms takes one contact per room slot. Every hotel item sold in production and to sandbox partners takes room contacts; only internal test configurations sell hotel items that take none, and those are booked under their first adult traveler. Naming such an item, a slot the item does not have, or a key that is not a hotel item of the trip is refused with 400 BAD_REQUEST, the message says which, and nothing in the request is kept. A single-room stay with no contact named is booked under its first adult traveler, and trip reads list no contact for it. On a stay of several rooms, rooms take the trip travelers in occupancy_number order, each room as many as it was priced for (the hotel_search `occupancies`, adults counted by age at check-in): with rooms of 2 and 1 adults and travelers [A, B, C], room 1 holds A and B and room 2 holds C. A contact named here who is one of the trip travelers is placed in that room first, and the other travelers fill the remaining places in order; a contact who is not a trip traveler is only that room's contact. An omitted slot uses the first adult of its room, with the trip contact email, as the room contact. Once the trip has adult travelers and a contact email, trip reads return the resolved contact of every room before checkout, so each room contact can be confirmed before paying. The read lists contacts only: who else is in each room follows from the traveler order and each room's priced party. The trip must already exist because the keys refer to its items. |
+| `intent` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="add_item full type">
+
+```text
+{
+  trip_item_token: string,
+  special_requests?: string[],
+  traveler_ref?: string,
+  seat_number?: string
+}
+```
+</Accordion>
+
+<Accordion title="remove_item full type">
+
+```text
+{
+  item_id: string
+}
+```
+</Accordion>
+
+<Accordion title="upsert_travelers full type">
+
+```text
+{
+  travelers: {
+    first_name: string,
+    last_name: string,
+    date_of_birth?: string,
+    gender?: string,
+    traveler_type: string,
+    nationality?: string,
+    passport_number?: string,
+    passport_expiry?: string,
+    passport_country?: string,
+    frequent_flyer?: {
+      airline: string,
+      number: string
+    },
+    known_traveler_number?: string,
+    known_traveler_issuing_country?: string,
+    redress_number?: string,
+    redress_issuing_country?: string
+  }[],
+  contact?: {
+    email: string,
+    phone: string,
+    title?: string,
+    flight_number?: string,
+    support_email?: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="hotel_room_guests full type">
+
+```text
+Record<string, {
+  occupancy_number: number,
+  first_name: string,
+  last_name: string,
+  email: string
+}[]>
+```
+</Accordion>
+
+<Accordion title="intent full type">
+
+```text
+{
+  user_intent?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `trip_id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | Where the trip is in its lifecycle, as one value for the whole trip. The booking’s progress after payment is `booking_state` (GET /v1/trip/&#123;trip_id&#125;); the four booking values below (`fulfilling`, `fulfilled`, `partially_fulfilled`, `failed`) are deprecated in favour of it and still sent. `draft`: being built or priced, nothing paid. `fulfilling`: payment was submitted and booking started. Then exactly one outcome: `fulfilled` (`booking_state` `completed`), `partially_fulfilled` (`partial`) or `failed` (`failed`). `cancelled`: replaced by a new trip when it was re-shopped. `expired`: the trip lapsed under a limit that no longer applies. A trip left unpaid stays open, so no new trip reaches this state. On an expired trip, adding items, setting travelers and checkout are refused with `TRIP_EXPIRED`; any other state that refuses a write answers `TRIP_STATE_CONFLICT` and names the state here. Start a new trip — an expired one cannot be revived. `quoting`, `quoted` and `fulfillment_prepared` are reserved and not currently set; quote progress is in `quote.status`. |
+| `actions_performed` | `string[] \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+| `travelers` | `object[] \| null` | No | — |
+| `contact` | `object \| null` | No | — |
+| `hotel_room_guests` | `object \| null` | No | Optional primary adult room-contact overrides keyed by the returned hotel item_id/product_id. Each product array is non-empty and occupancy_number values are unique positive room slots. A single-room stay takes one contact, at occupancy_number 1, who is the room's lead guest at the hotel in place of the first adult traveler (the room is still booked for the trip travelers it was priced for); a stay of several rooms takes one contact per room slot. Every hotel item sold in production and to sandbox partners takes room contacts; only internal test configurations sell hotel items that take none, and those are booked under their first adult traveler. Naming such an item, a slot the item does not have, or a key that is not a hotel item of the trip is refused with 400 BAD_REQUEST, the message says which, and nothing in the request is kept. A single-room stay with no contact named is booked under its first adult traveler, and trip reads list no contact for it. On a stay of several rooms, rooms take the trip travelers in occupancy_number order, each room as many as it was priced for (the hotel_search `occupancies`, adults counted by age at check-in): with rooms of 2 and 1 adults and travelers [A, B, C], room 1 holds A and B and room 2 holds C. A contact named here who is one of the trip travelers is placed in that room first, and the other travelers fill the remaining places in order; a contact who is not a trip traveler is only that room's contact. An omitted slot uses the first adult of its room, with the trip contact email, as the room contact. Once the trip has adult travelers and a contact email, trip reads return the resolved contact of every room before checkout, so each room contact can be confirmed before paying. The read lists contacts only: who else is in each room follows from the traveler order and each room's priced party. The trip must already exist because the keys refer to its items. |
+| `totals` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  collector?: string | null,
+  item_id?: string | null,
+  kind?: string | null,
+  type?: string | null,
+  description?: string | null,
+  offer_id?: string | null,
+  trip_item_token?: string | null,
+  hotel_id?: string | null,
+  special_requests?: string[] | null,
+  booking_scope?: string | null,
+  num_rooms?: number | null,
+  rooms?: {
+    occupancy_number?: number | null,
+    room_id?: string | null,
+    mapped_room_id?: number | null,
+    room_name?: string | null,
+    rate_id?: string | null,
+    occupancy?: {
+      adults?: number | null,
+      children_ages?: number[] | null
+    } | null,
+    board_type?: string | null,
+    board_name?: string | null,
+    max_occupancy?: number | null,
+    taxes_and_fees?: {
+      amount?: number | null,
+      currency?: string | null,
+      amount_money?: {
+        value?: number | null,
+        currency?: string | null,
+        decimal_places?: number | null,
+        display?: string | null
+      }& any | null,
+      description?: string | null,
+      included?: boolean | null,
+      display?: string | null
+    }[] | null,
+    policies?: {
+      type?: string | null,
+      description?: string | null,
+      fee_amount?: number | null,
+      fee_currency?: string | null,
+      fee_amount_money?: {
+        value?: number | null,
+        currency?: string | null,
+        decimal_places?: number | null,
+        display?: string | null
+      }& any | null
+    }[] | null,
+    is_refundable?: boolean | null,
+    cancellation_policy?: {
+      cancel_time?: string | null,
+      amount?: number | null,
+      currency?: string | null,
+      type?: string | null,
+      display?: string | null,
+      amount_money?: {
+        value?: number | null,
+        currency?: string | null,
+        decimal_places?: number | null,
+        display?: string | null
+      }& any | null,
+      percent?: number | null,
+      nights?: number | null
+    }[] | null,
+    free_cancellation_until?: string | null,
+    payment_types?: string[] | null,
+    remarks?: string | null
+  }[] | null,
+  price?: number | null,
+  currency?: string | null,
+  price_display?: string | null,
+  price_money?: {
+    value?: number | null,
+    currency?: string | null,
+    decimal_places?: number | null,
+    display?: string | null
+  }& any | null,
+  service_fee_money?: {
+    value?: number | null,
+    currency?: string | null,
+    decimal_places?: number | null,
+    display?: string | null
+  }& any | null,
+  required_attributes?: {
+    source?: string | null,
+    per_passenger?: string[] | null,
+    booking?: string[] | null,
+    per_passenger_conditional?: string[] | null,
+    booking_conditional?: string[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="travelers full type">
+
+```text
+{
+  traveler_ref?: string | null,
+  pax_ref_id?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  date_of_birth?: string | null,
+  gender?: string | null,
+  traveler_type?: string | null,
+  passenger_type?: string | null,
+  identity_documents?: {
+    passport?: {
+      status?: string | null,
+      invalid_fields?: string[] | null
+    } | null,
+    known_traveler_number?: {
+      status?: string | null,
+      invalid_fields?: string[] | null
+    } | null,
+    redress_number?: {
+      status?: string | null,
+      invalid_fields?: string[] | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="contact full type">
+
+```text
+{
+  email?: string | null,
+  phone?: string | null,
+  title?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="hotel_room_guests full type">
+
+```text
+Record<string, {
+  occupancy_number?: number | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  email?: string | null
+}[]> | null
+```
+</Accordion>
+
+<Accordion title="totals full type">
+
+```text
+{
+  currency?: string | null,
+  total?: number | null,
+  total_display?: string | null,
+  total_money?: {
+    value?: number | null,
+    currency?: string | null,
+    decimal_places?: number | null,
+    display?: string | null
+  }& any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

@@ -1,0 +1,424 @@
+---
+title: "BrowserAct API reference"
+sidebarTitle: "API"
+description: "API reference for the BrowserAct plugin in Corsair: every `browseract.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Tasks
+
+### get
+
+`tasks.get`
+
+Get the status, output, and execution steps of a task.
+
+**Risk:** `read`
+
+```ts
+await corsair.browseract.api.tasks.get({ task_id: 'task-example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status: string,
+  id: string,
+  workflow_id?: string,
+  created_at?: string,
+  finished_at?: string | null,
+  output?: {
+    string?: string | null,
+    files?: string[]
+  } | null,
+  steps?: {
+    id: string,
+    status: string,
+    step_goal?: string
+  }[] | null,
+  task_failure_info?: {
+    code: string,
+    message: string
+  } | null
+} | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`tasks.list`
+
+List tasks with an optional workflow filter and pagination.
+
+**Risk:** `read`
+
+```ts
+await corsair.browseract.api.tasks.list({ workflow_id: 'workflow-example', page: 1, limit: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflow_id` | `string` | No | — |
+| `page` | `number` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  page: number,
+  limit: number,
+  total_pages: number,
+  total_count: number,
+  items: {
+    status: string,
+    id: string,
+    workflow_id?: string,
+    created_at?: string,
+    finished_at?: string | null,
+    output?: {
+      string?: string | null,
+      files?: string[]
+    } | null,
+    steps?: {
+      id: string,
+      status: string,
+      step_goal?: string
+    }[] | null,
+    task_failure_info?: {
+      code: string,
+      message: string
+    } | null
+  }[]
+} | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### resume
+
+`tasks.resume`
+
+Resume execution of a paused task, which can consume credits.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.browseract.api.tasks.resume({ task_id: 'task-example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+} | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### run
+
+`tasks.run`
+
+Start an existing workflow. Workflow execution can consume account credits.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.browseract.api.tasks.run({
+	workflow_id: 'workflow-example',
+	input_parameters: [{ name: 'url', value: 'https://example.com/' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflow_id` | `string` | Yes | — |
+| `input_parameters` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="input_parameters full type">
+
+```text
+{
+  name: string,
+  value: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string
+} | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### status
+
+`tasks.status`
+
+Read the current state of a task.
+
+**Risk:** `read`
+
+```ts
+await corsair.browseract.api.tasks.status({ task_id: 'task-example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status: string
+} | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### stop
+
+`tasks.stop`
+
+Permanently stop a running task.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.browseract.api.tasks.stop({ task_id: 'task-example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+} | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Workflows
+
+### get
+
+`workflows.get`
+
+Get a published workflow and its input parameter names.
+
+**Risk:** `read`
+
+```ts
+await corsair.browseract.api.workflows.get({ workflow_id: 'workflow-example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflow_id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string,
+  name: string,
+  description?: string | null,
+  created_at?: string,
+  publish_at?: string | null,
+  input_parameters?: {
+    name: string,
+    default_enabled?: boolean
+  }[]
+} | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`workflows.list`
+
+List available workflows and their pagination totals.
+
+**Risk:** `read`
+
+```ts
+await corsair.browseract.api.workflows.list({ page: 1, limit: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  page: number,
+  limit: number,
+  total_pages: number,
+  total_count: number,
+  items: {
+    id: string,
+    name: string,
+    description?: string | null,
+    created_at?: string,
+    publish_at?: string | null
+  }[]
+} | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
