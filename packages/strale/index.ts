@@ -28,6 +28,7 @@ import {
 	straleWebhookSchemas,
 	straleWebhooks,
 } from './webhooks';
+import { guardStraleHooks } from './webhooks/guard-hooks';
 
 export type StralePluginOptions = {
 	authType?: PickAuth<'api_key'>;
@@ -109,7 +110,7 @@ export function strale<const T extends StralePluginOptions>(
 		endpoints: straleEndpointsNested,
 		webhooks: straleWebhooks,
 		webhookSchemas: straleWebhookSchemas,
-		webhookHooks: options.webhookHooks,
+		webhookHooks: guardStraleHooks(options.webhookHooks),
 		authConfig: straleAuthConfig,
 		endpointMeta: straleEndpointMeta,
 		endpointSchemas: straleEndpointSchemas,

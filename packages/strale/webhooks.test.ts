@@ -110,3 +110,24 @@ it('matches a Hub replay without the signature header', async () => {
 		response: { success: true },
 	});
 });
+
+it('validates the Strale signature before a caller hook', async () => {
+	const before = jest.fn().mockImplementation((ctx, args) => ({ ctx, args }));
+	const corsair = createCorsair({
+		plugins: [
+			strale({
+				webhookSecret: 'mock-verify',
+				webhookHooks: { jobs: { completed: { before } } },
+			}),
+		],
+	});
+	const raw = JSON.stringify(completed);
+	await expect(
+		processWebhook(corsair, signed('wrong-secret', raw), raw),
+	).resolves.toMatchObject({ response: { statusCode: 401 } });
+	expect(before).not.toHaveBeenCalled();
+	await expect(
+		processWebhook(corsair, signed('mock-verify', raw), raw),
+	).resolves.toMatchObject({ response: { success: true } });
+	expect(before).toHaveBeenCalledTimes(1);
+});
