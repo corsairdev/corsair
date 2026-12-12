@@ -57,7 +57,7 @@ describe('blockrun plugin', () => {
 		).resolves.toBe('stored');
 	});
 
-	it('honors the stored account rather than a default option key', async () => {
+	it('prefers a stored key and limits the option fallback to the default tenant', async () => {
 		const plugin = blockrun({ key: 'from-options' });
 		const lookup = keyBuilderOf(plugin);
 		await expect(
@@ -69,6 +69,12 @@ describe('blockrun plugin', () => {
 		await expect(
 			lookup(
 				{ tenantId: 'default', keys: { get_api_key: async () => null } },
+				'endpoint',
+			),
+		).resolves.toBe('from-options');
+		await expect(
+			lookup(
+				{ tenantId: 'other', keys: { get_api_key: async () => null } },
 				'endpoint',
 			),
 		).rejects.toBeInstanceOf(AuthMissingError);

@@ -129,14 +129,13 @@ export function blockrun<const T extends BlockRunPluginOptions>(
 		})(),
 		keyBuilder: async (ctx: BlockRunKeyBuilderContext, source) => {
 			if (source !== 'endpoint') return '';
-			if (ctx.keys?.get_api_key) {
-				const storedKey = (
-					await tryGetStoredKey(() => ctx.keys.get_api_key())
-				)?.trim();
-				if (storedKey) return storedKey;
-			} else if (ctx.tenantId === 'default' && options.key?.trim()) {
-				return options.key.trim();
-			}
+			const storedKey = (
+				await tryGetStoredKey(() => ctx.keys?.get_api_key?.())
+			)?.trim();
+			if (storedKey) return storedKey;
+			const optionKey = options.key?.trim();
+			if ((ctx.tenantId ?? 'default') === 'default' && optionKey)
+				return optionKey;
 			throw new AuthMissingError('blockrun', 'api_key');
 		},
 	} satisfies InternalBlockRunPlugin;

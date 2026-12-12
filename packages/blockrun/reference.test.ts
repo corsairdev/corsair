@@ -1,4 +1,5 @@
 import { createCorsair } from 'corsair/core';
+import { createIntegrationAndAccount, createTestDatabase } from 'corsair/tests';
 import { blockrun } from './index';
 
 const KEY = 'mock-blockrun-account';
@@ -47,6 +48,27 @@ it('uses the enterprise host, Bearer authorization, and JSON for a completion', 
 		'application/json',
 	]);
 	expect(JSON.parse(String(init?.body))).toEqual(input);
+});
+
+it('sends the default option key when the database account has no stored key', async () => {
+	const db = createTestDatabase();
+	try {
+		await createIntegrationAndAccount(db.db, 'blockrun', 'default');
+		const corsair = createCorsair({
+			plugins: [blockrun({ key: KEY, permissions: { mode: 'open' } })],
+			database: db.db,
+			kek: Buffer.alloc(32, 77).toString('base64'),
+		});
+		const wire = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(Response.json({ data: [] }));
+		await corsair.blockrun.api.models.list({});
+		expect(
+			new Headers(wire.mock.calls[0]?.[1]?.headers).get('authorization'),
+		).toBe(`Bearer ${KEY}`);
+	} finally {
+		db.cleanup();
+	}
 });
 
 it('uses the opaque job ID for a video status read after a queued response', async () => {
