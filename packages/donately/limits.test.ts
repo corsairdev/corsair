@@ -1,6 +1,6 @@
 import { donatelyEndpointsNested } from './endpoints/catalog';
 import type { DonatelyContext } from './index';
-import { cleanDonatelyError } from './privacy';
+import { cleanDonatelyError, protectDonatelyOutput } from './privacy';
 
 const ctx = {
 	endpoints: {},
@@ -64,4 +64,12 @@ it('bounds work when a large error contains mailbox-like text', () => {
 	expect(performance.now() - start).toBeLessThan(
 		process.env.CI ? 10_000 : 2_000,
 	);
+});
+
+it('keeps an unrelated resource ID containing a numeric input secret', () => {
+	expect(
+		protectDonatelyOutput({ id: 'dnt_a123456f9e8d', message: 'PIN: 123456' }, [
+			'123456',
+		]),
+	).toEqual({ id: 'dnt_a123456f9e8d', message: 'PIN: [REDACTED]' });
 });

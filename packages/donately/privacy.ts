@@ -153,17 +153,23 @@ export function collectDonatelyInput(
 export function protectDonatelyOutput(
 	value: unknown,
 	secrets: string[],
+	identifier = false,
 ): unknown {
 	if (typeof value === 'string') {
 		const spans = matches(value, STRIPE_SECRET);
 		for (const secret of secrets) {
-			if (secret.length >= 6 || value === secret)
+			if (
+				value === secret ||
+				(secret.length >= 6 && !(identifier && /^\d+$/.test(secret)))
+			)
 				markValue(value, secret, spans);
 		}
 		return SIGNED_QUERY.test(value) ? REDACTED : mask(value, spans);
 	}
 	if (Array.isArray(value))
-		return value.map((item) => protectDonatelyOutput(item, secrets));
+		return value.map((item) =>
+			protectDonatelyOutput(item, secrets, identifier),
+		);
 	if (value && typeof value === 'object') {
 		return Object.fromEntries(
 			Object.entries(value)
@@ -174,7 +180,14 @@ export function protectDonatelyOutput(
 							secret.length >= 6 ? key.includes(secret) : key === secret,
 						),
 				)
-				.map(([key, child]) => [key, protectDonatelyOutput(child, secrets)]),
+				.map(([key, child]) => [
+					key,
+					protectDonatelyOutput(
+						child,
+						secrets,
+						key === 'id' || key.endsWith('_id'),
+					),
+				]),
 		);
 	}
 	return value;
