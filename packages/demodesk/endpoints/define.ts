@@ -11,6 +11,9 @@ type Options = {
 	body?: true;
 	allow204?: true;
 	share?: true;
+	shareStatus?: true;
+	plaintext?: true;
+	read?: true;
 	download?: 'temporaryDirectUrl' | 'downloadUrl';
 };
 const ack = z.object({
@@ -20,6 +23,36 @@ const ack = z.object({
 	warning: z.string().optional(),
 });
 
+export function define<S extends z.ZodRawShape, O extends z.ZodType>(
+	method: 'GET',
+	route: string,
+	fields: S,
+	output: O,
+	options: Options & { allow204?: never },
+): {
+	endpoint: CorsairEndpoint<
+		DemodeskContext,
+		z.input<z.ZodObject<S>>,
+		z.output<O>
+	>;
+	input: z.ZodObject<S>;
+	output: O;
+};
+export function define<S extends z.ZodRawShape, O extends z.ZodType>(
+	method: Verb,
+	route: string,
+	fields: S,
+	output: O,
+	options: Options,
+): {
+	endpoint: CorsairEndpoint<
+		DemodeskContext,
+		z.input<z.ZodObject<S>>,
+		z.output<O> | z.output<typeof ack>
+	>;
+	input: z.ZodObject<S>;
+	output: O | z.ZodUnion<readonly [O, typeof ack]>;
+};
 export function define<S extends z.ZodRawShape, O extends z.ZodType>(
 	method: Verb,
 	route: string,
@@ -70,7 +103,8 @@ export function define<S extends z.ZodRawShape, O extends z.ZodType>(
 			query,
 			body: options.body ? sent.body : undefined,
 			sent,
-			read: method === 'GET',
+			read: method === 'GET' || !!options.read,
+			preserveText: options.plaintext && sent.format === 'plaintext',
 		});
 		if (answer.status === 204 && options.allow204)
 			return { ok: true, status: 204 };
@@ -96,10 +130,29 @@ export function define<S extends z.ZodRawShape, O extends z.ZodType>(
 			result = toFileOutput(file.bytes, file.contentType);
 		} else {
 			result = cleanVendorOutput(answer.value, options.share);
+			if (options.shareStatus) {
+				const clip = z
+					.object({
+						data: z.object({
+							renderStatus: z.string().nullish(),
+							externalAccess: z.boolean().nullish(),
+							shareUrl: z.url({ protocol: /^https$/ }).nullish(),
+						}),
+					})
+					.safeParse(result);
+				if (!clip.success)
+					throw new Error('Demodesk returned an invalid clip status.');
+				const { renderStatus, externalAccess, shareUrl } = clip.data.data;
+				result = {
+					renderStatus,
+					shareUrl:
+						renderStatus === 'ready' && externalAccess ? shareUrl : null,
+				};
+			}
 		}
 		const checked = output.safeParse(result);
 		if (result !== undefined && checked.success) return checked.data;
-		if (method === 'GET')
+		if (method === 'GET' || options.read)
 			throw new Error(
 				result === undefined
 					? 'Demodesk returned an empty response for a read that requires a body.'

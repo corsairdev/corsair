@@ -280,3 +280,60 @@ it('uses the stored key first and falls back to the default option for an empty 
 		cleanup();
 	}
 });
+
+it('preserves contact details in a successful plaintext transcript', async () => {
+	const transcript = 'Contact alice@example.test or +12025550123.';
+	jest.mocked(fetch).mockResolvedValueOnce(
+		new Response(transcript, {
+			headers: { 'Content-Type': 'text/plain; charset=utf-8' },
+		}),
+	);
+	const app = createCorsair({ plugins: [demodesk({ key: 'unit-api-key' })] });
+	await expect(
+		app.demodesk.api.transcripts.get({
+			token: 'unit-recording',
+			format: 'plaintext',
+		}),
+	).resolves.toBe(transcript);
+});
+
+it('retrieves an externally shared ready clip link through the approval-gated operation', async () => {
+	const app = createCorsair({ plugins: [demodesk({ key: 'unit-api-key' })] });
+	const ready = {
+		data: {
+			renderStatus: 'ready',
+			externalAccess: true,
+			shareUrl: 'https://example.com/shared/clip',
+		},
+	};
+	jest
+		.mocked(fetch)
+		.mockResolvedValueOnce(Response.json(ready))
+		.mockResolvedValueOnce(Response.json(ready))
+		.mockResolvedValueOnce(
+			Response.json({ data: { ...ready.data, renderStatus: 'failed' } }),
+		);
+	const clip = await app.demodesk.api.clips.get({ clipId: '23' });
+	expect(clip.data).not.toHaveProperty('shareUrl');
+	await expect(
+		app.demodesk.api.clips.getShareLink({ clipId: '23' }),
+	).resolves.toEqual({
+		renderStatus: 'ready',
+		shareUrl: ready.data.shareUrl,
+	});
+	await expect(
+		app.demodesk.api.clips.getShareLink({ clipId: '23' }),
+	).resolves.toEqual({
+		renderStatus: 'failed',
+		shareUrl: null,
+	});
+	expect(String(jest.mocked(fetch).mock.lastCall?.[0])).toBe(
+		'https://demodesk.com/api/v2/recording_clips/23',
+	);
+	expect(demodesk().endpointMeta?.['clips.getShareLink']?.riskLevel).toBe(
+		'destructive',
+	);
+	expect(demodesk().endpointMeta?.['transcripts.getMany']?.riskLevel).toBe(
+		'read',
+	);
+});

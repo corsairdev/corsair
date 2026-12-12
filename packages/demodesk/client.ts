@@ -26,6 +26,7 @@ type DemodeskRequest = {
 	body: unknown;
 	sent: Record<string, unknown>;
 	read: boolean;
+	preserveText?: boolean;
 };
 
 export async function requestDemodesk(
@@ -34,7 +35,7 @@ export async function requestDemodesk(
 ) {
 	const key = ctx.key;
 	if (!/^[\x21-\x7e]+$/.test(key)) throw new Error('Invalid Demodesk API key.');
-	const { method, path, query, body, sent, read } = request;
+	const { method, path, query, body, sent, read, preserveText } = request;
 	const url = new URL(path, 'https://demodesk.com');
 	url.search = query.toString();
 	const headers = new Headers({ Accept: 'application/json' });
@@ -70,11 +71,18 @@ export async function requestDemodesk(
 	const raw = await response.text().catch(() => undefined);
 	const scrub = errorRedactor([key], sent);
 	let data: unknown;
-	if (raw?.trim()) {
+	if (
+		preserveText &&
+		response.ok &&
+		response.headers.get('Content-Type')?.startsWith('text/plain') &&
+		raw?.trim()
+	) {
+		data = raw;
+	} else if (raw?.trim()) {
 		try {
 			data = JSON.parse(raw);
 		} catch {
-			data = response.ok ? scrub(raw) : raw;
+			data = response.ok && !preserveText ? scrub(raw) : raw;
 		}
 	}
 	if (response.ok) {

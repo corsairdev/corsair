@@ -93,3 +93,43 @@ it('routes callbacks through the stored tenant settings and rejects the other te
 		cleanup();
 	}
 });
+
+it('drops participant names, company and free-text notes before calling a webhook hook', async () => {
+	const after = jest.fn();
+	const app = createCorsair({
+		plugins: [
+			demodesk({ webhookHooks: { events: { meetingStarted: { after } } } }),
+		],
+	});
+	await processWebhook(
+		app,
+		{},
+		JSON.stringify({
+			...payload,
+			data: {
+				...payload.data,
+				attributes: {
+					...payload.data.attributes,
+					participantFirstName: 'Alice',
+					participantLastName: 'Example',
+					participantCompany: 'Example Company',
+					participantName: 'Alice Example',
+					notes: 'Customer notes',
+				},
+			},
+		}),
+		undefined,
+		{ plugin: 'demodesk', hubVerified: true },
+	);
+	expect(after).toHaveBeenCalledTimes(1);
+	for (const name of [
+		'participantFirstName',
+		'participantLastName',
+		'participantCompany',
+		'participantName',
+		'notes',
+	])
+		expect(after.mock.calls[0]?.[1]?.data.data.attributes).not.toHaveProperty(
+			name,
+		);
+});

@@ -134,7 +134,7 @@ export function errorRedactor(
 const outputSecretField =
 	/^(?:authorization|password|secret|tokens|(?:x[_-]?)?(?:api|access|secret|client|refresh|webhook|signing)[_-]?(?:key|token|secret|url)|signature|headers|temporaryDirectUrl|temporaryVideoUrl|downloadUrl|customerUrl|hostUrl)$/i;
 const eventPrivateField =
-	/^(?:email|hostEmail|phone|latitude|longitude|link|url)$/i;
+	/^(?:email|hostEmail|phone|latitude|longitude|link|url|participant(?:FirstName|LastName|Name|Company)|notes)$/i;
 
 export function cleanVendorOutput(
 	value: unknown,

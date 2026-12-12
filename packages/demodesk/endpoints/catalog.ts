@@ -971,7 +971,7 @@ const operations = {
 					.nullish(),
 			}),
 		]),
-		{ query: ['lang', 'format'], allow204: true },
+		{ query: ['lang', 'format'], allow204: true, plaintext: true },
 	),
 	'transcripts.getMany': define(
 		'POST',
@@ -1014,7 +1014,7 @@ const operations = {
 				.nullish(),
 			meta: z.looseObject({ requestedCount: z.number().nullish() }).nullish(),
 		}),
-		{ body: true },
+		{ body: true, read: true },
 	),
 	'summaries.list': define(
 		'GET',
@@ -1202,6 +1202,16 @@ const operations = {
 				.nullish(),
 		}),
 		{},
+	),
+	'clips.getShareLink': define(
+		'GET',
+		'/api/v2/recording_clips/{clipId}',
+		{ clipId: z.string().regex(new RegExp('^[0-9]+$')) },
+		z.object({
+			renderStatus: z.string().nullish(),
+			shareUrl: z.url({ protocol: /^https$/ }).nullish(),
+		}),
+		{ share: true, shareStatus: true },
 	),
 	'clips.update': define(
 		'PATCH',
@@ -1438,6 +1448,7 @@ export const endpoints = {
 		list: operations['clips.list'].endpoint,
 		create: operations['clips.create'].endpoint,
 		get: operations['clips.get'].endpoint,
+		getShareLink: operations['clips.getShareLink'].endpoint,
 		update: operations['clips.update'].endpoint,
 		delete: operations['clips.delete'].endpoint,
 		render: operations['clips.render'].endpoint,
@@ -1570,6 +1581,10 @@ export const endpointSchemas = {
 	'clips.get': {
 		input: operations['clips.get'].input,
 		output: operations['clips.get'].output,
+	},
+	'clips.getShareLink': {
+		input: operations['clips.getShareLink'].input,
+		output: operations['clips.getShareLink'].output,
 	},
 	'clips.update': {
 		input: operations['clips.update'].input,
@@ -1723,7 +1738,7 @@ export const meta = {
 			'Returns the full transcript grouped into paragraphs and sentences.',
 	},
 	'transcripts.getMany': {
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		description:
 			'Returns transcripts for `n` recordings (`n` <= 100).\nResults are returned with a per-recording status.',
 	},
@@ -1751,10 +1766,15 @@ export const meta = {
 		description:
 			'Returns one clip of a recording the owner of the API key can view.',
 	},
+	'clips.getShareLink': {
+		riskLevel: 'destructive',
+		description:
+			'Get the public link for a clip with external access after its render is ready.',
+	},
 	'clips.update': {
 		riskLevel: 'write',
 		description:
-			"Changes a clip. Only the fields in the body are changed, and an empty body changes nothing.\nA changed range snaps to whole transcript sentences and takes new lines from the transcript. It also\nremoves the clip's video, which is prepared again the next time the clip is shared or downloaded; while it\nis prepared, a link shared outside the company shows that the clip is being prepared.",
+			"Changes a clip. Only the fields in the body are changed, and an empty body changes nothing.\nA changed range snaps to whole transcript sentences and takes new lines from the transcript. It also\nremoves the clip's video. Call clips.render, poll clips.get until renderStatus is ready, and then call clips.download.",
 	},
 	'clips.delete': {
 		riskLevel: 'destructive',
@@ -1764,12 +1784,12 @@ export const meta = {
 	'clips.render': {
 		riskLevel: 'destructive',
 		description:
-			'Request a video render. Poll clips.get until renderStatus is ready or failed, then call clips.download.',
+			'Request a video render. Poll clips.get for renderStatus. Call clips.download only when it is ready. A failed render has no file to download.',
 	},
 	'clips.share': {
 		riskLevel: 'destructive',
 		description:
-			"Shares the clip outside the company: `externalAccess` becomes `true`, and the clip's video is rendered\nlike with `POST /recording_clips/{clipId}/render`. `shareUrl` is `null` until `renderStatus` is\n`ready`. The recording itself stays private.",
+			"Shares the clip outside the company: `externalAccess` becomes `true`, and the clip's video is rendered\nlike with `POST /recording_clips/{clipId}/render`. `shareUrl` is `null` until `renderStatus` is\n`ready`. Poll clips.get for the status and use clips.getShareLink once ready. The recording itself stays private.",
 	},
 	'clips.stopSharing': {
 		riskLevel: 'destructive',
