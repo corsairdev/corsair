@@ -18,7 +18,7 @@ pnpm add @corsair-dev/postgridverify
 | `addresses.suggest` | `postgridverify.api.addresses.suggest` | `read` | Suggest deliverable alternatives for a United States or Canadian address. |
 | `addresses.verify` | `postgridverify.api.addresses.verify` | `read` | Standardize and verify one United States or Canadian address. |
 | `addresses.verifyBatch` | `postgridverify.api.addresses.verifyBatch` | `read` | Verify up to 2,000 United States or Canadian addresses in input order. |
-| `bulkLists.get` | `postgridverify.api.bulkLists.get` | `read` | Retrieve bulk verification metadata and the completed result when available. |
+| `bulkLists.get` | `postgridverify.api.bulkLists.get` | `read` | Retrieve processing status, result availability, and job metadata for one bulk verification list. |
 | `bulkLists.list` | `postgridverify.api.bulkLists.list` | `read` | List bulk verification jobs and their current processing status. |
 | `bulkLists.upload` | `postgridverify.api.bulkLists.upload` | `destructive` | Submit a billable CSV verification job with mappings for the address columns. |
 | `international.complete` | `postgridverify.api.international.complete` | `read` | Resolve an international address preview ID into a complete address. |

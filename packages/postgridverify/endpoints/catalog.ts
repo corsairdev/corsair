@@ -94,7 +94,7 @@ export const postgridverifyEndpointMeta = {
 	'bulkLists.get': {
 		riskLevel: 'read',
 		description:
-			'Retrieve bulk verification metadata and the completed result when available.',
+			'Retrieve processing status, result availability, and job metadata for one bulk verification list.',
 	},
 	'bulkLists.list': {
 		riskLevel: 'read',

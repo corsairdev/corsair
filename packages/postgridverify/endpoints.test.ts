@@ -282,3 +282,21 @@ describe('errors', () => {
 		expect(JSON.stringify(api.request)).not.toContain(KEY);
 	});
 });
+
+it('reports a completed bulk result without returning signed download URLs', async () => {
+	reply(200, {
+		data: {
+			id: 'addver_list_example',
+			status: 'processed',
+			file: 'https://storage.example/input.csv?token=mock-input',
+			result: 'https://storage.example/result.csv?token=mock-result',
+		},
+	});
+	const result = await endpointFor('bulkLists.get')(ctx(), {
+		id: 'addver_list_example',
+	});
+	expect(result).toMatchObject({
+		data: { status: 'processed', resultAvailable: true },
+	});
+	expect(JSON.stringify(result)).not.toContain('storage.example');
+});

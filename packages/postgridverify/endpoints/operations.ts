@@ -241,7 +241,7 @@ export function createPostGridVerifyOperation<
 			query,
 			headers,
 			timeoutMs: operation.timeoutMs,
-			singleAttempt: operation.method !== 'GET',
+			singleAttempt: operation.singleAttempt,
 		};
 		// Fields the vendor sets itself never go back, even when the caller passes an object it read.
 		for (const name of operation.serverSetFields ?? []) delete valid[name];

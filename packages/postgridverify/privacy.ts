@@ -192,31 +192,14 @@ export function protectPostGridVerifyOutput(
 				.filter(
 					([key]) =>
 						!SECRET_FIELD.test(key) &&
+						!(bulk && key === 'file') &&
 						!secrets.some((secret) =>
 							secret.length >= 6 ? key.includes(secret) : key === secret,
 						),
 				)
 				.map(([key, child]) => {
-					if (
-						bulk &&
-						(key === 'file' || key === 'result') &&
-						typeof child === 'string'
-					) {
-						const url = URL.parse(child);
-						if (
-							url?.protocol === 'https:' &&
-							!url.username &&
-							!url.password &&
-							!secrets.some(
-								(secret) =>
-									Boolean(secret) &&
-									(secret.length >= 6
-										? child.includes(secret)
-										: child === secret),
-							)
-						)
-							return [key, child];
-					}
+					if (bulk && key === 'result')
+						return ['resultAvailable', Boolean(child)];
 					if (
 						(key === 'message' || key === 'error') &&
 						typeof child === 'string'

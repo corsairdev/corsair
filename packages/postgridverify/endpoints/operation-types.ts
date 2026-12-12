@@ -645,7 +645,6 @@ export type PostGridVerifyAddverList = {
 	cost?: number | null;
 	count?: number | null;
 	createdAt?: string | null;
-	file?: string | null;
 	mappings?: PostGridVerifyAddverListMappings | null;
 	name?: string | null;
 	organization?: string | null;
@@ -658,9 +657,10 @@ export type PostGridVerifyAddverList = {
 	defaultCountry?: string | null;
 	metadata?: PostGridVerifyAddverListMetadata | null;
 	numInvalidRows?: number | null;
-	result?: string | null;
 	runCCOA?: boolean | null;
 	runNCOA?: boolean | null;
+	/** The processed CSV is available in the PostGrid dashboard. */
+	resultAvailable?: boolean | null;
 };
 
 export type PostGridVerifyAddverListMappings = {
