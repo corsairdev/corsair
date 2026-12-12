@@ -242,9 +242,7 @@ export function safeOutput(
 	if (depth > 64) return REDACTED;
 	if (
 		typeof value === 'number' &&
-		[key, otherSecret].some(
-			(secret) => secret && String(value).includes(secret),
-		)
+		[key, otherSecret].some((secret) => String(value) === secret)
 	)
 		return REDACTED;
 	if (typeof value === 'string') {

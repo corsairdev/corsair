@@ -3,6 +3,7 @@ import { logEventFromContext } from 'corsair/core';
 import type { AimfoxRequest } from '../client';
 import { makeAimfoxRequest } from '../client';
 import type { AimfoxContext } from '../index';
+import { objectOf } from '../privacy';
 import { aimfoxEndpointMeta } from './catalog';
 import {
 	aimfoxInputFields,
@@ -97,13 +98,29 @@ export function createAimfoxOperation<Id extends AimfoxOperationId>(
 				throw new Error('Aimfox attachments must use an HTTPS LinkedIn URL');
 			}
 		}
-		if (
-			id === 'lists.createSource' &&
-			parsedInput.data.type === 'drip' &&
-			(typeof parsedInput.data.leads_group_id !== 'string' ||
-				!parsedInput.data.leads_group_id.trim())
-		) {
-			throw new Error('A drip source requires leads_group_id');
+		if (id === 'lists.createSource') {
+			const { type, leads_group_id, settings } = parsedInput.data;
+			const filters = objectOf(settings);
+			if (type === 'drip') {
+				if (typeof leads_group_id !== 'string' || !leads_group_id.trim())
+					throw new Error('A drip source requires leads_group_id');
+				if (!Array.isArray(filters?.lead_of) || !filters.lead_of.length)
+					throw new Error('A drip source requires settings.lead_of');
+			}
+			const keywords = filters?.keywords;
+			if (keywords !== undefined) {
+				if (type === 'search' && !Array.isArray(keywords))
+					throw new Error(
+						'A search source requires keywords as an array of filters',
+					);
+				if (
+					(type === 'drip' || type === 'navigator') &&
+					typeof keywords !== 'string'
+				)
+					throw new Error(
+						'A drip or navigator source requires keywords as a string',
+					);
+			}
 		}
 		if (id === 'campaigns.deleteTargets') {
 			const { urns, states, owner, cancel_transitions, keyword } =
@@ -155,6 +172,11 @@ export function createAimfoxOperation<Id extends AimfoxOperationId>(
 			}
 		}
 		const result = await makeAimfoxRequest(ctx.key, id, request);
+		if (id === 'messages.uploadFile') {
+			const identifier = objectOf(result.output)?.file_identifier;
+			if (typeof identifier !== 'string' || !identifier.trim())
+				throw new Error('Aimfox upload did not return a file identifier');
+		}
 		const ack = {
 			ok: true as const,
 			status: result.status,

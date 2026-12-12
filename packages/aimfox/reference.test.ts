@@ -398,6 +398,7 @@ it('accepts drip filter settings and requires the lead group before sending', as
 		type: 'drip',
 		settings: {
 			keywords: 'engineer',
+			lead_of: [{ id: 'account-example', name: 'Taylor' }],
 			labels: [{ id: 'label', name: 'Qualified' }],
 			origins: [{ id: 'origin', name: 'Search' }],
 			followers_of: null,
@@ -406,6 +407,20 @@ it('accepts drip filter settings and requires the lead group before sending', as
 	await expect(configured.aimfox.api.lists.createSource(args)).rejects.toThrow(
 		'requires leads_group_id',
 	);
+	await expect(
+		configured.aimfox.api.lists.createSource({
+			...args,
+			leads_group_id: 'group-example',
+			settings: { keywords: 'engineer' },
+		}),
+	).rejects.toThrow('requires settings.lead_of');
+	await expect(
+		configured.aimfox.api.lists.createSource({
+			...args,
+			type: 'search',
+			settings: { keywords: 'engineer' },
+		}),
+	).rejects.toThrow('keywords as an array');
 	await configured.aimfox.api.lists.createSource({
 		...args,
 		leads_group_id: 'group-example',
@@ -420,6 +435,23 @@ it('accepts drip filter settings and requires the lead group before sending', as
 		type: args.type,
 		settings: args.settings,
 	});
+});
+
+it('rejects a file upload acknowledgement without an attachment identifier', async () => {
+	const fixture = wireFixtures.find(
+		(entry) => entry.id === 'messages.uploadFile',
+	);
+	if (!fixture) throw new Error('Missing mocked upload request');
+	const transport = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(reply(undefined));
+	await expect(
+		endpoint('messages.uploadFile')(
+			{ key: JSON.stringify({ apiKey: key, webhookSecret }) } as AimfoxContext,
+			fixture.args,
+		),
+	).rejects.toThrow('did not return a file identifier');
+	expect(transport).toHaveBeenCalledTimes(1);
 });
 
 it('passes long message templates and masks short customer values in errors', async () => {

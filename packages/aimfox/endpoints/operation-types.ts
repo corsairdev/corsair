@@ -1383,9 +1383,7 @@ export type AimfoxOperationOutputs = {
 		custom_variable_keys?: Array<string> | null;
 		custom_variables?: {
 			target_urn?: string | null;
-			variables?: {
-				CUSTOM_MESSAGE?: string | null;
-			} | null;
+			variables?: Record<string, string | null> | null;
 		} | null;
 	};
 	'campaigns.list': {
@@ -2030,7 +2028,7 @@ export type AimfoxOperationOutputs = {
 		status?: string | null;
 	};
 	'messages.uploadFile': {
-		file_identifier?: string | null;
+		file_identifier: string;
 		file_input?: {
 			originalname?: string | null;
 			encoding?: string | null;
