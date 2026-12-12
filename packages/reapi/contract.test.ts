@@ -297,3 +297,15 @@ it('keeps replayable thinking blocks and distinguishes acceptance from a pollabl
 	).resolves.toEqual({ ok: true, status: 200, body: {} });
 	expect(fetch).toHaveBeenCalledTimes(2);
 });
+
+it('handles malformed credential headers without echoing the key', async () => {
+	const fetch = jest.spyOn(globalThis, 'fetch');
+	const malformedKey = 'synthetic-invalid-credential\nsecond-line';
+	await expect(
+		createReapiOperation('images.generate')(
+			{ ...ctx, key: malformedKey },
+			{ request: intention },
+		),
+	).rejects.toThrow('Invalid reAPI API key format');
+	expect(fetch).not.toHaveBeenCalled();
+});

@@ -57,9 +57,13 @@ export function createReapiOperation<Id extends ReapiOperationId>(
 
 		const query = new URLSearchParams();
 		const headers = new Headers({ Accept: 'application/json' });
-		if (id === 'gemini.generateContent') headers.set('x-goog-api-key', token);
-		else if (id === 'messages.create') headers.set('x-api-key', token);
-		else headers.set('Authorization', `Bearer ${token}`);
+		try {
+			if (id === 'gemini.generateContent') headers.set('x-goog-api-key', token);
+			else if (id === 'messages.create') headers.set('x-api-key', token);
+			else headers.set('Authorization', `Bearer ${token}`);
+		} catch {
+			throw new Error('Invalid reAPI API key format');
+		}
 
 		for (const { name, location, schema, wire } of fields) {
 			const value = parsed.data[name];
