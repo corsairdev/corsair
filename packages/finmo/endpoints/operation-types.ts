@@ -538,7 +538,7 @@ export type FinmoOperationInputs = {
 		};
 	};
 	'fxConversions.create': {
-		environment?: 'production' | 'sandbox';
+		environment: 'production' | 'sandbox';
 		/** Source (sending) currency code. It has to be a valid ISO 4217 currency code. */
 		source_currency: string;
 		/** Target (receiving) currency code. It has to be a valid ISO 4217 currency code. */
@@ -559,7 +559,7 @@ export type FinmoOperationInputs = {
 	'fxConversions.get': {
 		/** FX conversion reference (fx_conv_*) */
 		fx_conversion_id: string;
-		environment?: 'production' | 'sandbox';
+		environment: 'production' | 'sandbox';
 	};
 	'fxConversions.list': {
 		/** List transactions by FX-Conversion status (PENDING, COMPLETED) */
@@ -576,7 +576,7 @@ export type FinmoOperationInputs = {
 		page?: number;
 	};
 	'fxConversions.simulate': {
-		environment?: 'production' | 'sandbox';
+		environment: 'production' | 'sandbox';
 		/** FX conversion reference (fx_conv_*) */
 		fx_conversion_id: string;
 		/** The status you want to simulate it to. If not passed the default value is taken as COMPLETED */
@@ -587,7 +587,7 @@ export type FinmoOperationInputs = {
 		fx_rate_id: string;
 	};
 	'fxRates.quote': {
-		environment?: 'production' | 'sandbox';
+		environment: 'production' | 'sandbox';
 		/** Source (sending) currency code. It has to be a valid ISO 4217 currency code. */
 		source_currency: string;
 		/** Target (receiving) currency code. It has to be a valid ISO 4217 currency code. */

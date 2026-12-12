@@ -63,7 +63,7 @@ function redactReason(
 	secrets: string[],
 	accountId: string | undefined,
 ) {
-	text = text.slice(0, 16_384);
+	if (text.length > 16_384) return 'Finmo returned an oversized error message.';
 	const vendor = matches(text, VENDOR);
 	const data = [...matches(text, EMAIL), ...matches(text, PHONE)];
 	for (const value of accountId ? [...sent, accountId] : sent) {

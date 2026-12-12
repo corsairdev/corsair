@@ -243,6 +243,15 @@ function checkFinmoInput(
 		throw new Error('Finmo fixed recurring payins require an amount.');
 	}
 	if (
+		id === 'recurringPayins.create' &&
+		!body.payment_plan_id &&
+		(!body.frequency || !body.currency || !body.country)
+	) {
+		throw new Error(
+			'Finmo recurring payins without a payment plan need frequency, currency, and country.',
+		);
+	}
+	if (
 		id === 'refunds.create' &&
 		body.type === 'PARTIAL' &&
 		(body.amount === undefined || !body.currency)
@@ -287,11 +296,10 @@ function checkFinmoInput(
 	}
 	if (
 		id === 'payoutBeneficiaries.validate' &&
-		!body.beneficiary_id &&
-		!body.payout_beneficiary
+		Boolean(body.beneficiary_id) === Boolean(body.payout_beneficiary)
 	) {
 		throw new Error(
-			'Finmo requires a beneficiary ID or inline beneficiary details.',
+			'Finmo requires exactly one beneficiary ID or inline beneficiary details.',
 		);
 	}
 	if (

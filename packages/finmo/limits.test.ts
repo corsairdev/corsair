@@ -22,7 +22,7 @@ it('bounds work for a large error message', () => {
 			[],
 			undefined,
 		).message,
-	).toHaveLength(480);
+	).toBe('Finmo returned an oversized error message.');
 	expect(performance.now() - start).toBeLessThan(
 		process.env.CI ? 10_000 : 2_000,
 	);
