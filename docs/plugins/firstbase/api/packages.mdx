@@ -14,7 +14,7 @@ Part of the [Firstbase API reference](/plugins/firstbase/api), which lists every
 
 Creates a package using the redesigned body shape. Send package settings and category rules under `rules` (`rules.package` + `rules.categories`) — not as top-level fields. Omit `rules` to use defaults (booleans false, deliverySetting PERSON, no categories). Optional `skuLines` persist `package_sku_region` and re-sync `package_region` from saved line regions. Omit `skuLines` to use the legacy flat SKU path. Optional `bundleRefs` assigns org-scoped BUNDLE product groups (`productGroupId` + `sortOrder`); GET returns them as `bundleLines`. Returns 403 when the redesigned packages are not enabled for your organization.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.firstbase.api.packages.create({ name: 'example' });
@@ -202,7 +202,7 @@ await corsair.firstbase.api.packages.create({ name: 'example' });
 
 Creates a full copy of the package identified by its slug. Every configurable element is copied — SKU lines with their per-SKU regions, category rules, bundle references, used-equipment preferences, instructions and delivery settings. The copy starts active with no one assigned, gets a new slug and friendly id, and its name is suffixed with " (Copy)". PATCH the result to rename or adjust it. This mirrors the admin UI's Duplicate action, which pre-populates a new-package editor so integrators do not have to re-pick products.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.firstbase.api.packages.duplicate({ slug: 'example' });
@@ -525,7 +525,7 @@ await corsair.firstbase.api.packages.list({});
 
 Partially update a package by slug. At least one modifiable field is required. Package settings and category rules live under `rules` (not top-level). Omit `rules` to leave both unchanged. When `rules` is present: omit `rules.package` to leave package settings unchanged; omit `rules.categories` to leave categories unchanged; send a partial `rules.package` object to update only included fields (siblings are not wiped). Empty `rules.package: {}` is rejected. When `skuLines` is present, replaces stored SKU line regions and re-syncs `package_region`. Omit `skuLines` to leave line regions unchanged. When `bundleRefs` is present, replaces stored package bundle lines (empty list clears); omit to leave unchanged. Returns 403 when the redesigned packages are not enabled for your organization.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.firstbase.api.packages.update({ slug: 'equipment-package', name: 'Engineering' });

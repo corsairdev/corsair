@@ -310,7 +310,7 @@ export const firstbaseEndpointMeta = {
 			'Update inventory details for the connected Firstbase organization.',
 	},
 	'inventoryLevels.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Creates an inventory level configuration that defines the minimum and maximum stock thresholds for a specific SKU at a specific warehouse. Optionally scoped to a region. Returns 409 if a level already exists for the same SKU + warehouse + region combination.',
 	},
@@ -325,7 +325,7 @@ export const firstbaseEndpointMeta = {
 			"Returns a paginated list of inventory level configurations (min/max stock rules) for the caller's organization. Each record defines the minimum and maximum quantity thresholds for a specific SKU at a specific warehouse. Supports filtering by SKU, warehouse, region, category, brand, and active status.",
 	},
 	'inventoryLevels.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			"Partial update for inventory level thresholds and reordering settings. Fields accepted: minQuantity, maxQuantity, includeUsed, autoCreate, active, customerPoNumber. skuId, warehouseId, and regionId are NOT accepted (immutable after creation) — sending any of them returns 400 with a per-field error message. Any other field name returns 400 'Unknown field: <name>'. Sending an empty body returns 400 'At least one modifiable field must be provided'. Setting active=false soft-deletes the level. Reactivating via PATCH (active=true on an inactive level) is not supported; use POST /api/inventory-levels. Sending active=true on an already-active level is a 200 no-op (no state change, no write).",
 	},
@@ -430,12 +430,12 @@ export const firstbaseEndpointMeta = {
 			'Partially update a single note attached to a package. Modifiable fields: `note`, `active`. Setting `active=false` soft-deletes the note. The response includes the full package view plus its `notes` collection (upsert semantics surfaced via the refreshed `notes` array).',
 	},
 	'packages.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Creates a package using the redesigned body shape. Send package settings and category rules under `rules` (`rules.package` + `rules.categories`) — not as top-level fields. Omit `rules` to use defaults (booleans false, deliverySetting PERSON, no categories). Optional `skuLines` persist `package_sku_region` and re-sync `package_region` from saved line regions. Omit `skuLines` to use the legacy flat SKU path. Optional `bundleRefs` assigns org-scoped BUNDLE product groups (`productGroupId` + `sortOrder`); GET returns them as `bundleLines`. Returns 403 when the redesigned packages are not enabled for your organization.',
 	},
 	'packages.duplicate': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Creates a full copy of the package identified by its slug. Every configurable element is copied — SKU lines with their per-SKU regions, category rules, bundle references, used-equipment preferences, instructions and delivery settings. The copy starts active with no one assigned, gets a new slug and friendly id, and its name is suffixed with " (Copy)". PATCH the result to rename or adjust it. This mirrors the admin UI\'s Duplicate action, which pre-populates a new-package editor so integrators do not have to re-pick products.',
 	},
@@ -450,7 +450,7 @@ export const firstbaseEndpointMeta = {
 			'Returns a paginated list of redesigned package summaries. List items keep package settings flat (`automaticOrder`, `approvalRequired`, `requireJustification`) for display/filter convenience — nested `rules` appear only on get-by-slug and write responses. Query filters for those settings also stay flat. Region filtering uses stored package_region rows. Returns 403 when the redesigned packages are not enabled for your organization.',
 	},
 	'packages.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Partially update a package by slug. At least one modifiable field is required. Package settings and category rules live under `rules` (not top-level). Omit `rules` to leave both unchanged. When `rules` is present: omit `rules.package` to leave package settings unchanged; omit `rules.categories` to leave categories unchanged; send a partial `rules.package` object to update only included fields (siblings are not wiped). Empty `rules.package: {}` is rejected. When `skuLines` is present, replaces stored SKU line regions and re-syncs `package_region`. Omit `skuLines` to leave line regions unchanged. When `bundleRefs` is present, replaces stored package bundle lines (empty list clears); omit to leave unchanged. Returns 403 when the redesigned packages are not enabled for your organization.',
 	},

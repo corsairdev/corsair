@@ -144,3 +144,15 @@ describe('error handlers', () => {
 		).resolves.toEqual({ maxRetries: 0 });
 	});
 });
+
+it('marks operations that can enable automatic orders as destructive', () => {
+	const automaticOrderRoutes = [
+		'inventoryLevels.create',
+		'inventoryLevels.update',
+		'packages.create',
+		'packages.duplicate',
+		'packages.update',
+	] as const;
+	for (const route of automaticOrderRoutes)
+		expect(firstbaseEndpointMeta[route].riskLevel).toBe('destructive');
+});
