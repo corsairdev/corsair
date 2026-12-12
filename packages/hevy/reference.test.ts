@@ -245,3 +245,21 @@ it('uses the named tenant origin before the default proxy option', async () => {
 		'https://hevy-proxy.example.test/v1/workouts',
 	]);
 });
+
+it('rejects invalid key characters before initializing HTTP headers', async () => {
+	const wire = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json({}));
+	await expect(
+		makeHevyRequest(
+			{ key: 'mock-invalid\nsecond-line', options: {} },
+			{
+				method: 'GET',
+				path: '/v1/workouts',
+			},
+		),
+	).rejects.toThrow(
+		'Hevy API key contains characters invalid in an HTTP header',
+	);
+	expect(wire).not.toHaveBeenCalled();
+});

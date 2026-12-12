@@ -84,7 +84,8 @@ export function baseUrlOf(ctx: HevyCallContext, stored?: string): string {
 			? ctx.options.baseUrl?.trim()
 			: undefined);
 	if (!configured) return HEVY_API_BASE;
-	const url = new URL(configured);
+	const url = URL.parse(configured);
+	if (!url) throw new Error('Hevy baseUrl must be a valid HTTP or HTTPS URL');
 	if (
 		url.username ||
 		url.password ||
@@ -134,6 +135,11 @@ export async function makeHevyRequest(
 ): Promise<unknown> {
 	if (!ctx.key) {
 		throw new AuthMissingError('hevy', 'api_key');
+	}
+	if (!/^[!-~]+$/.test(ctx.key)) {
+		throw new Error(
+			'Hevy API key contains characters invalid in an HTTP header',
+		);
 	}
 	const base = baseUrlOf(
 		ctx,
