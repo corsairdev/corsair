@@ -36,7 +36,9 @@ it.each(fixtures)('serializes $name as $method $url', async (fixture) => {
 			Record<string, (args: unknown) => Promise<unknown>>
 		>
 	)[group]?.[action];
-	await invoke?.(args);
+	const result = await invoke?.(args);
+	if (name === 'contacts.addNote' || name === 'campaigns.addCampaign')
+		expect(result).toEqual(fixture.reply);
 	const call = jest.mocked(fetch).mock.lastCall;
 	expect(String(call?.[0])).toBe(fixture.url);
 	expect(call?.[1]).toMatchObject({
@@ -190,15 +192,6 @@ it('reports an SMS rejection returned inside the legacy HTTP 200 envelope', asyn
 	);
 });
 
-it('validates a URL knowledge base before sending it', async () => {
-	await expect(
-		api().knowledgeBases.createAKnowledgeBase({
-			body: { name: 'Shipping guide', sourceType: 'URL' },
-		}),
-	).rejects.toThrow('require url');
-	expect(fetch).not.toHaveBeenCalled();
-});
-
 it('keeps legacy passwords private and preserves a provider redacted header flag', () => {
 	expect(
 		errorRedactor([], { body: { pass: '!?%' } })(
@@ -229,7 +222,7 @@ it('downloads sound bytes without returning a signed audio URL', async () => {
 		.mocked(fetch)
 		.mockResolvedValueOnce(Response.json(body))
 		.mockResolvedValueOnce(Response.json(body));
-	const bytes = Uint8Array.from([73, 68, 51]);
+	const bytes = Buffer.alloc(800_000, 7);
 	jest.mocked(resolveFileInput).mockResolvedValueOnce({
 		bytes,
 		contentType: 'audio/mpeg',
@@ -243,10 +236,42 @@ it('downloads sound bytes without returning a signed audio URL', async () => {
 		api().sounds.download({ soundId: 'snd_123' }),
 	).resolves.toMatchObject({
 		contentType: 'audio/mpeg',
-		contentBase64: 'SUQz',
+		byteLength: 800_000,
+		contentBase64: bytes.toString('base64'),
 	});
 	expect(resolveFileInput).toHaveBeenCalledWith(
 		{ url: audioUrl },
 		{ maxBytes: 10_000_000 },
 	);
+});
+
+it('requires exactly the matching knowledge-base source', () => {
+	const schema =
+		cloudtalkEndpointSchemas['knowledgeBases.createAKnowledgeBase'].input;
+	const name = 'Test manual';
+	expect(schema.safeParse({ body: { name, sourceType: 'URL' } }).success).toBe(
+		false,
+	);
+	expect(
+		schema.safeParse({ body: { name, sourceType: 'CUSTOM' } }).success,
+	).toBe(false);
+	expect(
+		schema.safeParse({
+			body: {
+				name,
+				sourceType: 'CUSTOM',
+				text: 'Approved support instructions.',
+			},
+		}).success,
+	).toBe(true);
+	expect(
+		schema.safeParse({
+			body: {
+				name,
+				sourceType: 'URL',
+				url: 'https://example.com/manual',
+				text: 'Mixed source',
+			},
+		}).success,
+	).toBe(false);
 });

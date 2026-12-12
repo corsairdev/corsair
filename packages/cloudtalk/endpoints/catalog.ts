@@ -451,7 +451,9 @@ const operations = {
 			responseData: z
 				.looseObject({
 					status: z.number().nullish(),
-					data: z.looseObject({ id: z.number().nullish() }).nullish(),
+					data: z
+						.looseObject({ id: z.union([z.string(), z.number()]).nullish() })
+						.nullish(),
 				})
 				.nullish(),
 		}),
@@ -706,7 +708,9 @@ const operations = {
 			responseData: z
 				.looseObject({
 					status: z.number().nullish(),
-					data: z.looseObject({ id: z.number().nullish() }).nullish(),
+					data: z
+						.looseObject({ id: z.union([z.string(), z.number()]).nullish() })
+						.nullish(),
 				})
 				.nullish(),
 		}),
@@ -2501,17 +2505,18 @@ const operations = {
 		'POST',
 		'/knowledge-bases',
 		{
-			body: z
-				.strictObject({
+			body: z.discriminatedUnion('sourceType', [
+				z.strictObject({
 					name: z.string().min(1).max(50),
-					sourceType: z.enum(['URL', 'CUSTOM']),
-					text: z.string().optional(),
-					url: z.string().optional(),
-				})
-				.refine(
-					(value) => value.sourceType !== 'URL' || Boolean(value.url),
-					'URL knowledge bases require url.',
-				),
+					sourceType: z.literal('URL'),
+					url: z.string().min(1),
+				}),
+				z.strictObject({
+					name: z.string().min(1).max(50),
+					sourceType: z.literal('CUSTOM'),
+					text: z.string().min(1),
+				}),
+			]),
 		},
 		z.looseObject({
 			data: z

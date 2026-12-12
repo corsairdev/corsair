@@ -142,13 +142,11 @@ export async function requestCloudtalk(
 			if (typeof audioUrl !== 'string' || !audioUrl.startsWith('https://'))
 				throw new Error('CloudTalk has no downloadable audio for this sound.');
 			try {
-				const file = await resolveFileInput(
-					{ url: audioUrl },
-					{ maxBytes: 10_000_000 },
-				);
+				const maxBytes = 10_000_000;
+				const file = await resolveFileInput({ url: audioUrl }, { maxBytes });
 				return {
 					status: response.status,
-					value: toFileOutput(file.bytes, file.contentType),
+					value: toFileOutput(file.bytes, file.contentType, { maxBytes }),
 				};
 			} catch {
 				throw new Error('CloudTalk could not download the sound.');
