@@ -1,0 +1,472 @@
+---
+title: "Digits API: Client Employees"
+sidebarTitle: "Client Employees"
+description: "Digits API reference for Client Employees: 7 `digits.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Digits API reference](/plugins/digits/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`clientEmployees.create`
+
+Create or reactivate a client employee's access to a client organization. Both the user and client organization must already exist. This operation is synchronous. If the client employee binding already exists and is active, the request fails with AlreadyExists; use Update Client Employee to fully replace access for an active employee binding. When reactivating a client employee, supplied roles are applied and access omitted from the request is not removed. Requires scope: `organization:sync`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.digits.api.clientEmployees.create({ id: 'doc_8f2k1x9q', organizationRole: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Client organization's Digits-assigned ID. |
+| `userId` | `string` | No | User's Digits-assigned ID (provide `userId` or `userExternalId`). |
+| `userExternalId` | `string` | No | User's caller-assigned ID (provide `userId` or `userExternalId`). |
+| `organizationRole` | `string` | Yes | Role within the organization. |
+| `entities` | `object[]` | No | Explicit role assignments within this client's entities. When `entityRole` is set, these override that default for named entities. |
+| `entityRole` | `string` | No | Employee-level default role for this client's entities. Stored for future entities and applied to existing entities unless `entities` provides overrides. |
+
+<AccordionGroup>
+<Accordion title="entities full type">
+
+```text
+{
+  entityId?: string,
+  entityExternalId?: string,
+  entityRole?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string \| null` | No | User's Digits-assigned ID. |
+| `userExternalId` | `string \| null` | No | User's caller-assigned ID. |
+| `organizationId` | `string \| null` | No | Parent organization's Digits-assigned ID. |
+| `organizationExternalId` | `string \| null` | No | Parent organization's caller-assigned ID. |
+| `organizationRole` | `string \| null` | No | The employee's role within the organization. |
+| `entities` | `object[] \| null` | No | The user's per-entity roles on the organization's own entities. Populated only for organizations that directly own their entities. |
+| `clients` | `object[] \| null` | No | The user's per-client roles on client entities. Populated only for organizations that manage clients. |
+| `entityRole` | `string \| null` | No | A single entity role applied across all of the organization's own entities. |
+| `clientRole` | `string \| null` | No | A single client role applied across all client entities. |
+| `name` | `string \| null` | No | The user's full name. Organization employee list and get return it only for tokens with the `organization:sync` scope. |
+| `email` | `string \| null` | No | The user's email address. Organization employee list and get return it only for tokens with the `organization:sync` scope. |
+
+<AccordionGroup>
+<Accordion title="entities full type">
+
+```text
+{
+  entityId?: string | null,
+  entityExternalId?: string | null,
+  entityRole?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="clients full type">
+
+```text
+{
+  clientOrganizationId?: string | null,
+  clientOrganizationExternalId?: string | null,
+  entities?: {
+    clientEntityId?: string | null,
+    clientEntityExternalId?: string | null,
+    clientRole?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createMany
+
+`clientEmployees.createMany`
+
+Create or reactivate multiple client employees' access across multiple client organizations in a single request. Users and client organizations must already exist. This operation is synchronous. An entry for an already-active employee binding succeeds without changing access when the request matches existing access; otherwise, that entry fails with AlreadyExists. Use Update Client Employee to fully replace access for active employee bindings. When reactivating an employee, supplied roles are applied and access omitted from the entry is not removed. Requires scope: `organization:sync`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.digits.api.clientEmployees.createMany({
+	employees: [{ organizationRole: 'example' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employees` | `object[]` | Yes | Employee relationships to create or reactivate across clients. |
+
+<AccordionGroup>
+<Accordion title="employees full type">
+
+```text
+{
+  userId?: string,
+  userExternalId?: string,
+  clientOrganizationId?: string,
+  clientOrganizationExternalId?: string,
+  organizationRole: string,
+  entities?: {
+    entityId?: string,
+    entityExternalId?: string,
+    entityRole?: string
+  }[],
+  entityRole?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employees` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="employees full type">
+
+```text
+{
+  userId?: string | null,
+  userExternalId?: string | null,
+  organizationId?: string | null,
+  organizationExternalId?: string | null,
+  organizationRole?: string | null,
+  entities?: {
+    entityId?: string | null,
+    entityExternalId?: string | null,
+    entityRole?: string | null
+  }[] | null,
+  clients?: {
+    clientOrganizationId?: string | null,
+    clientOrganizationExternalId?: string | null,
+    entities?: {
+      clientEntityId?: string | null,
+      clientEntityExternalId?: string | null,
+      clientRole?: string | null
+    }[] | null
+  }[] | null,
+  entityRole?: string | null,
+  clientRole?: string | null,
+  name?: string | null,
+  email?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`clientEmployees.delete`
+
+Remove a client employee's access to a client organization. Removes the client employee binding in the client organization and entity-role bindings for that client's entities. The underlying user and affiliation/client roles are not deleted. Requires scope: `organization:sync`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.digits.api.clientEmployees.delete({ id: 'doc_8f2k1x9q', userId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Client organization's Digits-assigned ID. |
+| `userId` | `string` | Yes | User's Digits-assigned ID. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## deleteMany
+
+`clientEmployees.deleteMany`
+
+Remove employee access across multiple client organizations by Digits-assigned user ID or caller-assigned user ID. Maximum 100 per request. Removes matching client employee bindings and entity-role bindings for those clients' entities. Underlying users and affiliation/client roles are not deleted. Requires scope: `organization:sync`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.digits.api.clientEmployees.deleteMany({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string[]` | No | Users' Digits-assigned IDs. |
+| `externalIds` | `string[]` | No | Users' caller-assigned IDs. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deletedCount` | `number \| null` | No | Number of unique client organization employee bindings deleted. |
+| `ids` | `string[] \| null` | No | Digits-assigned user IDs of the employees whose bindings were deleted. |
+| `externalIds` | `string[] \| null` | No | The subset of the request's external_ids that resolved to a deleted employee. Employees targeted by Digits-assigned id are not represented here. |
+
+
+
+---
+
+## get
+
+`clientEmployees.get`
+
+Get a single client employee within a client organization by their Digits-assigned user ID. Requires scope: `organization:sync`.
+
+**Risk:** `read`
+
+```ts
+await corsair.digits.api.clientEmployees.get({ id: 'doc_8f2k1x9q', userId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Client organization's Digits-assigned ID. |
+| `userId` | `string` | Yes | User's Digits-assigned ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string \| null` | No | User's Digits-assigned ID. |
+| `userExternalId` | `string \| null` | No | User's caller-assigned ID. |
+| `organizationId` | `string \| null` | No | Parent organization's Digits-assigned ID. |
+| `organizationExternalId` | `string \| null` | No | Parent organization's caller-assigned ID. |
+| `organizationRole` | `string \| null` | No | The employee's role within the organization. |
+| `entities` | `object[] \| null` | No | The user's per-entity roles on the organization's own entities. Populated only for organizations that directly own their entities. |
+| `clients` | `object[] \| null` | No | The user's per-client roles on client entities. Populated only for organizations that manage clients. |
+| `entityRole` | `string \| null` | No | A single entity role applied across all of the organization's own entities. |
+| `clientRole` | `string \| null` | No | A single client role applied across all client entities. |
+| `name` | `string \| null` | No | The user's full name. Organization employee list and get return it only for tokens with the `organization:sync` scope. |
+| `email` | `string \| null` | No | The user's email address. Organization employee list and get return it only for tokens with the `organization:sync` scope. |
+
+<AccordionGroup>
+<Accordion title="entities full type">
+
+```text
+{
+  entityId?: string | null,
+  entityExternalId?: string | null,
+  entityRole?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="clients full type">
+
+```text
+{
+  clientOrganizationId?: string | null,
+  clientOrganizationExternalId?: string | null,
+  entities?: {
+    clientEntityId?: string | null,
+    clientEntityExternalId?: string | null,
+    clientRole?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`clientEmployees.list`
+
+List all client employees with access to a client organization. Requires scope: `organization:sync`.
+
+**Risk:** `read`
+
+```ts
+await corsair.digits.api.clientEmployees.list({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Client organization's Digits-assigned ID. |
+| `limit` | `number` | No | The number of items to return per request. Default and max size is 100. |
+| `cursor` | `string` | No | Cursor for pagination. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employees` | `object[] \| null` | No | — |
+| `next` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="employees full type">
+
+```text
+{
+  userId?: string | null,
+  userExternalId?: string | null,
+  organizationId?: string | null,
+  organizationExternalId?: string | null,
+  organizationRole?: string | null,
+  entities?: {
+    entityId?: string | null,
+    entityExternalId?: string | null,
+    entityRole?: string | null
+  }[] | null,
+  clients?: {
+    clientOrganizationId?: string | null,
+    clientOrganizationExternalId?: string | null,
+    entities?: {
+      clientEntityId?: string | null,
+      clientEntityExternalId?: string | null,
+      clientRole?: string | null
+    }[] | null
+  }[] | null,
+  entityRole?: string | null,
+  clientRole?: string | null,
+  name?: string | null,
+  email?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="next full type">
+
+```text
+{
+  cursor?: string | null,
+  more?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`clientEmployees.update`
+
+Replace a client employee's access within a client organization. The client employee binding must already exist and be active. If it does not exist or is not active, the request fails with NotFound; use Create Client Employee to create or reactivate access. This operation is synchronous and declarative: the client employee's organization role and entity-role bindings within this client organization are replaced by the request body. Requires scope: `organization:sync`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.digits.api.clientEmployees.update({ organizationRole: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientOrganizationId` | `string` | No | Target client organization's Digits-assigned ID (provide `clientOrganizationId` or `clientOrganizationExternalId`). |
+| `clientOrganizationExternalId` | `string` | No | Target client organization's caller-assigned ID (provide `clientOrganizationId` or `clientOrganizationExternalId`). |
+| `userId` | `string` | No | User's Digits-assigned ID (provide `userId` or `userExternalId`). |
+| `userExternalId` | `string` | No | User's caller-assigned ID (provide `userId` or `userExternalId`). |
+| `organizationRole` | `string` | Yes | The user's role within the client organization. |
+| `entities` | `object[]` | No | Explicit role assignments within this client organization's entities. When `entityRole` is set, these override that default for named entities. |
+| `entityRole` | `string` | No | Employee-level default role for this client organization's entities. Stored for future entities and applied to existing entities unless `entities` provides overrides. |
+
+<AccordionGroup>
+<Accordion title="entities full type">
+
+```text
+{
+  entityId?: string,
+  entityExternalId?: string,
+  entityRole?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string \| null` | No | User's Digits-assigned ID. |
+| `userExternalId` | `string \| null` | No | User's caller-assigned ID. |
+| `organizationId` | `string \| null` | No | Parent organization's Digits-assigned ID. |
+| `organizationExternalId` | `string \| null` | No | Parent organization's caller-assigned ID. |
+| `organizationRole` | `string \| null` | No | The employee's role within the organization. |
+| `entities` | `object[] \| null` | No | The user's per-entity roles on the organization's own entities. Populated only for organizations that directly own their entities. |
+| `clients` | `object[] \| null` | No | The user's per-client roles on client entities. Populated only for organizations that manage clients. |
+| `entityRole` | `string \| null` | No | A single entity role applied across all of the organization's own entities. |
+| `clientRole` | `string \| null` | No | A single client role applied across all client entities. |
+| `name` | `string \| null` | No | The user's full name. Organization employee list and get return it only for tokens with the `organization:sync` scope. |
+| `email` | `string \| null` | No | The user's email address. Organization employee list and get return it only for tokens with the `organization:sync` scope. |
+
+<AccordionGroup>
+<Accordion title="entities full type">
+
+```text
+{
+  entityId?: string | null,
+  entityExternalId?: string | null,
+  entityRole?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="clients full type">
+
+```text
+{
+  clientOrganizationId?: string | null,
+  clientOrganizationExternalId?: string | null,
+  entities?: {
+    clientEntityId?: string | null,
+    clientEntityExternalId?: string | null,
+    clientRole?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

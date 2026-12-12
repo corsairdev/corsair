@@ -1,0 +1,285 @@
+---
+title: "Aimfox API: Templates"
+sidebarTitle: "Templates"
+description: "Aimfox API reference for Templates: 5 `aimfox.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Aimfox API reference](/plugins/aimfox/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`templates.create`
+
+This POST request creates a new template in your workspace.
+
+**Risk:** `write`
+
+```ts
+await corsair.aimfox.api.templates.create({ name: 'Connect note: SaaS founders', type: 'NOTE_TEMPLATE', message: 'Hi {{LINKEDIN.FIRST_NAME}}, I work with SaaS founders on outbound and would love to connect.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Template name. |
+| `type` | `string` | Yes | Allowed values: `MESSAGE_TEMPLATE`, `NOTE_TEMPLATE`, `INMAIL_TEMPLATE`, `VOICE_TEMPLATE`. Decides which other fields apply. |
+| `message` | `string` | No | The message text. Can use template variables, e.g. `{{LINKEDIN.FIRST_NAME}}`. Required when `type` is `MESSAGE_TEMPLATE`, `NOTE_TEMPLATE` or `INMAIL_TEMPLATE`; ignored for `VOICE_TEMPLATE`. A `NOTE_TEMPLATE` message is at most 300 characters, not counting its variables (they're replaced with the lead's details when sent); a longer one returns `422`. |
+| `subject` | `string` | No | InMail subject line. Required when `type` is `INMAIL_TEMPLATE`; ignored otherwise. |
+| `attachments` | `string[]` | No | IDs of attachments already in your workspace, for example from an existing template's `attachments`. Default `[]`. Required when `type` is `VOICE_TEMPLATE` (exactly one audio file); ignored for `NOTE_TEMPLATE`. |
+| `ai_descriptors` | `object` | No | Maps AI variable names to prompts, e.g. `{ "VAR_1": "Write one sentence about their latest post." }`, used as `{{AI.VAR_1}}` in `message`. Default `{}`. Not used by `VOICE_TEMPLATE`. |
+
+<AccordionGroup>
+<Accordion title="ai_descriptors full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null,
+  template?: {
+    id?: string | null,
+    group_id?: string | null,
+    agency_id?: string | null,
+    type?: string | null,
+    name?: string | null,
+    message?: string | null,
+    subject?: any | null | null,
+    ai_descriptors?: {
+    } | null,
+    created_at?: string | null,
+    edited_at?: any | null | null,
+    attachments?: any[] | null
+  } | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`templates.delete`
+
+This DELETE request removes a specific template from your workspace.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aimfox.api.templates.delete({ template_id: '6b36b919-79ab-4656-84ea-e23a9f840df9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template_id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`templates.get`
+
+This GET request retrieves the details of a specific template in your workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.aimfox.api.templates.get({ template_id: '6b36b919-79ab-4656-84ea-e23a9f840df9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template_id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null,
+  template?: {
+    id?: string | null,
+    group_id?: string | null,
+    agency_id?: string | null,
+    type?: string | null,
+    name?: string | null,
+    message?: string | null,
+    subject?: string | null,
+    ai_descriptors?: {
+    } | null,
+    created_at?: string | null,
+    edited_at?: any | null | null,
+    attachments?: any[] | null
+  } | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`templates.list`
+
+This GET request retrieves all templates associated with your workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.aimfox.api.templates.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null,
+  templates?: {
+    id?: string | null,
+    group_id?: string | null,
+    agency_id?: string | null,
+    type?: string | null,
+    name?: string | null,
+    message?: string | null,
+    subject?: any | null | null,
+    ai_descriptors?: {
+    } | null,
+    created_at?: string | null,
+    edited_at?: any | null | null,
+    attachments?: any[] | null
+  }[] | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`templates.update`
+
+This PATCH request updates a specific template in your workspace.
+
+**Risk:** `write`
+
+```ts
+await corsair.aimfox.api.templates.update({ template_id: '6b36b919-79ab-4656-84ea-e23a9f840df9', name: 'Connect note: agency owners', message: 'Hi {{LINKEDIN.FIRST_NAME}}, I help agency owners book more calls from LinkedIn. Happy to connect.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template_id` | `string` | Yes | — |
+| `name` | `string` | No | New template name. |
+| `message` | `string` | No | New message text. A `NOTE_TEMPLATE` message is at most 300 characters, not counting its variables (they're replaced with the lead's details when sent); a longer one returns `422`. |
+| `subject` | `string` | No | New InMail subject line. |
+| `ai_descriptors` | `object` | No | Replaces the AI variable prompts, e.g. `{ "VAR_1": "Write one sentence about their latest post." }`. |
+| `attachments` | `string[]` | No | IDs of attachments already in your workspace, for example from an existing template's `attachments`. Replaces the template's current attachments. |
+
+<AccordionGroup>
+<Accordion title="ai_descriptors full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null,
+  template?: {
+    id?: string | null,
+    group_id?: string | null,
+    agency_id?: string | null,
+    type?: string | null,
+    name?: string | null,
+    message?: string | null,
+    subject?: any | null | null,
+    ai_descriptors?: {
+    } | null,
+    created_at?: string | null,
+    edited_at?: string | null,
+    attachments?: any[] | null
+  } | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

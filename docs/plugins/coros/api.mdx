@@ -1,0 +1,1069 @@
+---
+title: "COROS API reference"
+sidebarTitle: "API"
+description: "API reference for the COROS plugin in Corsair: every `coros.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Account
+
+### getBinding
+
+`account.getBinding`
+
+Read the binding status for the linked COROS user.
+
+**Risk:** `read`
+
+```ts
+await corsair.coros.api.account.getBinding({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `message` | `string` | Yes | — |
+| `result` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  bindState?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getProfile
+
+`account.getProfile`
+
+Read the user profile and total running statistics.
+
+**Risk:** `read`
+
+```ts
+await corsair.coros.api.account.getProfile({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `message` | `string` | Yes | — |
+| `result` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  nick?: string | null,
+  openId?: string | null,
+  profilePhoto?: string | null,
+  runCalorie?: string | null,
+  runDistance?: string | null,
+  runTotalTime?: string | null,
+  isGray?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Daily
+
+### list
+
+`daily.list`
+
+List daily measurements by date. Sleep detail availability depends on COROS permissions.
+
+**Risk:** `read`
+
+```ts
+await corsair.coros.api.daily.list({ startDate: '20261101', endDate: '20261107' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `startDate` | `string` | Yes | — |
+| `endDate` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `message` | `string` | Yes | — |
+| `result` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  dailyList?: {
+    happenDay?: number | null,
+    sleepStartTime?: string | null,
+    sleepEndTime?: string | null,
+    calorie?: number | null,
+    step?: number | null,
+    rhr?: number | null,
+    hrvList?: {
+      hrv?: number | null,
+      hr?: number | null,
+      timestamp?: number | null
+    }[] | null,
+    ppgHrv?: number | null,
+    sleepAvgHr?: number | null,
+    sleepDuration?: number | null,
+    mainSleep?: {
+      startTime?: string | null,
+      endTime?: string | null,
+      sleepDuration?: number | null,
+      awakeTime?: number | null,
+      deepTime?: number | null,
+      lightTime?: number | null,
+      remTime?: number | null,
+      awakeRatio?: number | null,
+      deepRatio?: number | null,
+      lightRatio?: number | null,
+      remRatio?: number | null,
+      stages?: {
+        startTimestamp?: number | null,
+        duration?: number | null,
+        type?: number | null
+      }[] | null
+    } | null,
+    napList?: {
+      startTime?: string | null,
+      endTime?: string | null,
+      sleepDuration?: number | null,
+      awakeTime?: number | null,
+      deepTime?: number | null,
+      lightTime?: number | null,
+      remTime?: number | null,
+      awakeRatio?: number | null,
+      deepRatio?: number | null,
+      lightRatio?: number | null,
+      remRatio?: number | null,
+      stages?: {
+        startTimestamp?: number | null,
+        duration?: number | null,
+        type?: number | null
+      }[] | null
+    }[] | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Routes
+
+### upload
+
+`routes.upload`
+
+Upload a GPX or KML route of up to 50 MB.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.coros.api.routes.upload({
+	openUserId: 'runner-1',
+	routeId: 3100,
+	routeFile: { base64: 'PEdQWD48L0dQWD4=', filename: 'training.gpx', contentType: 'application/gpx+xml' },
+	routeFileType: 0,
+	type: 2,
+	name: 'Park loop',
+	distance: 3500,
+	timestamp: 1797222000,
+	language: 'en-US',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `openUserId` | `string` | Yes | — |
+| `routeId` | `string \| number` | Yes | — |
+| `routeFile` | `string \| object \| custom` | Yes | — |
+| `routeFileType` | `0 \| 1` | Yes | — |
+| `type` | `1 \| 2` | Yes | — |
+| `name` | `string` | Yes | — |
+| `distance` | `number` | Yes | — |
+| `timestamp` | `string \| number` | Yes | — |
+| `language` | `string` | Yes | — |
+| `duration` | `number` | No | — |
+| `elevationGain` | `number` | No | — |
+| `imageUrl` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="routeFile full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string` | Yes | — |
+| `result` | `string` | Yes | — |
+
+
+
+---
+
+## Training
+
+### deleteScheduleWorkouts
+
+`training.deleteScheduleWorkouts`
+
+Delete unexecuted workouts in today’s or a future schedule.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.coros.api.training.deleteScheduleWorkouts({
+	workoutIds: [10001, 10002],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workoutIds` | `(string \| number)[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `message` | `string` | Yes | — |
+| `result` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  failIdList?: (string | number)[] | null,
+  successIdList?: (string | number)[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### pushSchedule
+
+`training.pushSchedule`
+
+Sync a schedule of up to 30 workouts over one year. The provider can delete workouts removed from the schedule.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.coros.api.training.pushSchedule({
+	data: {
+		AthleteId: '1001',
+		StartDate: '2026-12-14',
+		EndDate: '2026-12-21',
+		Workouts: [{
+			LastModifiedDate: '2026-12-14T07:15:00',
+			Title: 'Easy run',
+			Id: '10001',
+			WorkoutType: 'run',
+			Structure: [{
+				IntensityClass: 'Active',
+				Name: 'Run',
+				Description: '',
+				Length: { Unit: 'Second', Value: 900 },
+				Rest: { Unit: 'EndManually' },
+				IntensityTarget: { Unit: 'PercentOfThresholdHr', Value: 115 },
+				Type: 'Step',
+			}],
+			WorkoutDay: '2026-12-15',
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  AthleteId: string | number,
+  StartDate: string,
+  EndDate: string,
+  Workouts: {
+    Description?: string,
+    LastModifiedDate: string,
+    Title: string,
+    TotalTime?: number | string,
+    Id: string | number,
+    WorkoutType: string,
+    Structure: {
+      IntensityClass?: string,
+      Name?: string,
+      Description?: string,
+      Ftp?: number,
+      ThresholdHr?: number,
+      ThresholdSpeed?: number,
+      Length?: {
+        Unit: string,
+        Value: number
+      },
+      Rest?: {
+        Unit: EndManually,
+        Value?: number
+      } | {
+        Unit: string,
+        Value: number
+      },
+      Type?: string,
+      IntensityTarget?: {
+        Unit: string,
+        Value?: number,
+        MinValue?: number,
+        MaxValue?: number
+      } | {
+        Unit: string,
+        Value?: number,
+        MinValue?: number,
+        MaxValue?: number
+      }[],
+      ExerciseId?: string | number,
+      ExerciseName?: string,
+      Side?: string,
+      MuscleGroups?: string[],
+      Weight?: number,
+      Steps?: {
+        IntensityClass?: string,
+        Name?: string,
+        Description?: string,
+        Ftp?: number,
+        ThresholdHr?: number,
+        ThresholdSpeed?: number,
+        Length?: {
+          Unit: string,
+          Value: number
+        },
+        Rest?: {
+          Unit: EndManually,
+          Value?: number
+        } | {
+          Unit: string,
+          Value: number
+        },
+        Type?: string,
+        IntensityTarget?: {
+          Unit: string,
+          Value?: number,
+          MinValue?: number,
+          MaxValue?: number
+        } | {
+          Unit: string,
+          Value?: number,
+          MinValue?: number,
+          MaxValue?: number
+        }[],
+        ExerciseId?: string | number,
+        ExerciseName?: string,
+        Side?: string,
+        MuscleGroups?: string[],
+        Weight?: number,
+        Steps?: (recursive)[],
+        Repetition?: {
+          IntensityClass?: string,
+          Name?: string,
+          Description?: string,
+          Ftp?: number,
+          ThresholdHr?: number,
+          ThresholdSpeed?: number,
+          Length?: {
+            Unit: string,
+            Value: number
+          },
+          Rest?: {
+            Unit: EndManually,
+            Value?: number
+          } | {
+            Unit: string,
+            Value: number
+          },
+          Type?: string,
+          IntensityTarget?: {
+            Unit: string,
+            Value?: number,
+            MinValue?: number,
+            MaxValue?: number
+          } | {
+            Unit: string,
+            Value?: number,
+            MinValue?: number,
+            MaxValue?: number
+          }[],
+          ExerciseId?: string | number,
+          ExerciseName?: string,
+          Side?: string,
+          MuscleGroups?: string[],
+          Weight?: number,
+          Steps?: (recursive)[],
+          Repetition?: (recursive)[]
+        }[]
+      }[],
+      Repetition?: {
+        IntensityClass?: string,
+        Name?: string,
+        Description?: string,
+        Ftp?: number,
+        ThresholdHr?: number,
+        ThresholdSpeed?: number,
+        Length?: {
+          Unit: string,
+          Value: number
+        },
+        Rest?: {
+          Unit: EndManually,
+          Value?: number
+        } | {
+          Unit: string,
+          Value: number
+        },
+        Type?: string,
+        IntensityTarget?: {
+          Unit: string,
+          Value?: number,
+          MinValue?: number,
+          MaxValue?: number
+        } | {
+          Unit: string,
+          Value?: number,
+          MinValue?: number,
+          MaxValue?: number
+        }[],
+        ExerciseId?: string | number,
+        ExerciseName?: string,
+        Side?: string,
+        MuscleGroups?: string[],
+        Weight?: number,
+        Steps?: {
+          IntensityClass?: string,
+          Name?: string,
+          Description?: string,
+          Ftp?: number,
+          ThresholdHr?: number,
+          ThresholdSpeed?: number,
+          Length?: {
+            Unit: string,
+            Value: number
+          },
+          Rest?: {
+            Unit: EndManually,
+            Value?: number
+          } | {
+            Unit: string,
+            Value: number
+          },
+          Type?: string,
+          IntensityTarget?: {
+            Unit: string,
+            Value?: number,
+            MinValue?: number,
+            MaxValue?: number
+          } | {
+            Unit: string,
+            Value?: number,
+            MinValue?: number,
+            MaxValue?: number
+          }[],
+          ExerciseId?: string | number,
+          ExerciseName?: string,
+          Side?: string,
+          MuscleGroups?: string[],
+          Weight?: number,
+          Steps?: (recursive)[],
+          Repetition?: (recursive)[]
+        }[],
+        Repetition?: (recursive)[]
+      }[]
+    }[],
+    WorkoutDay: string,
+    StartTime?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string` | Yes | — |
+| `result` | `string` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  startDate?: number | null,
+  endDate?: number | null,
+  deletedIds?: (string | number)[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### pushWorkout
+
+`training.pushWorkout`
+
+Push one structured workout to the athlete’s COROS account.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.coros.api.training.pushWorkout({
+	data: {
+		LastModifiedDate: '2026-12-14T07:15:00',
+		Title: 'Easy run',
+		Id: '10001',
+		WorkoutType: 'run',
+		Structure: [{
+			IntensityClass: 'Active',
+			Name: 'Run',
+			Description: '',
+			Length: { Unit: 'Second', Value: 900 },
+			Rest: { Unit: 'EndManually' },
+			IntensityTarget: { Unit: 'PercentOfThresholdHr', Value: 115 },
+			Type: 'Step',
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  Description?: string,
+  LastModifiedDate: string,
+  Title: string,
+  TotalTime?: number | string,
+  Id: string | number,
+  WorkoutType: string,
+  Structure: {
+    IntensityClass?: string,
+    Name?: string,
+    Description?: string,
+    Ftp?: number,
+    ThresholdHr?: number,
+    ThresholdSpeed?: number,
+    Length?: {
+      Unit: string,
+      Value: number
+    },
+    Rest?: {
+      Unit: EndManually,
+      Value?: number
+    } | {
+      Unit: string,
+      Value: number
+    },
+    Type?: string,
+    IntensityTarget?: {
+      Unit: string,
+      Value?: number,
+      MinValue?: number,
+      MaxValue?: number
+    } | {
+      Unit: string,
+      Value?: number,
+      MinValue?: number,
+      MaxValue?: number
+    }[],
+    ExerciseId?: string | number,
+    ExerciseName?: string,
+    Side?: string,
+    MuscleGroups?: string[],
+    Weight?: number,
+    Steps?: {
+      IntensityClass?: string,
+      Name?: string,
+      Description?: string,
+      Ftp?: number,
+      ThresholdHr?: number,
+      ThresholdSpeed?: number,
+      Length?: {
+        Unit: string,
+        Value: number
+      },
+      Rest?: {
+        Unit: EndManually,
+        Value?: number
+      } | {
+        Unit: string,
+        Value: number
+      },
+      Type?: string,
+      IntensityTarget?: {
+        Unit: string,
+        Value?: number,
+        MinValue?: number,
+        MaxValue?: number
+      } | {
+        Unit: string,
+        Value?: number,
+        MinValue?: number,
+        MaxValue?: number
+      }[],
+      ExerciseId?: string | number,
+      ExerciseName?: string,
+      Side?: string,
+      MuscleGroups?: string[],
+      Weight?: number,
+      Steps?: (recursive)[],
+      Repetition?: {
+        IntensityClass?: string,
+        Name?: string,
+        Description?: string,
+        Ftp?: number,
+        ThresholdHr?: number,
+        ThresholdSpeed?: number,
+        Length?: {
+          Unit: string,
+          Value: number
+        },
+        Rest?: {
+          Unit: EndManually,
+          Value?: number
+        } | {
+          Unit: string,
+          Value: number
+        },
+        Type?: string,
+        IntensityTarget?: {
+          Unit: string,
+          Value?: number,
+          MinValue?: number,
+          MaxValue?: number
+        } | {
+          Unit: string,
+          Value?: number,
+          MinValue?: number,
+          MaxValue?: number
+        }[],
+        ExerciseId?: string | number,
+        ExerciseName?: string,
+        Side?: string,
+        MuscleGroups?: string[],
+        Weight?: number,
+        Steps?: (recursive)[],
+        Repetition?: (recursive)[]
+      }[]
+    }[],
+    Repetition?: {
+      IntensityClass?: string,
+      Name?: string,
+      Description?: string,
+      Ftp?: number,
+      ThresholdHr?: number,
+      ThresholdSpeed?: number,
+      Length?: {
+        Unit: string,
+        Value: number
+      },
+      Rest?: {
+        Unit: EndManually,
+        Value?: number
+      } | {
+        Unit: string,
+        Value: number
+      },
+      Type?: string,
+      IntensityTarget?: {
+        Unit: string,
+        Value?: number,
+        MinValue?: number,
+        MaxValue?: number
+      } | {
+        Unit: string,
+        Value?: number,
+        MinValue?: number,
+        MaxValue?: number
+      }[],
+      ExerciseId?: string | number,
+      ExerciseName?: string,
+      Side?: string,
+      MuscleGroups?: string[],
+      Weight?: number,
+      Steps?: {
+        IntensityClass?: string,
+        Name?: string,
+        Description?: string,
+        Ftp?: number,
+        ThresholdHr?: number,
+        ThresholdSpeed?: number,
+        Length?: {
+          Unit: string,
+          Value: number
+        },
+        Rest?: {
+          Unit: EndManually,
+          Value?: number
+        } | {
+          Unit: string,
+          Value: number
+        },
+        Type?: string,
+        IntensityTarget?: {
+          Unit: string,
+          Value?: number,
+          MinValue?: number,
+          MaxValue?: number
+        } | {
+          Unit: string,
+          Value?: number,
+          MinValue?: number,
+          MaxValue?: number
+        }[],
+        ExerciseId?: string | number,
+        ExerciseName?: string,
+        Side?: string,
+        MuscleGroups?: string[],
+        Weight?: number,
+        Steps?: (recursive)[],
+        Repetition?: (recursive)[]
+      }[],
+      Repetition?: (recursive)[]
+    }[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string` | Yes | — |
+| `result` | `string` | Yes | — |
+
+
+
+---
+
+## Workouts
+
+### getUpload
+
+`workouts.getUpload`
+
+Read the processing status of a queued FIT upload.
+
+**Risk:** `read`
+
+```ts
+await corsair.coros.api.workouts.getUpload({ uploadId: '20001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uploadId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `message` | `string` | Yes | — |
+| `result` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  status?: number | null,
+  uploadId?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`workouts.list`
+
+List workout summaries within one date range. Query at most 30 days from the last three months.
+
+**Risk:** `read`
+
+```ts
+await corsair.coros.api.workouts.list({ startDate: '20261101', endDate: '20261107' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `startDate` | `string` | Yes | — |
+| `endDate` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `message` | `string` | Yes | — |
+| `result` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  mode?: number | null,
+  avgFrequency?: number | null,
+  avgSpeed?: number | null,
+  calorie?: number | null,
+  deviceName?: string | null,
+  distance?: number | null,
+  duration?: number | null,
+  endTime?: number | null,
+  labelId?: string | null,
+  subMode?: number | null,
+  startTime?: number | null,
+  step?: number | null,
+  startTimezone?: number | null,
+  endTimezone?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### startUpload
+
+`workouts.startUpload`
+
+Queue one FIT upload and return an upload ID.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.coros.api.workouts.startUpload({
+	fileType: 4,
+	sportFile: { base64: 'LkZJVA==', filename: 'activity.fit', contentType: 'application/octet-stream' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fileType` | `4` | Yes | — |
+| `sportFile` | `string \| object \| custom` | Yes | — |
+| `name` | `string` | No | — |
+| `language` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="sportFile full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `message` | `string` | Yes | — |
+| `result` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  uploadId?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### upload
+
+`workouts.upload`
+
+Upload one FIT activity and return its COROS workout ID.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.coros.api.workouts.upload({
+	fileType: 4,
+	sportFile: { base64: 'LkZJVA==', filename: 'activity.fit', contentType: 'application/octet-stream' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fileType` | `4` | Yes | — |
+| `sportFile` | `string \| object \| custom` | Yes | — |
+| `name` | `string` | No | — |
+| `language` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="sportFile full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `message` | `string` | Yes | — |
+| `result` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  labelId?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

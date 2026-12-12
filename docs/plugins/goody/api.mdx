@@ -1,0 +1,3561 @@
+---
+title: "Goody API reference"
+sidebarTitle: "API"
+description: "API reference for the Goody plugin in Corsair: every `goody.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Brands
+
+### list
+
+`brands.list`
+
+List active brands with brand sets and shipping pricing, optionally filtered by country_code
+
+**Risk:** `read`
+
+```ts
+await corsair.goody.api.brands.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+| `country_code` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `list_meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  name: string,
+  logo_image?: {
+    url: string,
+    width?: number,
+    height?: number
+  } | null,
+  shipping_price?: number,
+  free_shipping_minimum?: number | null,
+  commerce_revshare_excluded?: boolean | null,
+  brand_values?: string[],
+  brand_sets?: {
+    id: string,
+    name: string,
+    images?: {
+      id: string,
+      image_large: {
+        url: string,
+        width?: number,
+        height?: number
+      }
+    }[],
+    products?: {
+      id: string,
+      name: string,
+      brand: {
+        id: string,
+        name: string,
+        logo_image?: {
+          url: string,
+          width?: number,
+          height?: number
+        } | null,
+        shipping_price?: number,
+        free_shipping_minimum?: number | null,
+        commerce_revshare_excluded?: boolean | null,
+        brand_values?: string[],
+        brand_sets?: (recursive) | null
+      },
+      subtitle?: string | null,
+      subtitle_short?: string | null,
+      recipient_description?: string | null,
+      variants_label?: string | null,
+      variants_num_selectable?: number | null,
+      variants: {
+        id: string,
+        name: string,
+        image_large?: {
+          url: string,
+          width?: number,
+          height?: number
+        } | null,
+        subtitle?: string | null
+      }[],
+      variant_groups?: {
+        id: string,
+        name: string,
+        options?: {
+          id: string,
+          name: string,
+          subtitle?: string | null,
+          color?: string | null,
+          image_large?: {
+            url: string,
+            width?: number,
+            height?: number
+          } | null
+        }[]
+      }[],
+      images: {
+        id: string,
+        image_large: {
+          url: string,
+          width?: number,
+          height?: number
+        }
+      }[],
+      price: number,
+      price_is_variable: boolean,
+      price_min?: number | null,
+      price_max?: number | null,
+      categories?: {
+        id: string,
+        name: string,
+        sets: (categories | occasions)[],
+        subcategories: {
+          id: string,
+          name: string
+        }[]
+      }[],
+      restricted_states: string[],
+      attributes?: {
+        label: string,
+        content: string
+      }[],
+      status?: active | inactive,
+      updated_at?: string,
+      reserved_options?: {
+        custom_price_tier?: number | null
+      } | null
+    }[],
+    categories?: {
+      id: string,
+      name: string,
+      subcategories?: string[]
+    }[]
+  }[] | null
+}[]
+```
+</Accordion>
+
+<Accordion title="list_meta full type">
+
+```text
+{
+  total_count?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Cards
+
+### list
+
+`cards.list`
+
+List active digital greeting cards with pagination
+
+**Risk:** `read`
+
+```ts
+await corsair.goody.api.cards.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `list_meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  image: {
+    url: string,
+    width?: number,
+    height?: number
+  },
+  image_thumb: {
+    url: string,
+    width?: number,
+    height?: number
+  },
+  occasions: string[]
+}[]
+```
+</Accordion>
+
+<Accordion title="list_meta full type">
+
+```text
+{
+  total_count?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Collections
+
+### get
+
+`collections.get`
+
+Retrieve a collection and its published categories and products by ID
+
+**Risk:** `read`
+
+```ts
+await corsair.goody.api.collections.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `workspace_id` | `string` | Yes | — |
+| `title` | `string \| null` | No | — |
+| `is_published` | `boolean` | Yes | — |
+| `published_price` | `number \| null` | No | — |
+| `product` | `object \| null` | No | — |
+| `published_version` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="product full type">
+
+```text
+{
+  id: string,
+  name: string,
+  brand: {
+    id: string,
+    name: string,
+    logo_image?: {
+      url: string,
+      width?: number,
+      height?: number
+    } | null,
+    shipping_price?: number,
+    free_shipping_minimum?: number | null,
+    commerce_revshare_excluded?: boolean | null,
+    brand_values?: string[],
+    brand_sets?: {
+      id: string,
+      name: string,
+      images?: {
+        id: string,
+        image_large: {
+          url: string,
+          width?: number,
+          height?: number
+        }
+      }[],
+      products?: {
+        id: string,
+        name: string,
+        brand: (recursive),
+        subtitle?: string | null,
+        subtitle_short?: string | null,
+        recipient_description?: string | null,
+        variants_label?: string | null,
+        variants_num_selectable?: number | null,
+        variants: {
+          id: string,
+          name: string,
+          image_large?: {
+            url: string,
+            width?: number,
+            height?: number
+          } | null,
+          subtitle?: string | null
+        }[],
+        variant_groups?: {
+          id: string,
+          name: string,
+          options?: {
+            id: string,
+            name: string,
+            subtitle?: string | null,
+            color?: string | null,
+            image_large?: {
+              url: string,
+              width?: number,
+              height?: number
+            } | null
+          }[]
+        }[],
+        images: {
+          id: string,
+          image_large: {
+            url: string,
+            width?: number,
+            height?: number
+          }
+        }[],
+        price: number,
+        price_is_variable: boolean,
+        price_min?: number | null,
+        price_max?: number | null,
+        categories?: {
+          id: string,
+          name: string,
+          sets: (categories | occasions)[],
+          subcategories: {
+            id: string,
+            name: string
+          }[]
+        }[],
+        restricted_states: string[],
+        attributes?: {
+          label: string,
+          content: string
+        }[],
+        status?: active | inactive,
+        updated_at?: string,
+        reserved_options?: {
+          custom_price_tier?: number | null
+        } | null
+      }[],
+      categories?: {
+        id: string,
+        name: string,
+        subcategories?: string[]
+      }[]
+    }[] | null
+  },
+  subtitle?: string | null,
+  subtitle_short?: string | null,
+  recipient_description?: string | null,
+  variants_label?: string | null,
+  variants_num_selectable?: number | null,
+  variants: {
+    id: string,
+    name: string,
+    image_large?: {
+      url: string,
+      width?: number,
+      height?: number
+    } | null,
+    subtitle?: string | null
+  }[],
+  variant_groups?: {
+    id: string,
+    name: string,
+    options?: {
+      id: string,
+      name: string,
+      subtitle?: string | null,
+      color?: string | null,
+      image_large?: {
+        url: string,
+        width?: number,
+        height?: number
+      } | null
+    }[]
+  }[],
+  images: {
+    id: string,
+    image_large: {
+      url: string,
+      width?: number,
+      height?: number
+    }
+  }[],
+  price: number,
+  price_is_variable: boolean,
+  price_min?: number | null,
+  price_max?: number | null,
+  categories?: {
+    id: string,
+    name: string,
+    sets: (categories | occasions)[],
+    subcategories: {
+      id: string,
+      name: string
+    }[]
+  }[],
+  restricted_states: string[],
+  attributes?: {
+    label: string,
+    content: string
+  }[],
+  status?: active | inactive,
+  updated_at?: string,
+  reserved_options?: {
+    custom_price_tier?: number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="published_version full type">
+
+```text
+{
+  id: string,
+  title?: string | null,
+  subtitle?: string | null,
+  multiple_select_mode: disabled | item_count | max_price,
+  multiple_select_count?: number | null,
+  multiple_select_price?: number | null,
+  international_shipping_tier: string,
+  international_gift_cards_enabled: boolean,
+  header_image?: {
+    url: string,
+    width?: number,
+    height?: number
+  } | null,
+  collection_categories?: {
+    id: string,
+    name: string,
+    is_featured: boolean,
+    position: number,
+    collection_products: {
+      id: string,
+      product: {
+        id: string,
+        name: string,
+        brand: {
+          id: string,
+          name: string,
+          logo_image?: {
+            url: string,
+            width?: number,
+            height?: number
+          } | null,
+          shipping_price?: number,
+          free_shipping_minimum?: number | null,
+          commerce_revshare_excluded?: boolean | null,
+          brand_values?: string[],
+          brand_sets?: {
+            id: string,
+            name: string,
+            images?: {
+              id: string,
+              image_large: {
+                url: string,
+                width?: number,
+                height?: number
+              }
+            }[],
+            products?: {
+              id: string,
+              name: string,
+              brand: (recursive),
+              subtitle?: string | null,
+              subtitle_short?: string | null,
+              recipient_description?: string | null,
+              variants_label?: string | null,
+              variants_num_selectable?: number | null,
+              variants: {
+                id: string,
+                name: string,
+                image_large?: {
+                  url: string,
+                  width?: number,
+                  height?: number
+                } | null,
+                subtitle?: string | null
+              }[],
+              variant_groups?: {
+                id: string,
+                name: string,
+                options?: {
+                  id: string,
+                  name: string,
+                  subtitle?: string | null,
+                  color?: string | null,
+                  image_large?: {
+                    url: string,
+                    width?: number,
+                    height?: number
+                  } | null
+                }[]
+              }[],
+              images: {
+                id: string,
+                image_large: {
+                  url: string,
+                  width?: number,
+                  height?: number
+                }
+              }[],
+              price: number,
+              price_is_variable: boolean,
+              price_min?: number | null,
+              price_max?: number | null,
+              categories?: {
+                id: string,
+                name: string,
+                sets: (categories | occasions)[],
+                subcategories: {
+                  id: string,
+                  name: string
+                }[]
+              }[],
+              restricted_states: string[],
+              attributes?: {
+                label: string,
+                content: string
+              }[],
+              status?: active | inactive,
+              updated_at?: string,
+              reserved_options?: {
+                custom_price_tier?: number | null
+              } | null
+            }[],
+            categories?: {
+              id: string,
+              name: string,
+              subcategories?: string[]
+            }[]
+          }[] | null
+        },
+        subtitle?: string | null,
+        subtitle_short?: string | null,
+        recipient_description?: string | null,
+        variants_label?: string | null,
+        variants_num_selectable?: number | null,
+        variants: {
+          id: string,
+          name: string,
+          image_large?: {
+            url: string,
+            width?: number,
+            height?: number
+          } | null,
+          subtitle?: string | null
+        }[],
+        variant_groups?: {
+          id: string,
+          name: string,
+          options?: {
+            id: string,
+            name: string,
+            subtitle?: string | null,
+            color?: string | null,
+            image_large?: {
+              url: string,
+              width?: number,
+              height?: number
+            } | null
+          }[]
+        }[],
+        images: {
+          id: string,
+          image_large: {
+            url: string,
+            width?: number,
+            height?: number
+          }
+        }[],
+        price: number,
+        price_is_variable: boolean,
+        price_min?: number | null,
+        price_max?: number | null,
+        categories?: {
+          id: string,
+          name: string,
+          sets: (categories | occasions)[],
+          subcategories: {
+            id: string,
+            name: string
+          }[]
+        }[],
+        restricted_states: string[],
+        attributes?: {
+          label: string,
+          content: string
+        }[],
+        status?: active | inactive,
+        updated_at?: string,
+        reserved_options?: {
+          custom_price_tier?: number | null
+        } | null
+      }
+    }[]
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`collections.list`
+
+List curated gift collections across accessible workspaces with optional published filter
+
+**Risk:** `read`
+
+```ts
+await corsair.goody.api.collections.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+| `published` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `list_meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  workspace_id: string,
+  title?: string | null,
+  is_published: boolean,
+  published_price?: number | null,
+  product?: {
+    id: string,
+    name: string,
+    brand: {
+      id: string,
+      name: string,
+      logo_image?: {
+        url: string,
+        width?: number,
+        height?: number
+      } | null,
+      shipping_price?: number,
+      free_shipping_minimum?: number | null,
+      commerce_revshare_excluded?: boolean | null,
+      brand_values?: string[],
+      brand_sets?: {
+        id: string,
+        name: string,
+        images?: {
+          id: string,
+          image_large: {
+            url: string,
+            width?: number,
+            height?: number
+          }
+        }[],
+        products?: {
+          id: string,
+          name: string,
+          brand: (recursive),
+          subtitle?: string | null,
+          subtitle_short?: string | null,
+          recipient_description?: string | null,
+          variants_label?: string | null,
+          variants_num_selectable?: number | null,
+          variants: {
+            id: string,
+            name: string,
+            image_large?: {
+              url: string,
+              width?: number,
+              height?: number
+            } | null,
+            subtitle?: string | null
+          }[],
+          variant_groups?: {
+            id: string,
+            name: string,
+            options?: {
+              id: string,
+              name: string,
+              subtitle?: string | null,
+              color?: string | null,
+              image_large?: {
+                url: string,
+                width?: number,
+                height?: number
+              } | null
+            }[]
+          }[],
+          images: {
+            id: string,
+            image_large: {
+              url: string,
+              width?: number,
+              height?: number
+            }
+          }[],
+          price: number,
+          price_is_variable: boolean,
+          price_min?: number | null,
+          price_max?: number | null,
+          categories?: {
+            id: string,
+            name: string,
+            sets: (categories | occasions)[],
+            subcategories: {
+              id: string,
+              name: string
+            }[]
+          }[],
+          restricted_states: string[],
+          attributes?: {
+            label: string,
+            content: string
+          }[],
+          status?: active | inactive,
+          updated_at?: string,
+          reserved_options?: {
+            custom_price_tier?: number | null
+          } | null
+        }[],
+        categories?: {
+          id: string,
+          name: string,
+          subcategories?: string[]
+        }[]
+      }[] | null
+    },
+    subtitle?: string | null,
+    subtitle_short?: string | null,
+    recipient_description?: string | null,
+    variants_label?: string | null,
+    variants_num_selectable?: number | null,
+    variants: {
+      id: string,
+      name: string,
+      image_large?: {
+        url: string,
+        width?: number,
+        height?: number
+      } | null,
+      subtitle?: string | null
+    }[],
+    variant_groups?: {
+      id: string,
+      name: string,
+      options?: {
+        id: string,
+        name: string,
+        subtitle?: string | null,
+        color?: string | null,
+        image_large?: {
+          url: string,
+          width?: number,
+          height?: number
+        } | null
+      }[]
+    }[],
+    images: {
+      id: string,
+      image_large: {
+        url: string,
+        width?: number,
+        height?: number
+      }
+    }[],
+    price: number,
+    price_is_variable: boolean,
+    price_min?: number | null,
+    price_max?: number | null,
+    categories?: {
+      id: string,
+      name: string,
+      sets: (categories | occasions)[],
+      subcategories: {
+        id: string,
+        name: string
+      }[]
+    }[],
+    restricted_states: string[],
+    attributes?: {
+      label: string,
+      content: string
+    }[],
+    status?: active | inactive,
+    updated_at?: string,
+    reserved_options?: {
+      custom_price_tier?: number | null
+    } | null
+  } | null,
+  published_version?: {
+    id: string,
+    title?: string | null,
+    subtitle?: string | null,
+    multiple_select_mode: disabled | item_count | max_price,
+    multiple_select_count?: number | null,
+    multiple_select_price?: number | null,
+    international_shipping_tier: string,
+    international_gift_cards_enabled: boolean,
+    header_image?: {
+      url: string,
+      width?: number,
+      height?: number
+    } | null,
+    collection_categories?: {
+      id: string,
+      name: string,
+      is_featured: boolean,
+      position: number,
+      collection_products: {
+        id: string,
+        product: {
+          id: string,
+          name: string,
+          brand: {
+            id: string,
+            name: string,
+            logo_image?: {
+              url: string,
+              width?: number,
+              height?: number
+            } | null,
+            shipping_price?: number,
+            free_shipping_minimum?: number | null,
+            commerce_revshare_excluded?: boolean | null,
+            brand_values?: string[],
+            brand_sets?: {
+              id: string,
+              name: string,
+              images?: {
+                id: string,
+                image_large: {
+                  url: string,
+                  width?: number,
+                  height?: number
+                }
+              }[],
+              products?: {
+                id: string,
+                name: string,
+                brand: (recursive),
+                subtitle?: string | null,
+                subtitle_short?: string | null,
+                recipient_description?: string | null,
+                variants_label?: string | null,
+                variants_num_selectable?: number | null,
+                variants: {
+                  id: string,
+                  name: string,
+                  image_large?: {
+                    url: string,
+                    width?: number,
+                    height?: number
+                  } | null,
+                  subtitle?: string | null
+                }[],
+                variant_groups?: {
+                  id: string,
+                  name: string,
+                  options?: {
+                    id: string,
+                    name: string,
+                    subtitle?: string | null,
+                    color?: string | null,
+                    image_large?: {
+                      url: string,
+                      width?: number,
+                      height?: number
+                    } | null
+                  }[]
+                }[],
+                images: {
+                  id: string,
+                  image_large: {
+                    url: string,
+                    width?: number,
+                    height?: number
+                  }
+                }[],
+                price: number,
+                price_is_variable: boolean,
+                price_min?: number | null,
+                price_max?: number | null,
+                categories?: {
+                  id: string,
+                  name: string,
+                  sets: (categories | occasions)[],
+                  subcategories: {
+                    id: string,
+                    name: string
+                  }[]
+                }[],
+                restricted_states: string[],
+                attributes?: {
+                  label: string,
+                  content: string
+                }[],
+                status?: active | inactive,
+                updated_at?: string,
+                reserved_options?: {
+                  custom_price_tier?: number | null
+                } | null
+              }[],
+              categories?: {
+                id: string,
+                name: string,
+                subcategories?: string[]
+              }[]
+            }[] | null
+          },
+          subtitle?: string | null,
+          subtitle_short?: string | null,
+          recipient_description?: string | null,
+          variants_label?: string | null,
+          variants_num_selectable?: number | null,
+          variants: {
+            id: string,
+            name: string,
+            image_large?: {
+              url: string,
+              width?: number,
+              height?: number
+            } | null,
+            subtitle?: string | null
+          }[],
+          variant_groups?: {
+            id: string,
+            name: string,
+            options?: {
+              id: string,
+              name: string,
+              subtitle?: string | null,
+              color?: string | null,
+              image_large?: {
+                url: string,
+                width?: number,
+                height?: number
+              } | null
+            }[]
+          }[],
+          images: {
+            id: string,
+            image_large: {
+              url: string,
+              width?: number,
+              height?: number
+            }
+          }[],
+          price: number,
+          price_is_variable: boolean,
+          price_min?: number | null,
+          price_max?: number | null,
+          categories?: {
+            id: string,
+            name: string,
+            sets: (categories | occasions)[],
+            subcategories: {
+              id: string,
+              name: string
+            }[]
+          }[],
+          restricted_states: string[],
+          attributes?: {
+            label: string,
+            content: string
+          }[],
+          status?: active | inactive,
+          updated_at?: string,
+          reserved_options?: {
+            custom_price_tier?: number | null
+          } | null
+        }
+      }[]
+    }[] | null
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="list_meta full type">
+
+```text
+{
+  total_count?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Commerce User Payment Methods
+
+### create
+
+`commerceUserPaymentMethods.create`
+
+Create a saved card payment method for a Commerce API end user from an interim card key
+
+**Risk:** `write`
+
+```ts
+await corsair.goody.api.commerceUserPaymentMethods.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cardholder_name` | `string` | Yes | — |
+| `commerce_end_user_id` | `string` | Yes | — |
+| `payment_method_type` | `card` | Yes | — |
+| `interim_card_key` | `string` | Yes | — |
+| `billing_address` | `object` | Yes | — |
+| `purchase_terms_acceptance` | `object` | No | — |
+
+Commerce API only: saves a card payment method for `commerce_end_user_id` using an `interim_card_key` from the Embedded Payment Form.
+
+<AccordionGroup>
+<Accordion title="billing_address full type">
+
+```text
+{
+  address_1: string,
+  address_2?: string | null,
+  city: string,
+  state: string,
+  postal_code: string,
+  country: string
+}
+```
+</Accordion>
+
+<Accordion title="purchase_terms_acceptance full type">
+
+```text
+{
+  accepted_at: string,
+  notification_email: string,
+  ip_address?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `card_brand` | `string \| null` | No | — |
+| `card_last_4` | `string \| null` | No | — |
+| `card_exp_month` | `number \| null` | No | — |
+| `card_exp_year` | `number \| null` | No | — |
+| `cardholder_name` | `string \| null` | No | — |
+| `created_at` | `string` | No | — |
+
+
+
+---
+
+## Current User
+
+### get
+
+`currentUser.get`
+
+Retrieve the authenticated user email or Commerce API public_app_id
+
+**Risk:** `read`
+
+```ts
+await corsair.goody.api.currentUser.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string \| null` | No | — |
+| `public_app_id` | `string \| null` | No | — |
+
+
+
+---
+
+## Order Activities
+
+### list
+
+`orderActivities.list`
+
+List order status change activities with optional pagination, after/before timestamps, and statuses filters
+
+**Risk:** `read`
+
+```ts
+await corsair.goody.api.orderActivities.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+| `after` | `string \| null` | No | — |
+| `before` | `string \| null` | No | — |
+| `statuses` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `list_meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  order_status: created | opened | pending_payment | paid | ordered | shipped | delivered | failed | pending_user_approval,
+  created_at: string,
+  order: {
+    id: string,
+    recipient_first_name: string,
+    recipient_last_name?: string | null,
+    recipient_email?: string | null,
+    status: created | notified | opened | accepted | pending_payment | paid | ordered | shipped | delivered | failed | canceled,
+    individual_gift_link: string,
+    cart: {
+      id: string,
+      items: {
+        id: string,
+        product: {
+          id: string,
+          name: string,
+          brand: {
+            id: string,
+            name: string
+          }
+        },
+        quantity: number
+      }[]
+    },
+    cart_selections?: {
+      id: string,
+      cart_item_id: string,
+      quantity_index: number,
+      variants: string[]
+    }[] | null,
+    shipments: {
+      id: string,
+      status: pending | tracking | shipped | delivered | delivered_override | failed | failed_unset_tracking | failed_with_reship,
+      brand_name: string,
+      tracking_carrier?: string | null,
+      tracking_number?: string | null,
+      tracking_url?: string | null,
+      shipped_at?: string | null,
+      delivered_at?: string | null,
+      delivery_eta?: string | null
+    }[],
+    workspace_id?: string | null,
+    workspace_name?: string | null,
+    expires_at?: string | null,
+    card_id?: string | null,
+    payment_method_id?: string | null,
+    message?: string | null,
+    thank_you_note?: string | null,
+    view_count_recipient?: number,
+    is_swapped?: boolean,
+    order_batch_id?: string,
+    amounts: {
+      amount_product: number,
+      amount_shipping: number,
+      amount_processing_fee?: number | null,
+      amount_credit_applied?: number | null,
+      amount_pre_tax_total: number,
+      amount_tax?: number | null,
+      amount_total?: number | null,
+      amount_global_relay_cost?: number | null
+    },
+    event_times?: {
+      created_at: string,
+      notified_at?: string | null,
+      opened_at?: string | null,
+      accepted_at?: string | null,
+      pending_payment_at?: string | null,
+      paid_at?: string | null,
+      shipped_at?: string | null,
+      delivered_at?: string | null
+    } | null,
+    original_cart?: {
+      id: string,
+      items: {
+        id: string,
+        product: {
+          id: string,
+          name: string,
+          brand: {
+            id: string,
+            name: string
+          }
+        },
+        quantity: number
+      }[]
+    } | null,
+    original_amounts?: {
+      original_amount_product?: number | null,
+      original_amount_shipping?: number | null,
+      original_amount_credit_applied?: number | null,
+      original_amount_pre_tax_total?: number | null
+    } | null,
+    sender: {
+      first_name: string,
+      last_name: string,
+      email: string
+    },
+    payment_link?: string | null,
+    reference_id: string,
+    funding_source?: string | null
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="list_meta full type">
+
+```text
+{
+  total_count?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Order Batches
+
+### calculatePrice
+
+`orderBatches.calculatePrice`
+
+Calculate estimated per-cart and total prices for an order batch before creating it
+
+**Risk:** `read`
+
+```ts
+await corsair.goody.api.orderBatches.calculatePrice({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recipients` | `object[]` | Yes | — |
+| `cart` | `object` | Yes | — |
+| `send_method` | `email_and_link \| link_multiple_custom_list \| direct_send` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="recipients full type">
+
+```text
+{
+  first_name: string,
+  last_name?: string,
+  email?: string,
+  phone?: string | null,
+  mailing_address?: {
+    first_name?: string | null,
+    last_name?: string | null,
+    address_1: string,
+    address_2?: string | null,
+    city: string,
+    state: string,
+    postal_code: string,
+    country: string
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="cart full type">
+
+```text
+{
+  items: {
+    product_id?: string | null,
+    product_url?: string | null,
+    quantity: number,
+    variable_price?: number,
+    variants?: string[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cart_price` | `object` | No | — |
+| `total_price` | `object` | No | — |
+| `cart_price_estimate` | `object` | No | — |
+| `total_price_estimate` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="cart_price full type">
+
+```text
+{
+  price_product: number,
+  price_shipping: number,
+  price_processing_fee: number,
+  price_pre_tax: number,
+  price_est_tax_low: number,
+  price_est_tax_high: number,
+  price_est_total_low: number,
+  price_est_total_high: number
+}
+```
+</Accordion>
+
+<Accordion title="total_price full type">
+
+```text
+{
+  recipients: number,
+  est_tax_calculated?: number | null,
+  est_total_calculated?: number | null,
+  est_group_total_low?: number | null,
+  est_group_total_high?: number | null
+}
+```
+</Accordion>
+
+<Accordion title="cart_price_estimate full type">
+
+```text
+{
+  price_product: number,
+  price_shipping: number,
+  price_processing_fee: number,
+  price_pre_tax: number,
+  price_est_tax_low: number,
+  price_est_tax_high: number,
+  price_est_total_low: number,
+  price_est_total_high: number
+}
+```
+</Accordion>
+
+<Accordion title="total_price_estimate full type">
+
+```text
+{
+  recipients: number,
+  est_tax_calculated?: number | null,
+  est_total_calculated?: number | null,
+  est_group_total_low?: number | null,
+  est_group_total_high?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### create
+
+`orderBatches.create`
+
+Create and pay for an order batch, dispatching gifts or direct-send orders [DESTRUCTIVE · IRREVERSIBLE]
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.goody.api.orderBatches.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from_name` | `string` | Yes | — |
+| `message` | `string` | No | — |
+| `recipients` | `object[]` | Yes | — |
+| `cart` | `object` | Yes | — |
+| `send_method` | `email_and_link \| link_multiple_custom_list \| direct_send` | Yes | — |
+| `card_id` | `string` | No | — |
+| `payment_method_id` | `string \| null` | No | — |
+| `workspace_id` | `string \| null` | No | — |
+| `scheduled_send_on` | `string \| null` | No | — |
+| `expires_at` | `string \| null` | No | — |
+| `swap` | `single \| multiple \| disabled` | No | — |
+| `international_shipping_tier` | `disabled \| standard \| full` | No | — |
+| `international_gift_cards_enabled` | `boolean` | No | — |
+| `notifications_enabled` | `boolean` | No | — |
+| `commerce_end_user_id` | `string \| null` | No | — |
+| `customer_reference_id` | `string \| null` | No | — |
+| `reserved_options` | `object \| null` | No | — |
+
+Charges the specified payment method (or account default) and dispatches orders immediately unless `scheduled_send_on` is set. Provide `customer_reference_id` as an idempotency key to avoid duplicate batches.
+
+<AccordionGroup>
+<Accordion title="recipients full type">
+
+```text
+{
+  first_name: string,
+  last_name?: string,
+  email?: string,
+  phone?: string | null,
+  mailing_address?: {
+    first_name?: string | null,
+    last_name?: string | null,
+    address_1: string,
+    address_2?: string | null,
+    city: string,
+    state: string,
+    postal_code: string,
+    country: string
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="cart full type">
+
+```text
+{
+  items: {
+    product_id?: string | null,
+    product_url?: string | null,
+    quantity: number,
+    variable_price?: number,
+    variants?: string[]
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="reserved_options full type">
+
+```text
+{
+  custom_price_tier?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `send_status` | `pending \| complete \| failed \| canceled` | Yes | — |
+| `from_name` | `string` | Yes | — |
+| `message` | `string \| null` | No | — |
+| `orders_count` | `number` | Yes | — |
+| `orders_preview` | `object[]` | Yes | — |
+| `recipients_count` | `number` | Yes | — |
+| `recipients_preview` | `object[]` | Yes | — |
+| `cart` | `object` | Yes | — |
+| `is_scheduled_send` | `boolean` | No | — |
+| `scheduled_send_on` | `string \| null` | No | — |
+| `expires_at` | `string \| null` | No | — |
+| `send_method` | `email_and_link \| link_multiple_custom_list \| direct_send \| null` | No | — |
+| `batch_name` | `string \| null` | No | — |
+| `card_id` | `string \| null` | No | — |
+| `payment_method_id` | `string \| null` | No | — |
+| `sender` | `object` | Yes | — |
+| `workspace_id` | `string \| null` | No | — |
+| `workspace_name` | `string \| null` | No | — |
+| `reference_id` | `string` | Yes | — |
+| `customer_reference_id` | `string \| null` | No | — |
+| `funding_source` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="orders_preview full type">
+
+```text
+{
+  id: string,
+  recipient_first_name: string,
+  recipient_last_name?: string | null,
+  recipient_email?: string | null,
+  status: created | notified | opened | accepted | pending_payment | paid | ordered | shipped | delivered | failed | canceled,
+  individual_gift_link: string,
+  cart: {
+    id: string,
+    items: {
+      id: string,
+      product: {
+        id: string,
+        name: string,
+        brand: {
+          id: string,
+          name: string
+        }
+      },
+      quantity: number
+    }[]
+  },
+  cart_selections?: {
+    id: string,
+    cart_item_id: string,
+    quantity_index: number,
+    variants: string[]
+  }[] | null,
+  shipments: {
+    id: string,
+    status: pending | tracking | shipped | delivered | delivered_override | failed | failed_unset_tracking | failed_with_reship,
+    brand_name: string,
+    tracking_carrier?: string | null,
+    tracking_number?: string | null,
+    tracking_url?: string | null,
+    shipped_at?: string | null,
+    delivered_at?: string | null,
+    delivery_eta?: string | null
+  }[],
+  workspace_id?: string | null,
+  workspace_name?: string | null,
+  expires_at?: string | null,
+  card_id?: string | null,
+  payment_method_id?: string | null,
+  message?: string | null,
+  thank_you_note?: string | null,
+  view_count_recipient?: number,
+  is_swapped?: boolean,
+  order_batch_id?: string,
+  amounts: {
+    amount_product: number,
+    amount_shipping: number,
+    amount_processing_fee?: number | null,
+    amount_credit_applied?: number | null,
+    amount_pre_tax_total: number,
+    amount_tax?: number | null,
+    amount_total?: number | null,
+    amount_global_relay_cost?: number | null
+  },
+  event_times?: {
+    created_at: string,
+    notified_at?: string | null,
+    opened_at?: string | null,
+    accepted_at?: string | null,
+    pending_payment_at?: string | null,
+    paid_at?: string | null,
+    shipped_at?: string | null,
+    delivered_at?: string | null
+  } | null,
+  original_cart?: {
+    id: string,
+    items: {
+      id: string,
+      product: {
+        id: string,
+        name: string,
+        brand: {
+          id: string,
+          name: string
+        }
+      },
+      quantity: number
+    }[]
+  } | null,
+  original_amounts?: {
+    original_amount_product?: number | null,
+    original_amount_shipping?: number | null,
+    original_amount_credit_applied?: number | null,
+    original_amount_pre_tax_total?: number | null
+  } | null,
+  sender: {
+    first_name: string,
+    last_name: string,
+    email: string
+  },
+  payment_link?: string | null,
+  reference_id: string,
+  funding_source?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="recipients_preview full type">
+
+```text
+{
+  first_name: string,
+  last_name?: string | null,
+  email?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="cart full type">
+
+```text
+{
+  id: string,
+  items: {
+    id: string,
+    product: {
+      id: string,
+      name: string,
+      brand: {
+        id: string,
+        name: string
+      }
+    },
+    quantity: number
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="sender full type">
+
+```text
+{
+  first_name: string,
+  last_name: string,
+  email: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### get
+
+`orderBatches.get`
+
+Retrieve a single order batch by ID
+
+**Risk:** `read`
+
+```ts
+await corsair.goody.api.orderBatches.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `send_status` | `pending \| complete \| failed \| canceled` | Yes | — |
+| `from_name` | `string` | Yes | — |
+| `message` | `string \| null` | No | — |
+| `orders_count` | `number` | Yes | — |
+| `orders_preview` | `object[]` | Yes | — |
+| `recipients_count` | `number` | Yes | — |
+| `recipients_preview` | `object[]` | Yes | — |
+| `cart` | `object` | Yes | — |
+| `is_scheduled_send` | `boolean` | No | — |
+| `scheduled_send_on` | `string \| null` | No | — |
+| `expires_at` | `string \| null` | No | — |
+| `send_method` | `email_and_link \| link_multiple_custom_list \| direct_send \| null` | No | — |
+| `batch_name` | `string \| null` | No | — |
+| `card_id` | `string \| null` | No | — |
+| `payment_method_id` | `string \| null` | No | — |
+| `sender` | `object` | Yes | — |
+| `workspace_id` | `string \| null` | No | — |
+| `workspace_name` | `string \| null` | No | — |
+| `reference_id` | `string` | Yes | — |
+| `customer_reference_id` | `string \| null` | No | — |
+| `funding_source` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="orders_preview full type">
+
+```text
+{
+  id: string,
+  recipient_first_name: string,
+  recipient_last_name?: string | null,
+  recipient_email?: string | null,
+  status: created | notified | opened | accepted | pending_payment | paid | ordered | shipped | delivered | failed | canceled,
+  individual_gift_link: string,
+  cart: {
+    id: string,
+    items: {
+      id: string,
+      product: {
+        id: string,
+        name: string,
+        brand: {
+          id: string,
+          name: string
+        }
+      },
+      quantity: number
+    }[]
+  },
+  cart_selections?: {
+    id: string,
+    cart_item_id: string,
+    quantity_index: number,
+    variants: string[]
+  }[] | null,
+  shipments: {
+    id: string,
+    status: pending | tracking | shipped | delivered | delivered_override | failed | failed_unset_tracking | failed_with_reship,
+    brand_name: string,
+    tracking_carrier?: string | null,
+    tracking_number?: string | null,
+    tracking_url?: string | null,
+    shipped_at?: string | null,
+    delivered_at?: string | null,
+    delivery_eta?: string | null
+  }[],
+  workspace_id?: string | null,
+  workspace_name?: string | null,
+  expires_at?: string | null,
+  card_id?: string | null,
+  payment_method_id?: string | null,
+  message?: string | null,
+  thank_you_note?: string | null,
+  view_count_recipient?: number,
+  is_swapped?: boolean,
+  order_batch_id?: string,
+  amounts: {
+    amount_product: number,
+    amount_shipping: number,
+    amount_processing_fee?: number | null,
+    amount_credit_applied?: number | null,
+    amount_pre_tax_total: number,
+    amount_tax?: number | null,
+    amount_total?: number | null,
+    amount_global_relay_cost?: number | null
+  },
+  event_times?: {
+    created_at: string,
+    notified_at?: string | null,
+    opened_at?: string | null,
+    accepted_at?: string | null,
+    pending_payment_at?: string | null,
+    paid_at?: string | null,
+    shipped_at?: string | null,
+    delivered_at?: string | null
+  } | null,
+  original_cart?: {
+    id: string,
+    items: {
+      id: string,
+      product: {
+        id: string,
+        name: string,
+        brand: {
+          id: string,
+          name: string
+        }
+      },
+      quantity: number
+    }[]
+  } | null,
+  original_amounts?: {
+    original_amount_product?: number | null,
+    original_amount_shipping?: number | null,
+    original_amount_credit_applied?: number | null,
+    original_amount_pre_tax_total?: number | null
+  } | null,
+  sender: {
+    first_name: string,
+    last_name: string,
+    email: string
+  },
+  payment_link?: string | null,
+  reference_id: string,
+  funding_source?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="recipients_preview full type">
+
+```text
+{
+  first_name: string,
+  last_name?: string | null,
+  email?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="cart full type">
+
+```text
+{
+  id: string,
+  items: {
+    id: string,
+    product: {
+      id: string,
+      name: string,
+      brand: {
+        id: string,
+        name: string
+      }
+    },
+    quantity: number
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="sender full type">
+
+```text
+{
+  first_name: string,
+  last_name: string,
+  email: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getOrders
+
+`orderBatches.getOrders`
+
+Paginate orders belonging to an order batch
+
+**Risk:** `read`
+
+```ts
+await corsair.goody.api.orderBatches.getOrders({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `list_meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  recipient_first_name: string,
+  recipient_last_name?: string | null,
+  recipient_email?: string | null,
+  status: created | notified | opened | accepted | pending_payment | paid | ordered | shipped | delivered | failed | canceled,
+  individual_gift_link: string,
+  cart: {
+    id: string,
+    items: {
+      id: string,
+      product: {
+        id: string,
+        name: string,
+        brand: {
+          id: string,
+          name: string
+        }
+      },
+      quantity: number
+    }[]
+  },
+  cart_selections?: {
+    id: string,
+    cart_item_id: string,
+    quantity_index: number,
+    variants: string[]
+  }[] | null,
+  shipments: {
+    id: string,
+    status: pending | tracking | shipped | delivered | delivered_override | failed | failed_unset_tracking | failed_with_reship,
+    brand_name: string,
+    tracking_carrier?: string | null,
+    tracking_number?: string | null,
+    tracking_url?: string | null,
+    shipped_at?: string | null,
+    delivered_at?: string | null,
+    delivery_eta?: string | null
+  }[],
+  workspace_id?: string | null,
+  workspace_name?: string | null,
+  expires_at?: string | null,
+  card_id?: string | null,
+  payment_method_id?: string | null,
+  message?: string | null,
+  thank_you_note?: string | null,
+  view_count_recipient?: number,
+  is_swapped?: boolean,
+  order_batch_id?: string,
+  amounts: {
+    amount_product: number,
+    amount_shipping: number,
+    amount_processing_fee?: number | null,
+    amount_credit_applied?: number | null,
+    amount_pre_tax_total: number,
+    amount_tax?: number | null,
+    amount_total?: number | null,
+    amount_global_relay_cost?: number | null
+  },
+  event_times?: {
+    created_at: string,
+    notified_at?: string | null,
+    opened_at?: string | null,
+    accepted_at?: string | null,
+    pending_payment_at?: string | null,
+    paid_at?: string | null,
+    shipped_at?: string | null,
+    delivered_at?: string | null
+  } | null,
+  original_cart?: {
+    id: string,
+    items: {
+      id: string,
+      product: {
+        id: string,
+        name: string,
+        brand: {
+          id: string,
+          name: string
+        }
+      },
+      quantity: number
+    }[]
+  } | null,
+  original_amounts?: {
+    original_amount_product?: number | null,
+    original_amount_shipping?: number | null,
+    original_amount_credit_applied?: number | null,
+    original_amount_pre_tax_total?: number | null
+  } | null,
+  sender: {
+    first_name: string,
+    last_name: string,
+    email: string
+  },
+  payment_link?: string | null,
+  reference_id: string,
+  funding_source?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="list_meta full type">
+
+```text
+{
+  total_count?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getRecipients
+
+`orderBatches.getRecipients`
+
+Paginate recipients belonging to an order batch
+
+**Risk:** `read`
+
+```ts
+await corsair.goody.api.orderBatches.getRecipients({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `list_meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  first_name: string,
+  last_name?: string | null,
+  email?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="list_meta full type">
+
+```text
+{
+  total_count?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`orderBatches.list`
+
+List order batches with optional page, per_page, and customer_reference_id filter
+
+**Risk:** `read`
+
+```ts
+await corsair.goody.api.orderBatches.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+| `customer_reference_id` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `list_meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  send_status: pending | complete | failed | canceled,
+  from_name: string,
+  message?: string | null,
+  orders_count: number,
+  orders_preview: {
+    id: string,
+    recipient_first_name: string,
+    recipient_last_name?: string | null,
+    recipient_email?: string | null,
+    status: created | notified | opened | accepted | pending_payment | paid | ordered | shipped | delivered | failed | canceled,
+    individual_gift_link: string,
+    cart: {
+      id: string,
+      items: {
+        id: string,
+        product: {
+          id: string,
+          name: string,
+          brand: {
+            id: string,
+            name: string
+          }
+        },
+        quantity: number
+      }[]
+    },
+    cart_selections?: {
+      id: string,
+      cart_item_id: string,
+      quantity_index: number,
+      variants: string[]
+    }[] | null,
+    shipments: {
+      id: string,
+      status: pending | tracking | shipped | delivered | delivered_override | failed | failed_unset_tracking | failed_with_reship,
+      brand_name: string,
+      tracking_carrier?: string | null,
+      tracking_number?: string | null,
+      tracking_url?: string | null,
+      shipped_at?: string | null,
+      delivered_at?: string | null,
+      delivery_eta?: string | null
+    }[],
+    workspace_id?: string | null,
+    workspace_name?: string | null,
+    expires_at?: string | null,
+    card_id?: string | null,
+    payment_method_id?: string | null,
+    message?: string | null,
+    thank_you_note?: string | null,
+    view_count_recipient?: number,
+    is_swapped?: boolean,
+    order_batch_id?: string,
+    amounts: {
+      amount_product: number,
+      amount_shipping: number,
+      amount_processing_fee?: number | null,
+      amount_credit_applied?: number | null,
+      amount_pre_tax_total: number,
+      amount_tax?: number | null,
+      amount_total?: number | null,
+      amount_global_relay_cost?: number | null
+    },
+    event_times?: {
+      created_at: string,
+      notified_at?: string | null,
+      opened_at?: string | null,
+      accepted_at?: string | null,
+      pending_payment_at?: string | null,
+      paid_at?: string | null,
+      shipped_at?: string | null,
+      delivered_at?: string | null
+    } | null,
+    original_cart?: {
+      id: string,
+      items: {
+        id: string,
+        product: {
+          id: string,
+          name: string,
+          brand: {
+            id: string,
+            name: string
+          }
+        },
+        quantity: number
+      }[]
+    } | null,
+    original_amounts?: {
+      original_amount_product?: number | null,
+      original_amount_shipping?: number | null,
+      original_amount_credit_applied?: number | null,
+      original_amount_pre_tax_total?: number | null
+    } | null,
+    sender: {
+      first_name: string,
+      last_name: string,
+      email: string
+    },
+    payment_link?: string | null,
+    reference_id: string,
+    funding_source?: string | null
+  }[],
+  recipients_count: number,
+  recipients_preview: {
+    first_name: string,
+    last_name?: string | null,
+    email?: string | null
+  }[],
+  cart: {
+    id: string,
+    items: {
+      id: string,
+      product: {
+        id: string,
+        name: string,
+        brand: {
+          id: string,
+          name: string
+        }
+      },
+      quantity: number
+    }[]
+  },
+  is_scheduled_send?: boolean,
+  scheduled_send_on?: string | null,
+  expires_at?: string | null,
+  send_method?: email_and_link | link_multiple_custom_list | direct_send | null,
+  batch_name?: string | null,
+  card_id?: string | null,
+  payment_method_id?: string | null,
+  sender: {
+    first_name: string,
+    last_name: string,
+    email: string
+  },
+  workspace_id?: string | null,
+  workspace_name?: string | null,
+  reference_id: string,
+  customer_reference_id?: string | null,
+  funding_source?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="list_meta full type">
+
+```text
+{
+  total_count?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Orders
+
+### cancel
+
+`orders.cancel`
+
+Cancel an unshipped order and transition it to canceled/failed status [DESTRUCTIVE · IRREVERSIBLE]
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.goody.api.orders.cancel({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+Cancels an order that has not yet shipped and transitions its status to `canceled` / `failed`.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `recipient_first_name` | `string` | Yes | — |
+| `recipient_last_name` | `string \| null` | No | — |
+| `recipient_email` | `string \| null` | No | — |
+| `status` | `created \| notified \| opened \| accepted \| pending_payment \| paid \| ordered \| shipped \| delivered \| failed \| canceled` | Yes | — |
+| `individual_gift_link` | `string` | Yes | — |
+| `cart` | `object` | Yes | — |
+| `cart_selections` | `object[] \| null` | No | — |
+| `shipments` | `object[]` | Yes | — |
+| `workspace_id` | `string \| null` | No | — |
+| `workspace_name` | `string \| null` | No | — |
+| `expires_at` | `string \| null` | No | — |
+| `card_id` | `string \| null` | No | — |
+| `payment_method_id` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `thank_you_note` | `string \| null` | No | — |
+| `view_count_recipient` | `number` | No | — |
+| `is_swapped` | `boolean` | No | — |
+| `order_batch_id` | `string` | No | — |
+| `amounts` | `object` | Yes | — |
+| `event_times` | `object \| null` | No | — |
+| `original_cart` | `object \| null` | No | — |
+| `original_amounts` | `object \| null` | No | — |
+| `sender` | `object` | Yes | — |
+| `payment_link` | `string \| null` | No | — |
+| `reference_id` | `string` | Yes | — |
+| `funding_source` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="cart full type">
+
+```text
+{
+  id: string,
+  items: {
+    id: string,
+    product: {
+      id: string,
+      name: string,
+      brand: {
+        id: string,
+        name: string
+      }
+    },
+    quantity: number
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="cart_selections full type">
+
+```text
+{
+  id: string,
+  cart_item_id: string,
+  quantity_index: number,
+  variants: string[]
+}[] | null
+```
+</Accordion>
+
+<Accordion title="shipments full type">
+
+```text
+{
+  id: string,
+  status: pending | tracking | shipped | delivered | delivered_override | failed | failed_unset_tracking | failed_with_reship,
+  brand_name: string,
+  tracking_carrier?: string | null,
+  tracking_number?: string | null,
+  tracking_url?: string | null,
+  shipped_at?: string | null,
+  delivered_at?: string | null,
+  delivery_eta?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="amounts full type">
+
+```text
+{
+  amount_product: number,
+  amount_shipping: number,
+  amount_processing_fee?: number | null,
+  amount_credit_applied?: number | null,
+  amount_pre_tax_total: number,
+  amount_tax?: number | null,
+  amount_total?: number | null,
+  amount_global_relay_cost?: number | null
+}
+```
+</Accordion>
+
+<Accordion title="event_times full type">
+
+```text
+{
+  created_at: string,
+  notified_at?: string | null,
+  opened_at?: string | null,
+  accepted_at?: string | null,
+  pending_payment_at?: string | null,
+  paid_at?: string | null,
+  shipped_at?: string | null,
+  delivered_at?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="original_cart full type">
+
+```text
+{
+  id: string,
+  items: {
+    id: string,
+    product: {
+      id: string,
+      name: string,
+      brand: {
+        id: string,
+        name: string
+      }
+    },
+    quantity: number
+  }[]
+} | null
+```
+</Accordion>
+
+<Accordion title="original_amounts full type">
+
+```text
+{
+  original_amount_product?: number | null,
+  original_amount_shipping?: number | null,
+  original_amount_credit_applied?: number | null,
+  original_amount_pre_tax_total?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sender full type">
+
+```text
+{
+  first_name: string,
+  last_name: string,
+  email: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### get
+
+`orders.get`
+
+Retrieve an individual order by ID with event_times
+
+**Risk:** `read`
+
+```ts
+await corsair.goody.api.orders.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `recipient_first_name` | `string` | Yes | — |
+| `recipient_last_name` | `string \| null` | No | — |
+| `recipient_email` | `string \| null` | No | — |
+| `status` | `created \| notified \| opened \| accepted \| pending_payment \| paid \| ordered \| shipped \| delivered \| failed \| canceled` | Yes | — |
+| `individual_gift_link` | `string` | Yes | — |
+| `cart` | `object` | Yes | — |
+| `cart_selections` | `object[] \| null` | No | — |
+| `shipments` | `object[]` | Yes | — |
+| `workspace_id` | `string \| null` | No | — |
+| `workspace_name` | `string \| null` | No | — |
+| `expires_at` | `string \| null` | No | — |
+| `card_id` | `string \| null` | No | — |
+| `payment_method_id` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `thank_you_note` | `string \| null` | No | — |
+| `view_count_recipient` | `number` | No | — |
+| `is_swapped` | `boolean` | No | — |
+| `order_batch_id` | `string` | No | — |
+| `amounts` | `object` | Yes | — |
+| `event_times` | `object \| null` | No | — |
+| `original_cart` | `object \| null` | No | — |
+| `original_amounts` | `object \| null` | No | — |
+| `sender` | `object` | Yes | — |
+| `payment_link` | `string \| null` | No | — |
+| `reference_id` | `string` | Yes | — |
+| `funding_source` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="cart full type">
+
+```text
+{
+  id: string,
+  items: {
+    id: string,
+    product: {
+      id: string,
+      name: string,
+      brand: {
+        id: string,
+        name: string
+      }
+    },
+    quantity: number
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="cart_selections full type">
+
+```text
+{
+  id: string,
+  cart_item_id: string,
+  quantity_index: number,
+  variants: string[]
+}[] | null
+```
+</Accordion>
+
+<Accordion title="shipments full type">
+
+```text
+{
+  id: string,
+  status: pending | tracking | shipped | delivered | delivered_override | failed | failed_unset_tracking | failed_with_reship,
+  brand_name: string,
+  tracking_carrier?: string | null,
+  tracking_number?: string | null,
+  tracking_url?: string | null,
+  shipped_at?: string | null,
+  delivered_at?: string | null,
+  delivery_eta?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="amounts full type">
+
+```text
+{
+  amount_product: number,
+  amount_shipping: number,
+  amount_processing_fee?: number | null,
+  amount_credit_applied?: number | null,
+  amount_pre_tax_total: number,
+  amount_tax?: number | null,
+  amount_total?: number | null,
+  amount_global_relay_cost?: number | null
+}
+```
+</Accordion>
+
+<Accordion title="event_times full type">
+
+```text
+{
+  created_at: string,
+  notified_at?: string | null,
+  opened_at?: string | null,
+  accepted_at?: string | null,
+  pending_payment_at?: string | null,
+  paid_at?: string | null,
+  shipped_at?: string | null,
+  delivered_at?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="original_cart full type">
+
+```text
+{
+  id: string,
+  items: {
+    id: string,
+    product: {
+      id: string,
+      name: string,
+      brand: {
+        id: string,
+        name: string
+      }
+    },
+    quantity: number
+  }[]
+} | null
+```
+</Accordion>
+
+<Accordion title="original_amounts full type">
+
+```text
+{
+  original_amount_product?: number | null,
+  original_amount_shipping?: number | null,
+  original_amount_credit_applied?: number | null,
+  original_amount_pre_tax_total?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sender full type">
+
+```text
+{
+  first_name: string,
+  last_name: string,
+  email: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`orders.list`
+
+List orders with optional pagination and created_at[after] / created_at[before] filters
+
+**Risk:** `read`
+
+```ts
+await corsair.goody.api.orders.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+| `created_at[after]` | `string \| null` | No | — |
+| `created_at[before]` | `string \| null` | No | — |
+
+Supports RFC 3339 / ISO 8601 date filters via `created_at[after]` and `created_at[before]`.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `list_meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  recipient_first_name: string,
+  recipient_last_name?: string | null,
+  recipient_email?: string | null,
+  status: created | notified | opened | accepted | pending_payment | paid | ordered | shipped | delivered | failed | canceled,
+  individual_gift_link: string,
+  cart: {
+    id: string,
+    items: {
+      id: string,
+      product: {
+        id: string,
+        name: string,
+        brand: {
+          id: string,
+          name: string
+        }
+      },
+      quantity: number
+    }[]
+  },
+  cart_selections?: {
+    id: string,
+    cart_item_id: string,
+    quantity_index: number,
+    variants: string[]
+  }[] | null,
+  shipments: {
+    id: string,
+    status: pending | tracking | shipped | delivered | delivered_override | failed | failed_unset_tracking | failed_with_reship,
+    brand_name: string,
+    tracking_carrier?: string | null,
+    tracking_number?: string | null,
+    tracking_url?: string | null,
+    shipped_at?: string | null,
+    delivered_at?: string | null,
+    delivery_eta?: string | null
+  }[],
+  workspace_id?: string | null,
+  workspace_name?: string | null,
+  expires_at?: string | null,
+  card_id?: string | null,
+  payment_method_id?: string | null,
+  message?: string | null,
+  thank_you_note?: string | null,
+  view_count_recipient?: number,
+  is_swapped?: boolean,
+  order_batch_id?: string,
+  amounts: {
+    amount_product: number,
+    amount_shipping: number,
+    amount_processing_fee?: number | null,
+    amount_credit_applied?: number | null,
+    amount_pre_tax_total: number,
+    amount_tax?: number | null,
+    amount_total?: number | null,
+    amount_global_relay_cost?: number | null
+  },
+  event_times?: {
+    created_at: string,
+    notified_at?: string | null,
+    opened_at?: string | null,
+    accepted_at?: string | null,
+    pending_payment_at?: string | null,
+    paid_at?: string | null,
+    shipped_at?: string | null,
+    delivered_at?: string | null
+  } | null,
+  original_cart?: {
+    id: string,
+    items: {
+      id: string,
+      product: {
+        id: string,
+        name: string,
+        brand: {
+          id: string,
+          name: string
+        }
+      },
+      quantity: number
+    }[]
+  } | null,
+  original_amounts?: {
+    original_amount_product?: number | null,
+    original_amount_shipping?: number | null,
+    original_amount_credit_applied?: number | null,
+    original_amount_pre_tax_total?: number | null
+  } | null,
+  sender: {
+    first_name: string,
+    last_name: string,
+    email: string
+  },
+  payment_link?: string | null,
+  reference_id: string,
+  funding_source?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="list_meta full type">
+
+```text
+{
+  total_count?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### updateExpiration
+
+`orders.updateExpiration`
+
+Update the expiration timestamp (ISO 8601) for an order
+
+**Risk:** `write`
+
+```ts
+await corsair.goody.api.orders.updateExpiration({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `expiration` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `recipient_first_name` | `string` | Yes | — |
+| `recipient_last_name` | `string \| null` | No | — |
+| `recipient_email` | `string \| null` | No | — |
+| `status` | `created \| notified \| opened \| accepted \| pending_payment \| paid \| ordered \| shipped \| delivered \| failed \| canceled` | Yes | — |
+| `individual_gift_link` | `string` | Yes | — |
+| `cart` | `object` | Yes | — |
+| `cart_selections` | `object[] \| null` | No | — |
+| `shipments` | `object[]` | Yes | — |
+| `workspace_id` | `string \| null` | No | — |
+| `workspace_name` | `string \| null` | No | — |
+| `expires_at` | `string \| null` | No | — |
+| `card_id` | `string \| null` | No | — |
+| `payment_method_id` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `thank_you_note` | `string \| null` | No | — |
+| `view_count_recipient` | `number` | No | — |
+| `is_swapped` | `boolean` | No | — |
+| `order_batch_id` | `string` | No | — |
+| `amounts` | `object` | Yes | — |
+| `event_times` | `object \| null` | No | — |
+| `original_cart` | `object \| null` | No | — |
+| `original_amounts` | `object \| null` | No | — |
+| `sender` | `object` | Yes | — |
+| `payment_link` | `string \| null` | No | — |
+| `reference_id` | `string` | Yes | — |
+| `funding_source` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="cart full type">
+
+```text
+{
+  id: string,
+  items: {
+    id: string,
+    product: {
+      id: string,
+      name: string,
+      brand: {
+        id: string,
+        name: string
+      }
+    },
+    quantity: number
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="cart_selections full type">
+
+```text
+{
+  id: string,
+  cart_item_id: string,
+  quantity_index: number,
+  variants: string[]
+}[] | null
+```
+</Accordion>
+
+<Accordion title="shipments full type">
+
+```text
+{
+  id: string,
+  status: pending | tracking | shipped | delivered | delivered_override | failed | failed_unset_tracking | failed_with_reship,
+  brand_name: string,
+  tracking_carrier?: string | null,
+  tracking_number?: string | null,
+  tracking_url?: string | null,
+  shipped_at?: string | null,
+  delivered_at?: string | null,
+  delivery_eta?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="amounts full type">
+
+```text
+{
+  amount_product: number,
+  amount_shipping: number,
+  amount_processing_fee?: number | null,
+  amount_credit_applied?: number | null,
+  amount_pre_tax_total: number,
+  amount_tax?: number | null,
+  amount_total?: number | null,
+  amount_global_relay_cost?: number | null
+}
+```
+</Accordion>
+
+<Accordion title="event_times full type">
+
+```text
+{
+  created_at: string,
+  notified_at?: string | null,
+  opened_at?: string | null,
+  accepted_at?: string | null,
+  pending_payment_at?: string | null,
+  paid_at?: string | null,
+  shipped_at?: string | null,
+  delivered_at?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="original_cart full type">
+
+```text
+{
+  id: string,
+  items: {
+    id: string,
+    product: {
+      id: string,
+      name: string,
+      brand: {
+        id: string,
+        name: string
+      }
+    },
+    quantity: number
+  }[]
+} | null
+```
+</Accordion>
+
+<Accordion title="original_amounts full type">
+
+```text
+{
+  original_amount_product?: number | null,
+  original_amount_shipping?: number | null,
+  original_amount_credit_applied?: number | null,
+  original_amount_pre_tax_total?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sender full type">
+
+```text
+{
+  first_name: string,
+  last_name: string,
+  email: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Payment Methods
+
+### list
+
+`paymentMethods.list`
+
+List all payment methods available on the Goody account
+
+**Risk:** `read`
+
+```ts
+await corsair.goody.api.paymentMethods.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `list_meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  name: string,
+  cardholder_name?: string | null,
+  balance?: number | null
+}[]
+```
+</Accordion>
+
+<Accordion title="list_meta full type">
+
+```text
+{
+  total_count?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Products
+
+### get
+
+`products.get`
+
+Retrieve a single product by ID
+
+**Risk:** `read`
+
+```ts
+await corsair.goody.api.products.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `use_custom_catalog` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `brand` | `object` | Yes | — |
+| `subtitle` | `string \| null` | No | — |
+| `subtitle_short` | `string \| null` | No | — |
+| `recipient_description` | `string \| null` | No | — |
+| `variants_label` | `string \| null` | No | — |
+| `variants_num_selectable` | `number \| null` | No | — |
+| `variants` | `object[]` | Yes | — |
+| `variant_groups` | `object[]` | No | — |
+| `images` | `object[]` | Yes | — |
+| `price` | `number` | Yes | — |
+| `price_is_variable` | `boolean` | Yes | — |
+| `price_min` | `number \| null` | No | — |
+| `price_max` | `number \| null` | No | — |
+| `categories` | `object[]` | No | — |
+| `restricted_states` | `string[]` | Yes | — |
+| `attributes` | `object[]` | No | — |
+| `status` | `active \| inactive` | No | — |
+| `updated_at` | `string` | No | — |
+| `reserved_options` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="brand full type">
+
+```text
+{
+  id: string,
+  name: string,
+  logo_image?: {
+    url: string,
+    width?: number,
+    height?: number
+  } | null,
+  shipping_price?: number,
+  free_shipping_minimum?: number | null,
+  commerce_revshare_excluded?: boolean | null,
+  brand_values?: string[],
+  brand_sets?: {
+    id: string,
+    name: string,
+    images?: {
+      id: string,
+      image_large: {
+        url: string,
+        width?: number,
+        height?: number
+      }
+    }[],
+    products?: {
+      id: string,
+      name: string,
+      brand: (recursive),
+      subtitle?: string | null,
+      subtitle_short?: string | null,
+      recipient_description?: string | null,
+      variants_label?: string | null,
+      variants_num_selectable?: number | null,
+      variants: {
+        id: string,
+        name: string,
+        image_large?: {
+          url: string,
+          width?: number,
+          height?: number
+        } | null,
+        subtitle?: string | null
+      }[],
+      variant_groups?: {
+        id: string,
+        name: string,
+        options?: {
+          id: string,
+          name: string,
+          subtitle?: string | null,
+          color?: string | null,
+          image_large?: {
+            url: string,
+            width?: number,
+            height?: number
+          } | null
+        }[]
+      }[],
+      images: {
+        id: string,
+        image_large: {
+          url: string,
+          width?: number,
+          height?: number
+        }
+      }[],
+      price: number,
+      price_is_variable: boolean,
+      price_min?: number | null,
+      price_max?: number | null,
+      categories?: {
+        id: string,
+        name: string,
+        sets: (categories | occasions)[],
+        subcategories: {
+          id: string,
+          name: string
+        }[]
+      }[],
+      restricted_states: string[],
+      attributes?: {
+        label: string,
+        content: string
+      }[],
+      status?: active | inactive,
+      updated_at?: string,
+      reserved_options?: {
+        custom_price_tier?: number | null
+      } | null
+    }[],
+    categories?: {
+      id: string,
+      name: string,
+      subcategories?: string[]
+    }[]
+  }[] | null
+}
+```
+</Accordion>
+
+<Accordion title="variants full type">
+
+```text
+{
+  id: string,
+  name: string,
+  image_large?: {
+    url: string,
+    width?: number,
+    height?: number
+  } | null,
+  subtitle?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="variant_groups full type">
+
+```text
+{
+  id: string,
+  name: string,
+  options?: {
+    id: string,
+    name: string,
+    subtitle?: string | null,
+    color?: string | null,
+    image_large?: {
+      url: string,
+      width?: number,
+      height?: number
+    } | null
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="images full type">
+
+```text
+{
+  id: string,
+  image_large: {
+    url: string,
+    width?: number,
+    height?: number
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="categories full type">
+
+```text
+{
+  id: string,
+  name: string,
+  sets: (categories | occasions)[],
+  subcategories: {
+    id: string,
+    name: string
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="attributes full type">
+
+```text
+{
+  label: string,
+  content: string
+}[]
+```
+</Accordion>
+
+<Accordion title="reserved_options full type">
+
+```text
+{
+  custom_price_tier?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`products.list`
+
+List active products with optional pagination, country_code, and custom catalog filters
+
+**Risk:** `read`
+
+```ts
+await corsair.goody.api.products.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+| `use_custom_catalog` | `boolean` | No | — |
+| `country_code` | `string` | No | — |
+| `custom_catalog_show_inactive` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `list_meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  name: string,
+  brand: {
+    id: string,
+    name: string,
+    logo_image?: {
+      url: string,
+      width?: number,
+      height?: number
+    } | null,
+    shipping_price?: number,
+    free_shipping_minimum?: number | null,
+    commerce_revshare_excluded?: boolean | null,
+    brand_values?: string[],
+    brand_sets?: {
+      id: string,
+      name: string,
+      images?: {
+        id: string,
+        image_large: {
+          url: string,
+          width?: number,
+          height?: number
+        }
+      }[],
+      products?: {
+        id: string,
+        name: string,
+        brand: (recursive),
+        subtitle?: string | null,
+        subtitle_short?: string | null,
+        recipient_description?: string | null,
+        variants_label?: string | null,
+        variants_num_selectable?: number | null,
+        variants: {
+          id: string,
+          name: string,
+          image_large?: {
+            url: string,
+            width?: number,
+            height?: number
+          } | null,
+          subtitle?: string | null
+        }[],
+        variant_groups?: {
+          id: string,
+          name: string,
+          options?: {
+            id: string,
+            name: string,
+            subtitle?: string | null,
+            color?: string | null,
+            image_large?: {
+              url: string,
+              width?: number,
+              height?: number
+            } | null
+          }[]
+        }[],
+        images: {
+          id: string,
+          image_large: {
+            url: string,
+            width?: number,
+            height?: number
+          }
+        }[],
+        price: number,
+        price_is_variable: boolean,
+        price_min?: number | null,
+        price_max?: number | null,
+        categories?: {
+          id: string,
+          name: string,
+          sets: (categories | occasions)[],
+          subcategories: {
+            id: string,
+            name: string
+          }[]
+        }[],
+        restricted_states: string[],
+        attributes?: {
+          label: string,
+          content: string
+        }[],
+        status?: active | inactive,
+        updated_at?: string,
+        reserved_options?: {
+          custom_price_tier?: number | null
+        } | null
+      }[],
+      categories?: {
+        id: string,
+        name: string,
+        subcategories?: string[]
+      }[]
+    }[] | null
+  },
+  subtitle?: string | null,
+  subtitle_short?: string | null,
+  recipient_description?: string | null,
+  variants_label?: string | null,
+  variants_num_selectable?: number | null,
+  variants: {
+    id: string,
+    name: string,
+    image_large?: {
+      url: string,
+      width?: number,
+      height?: number
+    } | null,
+    subtitle?: string | null
+  }[],
+  variant_groups?: {
+    id: string,
+    name: string,
+    options?: {
+      id: string,
+      name: string,
+      subtitle?: string | null,
+      color?: string | null,
+      image_large?: {
+        url: string,
+        width?: number,
+        height?: number
+      } | null
+    }[]
+  }[],
+  images: {
+    id: string,
+    image_large: {
+      url: string,
+      width?: number,
+      height?: number
+    }
+  }[],
+  price: number,
+  price_is_variable: boolean,
+  price_min?: number | null,
+  price_max?: number | null,
+  categories?: {
+    id: string,
+    name: string,
+    sets: (categories | occasions)[],
+    subcategories: {
+      id: string,
+      name: string
+    }[]
+  }[],
+  restricted_states: string[],
+  attributes?: {
+    label: string,
+    content: string
+  }[],
+  status?: active | inactive,
+  updated_at?: string,
+  reserved_options?: {
+    custom_price_tier?: number | null
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="list_meta full type">
+
+```text
+{
+  total_count?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Workspaces
+
+### list
+
+`workspaces.list`
+
+List all workspaces accessible to the API key
+
+**Risk:** `read`
+
+```ts
+await corsair.goody.api.workspaces.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `list_meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  name: string
+}[]
+```
+</Accordion>
+
+<Accordion title="list_meta full type">
+
+```text
+{
+  total_count?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

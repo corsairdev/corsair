@@ -1,0 +1,289 @@
+---
+title: "Digits API: Source Transactions"
+sidebarTitle: "Source Transactions"
+description: "Digits API reference for Source Transactions: 3 `digits.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Digits API reference](/plugins/digits/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`sourceTransactions.delete`
+
+Delete transactions by external ID. Requires scope: `source:sync`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.digits.api.sourceTransactions.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sourceId` | `string` | No | The connection account that the transactions belong to |
+| `externalId` | `string[]` | No | The transactions to be deleted by external ID |
+| `entityId` | `string` | No | Entity's Digits-assigned ID, obtained from entity discovery. Required unless external_id is supplied or the token already identifies the entity. |
+| `entityExternalId` | `string` | No | Entity's caller-assigned ID in the authorizing organization's namespace. Alternative to id for organization-level tokens; not a source or transaction ID. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## sync
+
+`sourceTransactions.sync`
+
+Batch sync endpoint to create or update transactions. Idempotence and deduplication is handled via the external_id field on each transaction. Requires scope: `source:sync`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.digits.api.sourceTransactions.sync({
+	transactions: [{
+		externalId: { issuer: 'example', id: 'doc_8f2k1x9q' },
+		sourceId: { issuer: 'example', id: 'doc_8f2k1x9q' },
+		date: 'example',
+		entries: [{
+			amount: { amount: 1, code: 'example' },
+			type: 'Unknown',
+			category: {},
+		}],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transactions` | `object[]` | Yes | Transactions allows a batch (limit 100) to be upserted for a source. Upserted transactions will create or update existing transactions based on the external_id. Transactions added to this source's data will be merged into the Ledger with other sources. |
+| `entity` | `object` | No | Entity whose connection scopes the request. Optional unless using an organization-level token. |
+
+<AccordionGroup>
+<Accordion title="transactions full type">
+
+```text
+{
+  externalId: {
+    issuer: string,
+    id: string
+  },
+  sourceId: {
+    issuer: string,
+    id: string
+  },
+  displayId?: {
+    issuer: string,
+    id: string
+  },
+  referenceNumber?: {
+    issuer: string,
+    id: string
+  },
+  date: string,
+  created?: string,
+  pending?: boolean,
+  memo?: string,
+  counterparty?: {
+    externalId?: {
+      issuer: string,
+      id: string
+    },
+    isSource?: boolean
+  },
+  entries: {
+    externalId?: {
+      issuer: string,
+      id: string
+    },
+    amount: {
+      amount: number,
+      code: string
+    },
+    type: Unknown | Credit | Debit,
+    description?: string,
+    category: {
+      label?: string,
+      ledgerId?: {
+        issuer: string,
+        id: string
+      }
+    },
+    counterparty?: {
+      externalId?: {
+        issuer: string,
+        id: string
+      },
+      isSource?: boolean
+    },
+    department?: {
+      externalId?: {
+        issuer: string,
+        id: string
+      },
+      ledgerId?: {
+        issuer: string,
+        id: string
+      }
+    },
+    productDetails?: {
+      product: {
+        externalId?: {
+          issuer: string,
+          id: string
+        },
+        ledgerId?: {
+          issuer: string,
+          id: string
+        }
+      },
+      quantity: string,
+      unitPrice: {
+        amount: number,
+        code: string
+      }
+    },
+    billRef?: {
+      externalId: {
+        issuer: string,
+        id: string
+      }
+    },
+    invoiceRef?: {
+      externalId: {
+        issuer: string,
+        id: string
+      }
+    }
+  }[],
+  bill?: {
+    externalId: {
+      issuer: string,
+      id: string
+    },
+    invoiceNumber?: string,
+    billDate: string,
+    dueDate: string
+  },
+  billRef?: {
+    externalId: {
+      issuer: string,
+      id: string
+    }
+  },
+  invoice?: {
+    externalId: {
+      issuer: string,
+      id: string
+    },
+    invoiceNumber?: string,
+    invoiceDate: string,
+    dueDate: string
+  },
+  invoiceRef?: {
+    externalId: {
+      issuer: string,
+      id: string
+    }
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="entity full type">
+
+```text
+{
+  id?: string,
+  externalId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A message indicating the result of the sync operation |
+| `upserted` | `object[] \| null` | No | One result per distinct external ID that was upserted, in no guaranteed order |
+
+<AccordionGroup>
+<Accordion title="upserted full type">
+
+```text
+{
+  digitsId?: string | null,
+  externalId?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## void
+
+`sourceTransactions.void`
+
+Void selected transactions linked to a bill or invoice, without cascading. Requires scope: `source:sync`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.digits.api.sourceTransactions.void({
+	voids: [{ externalId: 'example', voidDate: '2026-06-20T00:00:00Z' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `voids` | `object[]` | Yes | — |
+| `entity` | `object` | No | Entity whose connection scopes the request. Optional unless using an organization-level token. |
+
+<AccordionGroup>
+<Accordion title="voids full type">
+
+```text
+{
+  externalId: string,
+  voidDate: string
+}[]
+```
+</Accordion>
+
+<Accordion title="entity full type">
+
+```text
+{
+  id?: string,
+  externalId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `externalIds` | `string[] \| null` | No | — |
+
+
+
+---

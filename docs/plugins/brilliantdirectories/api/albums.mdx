@@ -1,0 +1,514 @@
+---
+title: "Brilliant Directories API: Albums"
+sidebarTitle: "Albums"
+description: "Brilliant Directories API reference for Albums: 8 `brilliantdirectories.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Brilliant Directories API reference](/plugins/brilliantdirectories/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## count
+
+`albums.count`
+
+Count matching albums records using the same filters as the list operation.
+
+**Risk:** `read`
+
+```ts
+await corsair.brilliantdirectories.api.albums.count({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `property` | `string \| string[]` | No | Column or columns to filter. Pass an array for multiple clauses. |
+| `property_value` | `string \| string[]` | No | Value or values to compare. Supply an array for multiple clauses. |
+| `property_logic` | `string \| string[]` | No | Comparison operator or operators. |
+| `property_connector` | `AND \| OR \| and \| or` | No | — |
+| `since_days` | `number` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null,
+  message?: {
+  }[] | {
+  } | string | number | null,
+  total?: number | null,
+  current_page?: number | null,
+  total_pages?: number | null,
+  next_page?: string | null,
+  prev_page?: string | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## create
+
+`albums.create`
+
+The data_type parameter is required. The value can be obtained from the Post Types endpoint ( data_categories/get ).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.brilliantdirectories.api.albums.create({
+	user_id: 42,
+	data_id: 5,
+	data_type: 4,
+	group_name: 'Kitchen Remodel Portfolio',
+	group_desc: 'Photos from recent kitchen renovation projects',
+	group_status: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `number` | Yes | ID of the member who owns this album required on create |
+| `data_id` | `number` | Yes | Post type (data category) ID required on create |
+| `group_name` | `string` | No | Album name/title |
+| `group_desc` | `string` | No | Album description or content |
+| `group_location` | `string` | No | Location associated with this album |
+| `group_date` | `string` | No | Album date/timestamp |
+| `group_order` | `number` | No | Display order on profile |
+| `group_status` | `number` | No | 0 =Hidden, 1 =Published |
+| `group_filename` | `string` | No | URL-friendly album slug |
+| `group_type` | `string` | No | Album type or category |
+| `group_category` | `string` | No | Category classification |
+| `sticky_post` | `number` | No | 1 if album is pinned to the top |
+| `post_tags` | `string` | No | Comma-separated tags |
+| `post_location` | `string` | No | Post location text |
+| `lat` | `string` | No | Latitude coordinate |
+| `lon` | `string` | No | Longitude coordinate |
+| `property_status` | `string` | No | Property status (for real estate post types) |
+| `property_type` | `string` | No | Property type (for real estate post types) |
+| `property_price` | `number` | No | The amount checkout charges for a one-time digital product, and the property price for real estate post types. Kept in step with post_promo ; see Price Fields |
+| `property_beds` | `string` | No | Number of bedrooms |
+| `property_baths` | `string` | No | Number of bathrooms |
+| `property_sqr_foot` | `number` | No | Square footage |
+| `revision_timestamp` | `string` | No | Last modified timestamp (auto-updated) |
+| `revision_count` | `number` | No | Number of times this album has been edited |
+| `date_updated` | `string` | No | Date album was last updated |
+| `structure_id` | `number` | No | Structure template ID for this album type |
+| `facebook_id` | `string` | No | Facebook album ID (for imported Facebook albums) |
+| `additional_fields` | `string` | No | Custom field data stored as serialized or JSON content |
+| `data_type` | `number` | Yes | Data type classification ID required on create |
+| `sticky_post_expiration_date` | `string` | No | Date when sticky post status expires |
+| `country_sn` | `string` | No | Country short name/code (e.g. US ) |
+| `state_sn` | `string` | No | State/province short name/code (e.g. CA ) |
+| `post_availability` | `string` | No | Availability status of the post |
+| `post_promo` | `string` | No | The price shown for the post (EG a digital product's price). Sending post_promo also sets property_price to the same value; see Price Fields |
+| `logged_user` | `number` | No | ID of the user who last saved this post |
+| `digital_product_payment_type` | `string` | No | Payment type for digital product posts (EG one-time, recurring) |
+| `digital_product_monthly_enable` | `number` | No | Whether monthly billing is enabled for digital product posts |
+| `digital_product_quarterly_enable` | `number` | No | Whether quarterly billing is enabled for digital product posts |
+| `digital_product_semi_annually_enable` | `number` | No | Whether semi-annual billing is enabled for digital product posts |
+| `digital_product_annually_enable` | `number` | No | Whether annual billing is enabled for digital product posts |
+| `digital_product_biennially_enable` | `number` | No | Whether biennial billing is enabled for digital product posts |
+| `digital_product_triennially_enable` | `number` | No | Whether triennial billing is enabled for digital product posts |
+| `digital_product_one_time_donation_enable` | `number` | No | Whether one-time donation is enabled for digital product posts |
+| `digital_product_monthly_price` | `number` | No | Monthly price for digital product posts |
+| `add_credits` | `number` | No | Whether purchasing this post adds credits to the buyer |
+| `add_credits_amount` | `number` | No | Number of credits to add upon purchase |
+| `thank_you_page` | `string` | No | URL or page slug to redirect to after purchase |
+| `email_template_name` | `string` | No | Email template sent to the buyer after purchase |
+| `admin_email_template_name` | `string` | No | Email template sent to the admin after purchase |
+| `pid` | `string` | No | External product or payment ID |
+| `auto_image_import` | `number` | No | Whether to auto-import images for this post |
+| `post_image` | `string` | No | Featured image filename for this post. On the child users_portfolio rows, accepts a comma-separated list of filenames (one per gallery photo) |
+| `original_image_url` | `string` | No | Source URL of the imported image (EG the Unsplash/stock-photo URL). Persists after import so integrations can deduplicate against an already-imported source. On the child users_portfolio rows, accepts a parallel comma-separated list aligned with post_image ; missing entries fall back to post_image |
+| `venue_style_tags` | `string` | No | Style tags for venue-type posts |
+| `venue_capacity_max` | `number` | No | Maximum capacity for venue-type posts |
+| `venue_price_range` | `string` | No | Price range for venue-type posts |
+| `static_url` | `string` | No | Custom static URL override for this post |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null,
+  message?: {
+  }[] | {
+  } | string | number | null,
+  total?: number | null,
+  current_page?: number | null,
+  total_pages?: number | null,
+  next_page?: string | null,
+  prev_page?: string | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`albums.delete`
+
+Delete an Album Group using the directory’s users_portfolio_groups resource.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.brilliantdirectories.api.albums.delete({ group_id: 15 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `number` | Yes | Unique album group ID (primary key, read-only) |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null,
+  message?: {
+  }[] | {
+  } | string | number | null,
+  total?: number | null,
+  current_page?: number | null,
+  total_pages?: number | null,
+  next_page?: string | null,
+  prev_page?: string | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`albums.get`
+
+Retrieve an Album Group using the directory’s users_portfolio_groups resource.
+
+**Risk:** `read`
+
+```ts
+await corsair.brilliantdirectories.api.albums.get({ id: 15 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null,
+  message?: {
+  }[] | {
+  } | string | number | null,
+  total?: number | null,
+  current_page?: number | null,
+  total_pages?: number | null,
+  next_page?: string | null,
+  prev_page?: string | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`albums.list`
+
+List Album Groups using the directory’s users_portfolio_groups resource.
+
+**Risk:** `read`
+
+```ts
+await corsair.brilliantdirectories.api.albums.list({ property: 'user_id', property_value: '42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Records per page. Defaults to 25. |
+| `page` | `string` | No | The next_page or prev_page cursor returned by the API. |
+| `property` | `string \| string[]` | No | Column or columns to filter. Pass an array for multiple clauses. |
+| `property_value` | `string \| string[]` | No | Value or values to compare. Supply an array for multiple clauses. |
+| `property_logic` | `string \| string[]` | No | Comparison operator or operators. |
+| `property_connector` | `AND \| OR \| and \| or` | No | — |
+| `since_days` | `number` | No | — |
+| `order_column` | `string` | No | Comma-separated sort columns. |
+| `group_by` | `string` | No | Column or comma-separated columns to aggregate. |
+| `property_operator` | `AND \| OR \| and \| or \| = \| eq \| equals \| != \| <> \| ne \| neq \| not_equals \| > \| gt \| >= \| gte \| < \| lt \| <= \| lte \| like \| not like \| not_like \| in \| not in \| not_in \| is null \| is_null \| is not null \| is_not_null \| is set \| is_set \| is not set \| is_not_set \| between \| starts with \| starts_with \| not starts with \| not_starts_with \| ends with \| ends_with \| not ends with \| not_ends_with \| contains \| not contains \| not_contains \| since days \| since_days \| until days \| until_days \| since date \| since_date \| until date \| until_date \| between dates \| between_dates \| year eq \| year_eq \| not year eq \| not_year_eq \| month eq \| month_eq \| not month eq \| not_month_eq \| day eq \| day_eq \| not day eq \| not_day_eq \| length eq \| length_eq \| length lt \| length_lt \| length gt \| length_gt \| length between \| length_between \| (AND \| OR \| and \| or \| = \| eq \| equals \| != \| <> \| ne \| neq \| not_equals \| > \| gt \| >= \| gte \| < \| lt \| <= \| lte \| like \| not like \| not_like \| in \| not in \| not_in \| is null \| is_null \| is not null \| is_not_null \| is set \| is_set \| is not set \| is_not_set \| between \| starts with \| starts_with \| not starts with \| not_starts_with \| ends with \| ends_with \| not ends with \| not_ends_with \| contains \| not contains \| not_contains \| since days \| since_days \| until days \| until_days \| since date \| since_date \| until date \| until_date \| between dates \| between_dates \| year eq \| year_eq \| not year eq \| not_year_eq \| month eq \| month_eq \| not month eq \| not_month_eq \| day eq \| day_eq \| not day eq \| not_day_eq \| length eq \| length_eq \| length lt \| length_lt \| length gt \| length_gt \| length between \| length_between)[]` | No | AND or OR per filter clause. A legacy comparison operator is accepted when property_logic is omitted. |
+| `order_type` | `string` | No | Sort direction or comma-separated directions. |
+| `seed` | `number` | No | Random sort seed. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null,
+  message?: {
+  }[] | {
+  } | string | number | null,
+  total?: number | null,
+  current_page?: number | null,
+  total_pages?: number | null,
+  next_page?: string | null,
+  prev_page?: string | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listFields
+
+`albums.listFields`
+
+List writable fields and their metadata for the users_portfolio_groups resource.
+
+**Risk:** `read`
+
+```ts
+await corsair.brilliantdirectories.api.albums.listFields({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `form_name` | `string` | No | — |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+}[] | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## search
+
+`albums.search`
+
+Search Album Groups using the directory’s users_portfolio_groups resource.
+
+**Risk:** `read`
+
+```ts
+await corsair.brilliantdirectories.api.albums.search({ q: 'kitchen', data_id: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `string` | No | — |
+| `data_id` | `number` | No | Post type (data category) ID required on create |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null,
+  message?: {
+  }[] | {
+  } | string | number | null,
+  total?: number | null,
+  current_page?: number | null,
+  total_pages?: number | null,
+  next_page?: string | null,
+  prev_page?: string | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`albums.update`
+
+Update an Album Group using the directory’s users_portfolio_groups resource.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.brilliantdirectories.api.albums.update({ group_id: 15, group_name: 'Updated Album Name' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `number` | No | ID of the member who owns this album required on create |
+| `data_id` | `number` | No | Post type (data category) ID required on create |
+| `group_name` | `string` | No | Album name/title |
+| `group_desc` | `string` | No | Album description or content |
+| `group_location` | `string` | No | Location associated with this album |
+| `group_date` | `string` | No | Album date/timestamp |
+| `group_order` | `number` | No | Display order on profile |
+| `group_status` | `number` | No | 0 =Hidden, 1 =Published |
+| `group_filename` | `string` | No | URL-friendly album slug |
+| `group_type` | `string` | No | Album type or category |
+| `group_category` | `string` | No | Category classification |
+| `sticky_post` | `number` | No | 1 if album is pinned to the top |
+| `post_tags` | `string` | No | Comma-separated tags |
+| `post_location` | `string` | No | Post location text |
+| `lat` | `string` | No | Latitude coordinate |
+| `lon` | `string` | No | Longitude coordinate |
+| `property_status` | `string` | No | Property status (for real estate post types) |
+| `property_type` | `string` | No | Property type (for real estate post types) |
+| `property_price` | `number` | No | The amount checkout charges for a one-time digital product, and the property price for real estate post types. Kept in step with post_promo ; see Price Fields |
+| `property_beds` | `string` | No | Number of bedrooms |
+| `property_baths` | `string` | No | Number of bathrooms |
+| `property_sqr_foot` | `number` | No | Square footage |
+| `revision_timestamp` | `string` | No | Last modified timestamp (auto-updated) |
+| `revision_count` | `number` | No | Number of times this album has been edited |
+| `date_updated` | `string` | No | Date album was last updated |
+| `structure_id` | `number` | No | Structure template ID for this album type |
+| `facebook_id` | `string` | No | Facebook album ID (for imported Facebook albums) |
+| `additional_fields` | `string` | No | Custom field data stored as serialized or JSON content |
+| `data_type` | `number` | No | Data type classification ID required on create |
+| `sticky_post_expiration_date` | `string` | No | Date when sticky post status expires |
+| `country_sn` | `string` | No | Country short name/code (e.g. US ) |
+| `state_sn` | `string` | No | State/province short name/code (e.g. CA ) |
+| `post_availability` | `string` | No | Availability status of the post |
+| `post_promo` | `string` | No | The price shown for the post (EG a digital product's price). Sending post_promo also sets property_price to the same value; see Price Fields |
+| `logged_user` | `number` | No | ID of the user who last saved this post |
+| `digital_product_payment_type` | `string` | No | Payment type for digital product posts (EG one-time, recurring) |
+| `digital_product_monthly_enable` | `number` | No | Whether monthly billing is enabled for digital product posts |
+| `digital_product_quarterly_enable` | `number` | No | Whether quarterly billing is enabled for digital product posts |
+| `digital_product_semi_annually_enable` | `number` | No | Whether semi-annual billing is enabled for digital product posts |
+| `digital_product_annually_enable` | `number` | No | Whether annual billing is enabled for digital product posts |
+| `digital_product_biennially_enable` | `number` | No | Whether biennial billing is enabled for digital product posts |
+| `digital_product_triennially_enable` | `number` | No | Whether triennial billing is enabled for digital product posts |
+| `digital_product_one_time_donation_enable` | `number` | No | Whether one-time donation is enabled for digital product posts |
+| `digital_product_monthly_price` | `number` | No | Monthly price for digital product posts |
+| `add_credits` | `number` | No | Whether purchasing this post adds credits to the buyer |
+| `add_credits_amount` | `number` | No | Number of credits to add upon purchase |
+| `thank_you_page` | `string` | No | URL or page slug to redirect to after purchase |
+| `email_template_name` | `string` | No | Email template sent to the buyer after purchase |
+| `admin_email_template_name` | `string` | No | Email template sent to the admin after purchase |
+| `pid` | `string` | No | External product or payment ID |
+| `auto_image_import` | `number` | No | Whether to auto-import images for this post |
+| `post_image` | `string` | No | Featured image filename for this post. On the child users_portfolio rows, accepts a comma-separated list of filenames (one per gallery photo) |
+| `original_image_url` | `string` | No | Source URL of the imported image (EG the Unsplash/stock-photo URL). Persists after import so integrations can deduplicate against an already-imported source. On the child users_portfolio rows, accepts a parallel comma-separated list aligned with post_image ; missing entries fall back to post_image |
+| `venue_style_tags` | `string` | No | Style tags for venue-type posts |
+| `venue_capacity_max` | `number` | No | Maximum capacity for venue-type posts |
+| `venue_price_range` | `string` | No | Price range for venue-type posts |
+| `static_url` | `string` | No | Custom static URL override for this post |
+| `__clear_fields` | `string` | No | Comma-separated base fields to clear. |
+| `group_id` | `number` | Yes | Unique album group ID (primary key, read-only) |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null,
+  message?: {
+  }[] | {
+  } | string | number | null,
+  total?: number | null,
+  current_page?: number | null,
+  total_pages?: number | null,
+  next_page?: string | null,
+  prev_page?: string | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

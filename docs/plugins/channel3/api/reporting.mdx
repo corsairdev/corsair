@@ -1,0 +1,241 @@
+---
+title: "Channel3 API: Reporting"
+sidebarTitle: "Reporting"
+description: "Channel3 API reference for Reporting: 4 `channel3.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Channel3 API reference](/plugins/channel3/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getUsage
+
+`reporting.getUsage`
+
+Daily API request counts per endpoint for your account over a datetime window. Defaults to the last 30 days ending now. Maximum window is 90 days. Counts are near real-time and bucketed by calendar day in the requested timezone, matching the usage graph in the dashboard.
+
+**Risk:** `read`
+
+```ts
+await corsair.channel3.api.reporting.getUsage({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_date` | `string \| null` | No | Inclusive start of the window (ISO 8601 datetime with optional offset, e.g. 2026-08-01T00:00:00-04:00). Offset-aware values are converted to UTC; naive values are treated as UTC. |
+| `end_date` | `string \| null` | No | Inclusive end of the window (ISO 8601 datetime with optional offset, e.g. 2026-08-01T23:59:59-04:00). Offset-aware values are converted to UTC; naive values are treated as UTC. |
+| `timezone` | `string` | No | IANA timezone used to bucket requests into calendar days (e.g. America/New_York). Defaults to UTC. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `endpoints` | `string[] \| null` | No | Distinct endpoint names present in the range, sorted. |
+| `days` | `object[] \| null` | No | One entry per day with at least one request, oldest first. |
+| `total_requests` | `number \| null` | No | All API requests in the date range. |
+| `start_date` | `string \| null` | No | Inclusive start of the resolved query window. |
+| `end_date` | `string \| null` | No | Inclusive end of the resolved query window. |
+| `timezone` | `string \| null` | No | IANA timezone used to bucket days. |
+
+<AccordionGroup>
+<Accordion title="days full type">
+
+```text
+{
+  date?: string | null,
+  total_requests?: number | null,
+  counts?: Record<string, number> | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listClicks
+
+`reporting.listClicks`
+
+List clicks for your account over a datetime window. Defaults to the last 30 days ending now. Maximum window is 90 days. Pass an offset-aware ISO datetime to express local time (e.g. last 6 hours). Returns a summary plus a paginated list of click events (most recent first).
+
+**Risk:** `read`
+
+```ts
+await corsair.channel3.api.reporting.listClicks({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_date` | `string \| null` | No | Inclusive start of the window (ISO 8601 datetime with optional offset, e.g. 2026-08-01T00:00:00-04:00). Offset-aware values are converted to UTC; naive values are treated as UTC. |
+| `end_date` | `string \| null` | No | Inclusive end of the window (ISO 8601 datetime with optional offset, e.g. 2026-08-01T23:59:59-04:00). Offset-aware values are converted to UTC; naive values are treated as UTC. |
+| `page` | `number` | No | Page number (1-indexed). |
+| `limit` | `number` | No | Items per page (max 100). |
+| `user_id` | `string \| null` | No | Filter results to clicks or transactions for this user. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `summary` | `object \| null` | No | Aggregate click stats for the requested date range. |
+| `items` | `object[] \| null` | No | — |
+| `page` | `number \| null` | No | Current page (1-indexed). |
+| `limit` | `number \| null` | No | Page size. |
+| `total_count` | `number \| null` | No | Total matching clicks in the date range. |
+| `has_more` | `boolean \| null` | No | Whether more pages are available. |
+| `start_date` | `string \| null` | No | Inclusive start of the resolved query window. |
+| `end_date` | `string \| null` | No | Inclusive end of the resolved query window. |
+
+<AccordionGroup>
+<Accordion title="summary full type">
+
+```text
+{
+  total_clicks?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null,
+  timestamp?: string | null,
+  user_id?: string | null | null,
+  product?: {
+    id?: string | null,
+    title?: string | null | null,
+    image_url?: string | null | null
+  } | null | null,
+  city?: string | null | null,
+  country?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTransactions
+
+`reporting.listTransactions`
+
+List transactions for your account over a datetime window. Defaults to the last 30 days ending now. Maximum window is 90 days. Pass an offset-aware ISO datetime to express local time (e.g. last 6 hours). Returns a summary of net commission (after take rate) and GMV plus a paginated list of transactions (most recent first). Network-approved commissions appear as pending.
+
+**Risk:** `read`
+
+```ts
+await corsair.channel3.api.reporting.listTransactions({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_date` | `string \| null` | No | Inclusive start of the window (ISO 8601 datetime with optional offset, e.g. 2026-08-01T00:00:00-04:00). Offset-aware values are converted to UTC; naive values are treated as UTC. |
+| `end_date` | `string \| null` | No | Inclusive end of the window (ISO 8601 datetime with optional offset, e.g. 2026-08-01T23:59:59-04:00). Offset-aware values are converted to UTC; naive values are treated as UTC. |
+| `page` | `number` | No | Page number (1-indexed). |
+| `limit` | `number` | No | Items per page (max 100). |
+| `user_id` | `string \| null` | No | Filter results to clicks or transactions for this user. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `summary` | `object \| null` | No | Aggregate transaction stats for the requested date range. |
+| `items` | `object[] \| null` | No | — |
+| `page` | `number \| null` | No | Current page (1-indexed). |
+| `limit` | `number \| null` | No | Page size. |
+| `total_count` | `number \| null` | No | Total matching transactions in the date range. |
+| `has_more` | `boolean \| null` | No | Whether more pages are available. |
+| `start_date` | `string \| null` | No | Inclusive start of the resolved query window. Always returned with a UTC offset (Z); request values with other offsets are converted. |
+| `end_date` | `string \| null` | No | Inclusive end of the resolved query window. Always returned with a UTC offset (Z); request values with other offsets are converted. |
+
+<AccordionGroup>
+<Accordion title="summary full type">
+
+```text
+{
+  total_count?: number | null,
+  total_commission?: number | null,
+  pending_commission?: number | null,
+  paid_commission?: number | null,
+  total_gmv?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null,
+  order_amount?: number | null,
+  commission_amount?: number | null,
+  status?: string | null,
+  purchased_at?: string | null,
+  user_id?: string | null | null,
+  product?: {
+    id?: string | null,
+    title?: string | null | null,
+    image_url?: string | null | null
+  } | null | null,
+  brand_name?: string | null | null,
+  city?: string | null | null,
+  country?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## submitFeedback
+
+`reporting.submitFeedback`
+
+Report a problem or share feedback about the API or its data.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.channel3.api.reporting.submitFeedback({ category: 'error_response', description: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `category` | `error_response \| performance \| incorrect_behavior \| data_issue \| documentation \| other` | Yes | — |
+| `description` | `string` | Yes | What happened, including any inputs, status codes, or product IDs that help us reproduce it. Leave out API keys and other secrets. |
+| `endpoint` | `string \| null` | No | The API endpoint this feedback is about, e.g. `/v1/lookup`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `feedback_id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+
+
+
+---

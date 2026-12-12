@@ -1,0 +1,397 @@
+---
+title: "Hail API: Webhooks"
+sidebarTitle: "Webhooks"
+description: "Hail API reference for Webhooks: 8 `hail.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Hail API reference](/plugins/hail/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`webhooks.delete`
+
+Permanently remove a webhook subscription. Irreversible — no further events are delivered to it, and its delivery history is deleted with it.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.hail.api.webhooks.delete({ sub_id: '31559560-5f99-404d-86c3-e66399e5d83f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sub_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## get
+
+`webhooks.get`
+
+Fetch one webhook subscription by id. The signing secret is omitted.
+
+**Risk:** `read`
+
+```ts
+await corsair.hail.api.webhooks.get({ sub_id: '31559560-5f99-404d-86c3-e66399e5d83f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sub_id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  has_authorization?: boolean | null,
+  organization_id?: string | null,
+  target_url?: string | null,
+  event_types?: string[] | null,
+  status?: string | null,
+  consecutive_failures?: number | null,
+  last_success_at?: string | null | null,
+  last_failure_at?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  secret?: string | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`webhooks.list`
+
+List webhook subscriptions for the caller's organization. Cursor-paginated, newest first. The signing secret is never included — only POST /v1/webhooks and POST /v1/webhooks/&#123;sub_id&#125;/rotate-secret return it.
+
+**Risk:** `read`
+
+```ts
+await corsair.hail.api.webhooks.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string \| null` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  items?: {
+    id?: string | null,
+    has_authorization?: boolean | null,
+    organization_id?: string | null,
+    target_url?: string | null,
+    event_types?: string[] | null,
+    status?: string | null,
+    consecutive_failures?: number | null,
+    last_success_at?: string | null | null,
+    last_failure_at?: string | null | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    secret?: string | null | null
+  }[] | null,
+  next_cursor?: string | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listDeliveries
+
+`webhooks.listDeliveries`
+
+List delivery attempts for one webhook subscription, newest first. Cursor-paginated. Each entry shows the attempt count, response status, and response body Hail recorded — use POST /v1/webhooks/&#123;sub_id&#125;/ deliveries/&#123;delivery_id&#125;/redeliver to retry a failed one.
+
+**Risk:** `read`
+
+```ts
+await corsair.hail.api.webhooks.listDeliveries({ sub_id: '31559560-5f99-404d-86c3-e66399e5d83f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sub_id` | `string` | Yes | — |
+| `cursor` | `string \| null` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  items?: {
+    id?: string | null,
+    subscription_id?: string | null | null,
+    email_domain_id?: string | null | null,
+    event_type?: string | null,
+    event_id?: string | null,
+    attempt?: number | null,
+    status?: string | null,
+    response_status?: number | null | null,
+    response_body?: string | null | null,
+    next_attempt_at?: string | null,
+    succeeded_at?: string | null | null,
+    created_at?: string | null
+  }[] | null,
+  next_cursor?: string | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listEventTypes
+
+`webhooks.listEventTypes`
+
+List event names, labels, and channels accepted by subscriptions. This public catalog contains no organization data. It uses the same registry as create and patch validation.
+
+**Risk:** `read`
+
+```ts
+await corsair.hail.api.webhooks.listEventTypes({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  items?: {
+    type?: string | null,
+    label?: string | null,
+    channel?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## redeliver
+
+`webhooks.redeliver`
+
+Retry one webhook delivery attempt. Resets it to pending with a fresh attempt counter — the delivery worker picks it up and re-sends the same event payload to target_url shortly after. Useful after fixing an endpoint that was returning errors.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hail.api.webhooks.redeliver({ sub_id: '31559560-5f99-404d-86c3-e66399e5d83f', delivery_id: '31559560-5f99-404d-86c3-e66399e5d83f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sub_id` | `string` | Yes | — |
+| `delivery_id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  subscription_id?: string | null | null,
+  email_domain_id?: string | null | null,
+  event_type?: string | null,
+  event_id?: string | null,
+  attempt?: number | null,
+  status?: string | null,
+  response_status?: number | null | null,
+  response_body?: string | null | null,
+  next_attempt_at?: string | null,
+  succeeded_at?: string | null | null,
+  created_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## test
+
+`webhooks.test`
+
+Send a signed test delivery to the configured receiver. The receiver may act on the test payload.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hail.api.webhooks.test({ target_url: 'https://example.com/hooks/hail' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `target_url` | `string` | Yes | HTTPS URL to send the test event to. |
+| `subscription_id` | `string \| null` | No | Saved subscription to test. Its secret signs the test. Without it the test is not signed, because a new subscription has no secret yet. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  ok?: boolean | null,
+  status_code?: number | null | null,
+  duration_ms?: number | null,
+  response_body?: string | null | null,
+  error?: string | null | null,
+  signed?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`webhooks.update`
+
+Change a saved webhook delivery destination, event filters or enabled state. Changing the destination changes where Hail sends future events.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hail.api.webhooks.update({
+	sub_id: '31559560-5f99-404d-86c3-e66399e5d83f',
+	event_types: ['call.summarized'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sub_id` | `string` | Yes | — |
+| `target_url` | `string \| null` | No | New delivery URL. Omit to leave unchanged. |
+| `event_types` | `(email.received \| email.delivered \| email.delivery_delayed \| email.bounced \| email.complained \| email.opened \| email.clicked \| email.received.suppressed \| email.send_failed \| sms.received \| sms.delivered \| sms.undelivered \| sms.failed \| call.received \| call.answered \| call.completed \| call.failed \| call.busy \| call.no_answer \| call.transferred \| call.forwarded \| call.summarized)[] \| null` | No | New set of subscribed event types. Omit to leave unchanged. |
+| `status` | `active \| disabled \| null` | No | Set to 'disabled' to pause deliveries, or 'active' to resume. Omit to leave unchanged. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  has_authorization?: boolean | null,
+  organization_id?: string | null,
+  target_url?: string | null,
+  event_types?: string[] | null,
+  status?: string | null,
+  consecutive_failures?: number | null,
+  last_success_at?: string | null | null,
+  last_failure_at?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  secret?: string | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

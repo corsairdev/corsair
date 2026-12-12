@@ -1,0 +1,1057 @@
+---
+title: "Sage Accounting API: Journals"
+sidebarTitle: "Journals"
+description: "Sage Accounting API reference for Journals: 5 `sageaccounting.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Sage Accounting API reference](/plugins/sageaccounting/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`journals.create`
+
+Creates a Journal in Sage Accounting. Available for Accounting Plus: CA, GB, IE; Accounting Standard: GB, IE; Accounting Start: CA, GB, IE.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageaccounting.api.journals.create({
+	journal: {
+		date: 'example',
+		reference: 'example',
+		journal_lines: [{ ledger_account_id: 'example', debit: 1, credit: 1 }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `journal` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="journal full type">
+
+```text
+{
+  date: string,
+  reference: string,
+  description?: string,
+  total?: number,
+  journal_code?: {
+    name?: string,
+    code?: string,
+    journal_code_type_id?: string,
+    control_name?: string,
+    reserved?: boolean
+  },
+  journal_lines: {
+    ledger_account_id: string,
+    debit: number,
+    credit: number,
+    details?: string,
+    analysis_type_categories?: string[],
+    include_on_tax_return?: boolean
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The unique identifier for the item |
+| `displayed_as` | `string \| null` | No | The name of the resource |
+| `$path` | `string \| null` | No | The API path for the resource |
+| `created_at` | `string \| null` | No | The datetime when the item was created |
+| `updated_at` | `string \| null` | No | The datetime when the item was last updated |
+| `transaction` | `object \| null` | No | ### Endpoint Availability * Accounting Plus: 🇨🇦, 🇬🇧, 🇮🇪 * Accounting Standard: 🇬🇧, 🇮🇪 * Accounting Start: 🇨🇦, 🇬🇧, 🇮🇪 |
+| `transaction_type` | `object \| null` | No | ### Endpoint Availability * Accounting Plus: 🇨🇦, 🇬🇧, 🇮🇪 * Accounting Standard: 🇬🇧, 🇮🇪 * Accounting Start: 🇨🇦, 🇬🇧, 🇮🇪 |
+| `deleted_at` | `string \| null` | No | The datetime when the item was deleted |
+| `date` | `string \| null` | No | The date of the journal |
+| `reference` | `string \| null` | No | A reference for the journal |
+| `description` | `string \| null` | No | A description of the journal |
+| `total` | `number \| null` | No | The total for the journal |
+| `journal_code` | `object \| null` | No | ### Endpoint Availability * Accounting Plus: 🇫🇷 * Accounting Standard: 🇫🇷 * Accounting Start: 🇫🇷 ### Access Control Restrictions Requires the authenticated user to have any mentioned role in one of the listed areas: * Area: `Settings`: Full Access |
+| `journal_lines` | `object[] \| null` | No | The journal lines |
+| `migrated` | `boolean \| null` | No | Indicates if the journal was migrated from another system. |
+
+<AccordionGroup>
+<Accordion title="transaction full type">
+
+```text
+{
+  id?: string | null,
+  displayed_as?: string | null,
+  $path?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="transaction_type full type">
+
+```text
+{
+  id?: string | null,
+  displayed_as?: string | null,
+  $path?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="journal_code full type">
+
+```text
+{
+  id?: string | null,
+  displayed_as?: string | null,
+  $path?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  name?: string | null,
+  code?: string | null,
+  journal_code_type?: {
+    id?: string | null,
+    displayed_as?: string | null,
+    $path?: string | null
+  } | null,
+  control_name?: string | null,
+  reserved?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="journal_lines full type">
+
+```text
+{
+  id?: string | null,
+  ledger_account?: {
+    id?: string | null,
+    displayed_as?: string | null,
+    $path?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    ledger_account_group?: {
+      id?: string | null,
+      displayed_as?: string | null
+    } | null,
+    name?: string | null,
+    display_name?: string | null,
+    visible_scopes?: string[] | null,
+    included_in_chart?: boolean | null,
+    nominal_code?: number | null,
+    ledger_account_type?: {
+      id?: string | null,
+      displayed_as?: string | null,
+      $path?: string | null
+    } | null,
+    ledger_account_classification?: {
+      id?: string | null,
+      displayed_as?: string | null,
+      $path?: string | null
+    } | null,
+    tax_rate?: {
+      id?: string | null,
+      displayed_as?: string | null,
+      $path?: string | null
+    } | null,
+    fixed_tax_rate?: boolean | null,
+    visible_in_banking?: boolean | null,
+    visible_in_expenses?: boolean | null,
+    visible_in_journals?: boolean | null,
+    visible_in_other_payments?: boolean | null,
+    visible_in_other_receipts?: boolean | null,
+    visible_in_reporting?: boolean | null,
+    visible_in_sales?: boolean | null,
+    balance_details?: {
+      balance?: number | null,
+      credit_or_debit?: string | null,
+      credits?: number | null,
+      debits?: number | null,
+      from_date?: string | null,
+      to_date?: string | null
+    } | null,
+    is_control_account?: boolean | null,
+    control_name?: string | null,
+    display_formatted?: string | null,
+    tax_recoverable?: boolean | null,
+    recoverable_percentage?: number | null,
+    non_recoverable_ledger_account?: {
+      id?: string | null,
+      displayed_as?: string | null,
+      $path?: string | null,
+      created_at?: string | null,
+      updated_at?: string | null,
+      ledger_account_group?: {
+        id?: string | null,
+        displayed_as?: string | null
+      } | null,
+      name?: string | null,
+      display_name?: string | null,
+      visible_scopes?: string[] | null,
+      included_in_chart?: boolean | null,
+      nominal_code?: number | null,
+      ledger_account_type?: {
+        id?: string | null,
+        displayed_as?: string | null,
+        $path?: string | null
+      } | null,
+      ledger_account_classification?: {
+        id?: string | null,
+        displayed_as?: string | null,
+        $path?: string | null
+      } | null,
+      tax_rate?: {
+        id?: string | null,
+        displayed_as?: string | null,
+        $path?: string | null
+      } | null,
+      fixed_tax_rate?: boolean | null,
+      visible_in_banking?: boolean | null,
+      visible_in_expenses?: boolean | null,
+      visible_in_journals?: boolean | null,
+      visible_in_other_payments?: boolean | null,
+      visible_in_other_receipts?: boolean | null,
+      visible_in_reporting?: boolean | null,
+      visible_in_sales?: boolean | null,
+      balance_details?: {
+        balance?: number | null,
+        credit_or_debit?: string | null,
+        credits?: number | null,
+        debits?: number | null,
+        from_date?: string | null,
+        to_date?: string | null
+      } | null,
+      is_control_account?: boolean | null,
+      control_name?: string | null,
+      display_formatted?: string | null,
+      tax_recoverable?: boolean | null,
+      recoverable_percentage?: number | null,
+      non_recoverable_ledger_account?: (recursive) | null,
+      cis_materials?: boolean | null,
+      tax_instalment?: boolean | null,
+      cis_labour?: boolean | null,
+      gifi_code?: number | null
+    } | null,
+    cis_materials?: boolean | null,
+    tax_instalment?: boolean | null,
+    cis_labour?: boolean | null,
+    gifi_code?: number | null
+  } | null,
+  details?: string | null,
+  debit?: number | null,
+  credit?: number | null,
+  analysis_type_categories?: {
+    id?: string | null,
+    displayed_as?: string | null,
+    $path?: string | null,
+    analysis_type?: {
+      id?: string | null,
+      displayed_as?: string | null,
+      $path?: string | null,
+      created_at?: string | null,
+      updated_at?: string | null,
+      active_areas?: any[] | null,
+      analysis_type_level?: any[] | null,
+      analysis_type_categories?: {
+        id?: string | null,
+        displayed_as?: string | null,
+        $path?: string | null,
+        created_at?: string | null,
+        updated_at?: string | null,
+        code?: string | null,
+        name?: string | null,
+        combined_id?: string | null,
+        analysis_type?: {
+          id?: string | null,
+          displayed_as?: string | null,
+          $path?: string | null
+        } | null
+      }[] | null,
+      name?: string | null
+    } | null
+  }[] | null,
+  include_on_tax_return?: boolean | null,
+  tax_reconciled?: boolean | null,
+  cleared?: boolean | null,
+  bank_reconciled?: boolean | null,
+  journal_line_foreign_currency?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`journals.delete`
+
+Deletes a Journal in Sage Accounting. Available for Accounting Plus: CA, GB, IE; Accounting Standard: GB, IE; Accounting Start: CA, GB, IE.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageaccounting.api.journals.delete({ key: 'bb8a5c50b8304c08b7c368b4686496c6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | The Journal Key. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | SageAccounting accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`journals.get`
+
+Returns a Journal in Sage Accounting. Available for Accounting Plus: CA, GB, IE; Accounting Standard: GB, IE; Accounting Start: CA, GB, IE.
+
+**Risk:** `read`
+
+```ts
+await corsair.sageaccounting.api.journals.get({ key: 'bb8a5c50b8304c08b7c368b4686496c6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | The Journal Key. |
+| `nested_attributes` | `string` | No | Specify the attributes that you want to expose for nested entities of the Journal (expose all nested attributes with 'all'). These are in addition to the base attributes (name, path) |
+| `show_analysis_types` | `boolean` | No | Use this to show the line item analysis types |
+| `attributes` | `string` | No | Specify the attributes that you want to expose for the Journal (expose all attributes with 'all'). These are in addition to the base attributes (name, path) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The unique identifier for the item |
+| `displayed_as` | `string \| null` | No | The name of the resource |
+| `$path` | `string \| null` | No | The API path for the resource |
+| `created_at` | `string \| null` | No | The datetime when the item was created |
+| `updated_at` | `string \| null` | No | The datetime when the item was last updated |
+| `transaction` | `object \| null` | No | ### Endpoint Availability * Accounting Plus: 🇨🇦, 🇬🇧, 🇮🇪 * Accounting Standard: 🇬🇧, 🇮🇪 * Accounting Start: 🇨🇦, 🇬🇧, 🇮🇪 |
+| `transaction_type` | `object \| null` | No | ### Endpoint Availability * Accounting Plus: 🇨🇦, 🇬🇧, 🇮🇪 * Accounting Standard: 🇬🇧, 🇮🇪 * Accounting Start: 🇨🇦, 🇬🇧, 🇮🇪 |
+| `deleted_at` | `string \| null` | No | The datetime when the item was deleted |
+| `date` | `string \| null` | No | The date of the journal |
+| `reference` | `string \| null` | No | A reference for the journal |
+| `description` | `string \| null` | No | A description of the journal |
+| `total` | `number \| null` | No | The total for the journal |
+| `journal_code` | `object \| null` | No | ### Endpoint Availability * Accounting Plus: 🇫🇷 * Accounting Standard: 🇫🇷 * Accounting Start: 🇫🇷 ### Access Control Restrictions Requires the authenticated user to have any mentioned role in one of the listed areas: * Area: `Settings`: Full Access |
+| `journal_lines` | `object[] \| null` | No | The journal lines |
+| `migrated` | `boolean \| null` | No | Indicates if the journal was migrated from another system. |
+
+<AccordionGroup>
+<Accordion title="transaction full type">
+
+```text
+{
+  id?: string | null,
+  displayed_as?: string | null,
+  $path?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="transaction_type full type">
+
+```text
+{
+  id?: string | null,
+  displayed_as?: string | null,
+  $path?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="journal_code full type">
+
+```text
+{
+  id?: string | null,
+  displayed_as?: string | null,
+  $path?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  name?: string | null,
+  code?: string | null,
+  journal_code_type?: {
+    id?: string | null,
+    displayed_as?: string | null,
+    $path?: string | null
+  } | null,
+  control_name?: string | null,
+  reserved?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="journal_lines full type">
+
+```text
+{
+  id?: string | null,
+  ledger_account?: {
+    id?: string | null,
+    displayed_as?: string | null,
+    $path?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    ledger_account_group?: {
+      id?: string | null,
+      displayed_as?: string | null
+    } | null,
+    name?: string | null,
+    display_name?: string | null,
+    visible_scopes?: string[] | null,
+    included_in_chart?: boolean | null,
+    nominal_code?: number | null,
+    ledger_account_type?: {
+      id?: string | null,
+      displayed_as?: string | null,
+      $path?: string | null
+    } | null,
+    ledger_account_classification?: {
+      id?: string | null,
+      displayed_as?: string | null,
+      $path?: string | null
+    } | null,
+    tax_rate?: {
+      id?: string | null,
+      displayed_as?: string | null,
+      $path?: string | null
+    } | null,
+    fixed_tax_rate?: boolean | null,
+    visible_in_banking?: boolean | null,
+    visible_in_expenses?: boolean | null,
+    visible_in_journals?: boolean | null,
+    visible_in_other_payments?: boolean | null,
+    visible_in_other_receipts?: boolean | null,
+    visible_in_reporting?: boolean | null,
+    visible_in_sales?: boolean | null,
+    balance_details?: {
+      balance?: number | null,
+      credit_or_debit?: string | null,
+      credits?: number | null,
+      debits?: number | null,
+      from_date?: string | null,
+      to_date?: string | null
+    } | null,
+    is_control_account?: boolean | null,
+    control_name?: string | null,
+    display_formatted?: string | null,
+    tax_recoverable?: boolean | null,
+    recoverable_percentage?: number | null,
+    non_recoverable_ledger_account?: {
+      id?: string | null,
+      displayed_as?: string | null,
+      $path?: string | null,
+      created_at?: string | null,
+      updated_at?: string | null,
+      ledger_account_group?: {
+        id?: string | null,
+        displayed_as?: string | null
+      } | null,
+      name?: string | null,
+      display_name?: string | null,
+      visible_scopes?: string[] | null,
+      included_in_chart?: boolean | null,
+      nominal_code?: number | null,
+      ledger_account_type?: {
+        id?: string | null,
+        displayed_as?: string | null,
+        $path?: string | null
+      } | null,
+      ledger_account_classification?: {
+        id?: string | null,
+        displayed_as?: string | null,
+        $path?: string | null
+      } | null,
+      tax_rate?: {
+        id?: string | null,
+        displayed_as?: string | null,
+        $path?: string | null
+      } | null,
+      fixed_tax_rate?: boolean | null,
+      visible_in_banking?: boolean | null,
+      visible_in_expenses?: boolean | null,
+      visible_in_journals?: boolean | null,
+      visible_in_other_payments?: boolean | null,
+      visible_in_other_receipts?: boolean | null,
+      visible_in_reporting?: boolean | null,
+      visible_in_sales?: boolean | null,
+      balance_details?: {
+        balance?: number | null,
+        credit_or_debit?: string | null,
+        credits?: number | null,
+        debits?: number | null,
+        from_date?: string | null,
+        to_date?: string | null
+      } | null,
+      is_control_account?: boolean | null,
+      control_name?: string | null,
+      display_formatted?: string | null,
+      tax_recoverable?: boolean | null,
+      recoverable_percentage?: number | null,
+      non_recoverable_ledger_account?: (recursive) | null,
+      cis_materials?: boolean | null,
+      tax_instalment?: boolean | null,
+      cis_labour?: boolean | null,
+      gifi_code?: number | null
+    } | null,
+    cis_materials?: boolean | null,
+    tax_instalment?: boolean | null,
+    cis_labour?: boolean | null,
+    gifi_code?: number | null
+  } | null,
+  details?: string | null,
+  debit?: number | null,
+  credit?: number | null,
+  analysis_type_categories?: {
+    id?: string | null,
+    displayed_as?: string | null,
+    $path?: string | null,
+    analysis_type?: {
+      id?: string | null,
+      displayed_as?: string | null,
+      $path?: string | null,
+      created_at?: string | null,
+      updated_at?: string | null,
+      active_areas?: any[] | null,
+      analysis_type_level?: any[] | null,
+      analysis_type_categories?: {
+        id?: string | null,
+        displayed_as?: string | null,
+        $path?: string | null,
+        created_at?: string | null,
+        updated_at?: string | null,
+        code?: string | null,
+        name?: string | null,
+        combined_id?: string | null,
+        analysis_type?: {
+          id?: string | null,
+          displayed_as?: string | null,
+          $path?: string | null
+        } | null
+      }[] | null,
+      name?: string | null
+    } | null
+  }[] | null,
+  include_on_tax_return?: boolean | null,
+  tax_reconciled?: boolean | null,
+  cleared?: boolean | null,
+  bank_reconciled?: boolean | null,
+  journal_line_foreign_currency?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`journals.list`
+
+Returns all Journals in Sage Accounting. Available for Accounting Plus: CA, GB, IE; Accounting Standard: GB, IE; Accounting Start: CA, GB, IE.
+
+**Risk:** `read`
+
+```ts
+await corsair.sageaccounting.api.journals.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `updated_or_created_since` | `string` | No | Use this to limit the response to Journals changed since a given date (format: YYYY-MM-DDT(+\|-)hh:mm) or date-time (format: YYYY-MM-DDThh:mm:ss(+\|-)hh:mm). Inclusive of the passed timestamp. |
+| `deleted_since` | `string` | No | Use this to limit the response to Journals deleted since a given date (format: YYYY-MM-DDT(+\|-)hh:mm) or date-time (format: YYYY-MM-DDThh:mm:ss(+\|-)hh:mm). Not inclusive of the passed timestamp. |
+| `items_per_page` | `number` | No | Returns the given number of Journals per request. |
+| `page` | `number` | No | Go to specific page of Journals |
+| `attributes` | `string` | No | Specify the attributes that you want to expose for the Journals (expose all attributes with 'all'). These are in addition to the base attributes (name, path) |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  displayed_as?: string | null,
+  $path?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  transaction?: {
+    id?: string | null,
+    displayed_as?: string | null,
+    $path?: string | null
+  } | null,
+  transaction_type?: {
+    id?: string | null,
+    displayed_as?: string | null,
+    $path?: string | null
+  } | null,
+  deleted_at?: string | null,
+  date?: string | null,
+  reference?: string | null,
+  description?: string | null,
+  total?: number | null,
+  journal_code?: {
+    id?: string | null,
+    displayed_as?: string | null,
+    $path?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    name?: string | null,
+    code?: string | null,
+    journal_code_type?: {
+      id?: string | null,
+      displayed_as?: string | null,
+      $path?: string | null
+    } | null,
+    control_name?: string | null,
+    reserved?: boolean | null
+  } | null,
+  journal_lines?: {
+    id?: string | null,
+    ledger_account?: {
+      id?: string | null,
+      displayed_as?: string | null,
+      $path?: string | null,
+      created_at?: string | null,
+      updated_at?: string | null,
+      ledger_account_group?: {
+        id?: string | null,
+        displayed_as?: string | null
+      } | null,
+      name?: string | null,
+      display_name?: string | null,
+      visible_scopes?: string[] | null,
+      included_in_chart?: boolean | null,
+      nominal_code?: number | null,
+      ledger_account_type?: {
+        id?: string | null,
+        displayed_as?: string | null,
+        $path?: string | null
+      } | null,
+      ledger_account_classification?: {
+        id?: string | null,
+        displayed_as?: string | null,
+        $path?: string | null
+      } | null,
+      tax_rate?: {
+        id?: string | null,
+        displayed_as?: string | null,
+        $path?: string | null
+      } | null,
+      fixed_tax_rate?: boolean | null,
+      visible_in_banking?: boolean | null,
+      visible_in_expenses?: boolean | null,
+      visible_in_journals?: boolean | null,
+      visible_in_other_payments?: boolean | null,
+      visible_in_other_receipts?: boolean | null,
+      visible_in_reporting?: boolean | null,
+      visible_in_sales?: boolean | null,
+      balance_details?: {
+        balance?: number | null,
+        credit_or_debit?: string | null,
+        credits?: number | null,
+        debits?: number | null,
+        from_date?: string | null,
+        to_date?: string | null
+      } | null,
+      is_control_account?: boolean | null,
+      control_name?: string | null,
+      display_formatted?: string | null,
+      tax_recoverable?: boolean | null,
+      recoverable_percentage?: number | null,
+      non_recoverable_ledger_account?: {
+        id?: string | null,
+        displayed_as?: string | null,
+        $path?: string | null,
+        created_at?: string | null,
+        updated_at?: string | null,
+        ledger_account_group?: {
+          id?: string | null,
+          displayed_as?: string | null
+        } | null,
+        name?: string | null,
+        display_name?: string | null,
+        visible_scopes?: string[] | null,
+        included_in_chart?: boolean | null,
+        nominal_code?: number | null,
+        ledger_account_type?: {
+          id?: string | null,
+          displayed_as?: string | null,
+          $path?: string | null
+        } | null,
+        ledger_account_classification?: {
+          id?: string | null,
+          displayed_as?: string | null,
+          $path?: string | null
+        } | null,
+        tax_rate?: {
+          id?: string | null,
+          displayed_as?: string | null,
+          $path?: string | null
+        } | null,
+        fixed_tax_rate?: boolean | null,
+        visible_in_banking?: boolean | null,
+        visible_in_expenses?: boolean | null,
+        visible_in_journals?: boolean | null,
+        visible_in_other_payments?: boolean | null,
+        visible_in_other_receipts?: boolean | null,
+        visible_in_reporting?: boolean | null,
+        visible_in_sales?: boolean | null,
+        balance_details?: {
+          balance?: number | null,
+          credit_or_debit?: string | null,
+          credits?: number | null,
+          debits?: number | null,
+          from_date?: string | null,
+          to_date?: string | null
+        } | null,
+        is_control_account?: boolean | null,
+        control_name?: string | null,
+        display_formatted?: string | null,
+        tax_recoverable?: boolean | null,
+        recoverable_percentage?: number | null,
+        non_recoverable_ledger_account?: (recursive) | null,
+        cis_materials?: boolean | null,
+        tax_instalment?: boolean | null,
+        cis_labour?: boolean | null,
+        gifi_code?: number | null
+      } | null,
+      cis_materials?: boolean | null,
+      tax_instalment?: boolean | null,
+      cis_labour?: boolean | null,
+      gifi_code?: number | null
+    } | null,
+    details?: string | null,
+    debit?: number | null,
+    credit?: number | null,
+    analysis_type_categories?: {
+      id?: string | null,
+      displayed_as?: string | null,
+      $path?: string | null,
+      analysis_type?: {
+        id?: string | null,
+        displayed_as?: string | null,
+        $path?: string | null,
+        created_at?: string | null,
+        updated_at?: string | null,
+        active_areas?: any[] | null,
+        analysis_type_level?: any[] | null,
+        analysis_type_categories?: {
+          id?: string | null,
+          displayed_as?: string | null,
+          $path?: string | null,
+          created_at?: string | null,
+          updated_at?: string | null,
+          code?: string | null,
+          name?: string | null,
+          combined_id?: string | null,
+          analysis_type?: {
+            id?: string | null,
+            displayed_as?: string | null,
+            $path?: string | null
+          } | null
+        }[] | null,
+        name?: string | null
+      } | null
+    }[] | null,
+    include_on_tax_return?: boolean | null,
+    tax_reconciled?: boolean | null,
+    cleared?: boolean | null,
+    bank_reconciled?: boolean | null,
+    journal_line_foreign_currency?: string | null
+  }[] | null,
+  migrated?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## reissue
+
+`journals.reissue`
+
+Reissues an existing Journal by voiding the existing one and creating a new one in the connected Sage business.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageaccounting.api.journals.reissue({ key: 'bb8a5c50b8304c08b7c368b4686496c6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | The Journal GUID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The unique identifier for the item |
+| `displayed_as` | `string \| null` | No | The name of the resource |
+| `$path` | `string \| null` | No | The API path for the resource |
+| `created_at` | `string \| null` | No | The datetime when the item was created |
+| `updated_at` | `string \| null` | No | The datetime when the item was last updated |
+| `transaction` | `object \| null` | No | ### Endpoint Availability * Accounting Plus: 🇨🇦, 🇬🇧, 🇮🇪 * Accounting Standard: 🇬🇧, 🇮🇪 * Accounting Start: 🇨🇦, 🇬🇧, 🇮🇪 |
+| `transaction_type` | `object \| null` | No | ### Endpoint Availability * Accounting Plus: 🇨🇦, 🇬🇧, 🇮🇪 * Accounting Standard: 🇬🇧, 🇮🇪 * Accounting Start: 🇨🇦, 🇬🇧, 🇮🇪 |
+| `deleted_at` | `string \| null` | No | The datetime when the item was deleted |
+| `date` | `string \| null` | No | The date of the journal |
+| `reference` | `string \| null` | No | A reference for the journal |
+| `description` | `string \| null` | No | A description of the journal |
+| `total` | `number \| null` | No | The total for the journal |
+| `journal_code` | `object \| null` | No | ### Endpoint Availability * Accounting Plus: 🇫🇷 * Accounting Standard: 🇫🇷 * Accounting Start: 🇫🇷 ### Access Control Restrictions Requires the authenticated user to have any mentioned role in one of the listed areas: * Area: `Settings`: Full Access |
+| `journal_lines` | `object[] \| null` | No | The journal lines |
+| `migrated` | `boolean \| null` | No | Indicates if the journal was migrated from another system. |
+
+<AccordionGroup>
+<Accordion title="transaction full type">
+
+```text
+{
+  id?: string | null,
+  displayed_as?: string | null,
+  $path?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="transaction_type full type">
+
+```text
+{
+  id?: string | null,
+  displayed_as?: string | null,
+  $path?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="journal_code full type">
+
+```text
+{
+  id?: string | null,
+  displayed_as?: string | null,
+  $path?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  name?: string | null,
+  code?: string | null,
+  journal_code_type?: {
+    id?: string | null,
+    displayed_as?: string | null,
+    $path?: string | null
+  } | null,
+  control_name?: string | null,
+  reserved?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="journal_lines full type">
+
+```text
+{
+  id?: string | null,
+  ledger_account?: {
+    id?: string | null,
+    displayed_as?: string | null,
+    $path?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    ledger_account_group?: {
+      id?: string | null,
+      displayed_as?: string | null
+    } | null,
+    name?: string | null,
+    display_name?: string | null,
+    visible_scopes?: string[] | null,
+    included_in_chart?: boolean | null,
+    nominal_code?: number | null,
+    ledger_account_type?: {
+      id?: string | null,
+      displayed_as?: string | null,
+      $path?: string | null
+    } | null,
+    ledger_account_classification?: {
+      id?: string | null,
+      displayed_as?: string | null,
+      $path?: string | null
+    } | null,
+    tax_rate?: {
+      id?: string | null,
+      displayed_as?: string | null,
+      $path?: string | null
+    } | null,
+    fixed_tax_rate?: boolean | null,
+    visible_in_banking?: boolean | null,
+    visible_in_expenses?: boolean | null,
+    visible_in_journals?: boolean | null,
+    visible_in_other_payments?: boolean | null,
+    visible_in_other_receipts?: boolean | null,
+    visible_in_reporting?: boolean | null,
+    visible_in_sales?: boolean | null,
+    balance_details?: {
+      balance?: number | null,
+      credit_or_debit?: string | null,
+      credits?: number | null,
+      debits?: number | null,
+      from_date?: string | null,
+      to_date?: string | null
+    } | null,
+    is_control_account?: boolean | null,
+    control_name?: string | null,
+    display_formatted?: string | null,
+    tax_recoverable?: boolean | null,
+    recoverable_percentage?: number | null,
+    non_recoverable_ledger_account?: {
+      id?: string | null,
+      displayed_as?: string | null,
+      $path?: string | null,
+      created_at?: string | null,
+      updated_at?: string | null,
+      ledger_account_group?: {
+        id?: string | null,
+        displayed_as?: string | null
+      } | null,
+      name?: string | null,
+      display_name?: string | null,
+      visible_scopes?: string[] | null,
+      included_in_chart?: boolean | null,
+      nominal_code?: number | null,
+      ledger_account_type?: {
+        id?: string | null,
+        displayed_as?: string | null,
+        $path?: string | null
+      } | null,
+      ledger_account_classification?: {
+        id?: string | null,
+        displayed_as?: string | null,
+        $path?: string | null
+      } | null,
+      tax_rate?: {
+        id?: string | null,
+        displayed_as?: string | null,
+        $path?: string | null
+      } | null,
+      fixed_tax_rate?: boolean | null,
+      visible_in_banking?: boolean | null,
+      visible_in_expenses?: boolean | null,
+      visible_in_journals?: boolean | null,
+      visible_in_other_payments?: boolean | null,
+      visible_in_other_receipts?: boolean | null,
+      visible_in_reporting?: boolean | null,
+      visible_in_sales?: boolean | null,
+      balance_details?: {
+        balance?: number | null,
+        credit_or_debit?: string | null,
+        credits?: number | null,
+        debits?: number | null,
+        from_date?: string | null,
+        to_date?: string | null
+      } | null,
+      is_control_account?: boolean | null,
+      control_name?: string | null,
+      display_formatted?: string | null,
+      tax_recoverable?: boolean | null,
+      recoverable_percentage?: number | null,
+      non_recoverable_ledger_account?: (recursive) | null,
+      cis_materials?: boolean | null,
+      tax_instalment?: boolean | null,
+      cis_labour?: boolean | null,
+      gifi_code?: number | null
+    } | null,
+    cis_materials?: boolean | null,
+    tax_instalment?: boolean | null,
+    cis_labour?: boolean | null,
+    gifi_code?: number | null
+  } | null,
+  details?: string | null,
+  debit?: number | null,
+  credit?: number | null,
+  analysis_type_categories?: {
+    id?: string | null,
+    displayed_as?: string | null,
+    $path?: string | null,
+    analysis_type?: {
+      id?: string | null,
+      displayed_as?: string | null,
+      $path?: string | null,
+      created_at?: string | null,
+      updated_at?: string | null,
+      active_areas?: any[] | null,
+      analysis_type_level?: any[] | null,
+      analysis_type_categories?: {
+        id?: string | null,
+        displayed_as?: string | null,
+        $path?: string | null,
+        created_at?: string | null,
+        updated_at?: string | null,
+        code?: string | null,
+        name?: string | null,
+        combined_id?: string | null,
+        analysis_type?: {
+          id?: string | null,
+          displayed_as?: string | null,
+          $path?: string | null
+        } | null
+      }[] | null,
+      name?: string | null
+    } | null
+  }[] | null,
+  include_on_tax_return?: boolean | null,
+  tax_reconciled?: boolean | null,
+  cleared?: boolean | null,
+  bank_reconciled?: boolean | null,
+  journal_line_foreign_currency?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

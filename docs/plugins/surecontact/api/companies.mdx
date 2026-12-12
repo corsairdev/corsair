@@ -1,0 +1,746 @@
+---
+title: "SureContact API: Companies"
+sidebarTitle: "Companies"
+description: "SureContact API reference for Companies: 16 `surecontact.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [SureContact API reference](/plugins/surecontact/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## archive
+
+`companies.archive`
+
+Archive a company to hide it from the active list. Use companies.unarchive to restore it.
+
+**Risk:** `write`
+
+```ts
+await corsair.surecontact.api.companies.archive({ company_uuid: '550e8400-e29b-41d4-a716-446655440000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_uuid` | `string` | Yes | The UUID of the company. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## create
+
+`companies.create`
+
+Counts against the `companies` plan limit. Triggers the `FirstCompanyCreated` organization milestone on the first successful create per workspace. Company names are unique per workspace (case-insensitive, whitespace-trimmed). Soft-deleted companies free their name for reuse. Pass `contact_uuids` to link existing contacts in the same request. The `data` field always contains the company resource. When `contact_uuids` is provided, a top-level `contacts` key is also returned with `attached`, `skipped`, and `errors`. Per-contact attach failures do not roll back the created company.
+
+**Risk:** `write`
+
+```ts
+await corsair.surecontact.api.companies.create({
+	name: 'Acme Corporation',
+	contact_uuids: ['6ff8f7f6-1eb3-3525-be4a-3932c805afed'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The company name. Required, max 255 chars. Must not be greater than 255 characters. |
+| `parent_company_uuid` | `string \| null` | No | Optional parent company UUID for hierarchy. Must exist in the same workspace. Must be a valid UUID. The `uuid` of an existing record in the companies table. |
+| `website` | `string \| null` | No | Company website URL. The domain is extracted automatically. Must not be greater than 2048 characters. |
+| `logo_url` | `string \| null` | No | Logo image URL. Setting this flips logo_source to "manual" and locks the favicon fetcher from overwriting it. Must not be greater than 2048 characters. |
+| `phone` | `string \| null` | No | Primary phone number. Must not be greater than 50 characters. |
+| `address` | `object \| null` | No | Postal address. Allowed keys: street, city, state, country, postal_code. |
+| `industry` | `string \| null` | No | Industry string (free text). Must not be greater than 255 characters. |
+| `employee_range` | `1-10 \| 11-50 \| 51-200 \| 201-500 \| 501-1000 \| 1001-5000 \| 5001-10000 \| 10001+ \| null` | No | Employee headcount bucket (1-10, 11-50, 51-200, 201-500, 501-1000, 1001-5000, 5001-10000, 10001+). |
+| `annual_revenue_range` | `under_1m \| 1m_10m \| 10m_50m \| 50m_100m \| 100m_500m \| 500m_1b \| 1b_plus \| null` | No | Annual revenue bucket (under_1m, 1m_10m, 10m_50m, 50m_100m, 100m_500m, 500m_1b, 1b_plus). |
+| `year_founded` | `number \| null` | No | Founding year (1700 to current year). Must be at least 1700. Must not be greater than 2026. |
+| `linkedin_url` | `string \| null` | No | LinkedIn company page URL. Must not be greater than 2048 characters. |
+| `twitter_handle` | `string \| null` | No | Twitter / X handle (without the leading @). Must not be greater than 255 characters. |
+| `facebook_url` | `string \| null` | No | Facebook page URL. Must not be greater than 2048 characters. |
+| `about` | `string \| null` | No | Short blurb shown in the company header. Max 5,000 chars. Must not be greater than 5000 characters. |
+| `description` | `string \| null` | No | Long-form description / overview. Max 10,000 chars. Must not be greater than 10000 characters. |
+| `lifecycle_stage` | `subscriber \| lead \| marketing_qualified_lead \| sales_qualified_lead \| opportunity \| customer \| evangelist \| other \| null` | No | Lifecycle stage (subscriber, lead, marketing_qualified_lead, sales_qualified_lead, opportunity, customer, evangelist, other). |
+| `type` | `prospect \| customer \| partner \| reseller \| vendor \| other \| null` | No | Company type (prospect, customer, partner, reseller, vendor, other). |
+| `lead_status` | `new \| open \| in_progress \| open_deal \| unqualified \| attempted_to_contact \| connected \| bad_timing \| null` | No | Lead status (new, open, in_progress, open_deal, unqualified, attempted_to_contact, connected, bad_timing). |
+| `source` | `manual \| import \| api \| mcp \| auto_domain_match \| form \| migration \| null` | No | How the record originated (manual, import, api, mcp, auto_domain_match, form, migration). |
+| `source_id` | `string \| null` | No | External identifier from the originating system (used by integrations / migrations). Must not be greater than 255 characters. |
+| `metadata` | `object \| null` | No | Free-form metadata object (jsonb). |
+| `custom_fields` | `(string \| null)[]` | No | — |
+| `contact_uuids` | `string[]` | No | Must be a valid UUID. The `uuid` of an existing record in the contacts table. |
+
+<AccordionGroup>
+<Accordion title="address full type">
+
+```text
+{
+  street?: string | null,
+  city?: string | null,
+  state?: string | null,
+  country?: string | null,
+  postal_code?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createNote
+
+`companies.createNote`
+
+Create note for the selected company in the workspace.
+
+**Risk:** `write`
+
+```ts
+await corsair.surecontact.api.companies.createNote({ company_uuid: '550e8400-e29b-41d4-a716-446655440000', content: 'Met with the procurement team to discuss next-year renewal terms.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_uuid` | `string` | Yes | The UUID of the company. |
+| `title` | `string \| null` | No | Optional title for the note. Max 255 characters. Must not be greater than 255 characters. |
+| `content` | `string` | Yes | The note content. Max 10,000 characters. Must be at least 1 character. Must not be greater than 10000 characters. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`companies.delete`
+
+Deletes the company; pivot links to contacts are preserved and the contact's `company` string column is not affected. This operation removes the selected record or association.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.surecontact.api.companies.delete({ company_uuid: '550e8400-e29b-41d4-a716-446655440000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_uuid` | `string` | Yes | The UUID of the company. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`companies.get`
+
+Returns a single company by UUID with createdBy, parentCompany, and customValues eager-loaded.
+
+**Risk:** `read`
+
+```ts
+await corsair.surecontact.api.companies.get({ company_uuid: '550e8400-e29b-41d4-a716-446655440000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_uuid` | `string` | Yes | The UUID of the company. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## linkContact
+
+`companies.linkContact`
+
+If `is_primary` is omitted, the link is auto-marked primary when this is the contact's first company link.
+
+**Risk:** `write`
+
+```ts
+await corsair.surecontact.api.companies.linkContact({ company_uuid: '550e8400-e29b-41d4-a716-446655440000', contact_uuid: '550e8400-e29b-41d4-a716-446655440000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_uuid` | `string` | Yes | The UUID of the company. |
+| `contact_uuid` | `string` | Yes | UUID of the contact to link. Must belong to the same workspace. Must be a valid UUID. The `uuid` of an existing record in the contacts table. |
+| `role` | `string \| null` | No | Optional role label for the contact at this company (e.g. "Procurement Lead"). Must not be greater than 255 characters. |
+| `is_primary` | `boolean \| null` | No | When true, marks this company as the contact's primary link. If omitted, auto-marked primary when this is the contact's first company link. |
+| `linked_via` | `manual \| auto_domain_match \| import \| api \| form \| migration \| automation \| null` | No | How the link was created (manual, auto_domain_match, import, api, form, migration). Defaults to manual. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## linkContacts
+
+`companies.linkContacts`
+
+`is_primary` is only honored when exactly one contact_uuid is provided — for multi-attach it is ignored and the existing auto-promote rule applies (a contact's first company link becomes primary by default). Per-contact failures are collected and reported in the response, so a single bad UUID does not block the rest of the batch.
+
+**Risk:** `write`
+
+```ts
+await corsair.surecontact.api.companies.linkContacts({
+	company_uuid: '550e8400-e29b-41d4-a716-446655440000',
+	contact_uuids: ['6ff8f7f6-1eb3-3525-be4a-3932c805afed'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_uuid` | `string` | Yes | The UUID of the company. |
+| `contact_uuids` | `string[]` | Yes | Must be a valid UUID. The `uuid` of an existing record in the contacts table. |
+| `role` | `string \| null` | No | Optional role label applied to every linked contact (e.g. "Procurement Lead"). Must not be greater than 255 characters. |
+| `is_primary` | `boolean \| null` | No | Only honored when exactly one contact_uuid is provided. Ignored for multi-attach to avoid promoting multiple contacts to the same primary slot. |
+| `linked_via` | `manual \| auto_domain_match \| import \| api \| form \| migration \| automation \| null` | No | How the link was created (manual, auto_domain_match, import, api, form, migration). Defaults to manual. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`companies.list`
+
+Returns a paginated, filterable, sortable list of companies in the current workspace. Requires the workspace plan to have the `companies` feature.
+
+**Risk:** `read`
+
+```ts
+await corsair.surecontact.api.companies.list({ sort_by: 'created_at', per_page: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search` | `string \| null` | No | Free-text search across name, domain, and website. Must not be greater than 255 characters. |
+| `created_by_uuid` | `string \| null` | No | Filter to companies created by a specific user UUID. Must be a valid UUID. |
+| `lifecycle_stage` | `subscriber \| lead \| marketing_qualified_lead \| sales_qualified_lead \| opportunity \| customer \| evangelist \| other \| null` | No | Filter by lifecycle stage (subscriber, lead, marketing_qualified_lead, sales_qualified_lead, opportunity, customer, evangelist, other). |
+| `type` | `prospect \| customer \| partner \| reseller \| vendor \| other \| null` | No | Filter by company type (prospect, customer, partner, reseller, vendor, other). |
+| `lead_status` | `new \| open \| in_progress \| open_deal \| unqualified \| attempted_to_contact \| connected \| bad_timing \| null` | No | Filter by lead status (new, open, in_progress, open_deal, unqualified, attempted_to_contact, connected, bad_timing). |
+| `employee_range` | `1-10 \| 11-50 \| 51-200 \| 201-500 \| 501-1000 \| 1001-5000 \| 5001-10000 \| 10001+ \| null` | No | Filter by employee range bucket (1-10, 11-50, 51-200, 201-500, 501-1000, 1001-5000, 5001-10000, 10001+). |
+| `annual_revenue_range` | `under_1m \| 1m_10m \| 10m_50m \| 50m_100m \| 100m_500m \| 500m_1b \| 1b_plus \| null` | No | Filter by annual revenue bucket (under_1m, 1m_10m, 10m_50m, 50m_100m, 100m_500m, 500m_1b, 1b_plus). |
+| `industry` | `string \| null` | No | Filter by industry string (exact match). Must not be greater than 255 characters. |
+| `domain` | `string \| null` | No | Filter by exact domain (case-insensitive). Must not be greater than 255 characters. |
+| `year_founded` | `number \| null` | No | Filter by exact year founded. Must be at least 1700. Must not be greater than 2026. |
+| `year_founded_min` | `number \| null` | No | Filter to companies founded on or after this year. Must be at least 1700. Must not be greater than 2026. |
+| `year_founded_max` | `number \| null` | No | Filter to companies founded on or before this year. Must be at least 1700. Must not be greater than 2026. |
+| `has_contacts` | `0 \| 1 \| true \| false \| "" \| null` | No | When true, return only companies with at least one linked contact. |
+| `archived` | `0 \| 1 \| true \| false \| "" \| null` | No | When true, return only archived companies; false (default) returns only active companies. |
+| `contact_uuid` | `string \| null` | No | When set, each returned company includes an `is_linked_to_contact` boolean indicating whether it is already linked to this contact (used by the Link Company flyout to mark already-linked rows). Must be a valid UUID. |
+| `exact_company_name` | `string \| null` | No | Exact case-insensitive match on company name. Names are unique per workspace, so this returns at most one company. Use to resolve a company UUID by name for follow-up update calls. Must not be greater than 255 characters. |
+| `sort_by` | `created_at \| name \| contacts_count \| last_activity_at \| lifecycle_stage \| null` | No | Sort column: created_at, name, contacts_count, last_activity_at, lifecycle_stage. |
+| `sort_dir` | `asc \| desc \| null` | No | Sort direction: asc or desc. |
+| `per_page` | `number \| null` | No | Items per page (1-100, default 20). Must be at least 1. Must not be greater than 100. |
+| `page` | `number` | No | Page number. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listContacts
+
+`companies.listContacts`
+
+Returns a paginated list of contacts the company is linked to, ordered with the primary contact first then by linked_at desc. Each entry includes the pivot data (is_primary, role, linked_via, linked_at) needed to render the company's Linked Contacts tab. Requires the workspace plan to have the `companies` feature.
+
+**Risk:** `read`
+
+```ts
+await corsair.surecontact.api.companies.listContacts({ company_uuid: '550e8400-e29b-41d4-a716-446655440000', page: 1, per_page: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_uuid` | `string` | Yes | The UUID of the company. |
+| `page` | `number` | No | The page number. |
+| `per_page` | `number` | No | Items per page (1-100, default 20). |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listDeals
+
+`companies.listDeals`
+
+List deals linked to the specified company.
+
+**Risk:** `read`
+
+```ts
+await corsair.surecontact.api.companies.listDeals({ company_uuid: '34733a74-88c9-4d74-b2a5-8897497cdc01' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_uuid` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listNotes
+
+`companies.listNotes`
+
+Get paginated notes for a specific company in reverse chronological order.
+
+**Risk:** `read`
+
+```ts
+await corsair.surecontact.api.companies.listNotes({ company_uuid: '550e8400-e29b-41d4-a716-446655440000', page: 1, per_page: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_uuid` | `string` | Yes | The UUID of the company. |
+| `page` | `number` | No | The page number. |
+| `per_page` | `number` | No | Items per page (1-100, default 20). |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listTasks
+
+`companies.listTasks`
+
+List tasks linked to the specified company.
+
+**Risk:** `read`
+
+```ts
+await corsair.surecontact.api.companies.listTasks({ company_uuid: '34733a74-88c9-4d74-b2a5-8897497cdc01' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_uuid` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## setPrimaryContact
+
+`companies.setPrimaryContact`
+
+Marks this company as the contact's primary link and clears the flag from any other company links the contact has.
+
+**Risk:** `write`
+
+```ts
+await corsair.surecontact.api.companies.setPrimaryContact({ company_uuid: '550e8400-e29b-41d4-a716-446655440000', contact_uuid: '770e8400-e29b-41d4-a716-446655440000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_uuid` | `string` | Yes | The UUID of the company. |
+| `contact_uuid` | `string` | Yes | The UUID of the contact. Must already be linked to this company. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## unarchive
+
+`companies.unarchive`
+
+Restore an archived company to the active list.
+
+**Risk:** `write`
+
+```ts
+await corsair.surecontact.api.companies.unarchive({ company_uuid: '550e8400-e29b-41d4-a716-446655440000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_uuid` | `string` | Yes | The UUID of the company. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## unlinkContact
+
+`companies.unlinkContact`
+
+If the contact's primary link is removed, one of the remaining links is promoted to primary automatically.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.surecontact.api.companies.unlinkContact({ company_uuid: '550e8400-e29b-41d4-a716-446655440000', contact_uuid: '770e8400-e29b-41d4-a716-446655440000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_uuid` | `string` | Yes | The UUID of the company. |
+| `contact_uuid` | `string` | Yes | The UUID of the contact to unlink. Must belong to the same workspace. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`companies.update`
+
+Setting `logo_url` to a non-empty value flips `logo_source` to `manual` and locks the favicon fetcher from overwriting it. To return to auto-managed, hit POST /companies/&#123;uuid&#125;/logo/reset — sending `logo_url: null` via this endpoint leaves `logo_source` unchanged. Renaming to a name already taken by another non-soft-deleted company in the same workspace returns 422. Compare names case-insensitively after trimming whitespace.
+
+**Risk:** `write`
+
+```ts
+await corsair.surecontact.api.companies.update({ company_uuid: '550e8400-e29b-41d4-a716-446655440000', name: 'Acme Corporation', parent_company_uuid: '550e8400-e29b-41d4-a716-446655440000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_uuid` | `string` | Yes | The UUID of the company. |
+| `name` | `string` | No | The company name. Max 255 chars. Must not be greater than 255 characters. |
+| `parent_company_uuid` | `string \| null` | No | Parent company UUID for hierarchy. Must exist in the same workspace. Pass null to clear. Must be a valid UUID. The `uuid` of an existing record in the companies table. |
+| `website` | `string \| null` | No | Company website URL. The domain is extracted automatically on change. Must not be greater than 2048 characters. |
+| `logo_url` | `string \| null` | No | Logo image URL. Setting a non-empty value flips logo_source to "manual". Sending null does NOT reset logo_source — use POST /companies/&#123;uuid&#125;/logo/reset instead. Must not be greater than 2048 characters. |
+| `phone` | `string \| null` | No | Primary phone number. Must not be greater than 50 characters. |
+| `address` | `object \| null` | No | Postal address. Allowed keys: street, city, state, country, postal_code. |
+| `industry` | `string \| null` | No | Industry string (free text). Must not be greater than 255 characters. |
+| `employee_range` | `1-10 \| 11-50 \| 51-200 \| 201-500 \| 501-1000 \| 1001-5000 \| 5001-10000 \| 10001+ \| null` | No | Employee headcount bucket (1-10, 11-50, 51-200, 201-500, 501-1000, 1001-5000, 5001-10000, 10001+). |
+| `annual_revenue_range` | `under_1m \| 1m_10m \| 10m_50m \| 50m_100m \| 100m_500m \| 500m_1b \| 1b_plus \| null` | No | Annual revenue bucket (under_1m, 1m_10m, 10m_50m, 50m_100m, 100m_500m, 500m_1b, 1b_plus). |
+| `year_founded` | `number \| null` | No | Founding year (1700 to current year). Must be at least 1700. Must not be greater than 2026. |
+| `linkedin_url` | `string \| null` | No | LinkedIn company page URL. Must not be greater than 2048 characters. |
+| `twitter_handle` | `string \| null` | No | Twitter / X handle (without the leading @). Must not be greater than 255 characters. |
+| `facebook_url` | `string \| null` | No | Facebook page URL. Must not be greater than 2048 characters. |
+| `about` | `string \| null` | No | Short blurb shown in the company header. Max 5,000 chars. Must not be greater than 5000 characters. |
+| `description` | `string \| null` | No | Long-form description / overview. Max 10,000 chars. Must not be greater than 10000 characters. |
+| `lifecycle_stage` | `subscriber \| lead \| marketing_qualified_lead \| sales_qualified_lead \| opportunity \| customer \| evangelist \| other \| null` | No | Lifecycle stage (subscriber, lead, marketing_qualified_lead, sales_qualified_lead, opportunity, customer, evangelist, other). |
+| `type` | `prospect \| customer \| partner \| reseller \| vendor \| other \| null` | No | Company type (prospect, customer, partner, reseller, vendor, other). |
+| `lead_status` | `new \| open \| in_progress \| open_deal \| unqualified \| attempted_to_contact \| connected \| bad_timing \| null` | No | Lead status (new, open, in_progress, open_deal, unqualified, attempted_to_contact, connected, bad_timing). |
+| `metadata` | `object \| null` | No | Free-form metadata object (jsonb). |
+| `custom_fields` | `(string \| null)[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="address full type">
+
+```text
+{
+  street?: string | null,
+  city?: string | null,
+  state?: string | null,
+  country?: string | null,
+  postal_code?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
