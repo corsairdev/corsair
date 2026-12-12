@@ -200,8 +200,14 @@ function paginationFrom(headers: Headers) {
 	}
 	let nextPage: number | undefined;
 	const link = headers.get('Link')?.match(/<([^>]+)>;\s*rel="?next"?/i)?.[1];
-	const nextUrl = link ? URL.parse(link, 'https://api.gem.com') : null;
-	const next = nextUrl?.searchParams.get('page');
+	let next: string | null = null;
+	if (link) {
+		try {
+			next = new URL(link, 'https://api.gem.com').searchParams.get('page');
+		} catch {
+			// A malformed optional Link header does not invalidate the response page.
+		}
+	}
 	if (next && /^\d+$/.test(next)) nextPage = Number(next);
 	const metadata = paginationSchema.safeParse(decoded);
 	return {

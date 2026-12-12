@@ -81,13 +81,14 @@ export function baseUrlOf(ctx: GemCallContext, stored?: string): string {
 			? ctx.options.baseUrl?.trim()
 			: undefined);
 	if (!configured) return GEM_API_BASE;
-	const url = URL.parse(configured);
-	const loopback =
-		url && ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname);
-	if (
-		!url ||
-		(url.protocol !== 'https:' && !(url.protocol === 'http:' && loopback))
-	) {
+	let url: URL;
+	try {
+		url = new URL(configured);
+	} catch {
+		throw new Error('Gem baseUrl must be a valid HTTP or HTTPS URL');
+	}
+	const loopback = ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname);
+	if (url.protocol !== 'https:' && !(url.protocol === 'http:' && loopback)) {
 		throw new Error(
 			'Gem baseUrl must be an https URL (plain http only for localhost)',
 		);
