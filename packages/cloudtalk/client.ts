@@ -106,7 +106,9 @@ export async function requestCloudtalk(
 				bodyUnavailable: true,
 			};
 		}
-		throw new Error('CloudTalk response body could not be read.');
+		if (response.ok)
+			throw new Error('CloudTalk response body could not be read.');
+		raw = '';
 	}
 	let data: unknown;
 	if (raw.trim()) {
