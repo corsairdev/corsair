@@ -9642,7 +9642,8 @@ export const meta = {
 		description: 'Get a conversation.',
 	},
 	'conversations.markAConversationRead': {
-		riskLevel: 'write',
+		// CloudTalk documents that a conversation can't be marked unread again.
+		riskLevel: 'destructive',
 		description: 'Mark a conversation read.',
 	},
 	'conversations.listAConversationsMessages': {
