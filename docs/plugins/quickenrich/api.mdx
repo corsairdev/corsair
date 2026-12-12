@@ -1,0 +1,1488 @@
+---
+title: "QuickEnrich API reference"
+sidebarTitle: "API"
+description: "API reference for the QuickEnrich plugin in Corsair: every `quickenrich.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Companies
+
+### search
+
+`companies.search`
+
+Filter-based company search. At least one filter is required. `company_url` supports include only (exclude is rejected). Constrained dimensions (`country_code`, `region_code`, `number_of_employees`, `revenue`, `services`, `industry`) must use exact lookup values. `region_code` is the abbreviation from GET /api/lookups/region-codes, not the full state name. Charges 1 credit per company returned on the page (unless the account has an unlimited Contact Finder subscription). Offset `page` pagination is limited to the first 10,000 results. To continue, pass `meta.next_cursor` as `cursor` (page is ignored when cursor is set). Free plans are limited to the first 5 pages and cannot use `cursor`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.quickenrich.api.companies.search({ company_url: 'example.com', per_page: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Offset page. Limited to the first 10,000 results. Ignored when `cursor` is set. |
+| `per_page` | `number` | No | — |
+| `cursor` | `string` | No | Opaque cursor from `meta.next_cursor`. Use to fetch past the first 10,000 rows. Echo unchanged. |
+| `include_full_text` | `boolean` | No | When true, include full home_page_text on each company. |
+| `company_name` | `object` | No | — |
+| `company_url` | `string \| object` | No | The public guide accepts a single company domain or URL. The API specification also lists an include-only filter. |
+| `city` | `object` | No | — |
+| `country_code` | `object` | No | — |
+| `region_code` | `object` | No | — |
+| `number_of_employees` | `object` | No | — |
+| `revenue` | `object` | No | — |
+| `industry` | `object` | No | — |
+| `services` | `object` | No | — |
+| `home_page_text` | `object` | No | — |
+| `bio_li` | `object` | No | — |
+| `technology` | `object` | No | — |
+| `press` | `object` | No | — |
+| `hiring_for` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="company_name full type">
+
+```text
+{
+  include?: string[],
+  exclude?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="company_url full type">
+
+```text
+string | {
+  include?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="city full type">
+
+```text
+{
+  include?: string[],
+  exclude?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="country_code full type">
+
+```text
+{
+  include?: string[],
+  exclude?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="region_code full type">
+
+```text
+{
+  include?: string[],
+  exclude?: string[]
+}& any
+```
+</Accordion>
+
+<Accordion title="number_of_employees full type">
+
+```text
+{
+  include?: string[],
+  exclude?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="revenue full type">
+
+```text
+{
+  include?: string[],
+  exclude?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="industry full type">
+
+```text
+{
+  include?: string[],
+  exclude?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="services full type">
+
+```text
+{
+  include?: string[],
+  exclude?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="home_page_text full type">
+
+```text
+{
+  include?: string[],
+  exclude?: string[]
+}& any
+```
+</Accordion>
+
+<Accordion title="bio_li full type">
+
+```text
+{
+  include?: string[],
+  exclude?: string[]
+}& any
+```
+</Accordion>
+
+<Accordion title="technology full type">
+
+```text
+{
+  include?: string[],
+  exclude?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="press full type">
+
+```text
+{
+  include?: string[],
+  exclude?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="hiring_for full type">
+
+```text
+{
+  include?: string[],
+  exclude?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `code` | `number \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+any & {
+  company_name?: string | null | null,
+  url?: string | null | null,
+  email_domain?: string | null | null,
+  final_email_domain?: string | null | null,
+  home_page_email?: string | null | null,
+  phone?: string | null | null,
+  linkedin_url?: string | null | null,
+  city?: string | null | null,
+  region_code?: string | null | null,
+  country_code?: string | null | null,
+  industry?: string | null | null,
+  employee_count?: string | null | null,
+  revenue?: string | null | null,
+  services?: string[] | null,
+  service_count?: number | null,
+  home_page_text_snippet?: string | null | null,
+  bio_li_snippet?: string | null | null,
+  home_page_text?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  page?: number | null,
+  per_page?: number | null,
+  total?: number | null,
+  last_page?: number | null,
+  credits_used?: number | null,
+  remaining_credits?: number | null,
+  next_cursor?: string | null | null,
+  has_more?: boolean | null,
+  max_pages?: number | null,
+  reason?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Contacts
+
+### reveal
+
+`contacts.reveal`
+
+Unlock email/phone for a contact from a prior search. Provide one of: `document_id`, `emp_id`, `employee_linkedin`, or (`first_name` + `last_name` + `company_url`). Consumes credits when reveal succeeds.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.quickenrich.api.contacts.reveal({ document_id: '123456' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `document_id` | `string` | No | — |
+| `emp_id` | `number` | No | — |
+| `employee_linkedin` | `string` | No | — |
+| `first_name` | `string` | No | — |
+| `last_name` | `string` | No | — |
+| `company_url` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `code` | `number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+any & {
+  emp_id?: number | null | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  title?: string | null,
+  employee_linkedin?: string | null,
+  has_email?: boolean | null,
+  has_phone?: boolean | null,
+  has_linkedin?: boolean | null,
+  company_url?: string | null,
+  company_name?: string | null,
+  email_domain?: string | null,
+  home_page_email?: string | null,
+  company_linked?: string | null,
+  company_phone?: string | null,
+  industry?: string | null,
+  revenue?: string | null,
+  employee_count?: string | null,
+  address1?: string | null,
+  address2?: string | null,
+  city?: string | null,
+  region_code?: string | null,
+  zip?: string | null,
+  locality?: string | null,
+  country_code?: string | null,
+  email?: string | null,
+  employee_phone?: string | null,
+  employee_phone_type?: string | null,
+  email_verification_date?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  credits_used?: number | null,
+  remaining_credits?: number | null,
+  reason?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### search
+
+`contacts.search`
+
+Filter-based contact search. Email and phone values are masked (`has_email` / `has_phone`); use `/reveal` to unlock contact details. At least one filter is required: a non-empty include/exclude dimension, `has_email`, or `has_phone`. Constrained dimensions (`country_code`, `region_code`, `industry_linkedin`, `number_of_employees`, `revenue`, `services`) must use exact values from the Lookups endpoints. `region_code` is the abbreviation from GET /api/lookups/region-codes, not the full state name. Max 100 values per include/exclude list. Offset `page` pagination is limited to the first 10,000 results. To continue, pass `meta.next_cursor` as `cursor` (page is ignored when cursor is set).
+
+**Risk:** `read`
+
+```ts
+await corsair.quickenrich.api.contacts.search({
+	country_code: {
+		include: ['US'],
+	},
+	per_page: 10,
+	cursor: 'opaque+/=cursor',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Offset page. Limited to the first 10,000 results. Ignored when `cursor` is set. |
+| `per_page` | `number` | No | — |
+| `cursor` | `string` | No | Opaque cursor from `meta.next_cursor`. Use to fetch past the first 10,000 rows. Echo unchanged. |
+| `has_email` | `boolean` | No | — |
+| `has_phone` | `boolean` | No | — |
+| `company_name` | `object` | No | — |
+| `company_url` | `object` | No | — |
+| `city` | `object` | No | — |
+| `country_code` | `object` | No | — |
+| `region_code` | `object` | No | — |
+| `industry_linkedin` | `object` | No | — |
+| `number_of_employees` | `object` | No | — |
+| `revenue` | `object` | No | — |
+| `title` | `object` | No | — |
+| `locality` | `object` | No | — |
+| `bio_li` | `object` | No | — |
+| `services` | `object` | No | — |
+| `technology` | `object` | No | — |
+| `press` | `object` | No | — |
+| `hiring_for` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="company_name full type">
+
+```text
+{
+  include?: string[],
+  exclude?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="company_url full type">
+
+```text
+{
+  include?: string[],
+  exclude?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="city full type">
+
+```text
+{
+  include?: string[],
+  exclude?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="country_code full type">
+
+```text
+{
+  include?: string[],
+  exclude?: string[]
+}& any
+```
+</Accordion>
+
+<Accordion title="region_code full type">
+
+```text
+{
+  include?: string[],
+  exclude?: string[]
+}& any
+```
+</Accordion>
+
+<Accordion title="industry_linkedin full type">
+
+```text
+{
+  include?: string[],
+  exclude?: string[]
+}& any
+```
+</Accordion>
+
+<Accordion title="number_of_employees full type">
+
+```text
+{
+  include?: string[],
+  exclude?: string[]
+}& any
+```
+</Accordion>
+
+<Accordion title="revenue full type">
+
+```text
+{
+  include?: string[],
+  exclude?: string[]
+}& any
+```
+</Accordion>
+
+<Accordion title="title full type">
+
+```text
+{
+  include?: string[],
+  exclude?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="locality full type">
+
+```text
+{
+  include?: string[],
+  exclude?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="bio_li full type">
+
+```text
+{
+  include?: string[],
+  exclude?: string[]
+}& any
+```
+</Accordion>
+
+<Accordion title="services full type">
+
+```text
+{
+  include?: string[],
+  exclude?: string[]
+}& any
+```
+</Accordion>
+
+<Accordion title="technology full type">
+
+```text
+{
+  include?: string[],
+  exclude?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="press full type">
+
+```text
+{
+  include?: string[],
+  exclude?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="hiring_for full type">
+
+```text
+{
+  include?: string[],
+  exclude?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `code` | `number \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+any & {
+  emp_id?: number | null | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  title?: string | null,
+  employee_linkedin?: string | null,
+  has_email?: boolean | null,
+  has_phone?: boolean | null,
+  has_linkedin?: boolean | null,
+  company_url?: string | null,
+  company_name?: string | null,
+  email_domain?: string | null,
+  home_page_email?: string | null,
+  company_linked?: string | null,
+  company_phone?: string | null,
+  industry?: string | null,
+  revenue?: string | null,
+  employee_count?: string | null,
+  address1?: string | null,
+  address2?: string | null,
+  city?: string | null,
+  region_code?: string | null,
+  zip?: string | null,
+  locality?: string | null,
+  country_code?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  page?: number | null,
+  per_page?: number | null,
+  total?: number | null,
+  last_page?: number | null,
+  credits_used?: number | null,
+  remaining_credits?: number | null,
+  next_cursor?: string | null | null,
+  has_more?: boolean | null,
+  max_pages?: number | null,
+  reason?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Employees
+
+### enrich
+
+`employees.enrich`
+
+Search by LinkedIn URL and/or company + name. Returns one employee record, including email_verification_date. Consumes 1 credit when a real email is returned. Bounceban verification on the fly is available to GTM Unlimited through POST /api/employees/bulk-find-verify.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.quickenrich.api.employees.enrich({ linkedin_url: 'https://www.linkedin.com/in/example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `linkedin_url` | `string` | No | LinkedIn profile URL. Provide this OR (company_url + first_name + last_name). |
+| `company_url` | `string` | No | Company website URL or domain (normalized server-side). |
+| `first_name` | `string` | No | — |
+| `last_name` | `string` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success?: boolean | null,
+  message?: string | null,
+  code?: number | null,
+  data?: any & {
+    first_name?: string | null,
+    last_name?: string | null,
+    title?: string | null,
+    email?: string | null,
+    employee_phone?: string | null,
+    employee_phone_type?: string | null,
+    employee_linkedin?: string | null,
+    email_verification_date?: string | null | null,
+    company_url?: string | null,
+    company_name?: string | null,
+    email_domain?: string | null,
+    company_linked?: string | null,
+    company_phone?: string | null,
+    industry?: string | null,
+    revenue?: string | null,
+    employee_count?: string | null,
+    address?: string | null,
+    city?: string | null,
+    region_code?: string | null,
+    zip?: string | null,
+    country_code?: string | null
+  } | null,
+  meta?: {
+    credits_used?: number | null,
+    remaining_credits?: number | null,
+    reason?: string | null
+  } | null
+} | {
+  success?: boolean | null,
+  message?: string | null,
+  code?: number | null,
+  data?: any & any[] | null,
+  meta?: {
+    credits_used?: number & number | null,
+    remaining_credits?: number | null,
+    reason?: string & string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### enrichPhone
+
+`employees.enrichPhone`
+
+Same lookup rules as /search. Returns phone fields (and limited identity/company fields). Consumes 1 credit when a phone is returned.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.quickenrich.api.employees.enrichPhone({ linkedin_url: 'https://www.linkedin.com/in/example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `linkedin_url` | `string` | No | — |
+| `company_url` | `string` | No | — |
+| `first_name` | `string` | No | — |
+| `last_name` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `code` | `number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+any & (
+  {
+    first_name?: string | null | null,
+    last_name?: string | null | null,
+    company_name?: string | null | null,
+    company_url?: string | null | null,
+    employee_phone?: string | null | null,
+    employee_phone_type?: string | null | null,
+    employee_count?: string | null,
+    address?: string | null,
+    city?: string | null,
+    region_code?: string | null,
+    zip?: string | null,
+    country_code?: string | null
+  } | any[]
+) | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  credits_used?: number | null,
+  remaining_credits?: number | null,
+  reason?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getBulkVerification
+
+`employees.getBulkVerification`
+
+Check a Bulk Find and Verify task with the task_id from the submit response. GTM Unlimited only. data.status can be pending, completed, or failed. data.total_rows is the number of people submitted. When status is completed, data.results is the rows as JSON, 100 per page by default. Each record has status found or not_found, then email_status (deliverable, risky, unknown, or null). The verification date stays in email_verification_date. When status is failed, data.error_message explains why and no credits are used. One credit is used for each real email in the finished result.
+
+**Risk:** `read`
+
+```ts
+await corsair.quickenrich.api.employees.getBulkVerification({ task_id: 'a1b2c3d4e5f6789012345678abcdef01', page: 1, per_page: 100 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_id` | `string` | Yes | — |
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `code` | `number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  task_id?: string | null,
+  status?: string | null,
+  reverify?: boolean | null,
+  include_risky?: boolean | null,
+  total_rows?: number | null,
+  results?: (
+    {
+      first_name?: string | null,
+      last_name?: string | null,
+      company_url?: string | null,
+      status?: string | null,
+      email_status?: string | null,
+      title?: string | null,
+      email?: string | null,
+      employee_phone?: string | null,
+      employee_phone_type?: string | null,
+      employee_linkedin?: string | null,
+      email_verification_date?: string | null,
+      company_name?: string | null,
+      email_domain?: string | null,
+      company_linked?: string | null,
+      company_phone?: string | null,
+      industry?: string | null,
+      revenue?: string | null,
+      employee_count?: string | null,
+      address?: string | null,
+      city?: string | null,
+      region_code?: string | null,
+      zip?: string | null,
+      country_code?: string | null
+    } | {
+      first_name?: string | null,
+      last_name?: string | null,
+      company_url?: string | null,
+      status?: string | null,
+      email_status?: any | null,
+      title?: string | null,
+      email?: string | null,
+      employee_phone?: string | null,
+      employee_phone_type?: string | null,
+      employee_linkedin?: string | null,
+      email_verification_date?: string | null,
+      company_name?: string | null,
+      email_domain?: string | null,
+      company_linked?: string | null,
+      company_phone?: string | null,
+      industry?: string | null,
+      revenue?: string | null,
+      employee_count?: string | null,
+      address?: string | null,
+      city?: string | null,
+      region_code?: string | null,
+      zip?: string | null,
+      country_code?: string | null
+    }
+  )[] | null,
+  error_message?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  page?: number | null,
+  per_page?: number | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### reverseEmail
+
+`employees.reverseEmail`
+
+Lookup one employee by exact email. Consumes 1 credit when a real email is present on the returned record.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.quickenrich.api.employees.reverseEmail({ email: 'team@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `code` | `number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+any & (
+  {
+    first_name?: string | null,
+    last_name?: string | null,
+    title?: string | null,
+    email?: string | null,
+    employee_phone?: string | null,
+    employee_phone_type?: string | null,
+    employee_linkedin?: string | null,
+    email_verification_date?: string | null | null,
+    company_url?: string | null,
+    company_name?: string | null,
+    email_domain?: string | null,
+    company_linked?: string | null,
+    company_phone?: string | null,
+    industry?: string | null,
+    revenue?: string | null,
+    employee_count?: string | null,
+    address?: string | null,
+    city?: string | null,
+    region_code?: string | null,
+    zip?: string | null,
+    country_code?: string | null
+  } | any[]
+) | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  credits_used?: number | null,
+  remaining_credits?: number | null,
+  reason?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### searchDomain
+
+`employees.searchDomain`
+
+Search by normalized company URL. Returns up to 20 contacts per page. Charging: With `title`, 1 credit per contact on the current page that has email or phone. Without `title`, flat 1 credit when the page has results.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.quickenrich.api.employees.searchDomain({
+	company_url: 'example.com',
+	title: 'CEO, CFO',
+	page: 1,
+	has_email: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_url` | `string` | Yes | — |
+| `title` | `string` | No | Single title or comma-separated titles (e.g. "CEO, CFO"). |
+| `page` | `number` | No | — |
+| `has_email` | `boolean` | No | When true, only contacts with a real email in the dataset. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `code` | `number \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+any & {
+  first_name?: string | null,
+  last_name?: string | null,
+  title?: string | null,
+  email?: string | null,
+  employee_phone?: string | null,
+  employee_phone_type?: string | null,
+  employee_linkedin?: string | null,
+  email_verification_date?: string | null | null,
+  company_url?: string | null,
+  company_name?: string | null,
+  email_domain?: string | null,
+  company_linked?: string | null,
+  company_phone?: string | null,
+  industry?: string | null,
+  revenue?: string | null,
+  employee_count?: string | null,
+  address?: string | null,
+  city?: string | null,
+  region_code?: string | null,
+  zip?: string | null,
+  country_code?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  page?: number | null,
+  per_page?: number | null,
+  total?: number | null,
+  last_page?: number | null,
+  credits_used?: number | null,
+  remaining_credits?: number | null,
+  next_cursor?: string | null | null,
+  has_more?: boolean | null,
+  max_pages?: number | null,
+  reason?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### startBulkVerification
+
+`employees.startBulkVerification`
+
+Submit up to 10,000 people in one JSON request and start a bulk email find and verify task. All emails are validated from Bounceban before you receive them. This is only available in the GTM Unlimited subscription. Because Bounceban tests each email on the fly, response times are longer, however the data is much cleaner. reverify and include_risky apply to the whole task. reverify left off returns the cached emails, while reverify=1 reverifies every stored email. Risky and unknown emails are left off the result unless include_risky=1. If a previously valid email is now risky, the last verified date is included in the results. The response data.task_id is a unique 32-character id. The lookup runs after the call returns. Each person in the finished results has status found or not_found. Use GET /api/employees/bulk-verify/&#123;task_id&#125; to check progress. Task status can be pending, completed, or failed. This call allows 5 tasks in progress at one time.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.quickenrich.api.employees.startBulkVerification({
+	people: [{ linkedin_url: 'https://www.linkedin.com/in/example' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reverify` | `boolean` | No | Optional. Default false. True reverifies every stored email in the task. |
+| `include_risky` | `boolean` | No | Optional. Default false. Used only when reverify is true. Returns risky and unknown emails for every row. |
+| `people` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="people full type">
+
+```text
+{
+  linkedin_url?: string,
+  first_name?: string,
+  last_name?: string,
+  company_url?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `code` | `number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  task_id?: string | null,
+  status?: string | null,
+  reverify?: boolean | null,
+  include_risky?: boolean | null,
+  total_rows?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Lookups
+
+### companyServices
+
+`lookups.companyServices`
+
+Without `q`, returns top services by popularity (`value` + `count`). With `q`, autocomplete search. No API key required.
+
+**Risk:** `read`
+
+```ts
+await corsair.quickenrich.api.lookups.companyServices({ q: 'software development' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `string` | No | Optional search query for service autocomplete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `code` | `number \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+any & {
+  value?: string | null,
+  count?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### countries
+
+`lookups.countries`
+
+ISO 2-letter country codes for Contact/Company Finder filters. No API key required.
+
+**Risk:** `read`
+
+```ts
+await corsair.quickenrich.api.lookups.countries({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `code` | `number \| null` | No | — |
+| `data` | `any & string[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### employeeBands
+
+`lookups.employeeBands`
+
+Return the allowed employee-count range strings for company and contact filter requests.
+
+**Risk:** `read`
+
+```ts
+await corsair.quickenrich.api.lookups.employeeBands({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `code` | `number \| null` | No | — |
+| `data` | `any & string[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### employeeRanges
+
+`lookups.employeeRanges`
+
+Allowed values for `number_of_employees`. Alias: `/api/lookups/employee-bands`. No API key required.
+
+**Risk:** `read`
+
+```ts
+await corsair.quickenrich.api.lookups.employeeRanges({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `code` | `number \| null` | No | — |
+| `data` | `any & string[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### industries
+
+`lookups.industries`
+
+Allowed values for Contact Finder `industry_linkedin`. No API key required.
+
+**Risk:** `read`
+
+```ts
+await corsair.quickenrich.api.lookups.industries({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `code` | `number \| null` | No | — |
+| `data` | `any & string[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### press
+
+`lookups.press`
+
+Return press category names for company and contact filters.
+
+**Risk:** `read`
+
+```ts
+await corsair.quickenrich.api.lookups.press({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `code` | `number \| null` | No | — |
+| `data` | `any & any[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### regions
+
+`lookups.regions`
+
+Allowed region/state values for Contact Finder and Company Finder `region_code` filters. Each item has `region_code` (the abbreviation to send, from `statesregions.state_abbrev` where `include = 1`) and `full_state` (the display name). No API key required.
+
+**Risk:** `read`
+
+```ts
+await corsair.quickenrich.api.lookups.regions({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `code` | `number \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+any & {
+  region_code?: string | null,
+  full_state?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### revenueRanges
+
+`lookups.revenueRanges`
+
+Allowed values for `revenue`. No API key required.
+
+**Risk:** `read`
+
+```ts
+await corsair.quickenrich.api.lookups.revenueRanges({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `code` | `number \| null` | No | — |
+| `data` | `any & string[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### technologies
+
+`lookups.technologies`
+
+Return technology names usable in company and contact filter searches.
+
+**Risk:** `read`
+
+```ts
+await corsair.quickenrich.api.lookups.technologies({ q: 'sales' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `string` | No | Search text. Omit to return top values. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `code` | `number \| null` | No | — |
+| `data` | `any & any[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
