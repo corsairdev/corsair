@@ -379,7 +379,7 @@ export const getleadsioEndpointMeta = {
 	'followers.getOrder': {
 		riskLevel: 'read',
 		description:
-			'Get follower order status for the authenticated GetLeads account.',
+			'Get follower order status for the authenticated account. Set `includeCsv` to download the file once the order provides one.',
 	},
 	'followers.listOrders': {
 		riskLevel: 'read',
@@ -495,7 +495,7 @@ export const getleadsioEndpointMeta = {
 	'signals.getWebhook': {
 		riskLevel: 'read',
 		description:
-			"The webhook that receives, once an hour, the new leads of every signal without its own webhook_url, and of posts scraped by link. Each call is one signal's new leads, as SignalWebhookCall.",
+			"The webhook that receives, once an hour, the new leads of every signal without its own webhook_url, and of posts scraped by link. Each call is one signal's new leads, as SignalWebhookCall. The response masks configured destinations and preserves null when cleared.",
 	},
 	'signals.list': {
 		riskLevel: 'read',

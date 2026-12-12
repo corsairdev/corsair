@@ -278,8 +278,6 @@ export type GetleadsioFollowerOrder = {
 	requested_count?: number | null;
 	amount_cents?: number | null;
 	delivery_email?: string | null;
-	/** Signed download link for a completed order's CSV, valid for 30 days. Each download applies the current suppression list. */
-	csvUrl?: string | null;
 	createdAt?: string | null;
 	completedAt?: string | null;
 	filters?: Record<string, GetleadsioJsonValue> | null;
@@ -361,8 +359,8 @@ export type GetleadsioKeywordEngagementSignal = {
 	last_checked_at?: string | null;
 	next_check_at?: string | null;
 	last_check_error?: string | null;
-	/** Where its new leads are posted each hour; null uses the account's default webhook. */
-	webhook_url?: string | null;
+	/** Masked signal-specific destination. Null uses the account default. */
+	webhook_url?: '[REDACTED]' | null;
 	/** webhook_failing when it was switched off because its webhook failed 3 hours in a row. */
 	paused_reason?: string | null;
 	type?: string | null;
@@ -421,8 +419,8 @@ export type GetleadsioProfileEngagementSignal = {
 	last_checked_at?: string | null;
 	next_check_at?: string | null;
 	last_check_error?: string | null;
-	/** Where its new leads are posted each hour; null uses the account's default webhook. */
-	webhook_url?: string | null;
+	/** Masked signal-specific destination. Null uses the account default. */
+	webhook_url?: '[REDACTED]' | null;
 	/** webhook_failing when it was switched off because its webhook failed 3 hours in a row. */
 	paused_reason?: string | null;
 	type?: string | null;
@@ -13581,6 +13579,8 @@ export type GetleadsioOperationInputs = {
 	};
 	'followers.getOrder': {
 		orderId: string;
+		/** Download the CSV when the order has a file. */
+		includeCsv?: boolean;
 	};
 	'followers.listOrders': {
 		page?: number;
@@ -14233,6 +14233,7 @@ export type GetleadsioOperationOutputs = {
 		  };
 	'followers.getOrder': GetleadsioBaseResponse & {
 		order?: GetleadsioFollowerOrder | null;
+		csv?: FileOutput | null;
 	};
 	'followers.listOrders': GetleadsioBaseResponse & {
 		orders?: Array<GetleadsioFollowerOrder> | null;
@@ -14410,7 +14411,7 @@ export type GetleadsioOperationOutputs = {
 	};
 	'signals.getWebhook': {
 		ok?: boolean | null;
-		webhook_url?: string | null;
+		webhook_url?: '[REDACTED]' | null;
 	};
 	'signals.list': {
 		ok?: boolean | null;
@@ -14436,7 +14437,7 @@ export type GetleadsioOperationOutputs = {
 	};
 	'signals.setWebhook': {
 		ok?: boolean | null;
-		webhook_url?: string | null;
+		webhook_url?: '[REDACTED]' | null;
 	};
 	'signals.update': GetleadsioSignalUpdated;
 	'signals.updateKeyword': GetleadsioSignalUpdated;

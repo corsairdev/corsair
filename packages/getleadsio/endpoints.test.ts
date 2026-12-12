@@ -387,6 +387,56 @@ it('starts an export and fetches the signed URL internally when the CSV is reque
 	});
 });
 
+it('distinguishes a masked signal webhook from a cleared setting', async () => {
+	reply(200, {
+		ok: true,
+		webhook_url: 'https://example.org/secret-webhook-path',
+	});
+	await expect(
+		getleadsioEndpointsNested.signals.getWebhook(ctx(), {}),
+	).resolves.toMatchObject({
+		webhook_url: '[REDACTED]',
+	});
+	reply(200, { ok: true, webhook_url: null });
+	await expect(
+		getleadsioEndpointsNested.signals.getWebhook(ctx(), {}),
+	).resolves.toMatchObject({
+		webhook_url: null,
+	});
+});
+
+it('keeps an opaque follower download URL private and delivers the file on request', async () => {
+	const download = jest.mocked(downloadPublicFile).mockClear();
+	const signed = 'https://files.getleads.io/followers/mock-opaque-download';
+	const orderId = 'example-order';
+	const order = { orderId, status: 'completed', csvUrl: signed };
+	reply(200, { ok: true, order });
+	const status = await getleadsioEndpointsNested.followers.getOrder(ctx(), {
+		orderId,
+	});
+	expect(status.order).toMatchObject({ orderId, status: 'completed' });
+	expect(status.order).not.toHaveProperty('csvUrl');
+	expect(download).not.toHaveBeenCalled();
+
+	const csv = 'company\nExample Company\n';
+	download.mockResolvedValueOnce({
+		url: signed,
+		bytes: Buffer.from(csv),
+		contentType: 'text/csv',
+	});
+	reply(200, { ok: true, order });
+	const result = await getleadsioEndpointsNested.followers.getOrder(ctx(), {
+		orderId,
+		includeCsv: true,
+	});
+	expect(result.order).not.toHaveProperty('csvUrl');
+	expect(result.csv?.text).toBe(csv);
+	expect(download).toHaveBeenCalledTimes(1);
+	expect(calls[1]?.url).toBe(
+		`https://app.getleads.io/api/v1/followers/orders/${orderId}`,
+	);
+});
+
 it('reads verification redirects without inheriting credentials on the signed URL', async () => {
 	const location =
 		'https://files.getleads.io/jobs/verified.csv?token=mock-verification-link';

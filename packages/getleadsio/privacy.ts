@@ -1,10 +1,11 @@
 const SECRET_FIELD =
-	/^(?:password|passcode|secret|token|api[-_]?key|access[-_]?token|refresh[-_]?token|client[-_]?secret|authorization|x[-_]api[-_]key|webhook[-_]?secret|signing[-_]?secret|cookie|cookies|signature|export[_-]?url|download[_-]?url|webhook[_-]?url)$/i;
+	/^(?:password|passcode|secret|token|api[-_]?key|access[-_]?token|refresh[-_]?token|client[-_]?secret|authorization|x[-_]api[-_]key|webhook[-_]?secret|signing[-_]?secret|cookie|cookies|signature|export[_-]?url|download[_-]?url|csv[_-]?url)$/i;
+const WEBHOOK_URL_FIELD = /^webhook[_-]?url$/i;
 const URL_RUN = /https?:\/\/[^\s"'<>]+/gi;
 const SECRET_LINK_MARKER =
 	/(?:https?:\/\/hooks\.slack\.com\/services\/|[?&](?:x-goog-signature|x-amz-signature|token|access_key|signature)=)/i;
 
-/** Mask credential fields and links without comparing parsed numeric data to the API key. */
+/** Scrub arbitrary provider JSON before its endpoint-specific schema validates it. */
 export function safeOutput(value: unknown, key = '', depth = 0): unknown {
 	if (depth > 64) return '[REDACTED]';
 	if (typeof value === 'string') {
@@ -20,6 +21,13 @@ export function safeOutput(value: unknown, key = '', depth = 0): unknown {
 	return Object.fromEntries(
 		Object.entries(value)
 			.filter(([field]) => !SECRET_FIELD.test(field))
-			.map(([field, entry]) => [field, safeOutput(entry, key, depth + 1)]),
+			.map(([field, entry]) => [
+				field,
+				WEBHOOK_URL_FIELD.test(field)
+					? typeof entry === 'string' && entry.length > 0
+						? '[REDACTED]'
+						: null
+					: safeOutput(entry, key, depth + 1),
+			]),
 	);
 }

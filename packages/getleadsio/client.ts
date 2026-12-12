@@ -157,18 +157,23 @@ export async function makeGetleadsioRequest(
 			rateLimit,
 		);
 		if (options.responseType === 'binary') return result;
-		const exportRecord = recordOf(result);
-		const link = exportRecord?.export_url;
-		if (options.includeCsv && exportRecord?.job_status === 'completed') {
-			if (typeof link !== 'string')
-				throw new Error(
-					'GetLeads.io completed the export without a download URL',
-				);
-			const csv = await downloadCsv(link);
-			const metadata = recordOf(safeOutput(exportRecord, key));
-			return { ...metadata, csv };
+		const metadata = safeOutput(result, key);
+		if (!options.includeCsv) return metadata;
+
+		const record = recordOf(result);
+		if (options.path === '/api/v1/followers/orders/{orderId}') {
+			const link = recordOf(record?.order)?.csvUrl;
+			if (typeof link !== 'string' || !link) return metadata;
+			return { ...recordOf(metadata), csv: await downloadCsv(link) };
 		}
-		return safeOutput(result, key);
+		if (record?.job_status !== 'completed') return metadata;
+		const link = record.export_url;
+		if (typeof link !== 'string') {
+			throw new Error(
+				'GetLeads.io completed the export without a download URL',
+			);
+		}
+		return { ...recordOf(metadata), csv: await downloadCsv(link) };
 	} catch (error) {
 		if (error instanceof ApiError) {
 			throw withoutRequestData(error, key, base);
@@ -482,6 +487,7 @@ const SECRET_LINK =
 const VENDOR =
 	/(?<![\w.@-])(?:support@getleads\.io|(?:api\.|www\.)?getleads\.io)(?![\w-]|\.[\w-])/gi;
 
+// Error diagnostics can come from arbitrary provider JSON or plain text.
 function diagnosticText(
 	value: unknown,
 	sent: readonly SentString[],
@@ -653,6 +659,7 @@ const SECRET_KEY =
 
 type SentString = { text: string; wholeWord: boolean; credential?: boolean };
 
+// Provider payloads and schemas may hold fields of different types before validation.
 type WireSchema = Record<string, unknown>;
 
 function recordOf(value: unknown): WireSchema | undefined {
