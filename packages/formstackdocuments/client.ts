@@ -1,10 +1,14 @@
 import { AuthMissingError } from 'corsair/core';
 import { ApiError } from 'corsair/http';
+import type {
+	FormstackDocumentsContext,
+	FormstackDocumentsPluginOptions,
+} from './index';
 
 const ORIGIN = 'https://www.webmerge.me';
 
 const MAX_RATE_LIMIT_WAIT_MS = 60_000;
-const MAX_RESPONSE_BYTES = 25 * 1024 * 1024;
+export const MAX_RESPONSE_BYTES = 25 * 1024 * 1024;
 const MAX_ERROR_TEXT = 16 * 1024;
 const REDACTED = '[REDACTED]';
 const SECRET_FIELD =
@@ -62,6 +66,20 @@ export async function storedValue(
 			return undefined;
 		throw error;
 	}
+}
+
+export async function apiSecretFor(ctx: {
+	tenantId?: string;
+	keys?: Pick<NonNullable<FormstackDocumentsContext['keys']>, 'get_api_secret'>;
+	options: FormstackDocumentsPluginOptions;
+}) {
+	const stored = await storedValue(() => ctx.keys?.get_api_secret?.());
+	return (
+		stored ||
+		((ctx.tenantId ?? 'default') === 'default'
+			? ctx.options.apiSecret
+			: undefined)
+	);
 }
 
 type Query = Record<string, string | number | boolean | undefined>;
@@ -170,7 +188,7 @@ export function scrubOutput(
 	if (typeof value === 'string') {
 		let clean = value;
 		for (const key of keys) {
-			if (key && /[\p{L}]/u.test(key) && (value === key || key.length >= 6))
+			if (key && (value === key || key.length >= 6))
 				clean = clean.replaceAll(key, REDACTED);
 		}
 		clean = clean.replace(/\/(?:merge|route)\/\d+\/[^\s/?#]+/g, '[REDACTED]');

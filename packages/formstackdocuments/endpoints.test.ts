@@ -197,3 +197,39 @@ describe('Formstack Documents HTTP API', () => {
 		);
 	});
 });
+
+it('requires the credential pair in the key builder and accepts numeric IDs returned by list operations', async () => {
+	const plugin = formstackdocuments({ key });
+	const build = plugin.keyBuilder;
+	if (!build) throw new Error('Missing key builder');
+	type Context = Parameters<typeof build>[0];
+	await expect(
+		build({ tenantId: 'default' } as Context, 'endpoint'),
+	).rejects.toThrow();
+	const fixture = { id: 12, name: 'Invoice' };
+	const fetcher = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json(fixture));
+	await expect(api.documents.get({ id: fixture.id })).resolves.toEqual(fixture);
+	expect(fetcher.mock.lastCall?.[0]).toBe(origin + '/api/documents/12');
+});
+
+it('distinguishes an empty tool response from a file and returns inline content within the download limit', async () => {
+	const fixture = { file: { name: 'test.pdf', contents: 'JVBERi0xLjc=' } };
+	const bytes = Buffer.alloc(1024 * 1024, 65);
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(new Response(null, { status: 204 }))
+		.mockResolvedValueOnce(
+			new Response(bytes, { headers: { 'Content-Type': 'application/pdf' } }),
+		);
+	await expect(api.tools.compressPdf(fixture)).resolves.toEqual({
+		ok: true,
+		status: 204,
+		responseVerified: false,
+	});
+	await expect(api.tools.compressPdf(fixture)).resolves.toMatchObject({
+		contentBase64: bytes.toString('base64'),
+		byteLength: bytes.length,
+	});
+});

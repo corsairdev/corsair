@@ -1,7 +1,13 @@
 import type { CorsairEndpoint } from 'corsair/core';
 import { FileOutputSchema, toFileOutput } from 'corsair/http';
 import { z } from 'zod';
-import { responseBytes, scrubOutput, send, storedValue } from '../client';
+import {
+	apiSecretFor,
+	MAX_RESPONSE_BYTES,
+	responseBytes,
+	scrubOutput,
+	send,
+} from '../client';
 import type { FormstackDocumentsContext } from '../index';
 
 const acknowledgement = z.object({
@@ -89,12 +95,7 @@ function operation<Input extends z.ZodType, Output extends z.ZodType>(
 			throw new Error(
 				`Invalid Formstack Documents input for ${id}. ${issueSummary(valid.error)}`,
 			);
-		const savedSecret = await storedValue(() => ctx.keys?.get_api_secret?.());
-		const secret =
-			savedSecret ||
-			((ctx.tenantId ?? 'default') === 'default'
-				? ctx.options.apiSecret
-				: undefined);
+		const secret = await apiSecretFor(ctx);
 		const request = wire(valid.data);
 		const credentials = { key: ctx.key, secret: secret ?? '' };
 		let mergeKey: string | undefined;
@@ -138,14 +139,17 @@ function operation<Input extends z.ZodType, Output extends z.ZodType>(
 		try {
 			const file =
 				request.file && !response.headers.get('Content-Type')?.includes('json');
-			const decoded = file
-				? await toFileOutput(
-						await responseBytes(response),
-						response.headers.get('Content-Type'),
-						{},
-					)
-				: await decode(response);
-			data = file ? decoded : scrubOutput(decoded, secrets);
+			if (file) {
+				const bytes = await responseBytes(response);
+				readable = bytes.length > 0;
+				data = readable
+					? toFileOutput(bytes, response.headers.get('Content-Type'), {
+							maxBytes: MAX_RESPONSE_BYTES,
+						})
+					: undefined;
+			} else {
+				data = scrubOutput(await decode(response), secrets);
+			}
 			if (!file) data = removeMergeCredentials(data);
 		} catch (error) {
 			if (riskLevel === 'read') {
@@ -192,8 +196,8 @@ function operation<Input extends z.ZodType, Output extends z.ZodType>(
 	return { endpoint, input, output, riskLevel, description };
 }
 
-const id = z.string().regex(/^\d+$/);
-const responseId = z.union([id, z.int().positive()]);
+const id = z.union([z.string().regex(/^\d+$/), z.int().positive()]);
+const responseId = id;
 const text = z.string().min(1);
 const flag = z.boolean();
 const outputFormat = z.enum(['pdf', 'docx', 'xlsx', 'pptx', 'email']);
@@ -268,6 +272,7 @@ const rule = z
 		file: text.optional(),
 		sort: z.int().nonnegative().optional(),
 		combine: z.union([z.literal(0), z.literal(1)]).optional(),
+		combine_docx: z.union([z.literal(0), z.literal(1)]).optional(),
 		loop_field: text.optional(),
 		conditions: z.array(condition).optional(),
 	})
@@ -493,7 +498,7 @@ const operations = {
 				test: input.test ? 1 : undefined,
 				download: input.download ? 1 : undefined,
 			},
-			merge: { collection: 'documents', id: input.id },
+			merge: { collection: 'documents', id: String(input.id) },
 			file: input.download,
 		}),
 	),
@@ -549,7 +554,7 @@ const operations = {
 				test: input.test ? 1 : undefined,
 				download: input.download ? 1 : undefined,
 			},
-			merge: { collection: 'routes', id: input.id },
+			merge: { collection: 'routes', id: String(input.id) },
 			file: input.download,
 		}),
 	),

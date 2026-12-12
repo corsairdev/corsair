@@ -9,7 +9,7 @@ import type {
 	RequiredPluginEndpointMeta,
 } from 'corsair/core';
 import { AuthMissingError } from 'corsair/core';
-import { storedValue } from './client';
+import { apiSecretFor, storedValue } from './client';
 import {
 	formstackdocumentsEndpointMeta,
 	formstackdocumentsEndpointSchemas,
@@ -101,7 +101,13 @@ export function formstackdocuments<
 			const key =
 				stored ||
 				((ctx.tenantId ?? 'default') === 'default' ? options.key : undefined);
-			if (!key) throw new AuthMissingError('formstackdocuments', 'api_key');
+			const secret = await apiSecretFor({
+				tenantId: ctx.tenantId,
+				keys: ctx.keys,
+				options,
+			});
+			if (!key || !secret)
+				throw new AuthMissingError('formstackdocuments', 'api_key');
 			return key;
 		},
 	};
