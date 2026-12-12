@@ -333,3 +333,34 @@ it('preserves query credential redaction when a submitted field matches the para
 	const encoded = errorRedactor(['!?%'], {});
 	expect(encoded('Reflected %21%3f%25')).toBe('Reflected [REDACTED]');
 });
+
+it('uses the numeric ID returned by an async Studio render to fetch carousel outputs', async () => {
+	const result = {
+		id: 1204,
+		status: 'succeeded',
+		result: {
+			data: [
+				{ page: 1, content: 'https://storage.orshot.com/page-1.png' },
+				{ page: 3, content: 'https://storage.orshot.com/page-3.png' },
+			],
+		},
+	};
+	jest
+		.mocked(fetch)
+		.mockResolvedValueOnce(Response.json({ id: 1204, status: 'queued' }))
+		.mockResolvedValueOnce(Response.json(result));
+	await expect(
+		client().api.renders.create({
+			body: {
+				templateId: 101,
+				response: { type: 'url', mode: 'async', includePages: [1, 3] },
+			},
+		}),
+	).resolves.toMatchObject({ id: 1204 });
+	await expect(client().api.renderJobs.get({ id: 1204 })).resolves.toEqual(
+		result,
+	);
+	expect(String(getCall()[0])).toBe(
+		'https://api.orshot.com/v1/studio/render-jobs/1204',
+	);
+});

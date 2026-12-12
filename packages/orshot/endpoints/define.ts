@@ -76,7 +76,7 @@ export function define<S extends z.ZodRawShape, O extends z.ZodType>(
 		}
 		const answer = await requestOrshot(ctx, {
 			headers,
-			longWait: options.longWait,
+			longWait: options.longWait || values.includeVideoThumbnails === true,
 			binary: options.binary,
 			method,
 			route,

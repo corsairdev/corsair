@@ -137,7 +137,12 @@ export function cleanVendorOutput(
 	if (value !== null && typeof value === 'object') {
 		return Object.fromEntries(
 			Object.entries(value)
-				.filter(([key]) => !secretField.test(key))
+				.filter(
+					([key]) =>
+						!secretField.test(key) ||
+						(/^(?:mapping|mappings|modifications)$/.test(field) &&
+							/^email$/i.test(key)),
+				)
 				.map(([key, item]) => [key, cleanVendorOutput(item, credentials, key)]),
 		);
 	}
@@ -148,7 +153,8 @@ export function cleanVendorOutput(
 	if (/^data:[a-z0-9.+/-]+;base64,[a-z0-9+/]+=*$/i.test(value)) return value;
 	let clean = maskUrlSecrets(value).replace(keyPattern, '[REDACTED]');
 	if (!/^(?:uuid|task_id|request_id|id)$/.test(field)) {
-		clean = clean.replace(email, '[REDACTED]').replace(phone, '[REDACTED]');
+		clean = clean.replace(email, '[REDACTED]');
+		if (field !== 'metadata') clean = clean.replace(phone, '[REDACTED]');
 	}
 	for (const credential of credentials) {
 		if (!credential) continue;

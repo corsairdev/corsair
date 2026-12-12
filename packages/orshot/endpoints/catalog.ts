@@ -1295,6 +1295,10 @@ const operations = {
 				.regex(/^[!-~]+$/)
 				.optional(),
 			body: z.strictObject({
+				workspaceId: z.int().positive().optional(),
+				eventKind: z.string().optional(),
+				channel: z.string().optional(),
+				mode: z.string().optional(),
 				preferences: z
 					.array(
 						z.strictObject({
@@ -1515,14 +1519,14 @@ const operations = {
 	'renderJobs.cancel': define(
 		'POST',
 		'/studio/render-jobs/{id}/cancel',
-		{ id: z.string().min(1) },
+		{ id: z.union([z.string().min(1), z.int().positive()]) },
 		output48,
 		{},
 	),
 	'renderJobs.get': define(
 		'GET',
 		'/studio/render-jobs/{id}',
-		{ id: z.string().min(1) },
+		{ id: z.union([z.string().min(1), z.int().positive()]) },
 		output49,
 		{},
 	),
@@ -2057,7 +2061,10 @@ const operations = {
 							.optional(),
 						position: z
 							.union([
-								z.strictObject({ above: z.string().optional() }),
+								z.strictObject({
+									above: z.string().optional(),
+									below: z.string().optional(),
+								}),
 								z.string(),
 							])
 							.optional(),
@@ -2194,6 +2201,7 @@ const operations = {
 						type: z.enum(['url', 'base64', 'binary']).optional(),
 						mode: z.enum(['sync', 'async']).optional(),
 						format: z.string().optional(),
+						includePages: z.array(z.int().min(1)).min(1).optional(),
 						width: z.int().min(10).max(5000).optional(),
 						height: z.int().min(10).max(5000).optional(),
 						size: z
@@ -2452,7 +2460,7 @@ const operations = {
 		'PATCH',
 		'/social/conversations/{id}',
 		{
-			id: z.string().min(1),
+			id: z.union([z.string().min(1), z.int().positive()]),
 			body: z.strictObject({
 				state: z.enum(['open', 'done']).optional(),
 				read: z.boolean().optional(),
@@ -2465,7 +2473,7 @@ const operations = {
 		'GET',
 		'/social/conversations/{id}/messages',
 		{
-			id: z.string().min(1),
+			id: z.union([z.string().min(1), z.int().positive()]),
 			limit: z.int().min(1).max(100).optional(),
 			cursor: z.string().min(1).optional(),
 		},
@@ -2476,7 +2484,7 @@ const operations = {
 		'POST',
 		'/social/conversations/{id}/messages',
 		{
-			id: z.string().min(1),
+			id: z.union([z.string().min(1), z.int().positive()]),
 			'Idempotency-Key': z
 				.string()
 				.min(1)

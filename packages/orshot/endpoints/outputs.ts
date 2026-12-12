@@ -1877,11 +1877,7 @@ export const output49 = z.looseObject({
 	id: z.number().nullish(),
 	status: z.string().nullish(),
 	finished: z.boolean().nullish(),
-	result: z
-		.looseObject({
-			data: z.looseObject({ content: z.string().nullish() }).nullish(),
-		})
-		.nullish(),
+	result: z.json().nullish(),
 });
 export const output50 = z.looseObject({
 	data: z
