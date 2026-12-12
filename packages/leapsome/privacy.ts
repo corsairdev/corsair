@@ -140,6 +140,7 @@ function diagnosticScrubber(
 	const data = [...values].flatMap(spellings);
 	const credentials = [...secrets].flatMap(spellings);
 	return (text: string) => {
+		const truncated = text.length > 16_384;
 		text = text.slice(0, 16_384);
 		const marks = new Uint8Array(text.length);
 		const markPattern = (pattern: RegExp, state: number) => {
@@ -181,7 +182,7 @@ function diagnosticScrubber(
 					}
 				}
 				// The provider or the local diagnostic limit can clip an echo.
-				if (matched >= MIN_CLIPPED_ECHO_LENGTH)
+				if (matched >= MIN_CLIPPED_ECHO_LENGTH || (truncated && matched > 0))
 					mark(text.length - matched, text.length);
 			}
 		};
