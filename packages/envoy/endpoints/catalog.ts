@@ -400,12 +400,12 @@ const outputSchema14 = z.looseObject({
 });
 const inputSchema15 = z.strictObject({
 	reservation: z.strictObject({
-		spaceId: z.json().optional(),
-		locationId: z.json(),
-		spaceType: z.json(),
-		userEmail: z.json(),
-		startTime: z.json(),
-		endTime: z.json().optional(),
+		spaceId: z.string().min(1).optional(),
+		locationId: z.string().min(1),
+		spaceType: z.enum(['DESK', 'ROOM']),
+		userEmail: z.email(),
+		startTime: z.iso.datetime(),
+		endTime: z.iso.datetime().optional(),
 	}),
 });
 const outputSchema16 = z.looseObject({
@@ -1106,10 +1106,27 @@ const operations = {
 		'/v1/blocklists',
 		{
 			body: z.strictObject({
-				blocklist: z.union([
-					z.strictObject({ allLocations: z.literal(true) }),
-					z.json(),
-				]),
+				blocklist: z
+					.strictObject({
+						emails: z.array(z.email()),
+						reason: z.string(),
+						fullName: z.string().optional(),
+						allLocations: z.literal(true).optional(),
+						locationIds: z.array(z.string().min(1)).min(1).optional(),
+						locationId: z.string().min(1).optional(),
+						aliases: z.array(z.string()).optional(),
+						phoneNumbers: z.array(z.string()).optional(),
+						otherKeywords: z.array(z.string()).optional(),
+						description: z.string().optional(),
+						externalId: z.string().optional(),
+						photoBase64: z.string().optional(),
+					})
+					.refine(
+						({ allLocations, locationIds, locationId }) =>
+							[allLocations, locationIds, locationId].filter(Boolean).length ===
+							1,
+						'Provide exactly one Envoy blocklist location scope.',
+					),
 			}),
 		},
 		outputSchema1,

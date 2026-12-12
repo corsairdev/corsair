@@ -62,6 +62,46 @@ it('passes a comma-separated employee ID filter and encodes names', async () => 
 	);
 });
 
+it('rejects invalid reservation fields and blocklist scopes before sending a write', async () => {
+	await expect(
+		api().reservations.create({
+			body: {
+				reservation: {
+					locationId: null,
+					spaceType: null,
+					userEmail: null,
+					startTime: null,
+				},
+			},
+		} as never),
+	).rejects.toThrow('Invalid Envoy input');
+	await expect(
+		api().blocklists.create({ body: { blocklist: false } } as never),
+	).rejects.toThrow('Invalid Envoy input');
+	await expect(
+		api().blocklists.create({
+			body: {
+				blocklist: {
+					emails: [],
+					reason: 'Example',
+					allLocations: true,
+					locationIds: ['23'],
+				},
+			},
+		}),
+	).rejects.toThrow('Invalid Envoy input');
+	expect(fetch).not.toHaveBeenCalled();
+});
+
+it('redacts a two-character employee name filter from a vendor error', async () => {
+	mockFetch().mockResolvedValueOnce(
+		Response.json({ error: 'Employee Al not found' }, { status: 404 }),
+	);
+	await expect(api().employees.list({ name: 'Al' })).rejects.toThrow(
+		'Employee [REDACTED] not found',
+	);
+});
+
 it('constructs the documented visitor body and marks visitor sign-in for approval', async () => {
 	const entry = {
 		locationId: '23',

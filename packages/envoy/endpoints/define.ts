@@ -25,6 +25,32 @@ export function define<S extends z.ZodRawShape, O extends z.ZodType>(
 	route: string,
 	fields: S,
 	output: O,
+	options: Options & { read: true; emptyStatus?: never },
+): {
+	endpoint: CorsairEndpoint<EnvoyContext, z.input<z.ZodObject<S>>, z.output<O>>;
+	input: z.ZodObject<S>;
+	output: O;
+};
+export function define<S extends z.ZodRawShape, O extends z.ZodType>(
+	method: Verb,
+	route: string,
+	fields: S,
+	output: O,
+	options: Options,
+): {
+	endpoint: CorsairEndpoint<
+		EnvoyContext,
+		z.input<z.ZodObject<S>>,
+		z.output<O> | z.output<typeof ack>
+	>;
+	input: z.ZodObject<S>;
+	output: O | z.ZodUnion<readonly [O, typeof ack]>;
+};
+export function define<S extends z.ZodRawShape, O extends z.ZodType>(
+	method: Verb,
+	route: string,
+	fields: S,
+	output: O,
 	options: Options,
 ) {
 	const input = z.strictObject(fields);
@@ -61,6 +87,7 @@ export function define<S extends z.ZodRawShape, O extends z.ZodType>(
 			read: options.read,
 		});
 		if (
+			!options.read &&
 			(result.status === options.emptyStatus ||
 				(method !== 'GET' && result.status === 204)) &&
 			result.value === undefined

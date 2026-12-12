@@ -39,7 +39,7 @@ export function errorRedactor(
 				return;
 			if (
 				value.length >= 3 ||
-				/^(?:firstName|lastName|fullName|customData)$/i.test(name)
+				/^(?:name|firstName|lastName|fullName|customData)$/i.test(name)
 			)
 				add(value);
 		} else if (

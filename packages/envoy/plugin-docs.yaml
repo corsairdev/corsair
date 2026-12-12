@@ -4,7 +4,7 @@ category: hr
 docsUrl: https://developers.envoy.com/hub/reference/overview-1
 recommendedAuth: api_key
 overviewNote: |
-  Use a Client API Key from your organization's private Envoy app. Set only the scopes needed for the operations you use. For signed callbacks, set the app client secret and configure the corresponding routing ID in the callback URL.
+  Use a Client API Key from your organization's private Envoy app. Set only the scopes needed for the operations you use. For signed callbacks, set the app client secret and configure /api/webhook?tenantId=acme&routing_id=YOUR_ROUTING_ID. Set YOUR_ROUTING_ID to the stored webhook_routing_id or the default-tenant routingId option.
 examples:
   read:
     path: employees.list
@@ -36,7 +36,7 @@ apiExamples:
   companies.list:
     args: {}
   blocklists.create:
-    args: {"body": {"blocklist": {"allLocations": true}}}
+    args: {"body": {"blocklist": {"emails": ["person@example.com"], "reason": "Example policy", "allLocations": true}}}
   deliveries.create:
     args: {"body": {"delivery": {"deliveryAreaId": "23"}}}
   desks.create:
@@ -46,9 +46,9 @@ apiExamples:
   invites.create:
     args: {"body": {"invite": {"expectedArrivalAt": "2026-12-01T12:00:00Z", "invitee": {"name": "example"}, "locationId": "23"}}}
   recurringInvites.create:
-    args: {"body": {"recurringInvite": {"startTime": "2026-12-01T12:00:00Z", "recurrenceRule": "example", "flowId": "23", "locationId": "23", "invitee": {"name": "example"}}}}
+    args: {"body": {"recurringInvite": {"startTime": "2026-12-01T12:00:00Z", "recurrenceRule": "FREQ=WEEKLY;BYDAY=TU", "flowId": "23", "locationId": "23", "invitee": {"name": "example"}}}}
   reservations.create:
-    args: {"body": {"reservation": {"locationId": null, "spaceType": null, "userEmail": null, "startTime": null}}}
+    args: {"body": {"reservation": {"locationId": "23", "spaceType": "DESK", "userEmail": "person@example.com", "startTime": "2026-12-01T12:00:00Z"}}}
   workSchedules.create:
     args: {"body": {"workSchedule": {"locationId": "23", "email": "person@example.com", "expectedArrivalAt": "2026-12-01T12:00:00Z"}}}
   blocklists.delete:
@@ -94,7 +94,7 @@ apiExamples:
   reservations.get:
     args: {"id": "23"}
   reservations.list:
-    args: {"floorIds": ["23"], "neighborhoodIds": ["23"], "emails": ["person@example.com"], "startTime": "example", "endTime": "example", "startDate": "2026-12-01", "endDate": "2026-12-01", "status": "PENDING", "type": "DESK", "page": "example", "perPage": 1}
+    args: {"floorIds": ["23"], "neighborhoodIds": ["23"], "emails": ["person@example.com"], "startTime": "2026-12-01T12:00:00Z", "endTime": "2026-12-01T13:00:00Z", "startDate": "2026-12-01", "endDate": "2026-12-01", "status": "PENDING", "type": "DESK", "page": "1", "perPage": 1}
   spaces.get:
     args: {"id": "23"}
   spaces.list:
