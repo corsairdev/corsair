@@ -26,7 +26,7 @@ export async function pushRequest<T>(args: {
 	body?: Record<string, unknown>;
 	header?: boolean;
 }): Promise<T> {
-	if (!args.key.trim() || /[\r\n]/.test(args.key)) {
+	if (!args.key.trim() || /[\u0000-\u001f\u007f]/.test(args.key)) {
 		throw new AuthMissingError('pushbytechulus', 'api_key');
 	}
 	const headers: Record<string, string> = { Accept: 'application/json' };

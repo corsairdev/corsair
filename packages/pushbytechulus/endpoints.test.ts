@@ -1,5 +1,5 @@
 import { ApiError, request } from 'corsair/http';
-import { pushbytechulus } from '.';
+import { pushbytechulus, pushbytechulusEndpointMeta } from '.';
 
 jest.mock('corsair/http', () => {
 	const actual = jest.requireActual('corsair/http');
@@ -153,5 +153,28 @@ describe('push by techulus endpoints', () => {
 		expect(api.url).toBe('');
 		expect(api.body).toBeUndefined();
 		expect(JSON.stringify(api.request)).not.toContain('test-key1');
+	});
+
+	it('rejects a key with control characters before sending it', async () => {
+		await expect(
+			calls().notifications.send(
+				{ key: 'test-key\u0000', options: {} } as never,
+				{ title: 'Hi', body: 'There' },
+			),
+		).rejects.toThrow('api_key');
+		expect(mockRequest).not.toHaveBeenCalled();
+	});
+
+	it('marks sends and invites as destructive', () => {
+		for (const op of [
+			'notifications.send',
+			'notifications.sendAsync',
+			'notifications.sendToGroup',
+			'notifications.webhook',
+			'teams.invite',
+			'teams.remove',
+		] as const) {
+			expect(pushbytechulusEndpointMeta[op].riskLevel).toBe('destructive');
+		}
 	});
 });

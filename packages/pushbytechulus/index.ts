@@ -63,19 +63,21 @@ export const pushbytechulusEndpointSchemas = Object.fromEntries(
 	};
 } satisfies RequiredPluginEndpointSchemas<typeof pushbytechulusEndpointsNested>;
 
-const write = (description: string) =>
-	({ riskLevel: 'write', description }) as const;
 const destructive = (description: string) =>
 	({ riskLevel: 'destructive', description }) as const;
 
 export const pushbytechulusEndpointMeta = {
-	'notifications.send': write('Send a notification and wait for delivery'),
-	'notifications.sendAsync': write('Send a notification without waiting'),
-	'notifications.sendToGroup': write('Send a notification to a device group'),
-	'notifications.webhook': write(
+	'notifications.send': destructive(
+		'Send a notification and wait for delivery',
+	),
+	'notifications.sendAsync': destructive('Send a notification without waiting'),
+	'notifications.sendToGroup': destructive(
+		'Send a notification to a device group',
+	),
+	'notifications.webhook': destructive(
 		'Send a notification with the key in the path',
 	),
-	'teams.invite': write('Invite a user to a team'),
+	'teams.invite': destructive('Invite a user to a team'),
 	'teams.remove': destructive('Remove a team invite or member'),
 } as const satisfies RequiredPluginEndpointMeta<
 	typeof pushbytechulusEndpointsNested
