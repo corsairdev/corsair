@@ -705,6 +705,7 @@ export const BaseProviders = [
 	'leadfeeder',
 	'leadmagic',
 	'leadsforge',
+	'leewou',
 	'leexi',
 	'leiga',
 	'lemlist',
@@ -2068,6 +2069,7 @@ export const ProviderDisplayNames = {
 	leadfeeder: 'Leadfeeder',
 	leadmagic: 'LeadMagic',
 	leadsforge: 'LeadsForge',
+	leewou: 'Leewou',
 	leexi: 'Leexi',
 	leiga: 'Leiga',
 	lemlist: 'Lemlist',
@@ -3438,6 +3440,7 @@ export type AllProviders =
 	| 'leadfeeder'
 	| 'leadmagic'
 	| 'leadsforge'
+	| 'leewou'
 	| 'leexi'
 	| 'leiga'
 	| 'lemlist'

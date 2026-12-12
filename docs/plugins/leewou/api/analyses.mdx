@@ -1,0 +1,693 @@
+---
+title: "Leewou API: Analyses"
+sidebarTitle: "Analyses"
+description: "Leewou API reference for Analyses: 6 `leewou.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Leewou API reference](/plugins/leewou/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## analyzePurchaseIntent
+
+`analyses.analyzePurchaseIntent`
+
+Reads the comments on a sample of the creator's posts and reports how many show intent to buy (asking for a price, a link, where to buy), their sentiment, and sample comments. Slow by nature: about 5 minutes even for small creators, 10 minutes or more for large ones, so this answers 202 with the job at once (unless you send `Prefer: wait=N`); poll the job every 30 seconds or so. Runs as a job: if it finishes within the wait time (default 30 s; set `Prefer: wait=N` up to 50, or `Prefer: respond-async` to return at once) you get 200 with the result; otherwise 202 with the job, a `Location` header and `Retry-After`, and you poll `GET /v1/jobs/{id}`. The same request from your workspace within the reuse window returns the earlier job instead of running again. Cost: 150 credits.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.leewou.api.analyses.analyzePurchaseIntent({ platform: 'instagram', username: 'hudabeauty' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `platform` | `instagram \| tiktok \| youtube` | Yes | Social platform. |
+| `username` | `string` | Yes | Handle (with or without @) or profile link. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Job id, for GET /v1/jobs/&#123;id&#125;. |
+| `type` | `string \| null` | No | — |
+| `status` | `string \| null` | No | processing: poll GET /v1/jobs/&#123;id&#125;. completed: result is set. failed: error is set. |
+| `created_at` | `string \| null` | No | — |
+| `completed_at` | `string \| null \| null` | No | — |
+| `input` | `object \| null` | No | — |
+| `result` | `object \| null` | No | — |
+| `error` | `object \| null` | No | Why the job failed. Null unless status is failed. |
+| `credits_charged` | `number \| null \| null` | No | Credits this request cost, once the job has ended: 0 when it failed, or when this request reused a recent identical job. Null while the job runs. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  platform?: string | null,
+  username?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="result full type">
+
+```text
+{
+  platform?: string | null,
+  username?: string | null,
+  comments_analyzed?: number | null,
+  purchase_intent_comments?: number | null,
+  purchase_intent_share?: number | null | null,
+  sentiment?: {
+    positive?: number | null,
+    neutral?: number | null,
+    negative?: number | null,
+    positive_share?: number | null | null,
+    neutral_share?: number | null | null,
+    negative_share?: number | null | null
+  } | null,
+  posts?: {
+    url?: string | null,
+    analyzed?: boolean | null,
+    comments?: number | null | null,
+    purchase_intent_comments?: number | null | null,
+    positive?: number | null | null,
+    neutral?: number | null | null,
+    negative?: number | null | null
+  }[] | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  details?: any | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## compareAudiences
+
+`analyses.compareAudiences`
+
+How much 2 to 10 creators on one platform share their followers: each creator's unique and overlapping share, and the combined reach with shared followers counted once. Use it to avoid paying twice for the same people. Creators without audience data are listed in `skipped`. Usually 2 to 30 seconds. Runs as a job: if it finishes within the wait time (default 30 s; set `Prefer: wait=N` up to 50, or `Prefer: respond-async` to return at once) you get 200 with the result; otherwise 202 with the job, a `Location` header and `Retry-After`, and you poll `GET /v1/jobs/{id}`. The same request from your workspace within the reuse window returns the earlier job instead of running again. Cost: 40 per creator compared (creators without audience data are free) credits.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.leewou.api.analyses.compareAudiences({
+	platform: 'instagram',
+	usernames: ['natgeo', 'natgeotravel', 'nasa'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `platform` | `instagram \| tiktok \| youtube` | Yes | Social platform. |
+| `usernames` | `string[]` | Yes | 2 to 10 creators on the same platform. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Job id, for GET /v1/jobs/&#123;id&#125;. |
+| `type` | `string \| null` | No | — |
+| `status` | `string \| null` | No | processing: poll GET /v1/jobs/&#123;id&#125;. completed: result is set. failed: error is set. |
+| `created_at` | `string \| null` | No | — |
+| `completed_at` | `string \| null \| null` | No | — |
+| `input` | `object \| null` | No | — |
+| `result` | `object \| null` | No | — |
+| `error` | `object \| null` | No | Why the job failed. Null unless status is failed. |
+| `credits_charged` | `number \| null \| null` | No | Credits this request cost, once the job has ended: 0 when it failed, or when this request reused a recent identical job. Null while the job runs. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  platform?: string | null,
+  usernames?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="result full type">
+
+```text
+{
+  platform?: string | null,
+  total_followers?: number | null,
+  unique_followers?: number | null,
+  overlap_share?: number | null,
+  creators?: {
+    username?: string | null,
+    id?: string | null | null,
+    followers?: number | null | null,
+    unique_share?: number | null | null,
+    overlap_share?: number | null | null
+  }[] | null,
+  skipped?: {
+    username?: string | null,
+    reason?: string | null
+  }[] | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  details?: any | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## estimateReach
+
+`analyses.estimateReach`
+
+Instagram only. The estimated reach and impressions of one new reel, post or story by this creator, from their recent performance. A model estimate for planning, not a measurement; estimates for the same creator can vary by a few percent from one run to the next. Usually 3 to 10 seconds. Runs as a job: if it finishes within the wait time (default 30 s; set `Prefer: wait=N` up to 50, or `Prefer: respond-async` to return at once) you get 200 with the result; otherwise 202 with the job, a `Location` header and `Retry-After`, and you poll `GET /v1/jobs/{id}`. The same request from your workspace within the reuse window returns the earlier job instead of running again. Cost: 10 credits.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.leewou.api.analyses.estimateReach({ platform: 'instagram', username: 'natgeo', content_type: 'reel' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `platform` | `instagram` | Yes | instagram (the only platform with estimates). |
+| `username` | `string` | Yes | Handle (with or without @) or profile link. |
+| `content_type` | `reel \| post \| story` | No | The kind of content to estimate. |
+| `format` | `image \| video` | No | Stories only: image or video (default video). Posts are image posts; for a video use content_type reel. Reels take no format. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Job id, for GET /v1/jobs/&#123;id&#125;. |
+| `type` | `string \| null` | No | — |
+| `status` | `string \| null` | No | processing: poll GET /v1/jobs/&#123;id&#125;. completed: result is set. failed: error is set. |
+| `created_at` | `string \| null` | No | — |
+| `completed_at` | `string \| null \| null` | No | — |
+| `input` | `object \| null` | No | The request, as understood (handles resolved, emails normalized). |
+| `result` | `object \| null` | No | — |
+| `error` | `object \| null` | No | Why the job failed. Null unless status is failed. |
+| `credits_charged` | `number \| null \| null` | No | Credits this request cost, once the job has ended: 0 when it failed, or when this request reused a recent identical job. Null while the job runs. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  platform?: string | null,
+  username?: string | null,
+  content_type?: string | null,
+  format?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="result full type">
+
+```text
+{
+  platform?: string | null,
+  username?: string | null,
+  content_type?: string | null,
+  format?: string | null | null,
+  estimated_reach?: number | null | null,
+  estimated_impressions?: number | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  details?: any | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## findBrandCollaborations
+
+`analyses.findBrandCollaborations`
+
+Two directions. With `brand`: recent public posts that tag, hashtag or mention the brand, newest first (a few can be older), and the creators behind them: who is talking about a brand right now. Usually 5 to 60 seconds, a few minutes for very popular brands. With `creator`: the brands in the creator's sponsored posts, from their report (answers like a report: immediately when cached, else in seconds). `ad_disclosure` flags posts whose caption carries #ad, #sponsored and the like. Runs as a job: if it finishes within the wait time (default 30 s; set `Prefer: wait=N` up to 50, or `Prefer: respond-async` to return at once) you get 200 with the result; otherwise 202 with the job, a `Location` header and `Retry-After`, and you poll `GET /v1/jobs/{id}`. The same request from your workspace within the reuse window returns the earlier job instead of running again. Cost: 20 (a brand search that finds no post is free) credits.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.leewou.api.analyses.findBrandCollaborations({ platform: 'instagram', brand: 'gymshark', limit: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `platform` | `instagram \| tiktok \| youtube` | Yes | Social platform. |
+| `brand` | `string` | No | A brand: its handle (gymshark, @gymshark), hashtag or name. Returns recent posts about it and the creators behind them. |
+| `creator` | `string` | No | Or a creator: returns the brands in their sponsored posts. Set brand or creator, not both. |
+| `match` | `mention \| hashtag \| keyword` | No | How posts match the brand. mention (Instagram only, the default there): posts that tag @brand. hashtag (default on TikTok and YouTube): #brand. keyword: the words in the caption. |
+| `limit` | `number` | No | Posts to read, 10 to 100 (brand searches). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Job id, for GET /v1/jobs/&#123;id&#125;. |
+| `type` | `string \| null` | No | — |
+| `status` | `string \| null` | No | processing: poll GET /v1/jobs/&#123;id&#125;. completed: result is set. failed: error is set. |
+| `created_at` | `string \| null` | No | — |
+| `completed_at` | `string \| null \| null` | No | — |
+| `input` | `object \| null` | No | The request, as understood (handles resolved, emails normalized). |
+| `result` | `object \| null` | No | — |
+| `error` | `object \| null` | No | Why the job failed. Null unless status is failed. |
+| `credits_charged` | `number \| null \| null` | No | Credits this request cost, once the job has ended: 0 when it failed, or when this request reused a recent identical job. Null while the job runs. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  platform?: string | null,
+  brand?: string | null | null,
+  creator?: string | null | null,
+  match?: string | null | null,
+  limit?: number | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="result full type">
+
+```text
+{
+  platform?: string | null,
+  brand?: string | null | null,
+  creator?: string | null | null,
+  source?: string | null,
+  match?: string | null | null,
+  posts?: {
+    url?: string | null | null,
+    type?: string | null | null,
+    published_at?: string | null | null,
+    caption?: string | null | null,
+    thumbnail?: string | null | null,
+    likes?: number | null | null,
+    comments?: number | null | null,
+    views?: number | null | null,
+    shares?: number | null | null,
+    creator?: {
+      username?: string | null,
+      url?: string | null | null,
+      picture?: string | null | null
+    } | null,
+    brands?: string[] | null,
+    hashtags?: string[] | null,
+    ad_disclosure?: boolean | null
+  }[] | null,
+  creators?: {
+    username?: string | null,
+    url?: string | null | null,
+    picture?: string | null | null,
+    posts?: number | null,
+    likes?: number | null,
+    comments?: number | null,
+    views?: number | null,
+    last_posted_at?: string | null | null
+  }[] | null,
+  brands?: {
+    name?: string | null,
+    posts?: number | null,
+    last_posted_at?: string | null | null
+  }[] | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  details?: any | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## findByEmail
+
+`analyses.findByEmail`
+
+Reverse lookup: the Instagram, TikTok and YouTube profiles linked to up to 25 email addresses (a contact list, CRM or signup list). One email can match profiles on several platforms. Usually a few seconds. Runs as a job: if it finishes within the wait time (default 30 s; set `Prefer: wait=N` up to 50, or `Prefer: respond-async` to return at once) you get 200 with the result; otherwise 202 with the job, a `Location` header and `Retry-After`, and you poll `GET /v1/jobs/{id}`. The same request from your workspace within the reuse window returns the earlier job instead of running again. Cost: 4 per matched email credits.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.leewou.api.analyses.findByEmail({
+	emails: ['hello@example.org', 'partnerships@example.org'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `emails` | `string[]` | Yes | 1 to 25 email addresses. Case doesn't matter; duplicates are merged. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Job id, for GET /v1/jobs/&#123;id&#125;. |
+| `type` | `string \| null` | No | — |
+| `status` | `string \| null` | No | processing: poll GET /v1/jobs/&#123;id&#125;. completed: result is set. failed: error is set. |
+| `created_at` | `string \| null` | No | — |
+| `completed_at` | `string \| null \| null` | No | — |
+| `input` | `object \| null` | No | — |
+| `result` | `object \| null` | No | — |
+| `error` | `object \| null` | No | Why the job failed. Null unless status is failed. |
+| `credits_charged` | `number \| null \| null` | No | Credits this request cost, once the job has ended: 0 when it failed, or when this request reused a recent identical job. Null while the job runs. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  emails?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="result full type">
+
+```text
+{
+  matched?: {
+    email?: string | null,
+    profiles?: {
+      platform?: string | null,
+      username?: string | null,
+      full_name?: string | null | null,
+      url?: string | null | null,
+      picture?: string | null | null,
+      followers?: number | null | null,
+      is_verified?: boolean | null | null
+    }[] | null
+  }[] | null,
+  unmatched?: string[] | null,
+  unresolved?: string[] | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  details?: any | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getJob
+
+`analyses.getJob`
+
+The current state of a job started by one of the analysis endpoints. While `status` is `processing`, poll again after the `Retry-After` seconds. Completed jobs keep their result for 30 days. Only jobs from your own workspace are visible. Recheck a processing job after Retry-After. A finished job has a result or failure code.
+
+**Risk:** `read`
+
+```ts
+await corsair.leewou.api.analyses.getJob({ id: 'job_demo_9e32' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Job id (job_…). |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  status?: string | null,
+  created_at?: string | null,
+  completed_at?: string | null | null,
+  input?: {
+    platform?: string | null,
+    usernames?: string[] | null
+  } | null,
+  result?: {
+    platform?: string | null,
+    total_followers?: number | null,
+    unique_followers?: number | null,
+    overlap_share?: number | null,
+    creators?: {
+      username?: string | null,
+      id?: string | null | null,
+      followers?: number | null | null,
+      unique_share?: number | null | null,
+      overlap_share?: number | null | null
+    }[] | null,
+    skipped?: {
+      username?: string | null,
+      reason?: string | null
+    }[] | null
+  } | null | null,
+  error?: {
+    code?: string | null,
+    message?: string | null,
+    details?: any | null
+  } | null | null,
+  credits_charged?: number | null | null
+} | {
+  id?: string | null,
+  type?: string | null,
+  status?: string | null,
+  created_at?: string | null,
+  completed_at?: string | null | null,
+  input?: {
+    emails?: string[] | null
+  } | null,
+  result?: {
+    matched?: {
+      email?: string | null,
+      profiles?: {
+        platform?: string | null,
+        username?: string | null,
+        full_name?: string | null | null,
+        url?: string | null | null,
+        picture?: string | null | null,
+        followers?: number | null | null,
+        is_verified?: boolean | null | null
+      }[] | null
+    }[] | null,
+    unmatched?: string[] | null,
+    unresolved?: string[] | null
+  } | null | null,
+  error?: {
+    code?: string | null,
+    message?: string | null,
+    details?: any | null
+  } | null | null,
+  credits_charged?: number | null | null
+} | {
+  id?: string | null,
+  type?: string | null,
+  status?: string | null,
+  created_at?: string | null,
+  completed_at?: string | null | null,
+  input?: {
+    platform?: string | null,
+    username?: string | null,
+    content_type?: string | null,
+    format?: string | null | null
+  } | null,
+  result?: {
+    platform?: string | null,
+    username?: string | null,
+    content_type?: string | null,
+    format?: string | null | null,
+    estimated_reach?: number | null | null,
+    estimated_impressions?: number | null | null
+  } | null | null,
+  error?: {
+    code?: string | null,
+    message?: string | null,
+    details?: any | null
+  } | null | null,
+  credits_charged?: number | null | null
+} | {
+  id?: string | null,
+  type?: string | null,
+  status?: string | null,
+  created_at?: string | null,
+  completed_at?: string | null | null,
+  input?: {
+    platform?: string | null,
+    username?: string | null
+  } | null,
+  result?: {
+    platform?: string | null,
+    username?: string | null,
+    comments_analyzed?: number | null,
+    purchase_intent_comments?: number | null,
+    purchase_intent_share?: number | null | null,
+    sentiment?: {
+      positive?: number | null,
+      neutral?: number | null,
+      negative?: number | null,
+      positive_share?: number | null | null,
+      neutral_share?: number | null | null,
+      negative_share?: number | null | null
+    } | null,
+    posts?: {
+      url?: string | null,
+      analyzed?: boolean | null,
+      comments?: number | null | null,
+      purchase_intent_comments?: number | null | null,
+      positive?: number | null | null,
+      neutral?: number | null | null,
+      negative?: number | null | null
+    }[] | null
+  } | null | null,
+  error?: {
+    code?: string | null,
+    message?: string | null,
+    details?: any | null
+  } | null | null,
+  credits_charged?: number | null | null
+} | {
+  id?: string | null,
+  type?: string | null,
+  status?: string | null,
+  created_at?: string | null,
+  completed_at?: string | null | null,
+  input?: {
+    platform?: string | null,
+    brand?: string | null | null,
+    creator?: string | null | null,
+    match?: string | null | null,
+    limit?: number | null | null
+  } | null,
+  result?: {
+    platform?: string | null,
+    brand?: string | null | null,
+    creator?: string | null | null,
+    source?: string | null,
+    match?: string | null | null,
+    posts?: {
+      url?: string | null | null,
+      type?: string | null | null,
+      published_at?: string | null | null,
+      caption?: string | null | null,
+      thumbnail?: string | null | null,
+      likes?: number | null | null,
+      comments?: number | null | null,
+      views?: number | null | null,
+      shares?: number | null | null,
+      creator?: {
+        username?: string | null,
+        url?: string | null | null,
+        picture?: string | null | null
+      } | null,
+      brands?: string[] | null,
+      hashtags?: string[] | null,
+      ad_disclosure?: boolean | null
+    }[] | null,
+    creators?: {
+      username?: string | null,
+      url?: string | null | null,
+      picture?: string | null | null,
+      posts?: number | null,
+      likes?: number | null,
+      comments?: number | null,
+      views?: number | null,
+      last_posted_at?: string | null | null
+    }[] | null,
+    brands?: {
+      name?: string | null,
+      posts?: number | null,
+      last_posted_at?: string | null | null
+    }[] | null
+  } | null | null,
+  error?: {
+    code?: string | null,
+    message?: string | null,
+    details?: any | null
+  } | null | null,
+  credits_charged?: number | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

@@ -1,0 +1,368 @@
+---
+title: "Leewou API: Account"
+sidebarTitle: "Account"
+description: "Leewou API reference for Account: 5 `leewou.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Leewou API reference](/plugins/leewou/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`account.get`
+
+Read the workspace and API-key metadata, the workspace plan and published limits for the key.
+
+**Risk:** `read`
+
+```ts
+await corsair.leewou.api.account.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace` | `object \| null` | No | — |
+| `api_key` | `object \| null` | No | The key making this request. |
+| `plan` | `object \| null` | No | The workspace's API plan. Null without one (free credits and packs still work). |
+| `rate_limits` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="workspace full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="api_key full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="plan full type">
+
+```text
+{
+  plan?: string | null | null,
+  interval?: string | null | null,
+  status?: string | null,
+  current_period_end?: string | null | null,
+  cancel_at_period_end?: boolean | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="rate_limits full type">
+
+```text
+{
+  per_key?: {
+    per_second?: number | null,
+    burst?: number | null,
+    at_once?: number | null
+  } | null,
+  groups?: {
+    group?: string | null,
+    per_second?: number | null,
+    burst?: number | null,
+    at_once?: number | null,
+    endpoints?: string[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getBilling
+
+`account.getBilling`
+
+How the workspace pays for API calls. For accounts billed monthly (postpaid): your rates, the credit limit, the current billing period's calls, credits and amount (in total and by day), and past invoices with their status. Amounts exclude tax. Free.
+
+**Risk:** `read`
+
+```ts
+await corsair.leewou.api.account.getBilling({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model` | `string \| null` | No | prepaid: you buy credits up front (see GET /v1/account/credits). postpaid: you're billed monthly for what you used. |
+| `currency` | `string \| null` | No | — |
+| `postpaid` | `object \| null` | No | Only for accounts billed monthly. |
+
+<AccordionGroup>
+<Accordion title="postpaid full type">
+
+```text
+{
+  rates?: {
+    list_usd_per_credit?: number | null,
+    usd_per_credit?: number | null,
+    volume_usd_per_credit?: number | null,
+    volume_after_calls?: number | null
+  } | null,
+  payment_method?: string | null,
+  subscription_status?: string | null | null,
+  credit_limit?: {
+    credits?: number | null,
+    unpaid_credits?: number | null,
+    available_credits?: number | null
+  } | null,
+  current_period?: {
+    start?: string | null,
+    end?: string | null | null,
+    calls?: number | null,
+    credits?: number | null,
+    standard_credits?: number | null,
+    volume_credits?: number | null,
+    amount_usd?: number | null,
+    invoice_estimate_usd?: number | null,
+    not_yet_reported_credits?: number | null,
+    days?: {
+      date?: string | null,
+      calls?: number | null,
+      credits?: number | null,
+      standard_credits?: number | null,
+      volume_credits?: number | null,
+      amount_usd?: number | null,
+      invoice_estimate_usd?: number | null
+    }[] | null
+  } | null,
+  invoices?: {
+    id?: string | null,
+    created_at?: string | null,
+    status?: string | null,
+    billing_reason?: string | null | null,
+    calls?: number | null,
+    credits?: number | null,
+    standard_credits?: number | null,
+    volume_credits?: number | null,
+    subtotal_usd?: number | null,
+    tax_usd?: number | null,
+    total_usd?: number | null,
+    refunded_usd?: number | null,
+    paid_at?: string | null | null
+  }[] | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCredits
+
+`account.getCredits`
+
+Read the available and reserved API credits and grants in the connected workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.leewou.api.account.getCredits({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `charged` | `boolean \| null` | No | Whether API calls cost credits. |
+| `balance` | `number \| null` | No | API credits available now. |
+| `reserved` | `number \| null` | No | Credits set aside by requests, jobs and exports still running (given back if they cost less). |
+| `plan` | `object \| null` | No | The workspace's API plan. Null without one (free credits and packs still work). |
+| `grants` | `object[] \| null` | No | Where the balance comes from, soonest to expire first (the order credits are used in). |
+| `period_start` | `string \| null` | No | The API plan's billing period, else the calendar month. |
+| `period_end` | `string \| null` | No | — |
+| `requests` | `number \| null` | No | API requests this period, all keys of the workspace. |
+| `billable_requests` | `number \| null` | No | Successful requests to endpoints that cost credits (not job polls, dictionaries, status or account). |
+
+<AccordionGroup>
+<Accordion title="plan full type">
+
+```text
+{
+  plan?: string | null | null,
+  interval?: string | null | null,
+  status?: string | null,
+  current_period_end?: string | null | null,
+  cancel_at_period_end?: boolean | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="grants full type">
+
+```text
+{
+  source?: string | null,
+  credits?: number | null,
+  remaining?: number | null,
+  expires_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getUsage
+
+`account.getUsage`
+
+Requests and credits by day and by endpoint, for any date range up to 400 days, for the whole workspace or one key. Credits come from the billing ledger, so jobs and exports count at their final cost and refunds are taken off. Days are UTC; today's request counts can lag by about 10 seconds. For each request on its own, use GET /v1/account/requests.
+
+**Risk:** `read`
+
+```ts
+await corsair.leewou.api.account.getUsage({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string` | No | First day, YYYY-MM-DD (default: 29 days before `to`). |
+| `to` | `string` | No | Last day, YYYY-MM-DD (default: today). |
+| `key` | `all \| current` | No | all: every key of the workspace; current: the key making this request. |
+| `operation` | `string` | No | Only this endpoint, by operation id (e.g. getCreatorReport). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string \| null` | No | — |
+| `to` | `string \| null` | No | — |
+| `requests` | `number \| null` | No | All requests, including failed ones and free endpoints. |
+| `billable_requests` | `number \| null` | No | Successful requests to endpoints that cost credits. |
+| `credits_charged` | `number \| null` | No | Credits charged in the period, jobs and exports included, refunds taken off. |
+| `days` | `object[] \| null` | No | — |
+| `endpoints` | `object[] \| null` | No | Most credits first. |
+
+<AccordionGroup>
+<Accordion title="days full type">
+
+```text
+{
+  date?: string | null,
+  requests?: number | null,
+  billable_requests?: number | null,
+  credits_charged?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="endpoints full type">
+
+```text
+{
+  operation?: string | null,
+  endpoint?: string | null,
+  billable?: boolean | null,
+  requests?: number | null,
+  billable_requests?: number | null,
+  credits_charged?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRequests
+
+`account.listRequests`
+
+Every request made with the workspace's keys, newest first: when, which endpoint, the status and error code, what it cost, how long it took and where it came from. Kept 400 days. Page with `starting_after` (the `next_cursor` of the page before). Free. Continue with the provider cursor. The result includes the source IP and user agent for each request.
+
+**Risk:** `read`
+
+```ts
+await corsair.leewou.api.account.listRequests({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string \| string` | No | From this day (YYYY-MM-DD, UTC) or instant (ISO 8601). |
+| `to` | `string \| string` | No | Up to and including this day, or up to this instant. |
+| `key` | `all \| current` | No | all: every key of the workspace; current: the key making this request. |
+| `operation` | `string` | No | Only this endpoint, by operation id. |
+| `outcome` | `success \| error` | No | success: status below 400; error: 400 and above. |
+| `status` | `number` | No | Only this HTTP status. |
+| `limit` | `number` | No | Results to return, 1–100. |
+| `starting_after` | `string` | No | A request id: return the requests before it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `has_more` | `boolean \| null` | No | — |
+| `next_cursor` | `string \| null \| null` | No | Pass as starting_after for the next page. |
+| `requests` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="requests full type">
+
+```text
+{
+  id?: string | null,
+  at?: string | null,
+  method?: string | null,
+  path?: string | null,
+  operation?: string | null,
+  endpoint?: string | null | null,
+  status?: number | null,
+  error_code?: string | null | null,
+  credits_charged?: number | null | null,
+  duration_ms?: number | null,
+  replayed?: boolean | null,
+  ref?: string | null | null,
+  api_key_id?: string | null,
+  ip?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
