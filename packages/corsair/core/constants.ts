@@ -733,6 +733,7 @@ export const BaseProviders = [
 	'linear',
 	'linguapop',
 	'linkedin',
+	'linkedpulse',
 	'linkhut',
 	'linkly',
 	'linkup',
@@ -2119,6 +2120,7 @@ export const ProviderDisplayNames = {
 	linear: 'Linear',
 	linguapop: 'Linguapop',
 	linkedin: 'LinkedIn',
+	linkedpulse: 'LinkedPulse',
 	linkhut: 'Linkhut',
 	linkly: 'Linkly',
 	linkup: 'Linkup',
@@ -3512,6 +3514,7 @@ export type AllProviders =
 	| 'linear'
 	| 'linguapop'
 	| 'linkedin'
+	| 'linkedpulse'
 	| 'linkhut'
 	| 'linkly'
 	| 'linkup'
