@@ -1,13 +1,14 @@
 import type { CorsairEndpoint } from 'corsair/core';
 import { logEventFromContext } from 'corsair/core';
 import type { Channel3Request } from '../client';
-import { makeChannel3Request } from '../client';
+import { makeChannel3Request, NonJsonBody } from '../client';
 import type { Channel3Context } from '../index';
 import { collectChannel3Input, protectChannel3Output } from '../privacy';
 import { channel3EndpointMeta } from './catalog';
 import {
 	channel3InputFields,
 	channel3OperationFor,
+	customerMapKeys,
 	getChannel3InputSchema,
 	getChannel3OutputSchema,
 	MASKED_KEY,
@@ -120,7 +121,7 @@ export function createChannel3Operation<Id extends Channel3OperationId>(
 		const headers: Record<string, string> = {};
 		// `unknown` because a raw body is a validated JSON value or a file.
 		let rawBody: unknown;
-		const sent = new Set<string>();
+		const sent = new Set(customerMapKeys(operation.input, parsedInput.data));
 		const secrets = new Set<string>();
 		for (const field of fields) {
 			collectChannel3Input(field.wire, valid[field.name], sent, secrets);
@@ -163,10 +164,17 @@ export function createChannel3Operation<Id extends Channel3OperationId>(
 			if (value !== undefined) body[wire(name)] = value;
 		}
 		if (operation.request === 'json') {
+			if (id === 'conversations.createTurn') body.stream = false;
 			request.body = operation.bodyField ? rawBody : body;
 		}
 
 		const result = await makeChannel3Request(ctx, request, sent, secrets);
+		if (
+			result.body instanceof NonJsonBody &&
+			String(channel3EndpointMeta[id].riskLevel) === 'read'
+		) {
+			throw new Error(`Channel3 ${id} answered without a JSON body.`);
+		}
 		if (
 			typeof result.body === 'string' &&
 			/^\s*<(!doctype|html)/i.test(result.body)
@@ -178,7 +186,10 @@ export function createChannel3Operation<Id extends Channel3OperationId>(
 		const response =
 			operation.response === 'empty'
 				? { success: true }
-				: protectChannel3Output(result.body, result.secrets);
+				: protectChannel3Output(
+						result.body instanceof NonJsonBody ? undefined : result.body,
+						result.secrets,
+					);
 		const parsedOutput = getChannel3OutputSchema(id).safeParse(response);
 		if (!parsedOutput.success) {
 			if (

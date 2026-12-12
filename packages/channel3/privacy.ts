@@ -67,7 +67,7 @@ function redactReason(
 	const vendor = matches(text, VENDOR);
 	const data = [...matches(text, EMAIL), ...matches(text, PHONE)];
 	for (const value of accountId ? [...sent, accountId] : sent) {
-		if (value.length < 3 || !HAS_TEXT.test(value)) continue;
+		if (!HAS_TEXT.test(value)) continue;
 		for (const variant of wireVariants(value))
 			markValue(text, variant, data, variant.length < 6);
 	}
@@ -144,7 +144,10 @@ export function collectChannel3Input(
 	if (typeof value === 'string') {
 		if (SECRET_FIELD.test(field)) {
 			if (value) secrets.add(value);
-		} else if (value.length >= 3 && HAS_TEXT.test(value)) {
+		} else if (
+			HAS_TEXT.test(value) &&
+			(value.length >= 3 || /name/i.test(field))
+		) {
 			sent.add(value);
 		}
 		if (/(?:^url$|_url$)/.test(field)) {
@@ -177,7 +180,12 @@ export function protectChannel3Output(
 		for (const secret of secrets)
 			if (secret.length >= 6 || value === secret)
 				markValue(value, secret, spans);
-		return SIGNED_QUERY.test(value) ? REDACTED : mask(value, spans);
+		const url = URL.parse(value);
+		if (!url || !/^https?:$/.test(url.protocol)) return mask(value, spans);
+		const sensitive = [...url.searchParams.keys()].some(
+			(key) => key.toLowerCase() !== 'key' && SIGNED_QUERY.test(`?${key}=`),
+		);
+		return sensitive ? REDACTED : mask(value, spans);
 	}
 	if (Array.isArray(value))
 		return value.map((item) => protectChannel3Output(item, secrets));
@@ -186,7 +194,7 @@ export function protectChannel3Output(
 			Object.entries(value)
 				.filter(
 					([key]) =>
-						!SECRET_FIELD.test(key) &&
+						(!SECRET_FIELD.test(key) || key === 'next_page_token') &&
 						!secrets.some((secret) =>
 							secret.length >= 6 ? key.includes(secret) : key === secret,
 						),

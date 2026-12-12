@@ -244,9 +244,21 @@ function schemaFromOpenApi(
 		if (!Array.isArray(list)) continue;
 		const members = list.filter((member) => !isNullSchema(member));
 		if (members.length > 0 && members.every(isConstraintOnly)) break;
-		const schema = unionOf(
-			members.map((member) => schemaFromOpenApi(member, mode, cache)),
+		const branches = members.map((member) =>
+			schemaFromOpenApi(member, mode, cache),
 		);
+		const schema =
+			mode === 'request' && key === 'oneOf' && branches.length > 1
+				? z
+						.unknown()
+						.refine(
+							(input) =>
+								branches.filter((branch) => branch.safeParse(input).success)
+									.length === 1,
+							{ message: 'Choose exactly one request variant.' },
+						)
+						.pipe(unionOf(branches))
+				: unionOf(branches);
 		const isNullable = nullable || members.length !== list.length;
 		return withDescription(isNullable ? schema.nullable() : schema, value);
 	}
@@ -455,9 +467,46 @@ function buildInputSchema(operation: Channel3OperationDefinition): z.ZodType {
 	const schema = schemaFromOpenApi(operation.input, 'request', new Map());
 	// With no body every field is a path, query or header parameter, so an
 	// unknown key can only be a mistake (it would be dropped silently).
-	return operation.request === 'none' && schema instanceof z.ZodObject
-		? schema.strict()
-		: schema;
+	const input =
+		operation.request === 'none' && schema instanceof z.ZodObject
+			? schema.strict()
+			: schema;
+	if (operation.id === 'products.search') {
+		return input.refine(
+			(value) => {
+				const fields = value as Record<string, unknown>;
+				return ['query', 'image_url', 'base64_image', 'page_token'].some(
+					(name) =>
+						typeof fields[name] === 'string' &&
+						Boolean(String(fields[name]).trim()),
+				);
+			},
+			{ message: 'Supply a search query, image, or page token.' },
+		);
+	}
+	if (operation.id === 'products.browse') {
+		return input.refine(
+			(value) => {
+				const fields = value as {
+					page_token?: string;
+					config?: { collection_id?: string };
+					filters?: Record<string, unknown>;
+				};
+				return (
+					Boolean(fields.page_token || fields.config?.collection_id) ||
+					['brand_ids', 'category_ids', 'website_ids'].some((key) => {
+						const choices = fields.filters?.[key];
+						return Array.isArray(choices) && choices.length > 0;
+					})
+				);
+			},
+			{
+				message:
+					'Supply a brand, category, website, collection, or page token.',
+			},
+		);
+	}
+	return input;
 }
 
 // `unknown` is necessary because each operation's input has its own fields.

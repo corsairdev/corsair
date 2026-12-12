@@ -1,4 +1,5 @@
 module.exports = {
+	setupFilesAfterEnv: ['<rootDir>/fetch-guard.cjs'],
 	preset: 'ts-jest',
 	testEnvironment: 'node',
 	roots: ['<rootDir>'],

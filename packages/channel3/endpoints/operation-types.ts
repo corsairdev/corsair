@@ -4,6 +4,8 @@
 // make every declared field optional and nullable. Zod preserves additional
 // response fields at runtime. Regenerate rather than edit.
 
+import type { FileOutput } from 'corsair/http';
+
 export type Channel3JsonValue =
 	| null
 	| boolean
@@ -1369,8 +1371,8 @@ export type Channel3OperationInputs = {
 		/** Optional search configuration. */
 		config?: Channel3SearchConfigInput;
 		context?: Channel3ConversationContextInput | null;
-		/** Stream turn events over SSE (default) or return the assembled turn as JSON. */
-		stream?: boolean;
+		/** Receive the complete turn as a buffered JSON response. */
+		stream?: false;
 	};
 	'conversations.get': {
 		conversation_id: string;

@@ -295,3 +295,29 @@ describe('errors', () => {
 		expect(calls).toHaveLength(1);
 	});
 });
+
+it('requests a buffered conversation response and preserves search cursors', async () => {
+	reply(200, { products: [], next_page_token: 'mock-page-after-first' });
+	const result = await endpointFor('products.search')(ctx(), {
+		query: 'mug',
+		limit: 30,
+	});
+	expect(result).toMatchObject({ next_page_token: 'mock-page-after-first' });
+	await expect(
+		endpointFor('products.search')(ctx(), { limit: 30 }),
+	).rejects.toThrow('Invalid input');
+	await expect(
+		endpointFor('products.search')(ctx(), { query: 'mug', limit: 31 }),
+	).rejects.toThrow('Invalid input');
+	await expect(
+		endpointFor('conversations.createTurn')(ctx(), {
+			...(docs.apiExamples['conversations.createTurn']?.args ?? {}),
+			stream: true,
+		}),
+	).rejects.toThrow('Invalid input');
+	await endpointFor('conversations.createTurn')(
+		ctx(),
+		docs.apiExamples['conversations.createTurn']?.args ?? {},
+	);
+	expect(JSON.parse(String(calls.at(-1)?.body)).stream).toBe(false);
+});
