@@ -246,3 +246,122 @@ it('uses a stored origin for a named tenant and the proxy option for the default
 		'https://api.gem.com',
 	);
 });
+
+it('submits applications with both attachments and the documented custom form fields', async () => {
+	const wire = jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		json({
+			candidate_id: 'candidate_test',
+			application_id: 'application_test',
+		}),
+	);
+	const pdf = {
+		filename: 'resume.pdf',
+		contentType: 'application/pdf',
+		base64: Buffer.from('%PDF-1.7').toString('base64'),
+	};
+	const client = corsair();
+	await expect(
+		client.boardApplications.submit({
+			vanity_url_path: 'engineering-team',
+			job_post_id: JOB_ID,
+			first_name: 'Alex',
+			last_name: 'Example',
+			email: 'applicant@example.org',
+			resume: pdf,
+			cover_letter: { ...pdf, filename: 'cover-letter.pdf' },
+			answers: {
+				cXVlc3Rpb246UTE: 'I enjoy designing dependable APIs.',
+				cXVlc3Rpb246UTI: ['choice-remote', 'choice-hybrid'],
+				cXVlc3Rpb246UTM: { file: { ...pdf, filename: 'portfolio.pdf' } },
+			},
+		}),
+	).resolves.toMatchObject({ application_id: 'application_test' });
+	const [url, init] = wire.mock.calls[0] ?? [];
+	expect([
+		url,
+		init?.method,
+		new Headers(init?.headers).get('X-API-Key'),
+	]).toEqual([
+		`https://api.gem.com/job_board/v0/engineering-team/job_posts/${JOB_ID}/applications`,
+		'POST',
+		TEAM_KEY,
+	]);
+	const form = init?.body as FormData;
+	expect(form.get('resume')).toMatchObject({
+		name: 'resume.pdf',
+		type: 'application/pdf',
+	});
+	expect(form.get('cover_letter')).toMatchObject({ name: 'cover-letter.pdf' });
+	expect(form.get('cXVlc3Rpb246UTE')).toBe(
+		'I enjoy designing dependable APIs.',
+	);
+	expect(form.getAll('cXVlc3Rpb246UTI')).toEqual([
+		'choice-remote',
+		'choice-hybrid',
+	]);
+	expect(form.get('cXVlc3Rpb246UTM')).toMatchObject({ name: 'portfolio.pdf' });
+	expect(form.has('answers')).toBe(false);
+});
+
+it('reports an unconfirmed application write and refuses null page items', async () => {
+	const wire = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(json([]))
+		.mockResolvedValueOnce(json(null));
+	const client = corsair();
+	await expect(
+		client.boardApplications.submit({
+			vanity_url_path: 'engineering-team',
+			job_post_id: JOB_ID,
+			first_name: 'Alex',
+			last_name: 'Example',
+			email: 'applicant@example.org',
+		}),
+	).rejects.toThrow('could not confirm the write result');
+	await expect(client.users.list({})).rejects.toThrow(
+		'response did not match its documented schema',
+	);
+	expect(wire).toHaveBeenCalledTimes(2);
+});
+
+it('rejects proxy delimiters and keeps the HTTP error when a validation path is malformed', async () => {
+	for (const suffix of ['?', '#']) {
+		expect(() =>
+			baseUrlOf({
+				key: TEAM_KEY,
+				options: { baseUrl: `https://proxy.example.org/relay${suffix}` },
+			}),
+		).toThrow('cannot include credentials, a query or a fragment');
+	}
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		json(
+			{
+				detail: [
+					{ loc: ['body', { toString: null }], msg: 'The filter is invalid' },
+				],
+			},
+			400,
+		),
+	);
+	await expect(corsair().users.list({})).rejects.toMatchObject({
+		status: 400,
+		message: 'Gem 400: The filter is invalid',
+	});
+});
+
+it('rejects a resume over the vendor byte limit before contacting Gem', async () => {
+	const wire = jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(json({}));
+	const oversized = Buffer.alloc(10_000_001).toString('base64');
+	await expect(
+		corsair().candidateResumes.upload({
+			candidate_id: 'candidate_test',
+			user_id: 'user_test',
+			resume_file: {
+				filename: 'resume.pdf',
+				contentType: 'application/pdf',
+				base64: oversized,
+			},
+		}),
+	).rejects.toThrow(/too large|bytes|limit/i);
+	expect(wire).not.toHaveBeenCalled();
+});

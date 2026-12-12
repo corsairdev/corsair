@@ -119,6 +119,7 @@ describe('schemas', () => {
 					: output;
 			if (resolved.type !== 'object' || !resolved.properties) continue;
 			const parsed = getGemOutputSchema(operation.id).safeParse({
+				...(operation.paginated ? { items: [] } : {}),
 				__added_later__: { nested: true },
 			});
 			if (!parsed.success) failed.push(operation.id);

@@ -127,6 +127,30 @@ async function buildForm(
 	for (const [name, value] of Object.entries(body)) {
 		if (value === undefined || value === null) continue;
 		const key = wire(name);
+		if (operation.id === 'boardApplications.submit' && name === 'answers') {
+			const answers = value as Record<
+				string,
+				string | string[] | { file: FileInput }
+			>;
+			for (const [question, answer] of Object.entries(answers)) {
+				if (
+					!/^[A-Za-z0-9_+/-]+={0,2}$/.test(question) ||
+					Object.hasOwn(operation.input.properties as object, question)
+				) {
+					throw new Error(
+						'Use the external field name returned by the job board for each custom answer',
+					);
+				}
+				if (typeof answer === 'object' && !Array.isArray(answer)) {
+					const resolved = await bytesOf(answer.file, operation.maxUploadBytes);
+					form.append(question, resolved.file, resolved.filename);
+					continue;
+				}
+				for (const part of Array.isArray(answer) ? answer : [answer])
+					form.append(question, part);
+			}
+			continue;
+		}
 		if (files.has(name)) {
 			const list = Array.isArray(value) ? value : [value];
 			for (const item of list) {
@@ -295,11 +319,9 @@ export function createGemOperation<Id extends GemOperationId>(
 		const parsedOutput = getGemOutputSchema(id).safeParse(response);
 		if (!parsedOutput.success) {
 			if (operation.method !== 'GET') {
-				return {
-					success: true,
-					status: result.status,
-					response: safeBody,
-				} as unknown as GemOperationOutputs[Id];
+				throw new Error(
+					`Gem ${id} could not confirm the write result: HTTP ${result.status} response did not match the documented schema`,
+				);
 			}
 			throw new Error(
 				`Gem ${id} response did not match its documented schema: ${describeIssues(id, parsedOutput.error.issues, 'output', 3)}`,

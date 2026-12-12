@@ -1337,6 +1337,9 @@ export type GemOperationInputs = {
 		per_page?: number;
 	};
 	'boardApplications.submit': {
+		resume?: FileInput;
+		cover_letter?: FileInput;
+		answers?: Record<string, string | string[] | { file: FileInput }>;
 		vanity_url_path: string;
 		job_post_id: string;
 		/** The applicant's first name. */
@@ -1390,7 +1393,7 @@ export type GemOperationInputs = {
 		on_behalf_of_user_id?: string | null;
 		project_id: string;
 		sequence_id: string;
-		type: 'sequences' | 'sequence_replies' | 'manual_touchpoints';
+		type: 'manual_touchpoints';
 		subtype: 'first_outreach' | 'follow_up' | 'reply';
 		contact_medium:
 			| 'inmail'

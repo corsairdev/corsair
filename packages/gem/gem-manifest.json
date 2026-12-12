@@ -828,7 +828,46 @@
           },
           "demographic_answers": {
             "type": "string",
-            "description": "JSON-encoded array of demographic answers. Discover the question and option IDs from `demographic_questions.questions[].id` and `demographic_questions.questions[].answer_options[].id` in the `?questions=true` GET above \u2014 and submit them here as `question_id` and `answer_option_id` respectively. Example for a single-select \"What is your gender?\" question (`question_id`: `cXVlc3Rpb246UTM`) where the applicant chose \"Prefer not to say\" (`answer_option_id`: `cXVlc3Rpb25vcHRpb246T3`): -F 'demographic_answers=[{\"question_id\":\"cXVlc3Rpb246UTM\",\"answer_options\":[{\"answer_option_id\":\"cXVlc3Rpb25vcHRpb246T3\"}]}]'"
+            "description": "JSON-encoded array of demographic answers. Discover the question and option IDs from `demographic_questions.questions[].id` and `demographic_questions.questions[].answer_options[].id` in the `?questions=true` GET above — and submit them here as `question_id` and `answer_option_id` respectively. Example for a single-select \"What is your gender?\" question (`question_id`: `cXVlc3Rpb246UTM`) where the applicant chose \"Prefer not to say\" (`answer_option_id`: `cXVlc3Rpb25vcHRpb246T3`): -F 'demographic_answers=[{\"question_id\":\"cXVlc3Rpb246UTM\",\"answer_options\":[{\"answer_option_id\":\"cXVlc3Rpb25vcHRpb246T3\"}]}]'"
+          },
+          "resume": {
+            "type": "string",
+            "format": "binary",
+            "description": "A PDF, DOC, DOCX, RTF or TXT resume."
+          },
+          "cover_letter": {
+            "type": "string",
+            "format": "binary",
+            "description": "Cover-letter file."
+          },
+          "answers": {
+            "type": "object",
+            "description": "Custom question answers keyed by the field name returned by boardJobPosts.get. Use selected option IDs for choice fields, a list for multi-select, or a file object for file questions.",
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                {
+                  "type": "object",
+                  "required": ["file"],
+                  "additionalProperties": false,
+                  "properties": {
+                    "file": {
+                      "type": "string",
+                      "format": "binary"
+                    }
+                  }
+                }
+              ]
+            }
           }
         },
         "required": [
@@ -1046,7 +1085,7 @@
             "type": "string"
           },
           "type": {
-            "enum": ["sequences", "sequence_replies", "manual_touchpoints"]
+            "enum": ["manual_touchpoints"]
           },
           "subtype": {
             "enum": ["first_outreach", "follow_up", "reply"]
@@ -1369,7 +1408,8 @@
       },
       "output": {
         "$ref": "CrmUploadedResume"
-      }
+      },
+      "maxUploadBytes": 10000000
     },
     {
       "id": "candidates.create",
@@ -2911,7 +2951,7 @@
           },
           "requisition_id": {
             "type": "string",
-            "description": "New customer-supplied requisition identifier. Must be unique within the team \u2014 returns 409 if another job already uses it."
+            "description": "New customer-supplied requisition identifier. Must be unique within the team — returns 409 if another job already uses it."
           },
           "confidential": {
             "type": "boolean",
@@ -4160,11 +4200,13 @@
           },
           "project_id": {
             "type": "string",
-            "x-corsair-in": "query"
+            "x-corsair-in": "query",
+            "minLength": 1
           },
           "candidate_id": {
             "type": "string",
-            "x-corsair-in": "query"
+            "x-corsair-in": "query",
+            "minLength": 1
           },
           "sort": {
             "enum": ["asc", "desc"],
@@ -4183,7 +4225,15 @@
             "maximum": 100,
             "x-corsair-in": "query"
           }
-        }
+        },
+        "anyOf": [
+          {
+            "required": ["project_id"]
+          },
+          {
+            "required": ["candidate_id"]
+          }
+        ]
       },
       "output": {
         "type": "object",
@@ -7635,7 +7685,7 @@
         },
         "fields": {
           "readOnly": true,
-          "description": "The list of input fields the applicant must submit for this question. Each entry has a `name` (the form field name to use when posting an application), a `type` (input type), and\u2014for select-type questions\u2014a `values` array of `{value, label}` options."
+          "description": "The list of input fields the applicant must submit for this question. Each entry has a `name` (the form field name to use when posting an application), a `type` (input type), and—for select-type questions—a `values` array of `{value, label}` options."
         }
       }
     },

@@ -92,7 +92,12 @@ export function baseUrlOf(ctx: GemCallContext, stored?: string): string {
 			'Gem baseUrl must be an https URL (plain http only for localhost)',
 		);
 	}
-	if (url.username || url.password || url.search || url.hash) {
+	if (
+		url.username ||
+		url.password ||
+		url.href.includes('?') ||
+		url.href.includes('#')
+	) {
 		throw new Error(
 			'Gem baseUrl cannot include credentials, a query or a fragment',
 		);
@@ -424,13 +429,16 @@ function textOf(value: unknown): string | undefined {
 				// `unknown` because a validation entry's fields are narrowed one by one.
 				const entry = item as Record<string, unknown>;
 				const text = textOf(entry.msg) ?? textOf(entry.message);
-				const where = Array.isArray(entry.loc)
-					? entry.loc.filter((part) => part !== 'body').join('.')
-					: typeof entry.path === 'string'
-						? entry.path
-						: Array.isArray(entry.path)
-							? entry.path.join('.')
-							: undefined;
+				const path = entry.loc ?? entry.path;
+				const where = Array.isArray(path)
+					? path.every(
+							(part) => typeof part === 'string' || typeof part === 'number',
+						)
+						? path.filter((part) => part !== 'body').join('.')
+						: undefined
+					: typeof path === 'string'
+						? path
+						: undefined;
 				return text && where ? `${where}: ${text}` : text;
 			})
 			.filter((part): part is string => typeof part === 'string')

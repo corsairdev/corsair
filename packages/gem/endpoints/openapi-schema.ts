@@ -456,6 +456,20 @@ export function gemOperationFor(id: string): GemOperationDefinition {
 
 function buildInputSchema(operation: GemOperationDefinition): z.ZodType {
 	const schema = schemaFromOpenApi(operation.input, 'request', new Map());
+	if (
+		operation.id === 'projectFieldOptions.assign' &&
+		schema instanceof z.ZodObject
+	) {
+		return schema.refine(
+			(input) =>
+				input.operation !== 'add' ||
+				input.options !== undefined ||
+				input.text !== undefined,
+			{
+				message: 'Provide options or text when adding a project field value',
+			},
+		);
+	}
 	// With no body every field is a path, query or header parameter, so an
 	// unknown key can only be a mistake (it would be dropped silently).
 	return operation.request === 'none' && schema instanceof z.ZodObject
@@ -480,13 +494,18 @@ export function getGemInputSchema(
 
 function buildOutputSchema(operation: GemOperationDefinition): z.ZodType {
 	if (operation.response === 'empty') return GemEmptyResponseSchema;
-	// The top-level response stays non-null: a null or empty body is malformed.
 	const schema = schemaFromOpenApi(
 		operation.output,
 		'response',
 		definitionCache,
 	);
-	return schema;
+	if (!operation.paginated || !(schema instanceof z.ZodObject)) return schema;
+	// The envelope is created locally. Every paginated endpoint returns a concrete array of items.
+	const properties = operation.output?.properties;
+	if (!isRecord(properties)) return schema;
+	return schema.extend({
+		items: schemaFromOpenApi(properties.items, 'response', definitionCache),
+	});
 }
 
 export function getGemOutputSchema(id: string): z.ZodType {
