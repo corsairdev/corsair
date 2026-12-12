@@ -309,16 +309,14 @@ it('uses literal dotted names and boolean wire values for sandbox signals', asyn
 
 it('retains the provider response ID for reporting an actual call outcome', async () => {
 	const responseId = 'T_b5d031b8-e8a3-4eef-8fa8-d87d3b7e386f';
-	const fetch = jest
-		.spyOn(globalThis, 'fetch')
-		.mockResolvedValueOnce(
-			new Response(JSON.stringify({ is_valid: true, activity_score: 75 }), {
-				headers: {
-					'Content-Type': 'application/json',
-					'Response-ID': responseId,
-				},
-			}),
-		);
+	const fetch = jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		new Response(JSON.stringify({ is_valid: true, activity_score: 75 }), {
+			headers: {
+				'Content-Type': 'application/json',
+				'Response-ID': responseId,
+			},
+		}),
+	);
 	const validated = await trestleiqEndpointsNested.phones.validate(ctx(), {
 		phone: '+12025550120',
 	});
