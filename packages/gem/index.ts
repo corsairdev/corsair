@@ -124,8 +124,8 @@ export function gem<const T extends GemPluginOptions>(
 			if (source !== 'endpoint') return '';
 			const storedKey = await tryGetStoredKey(() => ctx.keys?.get_api_key?.());
 			return (
-				storedKey ||
-				(ctx.tenantId === 'default' ? options.key : undefined) ||
+				storedKey?.trim() ||
+				(ctx.tenantId === 'default' ? options.key?.trim() : undefined) ||
 				''
 			);
 		},

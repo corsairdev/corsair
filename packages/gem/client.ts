@@ -143,8 +143,9 @@ export async function makeGemRequest(
 	ctx: GemCallContext,
 	options: GemRequest,
 ): Promise<GemResponse> {
-	if (!ctx.key && !options.public) throw new AuthMissingError('gem', 'api_key');
-	if (!options.public && !/^[!-~]+$/.test(ctx.key)) {
+	const key = ctx.key.trim();
+	if (!key && !options.public) throw new AuthMissingError('gem', 'api_key');
+	if (!options.public && !/^[!-~]+$/.test(key)) {
 		throw new Error(
 			'Gem API key contains characters invalid in an HTTP header',
 		);
@@ -164,7 +165,7 @@ export async function makeGemRequest(
 		Accept: 'application/json',
 		...options.headers,
 	});
-	if (!options.public) headers.set('X-API-Key', ctx.key);
+	if (!options.public) headers.set('X-API-Key', key);
 	let body: string | FormData | undefined;
 	if (options.body instanceof FormData) {
 		body = options.body;
@@ -228,7 +229,7 @@ export async function makeGemRequest(
 			`Gem HTTP ${response.status}`,
 			{ retryAfter: retryDelay(response.headers.get('Retry-After')) },
 		);
-		throw withoutRequestData(error, ctx.key, base);
+		throw withoutRequestData(error, key, base);
 	}, GEM_RATE_LIMIT_CONFIG);
 }
 
