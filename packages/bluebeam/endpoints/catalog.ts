@@ -697,27 +697,27 @@ export const bluebeamEndpointMeta = {
 	'subscriptions.create': {
 		riskLevel: 'destructive',
 		description:
-			'Valid sourceType values are session and project. <br />Creates a webhook that sends callbacks to the callbackURI. Set clientId on the plugin instance or store oauth_client_id for the selected account. The API requires it as the client_id header.',
+			'Creates a webhook that sends callbacks to callbackURI. Set sourceType to session or project. The client_id header comes from the integration credentials. Store client_id on the integration for named tenants. The default tenant can also use the clientId plugin option.',
 	},
 	'subscriptions.delete': {
 		riskLevel: 'destructive',
 		description:
-			'Deletes a subscription.. Select the relevant Studio region on the connection before sending this request. Set clientId on the plugin instance or store oauth_client_id for the selected account. The API requires it as the client_id header.',
+			'Deletes a subscription. Select the relevant Studio region on the connection before sending this request. The client_id header comes from the integration credentials. Store client_id on the integration for named tenants. The default tenant can also use the clientId plugin option.',
 	},
 	'subscriptions.get': {
 		riskLevel: 'read',
 		description:
-			'Returns a single subscription.. Select the relevant Studio region on the connection before sending this request. Set clientId on the plugin instance or store oauth_client_id for the selected account. The API requires it as the client_id header.',
+			'Returns a single subscription. Select the relevant Studio region on the connection before sending this request. The client_id header comes from the integration credentials. Store client_id on the integration for named tenants. The default tenant can also use the clientId plugin option.',
 	},
 	'subscriptions.list': {
 		riskLevel: 'read',
 		description:
-			'Returns a list of subscriptions the user has access to.. Select the relevant Studio region on the connection before sending this request. Set clientId on the plugin instance or store oauth_client_id for the selected account. The API requires it as the client_id header.',
+			'Returns a list of subscriptions the user has access to. Select the relevant Studio region on the connection before sending this request. The client_id header comes from the integration credentials. Store client_id on the integration for named tenants. The default tenant can also use the clientId plugin option.',
 	},
 	'subscriptions.update': {
 		riskLevel: 'destructive',
 		description:
-			'Updates a subscription.. Select the relevant Studio region on the connection before sending this request. Set clientId on the plugin instance or store oauth_client_id for the selected account. The API requires it as the client_id header.',
+			'Updates a subscription. Select the relevant Studio region on the connection before sending this request. The client_id header comes from the integration credentials. Store client_id on the integration for named tenants. The default tenant can also use the clientId plugin option.',
 	},
 	'users.getCurrent': {
 		riskLevel: 'read',
@@ -727,6 +727,6 @@ export const bluebeamEndpointMeta = {
 	'users.updateDisplayName': {
 		riskLevel: 'destructive',
 		description:
-			'Get info about currently authenticated user. Select the relevant Studio region on the connection before sending this request.',
+			'Updates the authenticated user’s display name. Select the relevant Studio region on the connection before sending this request.',
 	},
 } as const satisfies RequiredPluginEndpointMeta<typeof bluebeamEndpointsNested>;

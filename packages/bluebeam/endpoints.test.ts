@@ -231,6 +231,22 @@ describe('requests', () => {
 		expect(calls[0]?.url).toContain('a%2F..%2Fb%20c');
 	});
 
+	it('requires the integration client ID for named tenant subscriptions', async () => {
+		const named = { ...ctx({ clientId: 'default-client' }), tenantId: 'named' };
+		const list = endpointFor('subscriptions.list');
+		await expect(list(named, {})).rejects.toThrow('registered OAuth client ID');
+		expect(calls).toHaveLength(0);
+
+		const keys = Object.assign({}, named.keys, {
+			get_integration_credentials: async () => ({
+				client_id: 'registered-client',
+			}),
+		});
+		reply(200, {});
+		await list({ ...named, keys }, {});
+		expect(calls[0]?.headers.client_id).toBe('registered-client');
+	});
+
 	it('uses fixed regional origins and prefers an account region', async () => {
 		await expect(baseUrlOf({ options: {} })).resolves.toBe(BLUEBEAM_API_BASE);
 		await expect(baseUrlOf({ options: { region: 'uk' } })).resolves.toBe(
