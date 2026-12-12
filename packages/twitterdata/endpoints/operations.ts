@@ -80,10 +80,12 @@ export function createTwitterdataOperation<Id extends TwitterdataOperationId>(
 				Array.isArray(value) ? value.join(',') : String(value),
 			);
 		}
-		const headers = new Headers({
-			Accept: 'application/json',
-			Authorization: `Bearer ${token}`,
-		});
+		const headers = new Headers({ Accept: 'application/json' });
+		try {
+			headers.set('Authorization', `Bearer ${token}`);
+		} catch {
+			throw new Error('Invalid TwitterData API key format');
+		}
 		const response = await send(
 			url,
 			headers,
