@@ -41,6 +41,7 @@ import type {
 	PluginCatalogIndex,
 	PluginCategory,
 	PluginEntry,
+	PluginOwnCatalog,
 } from '../explorer/src/types.ts';
 import { BASE_AUTH_FIELDS } from '../packages/corsair/core/auth/types.ts';
 import type {
@@ -362,6 +363,8 @@ async function buildPluginEntry(
 		};
 	});
 
+	const catalog = readPluginCatalog(pluginId, api);
+
 	return {
 		id: pluginId,
 		displayName,
@@ -380,6 +383,34 @@ async function buildPluginEntry(
 		api,
 		webhooks,
 		db,
+		...(catalog ? { catalog } : {}),
+	};
+}
+
+/**
+ * The snapshot `scripts/refresh-plugin-catalogs.mjs` keeps in
+ * `plugin-catalogs/<id>.json`, read as is: this build makes no requests.
+ * Entries whose action the plugin no longer has are dropped, since an agent
+ * would be told to call something that isn't there.
+ */
+function readPluginCatalog(
+	pluginId: string,
+	api: DocsApiEndpoint[],
+): PluginOwnCatalog | undefined {
+	const snapshot = readJson<PluginOwnCatalog>(
+		join(repoRoot(), 'plugin-catalogs', `${pluginId}.json`),
+	);
+	if (!snapshot?.via || !Array.isArray(snapshot.entries)) return undefined;
+	const actions = new Set(api.map((e) => e.shortPath));
+	const entries = snapshot.entries.filter((e) =>
+		actions.has(e.via ?? snapshot.via),
+	);
+	if (entries.length === 0) return undefined;
+	return {
+		via: snapshot.via,
+		hint: snapshot.hint,
+		...(snapshot.refreshedAt ? { refreshedAt: snapshot.refreshedAt } : {}),
+		entries,
 	};
 }
 
