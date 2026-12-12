@@ -10,6 +10,13 @@ import { crawl4ai } from './index';
 
 const HUB_URL = 'https://hub.test';
 const CLOUD = 'https://api.crawl4ai.com/';
+const HUB_ORIGIN = new URL(HUB_URL).origin;
+const CLOUD_ORIGIN = new URL(CLOUD).origin;
+
+// Compare whole origins: a prefix check would also match https://hub.test.evil.com.
+function originOf(url: string): string {
+	return new URL(url).origin;
+}
 
 // `unknown` because request bodies are parsed JSON, read with matchers.
 type Sent = { url: string; body: Record<string, unknown>; headers: Headers };
@@ -48,7 +55,7 @@ function mockNetwork(
 			};
 		} else if (url.endsWith('/managed-pricing/job-kinds')) {
 			body = { kinds: [] };
-		} else if (url.startsWith(CLOUD)) {
+		} else if (originOf(url) === CLOUD_ORIGIN) {
 			body = providerReply;
 		}
 		return new Response(JSON.stringify(body), {
@@ -61,11 +68,12 @@ function mockNetwork(
 			sent.filter((s) => s.url.endsWith('/managed-pricing/credentials')),
 		outcomes: () =>
 			sent.filter((s) => s.url.endsWith('/managed-pricing/usage/outcome')),
-		toCloud: () => sent.filter((s) => s.url.startsWith(CLOUD)),
+		toCloud: () => sent.filter((s) => originOf(s.url) === CLOUD_ORIGIN),
 		// Anything that is neither Hub nor the Cloud: a server address.
 		elsewhere: () =>
 			sent.filter(
-				(s) => !s.url.startsWith(HUB_URL) && !s.url.startsWith(CLOUD),
+				(s) =>
+					originOf(s.url) !== HUB_ORIGIN && originOf(s.url) !== CLOUD_ORIGIN,
 			),
 		withKey: () =>
 			sent.filter(
