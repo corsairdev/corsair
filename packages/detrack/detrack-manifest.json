@@ -1,0 +1,4327 @@
+{
+  "source": "https://detrack.mintlify.app/openapi.yaml",
+  "fetched": "2026-12-12",
+  "operations": [
+    {
+      "id": "contactImports.downloadSample",
+      "method": "GET",
+      "path": "/dn/contacts/import/sample.{format}",
+      "tag": "Contact imports",
+      "summary": "Download a sample file",
+      "request": "none",
+      "response": "file",
+      "fileTypes": ["application/csv", "application/excel"],
+      "input": {
+        "type": "object",
+        "properties": {
+          "format": {
+            "type": "string",
+            "enum": ["csv", "xlsx"],
+            "description": "File format.",
+            "x-corsair-in": "path"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["format"]
+      }
+    },
+    {
+      "id": "contactImports.get",
+      "method": "GET",
+      "path": "/dn/contacts/import/{id}",
+      "tag": "Contact imports",
+      "summary": "Get import status",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The `id` returned by [Import contacts](/api-reference/contacts/import).",
+            "x-corsair-in": "path"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "ContactImport"
+          }
+        }
+      }
+    },
+    {
+      "id": "contactImports.getLast",
+      "method": "GET",
+      "path": "/dn/contacts/import/last",
+      "tag": "Contact imports",
+      "summary": "Get the last import",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "ContactImport"
+          }
+        }
+      }
+    },
+    {
+      "id": "contacts.create",
+      "method": "POST",
+      "path": "/dn/contacts",
+      "tag": "Contacts",
+      "summary": "Create a contact",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "ContactInput"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["data"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "Contact"
+          }
+        }
+      }
+    },
+    {
+      "id": "contacts.createMany",
+      "method": "POST",
+      "path": "/dn/contacts/bulk",
+      "tag": "Contacts",
+      "summary": "Bulk create contacts",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 100,
+            "description": "1 to 100 contacts. Send more than 100 and nothing is saved.",
+            "items": {
+              "$ref": "ContactInput"
+            }
+          }
+        },
+        "additionalProperties": false,
+        "required": ["data"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "Contact"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "contacts.delete",
+      "method": "DELETE",
+      "path": "/dn/contacts/{id}",
+      "tag": "Contacts",
+      "summary": "Delete a contact",
+      "request": "none",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The contact's `id`, from [List contacts](/api-reference/contacts/list) or [Create a contact](/api-reference/contacts/create).",
+            "x-corsair-in": "path"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["id"]
+      }
+    },
+    {
+      "id": "contacts.get",
+      "method": "GET",
+      "path": "/dn/contacts/{id}",
+      "tag": "Contacts",
+      "summary": "Retrieve a contact",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The contact's `id`, from [List contacts](/api-reference/contacts/list) or [Create a contact](/api-reference/contacts/create).",
+            "x-corsair-in": "path"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "Contact"
+          }
+        }
+      }
+    },
+    {
+      "id": "contacts.list",
+      "method": "GET",
+      "path": "/dn/contacts",
+      "tag": "Contacts",
+      "summary": "List contacts",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "integer",
+            "default": 1,
+            "description": "Page number.",
+            "x-corsair-in": "query"
+          },
+          "limit": {
+            "type": "integer",
+            "default": 25,
+            "maximum": 100,
+            "description": "Records per page, up to 100. A larger value returns 100 records.",
+            "x-corsair-in": "query"
+          },
+          "q": {
+            "type": "string",
+            "description": "Search text. Matches `deliver_to_collect_from`, `last_name`, or `company_name` (partial, case-insensitive).",
+            "x-corsair-in": "query"
+          },
+          "sort": {
+            "type": "string",
+            "description": "Comma-separated fields to sort by, using the field names in the response. Prefix a field with `-` for descending, for example `-company_name`.",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "Contact"
+            }
+          },
+          "links": {
+            "$ref": "Links"
+          },
+          "total_count": {
+            "type": "integer"
+          }
+        }
+      }
+    },
+    {
+      "id": "contacts.update",
+      "method": "PUT",
+      "path": "/dn/contacts/{id}",
+      "tag": "Contacts",
+      "summary": "Update a contact",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The contact's `id`, from [List contacts](/api-reference/contacts/list) or [Create a contact](/api-reference/contacts/create).",
+            "x-corsair-in": "path"
+          },
+          "data": {
+            "$ref": "ContactInput"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["id", "data"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "Contact"
+          }
+        }
+      }
+    },
+    {
+      "id": "depots.create",
+      "method": "POST",
+      "path": "/dn/depots",
+      "tag": "Depots",
+      "summary": "Create a depot",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "DepotInput"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["data"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "Depot"
+          }
+        }
+      }
+    },
+    {
+      "id": "depots.createMany",
+      "method": "POST",
+      "path": "/dn/depots/bulk",
+      "tag": "Depots",
+      "summary": "Bulk create depots",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "description": "Only the first 100 items are processed. Any beyond that are ignored without an error.",
+            "items": {
+              "$ref": "DepotInput"
+            }
+          }
+        },
+        "additionalProperties": false,
+        "required": ["data"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "Depot"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "depots.deleteMany",
+      "method": "DELETE",
+      "path": "/dn/depots",
+      "tag": "Depots",
+      "summary": "Bulk delete depots",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "description": "Only the first 100 items are processed. Any beyond that are ignored without an error.",
+            "items": {
+              "type": "object",
+              "required": ["name"],
+              "properties": {
+                "name": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "additionalProperties": false,
+        "required": ["data"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "DepotDeleteResult"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "depots.get",
+      "method": "GET",
+      "path": "/dn/depots/{name}",
+      "tag": "Depots",
+      "summary": "Retrieve a depot",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Exact depot name, URL-encoded.",
+            "x-corsair-in": "path"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["name"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "Depot"
+          }
+        }
+      }
+    },
+    {
+      "id": "depots.list",
+      "method": "GET",
+      "path": "/dn/depots",
+      "tag": "Depots",
+      "summary": "List depots",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "integer",
+            "default": 1,
+            "description": "Page number.",
+            "x-corsair-in": "query"
+          },
+          "limit": {
+            "type": "integer",
+            "default": 25,
+            "description": "Records per page. The API doesn't cap it, but keep it to 100 or fewer.",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "Depot"
+            }
+          },
+          "links": {
+            "$ref": "Links"
+          },
+          "total_count": {
+            "type": "integer"
+          }
+        }
+      }
+    },
+    {
+      "id": "depots.updateMany",
+      "method": "PUT",
+      "path": "/dn/depots",
+      "tag": "Depots",
+      "summary": "Bulk update depots",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "description": "Only the first 100 items are processed. Any beyond that are ignored without an error.",
+            "items": {
+              "type": "object",
+              "required": ["name", "data"],
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "description": "Name of the depot to update."
+                },
+                "data": {
+                  "$ref": "DepotPatch"
+                }
+              }
+            }
+          }
+        },
+        "additionalProperties": false,
+        "required": ["data"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "DepotRowResult"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "jobs.create",
+      "method": "POST",
+      "path": "/dn/jobs",
+      "tag": "Jobs",
+      "summary": "Create a job",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "JobCreateInput"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["data"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "Job"
+          }
+        }
+      }
+    },
+    {
+      "id": "jobs.createMany",
+      "method": "POST",
+      "path": "/dn/jobs/bulk",
+      "tag": "Jobs",
+      "summary": "Bulk create jobs",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "description": "Only the first 100 items are processed. Any beyond that are ignored without an error.",
+            "items": {
+              "$ref": "JobCreateInput"
+            }
+          }
+        },
+        "additionalProperties": false,
+        "required": ["data"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "Job"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "jobs.delete",
+      "method": "DELETE",
+      "path": "/dn/jobs/delete",
+      "tag": "Jobs",
+      "summary": "Delete a job",
+      "request": "none",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "do_number": {
+            "type": "string",
+            "description": "DO number of the job.",
+            "x-corsair-in": "query"
+          },
+          "date": {
+            "type": "string",
+            "format": "date",
+            "description": "Job date (`YYYY-MM-DD`). If several jobs share the DO number and you leave this out, the one with the latest date is used.",
+            "x-corsair-in": "query"
+          },
+          "type": {
+            "type": "string",
+            "enum": ["Delivery", "Collection"],
+            "description": "Job type.",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["do_number"]
+      }
+    },
+    {
+      "id": "jobs.deleteMany",
+      "method": "DELETE",
+      "path": "/dn/jobs",
+      "tag": "Jobs",
+      "summary": "Bulk delete jobs",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "description": "Only the first 100 items are processed. Any beyond that are ignored without an error.",
+            "items": {
+              "$ref": "JobRef"
+            }
+          }
+        },
+        "additionalProperties": false,
+        "required": ["data"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "JobRowResult"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "jobs.downloadDocument",
+      "method": "GET",
+      "path": "/dn/jobs/export",
+      "tag": "Jobs",
+      "summary": "Download a job document",
+      "request": "none",
+      "response": "file",
+      "fileTypes": ["application/octet-stream"],
+      "input": {
+        "type": "object",
+        "properties": {
+          "do_number": {
+            "type": "string",
+            "description": "DO number of the job.",
+            "x-corsair-in": "query"
+          },
+          "date": {
+            "type": "string",
+            "format": "date",
+            "description": "Job date (`YYYY-MM-DD`). If several jobs share the DO number and you leave this out, the one with the latest date is used.",
+            "x-corsair-in": "query"
+          },
+          "type": {
+            "type": "string",
+            "enum": ["Delivery", "Collection"],
+            "description": "Job type.",
+            "x-corsair-in": "query"
+          },
+          "format": {
+            "type": "string",
+            "enum": ["pdf", "tiff"],
+            "default": "pdf",
+            "description": "File format. Always send it, so the downloaded file gets the right extension.",
+            "x-corsair-in": "query"
+          },
+          "document": {
+            "type": "string",
+            "enum": ["pod", "shipping-label"],
+            "default": "pod",
+            "description": "Document type. `shipping-label` is singular here; bulk export uses `shipping-labels`.",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["do_number"]
+      }
+    },
+    {
+      "id": "jobs.get",
+      "method": "GET",
+      "path": "/dn/jobs/show",
+      "tag": "Jobs",
+      "summary": "Retrieve a job",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "do_number": {
+            "type": "string",
+            "description": "DO number of the job.",
+            "x-corsair-in": "query"
+          },
+          "date": {
+            "type": "string",
+            "format": "date",
+            "description": "Job date (`YYYY-MM-DD`). If several jobs share the DO number and you leave this out, the one with the latest date is used.",
+            "x-corsair-in": "query"
+          },
+          "type": {
+            "type": "string",
+            "enum": ["Delivery", "Collection"],
+            "description": "Job type.",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["do_number"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "Job"
+          }
+        }
+      }
+    },
+    {
+      "id": "jobs.list",
+      "method": "GET",
+      "path": "/dn/jobs",
+      "tag": "Jobs",
+      "summary": "List jobs",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "integer",
+            "default": 1,
+            "description": "Page number.",
+            "x-corsair-in": "query"
+          },
+          "limit": {
+            "type": "integer",
+            "default": 25,
+            "description": "Records per page. The API doesn't cap it, but keep it to 100 or fewer.",
+            "x-corsair-in": "query"
+          },
+          "sort": {
+            "type": "string",
+            "description": "Comma-separated fields to sort by. Prefix a field with `-` for descending, for example `-created_at`. Allowed: `do_number`, `start_date`, `date`, `created_at`, `assign_to`, `status`, `job_sequence`, `job_time`, `customer`. Other fields are ignored.",
+            "x-corsair-in": "query"
+          },
+          "date": {
+            "type": "string",
+            "format": "date",
+            "description": "Filter by job date (`YYYY-MM-DD`).",
+            "x-corsair-in": "query"
+          },
+          "type": {
+            "type": "string",
+            "enum": ["Delivery", "Collection"],
+            "description": "Filter by job type.",
+            "x-corsair-in": "query"
+          },
+          "assign_to": {
+            "type": "string",
+            "description": "Filter by assigned driver name. Send it empty to list unassigned jobs.",
+            "x-corsair-in": "query"
+          },
+          "status": {
+            "type": "string",
+            "description": "Filter by status. Separate several with commas, for example `dispatched,completed`.",
+            "x-corsair-in": "query"
+          },
+          "do_number": {
+            "type": "string",
+            "description": "Filter by exact DO number.",
+            "x-corsair-in": "query"
+          },
+          "query": {
+            "type": "string",
+            "description": "Free-text search. With `date`, it matches DO number, recipient name, address, assignee, zone, and item description (partial, case-insensitive) or the exact tracking number; email isn't searched, and `status` must be a single exact value (or `unassigned`). When `query` is set, `do_number`, `assign_to`, and `sort` are ignored, and `type` and `status` only apply with `date`.",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "Job"
+            }
+          },
+          "links": {
+            "$ref": "Links"
+          }
+        }
+      }
+    },
+    {
+      "id": "jobs.reattempt",
+      "method": "POST",
+      "path": "/dn/jobs/reattempt",
+      "tag": "Jobs",
+      "summary": "Reattempt a job",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "allOf": [
+              {
+                "$ref": "JobRef"
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "new_date": {
+                    "type": "string",
+                    "format": "date",
+                    "description": "Date for the new attempt. Defaults to today."
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "required": ["data"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "Job"
+          }
+        }
+      }
+    },
+    {
+      "id": "jobs.search",
+      "method": "POST",
+      "path": "/dn/jobs/search",
+      "tag": "Jobs",
+      "summary": "Search jobs",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "integer",
+            "default": 1,
+            "description": "Page number.",
+            "x-corsair-in": "query"
+          },
+          "limit": {
+            "type": "integer",
+            "default": 25,
+            "description": "Records per page. The API doesn't cap it, but keep it to 100 or fewer.",
+            "x-corsair-in": "query"
+          },
+          "sort": {
+            "type": "string",
+            "description": "Comma-separated fields to sort by. Prefix a field with `-` for descending, for example `-created_at`. Allowed: `do_number`, `start_date`, `date`, `created_at`, `assign_to`, `status`, `job_sequence`, `job_time`, `customer`. Other fields are ignored.",
+            "x-corsair-in": "query"
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": ["Delivery", "Collection"]
+              },
+              "do_number": {
+                "type": "string"
+              },
+              "do_numbers": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "dates": {
+                "type": "object",
+                "properties": {
+                  "from": {
+                    "type": "string",
+                    "format": "date"
+                  },
+                  "to": {
+                    "type": "string",
+                    "format": "date"
+                  }
+                }
+              },
+              "start_dates": {
+                "type": "object",
+                "properties": {
+                  "from": {
+                    "type": "string",
+                    "format": "date"
+                  },
+                  "to": {
+                    "type": "string",
+                    "format": "date"
+                  }
+                }
+              },
+              "statuses": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "reasons": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "groups": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string"
+                    }
+                  }
+                }
+              },
+              "vehicles": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string"
+                    }
+                  }
+                }
+              },
+              "customer": {
+                "type": "string"
+              },
+              "department": {
+                "type": "string"
+              },
+              "invoice_number": {
+                "type": "string"
+              },
+              "address": {
+                "type": "string"
+              },
+              "deliver_to_collect_from": {
+                "type": "string"
+              },
+              "order_number": {
+                "type": "string"
+              },
+              "tracking_number": {
+                "type": "string"
+              },
+              "zone": {
+                "type": "string"
+              },
+              "run_number": {
+                "type": "string"
+              },
+              "account_number": {
+                "type": "string"
+              },
+              "contractor_groups": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string"
+                    }
+                  }
+                }
+              },
+              "customer_eq": {
+                "type": "string",
+                "description": "Exact customer name."
+              },
+              "sku": {
+                "type": "string",
+                "description": "Item SKU."
+              },
+              "item_description": {
+                "type": "string"
+              },
+              "item_batch_number": {
+                "type": "string"
+              },
+              "item_purchase_order_number": {
+                "type": "string"
+              },
+              "item_serial_numbers": {
+                "type": "string"
+              },
+              "item_reasons": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "source": {
+                "type": "string"
+              },
+              "job_type": {
+                "type": "string"
+              },
+              "job_time": {
+                "type": "string"
+              },
+              "time_window": {
+                "type": "string"
+              },
+              "serial_number": {
+                "type": "string"
+              },
+              "open_to_marketplace": {
+                "type": "boolean"
+              }
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "Job"
+            }
+          },
+          "links": {
+            "$ref": "Links"
+          }
+        }
+      }
+    },
+    {
+      "id": "jobs.update",
+      "method": "PUT",
+      "path": "/dn/jobs/update",
+      "tag": "Jobs",
+      "summary": "Update a job",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "do_number": {
+            "type": "string"
+          },
+          "date": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "type": {
+            "type": "string",
+            "enum": ["Delivery", "Collection"],
+            "nullable": true
+          },
+          "data": {
+            "$ref": "JobInput"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["do_number", "data"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "Job"
+          }
+        }
+      }
+    },
+    {
+      "id": "jobs.updateMany",
+      "method": "PUT",
+      "path": "/dn/jobs",
+      "tag": "Jobs",
+      "summary": "Bulk update jobs",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "description": "Only the first 100 items are processed. Any beyond that are ignored without an error.",
+            "items": {
+              "allOf": [
+                {
+                  "$ref": "JobRef"
+                },
+                {
+                  "type": "object",
+                  "required": ["data"],
+                  "properties": {
+                    "overwrite": {
+                      "type": "boolean",
+                      "description": "Set to `true` to update a job that is no longer editable, such as a completed one."
+                    },
+                    "data": {
+                      "$ref": "JobInput"
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        },
+        "additionalProperties": false,
+        "required": ["data"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "JobRowResult"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "routes.get",
+      "method": "GET",
+      "path": "/dn/routes/{name}",
+      "tag": "Routes",
+      "summary": "Retrieve a route",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Exact name of the route plan, URL-encoded.",
+            "x-corsair-in": "path"
+          },
+          "page": {
+            "type": "integer",
+            "default": 1,
+            "description": "Page number.",
+            "x-corsair-in": "query"
+          },
+          "limit": {
+            "type": "integer",
+            "default": 25,
+            "description": "Records per page. The API doesn't cap it, but keep it to 100 or fewer.",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["name"]
+      },
+      "output": {
+        "$ref": "RouteList"
+      }
+    },
+    {
+      "id": "routes.list",
+      "method": "GET",
+      "path": "/dn/routes",
+      "tag": "Routes",
+      "summary": "List routes",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "description": "Route date (`YYYY-MM-DD`).",
+            "x-corsair-in": "query"
+          },
+          "page": {
+            "type": "integer",
+            "default": 1,
+            "description": "Page number.",
+            "x-corsair-in": "query"
+          },
+          "limit": {
+            "type": "integer",
+            "default": 25,
+            "description": "Records per page. The API doesn't cap it, but keep it to 100 or fewer.",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["date"]
+      },
+      "output": {
+        "$ref": "RouteList"
+      }
+    },
+    {
+      "id": "routes.plan",
+      "method": "POST",
+      "path": "/dn/routes/plan",
+      "tag": "Routes",
+      "summary": "Plan a route",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "required": ["name", "date", "vehicles", "job_ids"],
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "Route name. Must be unique per date."
+              },
+              "date": {
+                "type": "string",
+                "format": "date"
+              },
+              "vehicles": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "string"
+                },
+                "description": "Names of the vehicles to plan across. Each name currently matches any vehicle whose name contains it, ignoring case (DTR-6206)."
+              },
+              "job_ids": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "string"
+                },
+                "description": "Detrack job IDs to plan."
+              },
+              "depot_location": {
+                "description": "Start depot. Required when `manual_depot` is `true`.",
+                "allOf": [
+                  {
+                    "$ref": "DepotLocationRef"
+                  }
+                ]
+              },
+              "end_depot_location": {
+                "description": "End depot, in the same format as `depot_location`.",
+                "allOf": [
+                  {
+                    "$ref": "DepotLocationRef"
+                  }
+                ]
+              },
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "drive",
+                  "light_truck",
+                  "medium_truck",
+                  "truck",
+                  "heavy_truck"
+                ],
+                "default": "drive"
+              },
+              "manual_time_windows": {
+                "type": "boolean",
+                "default": false,
+                "description": "Set to `true` to use `time_window_from` and `time_window_to` for the whole plan. When `false`, each vehicle's own working hours are used, and every vehicle must have them set."
+              },
+              "time_window_from": {
+                "type": "string",
+                "description": "`HH:MM`, 24-hour. Required and used only when `manual_time_windows` is `true`."
+              },
+              "time_window_to": {
+                "type": "string",
+                "description": "`HH:MM`, 24-hour. Required and used only when `manual_time_windows` is `true`."
+              },
+              "traffic": {
+                "type": "string",
+                "default": "free_flow",
+                "description": "Traffic model for the routing engine: `free_flow` (default) or `approximated`."
+              },
+              "max_speed": {
+                "type": "number",
+                "description": "Maximum vehicle speed, in your account's distance unit: km/h for accounts that use kilometres, mph for accounts that use miles (converted to km/h for the routing engine)."
+              },
+              "service_time": {
+                "type": "integer",
+                "description": "Minutes per stop."
+              },
+              "manual_service_time": {
+                "type": "boolean",
+                "default": false
+              },
+              "avoid_toll": {
+                "type": "boolean",
+                "default": false
+              },
+              "manual_depot": {
+                "type": "boolean",
+                "default": false
+              },
+              "manual_end_depot": {
+                "type": "boolean",
+                "default": false
+              },
+              "retain_assignments": {
+                "type": "boolean",
+                "default": false
+              },
+              "assign_route": {
+                "type": "boolean",
+                "default": false,
+                "description": "Apply the plan to the jobs: each job gets its sequence, ETA, run number, and driver, and its `status` becomes `dispatched` (`out_for_delivery` in courier mode). Completed, partially completed, and failed jobs aren't changed."
+              },
+              "vrp_exclude_send_driver": {
+                "type": "boolean",
+                "default": false,
+                "description": "With `assign_route`, jobs get their sequence, ETA, and run number, but no driver, and their `status` doesn't change."
+              }
+            }
+          }
+        },
+        "additionalProperties": false,
+        "required": ["data"]
+      },
+      "output": {
+        "oneOf": [
+          {
+            "type": "object",
+            "required": ["data"],
+            "properties": {
+              "data": {
+                "$ref": "RoutePlan"
+              }
+            }
+          },
+          {
+            "$ref": "RoutePlan"
+          }
+        ]
+      }
+    },
+    {
+      "id": "vehicleChecks.get",
+      "method": "GET",
+      "path": "/dn/vehicle_checklist_submissions/{id}",
+      "tag": "Vehicle checks",
+      "summary": "Retrieve a vehicle check submission",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The submission's `id`.",
+            "x-corsair-in": "path"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "VehicleCheckSubmission"
+          }
+        }
+      }
+    },
+    {
+      "id": "vehicleChecks.list",
+      "method": "GET",
+      "path": "/dn/vehicle_checklist_submissions",
+      "tag": "Vehicle checks",
+      "summary": "List vehicle check submissions",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string",
+            "format": "date",
+            "description": "Earliest submission date (`YYYY-MM-DD`) in your organisation's time zone, inclusive.",
+            "x-corsair-in": "query"
+          },
+          "to": {
+            "type": "string",
+            "format": "date",
+            "description": "Latest submission date (`YYYY-MM-DD`) in your organisation's time zone, inclusive.",
+            "x-corsair-in": "query"
+          },
+          "assign_to": {
+            "type": "string",
+            "description": "Vehicle IDs (`trackable_id`), comma-separated. Currently has no effect for a manager whose access is limited to groups.",
+            "x-corsair-in": "query"
+          },
+          "checklist_id": {
+            "type": "string",
+            "description": "Checklist IDs (`vehicle_checklist_id`), comma-separated.",
+            "x-corsair-in": "query"
+          },
+          "status": {
+            "type": "string",
+            "enum": ["pass", "fail"],
+            "description": "`fail` returns submissions with at least one failed pass/fail question. `pass` returns submissions with no failed question, which includes submissions that have no pass/fail questions at all.",
+            "x-corsair-in": "query"
+          },
+          "q": {
+            "type": "string",
+            "description": "Case-insensitive text to match in the vehicle name (`trackable_name`) or the checklist name.",
+            "x-corsair-in": "query"
+          },
+          "id": {
+            "type": "string",
+            "description": "Submission IDs, comma-separated.",
+            "x-corsair-in": "query"
+          },
+          "page": {
+            "type": "integer",
+            "default": 1,
+            "description": "Page number.",
+            "x-corsair-in": "query"
+          },
+          "limit": {
+            "type": "integer",
+            "default": 25,
+            "maximum": 100,
+            "description": "Records per page. Values over 100 are treated as 100.",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "VehicleCheckSubmission"
+            }
+          },
+          "links": {
+            "$ref": "Links"
+          },
+          "total_count": {
+            "type": "integer"
+          }
+        }
+      }
+    }
+  ],
+  "definitions": {
+    "Contact": {
+      "type": "object",
+      "description": "A saved recipient. Empty fields are `null`. The pick-up fields (`pick_up_*`) are returned only if your account uses point-to-point jobs.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "readOnly": true
+        },
+        "deliver_to_collect_from": {
+          "type": "string",
+          "nullable": true,
+          "description": "Recipient's name."
+        },
+        "last_name": {
+          "type": "string",
+          "nullable": true
+        },
+        "job_time": {
+          "type": "string",
+          "nullable": true
+        },
+        "customer": {
+          "type": "string",
+          "nullable": true
+        },
+        "company_name": {
+          "type": "string",
+          "nullable": true
+        },
+        "address": {
+          "type": "string",
+          "nullable": true
+        },
+        "postal_code": {
+          "type": "string",
+          "nullable": true
+        },
+        "address_1": {
+          "type": "string",
+          "nullable": true
+        },
+        "address_2": {
+          "type": "string",
+          "nullable": true
+        },
+        "address_3": {
+          "type": "string",
+          "nullable": true
+        },
+        "city": {
+          "type": "string",
+          "nullable": true
+        },
+        "state": {
+          "type": "string",
+          "nullable": true
+        },
+        "country": {
+          "type": "string",
+          "nullable": true
+        },
+        "address_lat": {
+          "type": "number",
+          "nullable": true
+        },
+        "address_lng": {
+          "type": "number",
+          "nullable": true
+        },
+        "phone_number": {
+          "type": "string",
+          "nullable": true
+        },
+        "fax_number": {
+          "type": "string",
+          "nullable": true
+        },
+        "notify_email": {
+          "type": "string",
+          "nullable": true
+        },
+        "zone": {
+          "type": "string",
+          "nullable": true
+        },
+        "instructions": {
+          "type": "string",
+          "nullable": true
+        },
+        "boxes": {
+          "type": "string",
+          "nullable": true
+        },
+        "cubic_meters": {
+          "type": "number",
+          "nullable": true
+        },
+        "cartons": {
+          "type": "integer",
+          "nullable": true
+        },
+        "pieces": {
+          "type": "integer",
+          "nullable": true
+        },
+        "envelopes": {
+          "type": "integer",
+          "nullable": true
+        },
+        "pallets": {
+          "type": "integer",
+          "nullable": true
+        },
+        "remarks": {
+          "type": "string",
+          "nullable": true
+        },
+        "account_number": {
+          "type": "string",
+          "nullable": true
+        },
+        "sales_person": {
+          "type": "string",
+          "nullable": true
+        },
+        "pick_up_from": {
+          "type": "string",
+          "nullable": true
+        },
+        "pick_up_time": {
+          "type": "string",
+          "nullable": true
+        },
+        "pick_up_address": {
+          "type": "string",
+          "nullable": true
+        },
+        "pick_up_address_1": {
+          "type": "string",
+          "nullable": true
+        },
+        "pick_up_address_2": {
+          "type": "string",
+          "nullable": true
+        },
+        "pick_up_address_3": {
+          "type": "string",
+          "nullable": true
+        },
+        "pick_up_city": {
+          "type": "string",
+          "nullable": true
+        },
+        "pick_up_state": {
+          "type": "string",
+          "nullable": true
+        },
+        "pick_up_country": {
+          "type": "string",
+          "nullable": true
+        },
+        "pick_up_postal_code": {
+          "type": "string",
+          "nullable": true
+        },
+        "pick_up_zone": {
+          "type": "string",
+          "nullable": true
+        },
+        "pick_up_lat": {
+          "type": "number",
+          "nullable": true
+        },
+        "pick_up_lng": {
+          "type": "number",
+          "nullable": true
+        },
+        "sender_phone_number": {
+          "type": "string",
+          "nullable": true
+        },
+        "groups": {
+          "type": "array",
+          "items": {
+            "$ref": "ContactGroup"
+          }
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "ContactItem"
+          }
+        }
+      }
+    },
+    "ContactGroup": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        }
+      }
+    },
+    "ContactImport": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["processing", "completed", "failed"],
+          "description": "`processing` until Detrack has read the file, then `completed`, or `failed` with the reasons in `errors`."
+        },
+        "import_count": {
+          "type": "integer",
+          "description": "Number of rows read from the file, including rows that couldn't be saved. Rows with no values aren't counted. The contacts saved are `import_count` minus `invalid_count`. Set when `status` is `completed`, or `failed` with `invalid_contact`."
+        },
+        "invalid_count": {
+          "type": "integer",
+          "description": "Number of rows that couldn't be saved."
+        },
+        "invalid_contacts": {
+          "type": "array",
+          "description": "The rows that couldn't be saved, each as contact fields with an `errors` array. The file's other rows are still saved.",
+          "items": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        },
+        "errors": {
+          "type": "array",
+          "description": "Why the import failed. See [Import errors](/api-reference/contacts/import#import-errors).",
+          "items": {
+            "type": "string",
+            "enum": [
+              "file_too_large",
+              "too_many_rows",
+              "invalid_file",
+              "invalid_csv_file",
+              "missing_required_headers",
+              "invalid_contact"
+            ]
+          }
+        },
+        "imported_at": {
+          "type": "string",
+          "format": "date-time",
+          "description": "When the import was requested, in your account's time zone."
+        }
+      }
+    },
+    "ContactInput": {
+      "type": "object",
+      "description": "Contact fields you can send. On update, send only the fields you want to change. A contact needs `deliver_to_collect_from` or `company_name`.",
+      "properties": {
+        "deliver_to_collect_from": {
+          "type": "string",
+          "description": "Recipient's name. Required unless you send `company_name`."
+        },
+        "company_name": {
+          "type": "string",
+          "description": "Required unless you send `deliver_to_collect_from`."
+        },
+        "last_name": {
+          "type": "string"
+        },
+        "address": {
+          "type": "string",
+          "description": "Full address. Required unless you send `address_1`, `address_2`, or `address_3`. On create, Detrack adds any `address_1` to `address_3`, `city`, `state`, and `postal_code` you send to the end of `address`, so send the full address here or the parts, not both."
+        },
+        "address_1": {
+          "type": "string",
+          "description": "Address line 1."
+        },
+        "address_2": {
+          "type": "string",
+          "description": "Address line 2."
+        },
+        "address_3": {
+          "type": "string",
+          "description": "Address line 3."
+        },
+        "postal_code": {
+          "type": "string"
+        },
+        "city": {
+          "type": "string"
+        },
+        "state": {
+          "type": "string"
+        },
+        "country": {
+          "type": "string"
+        },
+        "address_lat": {
+          "type": "number"
+        },
+        "address_lng": {
+          "type": "number"
+        },
+        "phone_number": {
+          "type": "string"
+        },
+        "fax_number": {
+          "type": "string"
+        },
+        "notify_email": {
+          "type": "string"
+        },
+        "job_time": {
+          "type": "string"
+        },
+        "customer": {
+          "type": "string"
+        },
+        "zone": {
+          "type": "string"
+        },
+        "instructions": {
+          "type": "string"
+        },
+        "boxes": {
+          "type": "string"
+        },
+        "cubic_meters": {
+          "type": "number"
+        },
+        "cartons": {
+          "type": "integer"
+        },
+        "pieces": {
+          "type": "integer"
+        },
+        "envelopes": {
+          "type": "integer"
+        },
+        "pallets": {
+          "type": "integer"
+        },
+        "remarks": {
+          "type": "string"
+        },
+        "account_number": {
+          "type": "string"
+        },
+        "sales_person": {
+          "type": "string"
+        },
+        "sender_phone_number": {
+          "type": "string"
+        },
+        "pick_up_from": {
+          "type": "string"
+        },
+        "pick_up_time": {
+          "type": "string"
+        },
+        "pick_up_address": {
+          "type": "string"
+        },
+        "pick_up_address_1": {
+          "type": "string"
+        },
+        "pick_up_address_2": {
+          "type": "string"
+        },
+        "pick_up_address_3": {
+          "type": "string"
+        },
+        "pick_up_city": {
+          "type": "string"
+        },
+        "pick_up_state": {
+          "type": "string"
+        },
+        "pick_up_country": {
+          "type": "string"
+        },
+        "pick_up_postal_code": {
+          "type": "string"
+        },
+        "pick_up_zone": {
+          "type": "string"
+        },
+        "pick_up_lat": {
+          "type": "number"
+        },
+        "pick_up_lng": {
+          "type": "number"
+        },
+        "groups": {
+          "type": "array",
+          "description": "Groups the contact belongs to, by `id`. If your API key's user only has access to some groups, a new contact must be in at least one of them. If the user has exactly one group and you don't send `groups`, the contact goes in that group.",
+          "items": {
+            "type": "object",
+            "required": ["id"],
+            "properties": {
+              "id": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "items": {
+          "type": "array",
+          "description": "Saved line items. On update, the items you send are added to or change the contact's items; they don't replace the list.",
+          "items": {
+            "$ref": "ContactItemInput"
+          }
+        }
+      }
+    },
+    "ContactItem": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "readOnly": true
+        },
+        "sku": {
+          "type": "string",
+          "nullable": true
+        },
+        "description": {
+          "type": "string",
+          "nullable": true
+        },
+        "quantity": {
+          "type": "number",
+          "nullable": true
+        },
+        "unit_price": {
+          "type": "number",
+          "nullable": true
+        },
+        "fixed_price": {
+          "type": "number",
+          "nullable": true
+        },
+        "minimum_quantity": {
+          "type": "number",
+          "nullable": true
+        },
+        "position": {
+          "type": "integer",
+          "description": "Order of the item in the contact's list."
+        }
+      }
+    },
+    "ContactItemInput": {
+      "type": "object",
+      "description": "An item to add, change, or remove. Without an `id`, it's added. Items with neither `sku` nor `description` are ignored.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Send an existing item's `id` to change or remove that item."
+        },
+        "_destroy": {
+          "type": "boolean",
+          "description": "With `id`, set to `true` to remove the item."
+        },
+        "sku": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "quantity": {
+          "type": "number"
+        },
+        "unit_price": {
+          "type": "number"
+        },
+        "fixed_price": {
+          "type": "number"
+        },
+        "minimum_quantity": {
+          "type": "number"
+        },
+        "position": {
+          "type": "integer",
+          "description": "Order of the item in the contact's list. Defaults to its position in the array."
+        }
+      }
+    },
+    "Depot": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "readOnly": true
+        },
+        "name": {
+          "type": "string"
+        },
+        "address": {
+          "type": "string"
+        },
+        "addr_1": {
+          "type": "string",
+          "nullable": true
+        },
+        "addr_2": {
+          "type": "string",
+          "nullable": true
+        },
+        "addr_3": {
+          "type": "string",
+          "nullable": true
+        },
+        "zip_code": {
+          "type": "string",
+          "nullable": true
+        },
+        "country": {
+          "type": "string",
+          "nullable": true
+        },
+        "city": {
+          "type": "string",
+          "nullable": true
+        },
+        "state": {
+          "type": "string",
+          "nullable": true
+        },
+        "country_id": {
+          "type": "string",
+          "nullable": true,
+          "readOnly": true
+        },
+        "location": {
+          "type": "array",
+          "readOnly": true,
+          "description": "Coordinates as `[longitude, latitude]`.",
+          "items": {
+            "type": "number"
+          }
+        },
+        "address_lat": {
+          "type": "number",
+          "readOnly": true
+        },
+        "address_lng": {
+          "type": "number",
+          "readOnly": true
+        }
+      }
+    },
+    "DepotDeleteResult": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "deleted": {
+          "type": "boolean"
+        }
+      }
+    },
+    "DepotInput": {
+      "type": "object",
+      "required": ["name", "address"],
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Depot name. An existing depot with the same name is updated."
+        },
+        "address": {
+          "type": "string",
+          "description": "Full address that can be geocoded."
+        },
+        "addr_1": {
+          "type": "string"
+        },
+        "addr_2": {
+          "type": "string"
+        },
+        "addr_3": {
+          "type": "string"
+        },
+        "zip_code": {
+          "type": "string"
+        },
+        "city": {
+          "type": "string"
+        },
+        "state": {
+          "type": "string"
+        }
+      }
+    },
+    "DepotLocationRef": {
+      "description": "A saved depot by `id`, or a depot by `name` and `address`. **By name, Detrack saves it as a depot: it updates the depot with that name, or creates one.**",
+      "oneOf": [
+        {
+          "type": "object",
+          "required": ["id"],
+          "properties": {
+            "id": {
+              "type": "string"
+            }
+          }
+        },
+        {
+          "allOf": [
+            {
+              "$ref": "DepotInput"
+            }
+          ]
+        }
+      ]
+    },
+    "DepotPatch": {
+      "type": "object",
+      "description": "Depot fields to change. Send only the fields you want to change.",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "address": {
+          "type": "string"
+        },
+        "addr_1": {
+          "type": "string"
+        },
+        "addr_2": {
+          "type": "string"
+        },
+        "addr_3": {
+          "type": "string"
+        },
+        "zip_code": {
+          "type": "string"
+        },
+        "city": {
+          "type": "string"
+        },
+        "state": {
+          "type": "string"
+        }
+      }
+    },
+    "DepotRowResult": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "ok": {
+          "type": "boolean"
+        }
+      }
+    },
+    "Item": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "readOnly": true
+        },
+        "sku": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string",
+          "nullable": true
+        },
+        "quantity": {
+          "type": "number"
+        },
+        "checked": {
+          "type": "boolean",
+          "readOnly": true
+        }
+      }
+    },
+    "ItemInput": {
+      "type": "object",
+      "description": "Item fields you can send. Which ones are required depends on your account's mandatory item field settings.",
+      "properties": {
+        "sku": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "quantity": {
+          "type": "number"
+        },
+        "unit_of_measure": {
+          "type": "string"
+        },
+        "purchase_order_number": {
+          "type": "string"
+        },
+        "batch_number": {
+          "type": "string"
+        },
+        "expiry_date": {
+          "type": "string",
+          "format": "date"
+        },
+        "comments": {
+          "type": "string"
+        },
+        "serial_numbers": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "weight": {
+          "type": "number"
+        },
+        "unit_price": {
+          "type": "number"
+        },
+        "fixed_price": {
+          "type": "number"
+        },
+        "minimum_quantity": {
+          "type": "number"
+        },
+        "position": {
+          "type": "integer",
+          "description": "Order of the item in the job. Defaults to its position in the array."
+        },
+        "checked": {
+          "type": "boolean"
+        },
+        "actual_quantity": {
+          "type": "number"
+        },
+        "inbound_quantity": {
+          "type": "number"
+        },
+        "follow_up_quantity": {
+          "type": "number"
+        },
+        "follow_up_reason": {
+          "type": "string"
+        },
+        "rework_quantity": {
+          "type": "number"
+        },
+        "rework_reason": {
+          "type": "string"
+        },
+        "reject_quantity": {
+          "type": "number"
+        },
+        "reject_reason": {
+          "type": "string"
+        },
+        "unload_time_estimate": {
+          "type": "string"
+        },
+        "unload_time_actual": {
+          "type": "string"
+        }
+      }
+    },
+    "Job": {
+      "type": "object",
+      "description": "A delivery or collection job. Most text fields are free text that your account can rename in the dashboard; each description gives the field's default dashboard label. Fields marked \"Pick-up jobs only\" are returned only for jobs created while your account had pick-up and delivery (courier) mode on. Timestamps are in your account's time zone. If your API key belongs to a customer-role user, fields your account hides from customers are left out.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Detrack's ID for the job."
+        },
+        "type": {
+          "type": "string",
+          "enum": ["Delivery", "Collection"]
+        },
+        "do_number": {
+          "type": "string",
+          "description": "Your delivery order number (D.O. #)."
+        },
+        "date": {
+          "type": "string",
+          "format": "date",
+          "description": "The job date."
+        },
+        "status": {
+          "type": "string",
+          "description": "Lifecycle status. Use this in integration logic. See [Status fields](/concepts/jobs#status-fields)."
+        },
+        "primary_job_status": {
+          "type": "string",
+          "description": "Same value as `status`."
+        },
+        "tracking_status": {
+          "type": "string",
+          "description": "Customer-facing label, which can be customised per account. Don't use it in integration logic."
+        },
+        "tracking_status_code": {
+          "type": "string",
+          "description": "The status code behind `tracking_status`, before your account's custom wording."
+        },
+        "attempt": {
+          "type": "integer",
+          "description": "Delivery attempt number. Starts at 1 and goes up each time the job is reattempted."
+        },
+        "reattempted": {
+          "type": "boolean",
+          "nullable": true,
+          "description": "`true` if this job has been reattempted, so a newer attempt exists. `null` otherwise."
+        },
+        "can_reattempt": {
+          "type": "boolean",
+          "description": "`true` if the job has failed and hasn't been reattempted yet. See [Reattempt](/api-reference/jobs/reattempt)."
+        },
+        "detrack_number": {
+          "type": "string",
+          "description": "Detrack's tracking number (Detrack #)."
+        },
+        "tracking_number": {
+          "type": "string",
+          "nullable": true,
+          "description": "Tracking #."
+        },
+        "order_number": {
+          "type": "string",
+          "nullable": true,
+          "description": "Order #."
+        },
+        "job_type": {
+          "type": "string",
+          "nullable": true,
+          "description": "Job type. Free text."
+        },
+        "job_sequence": {
+          "type": "number",
+          "nullable": true,
+          "description": "Position of the job in the driver's run (Job order)."
+        },
+        "job_order": {
+          "type": "number",
+          "nullable": true,
+          "description": "Same value as `job_sequence`."
+        },
+        "tracking_link": {
+          "type": "string",
+          "nullable": true,
+          "description": "Link to the job's public tracking page."
+        },
+        "contactless_signature_link": {
+          "type": "string",
+          "nullable": true,
+          "description": "Link the recipient opens to sign on their own phone."
+        },
+        "booking_link": {
+          "type": "string",
+          "nullable": true,
+          "description": "Link the recipient uses to book a delivery slot. Only returned when your account has on-demand booking."
+        },
+        "verification_code": {
+          "type": "integer",
+          "description": "A 4-digit code Detrack generates for the job."
+        },
+        "start_date": {
+          "type": "string",
+          "format": "date",
+          "nullable": true,
+          "description": "Start Date. Used to work out `job_age`."
+        },
+        "completion_date": {
+          "type": "string",
+          "format": "date",
+          "nullable": true,
+          "description": "Completion Date."
+        },
+        "job_received_date": {
+          "type": "string",
+          "format": "date",
+          "nullable": true,
+          "description": "Request date."
+        },
+        "job_age": {
+          "type": "integer",
+          "nullable": true,
+          "description": "Days since `start_date`, counting the start day. Stops counting once the job is completed, failed or cancelled."
+        },
+        "job_time": {
+          "type": "string",
+          "nullable": true,
+          "description": "Delivery / Collection time. Free text."
+        },
+        "time_window": {
+          "type": "string",
+          "nullable": true,
+          "description": "Time slot. Free text."
+        },
+        "time_window_from": {
+          "type": "string",
+          "nullable": true,
+          "description": "Start of the completion time window, as `HH:MM`."
+        },
+        "time_window_to": {
+          "type": "string",
+          "nullable": true,
+          "description": "End of the completion time window, as `HH:MM`."
+        },
+        "destination_time_window": {
+          "type": "string",
+          "nullable": true,
+          "description": "Destination timeslot."
+        },
+        "job_release_time": {
+          "type": "string",
+          "nullable": true,
+          "description": "Time the job is released to the driver's app, as `HH:MM`."
+        },
+        "start_time": {
+          "type": "string",
+          "nullable": true,
+          "description": "Start Time."
+        },
+        "end_time": {
+          "type": "string",
+          "nullable": true,
+          "description": "End Time."
+        },
+        "service_time": {
+          "type": "integer",
+          "nullable": true,
+          "description": "Service Time: minutes the driver is expected to spend at the stop."
+        },
+        "eta_time": {
+          "type": "string",
+          "nullable": true,
+          "description": "ETA you set on the job. Free text."
+        },
+        "live_eta": {
+          "type": "string",
+          "format": "date-time",
+          "nullable": true,
+          "description": "Live ETA Detrack calculates while the driver is on the way."
+        },
+        "time_zone": {
+          "type": "string",
+          "nullable": true,
+          "description": "Time zone set on the job, if different from your account's."
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "address": {
+          "type": "string",
+          "description": "Full delivery or collection address."
+        },
+        "company_name": {
+          "type": "string",
+          "nullable": true,
+          "description": "Address company."
+        },
+        "address_1": {
+          "type": "string",
+          "nullable": true,
+          "description": "Address line 1."
+        },
+        "address_2": {
+          "type": "string",
+          "nullable": true,
+          "description": "Address line 2."
+        },
+        "address_3": {
+          "type": "string",
+          "nullable": true,
+          "description": "Address line 3."
+        },
+        "postal_code": {
+          "type": "string",
+          "nullable": true,
+          "description": "Postal or zip code."
+        },
+        "city": {
+          "type": "string",
+          "nullable": true
+        },
+        "state": {
+          "type": "string",
+          "nullable": true
+        },
+        "country": {
+          "type": "string",
+          "nullable": true
+        },
+        "address_lat": {
+          "type": "number",
+          "nullable": true,
+          "description": "Latitude you set for the address."
+        },
+        "address_lng": {
+          "type": "number",
+          "nullable": true,
+          "description": "Longitude you set for the address."
+        },
+        "zone": {
+          "type": "string",
+          "nullable": true,
+          "description": "Zone. Set from your account's zone map when the postal code matches one."
+        },
+        "billing_address": {
+          "type": "string",
+          "nullable": true,
+          "description": "Billing address."
+        },
+        "warehouse_address": {
+          "type": "string",
+          "nullable": true,
+          "description": "Warehouse Address."
+        },
+        "deliver_to_collect_from": {
+          "type": "string",
+          "nullable": true,
+          "description": "Name of the person to deliver to or collect from."
+        },
+        "last_name": {
+          "type": "string",
+          "nullable": true,
+          "description": "Last name."
+        },
+        "phone_number": {
+          "type": "string",
+          "nullable": true,
+          "description": "Phone #."
+        },
+        "sender_phone_number": {
+          "type": "string",
+          "nullable": true,
+          "description": "Sender Phone #."
+        },
+        "other_phone_numbers": {
+          "type": "string",
+          "nullable": true,
+          "description": "Other Phone Numbers."
+        },
+        "fax_number": {
+          "type": "string",
+          "nullable": true,
+          "description": "Fax #."
+        },
+        "notify_email": {
+          "type": "string",
+          "nullable": true,
+          "description": "Email address that receives job notifications."
+        },
+        "instructions": {
+          "type": "string",
+          "nullable": true,
+          "description": "Instructions for the driver."
+        },
+        "remarks": {
+          "type": "string",
+          "nullable": true,
+          "description": "Remarks."
+        },
+        "note": {
+          "type": "string",
+          "nullable": true,
+          "description": "Note."
+        },
+        "customer": {
+          "type": "string",
+          "nullable": true,
+          "description": "Customer."
+        },
+        "account_number": {
+          "type": "string",
+          "nullable": true,
+          "description": "Account #."
+        },
+        "job_owner": {
+          "type": "string",
+          "nullable": true,
+          "description": "Owner name."
+        },
+        "department": {
+          "type": "string",
+          "nullable": true,
+          "description": "Department."
+        },
+        "sales_person": {
+          "type": "string",
+          "nullable": true,
+          "description": "Sales Person."
+        },
+        "identification_number": {
+          "type": "string",
+          "nullable": true,
+          "description": "Identification #."
+        },
+        "bank_prefix": {
+          "type": "string",
+          "nullable": true,
+          "description": "Bank Prefix."
+        },
+        "invoice_number": {
+          "type": "string",
+          "nullable": true,
+          "description": "Invoice #."
+        },
+        "invoice_amount": {
+          "type": "number",
+          "nullable": true,
+          "description": "Invoice amt."
+        },
+        "payment_mode": {
+          "type": "string",
+          "nullable": true,
+          "description": "Payment mode."
+        },
+        "payment_amount": {
+          "type": "number",
+          "nullable": true,
+          "description": "Payment amount to collect."
+        },
+        "payment_collected": {
+          "type": "number",
+          "nullable": true,
+          "description": "Payment amount the driver collected."
+        },
+        "job_fee": {
+          "type": "string",
+          "nullable": true,
+          "description": "Job fee."
+        },
+        "job_price": {
+          "type": "number",
+          "nullable": true,
+          "description": "Job price."
+        },
+        "insurance_price": {
+          "type": "number",
+          "nullable": true,
+          "description": "Insurance price."
+        },
+        "insurance_coverage": {
+          "type": "boolean",
+          "nullable": true,
+          "description": "Insured: `true` if the job is insured."
+        },
+        "total_price": {
+          "type": "number",
+          "nullable": true,
+          "description": "Total Price."
+        },
+        "payer_type": {
+          "type": "string",
+          "nullable": true,
+          "description": "Payer type."
+        },
+        "xero_invoice": {
+          "type": "object",
+          "nullable": true,
+          "description": "The job's Xero invoice. Only returned when your account pushes invoices to Xero.",
+          "properties": {
+            "sendable": {
+              "type": "boolean",
+              "description": "`true` if the job can be sent to Xero now."
+            },
+            "invoice_id": {
+              "type": "string",
+              "nullable": true
+            },
+            "invoice_number": {
+              "type": "string",
+              "nullable": true
+            },
+            "state": {
+              "type": "string",
+              "nullable": true
+            },
+            "error": {
+              "type": "string",
+              "nullable": true
+            },
+            "url": {
+              "type": "string",
+              "nullable": true,
+              "description": "Link to the invoice in Xero."
+            }
+          }
+        },
+        "assign_to": {
+          "type": "string",
+          "nullable": true,
+          "description": "Name of the vehicle (driver) the job is assigned to."
+        },
+        "driver_mobile_number": {
+          "type": "string",
+          "nullable": true,
+          "description": "Mobile number of the assigned driver's device."
+        },
+        "group_id": {
+          "type": "string",
+          "nullable": true,
+          "description": "ID of the group the job belongs to."
+        },
+        "group_name": {
+          "type": "string",
+          "nullable": true,
+          "description": "Name of the group the job belongs to."
+        },
+        "group_code": {
+          "type": "string",
+          "nullable": true,
+          "description": "Code of the group the job belongs to."
+        },
+        "contractor_group_name": {
+          "type": "string",
+          "nullable": true,
+          "description": "Names of the job's contractor groups, separated by commas."
+        },
+        "contractor_group_ids": {
+          "type": "array",
+          "description": "IDs of the job's contractor groups, each as an object like `{\"$oid\": \"5b22055510c92b1a046ece09\"}`. Replaced by `contractor_groups` when your account has contractor groups on.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "$oid": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "contractor_groups": {
+          "type": "array",
+          "description": "The job's contractor groups. Only returned when your account has contractor groups on.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "depot": {
+          "type": "string",
+          "nullable": true,
+          "description": "Depot."
+        },
+        "depot_contact": {
+          "type": "string",
+          "nullable": true,
+          "description": "Depot Contact."
+        },
+        "depot_contact_no": {
+          "type": "string",
+          "nullable": true,
+          "description": "Depot Contact No."
+        },
+        "depot_address": {
+          "type": "string",
+          "nullable": true,
+          "description": "Depot Address."
+        },
+        "run_number": {
+          "type": "string",
+          "nullable": true,
+          "description": "Run #."
+        },
+        "vehicle_type": {
+          "type": "string",
+          "nullable": true,
+          "description": "Vehicle type the job needs."
+        },
+        "priority": {
+          "type": "integer",
+          "nullable": true,
+          "description": "Priority."
+        },
+        "service_type": {
+          "type": "string",
+          "nullable": true,
+          "description": "Service type."
+        },
+        "on_demand": {
+          "type": "boolean",
+          "nullable": true,
+          "description": "`true` for an on-demand job."
+        },
+        "auto_reschedule": {
+          "type": "boolean",
+          "nullable": true,
+          "description": "Reschedule: `true` if a failed job is automatically moved to the next day."
+        },
+        "source": {
+          "type": "string",
+          "nullable": true,
+          "description": "Source: where the job came from. Free text."
+        },
+        "carrier": {
+          "type": "string",
+          "nullable": true,
+          "description": "Carrier."
+        },
+        "door": {
+          "type": "string",
+          "nullable": true,
+          "description": "Door."
+        },
+        "items_count": {
+          "type": "integer",
+          "description": "Number of items on the job."
+        },
+        "weight": {
+          "type": "number",
+          "nullable": true,
+          "description": "Weight."
+        },
+        "actual_weight": {
+          "type": "number",
+          "nullable": true,
+          "description": "Actual Weight recorded by the driver."
+        },
+        "parcel_width": {
+          "type": "integer",
+          "nullable": true,
+          "description": "Parcel width in centimetres."
+        },
+        "parcel_length": {
+          "type": "integer",
+          "nullable": true,
+          "description": "Parcel length in centimetres."
+        },
+        "parcel_height": {
+          "type": "integer",
+          "nullable": true,
+          "description": "Parcel height in centimetres."
+        },
+        "cubic_meters": {
+          "type": "number",
+          "nullable": true,
+          "description": "Volume in cubic metres (CBM). Worked out from the parcel dimensions when all three are set."
+        },
+        "cubic_meter": {
+          "type": "number",
+          "nullable": true,
+          "description": "Same value as `cubic_meters`."
+        },
+        "boxes": {
+          "type": "string",
+          "nullable": true,
+          "description": "Boxes."
+        },
+        "cartons": {
+          "type": "integer",
+          "nullable": true,
+          "description": "Cartons."
+        },
+        "pieces": {
+          "type": "integer",
+          "nullable": true,
+          "description": "Pieces."
+        },
+        "envelopes": {
+          "type": "integer",
+          "nullable": true,
+          "description": "Envelopes."
+        },
+        "pallets": {
+          "type": "integer",
+          "nullable": true,
+          "description": "Pallets."
+        },
+        "bins": {
+          "type": "integer",
+          "nullable": true,
+          "description": "Bins."
+        },
+        "trays": {
+          "type": "integer",
+          "nullable": true,
+          "description": "Trays."
+        },
+        "bundles": {
+          "type": "integer",
+          "nullable": true,
+          "description": "Bundles."
+        },
+        "rolls": {
+          "type": "integer",
+          "nullable": true,
+          "description": "Rolls."
+        },
+        "number_of_shipping_labels": {
+          "type": "integer",
+          "nullable": true,
+          "description": "Labels."
+        },
+        "actual_crates": {
+          "type": "integer",
+          "nullable": true,
+          "description": "Actual Crates recorded by the driver."
+        },
+        "actual_pallets": {
+          "type": "integer",
+          "nullable": true,
+          "description": "Actual Pallets recorded by the driver."
+        },
+        "actual_utilization": {
+          "type": "number",
+          "nullable": true,
+          "description": "Actual Utilization recorded by the driver."
+        },
+        "temperature": {
+          "type": "number",
+          "nullable": true,
+          "description": "Temperature recorded by the driver."
+        },
+        "hold_time": {
+          "type": "number",
+          "nullable": true,
+          "description": "Hold Time recorded by the driver."
+        },
+        "serial_number": {
+          "type": "string",
+          "nullable": true,
+          "description": "Serial # recorded by the driver."
+        },
+        "attachment_url": {
+          "type": "string",
+          "nullable": true,
+          "description": "Link to a file attached to the job."
+        },
+        "reason": {
+          "type": "string",
+          "nullable": true,
+          "description": "Reason the driver gave, usually for a failed job."
+        },
+        "received_by_sent_by": {
+          "type": "string",
+          "nullable": true,
+          "description": "Received by: name of the person who received or handed over the goods."
+        },
+        "pod_at": {
+          "type": "string",
+          "format": "date-time",
+          "nullable": true,
+          "description": "When the driver submitted proof of delivery."
+        },
+        "pod_time": {
+          "type": "string",
+          "nullable": true,
+          "description": "Time of `pod_at`, as `hh:mm AM/PM`."
+        },
+        "pod_lat": {
+          "description": "Latitude where the driver submitted POD, or an empty string.",
+          "oneOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "pod_lng": {
+          "description": "Longitude where the driver submitted POD, or an empty string.",
+          "oneOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "pod_address": {
+          "type": "string",
+          "nullable": true,
+          "description": "Address where the driver submitted POD."
+        },
+        "signed_at": {
+          "type": "string",
+          "format": "date-time",
+          "nullable": true,
+          "description": "When the recipient signed."
+        },
+        "signature_file_url": {
+          "type": "string",
+          "nullable": true,
+          "description": "Link to the signature image. Expires after 15 minutes."
+        },
+        "recipient_sender_device_signature_file_url": {
+          "type": "string",
+          "nullable": true,
+          "description": "Link to the signature the recipient made on their own phone. Expires after 15 minutes."
+        },
+        "recipient_sender_device_signed_by": {
+          "type": "string",
+          "nullable": true,
+          "description": "Name the recipient entered when signing on their own phone."
+        },
+        "recipient_sender_device_pod_at": {
+          "type": "string",
+          "format": "date-time",
+          "nullable": true,
+          "description": "When the recipient signed on their own phone."
+        },
+        "photo_1_file_url": {
+          "type": "string",
+          "nullable": true,
+          "description": "Link to POD photo 1. `photo_2_file_url` to `photo_10_file_url` are returned the same way. Links expire after 15 minutes."
+        },
+        "photo_1_at": {
+          "type": "string",
+          "format": "date-time",
+          "nullable": true,
+          "description": "When photo 1 was taken. `photo_2_at` to `photo_10_at` are returned the same way."
+        },
+        "photo_preview_ack_at": {
+          "type": "string",
+          "format": "date-time",
+          "nullable": true,
+          "description": "When the driver confirmed the photo preview."
+        },
+        "photo_preview_ack_lat": {
+          "type": "number",
+          "nullable": true,
+          "description": "Latitude where the driver confirmed the photo preview."
+        },
+        "photo_preview_ack_lng": {
+          "type": "number",
+          "nullable": true,
+          "description": "Longitude where the driver confirmed the photo preview."
+        },
+        "mass_pod": {
+          "type": "boolean",
+          "nullable": true,
+          "description": "Mass POD Submission: `true` if POD was submitted for several jobs at once."
+        },
+        "pod_gps_status": {
+          "type": "boolean",
+          "nullable": true,
+          "description": "`true` if the device's GPS was on when POD was submitted."
+        },
+        "pod_gps_permission": {
+          "type": "boolean",
+          "nullable": true,
+          "description": "`true` if the app had location permission when POD was submitted."
+        },
+        "geofence_ack_at": {
+          "type": "string",
+          "format": "date-time",
+          "nullable": true,
+          "description": "When the driver confirmed submitting POD outside the job's geofence."
+        },
+        "geofence_ack_lat": {
+          "type": "number",
+          "nullable": true,
+          "description": "Latitude of that confirmation."
+        },
+        "geofence_ack_lng": {
+          "type": "number",
+          "nullable": true,
+          "description": "Longitude of that confirmation."
+        },
+        "arrived_at": {
+          "type": "string",
+          "format": "date-time",
+          "nullable": true,
+          "description": "When the driver arrived at the address."
+        },
+        "arrived_lat": {
+          "type": "number",
+          "nullable": true,
+          "description": "Latitude where the driver arrived."
+        },
+        "arrived_lng": {
+          "type": "number",
+          "nullable": true,
+          "description": "Longitude where the driver arrived."
+        },
+        "arrived_address": {
+          "type": "string",
+          "nullable": true,
+          "description": "Address where the driver arrived."
+        },
+        "address_tracked_at": {
+          "type": "string",
+          "format": "date-time",
+          "nullable": true,
+          "description": "When the driver's device was last tracked at the address."
+        },
+        "texted_at": {
+          "type": "string",
+          "format": "date-time",
+          "nullable": true,
+          "description": "When the driver texted the recipient from the app."
+        },
+        "called_at": {
+          "type": "string",
+          "format": "date-time",
+          "nullable": true,
+          "description": "When the driver called the recipient from the app."
+        },
+        "head_to_delivery_at": {
+          "type": "string",
+          "format": "date-time",
+          "nullable": true,
+          "description": "When the driver started heading to the delivery address."
+        },
+        "goods_service_rating": {
+          "type": "integer",
+          "nullable": true,
+          "description": "Goods Service Rating the recipient gave."
+        },
+        "driver_rating": {
+          "type": "integer",
+          "nullable": true,
+          "description": "Driver Rating the recipient gave."
+        },
+        "customer_feedback": {
+          "type": "string",
+          "nullable": true,
+          "description": "Feedback Remarks the recipient gave."
+        },
+        "pick_up_from": {
+          "type": "string",
+          "nullable": true,
+          "description": "Pick-up jobs only. Name of the person to pick up from."
+        },
+        "pick_up_time": {
+          "type": "string",
+          "nullable": true,
+          "description": "Pick-up jobs only. Pick-up time. Free text."
+        },
+        "pick_up_address": {
+          "type": "string",
+          "nullable": true,
+          "description": "Pick-up jobs only. Full pick-up address."
+        },
+        "pick_up_address_1": {
+          "type": "string",
+          "nullable": true,
+          "description": "Pick-up jobs only. Pick-up address line 1."
+        },
+        "pick_up_address_2": {
+          "type": "string",
+          "nullable": true,
+          "description": "Pick-up jobs only. Pick-up address line 2."
+        },
+        "pick_up_address_3": {
+          "type": "string",
+          "nullable": true,
+          "description": "Pick-up jobs only. Pick-up address line 3."
+        },
+        "pick_up_city": {
+          "type": "string",
+          "nullable": true,
+          "description": "Pick-up jobs only."
+        },
+        "pick_up_state": {
+          "type": "string",
+          "nullable": true,
+          "description": "Pick-up jobs only."
+        },
+        "pick_up_country": {
+          "type": "string",
+          "nullable": true,
+          "description": "Pick-up jobs only."
+        },
+        "pick_up_postal_code": {
+          "type": "string",
+          "nullable": true,
+          "description": "Pick-up jobs only. Pick-up postal or zip code."
+        },
+        "pick_up_zone": {
+          "type": "string",
+          "nullable": true,
+          "description": "Pick-up jobs only. Set from your account's zone map when the pick-up postal code matches one."
+        },
+        "pick_up_lat": {
+          "type": "number",
+          "nullable": true,
+          "description": "Pick-up jobs only. Latitude you set for the pick-up address."
+        },
+        "pick_up_lng": {
+          "type": "number",
+          "nullable": true,
+          "description": "Pick-up jobs only. Longitude you set for the pick-up address."
+        },
+        "pick_up_assign_to": {
+          "type": "string",
+          "nullable": true,
+          "description": "Pick-up jobs only. Driver who picked the job up."
+        },
+        "pick_up_reason": {
+          "type": "string",
+          "nullable": true,
+          "description": "Pick-up jobs only. Reason recorded at pick-up."
+        },
+        "last_reason": {
+          "type": "string",
+          "nullable": true,
+          "description": "Pick-up jobs only. Reason from the most recent failed attempt."
+        },
+        "pick_up_failed_count": {
+          "type": "integer",
+          "nullable": true,
+          "description": "Pick-up jobs only. Number of failed pick-up attempts."
+        },
+        "deliver_failed_count": {
+          "type": "integer",
+          "nullable": true,
+          "description": "Pick-up jobs only. Number of failed delivery attempts after pick-up."
+        },
+        "info_received_at": {
+          "type": "string",
+          "format": "date-time",
+          "nullable": true,
+          "description": "Pick-up jobs only. When Detrack received the job."
+        },
+        "scheduled_at": {
+          "type": "string",
+          "format": "date-time",
+          "nullable": true,
+          "description": "Pick-up jobs only. When the job was scheduled."
+        },
+        "head_to_pick_up_at": {
+          "type": "string",
+          "format": "date-time",
+          "nullable": true,
+          "description": "Pick-up jobs only. When the driver started heading to the pick-up address."
+        },
+        "pick_up_at": {
+          "type": "string",
+          "format": "date-time",
+          "nullable": true,
+          "description": "Pick-up jobs only. When the goods were picked up."
+        },
+        "at_warehouse_at": {
+          "type": "string",
+          "format": "date-time",
+          "nullable": true,
+          "description": "Pick-up jobs only. When the goods arrived at the warehouse."
+        },
+        "out_for_delivery_at": {
+          "type": "string",
+          "format": "date-time",
+          "nullable": true,
+          "description": "Pick-up jobs only. When the job went out for delivery."
+        },
+        "canceled_at": {
+          "type": "string",
+          "format": "date-time",
+          "nullable": true,
+          "description": "Pick-up jobs only. When the job was cancelled."
+        },
+        "pick_up_pod_lat": {
+          "type": "number",
+          "nullable": true,
+          "description": "Pick-up jobs only. Latitude where the driver submitted pick-up POD."
+        },
+        "pick_up_pod_lng": {
+          "type": "number",
+          "nullable": true,
+          "description": "Pick-up jobs only. Longitude where the driver submitted pick-up POD."
+        },
+        "pick_up_pod_address": {
+          "type": "string",
+          "nullable": true,
+          "description": "Pick-up jobs only. Address where the driver submitted pick-up POD."
+        },
+        "pick_up_signature_file_url": {
+          "type": "string",
+          "nullable": true,
+          "description": "Pick-up jobs only. Link to the pick-up signature image. Expires after 15 minutes."
+        },
+        "pick_up_photo_1_file_url": {
+          "type": "string",
+          "nullable": true,
+          "description": "Pick-up jobs only. Link to pick-up photo 1. `pick_up_photo_2_file_url` to `pick_up_photo_10_file_url` are returned the same way. Links expire after 15 minutes."
+        },
+        "pick_up_mass_pod": {
+          "type": "boolean",
+          "nullable": true,
+          "description": "Pick-up jobs only. `true` if pick-up POD was submitted for several jobs at once."
+        },
+        "pick_up_pod_gps_status": {
+          "type": "boolean",
+          "nullable": true,
+          "description": "Pick-up jobs only. `true` if the device's GPS was on at pick-up."
+        },
+        "pick_up_pod_gps_permission": {
+          "type": "boolean",
+          "nullable": true,
+          "description": "Pick-up jobs only. `true` if the app had location permission at pick-up."
+        },
+        "pick_up_geofence_ack_at": {
+          "type": "string",
+          "format": "date-time",
+          "nullable": true,
+          "description": "Pick-up jobs only. When the driver confirmed submitting pick-up POD outside the geofence."
+        },
+        "pick_up_geofence_ack_lat": {
+          "type": "number",
+          "nullable": true,
+          "description": "Pick-up jobs only. Latitude of that confirmation."
+        },
+        "pick_up_geofence_ack_lng": {
+          "type": "number",
+          "nullable": true,
+          "description": "Pick-up jobs only. Longitude of that confirmation."
+        },
+        "pick_up_photo_preview_ack_at": {
+          "type": "string",
+          "format": "date-time",
+          "nullable": true,
+          "description": "When the driver confirmed the pick-up photo preview."
+        },
+        "pick_up_photo_preview_ack_lat": {
+          "type": "number",
+          "nullable": true,
+          "description": "Latitude of that confirmation."
+        },
+        "pick_up_photo_preview_ack_lng": {
+          "type": "number",
+          "nullable": true,
+          "description": "Longitude of that confirmation."
+        },
+        "pick_up_contractor_group": {
+          "type": "object",
+          "nullable": true,
+          "description": "Pick-up jobs only, when your account has contractor groups on. The contractor group doing the pick-up.",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            }
+          }
+        },
+        "delivery_contractor_group": {
+          "type": "object",
+          "nullable": true,
+          "description": "Pick-up jobs only, when your account has contractor groups on. The contractor group doing the delivery.",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            }
+          }
+        },
+        "pick_up_contractor_group_name": {
+          "type": "string",
+          "nullable": true,
+          "description": "Pick-up jobs only. Name of the pick-up contractor group."
+        },
+        "delivery_contractor_group_name": {
+          "type": "string",
+          "nullable": true,
+          "description": "Pick-up jobs only. Name of the delivery contractor group."
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "Item"
+          }
+        },
+        "milestones": {
+          "type": "array",
+          "items": {
+            "$ref": "Milestone"
+          }
+        }
+      }
+    },
+    "JobCreateInput": {
+      "description": "Fields for creating a job. `do_number` and `date` are required. `address` is required unless you send `address_1`, `address_2`, or `address_3`. Your account settings can make other fields mandatory.",
+      "allOf": [
+        {
+          "$ref": "JobInput"
+        },
+        {
+          "type": "object",
+          "required": ["do_number", "date"]
+        }
+      ]
+    },
+    "JobInput": {
+      "type": "object",
+      "description": "Job fields you can send. On update, send only the fields you want to change. Fields marked `Pick-up jobs only` apply to jobs on accounts with pick-up and delivery (courier) mode on. Unknown fields are ignored.",
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": ["Delivery", "Collection"],
+          "default": "Delivery"
+        },
+        "do_number": {
+          "type": "string"
+        },
+        "date": {
+          "type": "string",
+          "format": "date"
+        },
+        "address": {
+          "type": "string",
+          "description": "Full address. Required on create unless you send `address_1`, `address_2`, or `address_3`."
+        },
+        "address_1": {
+          "type": "string",
+          "description": "Address line 1."
+        },
+        "address_2": {
+          "type": "string",
+          "description": "Address line 2."
+        },
+        "address_3": {
+          "type": "string",
+          "description": "Address line 3."
+        },
+        "deliver_to_collect_from": {
+          "type": "string"
+        },
+        "phone_number": {
+          "type": "string"
+        },
+        "fax_number": {
+          "type": "string"
+        },
+        "notify_email": {
+          "type": "string"
+        },
+        "tracking_number": {
+          "type": "string"
+        },
+        "order_number": {
+          "type": "string"
+        },
+        "job_sequence": {
+          "type": "integer",
+          "description": "Position of the job in the driver's run."
+        },
+        "assign_to": {
+          "type": "string",
+          "description": "Name of the vehicle (driver) to assign the job to."
+        },
+        "primary_job_status": {
+          "type": "string",
+          "enum": ["Info Received", "In Transit", "In Progress"],
+          "description": "Sets the job's status from a label, on create and on update. `Info Received` sets `info_recv`, `In Transit` sets `in_transit`, and `In Progress` sets `dispatched`. Matching isn't case-sensitive. Other values are ignored."
+        },
+        "start_date": {
+          "type": "string",
+          "format": "date",
+          "description": "Start Date. Used to work out `job_age`. Defaults to the job date."
+        },
+        "completion_date": {
+          "type": "string",
+          "format": "date",
+          "description": "Completion Date."
+        },
+        "time_window_from": {
+          "type": "string",
+          "description": "Start of the completion time window, for example `09:00`."
+        },
+        "time_window_to": {
+          "type": "string",
+          "description": "End of the completion time window, for example `12:00`."
+        },
+        "job_release_time": {
+          "type": "string",
+          "description": "Time to release the job to the driver's app, for example `08:00`."
+        },
+        "job_time": {
+          "type": "string",
+          "description": "Delivery / Collection time. Free text."
+        },
+        "time_window": {
+          "type": "string",
+          "description": "Time slot. Free text."
+        },
+        "job_received_date": {
+          "type": "string",
+          "format": "date",
+          "description": "Request date."
+        },
+        "job_type": {
+          "type": "string",
+          "description": "Job type. Free text."
+        },
+        "job_fee": {
+          "type": "string",
+          "description": "Job fee."
+        },
+        "address_lat": {
+          "type": "number",
+          "description": "Latitude you set for the address."
+        },
+        "address_lng": {
+          "type": "number",
+          "description": "Longitude you set for the address."
+        },
+        "company_name": {
+          "type": "string",
+          "description": "Address company."
+        },
+        "postal_code": {
+          "type": "string",
+          "description": "Postal or zip code."
+        },
+        "city": {
+          "type": "string"
+        },
+        "state": {
+          "type": "string"
+        },
+        "country": {
+          "type": "string"
+        },
+        "billing_address": {
+          "type": "string",
+          "description": "Billing address."
+        },
+        "last_name": {
+          "type": "string",
+          "description": "Last name."
+        },
+        "sender_phone_number": {
+          "type": "string",
+          "description": "Sender Phone #."
+        },
+        "other_phone_numbers": {
+          "type": "string",
+          "description": "Other Phone Numbers."
+        },
+        "instructions": {
+          "type": "string",
+          "description": "Instructions for the driver."
+        },
+        "zone": {
+          "type": "string",
+          "description": "Zone. If your account has a zone map or postal-code zones, Detrack overwrites it from `postal_code`."
+        },
+        "customer": {
+          "type": "string",
+          "description": "Customer."
+        },
+        "account_number": {
+          "type": "string",
+          "description": "Account #."
+        },
+        "job_owner": {
+          "type": "string",
+          "description": "Owner name."
+        },
+        "invoice_number": {
+          "type": "string",
+          "description": "Invoice #."
+        },
+        "invoice_amount": {
+          "type": "number",
+          "description": "Invoice amt."
+        },
+        "payment_mode": {
+          "type": "string",
+          "description": "Payment mode."
+        },
+        "payment_amount": {
+          "type": "number",
+          "description": "Payment amount to collect."
+        },
+        "group_id": {
+          "type": "string",
+          "description": "ID of the group to put the job in."
+        },
+        "group_name": {
+          "type": "string",
+          "description": "Name of the group to put the job in. Takes priority over `group_code`: a name that matches no group leaves the job with no group, even if `group_code` matched. Send an empty value to remove the job from its group. Ignored if your account builds group names from job fields. If your API user is limited to one group, the job always goes in that group."
+        },
+        "group_code": {
+          "type": "string",
+          "description": "Code of the group to put the job in."
+        },
+        "source": {
+          "type": "string",
+          "description": "Source: where the job came from. Free text."
+        },
+        "weight": {
+          "type": "number",
+          "description": "Weight."
+        },
+        "parcel_width": {
+          "type": "integer",
+          "description": "Parcel width in centimetres."
+        },
+        "parcel_length": {
+          "type": "integer",
+          "description": "Parcel length in centimetres."
+        },
+        "parcel_height": {
+          "type": "integer",
+          "description": "Parcel height in centimetres."
+        },
+        "cubic_meters": {
+          "type": "number",
+          "description": "Volume in cubic metres (CBM). Detrack works it out instead when `parcel_width`, `parcel_length` and `parcel_height` are all set."
+        },
+        "boxes": {
+          "type": "string",
+          "description": "Boxes."
+        },
+        "cartons": {
+          "type": "integer",
+          "description": "Cartons."
+        },
+        "pieces": {
+          "type": "integer",
+          "description": "Pieces."
+        },
+        "envelopes": {
+          "type": "integer",
+          "description": "Envelopes."
+        },
+        "pallets": {
+          "type": "integer",
+          "description": "Pallets."
+        },
+        "bins": {
+          "type": "integer",
+          "description": "Bins."
+        },
+        "trays": {
+          "type": "integer",
+          "description": "Trays."
+        },
+        "bundles": {
+          "type": "integer",
+          "description": "Bundles."
+        },
+        "rolls": {
+          "type": "integer",
+          "description": "Rolls."
+        },
+        "number_of_shipping_labels": {
+          "type": "integer",
+          "description": "Labels."
+        },
+        "attachment_url": {
+          "type": "string",
+          "description": "Link to a file attached to the job."
+        },
+        "status": {
+          "type": "string",
+          "description": "Sets the job's status directly, for example `completed`. See [Status fields](/concepts/jobs#status-fields)."
+        },
+        "reason": {
+          "type": "string",
+          "description": "Reason for the status, usually for a failed job. Update only: ignored on create."
+        },
+        "note": {
+          "type": "string",
+          "description": "Note."
+        },
+        "carrier": {
+          "type": "string",
+          "description": "Carrier."
+        },
+        "pod_time": {
+          "type": "string",
+          "description": "Time the job was completed, for example `02:15 PM`. Combined with `date` to set `pod_at`, except while the job is dispatched or out for delivery, and on pick-up jobs that aren't completed, picked up or info received. Update only: ignored on create."
+        },
+        "actual_weight": {
+          "type": "number",
+          "description": "Actual Weight."
+        },
+        "auto_reschedule": {
+          "type": "boolean",
+          "description": "Reschedule: `true` to move the job to the next day automatically if it fails."
+        },
+        "eta_time": {
+          "type": "string",
+          "description": "ETA to show for the job. Free text."
+        },
+        "depot": {
+          "type": "string",
+          "description": "Depot."
+        },
+        "depot_contact": {
+          "type": "string",
+          "description": "Depot Contact."
+        },
+        "depot_contact_no": {
+          "type": "string",
+          "description": "Depot Contact No."
+        },
+        "depot_address": {
+          "type": "string",
+          "description": "Depot Address."
+        },
+        "department": {
+          "type": "string",
+          "description": "Department."
+        },
+        "sales_person": {
+          "type": "string",
+          "description": "Sales Person."
+        },
+        "identification_number": {
+          "type": "string",
+          "description": "Identification #."
+        },
+        "bank_prefix": {
+          "type": "string",
+          "description": "Bank Prefix."
+        },
+        "run_number": {
+          "type": "string",
+          "description": "Run #."
+        },
+        "pick_up_from": {
+          "type": "string",
+          "description": "Pick-up jobs only. Name of the person to pick up from."
+        },
+        "pick_up_time": {
+          "type": "string",
+          "description": "Pick-up jobs only. Pick-up time. Free text."
+        },
+        "pick_up_lat": {
+          "type": "number",
+          "description": "Pick-up jobs only. Latitude you set for the pick-up address."
+        },
+        "pick_up_lng": {
+          "type": "number",
+          "description": "Pick-up jobs only. Longitude you set for the pick-up address."
+        },
+        "pick_up_address": {
+          "type": "string",
+          "description": "Pick-up jobs only. Full pick-up address."
+        },
+        "pick_up_address_1": {
+          "type": "string",
+          "description": "Pick-up jobs only. Pick-up address line 1."
+        },
+        "pick_up_address_2": {
+          "type": "string",
+          "description": "Pick-up jobs only. Pick-up address line 2."
+        },
+        "pick_up_address_3": {
+          "type": "string",
+          "description": "Pick-up jobs only. Pick-up address line 3."
+        },
+        "pick_up_city": {
+          "type": "string",
+          "description": "Pick-up jobs only."
+        },
+        "pick_up_state": {
+          "type": "string",
+          "description": "Pick-up jobs only."
+        },
+        "pick_up_country": {
+          "type": "string",
+          "description": "Pick-up jobs only."
+        },
+        "pick_up_postal_code": {
+          "type": "string",
+          "description": "Pick-up jobs only. Pick-up postal or zip code."
+        },
+        "pick_up_zone": {
+          "type": "string",
+          "description": "Pick-up jobs only. If your account has a zone map or postal-code zones, Detrack overwrites it from `pick_up_postal_code`."
+        },
+        "job_price": {
+          "type": "number",
+          "description": "Job price."
+        },
+        "insurance_price": {
+          "type": "number",
+          "description": "Insurance price."
+        },
+        "insurance_coverage": {
+          "type": "boolean",
+          "description": "Insured: `true` if the job is insured."
+        },
+        "total_price": {
+          "type": "number",
+          "description": "Total Price."
+        },
+        "payer_type": {
+          "type": "string",
+          "description": "Payer type."
+        },
+        "remarks": {
+          "type": "string",
+          "description": "Remarks."
+        },
+        "service_type": {
+          "type": "string",
+          "description": "Service type."
+        },
+        "warehouse_address": {
+          "type": "string",
+          "description": "Warehouse Address."
+        },
+        "destination_time_window": {
+          "type": "string",
+          "description": "Destination timeslot."
+        },
+        "door": {
+          "type": "string",
+          "description": "Door."
+        },
+        "time_zone": {
+          "type": "string",
+          "description": "Time zone set on the job, if different from your account's."
+        },
+        "on_demand": {
+          "type": "boolean",
+          "description": "`true` for an on-demand job."
+        },
+        "vehicle_type": {
+          "type": "string",
+          "description": "Vehicle type the job needs."
+        },
+        "priority": {
+          "type": "integer",
+          "description": "Priority."
+        },
+        "service_time": {
+          "type": "integer",
+          "description": "Service Time: minutes the driver is expected to spend at the stop."
+        },
+        "start_time": {
+          "type": "string",
+          "description": "Start Time."
+        },
+        "end_time": {
+          "type": "string",
+          "description": "End Time."
+        },
+        "cubic_meter": {
+          "type": "number",
+          "description": "Same as `cubic_meters`. Used only when `cubic_meters` isn't sent."
+        },
+        "contractor_groups": {
+          "type": "array",
+          "description": "For accounts with contractor groups on. Contractor groups for the job, by ID (names aren't accepted). Send an empty array to clear them. IDs from other accounts are ignored. If your API user belongs to a contractor group, the job gets that group instead. On pick-up jobs, Detrack sets them from `pick_up_contractor_group` and `delivery_contractor_group`, which job assignment rules that route by contractor group may set from the postal codes. If your account's job assignment rules route by something else, what you send is kept.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "pick_up_contractor_group": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            }
+          },
+          "description": "Pick-up jobs only, when your account has contractor groups on. Contractor group doing the pick-up, by ID. Use an ID from your own account: it isn't checked. Send `null` to clear it."
+        },
+        "delivery_contractor_group": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            }
+          },
+          "description": "Pick-up jobs only, when your account has contractor groups on. Contractor group doing the delivery, by ID. Use an ID from your own account: it isn't checked. Send `null` to clear it."
+        },
+        "items": {
+          "type": "array",
+          "description": "Line items. Which item fields are required depends on your account's mandatory item field settings. On update, the items you send replace the existing ones.",
+          "items": {
+            "$ref": "ItemInput"
+          }
+        }
+      }
+    },
+    "JobRef": {
+      "type": "object",
+      "required": ["do_number"],
+      "properties": {
+        "do_number": {
+          "type": "string"
+        },
+        "date": {
+          "type": "string",
+          "format": "date",
+          "nullable": true
+        },
+        "type": {
+          "type": "string",
+          "enum": ["Delivery", "Collection"],
+          "nullable": true
+        }
+      }
+    },
+    "JobRowResult": {
+      "allOf": [
+        {
+          "$ref": "JobRef"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "ok": {
+              "type": "boolean"
+            }
+          }
+        }
+      ]
+    },
+    "Links": {
+      "type": "object",
+      "properties": {
+        "first": {
+          "type": "string",
+          "nullable": true
+        },
+        "last": {
+          "type": "string",
+          "nullable": true
+        },
+        "next": {
+          "type": "string",
+          "nullable": true
+        },
+        "prev": {
+          "type": "string",
+          "nullable": true
+        }
+      }
+    },
+    "Milestone": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string"
+        },
+        "assign_to": {
+          "type": "string",
+          "nullable": true
+        },
+        "reason": {
+          "type": "string",
+          "nullable": true
+        },
+        "pod_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "user_name": {
+          "type": "string"
+        }
+      }
+    },
+    "PlannedJob": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        },
+        "do_number": {
+          "type": "string"
+        },
+        "address": {
+          "type": "string"
+        },
+        "deliver_to_collect_from": {
+          "type": "string",
+          "nullable": true
+        },
+        "phone_number": {
+          "type": "string",
+          "nullable": true
+        },
+        "time_window_from": {
+          "type": "string",
+          "nullable": true
+        },
+        "time_window_to": {
+          "type": "string",
+          "nullable": true
+        },
+        "job_sequence": {
+          "type": "integer"
+        },
+        "eta_time": {
+          "type": "string"
+        },
+        "run_number": {
+          "type": "string"
+        },
+        "service_time": {
+          "type": "integer",
+          "nullable": true
+        },
+        "geocoded_lat": {
+          "type": "number"
+        },
+        "geocoded_lng": {
+          "type": "number"
+        },
+        "has_latlng": {
+          "type": "boolean"
+        }
+      }
+    },
+    "RouteList": {
+      "type": "object",
+      "properties": {
+        "data": {
+          "type": "array",
+          "items": {
+            "$ref": "RoutePlan"
+          }
+        },
+        "links": {
+          "$ref": "Links"
+        },
+        "total_count": {
+          "type": "integer"
+        }
+      }
+    },
+    "RoutePlan": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "date": {
+          "type": "string",
+          "format": "date"
+        },
+        "mode": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string",
+          "description": "Plan status: `new` or `routing_in_progress` while optimizing, then `to_be_confirm`, `routing_completed`, or `routing_failed`. See [Route status](/concepts/routes#route-status)."
+        },
+        "message": {
+          "type": "string",
+          "nullable": true
+        },
+        "vehicle": {
+          "type": "object",
+          "additionalProperties": true,
+          "description": "One of the plan's vehicles. Use `planned_routes[].vehicle` to see which vehicle drives which route."
+        },
+        "job_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "depot_location": {
+          "$ref": "Depot"
+        },
+        "end_depot_location": {
+          "type": "object",
+          "allOf": [
+            {
+              "$ref": "Depot"
+            }
+          ],
+          "nullable": true
+        },
+        "total_distance": {
+          "type": "number",
+          "description": "Meters, across all vehicles."
+        },
+        "total_time": {
+          "type": "number",
+          "description": "Seconds, across all vehicles."
+        },
+        "total_planned": {
+          "type": "integer"
+        },
+        "total_unplanned": {
+          "type": "integer"
+        },
+        "type": {
+          "type": "string"
+        },
+        "jobs": {
+          "type": "array",
+          "description": "Only while the plan is still optimizing (`new` or `routing_in_progress`): the jobs being planned, in place of `planned_routes`.",
+          "items": {
+            "$ref": "PlannedJob"
+          }
+        },
+        "planned_routes": {
+          "type": "array",
+          "description": "One entry per vehicle, once optimization has finished.",
+          "items": {
+            "$ref": "VehicleRoute"
+          }
+        },
+        "unplanned_jobs": {
+          "type": "array",
+          "description": "Jobs that couldn't be placed on any vehicle.",
+          "items": {
+            "$ref": "PlannedJob"
+          }
+        }
+      }
+    },
+    "VehicleCheckSubmission": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "readOnly": true
+        },
+        "organisation_id": {
+          "type": "string",
+          "readOnly": true
+        },
+        "vehicle_checklist_id": {
+          "type": "string"
+        },
+        "vehicle_checklist_name": {
+          "type": "string",
+          "description": "Name of the checklist the driver filled in."
+        },
+        "trackable_id": {
+          "type": "string",
+          "description": "ID of the vehicle the check was submitted for."
+        },
+        "trackable_name": {
+          "type": "string",
+          "description": "Name of the vehicle when the check was submitted. It doesn't change if you rename the vehicle later."
+        },
+        "detrack_id": {
+          "type": "string",
+          "nullable": true,
+          "description": "The vehicle's Detrack ID."
+        },
+        "started_at": {
+          "type": "string",
+          "format": "date-time",
+          "nullable": true,
+          "description": "When the driver opened the checklist."
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time",
+          "description": "When the driver submitted the checklist."
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "passed_item_count": {
+          "type": "integer",
+          "description": "Number of pass/fail questions answered as passed."
+        },
+        "failed_item_count": {
+          "type": "integer",
+          "description": "Number of pass/fail questions answered as failed."
+        },
+        "signature_name": {
+          "type": "string",
+          "nullable": true,
+          "description": "Name the driver signed with."
+        },
+        "signature_url": {
+          "type": "string",
+          "nullable": true,
+          "description": "Temporary download link for the driver's signature image, or `null`. Expires about 15 minutes after the response."
+        },
+        "vehicle_checklist_is_approval": {
+          "type": "boolean",
+          "description": "Whether the checklist needs a manager to approve each submission."
+        },
+        "approval_status": {
+          "type": "string",
+          "nullable": true,
+          "enum": ["approved", "pending"],
+          "description": "`approved` or `pending` when the checklist needs approval. `null` when it doesn't."
+        },
+        "approval_user_id": {
+          "type": "string",
+          "description": "ID of the user who approved it. Empty string if not approved."
+        },
+        "approval_user_name": {
+          "type": "string",
+          "nullable": true
+        },
+        "approval_user_email": {
+          "type": "string",
+          "nullable": true
+        },
+        "approval_date": {
+          "type": "string",
+          "format": "date-time",
+          "nullable": true
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "VehicleCheckSubmissionItem"
+          }
+        }
+      }
+    },
+    "VehicleCheckSubmissionItem": {
+      "type": "object",
+      "description": "The driver's answer to one checklist question.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "readOnly": true
+        },
+        "vehicle_checklist_item_id": {
+          "type": "string",
+          "description": "ID of the checklist question."
+        },
+        "vehicle_checklist_item_name": {
+          "type": "string",
+          "nullable": true,
+          "description": "The question as it was worded when the driver submitted."
+        },
+        "value": {
+          "type": "string",
+          "nullable": true,
+          "description": "The answer, always as a string. Pass/fail questions answer `\"true\"` (pass) or `\"false\"` (fail). Numeric, dropdown, and text questions answer with the value the driver entered or picked."
+        },
+        "notes": {
+          "type": "string",
+          "nullable": true,
+          "description": "Notes the driver added to the answer."
+        },
+        "photo_1_url": {
+          "type": "string",
+          "nullable": true,
+          "description": "Temporary download link for the first photo, or `null`. Expires about 15 minutes after the response."
+        },
+        "photo_2_url": {
+          "type": "string",
+          "nullable": true,
+          "description": "Temporary download link for the second photo, or `null`."
+        },
+        "photo_3_url": {
+          "type": "string",
+          "nullable": true,
+          "description": "Temporary download link for the third photo, or `null`."
+        },
+        "photo_4_url": {
+          "type": "string",
+          "nullable": true,
+          "description": "Temporary download link for the fourth photo, or `null`."
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "VehicleRoute": {
+      "type": "object",
+      "description": "One vehicle's route within a plan.",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "vrp_id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "date": {
+          "type": "string",
+          "format": "date"
+        },
+        "status": {
+          "type": "string",
+          "description": "Vehicle route status: `to_be_confirm`, `route_assigned`, `route_assigned_without_driver`, or `unplanned_jobs`. See [Route status](/concepts/routes#route-status)."
+        },
+        "vehicle": {
+          "type": "object",
+          "additionalProperties": true,
+          "description": "The vehicle and its driver details."
+        },
+        "time_window_from": {
+          "type": "string"
+        },
+        "time_window_to": {
+          "type": "string"
+        },
+        "start_time": {
+          "type": "string"
+        },
+        "completion_time": {
+          "type": "string"
+        },
+        "total_distance": {
+          "type": "number",
+          "description": "Meters."
+        },
+        "total_time": {
+          "type": "number",
+          "description": "Seconds."
+        },
+        "total_planned": {
+          "type": "integer"
+        },
+        "total_unplanned": {
+          "type": "integer"
+        },
+        "planned_jobs": {
+          "type": "array",
+          "description": "Jobs in delivery order.",
+          "items": {
+            "$ref": "PlannedJob"
+          }
+        },
+        "unplanned_jobs": {
+          "type": "array",
+          "items": {
+            "$ref": "PlannedJob"
+          }
+        }
+      }
+    }
+  }
+}

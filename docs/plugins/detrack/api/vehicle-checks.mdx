@@ -1,0 +1,177 @@
+---
+title: "Detrack API: Vehicle Checks"
+sidebarTitle: "Vehicle Checks"
+description: "Detrack API reference for Vehicle Checks: 2 `detrack.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Detrack API reference](/plugins/detrack/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`vehicleChecks.get`
+
+Retrieve a vehicle check submission
+
+**Risk:** `read`
+
+```ts
+await corsair.detrack.api.vehicleChecks.get({ id: '6905a1c3e8ec54cbf4a05e20' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The submission's `id`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  organisation_id?: string | null,
+  vehicle_checklist_id?: string | null,
+  vehicle_checklist_name?: string | null,
+  trackable_id?: string | null,
+  trackable_name?: string | null,
+  detrack_id?: string | null | null,
+  started_at?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  passed_item_count?: number | null,
+  failed_item_count?: number | null,
+  signature_name?: string | null | null,
+  signature_url?: string | null | null,
+  vehicle_checklist_is_approval?: boolean | null,
+  approval_status?: string | null | null,
+  approval_user_id?: string | null,
+  approval_user_name?: string | null | null,
+  approval_user_email?: string | null | null,
+  approval_date?: string | null | null,
+  items?: {
+    id?: string | null,
+    vehicle_checklist_item_id?: string | null,
+    vehicle_checklist_item_name?: string | null | null,
+    value?: string | null | null,
+    notes?: string | null | null,
+    photo_1_url?: string | null | null,
+    photo_2_url?: string | null | null,
+    photo_3_url?: string | null | null,
+    photo_4_url?: string | null | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`vehicleChecks.list`
+
+Returns a paginated list of the vehicle checks your drivers submitted, newest first.
+
+**Risk:** `read`
+
+```ts
+await corsair.detrack.api.vehicleChecks.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string` | No | Earliest submission date (`YYYY-MM-DD`) in your organisation's time zone, inclusive. |
+| `to` | `string` | No | Latest submission date (`YYYY-MM-DD`) in your organisation's time zone, inclusive. |
+| `assign_to` | `string` | No | Vehicle IDs (`trackable_id`), comma-separated. Currently has no effect for a manager whose access is limited to groups. |
+| `checklist_id` | `string` | No | Checklist IDs (`vehicle_checklist_id`), comma-separated. |
+| `status` | `pass \| fail` | No | `fail` returns submissions with at least one failed pass/fail question. `pass` returns submissions with no failed question, which includes submissions that have no pass/fail questions at all. |
+| `q` | `string` | No | Case-insensitive text to match in the vehicle name (`trackable_name`) or the checklist name. |
+| `id` | `string` | No | Submission IDs, comma-separated. |
+| `page` | `number` | No | Page number. |
+| `limit` | `number` | No | Records per page. Values over 100 are treated as 100. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `links` | `object \| null` | No | — |
+| `total_count` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  organisation_id?: string | null,
+  vehicle_checklist_id?: string | null,
+  vehicle_checklist_name?: string | null,
+  trackable_id?: string | null,
+  trackable_name?: string | null,
+  detrack_id?: string | null | null,
+  started_at?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  passed_item_count?: number | null,
+  failed_item_count?: number | null,
+  signature_name?: string | null | null,
+  signature_url?: string | null | null,
+  vehicle_checklist_is_approval?: boolean | null,
+  approval_status?: string | null | null,
+  approval_user_id?: string | null,
+  approval_user_name?: string | null | null,
+  approval_user_email?: string | null | null,
+  approval_date?: string | null | null,
+  items?: {
+    id?: string | null,
+    vehicle_checklist_item_id?: string | null,
+    vehicle_checklist_item_name?: string | null | null,
+    value?: string | null | null,
+    notes?: string | null | null,
+    photo_1_url?: string | null | null,
+    photo_2_url?: string | null | null,
+    photo_3_url?: string | null | null,
+    photo_4_url?: string | null | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | null | null,
+  last?: string | null | null,
+  next?: string | null | null,
+  prev?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

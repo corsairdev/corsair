@@ -334,6 +334,7 @@ export const BaseProviders = [
 	'deputy',
 	'desearch',
 	'desktime',
+	'detrack',
 	'devcycle',
 	'devinmcp',
 	'dialmycalls',
@@ -1637,6 +1638,7 @@ export const ProviderDisplayNames = {
 	deputy: 'Deputy',
 	desearch: 'Desearch',
 	desktime: 'DeskTime',
+	detrack: 'Detrack',
 	devcycle: 'DevCycle',
 	devinmcp: 'Devin MCP',
 	dialmycalls: 'DialMyCalls',
@@ -2947,6 +2949,7 @@ export type AllProviders =
 	| 'deputy'
 	| 'desearch'
 	| 'desktime'
+	| 'detrack'
 	| 'devcycle'
 	| 'devinmcp'
 	| 'dialmycalls'

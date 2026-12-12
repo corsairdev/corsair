@@ -1,0 +1,403 @@
+---
+title: "Detrack API: Depots"
+sidebarTitle: "Depots"
+description: "Detrack API reference for Depots: 6 `detrack.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Detrack API reference](/plugins/detrack/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`depots.create`
+
+Creates a depot, or updates the existing depot with the same name.
+
+**Risk:** `write`
+
+```ts
+await corsair.detrack.api.depots.create({
+	data: { name: 'Main Depot', address: 'SM Mall of Asia, Seaside Blvd, Pasay, Metro Manila' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name: string,
+  address: string,
+  addr_1?: string,
+  addr_2?: string,
+  addr_3?: string,
+  zip_code?: string,
+  city?: string,
+  state?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  address?: string | null,
+  addr_1?: string | null | null,
+  addr_2?: string | null | null,
+  addr_3?: string | null | null,
+  zip_code?: string | null | null,
+  country?: string | null | null,
+  city?: string | null | null,
+  state?: string | null | null,
+  country_id?: string | null | null,
+  location?: number[] | null,
+  address_lat?: number | null,
+  address_lng?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createMany
+
+`depots.createMany`
+
+Creates up to 100 depots. An existing depot with the same name is updated instead.
+
+**Risk:** `write`
+
+```ts
+await corsair.detrack.api.depots.createMany({
+	data: [{ name: 'Main Depot', address: 'SM Mall of Asia, Seaside Blvd, Pasay, Metro Manila' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | Only the first 100 items are processed. Any beyond that are ignored without an error. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name: string,
+  address: string,
+  addr_1?: string,
+  addr_2?: string,
+  addr_3?: string,
+  zip_code?: string,
+  city?: string,
+  state?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  address?: string | null,
+  addr_1?: string | null | null,
+  addr_2?: string | null | null,
+  addr_3?: string | null | null,
+  zip_code?: string | null | null,
+  country?: string | null | null,
+  city?: string | null | null,
+  state?: string | null | null,
+  country_id?: string | null | null,
+  location?: number[] | null,
+  address_lat?: number | null,
+  address_lng?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteMany
+
+`depots.deleteMany`
+
+Deletes up to 100 depots, matched by name.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.detrack.api.depots.deleteMany({
+	data: [{ name: 'Depot 1' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | Only the first 100 items are processed. Any beyond that are ignored without an error. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name?: string | null,
+  deleted?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`depots.get`
+
+Retrieve a depot
+
+**Risk:** `read`
+
+```ts
+await corsair.detrack.api.depots.get({ name: 'Main Depot' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Exact depot name, URL-encoded. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  address?: string | null,
+  addr_1?: string | null | null,
+  addr_2?: string | null | null,
+  addr_3?: string | null | null,
+  zip_code?: string | null | null,
+  country?: string | null | null,
+  city?: string | null | null,
+  state?: string | null | null,
+  country_id?: string | null | null,
+  location?: number[] | null,
+  address_lat?: number | null,
+  address_lng?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`depots.list`
+
+Returns a paginated list of depots, newest first.
+
+**Risk:** `read`
+
+```ts
+await corsair.detrack.api.depots.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number. |
+| `limit` | `number` | No | Records per page. The API doesn't cap it, but keep it to 100 or fewer. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `links` | `object \| null` | No | — |
+| `total_count` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  address?: string | null,
+  addr_1?: string | null | null,
+  addr_2?: string | null | null,
+  addr_3?: string | null | null,
+  zip_code?: string | null | null,
+  country?: string | null | null,
+  city?: string | null | null,
+  state?: string | null | null,
+  country_id?: string | null | null,
+  location?: number[] | null,
+  address_lat?: number | null,
+  address_lng?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | null | null,
+  last?: string | null | null,
+  next?: string | null | null,
+  prev?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateMany
+
+`depots.updateMany`
+
+Updates up to 100 depots, matched by name.
+
+**Risk:** `write`
+
+```ts
+await corsair.detrack.api.depots.updateMany({
+	data: [{
+		name: 'Depot 1',
+		data: { name: 'Bulk update depots' },
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | Only the first 100 items are processed. Any beyond that are ignored without an error. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name: string,
+  data: {
+    name?: string,
+    address?: string,
+    addr_1?: string,
+    addr_2?: string,
+    addr_3?: string,
+    zip_code?: string,
+    city?: string,
+    state?: string
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name?: string | null,
+  ok?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

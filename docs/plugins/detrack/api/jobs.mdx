@@ -1,0 +1,2905 @@
+---
+title: "Detrack API: Jobs"
+sidebarTitle: "Jobs"
+description: "Detrack API reference for Jobs: 11 `detrack.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Detrack API reference](/plugins/detrack/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`jobs.create`
+
+Create a job
+
+**Risk:** `destructive`
+
+```ts
+await corsair.detrack.api.jobs.create({
+	data: { do_number: 'DELIVERY-102', date: '2026-12-14', address: '12 Sample Street' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | Fields for creating a job. `do_number` and `date` are required. `address` is required unless you send `address_1`, `address_2`, or `address_3`. Your account settings can make other fields mandatory. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  type?: Delivery | Collection,
+  do_number: string,
+  date: string,
+  address?: string,
+  address_1?: string,
+  address_2?: string,
+  address_3?: string,
+  deliver_to_collect_from?: string,
+  phone_number?: string,
+  fax_number?: string,
+  notify_email?: string,
+  tracking_number?: string,
+  order_number?: string,
+  job_sequence?: number,
+  assign_to?: string,
+  primary_job_status?: Info Received | In Transit | In Progress,
+  start_date?: string,
+  completion_date?: string,
+  time_window_from?: string,
+  time_window_to?: string,
+  job_release_time?: string,
+  job_time?: string,
+  time_window?: string,
+  job_received_date?: string,
+  job_type?: string,
+  job_fee?: string,
+  address_lat?: number,
+  address_lng?: number,
+  company_name?: string,
+  postal_code?: string,
+  city?: string,
+  state?: string,
+  country?: string,
+  billing_address?: string,
+  last_name?: string,
+  sender_phone_number?: string,
+  other_phone_numbers?: string,
+  instructions?: string,
+  zone?: string,
+  customer?: string,
+  account_number?: string,
+  job_owner?: string,
+  invoice_number?: string,
+  invoice_amount?: number,
+  payment_mode?: string,
+  payment_amount?: number,
+  group_id?: string,
+  group_name?: string,
+  group_code?: string,
+  source?: string,
+  weight?: number,
+  parcel_width?: number,
+  parcel_length?: number,
+  parcel_height?: number,
+  cubic_meters?: number,
+  boxes?: string,
+  cartons?: number,
+  pieces?: number,
+  envelopes?: number,
+  pallets?: number,
+  bins?: number,
+  trays?: number,
+  bundles?: number,
+  rolls?: number,
+  number_of_shipping_labels?: number,
+  attachment_url?: string,
+  status?: string,
+  reason?: string,
+  note?: string,
+  carrier?: string,
+  pod_time?: string,
+  actual_weight?: number,
+  auto_reschedule?: boolean,
+  eta_time?: string,
+  depot?: string,
+  depot_contact?: string,
+  depot_contact_no?: string,
+  depot_address?: string,
+  department?: string,
+  sales_person?: string,
+  identification_number?: string,
+  bank_prefix?: string,
+  run_number?: string,
+  pick_up_from?: string,
+  pick_up_time?: string,
+  pick_up_lat?: number,
+  pick_up_lng?: number,
+  pick_up_address?: string,
+  pick_up_address_1?: string,
+  pick_up_address_2?: string,
+  pick_up_address_3?: string,
+  pick_up_city?: string,
+  pick_up_state?: string,
+  pick_up_country?: string,
+  pick_up_postal_code?: string,
+  pick_up_zone?: string,
+  job_price?: number,
+  insurance_price?: number,
+  insurance_coverage?: boolean,
+  total_price?: number,
+  payer_type?: string,
+  remarks?: string,
+  service_type?: string,
+  warehouse_address?: string,
+  destination_time_window?: string,
+  door?: string,
+  time_zone?: string,
+  on_demand?: boolean,
+  vehicle_type?: string,
+  priority?: number,
+  service_time?: number,
+  start_time?: string,
+  end_time?: string,
+  cubic_meter?: number,
+  contractor_groups?: {
+    id?: string
+  }[],
+  pick_up_contractor_group?: {
+    id?: string
+  },
+  delivery_contractor_group?: {
+    id?: string
+  },
+  items?: {
+    sku?: string,
+    description?: string,
+    quantity?: number,
+    unit_of_measure?: string,
+    purchase_order_number?: string,
+    batch_number?: string,
+    expiry_date?: string,
+    comments?: string,
+    serial_numbers?: string[],
+    weight?: number,
+    unit_price?: number,
+    fixed_price?: number,
+    minimum_quantity?: number,
+    position?: number,
+    checked?: boolean,
+    actual_quantity?: number,
+    inbound_quantity?: number,
+    follow_up_quantity?: number,
+    follow_up_reason?: string,
+    rework_quantity?: number,
+    rework_reason?: string,
+    reject_quantity?: number,
+    reject_reason?: string,
+    unload_time_estimate?: string,
+    unload_time_actual?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | A delivery or collection job. Most text fields are free text that your account can rename in the dashboard; each description gives the field's default dashboard label. Fields marked "Pick-up jobs only" are returned only for jobs created while your account had pick-up and delivery (courier) mode on. Timestamps are in your account's time zone. If your API key belongs to a customer-role user, fields your account hides from customers are left out. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  do_number?: string | null,
+  date?: string | null,
+  status?: string | null,
+  primary_job_status?: string | null,
+  tracking_status?: string | null,
+  tracking_status_code?: string | null,
+  attempt?: number | null,
+  reattempted?: boolean | null | null,
+  can_reattempt?: boolean | null,
+  detrack_number?: string | null,
+  tracking_number?: string | null | null,
+  order_number?: string | null | null,
+  job_type?: string | null | null,
+  job_sequence?: number | null | null,
+  job_order?: number | null | null,
+  tracking_link?: string | null | null,
+  contactless_signature_link?: string | null | null,
+  booking_link?: string | null | null,
+  verification_code?: number | null,
+  start_date?: string | null | null,
+  completion_date?: string | null | null,
+  job_received_date?: string | null | null,
+  job_age?: number | null | null,
+  job_time?: string | null | null,
+  time_window?: string | null | null,
+  time_window_from?: string | null | null,
+  time_window_to?: string | null | null,
+  destination_time_window?: string | null | null,
+  job_release_time?: string | null | null,
+  start_time?: string | null | null,
+  end_time?: string | null | null,
+  service_time?: number | null | null,
+  eta_time?: string | null | null,
+  live_eta?: string | null | null,
+  time_zone?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  address?: string | null,
+  company_name?: string | null | null,
+  address_1?: string | null | null,
+  address_2?: string | null | null,
+  address_3?: string | null | null,
+  postal_code?: string | null | null,
+  city?: string | null | null,
+  state?: string | null | null,
+  country?: string | null | null,
+  address_lat?: number | null | null,
+  address_lng?: number | null | null,
+  zone?: string | null | null,
+  billing_address?: string | null | null,
+  warehouse_address?: string | null | null,
+  deliver_to_collect_from?: string | null | null,
+  last_name?: string | null | null,
+  phone_number?: string | null | null,
+  sender_phone_number?: string | null | null,
+  other_phone_numbers?: string | null | null,
+  fax_number?: string | null | null,
+  notify_email?: string | null | null,
+  instructions?: string | null | null,
+  remarks?: string | null | null,
+  note?: string | null | null,
+  customer?: string | null | null,
+  account_number?: string | null | null,
+  job_owner?: string | null | null,
+  department?: string | null | null,
+  sales_person?: string | null | null,
+  identification_number?: string | null | null,
+  bank_prefix?: string | null | null,
+  invoice_number?: string | null | null,
+  invoice_amount?: number | null | null,
+  payment_mode?: string | null | null,
+  payment_amount?: number | null | null,
+  payment_collected?: number | null | null,
+  job_fee?: string | null | null,
+  job_price?: number | null | null,
+  insurance_price?: number | null | null,
+  insurance_coverage?: boolean | null | null,
+  total_price?: number | null | null,
+  payer_type?: string | null | null,
+  xero_invoice?: {
+    sendable?: boolean | null,
+    invoice_id?: string | null | null,
+    invoice_number?: string | null | null,
+    state?: string | null | null,
+    error?: string | null | null,
+    url?: string | null | null
+  } | null | null,
+  assign_to?: string | null | null,
+  driver_mobile_number?: string | null | null,
+  group_id?: string | null | null,
+  group_name?: string | null | null,
+  group_code?: string | null | null,
+  contractor_group_name?: string | null | null,
+  contractor_group_ids?: {
+    $oid?: string | null
+  }[] | null,
+  contractor_groups?: {
+    id?: string | null,
+    name?: string | null
+  }[] | null,
+  depot?: string | null | null,
+  depot_contact?: string | null | null,
+  depot_contact_no?: string | null | null,
+  depot_address?: string | null | null,
+  run_number?: string | null | null,
+  vehicle_type?: string | null | null,
+  priority?: number | null | null,
+  service_type?: string | null | null,
+  on_demand?: boolean | null | null,
+  auto_reschedule?: boolean | null | null,
+  source?: string | null | null,
+  carrier?: string | null | null,
+  door?: string | null | null,
+  items_count?: number | null,
+  weight?: number | null | null,
+  actual_weight?: number | null | null,
+  parcel_width?: number | null | null,
+  parcel_length?: number | null | null,
+  parcel_height?: number | null | null,
+  cubic_meters?: number | null | null,
+  cubic_meter?: number | null | null,
+  boxes?: string | null | null,
+  cartons?: number | null | null,
+  pieces?: number | null | null,
+  envelopes?: number | null | null,
+  pallets?: number | null | null,
+  bins?: number | null | null,
+  trays?: number | null | null,
+  bundles?: number | null | null,
+  rolls?: number | null | null,
+  number_of_shipping_labels?: number | null | null,
+  actual_crates?: number | null | null,
+  actual_pallets?: number | null | null,
+  actual_utilization?: number | null | null,
+  temperature?: number | null | null,
+  hold_time?: number | null | null,
+  serial_number?: string | null | null,
+  attachment_url?: string | null | null,
+  reason?: string | null | null,
+  received_by_sent_by?: string | null | null,
+  pod_at?: string | null | null,
+  pod_time?: string | null | null,
+  pod_lat?: number | string | null,
+  pod_lng?: number | string | null,
+  pod_address?: string | null | null,
+  signed_at?: string | null | null,
+  signature_file_url?: string | null | null,
+  recipient_sender_device_signature_file_url?: string | null | null,
+  recipient_sender_device_signed_by?: string | null | null,
+  recipient_sender_device_pod_at?: string | null | null,
+  photo_1_file_url?: string | null | null,
+  photo_1_at?: string | null | null,
+  photo_preview_ack_at?: string | null | null,
+  photo_preview_ack_lat?: number | null | null,
+  photo_preview_ack_lng?: number | null | null,
+  mass_pod?: boolean | null | null,
+  pod_gps_status?: boolean | null | null,
+  pod_gps_permission?: boolean | null | null,
+  geofence_ack_at?: string | null | null,
+  geofence_ack_lat?: number | null | null,
+  geofence_ack_lng?: number | null | null,
+  arrived_at?: string | null | null,
+  arrived_lat?: number | null | null,
+  arrived_lng?: number | null | null,
+  arrived_address?: string | null | null,
+  address_tracked_at?: string | null | null,
+  texted_at?: string | null | null,
+  called_at?: string | null | null,
+  head_to_delivery_at?: string | null | null,
+  goods_service_rating?: number | null | null,
+  driver_rating?: number | null | null,
+  customer_feedback?: string | null | null,
+  pick_up_from?: string | null | null,
+  pick_up_time?: string | null | null,
+  pick_up_address?: string | null | null,
+  pick_up_address_1?: string | null | null,
+  pick_up_address_2?: string | null | null,
+  pick_up_address_3?: string | null | null,
+  pick_up_city?: string | null | null,
+  pick_up_state?: string | null | null,
+  pick_up_country?: string | null | null,
+  pick_up_postal_code?: string | null | null,
+  pick_up_zone?: string | null | null,
+  pick_up_lat?: number | null | null,
+  pick_up_lng?: number | null | null,
+  pick_up_assign_to?: string | null | null,
+  pick_up_reason?: string | null | null,
+  last_reason?: string | null | null,
+  pick_up_failed_count?: number | null | null,
+  deliver_failed_count?: number | null | null,
+  info_received_at?: string | null | null,
+  scheduled_at?: string | null | null,
+  head_to_pick_up_at?: string | null | null,
+  pick_up_at?: string | null | null,
+  at_warehouse_at?: string | null | null,
+  out_for_delivery_at?: string | null | null,
+  canceled_at?: string | null | null,
+  pick_up_pod_lat?: number | null | null,
+  pick_up_pod_lng?: number | null | null,
+  pick_up_pod_address?: string | null | null,
+  pick_up_signature_file_url?: string | null | null,
+  pick_up_photo_1_file_url?: string | null | null,
+  pick_up_mass_pod?: boolean | null | null,
+  pick_up_pod_gps_status?: boolean | null | null,
+  pick_up_pod_gps_permission?: boolean | null | null,
+  pick_up_geofence_ack_at?: string | null | null,
+  pick_up_geofence_ack_lat?: number | null | null,
+  pick_up_geofence_ack_lng?: number | null | null,
+  pick_up_photo_preview_ack_at?: string | null | null,
+  pick_up_photo_preview_ack_lat?: number | null | null,
+  pick_up_photo_preview_ack_lng?: number | null | null,
+  pick_up_contractor_group?: {
+    id?: string | null,
+    name?: string | null
+  } | null | null,
+  delivery_contractor_group?: {
+    id?: string | null,
+    name?: string | null
+  } | null | null,
+  pick_up_contractor_group_name?: string | null | null,
+  delivery_contractor_group_name?: string | null | null,
+  items?: {
+    id?: string | null,
+    sku?: string | null,
+    description?: string | null | null,
+    quantity?: number | null,
+    checked?: boolean | null
+  }[] | null,
+  milestones?: {
+    status?: string | null,
+    assign_to?: string | null | null,
+    reason?: string | null | null,
+    pod_at?: string | null,
+    created_at?: string | null,
+    user_name?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createMany
+
+`jobs.createMany`
+
+Creates up to 100 jobs. Any beyond the first 100 are ignored. Each job is validated on its own, so one bad row doesn't block the rest.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.detrack.api.jobs.createMany({
+	data: [{ do_number: 'DELIVERY-103', date: '2026-12-14', address: '14 Sample Street' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | Only the first 100 items are processed. Any beyond that are ignored without an error. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  type?: Delivery | Collection,
+  do_number: string,
+  date: string,
+  address?: string,
+  address_1?: string,
+  address_2?: string,
+  address_3?: string,
+  deliver_to_collect_from?: string,
+  phone_number?: string,
+  fax_number?: string,
+  notify_email?: string,
+  tracking_number?: string,
+  order_number?: string,
+  job_sequence?: number,
+  assign_to?: string,
+  primary_job_status?: Info Received | In Transit | In Progress,
+  start_date?: string,
+  completion_date?: string,
+  time_window_from?: string,
+  time_window_to?: string,
+  job_release_time?: string,
+  job_time?: string,
+  time_window?: string,
+  job_received_date?: string,
+  job_type?: string,
+  job_fee?: string,
+  address_lat?: number,
+  address_lng?: number,
+  company_name?: string,
+  postal_code?: string,
+  city?: string,
+  state?: string,
+  country?: string,
+  billing_address?: string,
+  last_name?: string,
+  sender_phone_number?: string,
+  other_phone_numbers?: string,
+  instructions?: string,
+  zone?: string,
+  customer?: string,
+  account_number?: string,
+  job_owner?: string,
+  invoice_number?: string,
+  invoice_amount?: number,
+  payment_mode?: string,
+  payment_amount?: number,
+  group_id?: string,
+  group_name?: string,
+  group_code?: string,
+  source?: string,
+  weight?: number,
+  parcel_width?: number,
+  parcel_length?: number,
+  parcel_height?: number,
+  cubic_meters?: number,
+  boxes?: string,
+  cartons?: number,
+  pieces?: number,
+  envelopes?: number,
+  pallets?: number,
+  bins?: number,
+  trays?: number,
+  bundles?: number,
+  rolls?: number,
+  number_of_shipping_labels?: number,
+  attachment_url?: string,
+  status?: string,
+  reason?: string,
+  note?: string,
+  carrier?: string,
+  pod_time?: string,
+  actual_weight?: number,
+  auto_reschedule?: boolean,
+  eta_time?: string,
+  depot?: string,
+  depot_contact?: string,
+  depot_contact_no?: string,
+  depot_address?: string,
+  department?: string,
+  sales_person?: string,
+  identification_number?: string,
+  bank_prefix?: string,
+  run_number?: string,
+  pick_up_from?: string,
+  pick_up_time?: string,
+  pick_up_lat?: number,
+  pick_up_lng?: number,
+  pick_up_address?: string,
+  pick_up_address_1?: string,
+  pick_up_address_2?: string,
+  pick_up_address_3?: string,
+  pick_up_city?: string,
+  pick_up_state?: string,
+  pick_up_country?: string,
+  pick_up_postal_code?: string,
+  pick_up_zone?: string,
+  job_price?: number,
+  insurance_price?: number,
+  insurance_coverage?: boolean,
+  total_price?: number,
+  payer_type?: string,
+  remarks?: string,
+  service_type?: string,
+  warehouse_address?: string,
+  destination_time_window?: string,
+  door?: string,
+  time_zone?: string,
+  on_demand?: boolean,
+  vehicle_type?: string,
+  priority?: number,
+  service_time?: number,
+  start_time?: string,
+  end_time?: string,
+  cubic_meter?: number,
+  contractor_groups?: {
+    id?: string
+  }[],
+  pick_up_contractor_group?: {
+    id?: string
+  },
+  delivery_contractor_group?: {
+    id?: string
+  },
+  items?: {
+    sku?: string,
+    description?: string,
+    quantity?: number,
+    unit_of_measure?: string,
+    purchase_order_number?: string,
+    batch_number?: string,
+    expiry_date?: string,
+    comments?: string,
+    serial_numbers?: string[],
+    weight?: number,
+    unit_price?: number,
+    fixed_price?: number,
+    minimum_quantity?: number,
+    position?: number,
+    checked?: boolean,
+    actual_quantity?: number,
+    inbound_quantity?: number,
+    follow_up_quantity?: number,
+    follow_up_reason?: string,
+    rework_quantity?: number,
+    rework_reason?: string,
+    reject_quantity?: number,
+    reject_reason?: string,
+    unload_time_estimate?: string,
+    unload_time_actual?: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  do_number?: string | null,
+  date?: string | null,
+  status?: string | null,
+  primary_job_status?: string | null,
+  tracking_status?: string | null,
+  tracking_status_code?: string | null,
+  attempt?: number | null,
+  reattempted?: boolean | null | null,
+  can_reattempt?: boolean | null,
+  detrack_number?: string | null,
+  tracking_number?: string | null | null,
+  order_number?: string | null | null,
+  job_type?: string | null | null,
+  job_sequence?: number | null | null,
+  job_order?: number | null | null,
+  tracking_link?: string | null | null,
+  contactless_signature_link?: string | null | null,
+  booking_link?: string | null | null,
+  verification_code?: number | null,
+  start_date?: string | null | null,
+  completion_date?: string | null | null,
+  job_received_date?: string | null | null,
+  job_age?: number | null | null,
+  job_time?: string | null | null,
+  time_window?: string | null | null,
+  time_window_from?: string | null | null,
+  time_window_to?: string | null | null,
+  destination_time_window?: string | null | null,
+  job_release_time?: string | null | null,
+  start_time?: string | null | null,
+  end_time?: string | null | null,
+  service_time?: number | null | null,
+  eta_time?: string | null | null,
+  live_eta?: string | null | null,
+  time_zone?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  address?: string | null,
+  company_name?: string | null | null,
+  address_1?: string | null | null,
+  address_2?: string | null | null,
+  address_3?: string | null | null,
+  postal_code?: string | null | null,
+  city?: string | null | null,
+  state?: string | null | null,
+  country?: string | null | null,
+  address_lat?: number | null | null,
+  address_lng?: number | null | null,
+  zone?: string | null | null,
+  billing_address?: string | null | null,
+  warehouse_address?: string | null | null,
+  deliver_to_collect_from?: string | null | null,
+  last_name?: string | null | null,
+  phone_number?: string | null | null,
+  sender_phone_number?: string | null | null,
+  other_phone_numbers?: string | null | null,
+  fax_number?: string | null | null,
+  notify_email?: string | null | null,
+  instructions?: string | null | null,
+  remarks?: string | null | null,
+  note?: string | null | null,
+  customer?: string | null | null,
+  account_number?: string | null | null,
+  job_owner?: string | null | null,
+  department?: string | null | null,
+  sales_person?: string | null | null,
+  identification_number?: string | null | null,
+  bank_prefix?: string | null | null,
+  invoice_number?: string | null | null,
+  invoice_amount?: number | null | null,
+  payment_mode?: string | null | null,
+  payment_amount?: number | null | null,
+  payment_collected?: number | null | null,
+  job_fee?: string | null | null,
+  job_price?: number | null | null,
+  insurance_price?: number | null | null,
+  insurance_coverage?: boolean | null | null,
+  total_price?: number | null | null,
+  payer_type?: string | null | null,
+  xero_invoice?: {
+    sendable?: boolean | null,
+    invoice_id?: string | null | null,
+    invoice_number?: string | null | null,
+    state?: string | null | null,
+    error?: string | null | null,
+    url?: string | null | null
+  } | null | null,
+  assign_to?: string | null | null,
+  driver_mobile_number?: string | null | null,
+  group_id?: string | null | null,
+  group_name?: string | null | null,
+  group_code?: string | null | null,
+  contractor_group_name?: string | null | null,
+  contractor_group_ids?: {
+    $oid?: string | null
+  }[] | null,
+  contractor_groups?: {
+    id?: string | null,
+    name?: string | null
+  }[] | null,
+  depot?: string | null | null,
+  depot_contact?: string | null | null,
+  depot_contact_no?: string | null | null,
+  depot_address?: string | null | null,
+  run_number?: string | null | null,
+  vehicle_type?: string | null | null,
+  priority?: number | null | null,
+  service_type?: string | null | null,
+  on_demand?: boolean | null | null,
+  auto_reschedule?: boolean | null | null,
+  source?: string | null | null,
+  carrier?: string | null | null,
+  door?: string | null | null,
+  items_count?: number | null,
+  weight?: number | null | null,
+  actual_weight?: number | null | null,
+  parcel_width?: number | null | null,
+  parcel_length?: number | null | null,
+  parcel_height?: number | null | null,
+  cubic_meters?: number | null | null,
+  cubic_meter?: number | null | null,
+  boxes?: string | null | null,
+  cartons?: number | null | null,
+  pieces?: number | null | null,
+  envelopes?: number | null | null,
+  pallets?: number | null | null,
+  bins?: number | null | null,
+  trays?: number | null | null,
+  bundles?: number | null | null,
+  rolls?: number | null | null,
+  number_of_shipping_labels?: number | null | null,
+  actual_crates?: number | null | null,
+  actual_pallets?: number | null | null,
+  actual_utilization?: number | null | null,
+  temperature?: number | null | null,
+  hold_time?: number | null | null,
+  serial_number?: string | null | null,
+  attachment_url?: string | null | null,
+  reason?: string | null | null,
+  received_by_sent_by?: string | null | null,
+  pod_at?: string | null | null,
+  pod_time?: string | null | null,
+  pod_lat?: number | string | null,
+  pod_lng?: number | string | null,
+  pod_address?: string | null | null,
+  signed_at?: string | null | null,
+  signature_file_url?: string | null | null,
+  recipient_sender_device_signature_file_url?: string | null | null,
+  recipient_sender_device_signed_by?: string | null | null,
+  recipient_sender_device_pod_at?: string | null | null,
+  photo_1_file_url?: string | null | null,
+  photo_1_at?: string | null | null,
+  photo_preview_ack_at?: string | null | null,
+  photo_preview_ack_lat?: number | null | null,
+  photo_preview_ack_lng?: number | null | null,
+  mass_pod?: boolean | null | null,
+  pod_gps_status?: boolean | null | null,
+  pod_gps_permission?: boolean | null | null,
+  geofence_ack_at?: string | null | null,
+  geofence_ack_lat?: number | null | null,
+  geofence_ack_lng?: number | null | null,
+  arrived_at?: string | null | null,
+  arrived_lat?: number | null | null,
+  arrived_lng?: number | null | null,
+  arrived_address?: string | null | null,
+  address_tracked_at?: string | null | null,
+  texted_at?: string | null | null,
+  called_at?: string | null | null,
+  head_to_delivery_at?: string | null | null,
+  goods_service_rating?: number | null | null,
+  driver_rating?: number | null | null,
+  customer_feedback?: string | null | null,
+  pick_up_from?: string | null | null,
+  pick_up_time?: string | null | null,
+  pick_up_address?: string | null | null,
+  pick_up_address_1?: string | null | null,
+  pick_up_address_2?: string | null | null,
+  pick_up_address_3?: string | null | null,
+  pick_up_city?: string | null | null,
+  pick_up_state?: string | null | null,
+  pick_up_country?: string | null | null,
+  pick_up_postal_code?: string | null | null,
+  pick_up_zone?: string | null | null,
+  pick_up_lat?: number | null | null,
+  pick_up_lng?: number | null | null,
+  pick_up_assign_to?: string | null | null,
+  pick_up_reason?: string | null | null,
+  last_reason?: string | null | null,
+  pick_up_failed_count?: number | null | null,
+  deliver_failed_count?: number | null | null,
+  info_received_at?: string | null | null,
+  scheduled_at?: string | null | null,
+  head_to_pick_up_at?: string | null | null,
+  pick_up_at?: string | null | null,
+  at_warehouse_at?: string | null | null,
+  out_for_delivery_at?: string | null | null,
+  canceled_at?: string | null | null,
+  pick_up_pod_lat?: number | null | null,
+  pick_up_pod_lng?: number | null | null,
+  pick_up_pod_address?: string | null | null,
+  pick_up_signature_file_url?: string | null | null,
+  pick_up_photo_1_file_url?: string | null | null,
+  pick_up_mass_pod?: boolean | null | null,
+  pick_up_pod_gps_status?: boolean | null | null,
+  pick_up_pod_gps_permission?: boolean | null | null,
+  pick_up_geofence_ack_at?: string | null | null,
+  pick_up_geofence_ack_lat?: number | null | null,
+  pick_up_geofence_ack_lng?: number | null | null,
+  pick_up_photo_preview_ack_at?: string | null | null,
+  pick_up_photo_preview_ack_lat?: number | null | null,
+  pick_up_photo_preview_ack_lng?: number | null | null,
+  pick_up_contractor_group?: {
+    id?: string | null,
+    name?: string | null
+  } | null | null,
+  delivery_contractor_group?: {
+    id?: string | null,
+    name?: string | null
+  } | null | null,
+  pick_up_contractor_group_name?: string | null | null,
+  delivery_contractor_group_name?: string | null | null,
+  items?: {
+    id?: string | null,
+    sku?: string | null,
+    description?: string | null | null,
+    quantity?: number | null,
+    checked?: boolean | null
+  }[] | null,
+  milestones?: {
+    status?: string | null,
+    assign_to?: string | null | null,
+    reason?: string | null | null,
+    pod_at?: string | null,
+    created_at?: string | null,
+    user_name?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`jobs.delete`
+
+Delete a job
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.detrack.api.jobs.delete({ do_number: 'DO-10001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `do_number` | `string` | Yes | DO number of the job. |
+| `date` | `string` | No | Job date (`YYYY-MM-DD`). If several jobs share the DO number and you leave this out, the one with the latest date is used. |
+| `type` | `Delivery \| Collection` | No | Job type. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## deleteMany
+
+`jobs.deleteMany`
+
+Deletes up to 100 jobs.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.detrack.api.jobs.deleteMany({
+	data: [{ do_number: 'DO-10001' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | Only the first 100 items are processed. Any beyond that are ignored without an error. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  do_number: string,
+  date?: string | null,
+  type?: Delivery | Collection | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  do_number?: string | null,
+  date?: string | null | null,
+  type?: string | null | null,
+  ok?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## downloadDocument
+
+`jobs.downloadDocument`
+
+Downloads one job's POD or shipping label as a file.
+
+**Risk:** `read`
+
+```ts
+await corsair.detrack.api.jobs.downloadDocument({ do_number: 'DO-10001', format: 'pdf' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `do_number` | `string` | Yes | DO number of the job. |
+| `date` | `string` | No | Job date (`YYYY-MM-DD`). If several jobs share the DO number and you leave this out, the one with the latest date is used. |
+| `type` | `Delivery \| Collection` | No | Job type. |
+| `format` | `pdf \| tiff` | No | File format. Always send it, so the downloaded file gets the right extension. |
+| `document` | `pod \| shipping-label` | No | Document type. `shipping-label` is singular here; bulk export uses `shipping-labels`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## get
+
+`jobs.get`
+
+Returns one job, including its items and milestones.
+
+**Risk:** `read`
+
+```ts
+await corsair.detrack.api.jobs.get({ do_number: 'DO-10001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `do_number` | `string` | Yes | DO number of the job. |
+| `date` | `string` | No | Job date (`YYYY-MM-DD`). If several jobs share the DO number and you leave this out, the one with the latest date is used. |
+| `type` | `Delivery \| Collection` | No | Job type. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | A delivery or collection job. Most text fields are free text that your account can rename in the dashboard; each description gives the field's default dashboard label. Fields marked "Pick-up jobs only" are returned only for jobs created while your account had pick-up and delivery (courier) mode on. Timestamps are in your account's time zone. If your API key belongs to a customer-role user, fields your account hides from customers are left out. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  do_number?: string | null,
+  date?: string | null,
+  status?: string | null,
+  primary_job_status?: string | null,
+  tracking_status?: string | null,
+  tracking_status_code?: string | null,
+  attempt?: number | null,
+  reattempted?: boolean | null | null,
+  can_reattempt?: boolean | null,
+  detrack_number?: string | null,
+  tracking_number?: string | null | null,
+  order_number?: string | null | null,
+  job_type?: string | null | null,
+  job_sequence?: number | null | null,
+  job_order?: number | null | null,
+  tracking_link?: string | null | null,
+  contactless_signature_link?: string | null | null,
+  booking_link?: string | null | null,
+  verification_code?: number | null,
+  start_date?: string | null | null,
+  completion_date?: string | null | null,
+  job_received_date?: string | null | null,
+  job_age?: number | null | null,
+  job_time?: string | null | null,
+  time_window?: string | null | null,
+  time_window_from?: string | null | null,
+  time_window_to?: string | null | null,
+  destination_time_window?: string | null | null,
+  job_release_time?: string | null | null,
+  start_time?: string | null | null,
+  end_time?: string | null | null,
+  service_time?: number | null | null,
+  eta_time?: string | null | null,
+  live_eta?: string | null | null,
+  time_zone?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  address?: string | null,
+  company_name?: string | null | null,
+  address_1?: string | null | null,
+  address_2?: string | null | null,
+  address_3?: string | null | null,
+  postal_code?: string | null | null,
+  city?: string | null | null,
+  state?: string | null | null,
+  country?: string | null | null,
+  address_lat?: number | null | null,
+  address_lng?: number | null | null,
+  zone?: string | null | null,
+  billing_address?: string | null | null,
+  warehouse_address?: string | null | null,
+  deliver_to_collect_from?: string | null | null,
+  last_name?: string | null | null,
+  phone_number?: string | null | null,
+  sender_phone_number?: string | null | null,
+  other_phone_numbers?: string | null | null,
+  fax_number?: string | null | null,
+  notify_email?: string | null | null,
+  instructions?: string | null | null,
+  remarks?: string | null | null,
+  note?: string | null | null,
+  customer?: string | null | null,
+  account_number?: string | null | null,
+  job_owner?: string | null | null,
+  department?: string | null | null,
+  sales_person?: string | null | null,
+  identification_number?: string | null | null,
+  bank_prefix?: string | null | null,
+  invoice_number?: string | null | null,
+  invoice_amount?: number | null | null,
+  payment_mode?: string | null | null,
+  payment_amount?: number | null | null,
+  payment_collected?: number | null | null,
+  job_fee?: string | null | null,
+  job_price?: number | null | null,
+  insurance_price?: number | null | null,
+  insurance_coverage?: boolean | null | null,
+  total_price?: number | null | null,
+  payer_type?: string | null | null,
+  xero_invoice?: {
+    sendable?: boolean | null,
+    invoice_id?: string | null | null,
+    invoice_number?: string | null | null,
+    state?: string | null | null,
+    error?: string | null | null,
+    url?: string | null | null
+  } | null | null,
+  assign_to?: string | null | null,
+  driver_mobile_number?: string | null | null,
+  group_id?: string | null | null,
+  group_name?: string | null | null,
+  group_code?: string | null | null,
+  contractor_group_name?: string | null | null,
+  contractor_group_ids?: {
+    $oid?: string | null
+  }[] | null,
+  contractor_groups?: {
+    id?: string | null,
+    name?: string | null
+  }[] | null,
+  depot?: string | null | null,
+  depot_contact?: string | null | null,
+  depot_contact_no?: string | null | null,
+  depot_address?: string | null | null,
+  run_number?: string | null | null,
+  vehicle_type?: string | null | null,
+  priority?: number | null | null,
+  service_type?: string | null | null,
+  on_demand?: boolean | null | null,
+  auto_reschedule?: boolean | null | null,
+  source?: string | null | null,
+  carrier?: string | null | null,
+  door?: string | null | null,
+  items_count?: number | null,
+  weight?: number | null | null,
+  actual_weight?: number | null | null,
+  parcel_width?: number | null | null,
+  parcel_length?: number | null | null,
+  parcel_height?: number | null | null,
+  cubic_meters?: number | null | null,
+  cubic_meter?: number | null | null,
+  boxes?: string | null | null,
+  cartons?: number | null | null,
+  pieces?: number | null | null,
+  envelopes?: number | null | null,
+  pallets?: number | null | null,
+  bins?: number | null | null,
+  trays?: number | null | null,
+  bundles?: number | null | null,
+  rolls?: number | null | null,
+  number_of_shipping_labels?: number | null | null,
+  actual_crates?: number | null | null,
+  actual_pallets?: number | null | null,
+  actual_utilization?: number | null | null,
+  temperature?: number | null | null,
+  hold_time?: number | null | null,
+  serial_number?: string | null | null,
+  attachment_url?: string | null | null,
+  reason?: string | null | null,
+  received_by_sent_by?: string | null | null,
+  pod_at?: string | null | null,
+  pod_time?: string | null | null,
+  pod_lat?: number | string | null,
+  pod_lng?: number | string | null,
+  pod_address?: string | null | null,
+  signed_at?: string | null | null,
+  signature_file_url?: string | null | null,
+  recipient_sender_device_signature_file_url?: string | null | null,
+  recipient_sender_device_signed_by?: string | null | null,
+  recipient_sender_device_pod_at?: string | null | null,
+  photo_1_file_url?: string | null | null,
+  photo_1_at?: string | null | null,
+  photo_preview_ack_at?: string | null | null,
+  photo_preview_ack_lat?: number | null | null,
+  photo_preview_ack_lng?: number | null | null,
+  mass_pod?: boolean | null | null,
+  pod_gps_status?: boolean | null | null,
+  pod_gps_permission?: boolean | null | null,
+  geofence_ack_at?: string | null | null,
+  geofence_ack_lat?: number | null | null,
+  geofence_ack_lng?: number | null | null,
+  arrived_at?: string | null | null,
+  arrived_lat?: number | null | null,
+  arrived_lng?: number | null | null,
+  arrived_address?: string | null | null,
+  address_tracked_at?: string | null | null,
+  texted_at?: string | null | null,
+  called_at?: string | null | null,
+  head_to_delivery_at?: string | null | null,
+  goods_service_rating?: number | null | null,
+  driver_rating?: number | null | null,
+  customer_feedback?: string | null | null,
+  pick_up_from?: string | null | null,
+  pick_up_time?: string | null | null,
+  pick_up_address?: string | null | null,
+  pick_up_address_1?: string | null | null,
+  pick_up_address_2?: string | null | null,
+  pick_up_address_3?: string | null | null,
+  pick_up_city?: string | null | null,
+  pick_up_state?: string | null | null,
+  pick_up_country?: string | null | null,
+  pick_up_postal_code?: string | null | null,
+  pick_up_zone?: string | null | null,
+  pick_up_lat?: number | null | null,
+  pick_up_lng?: number | null | null,
+  pick_up_assign_to?: string | null | null,
+  pick_up_reason?: string | null | null,
+  last_reason?: string | null | null,
+  pick_up_failed_count?: number | null | null,
+  deliver_failed_count?: number | null | null,
+  info_received_at?: string | null | null,
+  scheduled_at?: string | null | null,
+  head_to_pick_up_at?: string | null | null,
+  pick_up_at?: string | null | null,
+  at_warehouse_at?: string | null | null,
+  out_for_delivery_at?: string | null | null,
+  canceled_at?: string | null | null,
+  pick_up_pod_lat?: number | null | null,
+  pick_up_pod_lng?: number | null | null,
+  pick_up_pod_address?: string | null | null,
+  pick_up_signature_file_url?: string | null | null,
+  pick_up_photo_1_file_url?: string | null | null,
+  pick_up_mass_pod?: boolean | null | null,
+  pick_up_pod_gps_status?: boolean | null | null,
+  pick_up_pod_gps_permission?: boolean | null | null,
+  pick_up_geofence_ack_at?: string | null | null,
+  pick_up_geofence_ack_lat?: number | null | null,
+  pick_up_geofence_ack_lng?: number | null | null,
+  pick_up_photo_preview_ack_at?: string | null | null,
+  pick_up_photo_preview_ack_lat?: number | null | null,
+  pick_up_photo_preview_ack_lng?: number | null | null,
+  pick_up_contractor_group?: {
+    id?: string | null,
+    name?: string | null
+  } | null | null,
+  delivery_contractor_group?: {
+    id?: string | null,
+    name?: string | null
+  } | null | null,
+  pick_up_contractor_group_name?: string | null | null,
+  delivery_contractor_group_name?: string | null | null,
+  items?: {
+    id?: string | null,
+    sku?: string | null,
+    description?: string | null | null,
+    quantity?: number | null,
+    checked?: boolean | null
+  }[] | null,
+  milestones?: {
+    status?: string | null,
+    assign_to?: string | null | null,
+    reason?: string | null | null,
+    pod_at?: string | null,
+    created_at?: string | null,
+    user_name?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`jobs.list`
+
+Returns a paginated list of jobs, newest date first.
+
+**Risk:** `read`
+
+```ts
+await corsair.detrack.api.jobs.list({ page: 1, limit: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number. |
+| `limit` | `number` | No | Records per page. The API doesn't cap it, but keep it to 100 or fewer. |
+| `sort` | `string` | No | Comma-separated fields to sort by. Prefix a field with `-` for descending, for example `-created_at`. Allowed: `do_number`, `start_date`, `date`, `created_at`, `assign_to`, `status`, `job_sequence`, `job_time`, `customer`. Other fields are ignored. |
+| `date` | `string` | No | Filter by job date (`YYYY-MM-DD`). |
+| `type` | `Delivery \| Collection` | No | Filter by job type. |
+| `assign_to` | `string` | No | Filter by assigned driver name. Send it empty to list unassigned jobs. |
+| `status` | `string` | No | Filter by status. Separate several with commas, for example `dispatched,completed`. |
+| `do_number` | `string` | No | Filter by exact DO number. |
+| `query` | `string` | No | Free-text search. With `date`, it matches DO number, recipient name, address, assignee, zone, and item description (partial, case-insensitive) or the exact tracking number; email isn't searched, and `status` must be a single exact value (or `unassigned`). When `query` is set, `do_number`, `assign_to`, and `sort` are ignored, and `type` and `status` only apply with `date`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  do_number?: string | null,
+  date?: string | null,
+  status?: string | null,
+  primary_job_status?: string | null,
+  tracking_status?: string | null,
+  tracking_status_code?: string | null,
+  attempt?: number | null,
+  reattempted?: boolean | null | null,
+  can_reattempt?: boolean | null,
+  detrack_number?: string | null,
+  tracking_number?: string | null | null,
+  order_number?: string | null | null,
+  job_type?: string | null | null,
+  job_sequence?: number | null | null,
+  job_order?: number | null | null,
+  tracking_link?: string | null | null,
+  contactless_signature_link?: string | null | null,
+  booking_link?: string | null | null,
+  verification_code?: number | null,
+  start_date?: string | null | null,
+  completion_date?: string | null | null,
+  job_received_date?: string | null | null,
+  job_age?: number | null | null,
+  job_time?: string | null | null,
+  time_window?: string | null | null,
+  time_window_from?: string | null | null,
+  time_window_to?: string | null | null,
+  destination_time_window?: string | null | null,
+  job_release_time?: string | null | null,
+  start_time?: string | null | null,
+  end_time?: string | null | null,
+  service_time?: number | null | null,
+  eta_time?: string | null | null,
+  live_eta?: string | null | null,
+  time_zone?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  address?: string | null,
+  company_name?: string | null | null,
+  address_1?: string | null | null,
+  address_2?: string | null | null,
+  address_3?: string | null | null,
+  postal_code?: string | null | null,
+  city?: string | null | null,
+  state?: string | null | null,
+  country?: string | null | null,
+  address_lat?: number | null | null,
+  address_lng?: number | null | null,
+  zone?: string | null | null,
+  billing_address?: string | null | null,
+  warehouse_address?: string | null | null,
+  deliver_to_collect_from?: string | null | null,
+  last_name?: string | null | null,
+  phone_number?: string | null | null,
+  sender_phone_number?: string | null | null,
+  other_phone_numbers?: string | null | null,
+  fax_number?: string | null | null,
+  notify_email?: string | null | null,
+  instructions?: string | null | null,
+  remarks?: string | null | null,
+  note?: string | null | null,
+  customer?: string | null | null,
+  account_number?: string | null | null,
+  job_owner?: string | null | null,
+  department?: string | null | null,
+  sales_person?: string | null | null,
+  identification_number?: string | null | null,
+  bank_prefix?: string | null | null,
+  invoice_number?: string | null | null,
+  invoice_amount?: number | null | null,
+  payment_mode?: string | null | null,
+  payment_amount?: number | null | null,
+  payment_collected?: number | null | null,
+  job_fee?: string | null | null,
+  job_price?: number | null | null,
+  insurance_price?: number | null | null,
+  insurance_coverage?: boolean | null | null,
+  total_price?: number | null | null,
+  payer_type?: string | null | null,
+  xero_invoice?: {
+    sendable?: boolean | null,
+    invoice_id?: string | null | null,
+    invoice_number?: string | null | null,
+    state?: string | null | null,
+    error?: string | null | null,
+    url?: string | null | null
+  } | null | null,
+  assign_to?: string | null | null,
+  driver_mobile_number?: string | null | null,
+  group_id?: string | null | null,
+  group_name?: string | null | null,
+  group_code?: string | null | null,
+  contractor_group_name?: string | null | null,
+  contractor_group_ids?: {
+    $oid?: string | null
+  }[] | null,
+  contractor_groups?: {
+    id?: string | null,
+    name?: string | null
+  }[] | null,
+  depot?: string | null | null,
+  depot_contact?: string | null | null,
+  depot_contact_no?: string | null | null,
+  depot_address?: string | null | null,
+  run_number?: string | null | null,
+  vehicle_type?: string | null | null,
+  priority?: number | null | null,
+  service_type?: string | null | null,
+  on_demand?: boolean | null | null,
+  auto_reschedule?: boolean | null | null,
+  source?: string | null | null,
+  carrier?: string | null | null,
+  door?: string | null | null,
+  items_count?: number | null,
+  weight?: number | null | null,
+  actual_weight?: number | null | null,
+  parcel_width?: number | null | null,
+  parcel_length?: number | null | null,
+  parcel_height?: number | null | null,
+  cubic_meters?: number | null | null,
+  cubic_meter?: number | null | null,
+  boxes?: string | null | null,
+  cartons?: number | null | null,
+  pieces?: number | null | null,
+  envelopes?: number | null | null,
+  pallets?: number | null | null,
+  bins?: number | null | null,
+  trays?: number | null | null,
+  bundles?: number | null | null,
+  rolls?: number | null | null,
+  number_of_shipping_labels?: number | null | null,
+  actual_crates?: number | null | null,
+  actual_pallets?: number | null | null,
+  actual_utilization?: number | null | null,
+  temperature?: number | null | null,
+  hold_time?: number | null | null,
+  serial_number?: string | null | null,
+  attachment_url?: string | null | null,
+  reason?: string | null | null,
+  received_by_sent_by?: string | null | null,
+  pod_at?: string | null | null,
+  pod_time?: string | null | null,
+  pod_lat?: number | string | null,
+  pod_lng?: number | string | null,
+  pod_address?: string | null | null,
+  signed_at?: string | null | null,
+  signature_file_url?: string | null | null,
+  recipient_sender_device_signature_file_url?: string | null | null,
+  recipient_sender_device_signed_by?: string | null | null,
+  recipient_sender_device_pod_at?: string | null | null,
+  photo_1_file_url?: string | null | null,
+  photo_1_at?: string | null | null,
+  photo_preview_ack_at?: string | null | null,
+  photo_preview_ack_lat?: number | null | null,
+  photo_preview_ack_lng?: number | null | null,
+  mass_pod?: boolean | null | null,
+  pod_gps_status?: boolean | null | null,
+  pod_gps_permission?: boolean | null | null,
+  geofence_ack_at?: string | null | null,
+  geofence_ack_lat?: number | null | null,
+  geofence_ack_lng?: number | null | null,
+  arrived_at?: string | null | null,
+  arrived_lat?: number | null | null,
+  arrived_lng?: number | null | null,
+  arrived_address?: string | null | null,
+  address_tracked_at?: string | null | null,
+  texted_at?: string | null | null,
+  called_at?: string | null | null,
+  head_to_delivery_at?: string | null | null,
+  goods_service_rating?: number | null | null,
+  driver_rating?: number | null | null,
+  customer_feedback?: string | null | null,
+  pick_up_from?: string | null | null,
+  pick_up_time?: string | null | null,
+  pick_up_address?: string | null | null,
+  pick_up_address_1?: string | null | null,
+  pick_up_address_2?: string | null | null,
+  pick_up_address_3?: string | null | null,
+  pick_up_city?: string | null | null,
+  pick_up_state?: string | null | null,
+  pick_up_country?: string | null | null,
+  pick_up_postal_code?: string | null | null,
+  pick_up_zone?: string | null | null,
+  pick_up_lat?: number | null | null,
+  pick_up_lng?: number | null | null,
+  pick_up_assign_to?: string | null | null,
+  pick_up_reason?: string | null | null,
+  last_reason?: string | null | null,
+  pick_up_failed_count?: number | null | null,
+  deliver_failed_count?: number | null | null,
+  info_received_at?: string | null | null,
+  scheduled_at?: string | null | null,
+  head_to_pick_up_at?: string | null | null,
+  pick_up_at?: string | null | null,
+  at_warehouse_at?: string | null | null,
+  out_for_delivery_at?: string | null | null,
+  canceled_at?: string | null | null,
+  pick_up_pod_lat?: number | null | null,
+  pick_up_pod_lng?: number | null | null,
+  pick_up_pod_address?: string | null | null,
+  pick_up_signature_file_url?: string | null | null,
+  pick_up_photo_1_file_url?: string | null | null,
+  pick_up_mass_pod?: boolean | null | null,
+  pick_up_pod_gps_status?: boolean | null | null,
+  pick_up_pod_gps_permission?: boolean | null | null,
+  pick_up_geofence_ack_at?: string | null | null,
+  pick_up_geofence_ack_lat?: number | null | null,
+  pick_up_geofence_ack_lng?: number | null | null,
+  pick_up_photo_preview_ack_at?: string | null | null,
+  pick_up_photo_preview_ack_lat?: number | null | null,
+  pick_up_photo_preview_ack_lng?: number | null | null,
+  pick_up_contractor_group?: {
+    id?: string | null,
+    name?: string | null
+  } | null | null,
+  delivery_contractor_group?: {
+    id?: string | null,
+    name?: string | null
+  } | null | null,
+  pick_up_contractor_group_name?: string | null | null,
+  delivery_contractor_group_name?: string | null | null,
+  items?: {
+    id?: string | null,
+    sku?: string | null,
+    description?: string | null | null,
+    quantity?: number | null,
+    checked?: boolean | null
+  }[] | null,
+  milestones?: {
+    status?: string | null,
+    assign_to?: string | null | null,
+    reason?: string | null | null,
+    pod_at?: string | null,
+    created_at?: string | null,
+    user_name?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | null | null,
+  last?: string | null | null,
+  next?: string | null | null,
+  prev?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reattempt
+
+`jobs.reattempt`
+
+Schedules a new attempt for a job that failed or was partially completed. Returns the new attempt: a new job with attempt one higher and date set to new_date. Point-to-point jobs are updated in place instead.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.detrack.api.jobs.reattempt({
+	data: { do_number: 'DO-10001', new_date: '2026-09-17' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  do_number: string,
+  date?: string | null,
+  type?: Delivery | Collection | null,
+  new_date?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | A delivery or collection job. Most text fields are free text that your account can rename in the dashboard; each description gives the field's default dashboard label. Fields marked "Pick-up jobs only" are returned only for jobs created while your account had pick-up and delivery (courier) mode on. Timestamps are in your account's time zone. If your API key belongs to a customer-role user, fields your account hides from customers are left out. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  do_number?: string | null,
+  date?: string | null,
+  status?: string | null,
+  primary_job_status?: string | null,
+  tracking_status?: string | null,
+  tracking_status_code?: string | null,
+  attempt?: number | null,
+  reattempted?: boolean | null | null,
+  can_reattempt?: boolean | null,
+  detrack_number?: string | null,
+  tracking_number?: string | null | null,
+  order_number?: string | null | null,
+  job_type?: string | null | null,
+  job_sequence?: number | null | null,
+  job_order?: number | null | null,
+  tracking_link?: string | null | null,
+  contactless_signature_link?: string | null | null,
+  booking_link?: string | null | null,
+  verification_code?: number | null,
+  start_date?: string | null | null,
+  completion_date?: string | null | null,
+  job_received_date?: string | null | null,
+  job_age?: number | null | null,
+  job_time?: string | null | null,
+  time_window?: string | null | null,
+  time_window_from?: string | null | null,
+  time_window_to?: string | null | null,
+  destination_time_window?: string | null | null,
+  job_release_time?: string | null | null,
+  start_time?: string | null | null,
+  end_time?: string | null | null,
+  service_time?: number | null | null,
+  eta_time?: string | null | null,
+  live_eta?: string | null | null,
+  time_zone?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  address?: string | null,
+  company_name?: string | null | null,
+  address_1?: string | null | null,
+  address_2?: string | null | null,
+  address_3?: string | null | null,
+  postal_code?: string | null | null,
+  city?: string | null | null,
+  state?: string | null | null,
+  country?: string | null | null,
+  address_lat?: number | null | null,
+  address_lng?: number | null | null,
+  zone?: string | null | null,
+  billing_address?: string | null | null,
+  warehouse_address?: string | null | null,
+  deliver_to_collect_from?: string | null | null,
+  last_name?: string | null | null,
+  phone_number?: string | null | null,
+  sender_phone_number?: string | null | null,
+  other_phone_numbers?: string | null | null,
+  fax_number?: string | null | null,
+  notify_email?: string | null | null,
+  instructions?: string | null | null,
+  remarks?: string | null | null,
+  note?: string | null | null,
+  customer?: string | null | null,
+  account_number?: string | null | null,
+  job_owner?: string | null | null,
+  department?: string | null | null,
+  sales_person?: string | null | null,
+  identification_number?: string | null | null,
+  bank_prefix?: string | null | null,
+  invoice_number?: string | null | null,
+  invoice_amount?: number | null | null,
+  payment_mode?: string | null | null,
+  payment_amount?: number | null | null,
+  payment_collected?: number | null | null,
+  job_fee?: string | null | null,
+  job_price?: number | null | null,
+  insurance_price?: number | null | null,
+  insurance_coverage?: boolean | null | null,
+  total_price?: number | null | null,
+  payer_type?: string | null | null,
+  xero_invoice?: {
+    sendable?: boolean | null,
+    invoice_id?: string | null | null,
+    invoice_number?: string | null | null,
+    state?: string | null | null,
+    error?: string | null | null,
+    url?: string | null | null
+  } | null | null,
+  assign_to?: string | null | null,
+  driver_mobile_number?: string | null | null,
+  group_id?: string | null | null,
+  group_name?: string | null | null,
+  group_code?: string | null | null,
+  contractor_group_name?: string | null | null,
+  contractor_group_ids?: {
+    $oid?: string | null
+  }[] | null,
+  contractor_groups?: {
+    id?: string | null,
+    name?: string | null
+  }[] | null,
+  depot?: string | null | null,
+  depot_contact?: string | null | null,
+  depot_contact_no?: string | null | null,
+  depot_address?: string | null | null,
+  run_number?: string | null | null,
+  vehicle_type?: string | null | null,
+  priority?: number | null | null,
+  service_type?: string | null | null,
+  on_demand?: boolean | null | null,
+  auto_reschedule?: boolean | null | null,
+  source?: string | null | null,
+  carrier?: string | null | null,
+  door?: string | null | null,
+  items_count?: number | null,
+  weight?: number | null | null,
+  actual_weight?: number | null | null,
+  parcel_width?: number | null | null,
+  parcel_length?: number | null | null,
+  parcel_height?: number | null | null,
+  cubic_meters?: number | null | null,
+  cubic_meter?: number | null | null,
+  boxes?: string | null | null,
+  cartons?: number | null | null,
+  pieces?: number | null | null,
+  envelopes?: number | null | null,
+  pallets?: number | null | null,
+  bins?: number | null | null,
+  trays?: number | null | null,
+  bundles?: number | null | null,
+  rolls?: number | null | null,
+  number_of_shipping_labels?: number | null | null,
+  actual_crates?: number | null | null,
+  actual_pallets?: number | null | null,
+  actual_utilization?: number | null | null,
+  temperature?: number | null | null,
+  hold_time?: number | null | null,
+  serial_number?: string | null | null,
+  attachment_url?: string | null | null,
+  reason?: string | null | null,
+  received_by_sent_by?: string | null | null,
+  pod_at?: string | null | null,
+  pod_time?: string | null | null,
+  pod_lat?: number | string | null,
+  pod_lng?: number | string | null,
+  pod_address?: string | null | null,
+  signed_at?: string | null | null,
+  signature_file_url?: string | null | null,
+  recipient_sender_device_signature_file_url?: string | null | null,
+  recipient_sender_device_signed_by?: string | null | null,
+  recipient_sender_device_pod_at?: string | null | null,
+  photo_1_file_url?: string | null | null,
+  photo_1_at?: string | null | null,
+  photo_preview_ack_at?: string | null | null,
+  photo_preview_ack_lat?: number | null | null,
+  photo_preview_ack_lng?: number | null | null,
+  mass_pod?: boolean | null | null,
+  pod_gps_status?: boolean | null | null,
+  pod_gps_permission?: boolean | null | null,
+  geofence_ack_at?: string | null | null,
+  geofence_ack_lat?: number | null | null,
+  geofence_ack_lng?: number | null | null,
+  arrived_at?: string | null | null,
+  arrived_lat?: number | null | null,
+  arrived_lng?: number | null | null,
+  arrived_address?: string | null | null,
+  address_tracked_at?: string | null | null,
+  texted_at?: string | null | null,
+  called_at?: string | null | null,
+  head_to_delivery_at?: string | null | null,
+  goods_service_rating?: number | null | null,
+  driver_rating?: number | null | null,
+  customer_feedback?: string | null | null,
+  pick_up_from?: string | null | null,
+  pick_up_time?: string | null | null,
+  pick_up_address?: string | null | null,
+  pick_up_address_1?: string | null | null,
+  pick_up_address_2?: string | null | null,
+  pick_up_address_3?: string | null | null,
+  pick_up_city?: string | null | null,
+  pick_up_state?: string | null | null,
+  pick_up_country?: string | null | null,
+  pick_up_postal_code?: string | null | null,
+  pick_up_zone?: string | null | null,
+  pick_up_lat?: number | null | null,
+  pick_up_lng?: number | null | null,
+  pick_up_assign_to?: string | null | null,
+  pick_up_reason?: string | null | null,
+  last_reason?: string | null | null,
+  pick_up_failed_count?: number | null | null,
+  deliver_failed_count?: number | null | null,
+  info_received_at?: string | null | null,
+  scheduled_at?: string | null | null,
+  head_to_pick_up_at?: string | null | null,
+  pick_up_at?: string | null | null,
+  at_warehouse_at?: string | null | null,
+  out_for_delivery_at?: string | null | null,
+  canceled_at?: string | null | null,
+  pick_up_pod_lat?: number | null | null,
+  pick_up_pod_lng?: number | null | null,
+  pick_up_pod_address?: string | null | null,
+  pick_up_signature_file_url?: string | null | null,
+  pick_up_photo_1_file_url?: string | null | null,
+  pick_up_mass_pod?: boolean | null | null,
+  pick_up_pod_gps_status?: boolean | null | null,
+  pick_up_pod_gps_permission?: boolean | null | null,
+  pick_up_geofence_ack_at?: string | null | null,
+  pick_up_geofence_ack_lat?: number | null | null,
+  pick_up_geofence_ack_lng?: number | null | null,
+  pick_up_photo_preview_ack_at?: string | null | null,
+  pick_up_photo_preview_ack_lat?: number | null | null,
+  pick_up_photo_preview_ack_lng?: number | null | null,
+  pick_up_contractor_group?: {
+    id?: string | null,
+    name?: string | null
+  } | null | null,
+  delivery_contractor_group?: {
+    id?: string | null,
+    name?: string | null
+  } | null | null,
+  pick_up_contractor_group_name?: string | null | null,
+  delivery_contractor_group_name?: string | null | null,
+  items?: {
+    id?: string | null,
+    sku?: string | null,
+    description?: string | null | null,
+    quantity?: number | null,
+    checked?: boolean | null
+  }[] | null,
+  milestones?: {
+    status?: string | null,
+    assign_to?: string | null | null,
+    reason?: string | null | null,
+    pod_at?: string | null,
+    created_at?: string | null,
+    user_name?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`jobs.search`
+
+Searches jobs using the filters in data. Pagination and sorting aren't part of data: send page, limit, and sort as query parameters. Filters on job and item fields only apply if they're enabled in your account's job search settings; other filters are ignored without an error. data is optional: without it, all jobs are returned, newest first.
+
+**Risk:** `read`
+
+```ts
+await corsair.detrack.api.jobs.search({
+	data: { do_number: 'DELIVERY-102' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number. |
+| `limit` | `number` | No | Records per page. The API doesn't cap it, but keep it to 100 or fewer. |
+| `sort` | `string` | No | Comma-separated fields to sort by. Prefix a field with `-` for descending, for example `-created_at`. Allowed: `do_number`, `start_date`, `date`, `created_at`, `assign_to`, `status`, `job_sequence`, `job_time`, `customer`. Other fields are ignored. |
+| `data` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  type?: Delivery | Collection,
+  do_number?: string,
+  do_numbers?: string[],
+  dates?: {
+    from?: string,
+    to?: string
+  },
+  start_dates?: {
+    from?: string,
+    to?: string
+  },
+  statuses?: string[],
+  reasons?: string[],
+  groups?: {
+    name?: string
+  }[],
+  vehicles?: {
+    name?: string
+  }[],
+  customer?: string,
+  department?: string,
+  invoice_number?: string,
+  address?: string,
+  deliver_to_collect_from?: string,
+  order_number?: string,
+  tracking_number?: string,
+  zone?: string,
+  run_number?: string,
+  account_number?: string,
+  contractor_groups?: {
+    name?: string
+  }[],
+  customer_eq?: string,
+  sku?: string,
+  item_description?: string,
+  item_batch_number?: string,
+  item_purchase_order_number?: string,
+  item_serial_numbers?: string,
+  item_reasons?: string[],
+  source?: string,
+  job_type?: string,
+  job_time?: string,
+  time_window?: string,
+  serial_number?: string,
+  open_to_marketplace?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  do_number?: string | null,
+  date?: string | null,
+  status?: string | null,
+  primary_job_status?: string | null,
+  tracking_status?: string | null,
+  tracking_status_code?: string | null,
+  attempt?: number | null,
+  reattempted?: boolean | null | null,
+  can_reattempt?: boolean | null,
+  detrack_number?: string | null,
+  tracking_number?: string | null | null,
+  order_number?: string | null | null,
+  job_type?: string | null | null,
+  job_sequence?: number | null | null,
+  job_order?: number | null | null,
+  tracking_link?: string | null | null,
+  contactless_signature_link?: string | null | null,
+  booking_link?: string | null | null,
+  verification_code?: number | null,
+  start_date?: string | null | null,
+  completion_date?: string | null | null,
+  job_received_date?: string | null | null,
+  job_age?: number | null | null,
+  job_time?: string | null | null,
+  time_window?: string | null | null,
+  time_window_from?: string | null | null,
+  time_window_to?: string | null | null,
+  destination_time_window?: string | null | null,
+  job_release_time?: string | null | null,
+  start_time?: string | null | null,
+  end_time?: string | null | null,
+  service_time?: number | null | null,
+  eta_time?: string | null | null,
+  live_eta?: string | null | null,
+  time_zone?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  address?: string | null,
+  company_name?: string | null | null,
+  address_1?: string | null | null,
+  address_2?: string | null | null,
+  address_3?: string | null | null,
+  postal_code?: string | null | null,
+  city?: string | null | null,
+  state?: string | null | null,
+  country?: string | null | null,
+  address_lat?: number | null | null,
+  address_lng?: number | null | null,
+  zone?: string | null | null,
+  billing_address?: string | null | null,
+  warehouse_address?: string | null | null,
+  deliver_to_collect_from?: string | null | null,
+  last_name?: string | null | null,
+  phone_number?: string | null | null,
+  sender_phone_number?: string | null | null,
+  other_phone_numbers?: string | null | null,
+  fax_number?: string | null | null,
+  notify_email?: string | null | null,
+  instructions?: string | null | null,
+  remarks?: string | null | null,
+  note?: string | null | null,
+  customer?: string | null | null,
+  account_number?: string | null | null,
+  job_owner?: string | null | null,
+  department?: string | null | null,
+  sales_person?: string | null | null,
+  identification_number?: string | null | null,
+  bank_prefix?: string | null | null,
+  invoice_number?: string | null | null,
+  invoice_amount?: number | null | null,
+  payment_mode?: string | null | null,
+  payment_amount?: number | null | null,
+  payment_collected?: number | null | null,
+  job_fee?: string | null | null,
+  job_price?: number | null | null,
+  insurance_price?: number | null | null,
+  insurance_coverage?: boolean | null | null,
+  total_price?: number | null | null,
+  payer_type?: string | null | null,
+  xero_invoice?: {
+    sendable?: boolean | null,
+    invoice_id?: string | null | null,
+    invoice_number?: string | null | null,
+    state?: string | null | null,
+    error?: string | null | null,
+    url?: string | null | null
+  } | null | null,
+  assign_to?: string | null | null,
+  driver_mobile_number?: string | null | null,
+  group_id?: string | null | null,
+  group_name?: string | null | null,
+  group_code?: string | null | null,
+  contractor_group_name?: string | null | null,
+  contractor_group_ids?: {
+    $oid?: string | null
+  }[] | null,
+  contractor_groups?: {
+    id?: string | null,
+    name?: string | null
+  }[] | null,
+  depot?: string | null | null,
+  depot_contact?: string | null | null,
+  depot_contact_no?: string | null | null,
+  depot_address?: string | null | null,
+  run_number?: string | null | null,
+  vehicle_type?: string | null | null,
+  priority?: number | null | null,
+  service_type?: string | null | null,
+  on_demand?: boolean | null | null,
+  auto_reschedule?: boolean | null | null,
+  source?: string | null | null,
+  carrier?: string | null | null,
+  door?: string | null | null,
+  items_count?: number | null,
+  weight?: number | null | null,
+  actual_weight?: number | null | null,
+  parcel_width?: number | null | null,
+  parcel_length?: number | null | null,
+  parcel_height?: number | null | null,
+  cubic_meters?: number | null | null,
+  cubic_meter?: number | null | null,
+  boxes?: string | null | null,
+  cartons?: number | null | null,
+  pieces?: number | null | null,
+  envelopes?: number | null | null,
+  pallets?: number | null | null,
+  bins?: number | null | null,
+  trays?: number | null | null,
+  bundles?: number | null | null,
+  rolls?: number | null | null,
+  number_of_shipping_labels?: number | null | null,
+  actual_crates?: number | null | null,
+  actual_pallets?: number | null | null,
+  actual_utilization?: number | null | null,
+  temperature?: number | null | null,
+  hold_time?: number | null | null,
+  serial_number?: string | null | null,
+  attachment_url?: string | null | null,
+  reason?: string | null | null,
+  received_by_sent_by?: string | null | null,
+  pod_at?: string | null | null,
+  pod_time?: string | null | null,
+  pod_lat?: number | string | null,
+  pod_lng?: number | string | null,
+  pod_address?: string | null | null,
+  signed_at?: string | null | null,
+  signature_file_url?: string | null | null,
+  recipient_sender_device_signature_file_url?: string | null | null,
+  recipient_sender_device_signed_by?: string | null | null,
+  recipient_sender_device_pod_at?: string | null | null,
+  photo_1_file_url?: string | null | null,
+  photo_1_at?: string | null | null,
+  photo_preview_ack_at?: string | null | null,
+  photo_preview_ack_lat?: number | null | null,
+  photo_preview_ack_lng?: number | null | null,
+  mass_pod?: boolean | null | null,
+  pod_gps_status?: boolean | null | null,
+  pod_gps_permission?: boolean | null | null,
+  geofence_ack_at?: string | null | null,
+  geofence_ack_lat?: number | null | null,
+  geofence_ack_lng?: number | null | null,
+  arrived_at?: string | null | null,
+  arrived_lat?: number | null | null,
+  arrived_lng?: number | null | null,
+  arrived_address?: string | null | null,
+  address_tracked_at?: string | null | null,
+  texted_at?: string | null | null,
+  called_at?: string | null | null,
+  head_to_delivery_at?: string | null | null,
+  goods_service_rating?: number | null | null,
+  driver_rating?: number | null | null,
+  customer_feedback?: string | null | null,
+  pick_up_from?: string | null | null,
+  pick_up_time?: string | null | null,
+  pick_up_address?: string | null | null,
+  pick_up_address_1?: string | null | null,
+  pick_up_address_2?: string | null | null,
+  pick_up_address_3?: string | null | null,
+  pick_up_city?: string | null | null,
+  pick_up_state?: string | null | null,
+  pick_up_country?: string | null | null,
+  pick_up_postal_code?: string | null | null,
+  pick_up_zone?: string | null | null,
+  pick_up_lat?: number | null | null,
+  pick_up_lng?: number | null | null,
+  pick_up_assign_to?: string | null | null,
+  pick_up_reason?: string | null | null,
+  last_reason?: string | null | null,
+  pick_up_failed_count?: number | null | null,
+  deliver_failed_count?: number | null | null,
+  info_received_at?: string | null | null,
+  scheduled_at?: string | null | null,
+  head_to_pick_up_at?: string | null | null,
+  pick_up_at?: string | null | null,
+  at_warehouse_at?: string | null | null,
+  out_for_delivery_at?: string | null | null,
+  canceled_at?: string | null | null,
+  pick_up_pod_lat?: number | null | null,
+  pick_up_pod_lng?: number | null | null,
+  pick_up_pod_address?: string | null | null,
+  pick_up_signature_file_url?: string | null | null,
+  pick_up_photo_1_file_url?: string | null | null,
+  pick_up_mass_pod?: boolean | null | null,
+  pick_up_pod_gps_status?: boolean | null | null,
+  pick_up_pod_gps_permission?: boolean | null | null,
+  pick_up_geofence_ack_at?: string | null | null,
+  pick_up_geofence_ack_lat?: number | null | null,
+  pick_up_geofence_ack_lng?: number | null | null,
+  pick_up_photo_preview_ack_at?: string | null | null,
+  pick_up_photo_preview_ack_lat?: number | null | null,
+  pick_up_photo_preview_ack_lng?: number | null | null,
+  pick_up_contractor_group?: {
+    id?: string | null,
+    name?: string | null
+  } | null | null,
+  delivery_contractor_group?: {
+    id?: string | null,
+    name?: string | null
+  } | null | null,
+  pick_up_contractor_group_name?: string | null | null,
+  delivery_contractor_group_name?: string | null | null,
+  items?: {
+    id?: string | null,
+    sku?: string | null,
+    description?: string | null | null,
+    quantity?: number | null,
+    checked?: boolean | null
+  }[] | null,
+  milestones?: {
+    status?: string | null,
+    assign_to?: string | null | null,
+    reason?: string | null | null,
+    pod_at?: string | null,
+    created_at?: string | null,
+    user_name?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | null | null,
+  last?: string | null | null,
+  next?: string | null | null,
+  prev?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`jobs.update`
+
+Updates one job. The items you send replace the job's existing items. Dispatchers can only change assign_to.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.detrack.api.jobs.update({
+	do_number: 'DO-10001',
+	data: { account_number: 'volunteer' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `do_number` | `string` | Yes | — |
+| `date` | `string \| null` | No | — |
+| `type` | `Delivery \| Collection \| null` | No | — |
+| `data` | `object` | Yes | Job fields you can send. On update, send only the fields you want to change. Fields marked `Pick-up jobs only` apply to jobs on accounts with pick-up and delivery (courier) mode on. Unknown fields are ignored. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  type?: Delivery | Collection,
+  do_number?: string,
+  date?: string,
+  address?: string,
+  address_1?: string,
+  address_2?: string,
+  address_3?: string,
+  deliver_to_collect_from?: string,
+  phone_number?: string,
+  fax_number?: string,
+  notify_email?: string,
+  tracking_number?: string,
+  order_number?: string,
+  job_sequence?: number,
+  assign_to?: string,
+  primary_job_status?: Info Received | In Transit | In Progress,
+  start_date?: string,
+  completion_date?: string,
+  time_window_from?: string,
+  time_window_to?: string,
+  job_release_time?: string,
+  job_time?: string,
+  time_window?: string,
+  job_received_date?: string,
+  job_type?: string,
+  job_fee?: string,
+  address_lat?: number,
+  address_lng?: number,
+  company_name?: string,
+  postal_code?: string,
+  city?: string,
+  state?: string,
+  country?: string,
+  billing_address?: string,
+  last_name?: string,
+  sender_phone_number?: string,
+  other_phone_numbers?: string,
+  instructions?: string,
+  zone?: string,
+  customer?: string,
+  account_number?: string,
+  job_owner?: string,
+  invoice_number?: string,
+  invoice_amount?: number,
+  payment_mode?: string,
+  payment_amount?: number,
+  group_id?: string,
+  group_name?: string,
+  group_code?: string,
+  source?: string,
+  weight?: number,
+  parcel_width?: number,
+  parcel_length?: number,
+  parcel_height?: number,
+  cubic_meters?: number,
+  boxes?: string,
+  cartons?: number,
+  pieces?: number,
+  envelopes?: number,
+  pallets?: number,
+  bins?: number,
+  trays?: number,
+  bundles?: number,
+  rolls?: number,
+  number_of_shipping_labels?: number,
+  attachment_url?: string,
+  status?: string,
+  reason?: string,
+  note?: string,
+  carrier?: string,
+  pod_time?: string,
+  actual_weight?: number,
+  auto_reschedule?: boolean,
+  eta_time?: string,
+  depot?: string,
+  depot_contact?: string,
+  depot_contact_no?: string,
+  depot_address?: string,
+  department?: string,
+  sales_person?: string,
+  identification_number?: string,
+  bank_prefix?: string,
+  run_number?: string,
+  pick_up_from?: string,
+  pick_up_time?: string,
+  pick_up_lat?: number,
+  pick_up_lng?: number,
+  pick_up_address?: string,
+  pick_up_address_1?: string,
+  pick_up_address_2?: string,
+  pick_up_address_3?: string,
+  pick_up_city?: string,
+  pick_up_state?: string,
+  pick_up_country?: string,
+  pick_up_postal_code?: string,
+  pick_up_zone?: string,
+  job_price?: number,
+  insurance_price?: number,
+  insurance_coverage?: boolean,
+  total_price?: number,
+  payer_type?: string,
+  remarks?: string,
+  service_type?: string,
+  warehouse_address?: string,
+  destination_time_window?: string,
+  door?: string,
+  time_zone?: string,
+  on_demand?: boolean,
+  vehicle_type?: string,
+  priority?: number,
+  service_time?: number,
+  start_time?: string,
+  end_time?: string,
+  cubic_meter?: number,
+  contractor_groups?: {
+    id?: string
+  }[],
+  pick_up_contractor_group?: {
+    id?: string
+  },
+  delivery_contractor_group?: {
+    id?: string
+  },
+  items?: {
+    sku?: string,
+    description?: string,
+    quantity?: number,
+    unit_of_measure?: string,
+    purchase_order_number?: string,
+    batch_number?: string,
+    expiry_date?: string,
+    comments?: string,
+    serial_numbers?: string[],
+    weight?: number,
+    unit_price?: number,
+    fixed_price?: number,
+    minimum_quantity?: number,
+    position?: number,
+    checked?: boolean,
+    actual_quantity?: number,
+    inbound_quantity?: number,
+    follow_up_quantity?: number,
+    follow_up_reason?: string,
+    rework_quantity?: number,
+    rework_reason?: string,
+    reject_quantity?: number,
+    reject_reason?: string,
+    unload_time_estimate?: string,
+    unload_time_actual?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | A delivery or collection job. Most text fields are free text that your account can rename in the dashboard; each description gives the field's default dashboard label. Fields marked "Pick-up jobs only" are returned only for jobs created while your account had pick-up and delivery (courier) mode on. Timestamps are in your account's time zone. If your API key belongs to a customer-role user, fields your account hides from customers are left out. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  do_number?: string | null,
+  date?: string | null,
+  status?: string | null,
+  primary_job_status?: string | null,
+  tracking_status?: string | null,
+  tracking_status_code?: string | null,
+  attempt?: number | null,
+  reattempted?: boolean | null | null,
+  can_reattempt?: boolean | null,
+  detrack_number?: string | null,
+  tracking_number?: string | null | null,
+  order_number?: string | null | null,
+  job_type?: string | null | null,
+  job_sequence?: number | null | null,
+  job_order?: number | null | null,
+  tracking_link?: string | null | null,
+  contactless_signature_link?: string | null | null,
+  booking_link?: string | null | null,
+  verification_code?: number | null,
+  start_date?: string | null | null,
+  completion_date?: string | null | null,
+  job_received_date?: string | null | null,
+  job_age?: number | null | null,
+  job_time?: string | null | null,
+  time_window?: string | null | null,
+  time_window_from?: string | null | null,
+  time_window_to?: string | null | null,
+  destination_time_window?: string | null | null,
+  job_release_time?: string | null | null,
+  start_time?: string | null | null,
+  end_time?: string | null | null,
+  service_time?: number | null | null,
+  eta_time?: string | null | null,
+  live_eta?: string | null | null,
+  time_zone?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  address?: string | null,
+  company_name?: string | null | null,
+  address_1?: string | null | null,
+  address_2?: string | null | null,
+  address_3?: string | null | null,
+  postal_code?: string | null | null,
+  city?: string | null | null,
+  state?: string | null | null,
+  country?: string | null | null,
+  address_lat?: number | null | null,
+  address_lng?: number | null | null,
+  zone?: string | null | null,
+  billing_address?: string | null | null,
+  warehouse_address?: string | null | null,
+  deliver_to_collect_from?: string | null | null,
+  last_name?: string | null | null,
+  phone_number?: string | null | null,
+  sender_phone_number?: string | null | null,
+  other_phone_numbers?: string | null | null,
+  fax_number?: string | null | null,
+  notify_email?: string | null | null,
+  instructions?: string | null | null,
+  remarks?: string | null | null,
+  note?: string | null | null,
+  customer?: string | null | null,
+  account_number?: string | null | null,
+  job_owner?: string | null | null,
+  department?: string | null | null,
+  sales_person?: string | null | null,
+  identification_number?: string | null | null,
+  bank_prefix?: string | null | null,
+  invoice_number?: string | null | null,
+  invoice_amount?: number | null | null,
+  payment_mode?: string | null | null,
+  payment_amount?: number | null | null,
+  payment_collected?: number | null | null,
+  job_fee?: string | null | null,
+  job_price?: number | null | null,
+  insurance_price?: number | null | null,
+  insurance_coverage?: boolean | null | null,
+  total_price?: number | null | null,
+  payer_type?: string | null | null,
+  xero_invoice?: {
+    sendable?: boolean | null,
+    invoice_id?: string | null | null,
+    invoice_number?: string | null | null,
+    state?: string | null | null,
+    error?: string | null | null,
+    url?: string | null | null
+  } | null | null,
+  assign_to?: string | null | null,
+  driver_mobile_number?: string | null | null,
+  group_id?: string | null | null,
+  group_name?: string | null | null,
+  group_code?: string | null | null,
+  contractor_group_name?: string | null | null,
+  contractor_group_ids?: {
+    $oid?: string | null
+  }[] | null,
+  contractor_groups?: {
+    id?: string | null,
+    name?: string | null
+  }[] | null,
+  depot?: string | null | null,
+  depot_contact?: string | null | null,
+  depot_contact_no?: string | null | null,
+  depot_address?: string | null | null,
+  run_number?: string | null | null,
+  vehicle_type?: string | null | null,
+  priority?: number | null | null,
+  service_type?: string | null | null,
+  on_demand?: boolean | null | null,
+  auto_reschedule?: boolean | null | null,
+  source?: string | null | null,
+  carrier?: string | null | null,
+  door?: string | null | null,
+  items_count?: number | null,
+  weight?: number | null | null,
+  actual_weight?: number | null | null,
+  parcel_width?: number | null | null,
+  parcel_length?: number | null | null,
+  parcel_height?: number | null | null,
+  cubic_meters?: number | null | null,
+  cubic_meter?: number | null | null,
+  boxes?: string | null | null,
+  cartons?: number | null | null,
+  pieces?: number | null | null,
+  envelopes?: number | null | null,
+  pallets?: number | null | null,
+  bins?: number | null | null,
+  trays?: number | null | null,
+  bundles?: number | null | null,
+  rolls?: number | null | null,
+  number_of_shipping_labels?: number | null | null,
+  actual_crates?: number | null | null,
+  actual_pallets?: number | null | null,
+  actual_utilization?: number | null | null,
+  temperature?: number | null | null,
+  hold_time?: number | null | null,
+  serial_number?: string | null | null,
+  attachment_url?: string | null | null,
+  reason?: string | null | null,
+  received_by_sent_by?: string | null | null,
+  pod_at?: string | null | null,
+  pod_time?: string | null | null,
+  pod_lat?: number | string | null,
+  pod_lng?: number | string | null,
+  pod_address?: string | null | null,
+  signed_at?: string | null | null,
+  signature_file_url?: string | null | null,
+  recipient_sender_device_signature_file_url?: string | null | null,
+  recipient_sender_device_signed_by?: string | null | null,
+  recipient_sender_device_pod_at?: string | null | null,
+  photo_1_file_url?: string | null | null,
+  photo_1_at?: string | null | null,
+  photo_preview_ack_at?: string | null | null,
+  photo_preview_ack_lat?: number | null | null,
+  photo_preview_ack_lng?: number | null | null,
+  mass_pod?: boolean | null | null,
+  pod_gps_status?: boolean | null | null,
+  pod_gps_permission?: boolean | null | null,
+  geofence_ack_at?: string | null | null,
+  geofence_ack_lat?: number | null | null,
+  geofence_ack_lng?: number | null | null,
+  arrived_at?: string | null | null,
+  arrived_lat?: number | null | null,
+  arrived_lng?: number | null | null,
+  arrived_address?: string | null | null,
+  address_tracked_at?: string | null | null,
+  texted_at?: string | null | null,
+  called_at?: string | null | null,
+  head_to_delivery_at?: string | null | null,
+  goods_service_rating?: number | null | null,
+  driver_rating?: number | null | null,
+  customer_feedback?: string | null | null,
+  pick_up_from?: string | null | null,
+  pick_up_time?: string | null | null,
+  pick_up_address?: string | null | null,
+  pick_up_address_1?: string | null | null,
+  pick_up_address_2?: string | null | null,
+  pick_up_address_3?: string | null | null,
+  pick_up_city?: string | null | null,
+  pick_up_state?: string | null | null,
+  pick_up_country?: string | null | null,
+  pick_up_postal_code?: string | null | null,
+  pick_up_zone?: string | null | null,
+  pick_up_lat?: number | null | null,
+  pick_up_lng?: number | null | null,
+  pick_up_assign_to?: string | null | null,
+  pick_up_reason?: string | null | null,
+  last_reason?: string | null | null,
+  pick_up_failed_count?: number | null | null,
+  deliver_failed_count?: number | null | null,
+  info_received_at?: string | null | null,
+  scheduled_at?: string | null | null,
+  head_to_pick_up_at?: string | null | null,
+  pick_up_at?: string | null | null,
+  at_warehouse_at?: string | null | null,
+  out_for_delivery_at?: string | null | null,
+  canceled_at?: string | null | null,
+  pick_up_pod_lat?: number | null | null,
+  pick_up_pod_lng?: number | null | null,
+  pick_up_pod_address?: string | null | null,
+  pick_up_signature_file_url?: string | null | null,
+  pick_up_photo_1_file_url?: string | null | null,
+  pick_up_mass_pod?: boolean | null | null,
+  pick_up_pod_gps_status?: boolean | null | null,
+  pick_up_pod_gps_permission?: boolean | null | null,
+  pick_up_geofence_ack_at?: string | null | null,
+  pick_up_geofence_ack_lat?: number | null | null,
+  pick_up_geofence_ack_lng?: number | null | null,
+  pick_up_photo_preview_ack_at?: string | null | null,
+  pick_up_photo_preview_ack_lat?: number | null | null,
+  pick_up_photo_preview_ack_lng?: number | null | null,
+  pick_up_contractor_group?: {
+    id?: string | null,
+    name?: string | null
+  } | null | null,
+  delivery_contractor_group?: {
+    id?: string | null,
+    name?: string | null
+  } | null | null,
+  pick_up_contractor_group_name?: string | null | null,
+  delivery_contractor_group_name?: string | null | null,
+  items?: {
+    id?: string | null,
+    sku?: string | null,
+    description?: string | null | null,
+    quantity?: number | null,
+    checked?: boolean | null
+  }[] | null,
+  milestones?: {
+    status?: string | null,
+    assign_to?: string | null | null,
+    reason?: string | null | null,
+    pod_at?: string | null,
+    created_at?: string | null,
+    user_name?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateMany
+
+`jobs.updateMany`
+
+Updates up to 100 jobs. The items you send replace each job's existing items. Jobs that are no longer editable, such as completed ones, are only updated when overwrite is true.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.detrack.api.jobs.updateMany({
+	data: [{
+		do_number: 'DO-10001',
+		data: { account_number: 'volunteer' },
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | Only the first 100 items are processed. Any beyond that are ignored without an error. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  do_number: string,
+  date?: string | null,
+  type?: Delivery | Collection | null,
+  overwrite?: boolean,
+  data: {
+    type?: Delivery | Collection,
+    do_number?: string,
+    date?: string,
+    address?: string,
+    address_1?: string,
+    address_2?: string,
+    address_3?: string,
+    deliver_to_collect_from?: string,
+    phone_number?: string,
+    fax_number?: string,
+    notify_email?: string,
+    tracking_number?: string,
+    order_number?: string,
+    job_sequence?: number,
+    assign_to?: string,
+    primary_job_status?: Info Received | In Transit | In Progress,
+    start_date?: string,
+    completion_date?: string,
+    time_window_from?: string,
+    time_window_to?: string,
+    job_release_time?: string,
+    job_time?: string,
+    time_window?: string,
+    job_received_date?: string,
+    job_type?: string,
+    job_fee?: string,
+    address_lat?: number,
+    address_lng?: number,
+    company_name?: string,
+    postal_code?: string,
+    city?: string,
+    state?: string,
+    country?: string,
+    billing_address?: string,
+    last_name?: string,
+    sender_phone_number?: string,
+    other_phone_numbers?: string,
+    instructions?: string,
+    zone?: string,
+    customer?: string,
+    account_number?: string,
+    job_owner?: string,
+    invoice_number?: string,
+    invoice_amount?: number,
+    payment_mode?: string,
+    payment_amount?: number,
+    group_id?: string,
+    group_name?: string,
+    group_code?: string,
+    source?: string,
+    weight?: number,
+    parcel_width?: number,
+    parcel_length?: number,
+    parcel_height?: number,
+    cubic_meters?: number,
+    boxes?: string,
+    cartons?: number,
+    pieces?: number,
+    envelopes?: number,
+    pallets?: number,
+    bins?: number,
+    trays?: number,
+    bundles?: number,
+    rolls?: number,
+    number_of_shipping_labels?: number,
+    attachment_url?: string,
+    status?: string,
+    reason?: string,
+    note?: string,
+    carrier?: string,
+    pod_time?: string,
+    actual_weight?: number,
+    auto_reschedule?: boolean,
+    eta_time?: string,
+    depot?: string,
+    depot_contact?: string,
+    depot_contact_no?: string,
+    depot_address?: string,
+    department?: string,
+    sales_person?: string,
+    identification_number?: string,
+    bank_prefix?: string,
+    run_number?: string,
+    pick_up_from?: string,
+    pick_up_time?: string,
+    pick_up_lat?: number,
+    pick_up_lng?: number,
+    pick_up_address?: string,
+    pick_up_address_1?: string,
+    pick_up_address_2?: string,
+    pick_up_address_3?: string,
+    pick_up_city?: string,
+    pick_up_state?: string,
+    pick_up_country?: string,
+    pick_up_postal_code?: string,
+    pick_up_zone?: string,
+    job_price?: number,
+    insurance_price?: number,
+    insurance_coverage?: boolean,
+    total_price?: number,
+    payer_type?: string,
+    remarks?: string,
+    service_type?: string,
+    warehouse_address?: string,
+    destination_time_window?: string,
+    door?: string,
+    time_zone?: string,
+    on_demand?: boolean,
+    vehicle_type?: string,
+    priority?: number,
+    service_time?: number,
+    start_time?: string,
+    end_time?: string,
+    cubic_meter?: number,
+    contractor_groups?: {
+      id?: string
+    }[],
+    pick_up_contractor_group?: {
+      id?: string
+    },
+    delivery_contractor_group?: {
+      id?: string
+    },
+    items?: {
+      sku?: string,
+      description?: string,
+      quantity?: number,
+      unit_of_measure?: string,
+      purchase_order_number?: string,
+      batch_number?: string,
+      expiry_date?: string,
+      comments?: string,
+      serial_numbers?: string[],
+      weight?: number,
+      unit_price?: number,
+      fixed_price?: number,
+      minimum_quantity?: number,
+      position?: number,
+      checked?: boolean,
+      actual_quantity?: number,
+      inbound_quantity?: number,
+      follow_up_quantity?: number,
+      follow_up_reason?: string,
+      rework_quantity?: number,
+      rework_reason?: string,
+      reject_quantity?: number,
+      reject_reason?: string,
+      unload_time_estimate?: string,
+      unload_time_actual?: string
+    }[]
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  do_number?: string | null,
+  date?: string | null | null,
+  type?: string | null | null,
+  ok?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

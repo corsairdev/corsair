@@ -1,0 +1,83 @@
+displayName: Detrack
+domain: detrack.com
+category: commerce
+description: "Manage delivery jobs, contacts, depots, route plans, and vehicle checks."
+recommendedAuth: api_key
+overviewNote: |
+  Connect a Detrack API key for each account. Detrack sends jobs, contacts, depots, plans and vehicle checks to the regions and users that account can access. For a default connection, pass key to detrack().
+
+  List calls return the provider's pagination data and accept page and limit where documented. Route planning can replace a named plan with the same date, or assign drivers and dispatch jobs. When the provider returns an in-progress plan, fetch the route by name and date to check its state. Signed proof links are filtered. Use jobs.downloadDocument to retrieve a single delivery's proof of delivery or shipping label.
+
+  For webhook delivery, configure two custom Detrack headers. X-Corsair-Detrack-Account is a unique non-secret account identifier. X-Corsair-Detrack-Token is the account's webhook secret. Set webhook_account_id and webhook_signature for that Corsair tenant. Standalone default connections can use webhookAccountId and webhookSecret. The webhook emits job identifiers and status metadata. Hub delivery needs Hub support.
+examples:
+  read:
+    path: jobs.list
+    title: List the first page of jobs
+    args: {"page": 1, "limit": 25}
+  write:
+    path: jobs.create
+    title: Add a delivery job
+    args: {"data": {"do_number": "DELIVERY-102", "date": "2026-12-14", "address": "12 Sample Street"}}
+apiExamples:
+  contactImports.downloadSample:
+    args: {"format": "csv"}
+  contactImports.get:
+    args: {"id": "6ae1949608fe77f3f222fa08"}
+  contactImports.getLast:
+    args: {}
+  contacts.create:
+    args: {"data": {"account_number": "volunteer"}}
+  contacts.createMany:
+    args: {"data": [{"account_number": "volunteer"}]}
+  contacts.delete:
+    args: {"id": "65263b0c29e804cae4fedd76"}
+  contacts.get:
+    args: {"id": "65263b0c29e804cae4fedd76"}
+  contacts.list:
+    args: {}
+  contacts.update:
+    args: {"data": {"account_number": "volunteer"}, "id": "65263b0c29e804cae4fedd76"}
+  depots.create:
+    args: {"data": {"name": "Main Depot", "address": "SM Mall of Asia, Seaside Blvd, Pasay, Metro Manila"}}
+  depots.createMany:
+    args: {"data": [{"name": "Main Depot", "address": "SM Mall of Asia, Seaside Blvd, Pasay, Metro Manila"}]}
+  depots.deleteMany:
+    args: {"data": [{"name": "Depot 1"}]}
+  depots.get:
+    args: {"name": "Main Depot"}
+  depots.list:
+    args: {}
+  depots.updateMany:
+    args: {"data": [{"name": "Depot 1", "data": {"name": "Bulk update depots"}}]}
+  jobs.create:
+    args: {"data": {"do_number": "DELIVERY-102", "date": "2026-12-14", "address": "12 Sample Street"}}
+  jobs.createMany:
+    args: {"data": [{"do_number": "DELIVERY-103", "date": "2026-12-14", "address": "14 Sample Street"}]}
+  jobs.delete:
+    args: {"do_number": "DO-10001"}
+  jobs.deleteMany:
+    args: {"data": [{"do_number": "DO-10001"}]}
+  jobs.downloadDocument:
+    args: {"do_number": "DO-10001", "format": "pdf"}
+  jobs.get:
+    args: {"do_number": "DO-10001"}
+  jobs.list:
+    args: {"page": 1, "limit": 25}
+  jobs.reattempt:
+    args: {"data": {"do_number": "DO-10001", "new_date": "2026-09-17"}}
+  jobs.search:
+    args: {"data": {"do_number": "DELIVERY-102"}}
+  jobs.update:
+    args: {"do_number": "DO-10001", "data": {"account_number": "volunteer"}}
+  jobs.updateMany:
+    args: {"data": [{"do_number": "DO-10001", "data": {"account_number": "volunteer"}}]}
+  routes.get:
+    args: {"name": "sample_run"}
+  routes.list:
+    args: {"date": "2026-09-15"}
+  routes.plan:
+    args: {"data": {"name": "sample_run", "date": "2026-09-15", "vehicles": ["Driver 1", "Driver 2"], "job_ids": ["volunteer"]}}
+  vehicleChecks.get:
+    args: {"id": "6905a1c3e8ec54cbf4a05e20"}
+  vehicleChecks.list:
+    args: {}
