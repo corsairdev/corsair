@@ -1275,6 +1275,7 @@ export const BaseProviders = [
 	'twitch',
 	'twitter',
 	'twitterapiio',
+	'twitterdata',
 	'twittrapi',
 	'twocaptcha',
 	'twochat',
@@ -2663,6 +2664,7 @@ export const ProviderDisplayNames = {
 	twitch: 'Twitch',
 	twitter: 'Twitter',
 	twitterapiio: 'Twitter API IO',
+	twitterdata: 'Twitterdata',
 	twittrapi: 'TwittrAPI',
 	twocaptcha: '2Captcha',
 	twochat: 'TwoChat',
@@ -4058,6 +4060,7 @@ export type AllProviders =
 	| 'twitch'
 	| 'twitter'
 	| 'twitterapiio'
+	| 'twitterdata'
 	| 'twittrapi'
 	| 'twocaptcha'
 	| 'twochat'
