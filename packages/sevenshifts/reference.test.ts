@@ -310,3 +310,16 @@ it('scrubs an 80k response diagnostic without an email marker in under 100ms', (
 	expect(performance.now() - start).toBeLessThan(100);
 	expect(result.message).toBe('[REDACTED]');
 });
+
+it('returns user identifiers and removes employee clock-in codes from user responses', async () => {
+	reply(
+		Response.json({
+			data: { id: 55, employee_id: 'synthetic-employee', punch_id: '1234' },
+		}),
+	);
+	await expect(
+		api().users.get({ company_id: 1, identifier: '55' }),
+	).resolves.toEqual({
+		data: { id: 55, employee_id: 'synthetic-employee' },
+	});
+});

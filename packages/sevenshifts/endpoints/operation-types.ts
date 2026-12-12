@@ -4209,8 +4209,6 @@ type SevenshiftsDocumentedOutputs = {
 				employee_id?: string | null;
 				/** Maximum weekly hours user is set to work */
 				max_weekly_hours?: string | null;
-				/** Value used during clock in/out in 7shifts applications */
-				punch_id?: string | null;
 				created?: string | null;
 				modified?: string | null;
 				/** The date that the user has been sent an invitation to join 7shifts, null if not invited. */
@@ -7221,8 +7219,6 @@ type SevenshiftsDocumentedOutputs = {
 			employee_id?: string | null;
 			/** Maximum weekly hours user is set to work */
 			max_weekly_hours?: string | null;
-			/** Value used during clock in/out in 7shifts applications */
-			punch_id?: string | null;
 			created?: string | null;
 			modified?: string | null;
 			/** The date that the user has been sent an invitation to join 7shifts, null if not invited. */
@@ -7311,8 +7307,6 @@ type SevenshiftsDocumentedOutputs = {
 			employee_id?: string | null;
 			/** Maximum weekly hours user is set to work */
 			max_weekly_hours?: string | null;
-			/** Value used during clock in/out in 7shifts applications */
-			punch_id?: string | null;
 			created?: string | null;
 			modified?: string | null;
 			/** The date that the user has been sent an invitation to join 7shifts, null if not invited. */
@@ -7405,8 +7399,6 @@ type SevenshiftsDocumentedOutputs = {
 			employee_id?: string | null;
 			/** Maximum weekly hours user is set to work */
 			max_weekly_hours?: string | null;
-			/** Value used during clock in/out in 7shifts applications */
-			punch_id?: string | null;
 			created?: string | null;
 			modified?: string | null;
 			/** The date that the user has been sent an invitation to join 7shifts, null if not invited. */
@@ -7495,8 +7487,6 @@ type SevenshiftsDocumentedOutputs = {
 			employee_id?: string | null;
 			/** Maximum weekly hours user is set to work */
 			max_weekly_hours?: string | null;
-			/** Value used during clock in/out in 7shifts applications */
-			punch_id?: string | null;
 			created?: string | null;
 			modified?: string | null;
 			/** The date that the user has been sent an invitation to join 7shifts, null if not invited. */
@@ -7686,8 +7676,6 @@ type SevenshiftsDocumentedOutputs = {
 			employee_id?: string | null;
 			/** Maximum weekly hours user is set to work */
 			max_weekly_hours?: string | null;
-			/** Value used during clock in/out in 7shifts applications */
-			punch_id?: string | null;
 			created?: string | null;
 			modified?: string | null;
 			/** The date that the user has been sent an invitation to join 7shifts, null if not invited. */
