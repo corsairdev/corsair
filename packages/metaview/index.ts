@@ -12,6 +12,7 @@ import type {
 } from 'corsair/core';
 import { AuthMissingError } from 'corsair/core';
 import { definitions, metaviewEndpoints } from './endpoints';
+import { errorHandlers } from './error-handlers';
 import { MetaviewSchema } from './schema';
 
 export type MetaviewPluginOptions = {
@@ -95,7 +96,7 @@ export function metaview<const T extends MetaviewPluginOptions>(
 		schema: MetaviewSchema,
 		options,
 		hooks: options.hooks,
-		errorHandlers: options.errorHandlers,
+		errorHandlers: options.errorHandlers ?? errorHandlers,
 		authConfig: metaviewAuthConfig,
 		endpoints: metaviewEndpoints,
 		endpointMeta,

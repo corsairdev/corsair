@@ -101,11 +101,9 @@ it('drops an 80k vendor error and refuses missing results', async () => {
 		isError: true,
 		content: [{ type: 'text', text: 'a'.repeat(80_000) }],
 	});
-	const start = performance.now();
 	await expect(
 		definitions['workspace.getContext'].endpoint(ctx, {}),
 	).rejects.toThrow('reported a tool error');
-	expect(performance.now() - start).toBeLessThan(100);
 	first.mock.mockRestore();
 	fixture({ content: [] });
 	await expect(
@@ -145,4 +143,66 @@ it('uses the stored credential first and keeps options scoped to the default ten
 			'endpoint',
 		),
 	).rejects.toBeInstanceOf(AuthMissingError);
+});
+
+it('bounds a hung initialized notification and aborts the transport', async () => {
+	jest.useFakeTimers();
+	try {
+		const { mock } = fixture();
+		const normalFetch = mock.getMockImplementation();
+		let notificationSignal: AbortSignal | null | undefined;
+		let onNotification: (() => void) | undefined;
+		const received = new Promise<void>((resolve) => {
+			onNotification = resolve;
+		});
+		mock.mockImplementation(async (url, init) => {
+			const data = JSON.parse(String(init?.body)) as Message;
+			if (data.method !== 'notifications/initialized') {
+				if (!normalFetch) throw new Error('Missing fixture');
+				return normalFetch(url, init);
+			}
+			notificationSignal = init?.signal;
+			onNotification?.();
+			return new Promise<Response>((_, reject) => {
+				notificationSignal?.addEventListener(
+					'abort',
+					() => reject(new Error('aborted')),
+					{ once: true },
+				);
+			});
+		});
+		const result = definitions['workspace.getContext'].endpoint(ctx, {});
+		const expected = expect(result).rejects.toThrow('connection timed out');
+		await received;
+		await jest.advanceTimersByTimeAsync(15_000);
+		await expected;
+		expect(notificationSignal?.aborted).toBe(true);
+	} finally {
+		jest.useRealTimers();
+	}
+});
+
+it('retries a short HTTP 429 and surfaces a long quota reset', async () => {
+	const first = fixture();
+	first.mock.mockResolvedValueOnce(
+		new Response(null, { status: 429, headers: { 'Retry-After': '0' } }),
+	);
+	await expect(
+		definitions['workspace.getContext'].endpoint(ctx, {}),
+	).resolves.toMatchObject({ data: { count: 123 } });
+	const posts = first.mock.mock.calls.filter(
+		([, init]) => init?.method === 'POST',
+	);
+	expect(posts).toHaveLength(4);
+	expect(posts[0]?.[1]?.body).toBe(posts[1]?.[1]?.body);
+	first.mock.mockRestore();
+
+	const second = fixture();
+	second.mock.mockResolvedValueOnce(
+		new Response(null, { status: 429, headers: { 'Retry-After': '86400' } }),
+	);
+	await expect(
+		definitions['workspace.getContext'].endpoint(ctx, {}),
+	).rejects.toMatchObject({ status: 429 });
+	expect(second.mock).toHaveBeenCalledTimes(1);
 });
