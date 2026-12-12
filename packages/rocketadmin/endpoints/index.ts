@@ -52,7 +52,7 @@ function issueSummary(error: z.ZodError) {
 			// Unknown input keys and keys in caller-defined JSON are arbitrary text.
 			const path = issue.path.filter(
 				(part) =>
-					typeof part === 'number' || /^[a-z_]{1,32}$/.test(String(part)),
+					typeof part === 'number' || /^[A-Za-z_]{1,32}$/.test(String(part)),
 			);
 			return `${path.join('.') || 'input'}: ${issue.code === 'unrecognized_keys' ? 'contains unknown fields' : issue.message}`;
 		})
