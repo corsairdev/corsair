@@ -89,6 +89,7 @@ export function createBrilliantdirectoriesOperation<
 		const inputData = parsedInput.data;
 		for (const field of [
 			'property',
+			'property[]',
 			'order_column',
 			'group_by',
 			'__clear_fields',
@@ -148,16 +149,45 @@ export function createBrilliantdirectoriesOperation<
 					break;
 			}
 		}
+		if (id === 'users.sendTemplate' && request.body) {
+			const { variables, ...formFields } = request.body;
+			request.body = formFields;
+			if (variables && typeof variables === 'object') {
+				for (const [name, value] of Object.entries(variables)) {
+					if (
+						!/^\w+$/.test(name) ||
+						Object.hasOwn(request.body, name) ||
+						[
+							'user_id',
+							'email_template_id',
+							'template_name',
+							'__proto__',
+							'prototype',
+							'constructor',
+						].includes(name)
+					) {
+						throw new Error(
+							'Invalid Brilliant Directories template variable name',
+						);
+					}
+					request.body[name] = value;
+				}
+			}
+		}
 		const result = await makeBrilliantdirectoriesRequest(ctx.key, id, request);
 		const ack = {
 			ok: true as const,
 			status: result.status,
 		};
+		const acceptedWrite =
+			brilliantdirectoriesEndpointMeta[id].riskLevel !== 'read';
+		if (!acceptedWrite && result.output == null)
+			throw new Error(
+				`Brilliant Directories ${id} returned no documented JSON response`,
+			);
 		const candidate = result.output ?? ack;
 		const parsedOutput =
 			getBrilliantdirectoriesOutputSchema(id).safeParse(candidate);
-		const acceptedWrite =
-			brilliantdirectoriesEndpointMeta[id].riskLevel !== 'read';
 		if (!parsedOutput.success && !acceptedWrite) {
 			throw new Error(
 				`Brilliantdirectories ${id} response did not match its documented schema: ${describeIssues(id, parsedOutput.error.issues, 'output', 3)}`,

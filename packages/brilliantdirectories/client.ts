@@ -2,9 +2,15 @@ import { isIP } from 'node:net';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { AuthMissingError } from 'corsair/core';
 import { ApiError } from 'corsair/http';
+import { Agent } from 'undici';
 import { objectOf, safeOutput, vendorError } from './privacy';
+import { lookupPublicAddresses } from './public-address';
 
 const RETRY_BUDGET_MS = 60_000;
+const agent = new Agent({ connect: { lookup: lookupPublicAddresses } });
+// Node's fetch accepts this Agent's dispatch protocol. Its bundled declaration
+// uses a newer Undici version with an incompatible compose overload.
+const dispatcher = agent as unknown as NonNullable<RequestInit['dispatcher']>;
 
 export async function tryGetStoredKey(
 	getter: () => Promise<string | null | undefined> | undefined,
@@ -122,20 +128,32 @@ async function send(
 		body = new URLSearchParams();
 		for (const [field, value] of Object.entries(request.body))
 			queryField(body, field, value);
+		if (id === 'memberships.update' && request.body.lead_price === null) {
+			const existing = body.get('__clear_fields');
+			body.set(
+				'__clear_fields',
+				existing ? `${existing},lead_price` : 'lead_price',
+			);
+			body.set('lead_price', '');
+		}
 		headers.set('content-type', 'application/x-www-form-urlencoded');
 	}
 	let waited = 0;
 	for (let attempt = 0; ; attempt++) {
-		const response = await fetch(url, {
+		const fetchOptions = {
 			method: request.method,
 			headers,
 			body,
-			redirect: 'manual',
+			redirect: 'manual' as const,
 			signal: AbortSignal.timeout(60_000),
-		}).catch(() => {
+			dispatcher,
+		};
+		const response = await fetch(url, fetchOptions).catch(() => {
 			throw new Error('Brilliant Directories could not be reached');
 		});
-		const text = await response.text().catch(() => undefined);
+		const text = await response.text().catch(() => {
+			throw new Error('Brilliant Directories response body could not be read');
+		});
 		let result: unknown;
 		if (text?.trim()) {
 			try {

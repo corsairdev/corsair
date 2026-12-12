@@ -325,3 +325,105 @@ it('does not attach an API key to a non-public site origin', async () => {
 		'public HTTPS origin',
 	);
 });
+
+it('supports form-specific album fields and legacy filter comparisons', async () => {
+	const transport = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(response([]))
+		.mockResolvedValueOnce(response({ status: 'success', total: 0 }));
+	await client.brilliantdirectories.api.albums.listFields({
+		form_name: 'my-listings-form',
+	});
+	await client.brilliantdirectories.api.users.count({
+		property: 'user_id',
+		property_operator: 'gt',
+		property_value: '12',
+	});
+	expect(
+		new URL(String(transport.mock.calls[0]?.[0])).searchParams.get('form_name'),
+	).toBe('my-listings-form');
+	expect(
+		new URL(String(transport.mock.calls[1]?.[0])).searchParams.get(
+			'property_operator',
+		),
+	).toBe('gt');
+});
+
+it('sends a price-only change and uses the provider clear-field protocol for a null lead price', async () => {
+	const transport = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(response({ status: 'success', message: {} }))
+		.mockResolvedValueOnce(response({ status: 'success', message: {} }));
+	await client.brilliantdirectories.api.memberships.update({
+		subscription_id: 4,
+		monthly_amount: 14.99,
+	});
+	await client.brilliantdirectories.api.memberships.update({
+		subscription_id: 4,
+		lead_price: null,
+	});
+	expect(String(transport.mock.calls[0]?.[1]?.body)).toBe(
+		'monthly_amount=14.99&subscription_id=4',
+	);
+	const clear = new URLSearchParams(String(transport.mock.calls[1]?.[1]?.body));
+	expect(clear.get('__clear_fields')).toBe('lead_price');
+	expect(clear.get('lead_price')).toBe('');
+});
+
+it('accepts an email template ID and flattens substitution fields without overriding the recipient', async () => {
+	const transport = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(response({ status: 'success', message: 'Sent' }));
+	const args = {
+		user_id: '101',
+		email_template_id: '42',
+		variables: { reference: 'CA-42' },
+	};
+	await client.brilliantdirectories.api.users.sendTemplate(args);
+	expect(
+		Object.fromEntries(
+			new URLSearchParams(String(transport.mock.calls[0]?.[1]?.body)),
+		),
+	).toEqual({
+		user_id: '101',
+		email_template_id: '42',
+		reference: 'CA-42',
+	});
+	await expect(
+		client.brilliantdirectories.api.users.sendTemplate({
+			...args,
+			variables: { user_id: 'other' },
+		}),
+	).rejects.toThrow(/variable name/);
+	expect(transport).toHaveBeenCalledTimes(1);
+});
+
+it('omits review credentials and redacts a numeric API key echo', async () => {
+	const directory = createCorsair({
+		plugins: [
+			brilliantdirectories({
+				key: '792101',
+				siteUrl: 'https://directory.example.com',
+			}),
+		],
+	});
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		response({
+			status: 'success',
+			message: [
+				{
+					review_id: 100,
+					review_token: 'mock-review-token',
+					cookie: 'mock-cookie',
+					echo: 792101,
+				},
+			],
+		}),
+	);
+	await expect(
+		directory.brilliantdirectories.api.reviews.list({}),
+	).resolves.toEqual({
+		status: 'success',
+		message: [{ review_id: 100, echo: '[REDACTED]' }],
+	});
+});

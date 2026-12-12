@@ -134,12 +134,8 @@ export type BrilliantdirectoriesOperationInputs = {
 		property_value?: string | Array<string>;
 		/** Comparison operator or operators. */
 		property_logic?: string | Array<string>;
-		property_operator?:
-			| 'AND'
-			| 'OR'
-			| 'and'
-			| 'or'
-			| Array<'AND' | 'OR' | 'and' | 'or'>;
+		property_connector?: 'AND' | 'OR' | 'and' | 'or';
+		since_days?: number;
 	};
 	'albums.create': {
 		/** ID of the member who owns this album required on create */
@@ -275,22 +271,20 @@ export type BrilliantdirectoriesOperationInputs = {
 		property_value?: string | Array<string>;
 		/** Comparison operator or operators. */
 		property_logic?: string | Array<string>;
-		property_operator?:
-			| 'AND'
-			| 'OR'
-			| 'and'
-			| 'or'
-			| Array<'AND' | 'OR' | 'and' | 'or'>;
+		property_connector?: 'AND' | 'OR' | 'and' | 'or';
+		since_days?: number;
 		/** Comma-separated sort columns. */
 		order_column?: string;
 		/** Sort direction or comma-separated directions. */
-		order_type?: string;
+		order_direction?: string;
 		/** Random sort seed. */
-		seed?: number;
+		rnd_seed?: number;
 		/** Column or comma-separated columns to aggregate. */
 		group_by?: string;
 	};
-	'albums.listFields': Record<string, never>;
+	'albums.listFields': {
+		form_name?: string;
+	};
 	'albums.search': {
 		q?: string;
 		/** Post type (data category) ID required on create */
@@ -423,12 +417,8 @@ export type BrilliantdirectoriesOperationInputs = {
 		property_value?: string | Array<string>;
 		/** Comparison operator or operators. */
 		property_logic?: string | Array<string>;
-		property_operator?:
-			| 'AND'
-			| 'OR'
-			| 'and'
-			| 'or'
-			| Array<'AND' | 'OR' | 'and' | 'or'>;
+		property_connector?: 'AND' | 'OR' | 'and' | 'or';
+		since_days?: number;
 	};
 	'contacts.create': {
 		/** Contact's first name */
@@ -520,18 +510,14 @@ export type BrilliantdirectoriesOperationInputs = {
 		property_value?: string | Array<string>;
 		/** Comparison operator or operators. */
 		property_logic?: string | Array<string>;
-		property_operator?:
-			| 'AND'
-			| 'OR'
-			| 'and'
-			| 'or'
-			| Array<'AND' | 'OR' | 'and' | 'or'>;
+		property_connector?: 'AND' | 'OR' | 'and' | 'or';
+		since_days?: number;
 		/** Comma-separated sort columns. */
 		order_column?: string;
 		/** Sort direction or comma-separated directions. */
-		order_type?: string;
+		order_direction?: string;
 		/** Random sort seed. */
-		seed?: number;
+		rnd_seed?: number;
 		/** Column or comma-separated columns to aggregate. */
 		group_by?: string;
 	};
@@ -619,12 +605,8 @@ export type BrilliantdirectoriesOperationInputs = {
 		property_value?: string | Array<string>;
 		/** Comparison operator or operators. */
 		property_logic?: string | Array<string>;
-		property_operator?:
-			| 'AND'
-			| 'OR'
-			| 'and'
-			| 'or'
-			| Array<'AND' | 'OR' | 'and' | 'or'>;
+		property_connector?: 'AND' | 'OR' | 'and' | 'or';
+		since_days?: number;
 	};
 	'formInquiries.create': {
 		/** Email address of the person who submitted the form */
@@ -684,18 +666,14 @@ export type BrilliantdirectoriesOperationInputs = {
 		property_value?: string | Array<string>;
 		/** Comparison operator or operators. */
 		property_logic?: string | Array<string>;
-		property_operator?:
-			| 'AND'
-			| 'OR'
-			| 'and'
-			| 'or'
-			| Array<'AND' | 'OR' | 'and' | 'or'>;
+		property_connector?: 'AND' | 'OR' | 'and' | 'or';
+		since_days?: number;
 		/** Comma-separated sort columns. */
 		order_column?: string;
 		/** Sort direction or comma-separated directions. */
-		order_type?: string;
+		order_direction?: string;
 		/** Random sort seed. */
-		seed?: number;
+		rnd_seed?: number;
 		/** Column or comma-separated columns to aggregate. */
 		group_by?: string;
 	};
@@ -751,12 +729,8 @@ export type BrilliantdirectoriesOperationInputs = {
 		property_value?: string | Array<string>;
 		/** Comparison operator or operators. */
 		property_logic?: string | Array<string>;
-		property_operator?:
-			| 'AND'
-			| 'OR'
-			| 'and'
-			| 'or'
-			| Array<'AND' | 'OR' | 'and' | 'or'>;
+		property_connector?: 'AND' | 'OR' | 'and' | 'or';
+		since_days?: number;
 	};
 	'forms.create': {
 		/** Internal machine name for the form (used to reference it in widgets and code) */
@@ -836,18 +810,14 @@ export type BrilliantdirectoriesOperationInputs = {
 		property_value?: string | Array<string>;
 		/** Comparison operator or operators. */
 		property_logic?: string | Array<string>;
-		property_operator?:
-			| 'AND'
-			| 'OR'
-			| 'and'
-			| 'or'
-			| Array<'AND' | 'OR' | 'and' | 'or'>;
+		property_connector?: 'AND' | 'OR' | 'and' | 'or';
+		since_days?: number;
 		/** Comma-separated sort columns. */
 		order_column?: string;
 		/** Sort direction or comma-separated directions. */
-		order_type?: string;
+		order_direction?: string;
 		/** Random sort seed. */
-		seed?: number;
+		rnd_seed?: number;
 		/** Column or comma-separated columns to aggregate. */
 		group_by?: string;
 	};
@@ -923,12 +893,8 @@ export type BrilliantdirectoriesOperationInputs = {
 		property_value?: string | Array<string>;
 		/** Comparison operator or operators. */
 		property_logic?: string | Array<string>;
-		property_operator?:
-			| 'AND'
-			| 'OR'
-			| 'and'
-			| 'or'
-			| Array<'AND' | 'OR' | 'and' | 'or'>;
+		property_connector?: 'AND' | 'OR' | 'and' | 'or';
+		since_days?: number;
 	};
 	'leads.create': {
 		/** Contact name of the lead submitter */
@@ -1034,18 +1000,14 @@ export type BrilliantdirectoriesOperationInputs = {
 		property_value?: string | Array<string>;
 		/** Comparison operator or operators. */
 		property_logic?: string | Array<string>;
-		property_operator?:
-			| 'AND'
-			| 'OR'
-			| 'and'
-			| 'or'
-			| Array<'AND' | 'OR' | 'and' | 'or'>;
+		property_connector?: 'AND' | 'OR' | 'and' | 'or';
+		since_days?: number;
 		/** Comma-separated sort columns. */
 		order_column?: string;
 		/** Sort direction or comma-separated directions. */
-		order_type?: string;
+		order_direction?: string;
 		/** Random sort seed. */
-		seed?: number;
+		rnd_seed?: number;
 		/** Column or comma-separated columns to aggregate. */
 		group_by?: string;
 	};
@@ -1149,12 +1111,8 @@ export type BrilliantdirectoriesOperationInputs = {
 		property_value?: string | Array<string>;
 		/** Comparison operator or operators. */
 		property_logic?: string | Array<string>;
-		property_operator?:
-			| 'AND'
-			| 'OR'
-			| 'and'
-			| 'or'
-			| Array<'AND' | 'OR' | 'and' | 'or'>;
+		property_connector?: 'AND' | 'OR' | 'and' | 'or';
+		since_days?: number;
 	};
 	'memberships.create': {
 		/** Display name for this membership plan required on create */
@@ -1452,18 +1410,14 @@ export type BrilliantdirectoriesOperationInputs = {
 		property_value?: string | Array<string>;
 		/** Comparison operator or operators. */
 		property_logic?: string | Array<string>;
-		property_operator?:
-			| 'AND'
-			| 'OR'
-			| 'and'
-			| 'or'
-			| Array<'AND' | 'OR' | 'and' | 'or'>;
+		property_connector?: 'AND' | 'OR' | 'and' | 'or';
+		since_days?: number;
 		/** Comma-separated sort columns. */
 		order_column?: string;
 		/** Sort direction or comma-separated directions. */
-		order_type?: string;
+		order_direction?: string;
 		/** Random sort seed. */
-		seed?: number;
+		rnd_seed?: number;
 		/** Column or comma-separated columns to aggregate. */
 		group_by?: string;
 	};
@@ -1750,7 +1704,7 @@ export type BrilliantdirectoriesOperationInputs = {
 		/** Unique plan ID (primary key, read-only) */
 		subscription_id: number;
 		/** Whether members on this plan may upload a profile photo. This is the flag the platform actually enforces on upload, and it supersedes the legacy profile_photo column. */
-		show_profile_photo: number;
+		show_profile_photo?: number;
 	};
 	'messages.count': {
 		/** Column or columns to filter. Pass an array for multiple clauses. */
@@ -1759,12 +1713,8 @@ export type BrilliantdirectoriesOperationInputs = {
 		property_value?: string | Array<string>;
 		/** Comparison operator or operators. */
 		property_logic?: string | Array<string>;
-		property_operator?:
-			| 'AND'
-			| 'OR'
-			| 'and'
-			| 'or'
-			| Array<'AND' | 'OR' | 'and' | 'or'>;
+		property_connector?: 'AND' | 'OR' | 'and' | 'or';
+		since_days?: number;
 	};
 	'messages.create': {
 		/** ID of the member associated with this message */
@@ -1806,18 +1756,14 @@ export type BrilliantdirectoriesOperationInputs = {
 		property_value?: string | Array<string>;
 		/** Comparison operator or operators. */
 		property_logic?: string | Array<string>;
-		property_operator?:
-			| 'AND'
-			| 'OR'
-			| 'and'
-			| 'or'
-			| Array<'AND' | 'OR' | 'and' | 'or'>;
+		property_connector?: 'AND' | 'OR' | 'and' | 'or';
+		since_days?: number;
 		/** Comma-separated sort columns. */
 		order_column?: string;
 		/** Sort direction or comma-separated directions. */
-		order_type?: string;
+		order_direction?: string;
 		/** Random sort seed. */
-		seed?: number;
+		rnd_seed?: number;
 		/** Column or comma-separated columns to aggregate. */
 		group_by?: string;
 	};
@@ -1855,12 +1801,8 @@ export type BrilliantdirectoriesOperationInputs = {
 		property_value?: string | Array<string>;
 		/** Comparison operator or operators. */
 		property_logic?: string | Array<string>;
-		property_operator?:
-			| 'AND'
-			| 'OR'
-			| 'and'
-			| 'or'
-			| Array<'AND' | 'OR' | 'and' | 'or'>;
+		property_connector?: 'AND' | 'OR' | 'and' | 'or';
+		since_days?: number;
 	};
 	'photos.create': {
 		/** ID of the member who owns this photo required on create */
@@ -1948,18 +1890,14 @@ export type BrilliantdirectoriesOperationInputs = {
 		property_value?: string | Array<string>;
 		/** Comparison operator or operators. */
 		property_logic?: string | Array<string>;
-		property_operator?:
-			| 'AND'
-			| 'OR'
-			| 'and'
-			| 'or'
-			| Array<'AND' | 'OR' | 'and' | 'or'>;
+		property_connector?: 'AND' | 'OR' | 'and' | 'or';
+		since_days?: number;
 		/** Comma-separated sort columns. */
 		order_column?: string;
 		/** Sort direction or comma-separated directions. */
-		order_type?: string;
+		order_direction?: string;
 		/** Random sort seed. */
-		seed?: number;
+		rnd_seed?: number;
 		/** Column or comma-separated columns to aggregate. */
 		group_by?: string;
 	};
@@ -2043,12 +1981,8 @@ export type BrilliantdirectoriesOperationInputs = {
 		property_value?: string | Array<string>;
 		/** Comparison operator or operators. */
 		property_logic?: string | Array<string>;
-		property_operator?:
-			| 'AND'
-			| 'OR'
-			| 'and'
-			| 'or'
-			| Array<'AND' | 'OR' | 'and' | 'or'>;
+		property_connector?: 'AND' | 'OR' | 'and' | 'or';
+		since_days?: number;
 	};
 	'postTypes.create': {
 		/** Unique system identifier for this post type */
@@ -2212,18 +2146,14 @@ export type BrilliantdirectoriesOperationInputs = {
 		property_value?: string | Array<string>;
 		/** Comparison operator or operators. */
 		property_logic?: string | Array<string>;
-		property_operator?:
-			| 'AND'
-			| 'OR'
-			| 'and'
-			| 'or'
-			| Array<'AND' | 'OR' | 'and' | 'or'>;
+		property_connector?: 'AND' | 'OR' | 'and' | 'or';
+		since_days?: number;
 		/** Comma-separated sort columns. */
 		order_column?: string;
 		/** Sort direction or comma-separated directions. */
-		order_type?: string;
+		order_direction?: string;
 		/** Random sort seed. */
-		seed?: number;
+		rnd_seed?: number;
 		/** Column or comma-separated columns to aggregate. */
 		group_by?: string;
 	};
@@ -2387,12 +2317,8 @@ export type BrilliantdirectoriesOperationInputs = {
 		property_value?: string | Array<string>;
 		/** Comparison operator or operators. */
 		property_logic?: string | Array<string>;
-		property_operator?:
-			| 'AND'
-			| 'OR'
-			| 'and'
-			| 'or'
-			| Array<'AND' | 'OR' | 'and' | 'or'>;
+		property_connector?: 'AND' | 'OR' | 'and' | 'or';
+		since_days?: number;
 	};
 	'posts.create': {
 		/** ID of the member who owns this post required on create */
@@ -2502,18 +2428,14 @@ export type BrilliantdirectoriesOperationInputs = {
 		property_value?: string | Array<string>;
 		/** Comparison operator or operators. */
 		property_logic?: string | Array<string>;
-		property_operator?:
-			| 'AND'
-			| 'OR'
-			| 'and'
-			| 'or'
-			| Array<'AND' | 'OR' | 'and' | 'or'>;
+		property_connector?: 'AND' | 'OR' | 'and' | 'or';
+		since_days?: number;
 		/** Comma-separated sort columns. */
 		order_column?: string;
 		/** Sort direction or comma-separated directions. */
-		order_type?: string;
+		order_direction?: string;
 		/** Random sort seed. */
-		seed?: number;
+		rnd_seed?: number;
 		/** Column or comma-separated columns to aggregate. */
 		group_by?: string;
 	};
@@ -2635,12 +2557,8 @@ export type BrilliantdirectoriesOperationInputs = {
 		property_value?: string | Array<string>;
 		/** Comparison operator or operators. */
 		property_logic?: string | Array<string>;
-		property_operator?:
-			| 'AND'
-			| 'OR'
-			| 'and'
-			| 'or'
-			| Array<'AND' | 'OR' | 'and' | 'or'>;
+		property_connector?: 'AND' | 'OR' | 'and' | 'or';
+		since_days?: number;
 	};
 	'reviews.create': {
 		/** ID of the member being reviewed required on create */
@@ -2693,8 +2611,6 @@ export type BrilliantdirectoriesOperationInputs = {
 		ip?: string;
 		/** Last modified timestamp (auto-updated) */
 		revision_timestamp?: string;
-		/** Cookie token from the reviewer's session */
-		cookie?: string;
 		/** HTTP referrer URL where the review was submitted from */
 		httpr?: string;
 		/** Name of the form used to submit this review (e.g. member_review ) */
@@ -2726,18 +2642,14 @@ export type BrilliantdirectoriesOperationInputs = {
 		property_value?: string | Array<string>;
 		/** Comparison operator or operators. */
 		property_logic?: string | Array<string>;
-		property_operator?:
-			| 'AND'
-			| 'OR'
-			| 'and'
-			| 'or'
-			| Array<'AND' | 'OR' | 'and' | 'or'>;
+		property_connector?: 'AND' | 'OR' | 'and' | 'or';
+		since_days?: number;
 		/** Comma-separated sort columns. */
 		order_column?: string;
 		/** Sort direction or comma-separated directions. */
-		order_type?: string;
+		order_direction?: string;
 		/** Random sort seed. */
-		seed?: number;
+		rnd_seed?: number;
 		/** Column or comma-separated columns to aggregate. */
 		group_by?: string;
 		'property[]'?: string;
@@ -2801,8 +2713,6 @@ export type BrilliantdirectoriesOperationInputs = {
 		ip?: string;
 		/** Last modified timestamp (auto-updated) */
 		revision_timestamp?: string;
-		/** Cookie token from the reviewer's session */
-		cookie?: string;
 		/** HTTP referrer URL where the review was submitted from */
 		httpr?: string;
 		/** Name of the form used to submit this review (e.g. member_review ) */
@@ -2828,12 +2738,8 @@ export type BrilliantdirectoriesOperationInputs = {
 		property_value?: string | Array<string>;
 		/** Comparison operator or operators. */
 		property_logic?: string | Array<string>;
-		property_operator?:
-			| 'AND'
-			| 'OR'
-			| 'and'
-			| 'or'
-			| Array<'AND' | 'OR' | 'and' | 'or'>;
+		property_connector?: 'AND' | 'OR' | 'and' | 'or';
+		since_days?: number;
 	};
 	'unsubscribes.create': {
 		/** Email address that has unsubscribed required on create */
@@ -2867,18 +2773,14 @@ export type BrilliantdirectoriesOperationInputs = {
 		property_value?: string | Array<string>;
 		/** Comparison operator or operators. */
 		property_logic?: string | Array<string>;
-		property_operator?:
-			| 'AND'
-			| 'OR'
-			| 'and'
-			| 'or'
-			| Array<'AND' | 'OR' | 'and' | 'or'>;
+		property_connector?: 'AND' | 'OR' | 'and' | 'or';
+		since_days?: number;
 		/** Comma-separated sort columns. */
 		order_column?: string;
 		/** Sort direction or comma-separated directions. */
-		order_type?: string;
+		order_direction?: string;
 		/** Random sort seed. */
-		seed?: number;
+		rnd_seed?: number;
 		/** Column or comma-separated columns to aggregate. */
 		group_by?: string;
 	};
@@ -2908,12 +2810,8 @@ export type BrilliantdirectoriesOperationInputs = {
 		property_value?: string | Array<string>;
 		/** Comparison operator or operators. */
 		property_logic?: string | Array<string>;
-		property_operator?:
-			| 'AND'
-			| 'OR'
-			| 'and'
-			| 'or'
-			| Array<'AND' | 'OR' | 'and' | 'or'>;
+		property_connector?: 'AND' | 'OR' | 'and' | 'or';
+		since_days?: number;
 	};
 	'userClicks.create': {
 		/** ID of the member profile that was clicked */
@@ -2953,18 +2851,14 @@ export type BrilliantdirectoriesOperationInputs = {
 		property_value?: string | Array<string>;
 		/** Comparison operator or operators. */
 		property_logic?: string | Array<string>;
-		property_operator?:
-			| 'AND'
-			| 'OR'
-			| 'and'
-			| 'or'
-			| Array<'AND' | 'OR' | 'and' | 'or'>;
+		property_connector?: 'AND' | 'OR' | 'and' | 'or';
+		since_days?: number;
 		/** Comma-separated sort columns. */
 		order_column?: string;
 		/** Sort direction or comma-separated directions. */
-		order_type?: string;
+		order_direction?: string;
 		/** Random sort seed. */
-		seed?: number;
+		rnd_seed?: number;
 		/** Column or comma-separated columns to aggregate. */
 		group_by?: string;
 	};
@@ -3000,12 +2894,164 @@ export type BrilliantdirectoriesOperationInputs = {
 		property_value?: string | Array<string>;
 		/** Comparison operator or operators. */
 		property_logic?: string | Array<string>;
+		property_connector?: 'AND' | 'OR' | 'and' | 'or';
+		since_days?: number;
+		/** AND or OR between clauses, or the comparison operator when property_logic is omitted. */
 		property_operator?:
 			| 'AND'
 			| 'OR'
 			| 'and'
 			| 'or'
-			| Array<'AND' | 'OR' | 'and' | 'or'>;
+			| '='
+			| 'eq'
+			| 'equals'
+			| '!='
+			| '<>'
+			| 'ne'
+			| 'neq'
+			| 'not_equals'
+			| '>'
+			| 'gt'
+			| '>='
+			| 'gte'
+			| '<'
+			| 'lt'
+			| '<='
+			| 'lte'
+			| 'like'
+			| 'not like'
+			| 'not_like'
+			| 'in'
+			| 'not in'
+			| 'not_in'
+			| 'is null'
+			| 'is_null'
+			| 'is not null'
+			| 'is_not_null'
+			| 'is set'
+			| 'is_set'
+			| 'is not set'
+			| 'is_not_set'
+			| 'between'
+			| 'starts with'
+			| 'starts_with'
+			| 'not starts with'
+			| 'not_starts_with'
+			| 'ends with'
+			| 'ends_with'
+			| 'not ends with'
+			| 'not_ends_with'
+			| 'contains'
+			| 'not contains'
+			| 'not_contains'
+			| 'since days'
+			| 'since_days'
+			| 'until days'
+			| 'until_days'
+			| 'since date'
+			| 'since_date'
+			| 'until date'
+			| 'until_date'
+			| 'between dates'
+			| 'between_dates'
+			| 'year eq'
+			| 'year_eq'
+			| 'not year eq'
+			| 'not_year_eq'
+			| 'month eq'
+			| 'month_eq'
+			| 'not month eq'
+			| 'not_month_eq'
+			| 'day eq'
+			| 'day_eq'
+			| 'not day eq'
+			| 'not_day_eq'
+			| 'length eq'
+			| 'length_eq'
+			| 'length lt'
+			| 'length_lt'
+			| 'length gt'
+			| 'length_gt'
+			| 'length between'
+			| 'length_between'
+			| Array<
+					| 'AND'
+					| 'OR'
+					| 'and'
+					| 'or'
+					| '='
+					| 'eq'
+					| 'equals'
+					| '!='
+					| '<>'
+					| 'ne'
+					| 'neq'
+					| 'not_equals'
+					| '>'
+					| 'gt'
+					| '>='
+					| 'gte'
+					| '<'
+					| 'lt'
+					| '<='
+					| 'lte'
+					| 'like'
+					| 'not like'
+					| 'not_like'
+					| 'in'
+					| 'not in'
+					| 'not_in'
+					| 'is null'
+					| 'is_null'
+					| 'is not null'
+					| 'is_not_null'
+					| 'is set'
+					| 'is_set'
+					| 'is not set'
+					| 'is_not_set'
+					| 'between'
+					| 'starts with'
+					| 'starts_with'
+					| 'not starts with'
+					| 'not_starts_with'
+					| 'ends with'
+					| 'ends_with'
+					| 'not ends with'
+					| 'not_ends_with'
+					| 'contains'
+					| 'not contains'
+					| 'not_contains'
+					| 'since days'
+					| 'since_days'
+					| 'until days'
+					| 'until_days'
+					| 'since date'
+					| 'since_date'
+					| 'until date'
+					| 'until_date'
+					| 'between dates'
+					| 'between_dates'
+					| 'year eq'
+					| 'year_eq'
+					| 'not year eq'
+					| 'not_year_eq'
+					| 'month eq'
+					| 'month_eq'
+					| 'not month eq'
+					| 'not_month_eq'
+					| 'day eq'
+					| 'day_eq'
+					| 'not day eq'
+					| 'not_day_eq'
+					| 'length eq'
+					| 'length_eq'
+					| 'length lt'
+					| 'length_lt'
+					| 'length gt'
+					| 'length_gt'
+					| 'length between'
+					| 'length_between'
+			  >;
 	};
 	'users.create': {
 		/** User's first name */
@@ -3171,18 +3217,14 @@ export type BrilliantdirectoriesOperationInputs = {
 		property_value?: string | Array<string>;
 		/** Comparison operator or operators. */
 		property_logic?: string | Array<string>;
-		property_operator?:
-			| 'AND'
-			| 'OR'
-			| 'and'
-			| 'or'
-			| Array<'AND' | 'OR' | 'and' | 'or'>;
+		property_connector?: 'AND' | 'OR' | 'and' | 'or';
+		since_days?: number;
 		/** Comma-separated sort columns. */
 		order_column?: string;
 		/** Sort direction or comma-separated directions. */
-		order_type?: string;
+		order_direction?: string;
 		/** Random sort seed. */
-		seed?: number;
+		rnd_seed?: number;
 		/** Column or comma-separated columns to aggregate. */
 		group_by?: string;
 		include_labels?: 0 | 1;
@@ -3231,9 +3273,11 @@ export type BrilliantdirectoriesOperationInputs = {
 	'users.sendTemplate': {
 		user_id: string;
 		/** The email_name of the template to send, and the preferred way to choose one. The name resolves to the site's own template of that name when the site has one, and otherwise to the platform default template of that name — the same local-then-default rule used for widget, form, and menu names. */
-		template_name: string;
+		template_name?: string;
 		/** An alternative to template_name . A numeric value is read as the email_id of a template belonging to the site. A non-numeric value is read as a template name and resolves exactly as template_name does. One of the two parameters is required. */
 		email_template_id?: string;
+		/** Template variables sent as individual form fields. */
+		variables?: Record<string, string>;
 	};
 	'users.update': {
 		/** User's first name */

@@ -19,7 +19,7 @@ const PHONE =
 const VENDOR =
 	/(?<![\w.@-])(?:support@brilliantdirectories\.com|(?:www\.|support\.)?brilliantdirectories\.com)(?![\w-]|\.[\w-])/gi;
 const SECRET_FIELD =
-	/^(?:(?:user[-_]?)?password|passcode|secret|token|api[-_]?key|access[-_]?token|refresh[-_]?token|client[-_]?secret|authorization|x[-_]api[-_]key|webhook[-_]?url|download[-_]?url|signature|hashed[-_]?password|login[-_]?link|magic[-_]?link|auth[-_]?token|user[-_]?login[-_]?key|session[-_]?(?:id|token)|google[-_]?maps[-_]?server[-_]?side[-_]?api[-_]?key|secret[-_]?key)$/i;
+	/^(?:(?:user[-_]?)?password|passcode|secret|token|api[-_]?key|access[-_]?token|refresh[-_]?token|client[-_]?secret|authorization|x[-_]api[-_]key|webhook[-_]?url|download[-_]?url|signature|hashed[-_]?password|login[-_]?link|magic[-_]?link|auth[-_]?token|user[-_]?login[-_]?key|session[-_]?(?:id|token)|google[-_]?maps[-_]?server[-_]?side[-_]?api[-_]?key|secret[-_]?key|cookie|review[-_]?token)$/i;
 const SECRET_LINK =
 	/https?:\/\/[^\s"'<>]*(?:hooks\.slack\.com\/services\/|[?&](?:x-goog-signature|x-amz-signature|token|access_key|signature)=)[^\s"'<>]*/gi;
 
@@ -62,6 +62,10 @@ function sentValues(id: string, request: BrilliantdirectoriesRequest) {
 		depth: number,
 	) {
 		if (depth > 24) return;
+		if (typeof value === 'number' && credential) {
+			secrets.add(String(value));
+			return;
+		}
 		const variants = schemaVariants(schema);
 		if (typeof value === 'string') {
 			if (!value) return;
@@ -87,6 +91,13 @@ function sentValues(id: string, request: BrilliantdirectoriesRequest) {
 			return;
 		}
 		for (const [key, child] of Object.entries(objectOf(value) ?? {})) {
+			if (
+				typeof child === 'number' &&
+				/^(?:lat|lon|latitude|longitude)$/.test(key)
+			) {
+				values.add(String(child));
+				continue;
+			}
 			const matching = variants.flatMap((item) => {
 				const field = objectOf(item.properties)?.[key];
 				return field ? [field] : [];
@@ -179,6 +190,7 @@ export function vendorError(
 	const scrub = diagnosticScrubber(key, id, request);
 	const text = (value: unknown) =>
 		typeof value === 'string' &&
+		value.length <= 16_384 &&
 		value.trim() &&
 		!value.trimStart().startsWith('<')
 			? scrub(value).slice(0, 1000)
@@ -231,6 +243,8 @@ export function vendorError(
 /** Remove secret fields and signed links before normal parsing or write fallback. */
 export function safeOutput(value: unknown, key: string, depth = 0): unknown {
 	if (depth > 64) return REDACTED;
+	if (typeof value === 'number' && key && String(value).includes(key))
+		return REDACTED;
 	if (typeof value === 'string') {
 		let result = value.replace(SECRET_LINK, REDACTED);
 		if (key && result.includes(key)) result = result.replaceAll(key, REDACTED);
