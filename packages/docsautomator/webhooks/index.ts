@@ -7,6 +7,22 @@ import type { DocsAutomatorContext } from '../index';
 export const WORKSPACE_HEADER = 'x-corsair-docsautomator-workspace';
 export const SECRET_HEADER = 'x-corsair-docsautomator-secret';
 
+const identifier = z
+	.string()
+	.regex(/^[A-Za-z0-9_.:-]{1,128}$/)
+	.optional()
+	.catch(undefined);
+const correlation = z
+	.object({
+		recId: identifier,
+		pageId: identifier,
+		taskId: identifier,
+		recordId: identifier,
+		rowNumber: z.number().int().positive().optional().catch(undefined),
+	})
+	.optional()
+	.catch(undefined);
+
 const payload = z.object({
 	event: z.enum([
 		'document.created',
@@ -29,6 +45,8 @@ const payload = z.object({
 	status: z.string().optional(),
 	sessionId: z.string().optional(),
 	logId: z.string().optional(),
+	webhookParams: correlation,
+	additionalParams: correlation,
 });
 
 function header(headers: RawWebhookRequest['headers'], name: string) {
@@ -107,6 +125,7 @@ export const docsautomatorWebhooks = { events: { notification } };
 export const docsautomatorWebhookSchemas = {
 	'events.notification': {
 		payload,
-		description: 'A document or signing session changed in DocsAutomator.',
+		description:
+			'A document or signing session changed in DocsAutomator. Webhook parameters include recognized record and row identifiers for correlation.',
 	},
 };

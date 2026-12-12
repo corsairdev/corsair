@@ -95,6 +95,19 @@ function endpointFor(id: string): AnyEndpoint {
 	return node as AnyEndpoint;
 }
 
+it.each(['automations.get', 'templates.listPlaceholders'])(
+	'requires either automation ID in %s and passes the alias unchanged',
+	async (id) => {
+		await expect(endpointFor(id)(ctx(), {})).rejects.toThrow(/Invalid input/);
+		expect(calls).toHaveLength(0);
+		reply(200, {});
+		await endpointFor(id)(ctx(), { docId: 'automation-example' });
+		expect(new URL(String(calls[0]?.url)).searchParams.get('docId')).toBe(
+			'automation-example',
+		);
+	},
+);
+
 // `unknown` because the schema is raw JSON Schema from the manifest.
 function resolveSchema(schema: unknown): Record<string, unknown> {
 	let current = schema as Record<string, unknown> | undefined;

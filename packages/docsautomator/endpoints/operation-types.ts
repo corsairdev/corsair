@@ -331,12 +331,10 @@ export type DocsAutomatorOperationInputs = {
 		/** The automation ID to duplicate. */
 		automationId: string;
 	};
-	'automations.get': {
-		/** The automation ID. Either `automationId` or `docId` is required. */
-		automationId?: string;
-		/** Alternative to `automationId`. */
-		docId?: string;
-	};
+	/** The automation ID. */
+	'automations.get':
+		| { automationId: string; docId?: string }
+		| { docId: string; automationId?: string };
 	'automations.list': Record<string, never>;
 	'automations.update': {
 		/** The automation ID to update. */
@@ -538,12 +536,10 @@ export type DocsAutomatorOperationInputs = {
 		/** Custom name for the duplicated template. Defaults to the automation title. */
 		newTemplateName?: string;
 	};
-	'templates.listPlaceholders': {
-		/** The automation ID. The automation must have a template configured. Either `automationId` or `docId` is required. */
-		automationId?: string;
-		/** Alternative to `automationId`. */
-		docId?: string;
-	};
+	/** The ID of an automation with a configured template. */
+	'templates.listPlaceholders':
+		| { automationId: string; docId?: string }
+		| { docId: string; automationId?: string };
 };
 
 type DocumentedOutputs = {

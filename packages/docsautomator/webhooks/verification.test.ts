@@ -84,6 +84,41 @@ it('matches a Hub-verified replay after the secret header was stripped', async (
 	});
 });
 
+it('returns the documented trigger identifiers and filters private callback parameters', async () => {
+	const after = jest.fn();
+	const corsair = createCorsair({
+		plugins: [
+			docsautomator({
+				webhookSecret: alpha,
+				webhookHooks: { events: { notification: { after } } },
+			}),
+		],
+	});
+	const body = JSON.stringify({
+		event: 'document.created',
+		webhookParams: {
+			recId: 'recExample',
+			customerEmail: 'example@example.test',
+		},
+		additionalParams: { rowNumber: 8, token: 'private-value' },
+	});
+	const result = await processWebhook(
+		corsair,
+		{ [SECRET_HEADER]: alpha, [WORKSPACE_HEADER]: 'workspace-example' },
+		body,
+	);
+	expect(result).toMatchObject({ response: { success: true } });
+	expect(after).toHaveBeenCalledTimes(1);
+	const payload = after.mock.calls[0]?.[1];
+	expect(payload.data).toMatchObject({
+		webhookParams: { recId: 'recExample' },
+		additionalParams: { rowNumber: 8 },
+	});
+	expect(JSON.stringify(payload)).not.toMatch(
+		/example@example\.test|private-value/,
+	);
+});
+
 it.each(['esign.session_declined', 'esign.email_sent', 'esign.email_failed'])(
 	'dispatches %s',
 	async (event) => {
