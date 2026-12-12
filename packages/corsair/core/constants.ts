@@ -1133,6 +1133,7 @@ export const BaseProviders = [
 	'supabase',
 	'supadata',
 	'supportbee',
+	'surecontact',
 	'surf',
 	'surveymonkey',
 	'swaggerhub',
@@ -2455,6 +2456,7 @@ export const ProviderDisplayNames = {
 	supabase: 'Supabase',
 	supadata: 'Supadata',
 	supportbee: 'Supportbee',
+	surecontact: 'SureContact',
 	surf: 'Surf',
 	surveymonkey: 'SurveyMonkey',
 	swaggerhub: 'SwaggerHub',
@@ -3784,6 +3786,7 @@ export type AllProviders =
 	| 'supabase'
 	| 'supadata'
 	| 'supportbee'
+	| 'surecontact'
 	| 'surf'
 	| 'surveymonkey'
 	| 'swaggerhub'
