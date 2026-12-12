@@ -1,19 +1,24 @@
 import { logEventFromContext } from 'corsair/core';
 import type { BrightDataEndpoints } from '..';
-import { makeBrightDataRequest, requireBrightDataKey } from '../client';
+import {
+	makeBrightDataRequest,
+	requireBrightDataKey,
+	zoneFor,
+} from '../client';
 import { BrightDataEndpointOutputSchemas } from './types';
 
 export const webUnlocker: BrightDataEndpoints['webUnlocker'] = async (
 	ctx,
 	input,
 ) => {
+	const zone = zoneFor(ctx, 'unlocker', input.zone);
 	const response = await makeBrightDataRequest<unknown>(
 		'/request',
 		requireBrightDataKey(ctx.key),
 		{
 			method: 'POST',
 			body: {
-				zone: input.zone,
+				zone,
 				url: input.url,
 				format: input.format ?? 'raw',
 				country: input.country,
@@ -25,7 +30,7 @@ export const webUnlocker: BrightDataEndpoints['webUnlocker'] = async (
 	await logEventFromContext(
 		ctx,
 		'brightdata.web_unlocker',
-		{ zone: input.zone, url: input.url },
+		{ zone, url: input.url },
 		'completed',
 	);
 	return parsed;
