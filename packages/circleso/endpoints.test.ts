@@ -357,3 +357,16 @@ test('masks invitation tokens in private signup links while retaining public par
 			'https://example.com/join?invitation_token=[REDACTED]&source=signup&token=[REDACTED]#join',
 	});
 });
+
+test('masks encoded signup parameter names without rewriting other URL components', async () => {
+	reply(200, {
+		private_signup_link_url:
+			'https://example.com/join?%69nvitation_token=abc&source=hello%20there&invite%5Ftoken=a=b&%74oken=one&%74oken=two#join',
+	});
+	await expect(
+		circlesoEndpointsNested.community.get(ctx(), {}),
+	).resolves.toMatchObject({
+		private_signup_link_url:
+			'https://example.com/join?%69nvitation_token=[REDACTED]&source=hello%20there&invite%5Ftoken=[REDACTED]&%74oken=[REDACTED]&%74oken=[REDACTED]#join',
+	});
+});

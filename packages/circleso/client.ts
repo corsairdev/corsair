@@ -434,6 +434,30 @@ export function withoutRequestData(
 const RESPONSE_SECRET =
 	/^(?:authorization|password|secret|invit(?:e|ation)[-_]?token|api[-_]?key|client[-_]?secret|access[-_]?token|refresh[-_]?token|credentials?|private[-_]?key|signature)$/i;
 
+const SECRET_QUERY_NAME =
+	/^(?:access_token|invit(?:e|ation)[-_]?token|token|signature|sig|x-amz-[\w-]+)$/i;
+
+function maskQuerySecrets(text: string): string {
+	// URLs may be embedded in text. Decode only the ASCII parameter names
+	// for comparison, preserving the original encoding and any fragments.
+	let result = '';
+	let cursor = 0;
+	for (const match of text.matchAll(/[?&]([\w%-]+)=/g)) {
+		if (match.index < cursor || !match[1]) continue;
+		const name = match[1].replace(/%[0-9a-f]{2}/gi, (byte) =>
+			String.fromCharCode(Number.parseInt(byte.slice(1), 16)),
+		);
+		if (!SECRET_QUERY_NAME.test(name)) continue;
+		const start = match.index + match[0].length;
+		let end = start;
+		while (end < text.length && !/[&#\s]/.test(text.charAt(end))) end++;
+		if (end === start) continue;
+		result += text.slice(cursor, start) + REDACTED;
+		cursor = end;
+	}
+	return result + text.slice(cursor);
+}
+
 export function sanitizeCirclesoResponse(
 	value: unknown,
 	key: string,
@@ -445,10 +469,7 @@ export function sanitizeCirclesoResponse(
 			key && (value === key || key.length >= 6)
 				? value.replaceAll(key, REDACTED)
 				: value;
-		return safe.replace(
-			/([?&](?:access_token|invit(?:e|ation)[-_]?token|token|signature|sig|x-amz-[\w-]+)=)[^&#\s]+/gi,
-			'$1[REDACTED]',
-		);
+		return maskQuerySecrets(safe);
 	}
 	if (Array.isArray(value))
 		return value.map((item) => sanitizeCirclesoResponse(item, key, depth + 1));
