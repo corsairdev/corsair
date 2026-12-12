@@ -3,13 +3,25 @@ import { createIntegrationAndAccount, createTestDatabase } from 'corsair/tests';
 import { blockrun } from './index';
 
 const KEY = 'mock-blockrun-account';
-function api(key = KEY) {
-	return createCorsair({
-		plugins: [blockrun({ key, permissions: { mode: 'open' } })],
-	}).blockrun.api;
+const cleanups: Array<() => void> = [];
+async function api(key = KEY) {
+	const { db, cleanup } = createTestDatabase();
+	cleanups.push(cleanup);
+	await createIntegrationAndAccount(db, 'blockrun');
+	const { blockrun: account } = createCorsair({
+		plugins: [blockrun({ permissions: { mode: 'open' } })],
+		database: db,
+		kek: Buffer.alloc(32, 77).toString('base64'),
+	});
+	await account.keys.issue_new_dek();
+	await account.keys.set_api_key(key);
+	return account.api;
 }
 
-afterEach(() => jest.restoreAllMocks());
+afterEach(() => {
+	jest.restoreAllMocks();
+	for (const cleanup of cleanups.splice(0)) cleanup();
+});
 
 it('uses the enterprise host, Bearer authorization, and JSON for a completion', async () => {
 	const wire = jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
@@ -30,7 +42,7 @@ it('uses the enterprise host, Bearer authorization, and JSON for a completion', 
 		messages: [{ role: 'user' as const, content: 'How does rain form?' }],
 		max_tokens: 80,
 	};
-	await expect(api().chat.create(input)).resolves.toMatchObject({
+	await expect((await api()).chat.create(input)).resolves.toMatchObject({
 		id: 'chat_demo',
 		choices: [{ message: { role: 'assistant' } }],
 	});
@@ -50,7 +62,7 @@ it('uses the enterprise host, Bearer authorization, and JSON for a completion', 
 	expect(JSON.parse(String(init?.body))).toEqual(input);
 });
 
-it('sends the default option key when the database account has no stored key', async () => {
+it('prefers the stored account key to the default option', async () => {
 	const db = createTestDatabase();
 	try {
 		await createIntegrationAndAccount(db.db, 'blockrun', 'default');
@@ -62,10 +74,12 @@ it('sends the default option key when the database account has no stored key', a
 		const wire = jest
 			.spyOn(globalThis, 'fetch')
 			.mockResolvedValueOnce(Response.json({ data: [] }));
+		await corsair.blockrun.keys.issue_new_dek();
+		await corsair.blockrun.keys.set_api_key('stored-key');
 		await corsair.blockrun.api.models.list({});
 		expect(
 			new Headers(wire.mock.calls[0]?.[1]?.headers).get('authorization'),
-		).toBe(`Bearer ${KEY}`);
+		).toBe('Bearer stored-key');
 	} finally {
 		db.cleanup();
 	}
@@ -84,7 +98,7 @@ it('uses the opaque job ID for a video status read after a queued response', asy
 				data: [{ url: 'https://example.org/video.mp4' }],
 			}),
 		);
-	const client = api();
+	const client = await api();
 	const accepted = await client.videos.generate({
 		prompt: 'Clouds moving over a harbor',
 		duration_seconds: 5,
@@ -111,7 +125,7 @@ it('queries the ledger with an opaque cursor, then returns CSV as a file', async
 				headers: { 'Content-Type': 'text/csv; charset=utf-8' },
 			}),
 		);
-	const client = api();
+	const client = await api();
 	const page = await client.billing.listUsage({ window: '24h', limit: 25 });
 	await expect(
 		client.billing.listUsage({
@@ -140,13 +154,15 @@ it('rejects an empty credit response and preserves a numeric balance equal to a 
 		.mockResolvedValueOnce(
 			Response.json({ remaining_usd: 42, blocked: false }),
 		);
-	await expect(api('42').billing.getCredits({})).rejects.toThrow(
+	await expect((await api('42')).billing.getCredits({})).rejects.toThrow(
 		'answered without a valid JSON body',
 	);
-	await expect(api('42').billing.getCredits({})).resolves.toMatchObject({
-		remaining_usd: 42,
-		blocked: false,
-	});
+	await expect((await api('42')).billing.getCredits({})).resolves.toMatchObject(
+		{
+			remaining_usd: 42,
+			blocked: false,
+		},
+	);
 });
 
 it('reports a known billing refusal without an echoed private prompt or key', async () => {
@@ -163,7 +179,7 @@ it('reports a known billing refusal without an echoed private prompt or key', as
 		),
 	);
 	await expect(
-		api().chat.create({
+		(await api()).chat.create({
 			model: 'openai/gpt-5.5',
 			messages: [{ role: 'user', content: secretText }],
 		}),
@@ -181,10 +197,12 @@ it('returns the documented voice catalog under data', async () => {
 			Response.json({ data: [{ voice_id: 'voice_fixture', alias: 'sarah' }] }),
 		)
 		.mockResolvedValueOnce(Response.json({ data: [] }));
-	await expect(api().audio.listVoices({})).resolves.toMatchObject({
+	await expect((await api()).audio.listVoices({})).resolves.toMatchObject({
 		data: [{ voice_id: 'voice_fixture', alias: 'sarah' }],
 	});
-	await expect(api().audio.listVoices({})).resolves.toMatchObject({ data: [] });
+	await expect((await api()).audio.listVoices({})).resolves.toMatchObject({
+		data: [],
+	});
 });
 
 it('uses a ten-minute timeout for Flex and keeps the standard timeout', async () => {
@@ -196,11 +214,11 @@ it('uses a ten-minute timeout for Flex and keeps the standard timeout', async ()
 		model: 'openai/gpt-5.5',
 		messages: [{ role: 'user' as const, content: 'Describe rain.' }],
 	};
-	await api().chat.create(request);
+	await (await api()).chat.create(request);
 	expect(timeout).toHaveBeenLastCalledWith(300_000);
-	await api().chat.create({ ...request, service_tier: 'flex' });
+	await (await api()).chat.create({ ...request, service_tier: 'flex' });
 	expect(timeout).toHaveBeenLastCalledWith(600_000);
-	await api().responses.create({
+	await (await api()).responses.create({
 		model: 'openai/gpt-5.5',
 		input: 'Describe rain.',
 		service_tier: 'flex',
@@ -213,7 +231,7 @@ it('rejects multiline credentials before header construction', async () => {
 		.spyOn(globalThis, 'fetch')
 		.mockResolvedValueOnce(Response.json({}));
 	await expect(
-		api('mock-prefix\nmock-suffix').billing.getCredits({}),
+		(await api('mock-prefix\nmock-suffix')).billing.getCredits({}),
 	).rejects.toThrow(
 		'BlockRun API key contains characters invalid in an Authorization header',
 	);
@@ -229,7 +247,9 @@ it('keeps 429 and server retry waits within the same budget', async () => {
 				new Response(null, { status: 429, headers: { 'Retry-After': '60' } }),
 			)
 			.mockResolvedValueOnce(new Response(null, { status: 503 }));
-		const ended = expect(api().billing.getCredits({})).rejects.toMatchObject({
+		const ended = expect(
+			(await api()).billing.getCredits({}),
+		).rejects.toMatchObject({
 			status: 503,
 		});
 		await jest.advanceTimersByTimeAsync(60_000);
@@ -249,7 +269,9 @@ it('honors a server retry delay and refuses waits above the remaining budget', a
 			.spyOn(globalThis, 'fetch')
 			.mockResolvedValueOnce(unavailable('12'))
 			.mockResolvedValueOnce(unavailable('49'));
-		const ended = expect(api().billing.getCredits({})).rejects.toMatchObject({
+		const ended = expect(
+			(await api()).billing.getCredits({}),
+		).rejects.toMatchObject({
 			status: 503,
 			retryAfter: 49_000,
 		});

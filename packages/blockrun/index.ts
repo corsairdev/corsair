@@ -134,7 +134,12 @@ export function blockrun<const T extends BlockRunPluginOptions>(
 			)?.trim();
 			if (storedKey) return storedKey;
 			const optionKey = options.key?.trim();
-			if ((ctx.tenantId ?? 'default') === 'default' && optionKey)
+			if (
+				ctx.tenantId === 'default' &&
+				'hasExplicitAccount' in ctx &&
+				ctx.hasExplicitAccount === false &&
+				optionKey
+			)
 				return optionKey;
 			throw new AuthMissingError('blockrun', 'api_key');
 		},

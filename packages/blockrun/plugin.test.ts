@@ -43,7 +43,10 @@ describe('blockrun plugin', () => {
 	it('uses options when there is no stored connection', async () => {
 		const plugin = blockrun({ key: 'from-options' });
 		await expect(
-			keyBuilderOf(plugin)({ tenantId: 'default', keys: {} }, 'endpoint'),
+			keyBuilderOf(plugin)(
+				{ tenantId: 'default', hasExplicitAccount: false, keys: {} },
+				'endpoint',
+			),
 		).resolves.toBe('from-options');
 	});
 
@@ -68,7 +71,11 @@ describe('blockrun plugin', () => {
 		).resolves.toBe('selected');
 		await expect(
 			lookup(
-				{ tenantId: 'default', keys: { get_api_key: async () => null } },
+				{
+					tenantId: 'default',
+					hasExplicitAccount: false,
+					keys: { get_api_key: async () => null },
+				},
 				'endpoint',
 			),
 		).resolves.toBe('from-options');
