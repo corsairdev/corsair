@@ -182,3 +182,47 @@ it('redacts a query credential echoed by the provider', async () => {
 		request: { url: '/api/v1' },
 	});
 });
+
+it('accepts the documented flat job list', async () => {
+	const jobs = [
+		{
+			id: 'job-1',
+			title: 'Protocol Engineer',
+			apply_url: 'https://web3.career/r/sample',
+		},
+	];
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(response(jobs));
+	await expect(
+		createWeb3CareerOperation('jobs.search')(ctx, {}),
+	).resolves.toEqual({ jobs });
+});
+
+it('rejects a nested response if a row is not an object', async () => {
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(response(['Web3 Jobs API', [17]]));
+	await expect(
+		createWeb3CareerOperation('jobs.search')(ctx, {}),
+	).rejects.toThrow('invalid jobs list');
+});
+
+it('accepts an RSS root after XML declaration, comments and processing instructions', async () => {
+	const xml =
+		'<?xml version="1.0"?><!-- footer metadata -->\n<?xml-stylesheet href="feed.xsl"?>\n<rss version="2.0"><channel /></rss>';
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		new Response(xml, {
+			headers: { 'Content-Type': 'application/rss+xml' },
+		}),
+	);
+	await expect(createWeb3CareerOperation('jobs.rss')(ctx, {})).resolves.toEqual(
+		{ text: xml, contentType: 'application/rss+xml' },
+	);
+});
+
+it('rejects remote false before sending a request', async () => {
+	const fetch = jest.spyOn(globalThis, 'fetch');
+	await expect(
+		createWeb3CareerOperation('jobs.search')(ctx, { remote: false } as never),
+	).rejects.toThrow('remote');
+	expect(fetch).not.toHaveBeenCalled();
+});

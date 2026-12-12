@@ -44,6 +44,7 @@ export async function send(
 	}
 }
 
+// The provider returns JSON with several shapes, or a text diagnostic. Validate at the endpoint.
 export async function readBody(response: Response): Promise<unknown> {
 	const text = await response.text();
 	if (!text.length) return undefined;
@@ -111,6 +112,7 @@ export function providerError(
 	method: ApiRequestOptions['method'],
 	route: string,
 	response: Response,
+	// Diagnostic payloads differ by proxy and provider error.
 	body: unknown,
 	echoes: readonly Echo[],
 ) {

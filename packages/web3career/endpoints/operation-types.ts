@@ -62,7 +62,7 @@ export type Web3CareerOperationInputs = {
 		/** Filter by country using a lowercase, hyphenated slug (e.g., `united-states`, `united-kingdom`, `germany`). Do not use country names, ISO codes, or abbreviations. Invalid slugs silently return empty results. */
 		country?: string;
 		/** Set to `true` to return only remote positions. Omit entirely to return all jobs (remote and on-site). There is no `false` value — omission is "show all". */
-		remote?: boolean;
+		remote?: true;
 		/** Number of job listings to return. Defaults to approximately 20 if omitted. There is no offset or cursor parameter — results are always the most recent listings. */
 		limit?: number;
 		/** Set to `false` to exclude job descriptions from the response. Reduces payload size significantly. Descriptions may contain raw HTML when included. */
@@ -74,7 +74,7 @@ export type Web3CareerOperationInputs = {
 		/** Filter by country using a lowercase, hyphenated slug (e.g., `united-states`, `united-kingdom`, `germany`). Do not use country names, ISO codes, or abbreviations. Invalid slugs silently return empty results. */
 		country?: string;
 		/** Set to `true` to return only remote positions. Omit entirely to return all jobs (remote and on-site). There is no `false` value — omission is "show all". */
-		remote?: boolean;
+		remote?: true;
 		/** Number of job listings to return. Defaults to approximately 20 if omitted. There is no offset or cursor parameter — results are always the most recent listings. */
 		limit?: number;
 		/** Set to `false` to exclude job descriptions from the response. Reduces payload size significantly. Descriptions may contain raw HTML when included. */
@@ -89,9 +89,7 @@ export type Web3CareerOperationOutputs = {
 		/** The content type Web3Career answered with. */
 		contentType: string | null;
 	};
-	'jobs.search':
-		| {
-				jobs?: Array<Web3CareerJob> | null;
-		  }
-		| { ok: true; status: number; body?: unknown };
+	'jobs.search': {
+		jobs?: Array<Web3CareerJob> | null;
+	};
 };

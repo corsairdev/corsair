@@ -14,6 +14,13 @@ import type {
 	Web3CareerOperationOutputs,
 } from './operation-types';
 
+function hasRssRoot(xml: string) {
+	const prolog = /\s*(?:<\?[\s\S]*?\?>|<!--[\s\S]*?-->)/gy;
+	let rootOffset = 0;
+	while (prolog.test(xml)) rootOffset = prolog.lastIndex;
+	return /^\s*<rss(?:\s|>)/.test(xml.slice(rootOffset));
+}
+
 export function createWeb3CareerOperation<Id extends Web3CareerOperationId>(
 	id: Id,
 ): CorsairEndpoint<
@@ -74,14 +81,15 @@ export function createWeb3CareerOperation<Id extends Web3CareerOperationId>(
 			]);
 		}
 
+		// The wire branch determines the shape before the operation schema validates it.
 		let data: unknown;
 		if (rss) {
 			const raw = await response.text();
-			if (!/^\s*(?:<\?xml[^>]*>\s*)?<rss(?:\s|>)/i.test(raw))
+			if (!hasRssRoot(raw))
 				throw new Error('Web3 Career returned an invalid RSS feed');
 			const safe = raw
 				.replaceAll(token, '[REDACTED]')
-				.replaceAll(encodeURIComponent(token), '[REDACTED]');
+				.replaceAll(encodeURIComponent(token.toWellFormed()), '[REDACTED]');
 			data = {
 				text: safe,
 				contentType:
@@ -91,9 +99,11 @@ export function createWeb3CareerOperation<Id extends Web3CareerOperationId>(
 			const raw = await readBody(response);
 			if (!Array.isArray(raw))
 				throw new Error('Web3 Career returned an invalid jobs response');
-			const jobs =
-				raw.find(Array.isArray) ?? (raw.length === 0 ? [] : undefined);
-			if (!jobs) throw new Error('Web3 Career did not return a jobs list');
+			const jobs = raw.find(Array.isArray) ?? raw;
+			const invalid = jobs.some(
+				(job) => job === null || typeof job !== 'object' || Array.isArray(job),
+			);
+			if (invalid) throw new Error('Web3 Career returned an invalid jobs list');
 			data = {
 				jobs: jobs.map((job) => {
 					const masked = asRecord(maskOutput(job, token));
@@ -102,7 +112,7 @@ export function createWeb3CareerOperation<Id extends Web3CareerOperationId>(
 					if (typeof applyUrl === 'string') {
 						if (
 							applyUrl.includes(token) ||
-							applyUrl.includes(encodeURIComponent(token))
+							applyUrl.includes(encodeURIComponent(token.toWellFormed()))
 						)
 							throw new Error('Web3 Career returned an unsafe attribution URL');
 						// The provider requires preserving this exact URL for attribution.
