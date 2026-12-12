@@ -111,10 +111,12 @@ export function createAgentlineOperation<Id extends AgentlineOperationId>(
 			body.signature_header = signing.signatureHeader ?? 'X-Webhook-Signature';
 			echoes.push({ text: signing.secret, exact: false });
 		}
-		const headers = new Headers({
-			Accept: 'application/json',
-			Authorization: `Bearer ${token}`,
-		});
+		const headers = new Headers({ Accept: 'application/json' });
+		try {
+			headers.set('Authorization', `Bearer ${token}`);
+		} catch {
+			throw new Error('Invalid AgentLine API key format');
+		}
 		let payload: string | undefined;
 		if (operation.request === 'json') {
 			headers.set('Content-Type', 'application/json');
