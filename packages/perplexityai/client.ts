@@ -91,7 +91,13 @@ export async function makePerplexityAiRequest<T>(
 	}
 }
 
-type ProviderError = { message?: string; type?: string; code?: string };
+type ProviderError = {
+	message?: string;
+	type?: string;
+	code?: string;
+	/** Set on a rebuilt error whose full reason reported a spent quota. */
+	spent_quota?: boolean;
+};
 
 /**
  * Perplexity's error body is OpenAI-style, `{ error: { message, type, code } }`,
@@ -111,6 +117,7 @@ export function providerError(body: unknown): ProviderError {
 	if (error && typeof error === 'object') {
 		const e = error as Record<string, unknown>;
 		return {
+			...(e.spent_quota === true ? { spent_quota: true } : {}),
 			message: text(e.message),
 			type: text(e.type),
 			code:
@@ -133,8 +140,19 @@ export function isSpentQuota(error: Error): boolean {
 	if (!(error instanceof ApiError)) return false;
 	if (error.status === 402) return true;
 	if (error.status !== 429) return false;
-	const { message, type, code } = providerError(error.body);
-	return QUOTA_PATTERN.test([message, type, code].filter(Boolean).join(' '));
+	return reportsSpentQuota(providerError(error.body));
+}
+
+function reportsSpentQuota({
+	message,
+	type,
+	code,
+	spent_quota,
+}: ProviderError): boolean {
+	return (
+		spent_quota === true ||
+		QUOTA_PATTERN.test([message, type, code].filter(Boolean).join(' '))
+	);
 }
 
 const EMAIL_PATTERN = /[^\s@'"<>()]+@[^\s@'"<>()]+\.[a-z]{2,}/gi;
@@ -161,6 +179,9 @@ function scrub(text: string, key: string): string {
  */
 function withoutRequestData(error: ApiError, key: string): ApiError {
 	const parsed = providerError(error.body);
+	// Read from the full reason before it is shortened, so a quota notice past
+	// the cut still stops the retry.
+	const spentQuota = reportsSpentQuota(parsed);
 	const message = parsed.message
 		? scrub(parsed.message, key).slice(0, 300)
 		: undefined;
@@ -181,6 +202,7 @@ function withoutRequestData(error: ApiError, key: string): ApiError {
 				message || parsed.type || parsed.code
 					? {
 							error: {
+								...(spentQuota ? { spent_quota: true } : {}),
 								...(message ? { message } : {}),
 								...(parsed.type ? { type: parsed.type } : {}),
 								...(parsed.code ? { code: parsed.code } : {}),

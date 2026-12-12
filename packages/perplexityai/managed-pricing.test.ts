@@ -355,6 +355,28 @@ describe('perplexityai error handlers', () => {
 		});
 	});
 
+	it('still sees a quota notice that comes after the 300-character cut', async () => {
+		const net = mockNetwork({
+			status: 429,
+			body: {
+				error: {
+					message: `${'x'.repeat(400)} monthly quota exhausted`,
+					type: 'rate_limit_exceeded',
+				},
+			},
+			headers: { 'retry-after': '1' },
+		});
+		const { corsair, testDb } = await createClient();
+		try {
+			await expect(
+				corsair.perplexityai.api.chat.completions({ model: 'sonar', ...ask }),
+			).rejects.toThrow(/429/);
+			expect(net.toProvider()).toHaveLength(1);
+		} finally {
+			testDb.cleanup();
+		}
+	});
+
 	it('never retries a 402', async () => {
 		const error = apiError(402, { error: { message: 'Payment required' } });
 		expect(errorHandlers.QUOTA_EXCEEDED_ERROR.match(error)).toBe(true);
