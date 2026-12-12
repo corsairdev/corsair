@@ -36,8 +36,10 @@ export const docuwareAuthConfig = {
 } as const satisfies PluginAuthConfig;
 
 type WebhookHooks = NonNullable<
-	DocuWarePlugin<DocuWarePluginOptions>['webhookHooks']
->['documents'];
+	NonNullable<
+		DocuWarePlugin<DocuWarePluginOptions>['webhookHooks']
+	>['documents']
+>;
 
 export type DocuWarePluginOptions = {
 	authType?: 'oauth_2';
@@ -51,7 +53,12 @@ export type DocuWarePluginOptions = {
 	tokenUrl?: string;
 	webhookOrganizationId?: string;
 	webhookSecret?: string;
-	webhookHooks?: { documents?: WebhookHooks };
+	webhookHooks?: {
+		documents?: {
+			stored?: Pick<NonNullable<WebhookHooks['stored']>, 'after'>;
+			indexChanged?: Pick<NonNullable<WebhookHooks['indexChanged']>, 'after'>;
+		};
+	};
 	hooks?: DocuWarePlugin<DocuWarePluginOptions>['hooks'];
 	errorHandlers?: CorsairErrorHandler;
 	permissions?: PluginPermissionsConfig<typeof docuwareEndpoints>;
@@ -147,16 +154,12 @@ export function docuware<const T extends DocuWarePluginOptions>(
 			const savedUrl = await storedValue(() =>
 				ctx.keys?.get_oauth_token_url?.(),
 			);
-			const tokenUrl = savedUrl || local?.tokenUrl;
+			const tokenUrl = savedUrl || options.tokenUrl;
 			const savedToken = await storedValue(() =>
 				ctx.keys?.get_access_token?.(),
 			);
-			if (
-				tokenUrl &&
-				ctx.keys &&
-				(savedToken ||
-					(await storedValue(() => ctx.keys?.get_refresh_token?.())))
-			) {
+			const refresh = await storedValue(() => ctx.keys?.get_refresh_token?.());
+			if (tokenUrl && ctx.keys && refresh) {
 				return getOAuthAccessToken(ctx, {
 					plugin: 'docuware',
 					tokenUrl: cloudUrl(tokenUrl, true),

@@ -3,6 +3,7 @@ import { FileOutputSchema, toFileOutput } from 'corsair/http';
 import { z } from 'zod';
 import {
 	cloudUrl,
+	MAX_RESPONSE_BYTES,
 	responseBytes,
 	scrubOutput,
 	send,
@@ -79,11 +80,7 @@ function operation<Input extends z.ZodType, Output extends z.ZodType>(
 				`Invalid DocuWare input for ${id}. ${issueSummary(valid.error)}`,
 			);
 		const savedOrigin = await storedValue(() => ctx.keys?.get_api_origin?.());
-		const origin =
-			savedOrigin ||
-			((ctx.tenantId ?? 'default') === 'default'
-				? ctx.options.origin
-				: undefined);
+		const origin = savedOrigin || ctx.options.origin;
 		const request = wire(valid.data);
 		const response = await send(
 			{ key: ctx.key, origin: cloudUrl(origin) },
@@ -92,13 +89,18 @@ function operation<Input extends z.ZodType, Output extends z.ZodType>(
 		let data: unknown;
 		let readable = true;
 		try {
-			const decoded = request.file
-				? await toFileOutput(
-						await responseBytes(response),
-						response.headers.get('Content-Type'),
-						{},
-					)
-				: await decode(response);
+			let decoded: unknown;
+			if (request.file) {
+				const bytes = await responseBytes(response);
+				decoded =
+					bytes.length > 0
+						? toFileOutput(bytes, response.headers.get('Content-Type'), {
+								maxBytes: MAX_RESPONSE_BYTES,
+							})
+						: undefined;
+			} else {
+				decoded = await decode(response);
+			}
 			data = request.file ? decoded : scrubOutput(decoded, [ctx.key]);
 		} catch (error) {
 			if (riskLevel === 'read') {
@@ -141,7 +143,37 @@ function operation<Input extends z.ZodType, Output extends z.ZodType>(
 
 const guid = z.uuid();
 const documentId = z.int().positive();
-const entity = z.looseObject({});
+const entity = z.looseObject({
+	Id: z.union([z.string(), z.int()]).nullish(),
+	Name: z.string().nullish(),
+	DisplayName: z.string().nullish(),
+});
+const countResult = z.looseObject({
+	FileCabinetId: z.string().nullish(),
+	OrganizationGuid: z.string().nullish(),
+	Group: z
+		.array(z.looseObject({ Count: z.int().nonnegative().nullish() }))
+		.nullish(),
+});
+const sections = z.looseObject({ Section: z.array(entity).nullish() });
+const userList = z.looseObject({ User: z.array(entity).nullish() });
+const groupList = z.looseObject({ Group: z.array(entity).nullish() });
+const roleList = z.looseObject({ Role: z.array(entity).nullish() });
+const workflowHistory = z.looseObject({
+	WorkflowHistory: z.array(entity).nullish(),
+	Items: z.array(entity).nullish(),
+});
+const stamps = z.looseObject({ Stamp: z.array(entity).nullish() });
+const indexValues = z.looseObject({
+	Field: z
+		.array(
+			z.looseObject({
+				FieldName: z.string().nullish(),
+				Item: z.json().nullish(),
+			}),
+		)
+		.nullish(),
+});
 const organizations = z.looseObject({
 	Organization: z.array(entity).nullish(),
 });
@@ -164,6 +196,7 @@ const condition = z.strictObject({
 const indexField = z.strictObject({
 	FieldName: z.string().min(1),
 	Item: z.union([z.string(), z.number(), z.boolean(), z.null()]),
+	ItemElementName: z.string().optional(),
 });
 
 const operations = {
@@ -204,7 +237,7 @@ const operations = {
 		'read',
 		'Count documents through the specified search dialog.',
 		z.strictObject({ cabinetId: guid, dialogId: guid }),
-		entity,
+		countResult,
 		(input) => ({
 			method: 'GET',
 			path: `/DocuWare/Platform/FileCabinets/${input.cabinetId}/Query/CountExpression`,
@@ -369,13 +402,13 @@ const operations = {
 			documentId: documentId,
 			Fields: z.array(indexField).min(1),
 		}),
-		entity,
+		indexValues,
 		(input) => ({
 			method: 'PUT',
 			path: `/DocuWare/Platform/FileCabinets/${input.cabinetId}/Documents/${input.documentId}/Fields`,
 			errorPath:
 				'/DocuWare/Platform/FileCabinets/{cabinetId}/Documents/{documentId}/Fields',
-			body: { Fields: input.Fields },
+			body: { Field: input.Fields },
 		}),
 	),
 	'documents.delete': operation(
@@ -396,7 +429,7 @@ const operations = {
 		'read',
 		'List the sections that belong to a specific document.',
 		z.strictObject({ cabinetId: guid, documentId: documentId }),
-		entity,
+		sections,
 		(input) => ({
 			method: 'GET',
 			path: `/DocuWare/Platform/FileCabinets/${input.cabinetId}/Sections`,
@@ -491,7 +524,7 @@ const operations = {
 		'read',
 		'List workflows associated with a document in a file cabinet.',
 		z.strictObject({ cabinetId: guid, documentId: documentId }),
-		entity,
+		workflowHistory,
 		(input) => ({
 			method: 'GET',
 			path: `/DocuWare/Platform/FileCabinets/${input.cabinetId}/Documents/${input.documentId}/WorkflowHistory`,
@@ -504,7 +537,7 @@ const operations = {
 		'read',
 		'Read the recorded steps for the specified workflow instance.',
 		z.strictObject({ workflowId: guid, instanceId: guid }),
-		entity,
+		workflowHistory,
 		(input) => ({
 			method: 'GET',
 			path: `/DocuWare/Platform/Workflows/${input.workflowId}/Instances/${input.instanceId}/History`,
@@ -520,7 +553,7 @@ const operations = {
 			active: z.boolean().optional(),
 			name: z.string().optional(),
 		}),
-		entity,
+		userList,
 		(input) => ({
 			method: 'GET',
 			path: '/DocuWare/Platform/Organization/Users',
@@ -544,7 +577,7 @@ const operations = {
 		'read',
 		'List users granted a role, optionally including users granted it through groups.',
 		z.strictObject({ roleId: guid, includeGroupUsers: z.boolean().optional() }),
-		entity,
+		userList,
 		(input) => ({
 			method: 'GET',
 			path: '/DocuWare/Platform/Organization/RoleUsers',
@@ -559,7 +592,7 @@ const operations = {
 		'read',
 		'List user records for members of the selected organization group.',
 		z.strictObject({ groupId: guid }),
-		entity,
+		userList,
 		(input) => ({
 			method: 'GET',
 			path: '/DocuWare/Platform/Organization/GroupUsers',
@@ -574,7 +607,7 @@ const operations = {
 			active: z.boolean().optional(),
 			name: z.string().optional(),
 		}),
-		entity,
+		groupList,
 		(input) => ({
 			method: 'GET',
 			path: '/DocuWare/Platform/Organization/Groups',
@@ -590,7 +623,7 @@ const operations = {
 			name: z.string().optional(),
 			type: z.string().optional(),
 		}),
-		entity,
+		roleList,
 		(input) => ({
 			method: 'GET',
 			path: '/DocuWare/Platform/Organization/Roles',
@@ -606,7 +639,7 @@ const operations = {
 			active: z.boolean().optional(),
 			name: z.string().optional(),
 		}),
-		entity,
+		groupList,
 		(input) => ({
 			method: 'GET',
 			path: '/DocuWare/Platform/Organization/UserGroups',
@@ -623,7 +656,7 @@ const operations = {
 			name: z.string().optional(),
 			type: z.string().optional(),
 		}),
-		entity,
+		roleList,
 		(input) => ({
 			method: 'GET',
 			path: '/DocuWare/Platform/Organization/UserRoles',
@@ -653,7 +686,7 @@ const operations = {
 		'read',
 		'List stamps available in the selected file cabinet.',
 		z.strictObject({ cabinetId: guid }),
-		entity,
+		stamps,
 		(input) => ({
 			method: 'GET',
 			path: `/DocuWare/Platform/FileCabinets/${input.cabinetId}/Stamps`,

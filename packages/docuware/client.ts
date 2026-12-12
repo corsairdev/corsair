@@ -28,7 +28,7 @@ export function cloudUrl(value: string | undefined, endpoint = false): string {
 }
 
 const MAX_RATE_LIMIT_WAIT_MS = 60_000;
-const MAX_RESPONSE_BYTES = 25 * 1024 * 1024;
+export const MAX_RESPONSE_BYTES = 25 * 1024 * 1024;
 const MAX_ERROR_TEXT = 16 * 1024;
 const REDACTED = '[REDACTED]';
 const SECRET_FIELD =
@@ -191,7 +191,7 @@ export function scrubOutput(
 	if (typeof value === 'string') {
 		let clean = value;
 		for (const key of keys) {
-			if (key && /[\p{L}]/u.test(key) && (value === key || key.length >= 6))
+			if (key && (value === key || key.length >= 6))
 				clean = clean.replaceAll(key, REDACTED);
 		}
 		clean = clean.replace(

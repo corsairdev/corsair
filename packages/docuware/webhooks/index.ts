@@ -1,10 +1,10 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import type { CorsairWebhook, RawWebhookRequest } from 'corsair/core';
 import { z } from 'zod';
-import { scrubOutput, storedValue } from '../client';
+import { storedValue } from '../client';
 import type { DocuWareContext } from '../index';
 
-const base = z.looseObject({
+const base = z.object({
 	organizationId: z.uuid(),
 	documentId: z.union([z.int().positive(), z.string().regex(/^\d+$/)]),
 	fileCabinetId: z.uuid().optional(),
@@ -53,7 +53,10 @@ export function verifiesDocuWare(
 export function matchDocuWareTenant(request: RawWebhookRequest) {
 	const result = event.safeParse(parse(request.body));
 	return result.success
-		? { linkType: 'webhook_org_id', externalId: result.data.organizationId }
+		? {
+				linkType: 'webhook_org_id',
+				externalId: result.data.organizationId.toLowerCase(),
+			}
 		: null;
 }
 
@@ -102,7 +105,7 @@ function handler<Event extends z.infer<typeof event>['event']>(
 					};
 				}
 			}
-			const payload = event.parse(scrubOutput(result.data, [ctx.key], true));
+			const payload = result.data;
 			return { success: true, statusCode: 202, data: payload };
 		},
 	};

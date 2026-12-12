@@ -62,10 +62,11 @@ test('routes both signed event types through the stored tenant keyrings', async 
 			await keys.set_webhook_org_id(organizationId);
 			await keys.set_webhook_secret(`mock-${tenant}-signature`);
 			const payload = {
-				organizationId,
+				organizationId: organizationId.toUpperCase(),
 				event,
-				documentId: 27,
+				documentId: '12345678901',
 				email: 'billing@contoso.com',
+				latitude: 42.1,
 			};
 			await expect(
 				processWebhook(
@@ -91,6 +92,10 @@ test('routes both signed event types through the stored tenant keyrings', async 
 		expect(JSON.stringify(after.mock.calls[0]?.[1])).not.toContain(
 			'billing@contoso.com',
 		);
+		expect(after.mock.calls[0]?.[1]?.data).toMatchObject({
+			documentId: '12345678901',
+		});
+		expect(after.mock.calls[0]?.[1]?.data).not.toHaveProperty('latitude');
 	} finally {
 		db.cleanup();
 	}
