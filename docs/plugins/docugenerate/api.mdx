@@ -39,6 +39,7 @@ await corsair.docugenerate.api.documents.delete({ id: 'doc_8f2k1x9q' });
 {
   ok: true,
   status: number,
+  fileUnavailable?: over_limit | transfer_failed,
   response?: any
 } | {
   success: true
@@ -121,6 +122,7 @@ string | {
 {
   ok: true,
   status: number,
+  fileUnavailable?: over_limit | transfer_failed,
   response?: any
 } | {
   contentBase64?: string,
@@ -176,7 +178,8 @@ await corsair.docugenerate.api.documents.get({ id: 'doc_8f2k1x9q' });
 ```text
 {
   ok: true,
-  status: number
+  status: number,
+  fileUnavailable?: over_limit | transfer_failed
 } | {
   contentBase64?: string,
   text?: string,
@@ -230,7 +233,8 @@ await corsair.docugenerate.api.documents.list({ template_id: 'example' });
 ```text
 {
   ok: true,
-  status: number
+  status: number,
+  fileUnavailable?: over_limit | transfer_failed
 } | {
   id?: string | null,
   template_id?: string | null,
@@ -278,6 +282,7 @@ await corsair.docugenerate.api.documents.update({ id: 'doc_8f2k1x9q', name: 'exa
 {
   ok: true,
   status: number,
+  fileUnavailable?: over_limit | transfer_failed,
   response?: any
 } | {
   id?: string | null,
@@ -308,7 +313,7 @@ Create a template from a `.docx`, `.doc`, `.odt`, `.rtf`, `.txt` or `.sql` file.
 
 ```ts
 await corsair.docugenerate.api.templates.create({
-	file: { base64: 'SGVsbG8gW05hbWVdIQo=', filename: 'template.txt', mimeType: 'text/plain' },
+	file: { base64: 'SGVsbG8gW05hbWVdIQo=', filename: 'template.txt', contentType: 'text/plain' },
 });
 ```
 
@@ -319,7 +324,7 @@ await corsair.docugenerate.api.templates.create({
 | `file` | `string \| object \| custom` | Yes | Template file in the `.docx`, `.doc`, `.odt`, `.rtf`, `.txt` or `.sql` format. |
 | `name` | `string` | No | The template’s name. If not provided, it will be initialized with the name of the uploaded template file. |
 | `delimiters` | `object` | No | Delimiters used to detect the tags. If not provided, they will be determined automatically.&lt;br&gt;For example, if the tags defined in the template are `[Name]`, `[Address]`, etc., then the left delimiter is `[` and the right delimiter is `]`. |
-| `folder` | `any[]` | No | The template folder, defined as an ordered array of folder names from root to leaf.&lt;br&gt;Any folders in the path that don't exist will be created automatically. If not provided, the template will be created without a folder.&lt;br&gt;For example, if the folder is `['Legal', 'Contracts']`, the template will be placed in the `Legal` &gt; `Contracts` folder. |
+| `folder` | `string[]` | No | The template folder, defined as an ordered array of folder names from root to leaf.&lt;br&gt;Any folders in the path that don't exist will be created automatically. If not provided, the template will be created without a folder.&lt;br&gt;For example, if the folder is `['Legal', 'Contracts']`, the template will be placed in the `Legal` &gt; `Contracts` folder. |
 | `region` | `us \| eu \| uk \| au` | No | The physical location where the template and its generated documents are stored.&lt;br&gt;This value is optional. If omitted, the account's default region will be used.&lt;br&gt;Possible values are `us` (United States), `eu` (European Union), `uk` (United Kingdom), and `au` (Australia). |
 | `enhanced_syntax` | `boolean` | No | Flag to determine if nested properties of objects and logical & mathematical operators can be used for this template. The default value is `false`.&lt;br&gt;Enabling this flag make it possible to use tags like `[item.name]` in the template, where `item` is an object containing the `name` property. |
 | `versioning_enabled` | `boolean` | No | Flag to enable template file versioning, preserving previous versions when a new file is uploaded.&lt;br&gt;The default value is `true` if the versioning feature is available, otherwise the default value is `false`.&lt;br&gt;The template versioning feature is available only with the Premium and Business plans. |
@@ -362,6 +367,7 @@ string | {
 {
   ok: true,
   status: number,
+  fileUnavailable?: over_limit | transfer_failed,
   response?: any
 } | {
   id?: string | null,
@@ -374,8 +380,8 @@ string | {
     right?: string | null
   } | null,
   tags?: {
-    valid?: {
-    }[] | null,
+    valid?: (string | {
+    })[] | null,
     invalid?: string[] | null
   } | null,
   filename?: string | null,
@@ -424,6 +430,7 @@ await corsair.docugenerate.api.templates.delete({ id: 'doc_8f2k1x9q' });
 {
   ok: true,
   status: number,
+  fileUnavailable?: over_limit | transfer_failed,
   response?: any
 } | {
   success: true
@@ -464,7 +471,8 @@ await corsair.docugenerate.api.templates.get({ id: 'doc_8f2k1x9q' });
 ```text
 {
   ok: true,
-  status: number
+  status: number,
+  fileUnavailable?: over_limit | transfer_failed
 } | {
   contentBase64?: string,
   text?: string,
@@ -484,8 +492,8 @@ await corsair.docugenerate.api.templates.get({ id: 'doc_8f2k1x9q' });
     right?: string | null
   } | null,
   tags?: {
-    valid?: {
-    }[] | null,
+    valid?: (string | {
+    })[] | null,
     invalid?: string[] | null
   } | null,
   filename?: string | null,
@@ -521,7 +529,7 @@ await corsair.docugenerate.api.templates.list({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `folder` | `any[]` | No | Filter templates by folder, defined as an ordered array of folder names from root to leaf.&lt;br&gt;For example, `?folder=Legal&folder=Contracts` returns templates from the `Legal > Contracts` folder. |
+| `folder` | `string[]` | No | Filter templates by folder, defined as an ordered array of folder names from root to leaf.&lt;br&gt;For example, `?folder=Legal&folder=Contracts` returns templates from the `Legal > Contracts` folder. |
 
 
 
@@ -533,7 +541,8 @@ await corsair.docugenerate.api.templates.list({});
 ```text
 {
   ok: true,
-  status: number
+  status: number,
+  fileUnavailable?: over_limit | transfer_failed
 } | {
   id?: string | null,
   created?: number | null,
@@ -545,8 +554,8 @@ await corsair.docugenerate.api.templates.list({});
     right?: string | null
   } | null,
   tags?: {
-    valid?: {
-    }[] | null,
+    valid?: (string | {
+    })[] | null,
     invalid?: string[] | null
   } | null,
   filename?: string | null,
@@ -586,7 +595,7 @@ await corsair.docugenerate.api.templates.update({ id: 'doc_8f2k1x9q' });
 | `file` | `string \| object \| custom` | No | Template file in the `.docx`, `.doc`, `.odt`, `.rtf`, `.txt` or `.sql` format.&lt;br&gt;If provided, the new template will be processed and will replace the current template.&lt;br&gt;Unless specified explicitely, the current template delimiters will be used for processing. |
 | `name` | `string` | No | The template’s name. If provided, it will be override the current name of the template. |
 | `delimiters` | `object` | No | Delimiters used to detect the tags. If provided, the template will be re-processed to determine the tags based on the new delimiters. |
-| `folder` | `any[]` | No | The template folder, defined as an ordered array of folder names from root to leaf.&lt;br&gt;Any folders in the path that don't exist will be created automatically.&lt;br&gt;Pass an empty array `[]` to move the template out of any folder. |
+| `folder` | `string[]` | No | The template folder, defined as an ordered array of folder names from root to leaf.&lt;br&gt;Any folders in the path that don't exist will be created automatically.&lt;br&gt;Pass an empty array `[]` to move the template out of any folder. |
 | `region` | `us \| eu \| uk \| au` | No | The physical location where the template and its generated documents are stored.&lt;br&gt;If the specified region is different from the current template's region, the template will be moved to the new region.&lt;br&gt;Documents generated after the change will be stored in the new region, while existing documents will remain unaffected.&lt;br&gt;Possible values are `us` (United States), `eu` (European Union), `uk` (United Kingdom), and `au` (Australia). |
 | `enhanced_syntax` | `boolean` | No | Flag to determine if nested properties of objects and logical & mathematical operators can be used for this template.&lt;br&gt;Enabling this flag make it possible to use tags like `[item.name]` in the template, where `item` is an object containing the `name` property. |
 | `versioning_enabled` | `boolean` | No | Flag to enable template file versioning, preserving previous versions when a new file is uploaded.&lt;br&gt;The template versioning feature is available only with the Premium and Business plans. |
@@ -629,6 +638,7 @@ string | {
 {
   ok: true,
   status: number,
+  fileUnavailable?: over_limit | transfer_failed,
   response?: any
 } | {
   id?: string | null,
@@ -641,8 +651,8 @@ string | {
     right?: string | null
   } | null,
   tags?: {
-    valid?: {
-    }[] | null,
+    valid?: (string | {
+    })[] | null,
     invalid?: string[] | null
   } | null,
   filename?: string | null,

@@ -58,7 +58,7 @@ export type DocuGenerateDocument = {
 
 export type DocuGenerateTags = {
 	/** List of the valid tags extracted from the template. The values can either be simple strings or objects.<br> In the case of more complex structures like lists or tables, they are represented as objects containing a single key-value pair.<br> Take the following table defined in a template as an… */
-	valid?: Array<Record<string, DocuGenerateJsonValue>> | null;
+	valid?: Array<string | Record<string, DocuGenerateJsonValue>> | null;
 	/** List of the invalid tags extracted from the template. For example, unclosed tags will appear as invalid. */
 	invalid?: Array<string> | null;
 };
@@ -172,7 +172,7 @@ export type DocuGenerateOperationInputs = {
 			right?: string;
 		};
 		/** The template folder, defined as an ordered array of folder names from root to leaf.<br>Any folders in the path that don't exist will be created automatically. If not provided, the template will be created without a folder.<br>For example, if the folder is `['Legal', 'Contracts']`, the template… */
-		folder?: Array<DocuGenerateJsonValue>;
+		folder?: Array<string>;
 		/** The physical location where the template and its generated documents are stored.<br>This value is optional. If omitted, the account's default region will be used.<br>Possible values are `us` (United States), `eu` (European Union), `uk` (United Kingdom), and `au` (Australia). */
 		region?: 'us' | 'eu' | 'uk' | 'au';
 		/** Flag to determine if nested properties of objects and logical & mathematical operators can be used for this template. The default value is `false`.<br>Enabling this flag make it possible to use tags like `[item.name]` in the template, where `item` is an object containing the `name` property. */
@@ -192,7 +192,7 @@ export type DocuGenerateOperationInputs = {
 	};
 	'templates.list': {
 		/** Filter templates by folder, defined as an ordered array of folder names from root to leaf.<br>For example, `?folder=Legal&folder=Contracts` returns templates from the `Legal > Contracts` folder. */
-		folder?: Array<DocuGenerateJsonValue>;
+		folder?: Array<string>;
 	};
 	'templates.update': {
 		/** ID of the template. */
@@ -209,7 +209,7 @@ export type DocuGenerateOperationInputs = {
 			right?: string;
 		};
 		/** The template folder, defined as an ordered array of folder names from root to leaf.<br>Any folders in the path that don't exist will be created automatically.<br>Pass an empty array `[]` to move the template out of any folder. */
-		folder?: Array<DocuGenerateJsonValue>;
+		folder?: Array<string>;
 		/** The physical location where the template and its generated documents are stored.<br>If the specified region is different from the current template's region, the template will be moved to the new region.<br>Documents generated after the change will be stored in the new region, while existing… */
 		region?: 'us' | 'eu' | 'uk' | 'au';
 		/** Flag to determine if nested properties of objects and logical & mathematical operators can be used for this template.<br>Enabling this flag make it possible to use tags like `[item.name]` in the template, where `item` is an object containing the `name` property. */
@@ -244,5 +244,10 @@ export type DocuGenerateOperationOutputs = {
 		| (Id extends 'documents.generate' | 'documents.get' | 'templates.get'
 				? FileOutput
 				: never)
-		| { ok: true; status: number; response?: unknown };
+		| {
+				ok: true;
+				status: number;
+				response?: unknown;
+				fileUnavailable?: 'over_limit' | 'transfer_failed';
+		  };
 };

@@ -495,6 +495,7 @@ function buildOutputSchema(
 	const receipt = z.object({
 		ok: z.literal(true),
 		status: z.number().int().min(200).max(299),
+		fileUnavailable: z.enum(['over_limit', 'transfer_failed']).optional(),
 	});
 	const result =
 		operation.method === 'GET'

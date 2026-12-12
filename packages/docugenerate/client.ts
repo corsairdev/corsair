@@ -12,6 +12,22 @@ import {
  */
 export const DOCUGENERATE_API_BASE = 'https://api.docugenerate.com';
 
+function resultFilename(disposition: string): string | undefined {
+	const encoded = /(?:^|;)\s*filename\*\s*=\s*UTF-8''([^;]+)/i.exec(
+		disposition,
+	)?.[1];
+	const fallback = /(?:^|;)\s*filename\s*=\s*(?:"([^"]+)"|([^;]+))/i.exec(
+		disposition,
+	);
+	const raw = encoded ?? fallback?.[1] ?? fallback?.[2]?.trim();
+	if (!raw) return undefined;
+	try {
+		return decodeURIComponent(raw).replace(/[/\\\u0000-\u001f]/g, '-');
+	} catch {
+		return raw.replace(/[/\\\u0000-\u001f]/g, '-');
+	}
+}
+
 export const DOCUGENERATE_UPLOAD_MAX_BYTES = 50 * 1024 * 1024;
 export const DOCUGENERATE_REGIONS = ['us', 'eu', 'uk', 'au'] as const;
 export type DocuGenerateRegion = (typeof DOCUGENERATE_REGIONS)[number];
@@ -137,9 +153,12 @@ export async function makeDocuGenerateRequest(
 		!DOCUGENERATE_REGIONS.some((region) => region === configured)
 	)
 		throw new Error('DocuGenerate region must be us, eu, uk or au');
-	const base = configured
-		? `https://api.${configured}.docugenerate.com`
-		: baseUrlOf(ctx);
+	const base =
+		ctx.tenantId === 'default' && ctx.options.baseUrl?.trim()
+			? baseUrlOf(ctx)
+			: configured
+				? `https://api.${configured}.docugenerate.com`
+				: baseUrlOf(ctx);
 	const path = options.path.replace(/\{(\w+)\}/g, (_, name: string) =>
 		encodeDocuGeneratePathValue(options.pathParameters?.[name] ?? ''),
 	);
@@ -194,16 +213,18 @@ export async function makeDocuGenerateRequest(
 							await reader.cancel();
 							return {
 								status: response.status,
-								body: { ok: true, status: response.status },
+								body: {
+									ok: true,
+									status: response.status,
+									fileUnavailable: 'over_limit',
+								},
 							};
 						}
 						chunks.push(chunk.value);
 					}
-					const disposition = response.headers.get('content-disposition') ?? '';
-					const nativeName = /(?:^|;)\s*filename=(?:"([^"]+)"|([^;]+))/i.exec(
-						disposition,
+					const filename = resultFilename(
+						response.headers.get('content-disposition') ?? '',
 					);
-					const filename = nativeName?.[1] ?? nativeName?.[2]?.trim();
 					return {
 						status: response.status,
 						body: toFileOutput(Buffer.concat(chunks, size), mediaType, {
@@ -211,7 +232,14 @@ export async function makeDocuGenerateRequest(
 						}),
 					};
 				} catch {
-					return { status: response.status, body: undefined };
+					return {
+						status: response.status,
+						body: {
+							ok: true,
+							status: response.status,
+							fileUnavailable: 'transfer_failed',
+						},
+					};
 				}
 			}
 		}
@@ -229,8 +257,13 @@ export async function makeDocuGenerateRequest(
 		}
 		if (response.ok) return { status: response.status, body: data };
 		const retry = response.headers.get('retry-after');
+		const retryDate = retry ? Date.parse(retry) : NaN;
 		const retryAfter =
-			retry && /^\d+$/.test(retry) ? Number(retry) * 1000 : undefined;
+			retry && /^\d+$/.test(retry)
+				? Number(retry) * 1000
+				: Number.isFinite(retryDate)
+					? Math.max(0, retryDate - Date.now())
+					: undefined;
 		throw withoutRequestData(
 			new ApiError(
 				{

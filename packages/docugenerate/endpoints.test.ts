@@ -452,3 +452,56 @@ describe('errors', () => {
 		);
 	});
 });
+
+it('accepts plain and nested template tags in the same list', async () => {
+	const data = [
+		{
+			id: 'template-1',
+			tags: { valid: ['Date', { Items: ['Name', 'Quantity'] }], invalid: [] },
+		},
+	];
+	reply(200, data);
+	await expect(endpointFor('templates.list')(ctx(), {})).resolves.toEqual(data);
+});
+
+it('honors the default proxy even when a region setting is present', async () => {
+	const context = {
+		...ctx({ region: 'eu', baseUrl: 'https://proxy.example.test' }),
+		tenantId: 'default',
+	} as DocuGenerateContext;
+	reply(200, []);
+	await endpointFor('templates.list')(context, {
+		folder: ['Legal', 'Contracts'],
+	});
+	expect(calls[0]?.url).toBe(
+		'https://proxy.example.test/v1/template?folder=Legal&folder=Contracts',
+	);
+});
+
+it('reports a lost unstored file as a delivery failure without replaying generation', async () => {
+	const stream = new ReadableStream<Uint8Array>({
+		start(controller) {
+			controller.error(new Error('fixture interruption'));
+		},
+	});
+	const mock = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			new Response(stream, {
+				status: 201,
+				headers: { 'content-type': 'application/octet-stream' },
+			}),
+		);
+	await expect(
+		endpointFor('documents.generate')(ctx(), {
+			template_id: 'template-1',
+			data: { Name: 'Example' },
+			return_binary: true,
+		}),
+	).resolves.toEqual({
+		ok: true,
+		status: 201,
+		fileUnavailable: 'transfer_failed',
+	});
+	expect(mock).toHaveBeenCalledTimes(1);
+});

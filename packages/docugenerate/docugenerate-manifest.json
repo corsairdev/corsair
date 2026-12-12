@@ -263,7 +263,10 @@
           "folder": {
             "type": "array",
             "maxItems": 100,
-            "description": "The template folder, defined as an ordered array of folder names from root to leaf.<br>Any folders in the path that don't exist will be created automatically. If not provided, the template will be created without a folder.<br>For example, if the folder is `['Legal', 'Contracts']`, the template will be placed in the `Legal` > `Contracts` folder."
+            "description": "The template folder, defined as an ordered array of folder names from root to leaf.<br>Any folders in the path that don't exist will be created automatically. If not provided, the template will be created without a folder.<br>For example, if the folder is `['Legal', 'Contracts']`, the template will be placed in the `Legal` > `Contracts` folder.",
+            "items": {
+              "type": "string"
+            }
           },
           "region": {
             "type": "string",
@@ -351,7 +354,10 @@
             "type": "array",
             "maxItems": 100,
             "description": "Filter templates by folder, defined as an ordered array of folder names from root to leaf.<br>For example, `?folder=Legal&folder=Contracts` returns templates from the `Legal > Contracts` folder.",
-            "x-corsair-in": "query"
+            "x-corsair-in": "query",
+            "items": {
+              "type": "string"
+            }
           }
         }
       },
@@ -404,7 +410,10 @@
           "folder": {
             "type": "array",
             "maxItems": 100,
-            "description": "The template folder, defined as an ordered array of folder names from root to leaf.<br>Any folders in the path that don't exist will be created automatically.<br>Pass an empty array `[]` to move the template out of any folder."
+            "description": "The template folder, defined as an ordered array of folder names from root to leaf.<br>Any folders in the path that don't exist will be created automatically.<br>Pass an empty array `[]` to move the template out of any folder.",
+            "items": {
+              "type": "string"
+            }
           },
           "region": {
             "type": "string",
@@ -499,7 +508,15 @@
           "description": "List of the valid tags extracted from the template. The values can either be simple strings or objects.<br> In the case of more complex structures like lists or tables, they are represented as objects containing a single key-value pair.<br> Take the following table defined in a template as an example:<br><br> `[#Items][Name][Quantity][/]`<br><br> In this instance, the tag representation is an object that corresponds to the structure of the table: <br><br> `[{\"Items\": [\"Name\", \"Quantity\"]}]`.",
           "type": "array",
           "items": {
-            "type": "object"
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "object",
+                "additionalProperties": true
+              }
+            ]
           }
         },
         "invalid": {
