@@ -330,6 +330,10 @@ describe('C1 API wire contracts', () => {
 		await expect(
 			conductoroneEndpointsNested.apps.create(ctx(), args),
 		).resolves.toEqual({ ok: true, status: 200, responseVerified: false });
+		reply(200, undefined);
+		await expect(
+			conductoroneEndpointsNested.apps.create(ctx(), args),
+		).resolves.toEqual({ ok: true, status: 200, responseVerified: false });
 		reply(200, [{ password: 'mock-private-secret' }]);
 		await expect(
 			conductoroneEndpointsNested.apps.create(ctx(), args),

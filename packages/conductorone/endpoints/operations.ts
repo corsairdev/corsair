@@ -180,7 +180,7 @@ export function createConductoroneOperation<Id extends ConductoroneOperationId>(
 			return {
 				ok: true,
 				status,
-				...(bodyReadFailed || result !== undefined
+				...(bodyReadFailed || result !== undefined || !operation.emptyOk
 					? { responseVerified: false }
 					: {}),
 				...(result !== undefined ? { response: scrubContacts(result) } : {}),
