@@ -3,6 +3,11 @@ import type { RequiredPluginEndpointSchemas } from 'corsair/core';
 import { z } from 'zod';
 import { define } from './define';
 
+const userGroupSchema = z.union([
+	z.looseObject({ group_id: z.int(), group_name: z.string() }),
+	z.string(),
+]);
+
 const operations = {
 	'calls.list': define(
 		'GET',
@@ -2799,7 +2804,7 @@ const operations = {
 					created_at: z.string().nullish(),
 					email: z.string().nullish(),
 					extension: z.number().nullish(),
-					groups: z.array(z.string()).nullish(),
+					groups: z.array(userGroupSchema).nullish(),
 					id: z.number().nullish(),
 					last_login_timestamp: z.string().nullish(),
 					name: z.string().nullish(),
@@ -2834,7 +2839,7 @@ const operations = {
 			created_at: z.string().nullish(),
 			email: z.string().nullish(),
 			extension: z.number().nullish(),
-			groups: z.array(z.string()).nullish(),
+			groups: z.array(userGroupSchema).nullish(),
 			id: z.number().nullish(),
 			last_login_timestamp: z.string().nullish(),
 			name: z.string().nullish(),
