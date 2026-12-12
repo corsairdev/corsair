@@ -288,6 +288,7 @@ export const BaseProviders = [
 	'convoloai',
 	'copper',
 	'coresignal',
+	'coros',
 	'cosmic',
 	'countdownapi',
 	'craftmypdf',
@@ -1591,6 +1592,7 @@ export const ProviderDisplayNames = {
 	convoloai: 'ConvoloAi',
 	copper: 'Copper',
 	coresignal: 'Coresignal',
+	coros: 'COROS',
 	cosmic: 'Cosmic',
 	countdownapi: 'Countdown API',
 	craftmypdf: 'CraftMyPDF',
@@ -2901,6 +2903,7 @@ export type AllProviders =
 	| 'convoloai'
 	| 'copper'
 	| 'coresignal'
+	| 'coros'
 	| 'cosmic'
 	| 'countdownapi'
 	| 'craftmypdf'
