@@ -77,6 +77,7 @@ export const BaseProviders = [
 	'anthropic',
 	'anthropicadministrator',
 	'anyapi',
+	'anydb',
 	'anymailfinder',
 	'apaleo',
 	'api2pdf',
@@ -1431,6 +1432,7 @@ export const ProviderDisplayNames = {
 	anthropic: 'Anthropic',
 	anthropicadministrator: 'Anthropic Administrator',
 	anyapi: 'AnyAPI',
+	anydb: 'AnyDB',
 	anymailfinder: 'Anymail Finder',
 	apaleo: 'Apaleo',
 	api2pdf: 'API2PDF',
@@ -2792,6 +2794,7 @@ export type AllProviders =
 	| 'anthropic'
 	| 'anthropicadministrator'
 	| 'anyapi'
+	| 'anydb'
 	| 'anymailfinder'
 	| 'apaleo'
 	| 'api2pdf'
