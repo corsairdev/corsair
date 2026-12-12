@@ -20,7 +20,9 @@ const resend = process.env.RESEND_API_KEY
 	: null;
 const fromEmail = process.env.RESEND_FROM_EMAIL ?? 'noreply@corsair.dev';
 
-// A small per-instance limit; the form is the only caller.
+// A small per-instance limit on emails sent; the form is the only caller. Only
+// valid applications count, so fixing a field doesn't use up the allowance, and
+// a refused request isn't recorded, so each key holds at most MAX_PER_WINDOW times.
 const WINDOW_MS = 10 * 60 * 1000;
 const MAX_PER_WINDOW = 5;
 const recent = new Map<string, number[]>();
@@ -28,10 +30,14 @@ const recent = new Map<string, number[]>();
 function limited(key: string) {
 	const now = Date.now();
 	const hits = (recent.get(key) ?? []).filter((t) => now - t < WINDOW_MS);
+	if (hits.length >= MAX_PER_WINDOW) {
+		recent.set(key, hits);
+		return true;
+	}
 	hits.push(now);
+	if (recent.size >= 5000 && !recent.has(key)) recent.clear();
 	recent.set(key, hits);
-	if (recent.size > 5000) recent.clear();
-	return hits.length > MAX_PER_WINDOW;
+	return false;
 }
 
 function escapeHtml(value: string) {
@@ -69,12 +75,6 @@ function rows(a: PartnerApplication): [string, string][] {
 }
 
 export async function POST(request: Request) {
-	const ip =
-		request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown';
-	if (limited(ip)) {
-		return NextResponse.json({ error: 'rate_limited' }, { status: 429 });
-	}
-
 	const body = await request.json().catch(() => null);
 	const parsed = partnerApplicationSchema.safeParse(body);
 	if (!parsed.success) {
@@ -95,6 +95,12 @@ export async function POST(request: Request) {
 
 	if (!resend) {
 		return NextResponse.json({ error: 'unavailable' }, { status: 503 });
+	}
+
+	const ip =
+		request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown';
+	if (limited(ip)) {
+		return NextResponse.json({ error: 'rate_limited' }, { status: 429 });
 	}
 
 	const table = rows(a);

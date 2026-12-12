@@ -351,11 +351,11 @@ export function PartnerForm({ defaultTrack }: { defaultTrack?: string }) {
 							<div className="grid gap-5 sm:grid-cols-2">
 								<Field
 									label="Your pricing page"
-									htmlFor="p-pricing"
+									htmlFor="p-pricingPage"
 									error={fields.pricingPage}
 								>
 									<input
-										id="p-pricing"
+										id="p-pricingPage"
 										name="pricingPage"
 										inputMode="url"
 										maxLength={300}
