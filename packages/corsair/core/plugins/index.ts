@@ -24,6 +24,7 @@ import type {
 	CorsairWebhookHandler,
 	CorsairWebhookMatcher,
 	CorsairWebhookTenantMatcher,
+	PluginWebhookContract,
 	WebhookPathsOf,
 	WebhookRequest,
 	WebhookResponse,
@@ -550,6 +551,11 @@ export type CorsairPlugin<
 	 * the request cannot be mapped to a tenant.
 	 */
 	pluginTenantWebhookMatcher?: CorsairWebhookTenantMatcher;
+	/**
+	 * How Hub checks and names this plugin's deliveries without running its
+	 * webhook handlers. See `PluginWebhookContract`.
+	 */
+	webhookContract?: PluginWebhookContract;
 	/**
 	 * Resolves the external id to store on the account after OAuth so incoming
 	 * webhooks can be routed to the correct tenant. Return null when unavailable.

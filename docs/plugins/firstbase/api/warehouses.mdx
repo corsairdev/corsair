@@ -1,0 +1,94 @@
+---
+title: "Firstbase API: Warehouses"
+sidebarTitle: "Warehouses"
+description: "Firstbase API reference for Warehouses: 2 `firstbase.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Firstbase API reference](/plugins/firstbase/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`warehouses.get`
+
+Returns full details for a single warehouse accessible to the caller's organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.firstbase.api.warehouses.get({ id: '9c3efafb-101b-4279-a080-74d9ca231598' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier for this warehouse; use this ID when creating inventory orders or shipment notices |
+| `name` | `string \| null` | No | Display name of the warehouse |
+| `address` | `object \| null` | No | Office address |
+
+<AccordionGroup>
+<Accordion title="address full type">
+
+```text
+{
+  street1?: string | null,
+  street2?: string | null,
+  city?: string | null,
+  province?: string | null,
+  postalCode?: string | null,
+  countryCode?: string | null,
+  phoneNumber?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`warehouses.list`
+
+Returns a paginated list of Firstbase warehouses that the caller's organization can use when creating inventory orders or shipment notices. Optionally filter by country code (ISO 3166-1 alpha-2). Page and size are 1-based and capped at 100 per page.
+
+**Risk:** `read`
+
+```ts
+await corsair.firstbase.api.warehouses.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `size` | `number` | No | — |
+| `countryCode` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `size` | `number \| null` | No | Maximum number of items per page as requested |
+| `totalElements` | `number \| null` | No | Total number of items matching the query across all pages |
+| `totalPages` | `number \| null` | No | Total number of pages based on totalElements / size |
+| `pageNumber` | `number \| null` | No | Current page number, 1-based (first page = 1) |
+| `data` | `any[] \| null` | No | Items in the current page; may be fewer than `size` on the last page |
+
+
+
+---

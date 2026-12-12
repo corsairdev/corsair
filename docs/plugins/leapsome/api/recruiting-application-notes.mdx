@@ -1,0 +1,54 @@
+---
+title: "Leapsome API: Recruiting Application Notes"
+sidebarTitle: "Recruiting Application Notes"
+description: "Leapsome API reference for Recruiting Application Notes: 1 `leapsome.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Leapsome API reference](/plugins/leapsome/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`recruitingApplicationNotes.create`
+
+The note is visible to the hiring team. HTML is sanitized. Requires manage all candidates.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.leapsome.api.recruitingApplicationNotes.create({ applicationId: '5e3aa7a21b70585ef48d01c5', content: 'Initial interview complete.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `applicationId` | `string` | Yes | — |
+| `idempotencyKey` | `string` | No | Optional. One header of 1 to 255 printable ASCII characters without commas; use a new key for every logical request. A repeat of the same request with the same key, from the same API key and to the same endpoint, within 24 hours returns the first response without running the write again, after checking that the key can still reach the record. The same key with a different request (also another record on the same endpoint) returns 400 (`idempotencyKeyReused`); a repeat while the first request still runs returns 409 (`idempotencyKeyInProgress`). A failed request keeps nothing, so it can be retried with the same key; a request that never finished (for example during a deploy) frees the key after 5 minutes. A repeated candidate update returns the candidate as it is now, so no candidate data is stored with the key. |
+| `content` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `__v2` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  createdAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

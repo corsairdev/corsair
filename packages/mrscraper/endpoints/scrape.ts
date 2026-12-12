@@ -1,6 +1,10 @@
 import { logEventFromContext } from 'corsair/core';
 import type { MrscraperEndpoints } from '..';
-import { MRSCRAPER_API_BASE, makeMrscraperRequest } from '../client';
+import {
+	MRSCRAPER_API_BASE,
+	makeMrscraperRequest,
+	saveResultFor,
+} from '../client';
 import type { MrscraperEndpointOutputs } from './types';
 import {
 	MrscraperEndpointInputSchemas,
@@ -50,6 +54,9 @@ export const fetchPage: MrscraperEndpoints['scrapeFetch'] = async (
 			returnCookie,
 			geoCode,
 			proxyCountry,
+			// MrScraper saves HTML scrapes by default; on Corsair's account
+			// (managed pricing) this sends false, otherwise it is left out.
+			saveResult: saveResultFor(ctx, undefined),
 		},
 	});
 
@@ -108,7 +115,7 @@ export const markdown: MrscraperEndpoints['scrapeMarkdown'] = async (
 			action,
 			proxy,
 			returnCookie,
-			saveResult,
+			saveResult: saveResultFor(ctx, saveResult),
 		},
 	});
 
@@ -162,7 +169,7 @@ export const json: MrscraperEndpoints['scrapeJson'] = async (ctx, input) => {
 			super: isSuper,
 			geoCode,
 			proxyCountry,
-			saveResult,
+			saveResult: saveResultFor(ctx, saveResult),
 		},
 	});
 
@@ -221,7 +228,7 @@ export const screenshot: MrscraperEndpoints['scrapeScreenshot'] = async (
 			super: isSuper,
 			geoCode,
 			proxyCountry,
-			saveResult,
+			saveResult: saveResultFor(ctx, saveResult),
 			blockResources,
 			waitForSelector,
 			action,
@@ -289,7 +296,7 @@ export const listing: MrscraperEndpoints['scrapeListing'] = async (
 			screenshot: screenshotMode,
 			geoCode,
 			proxyCountry,
-			saveResult,
+			saveResult: saveResultFor(ctx, saveResult),
 		},
 	});
 
@@ -352,7 +359,7 @@ export const sitemap: MrscraperEndpoints['scrapeSitemap'] = async (
 			super: isSuper,
 			geoCode,
 			proxyCountry,
-			saveResult,
+			saveResult: saveResultFor(ctx, saveResult),
 		},
 	});
 

@@ -340,6 +340,7 @@ export const BaseProviders = [
 	'datarobot',
 	'datascope',
 	'dattormm',
+	'dayforce',
 	'daytona',
 	'dbtcloud',
 	'deel',
@@ -472,6 +473,7 @@ export const BaseProviders = [
 	'firecrawl',
 	'fireflies',
 	'fireworks',
+	'firstbase',
 	'fishaudio',
 	'fitbit',
 	'fixer',
@@ -654,8 +656,11 @@ export const BaseProviders = [
 	'ipdataco',
 	'ipinfo',
 	'iplocate',
+	'iqair',
 	'ironclad',
+	'itglue',
 	'jamf',
+	'jazzhr',
 	'jibble',
 	'jigsawstack',
 	'jina',
@@ -664,6 +669,7 @@ export const BaseProviders = [
 	'jiradatacenter',
 	'jobadder',
 	'jobber',
+	'jobdiva',
 	'jobnimbus',
 	'jotform',
 	'judgeme',
@@ -706,6 +712,7 @@ export const BaseProviders = [
 	'leadfeeder',
 	'leadmagic',
 	'leadsforge',
+	'leapsome',
 	'leexi',
 	'leiga',
 	'lemlist',
@@ -1208,6 +1215,7 @@ export const BaseProviders = [
 	'theoddsapi',
 	'thinkific',
 	'threads',
+	'threecx',
 	'thrivecart',
 	'ticketmaster',
 	'ticktick',
@@ -1704,6 +1712,7 @@ export const ProviderDisplayNames = {
 	datarobot: 'DataRobot',
 	datascope: 'DataScope',
 	dattormm: 'Datto RMM',
+	dayforce: 'Dayforce',
 	daytona: 'Daytona',
 	dbtcloud: 'dbt Cloud',
 	deel: 'Deel',
@@ -1836,6 +1845,7 @@ export const ProviderDisplayNames = {
 	firecrawl: 'Firecrawl',
 	fireflies: 'Fireflies',
 	fireworks: 'Fireworks AI',
+	firstbase: 'Firstbase',
 	fishaudio: 'Fish Audio',
 	fitbit: 'Fitbit',
 	fixer: 'Fixer',
@@ -2018,8 +2028,11 @@ export const ProviderDisplayNames = {
 	ipdataco: 'IPdata.co',
 	ipinfo: 'IPinfo',
 	iplocate: 'IPLocate',
+	iqair: 'IQAir',
 	ironclad: 'Ironclad',
+	itglue: 'IT Glue',
 	jamf: 'Jamf Pro',
+	jazzhr: 'JazzHR',
 	jibble: 'Jibble',
 	jigsawstack: 'JigsawStack',
 	jina: 'Jina',
@@ -2028,6 +2041,7 @@ export const ProviderDisplayNames = {
 	jiradatacenter: 'Jira Data Center',
 	jobadder: 'JobAdder',
 	jobber: 'Jobber',
+	jobdiva: 'JobDiva',
 	jobnimbus: 'JobNimbus',
 	jotform: 'Jotform',
 	judgeme: 'Judge.me',
@@ -2070,6 +2084,7 @@ export const ProviderDisplayNames = {
 	leadfeeder: 'Leadfeeder',
 	leadmagic: 'LeadMagic',
 	leadsforge: 'LeadsForge',
+	leapsome: 'Leapsome',
 	leexi: 'Leexi',
 	leiga: 'Leiga',
 	lemlist: 'Lemlist',
@@ -2572,6 +2587,7 @@ export const ProviderDisplayNames = {
 	textrazor: 'TextRazor',
 	thinkific: 'Thinkific',
 	threads: 'Threads',
+	threecx: '3CX',
 	thrivecart: 'ThriveCart',
 	ticketmaster: 'Ticketmaster',
 	ticktick: 'TickTick',
@@ -3075,6 +3091,7 @@ export type AllProviders =
 	| 'datarobot'
 	| 'datascope'
 	| 'dattormm'
+	| 'dayforce'
 	| 'daytona'
 	| 'dbtcloud'
 	| 'deel'
@@ -3207,6 +3224,7 @@ export type AllProviders =
 	| 'firecrawl'
 	| 'fireflies'
 	| 'fireworks'
+	| 'firstbase'
 	| 'fishaudio'
 	| 'fitbit'
 	| 'fixer'
@@ -3389,8 +3407,11 @@ export type AllProviders =
 	| 'ipdataco'
 	| 'ipinfo'
 	| 'iplocate'
+	| 'iqair'
 	| 'ironclad'
+	| 'itglue'
 	| 'jamf'
+	| 'jazzhr'
 	| 'jibble'
 	| 'jigsawstack'
 	| 'jina'
@@ -3399,6 +3420,7 @@ export type AllProviders =
 	| 'jiradatacenter'
 	| 'jobadder'
 	| 'jobber'
+	| 'jobdiva'
 	| 'jobnimbus'
 	| 'jotform'
 	| 'judgeme'
@@ -3441,6 +3463,7 @@ export type AllProviders =
 	| 'leadfeeder'
 	| 'leadmagic'
 	| 'leadsforge'
+	| 'leapsome'
 	| 'leexi'
 	| 'leiga'
 	| 'lemlist'
@@ -3943,6 +3966,7 @@ export type AllProviders =
 	| 'theoddsapi'
 	| 'thinkific'
 	| 'threads'
+	| 'threecx'
 	| 'thrivecart'
 	| 'ticketmaster'
 	| 'ticktick'
