@@ -263,3 +263,16 @@ it('rejects invalid key characters before initializing HTTP headers', async () =
 	);
 	expect(wire).not.toHaveBeenCalled();
 });
+
+it('normalizes spaces around a pasted key before building the auth header', async () => {
+	const wire = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json({}));
+	await makeHevyRequest(
+		{ key: ' mock-valid-key ', options: {} },
+		{ method: 'GET', path: '/v1/workouts' },
+	);
+	expect(new Headers(wire.mock.calls[0]?.[1]?.headers).get('api-key')).toBe(
+		'mock-valid-key',
+	);
+});

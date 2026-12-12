@@ -140,7 +140,8 @@ export function hevy<const T extends HevyPluginOptions>(
 				);
 			}
 			const stored = await tryGetStoredKey(() => ctx.keys?.get_api_key?.());
-			const key = stored || (defaultScope ? options.key : undefined);
+			const key =
+				stored?.trim() || (defaultScope ? options.key?.trim() : undefined);
 			if (!key) throw new AuthMissingError('hevy', 'api_key');
 			return key;
 		},

@@ -133,10 +133,11 @@ export async function makeHevyRequest(
 	ctx: HevyCallContext,
 	options: HevyRequest,
 ): Promise<unknown> {
-	if (!ctx.key) {
+	const key = ctx.key.trim();
+	if (!key) {
 		throw new AuthMissingError('hevy', 'api_key');
 	}
-	if (!/^[!-~]+$/.test(ctx.key)) {
+	if (!/^[!-~]+$/.test(key)) {
 		throw new Error(
 			'Hevy API key contains characters invalid in an HTTP header',
 		);
@@ -145,7 +146,7 @@ export async function makeHevyRequest(
 		ctx,
 		await tryGetStoredKey(() => ctx.keys?.get_api_origin?.()),
 	);
-	const config = configFor(base, ctx.key, options.timeoutMs);
+	const config = configFor(base, key, options.timeoutMs);
 	const requestOptions: ApiRequestOptions = {
 		method: options.method,
 		url: options.path,
@@ -168,7 +169,7 @@ export async function makeHevyRequest(
 		});
 	} catch (error) {
 		if (error instanceof ApiError) {
-			throw withoutRequestData(error, ctx.key, base);
+			throw withoutRequestData(error, key, base);
 		}
 		throw error;
 	}
