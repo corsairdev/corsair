@@ -350,6 +350,7 @@ export const BaseProviders = [
 	'deepseek',
 	'defillama',
 	'demio',
+	'demodesk',
 	'deployhq',
 	'deputy',
 	'desearch',
@@ -1723,6 +1724,7 @@ export const ProviderDisplayNames = {
 	deepseek: 'DeepSeek',
 	defillama: 'DefiLlama',
 	demio: 'Demio',
+	demodesk: 'Demodesk',
 	deployhq: 'DeployHQ',
 	deputy: 'Deputy',
 	desearch: 'Desearch',
@@ -3103,6 +3105,7 @@ export type AllProviders =
 	| 'deepseek'
 	| 'defillama'
 	| 'demio'
+	| 'demodesk'
 	| 'deployhq'
 	| 'deputy'
 	| 'desearch'
