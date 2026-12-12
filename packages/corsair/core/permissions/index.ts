@@ -112,6 +112,14 @@ export function strictestMode(
 	);
 }
 
+// A plugin id is caller data: `constructor` must not read Object.prototype.
+function own<T>(
+	map: Record<string, T> | undefined,
+	key: string,
+): T | undefined {
+	return map && Object.hasOwn(map, key) ? map[key] : undefined;
+}
+
 // A plugin's mode stands in for the default on its calls, and an account's
 // own mode stands in for its plugin's. Without the account, the strictest
 // mode any of its accounts could get.
@@ -121,9 +129,10 @@ function entryMode(
 	names: AccountNames | undefined,
 ): PermissionMode | undefined {
 	if (plugin) {
-		const base = entry.plugins?.[plugin] ?? entry.mode;
-		if (names) return accountMode(entry.accounts?.[plugin], names) ?? base;
-		return strictestMode(entry.accounts?.[plugin], base);
+		const base = own(entry.plugins, plugin) ?? entry.mode;
+		const accounts = own(entry.accounts, plugin);
+		if (names) return accountMode(accounts, names) ?? base;
+		return strictestMode(accounts, base);
 	}
 	return Object.values(entry.accounts ?? {})
 		.flatMap((m) => Object.values(m))

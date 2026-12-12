@@ -566,27 +566,22 @@ function parseScopes(raw: string): ModeScope[] {
 	return parsed.map((scope): ModeScope => {
 		if (typeof scope === 'string') return requestMode(scope);
 		const { mode, plugins, accounts } = object(scope, 'a scope');
-		const out: Record<string, Record<string, PermissionMode>> = {};
-		for (const [plugin, byAccount] of Object.entries(
-			accounts === undefined ? {} : object(accounts, 'accounts'),
-		)) {
-			out[plugin] = {};
-			for (const [account, m] of Object.entries(
-				object(byAccount, 'an account map'),
-			)) {
-				out[plugin][account] = requestMode(m);
-			}
-		}
-		const byPlugin: Record<string, PermissionMode> = {};
-		for (const [plugin, m] of Object.entries(
-			plugins === undefined ? {} : object(plugins, 'plugins'),
-		)) {
-			byPlugin[plugin] = requestMode(m);
-		}
+		// fromEntries defines own keys, so a `__proto__` id keeps its mode.
+		const modes = (raw: unknown, what: string) =>
+			Object.fromEntries(
+				Object.entries(object(raw, what)).map(([k, m]) => [k, requestMode(m)]),
+			);
 		return {
 			...(mode === undefined ? {} : { mode: requestMode(mode) }),
-			plugins: byPlugin,
-			accounts: out,
+			plugins: plugins === undefined ? {} : modes(plugins, 'plugins'),
+			accounts: Object.fromEntries(
+				Object.entries(
+					accounts === undefined ? {} : object(accounts, 'accounts'),
+				).map(([plugin, byAccount]) => [
+					plugin,
+					modes(byAccount, 'an account map'),
+				]),
+			),
 		};
 	});
 }

@@ -78,4 +78,12 @@ describe('permission mode per plugin', () => {
 	it('is not an account mode', () => {
 		expect(runWithMode(link, () => hasAccountModes('slack'))).toBe(false);
 	});
+
+	it('reads only modes the scope itself sets', () => {
+		const scope = { mode: 'cautious' as const, plugins: {}, accounts: {} };
+		expect(runWithMode(scope, () => activeMode('constructor', slack))).toBe(
+			'cautious',
+		);
+		expect(runWithMode(scope, () => activeMode('toString'))).toBe('cautious');
+	});
 });
