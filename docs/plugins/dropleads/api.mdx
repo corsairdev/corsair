@@ -1,0 +1,1323 @@
+---
+title: "DropLeads API reference"
+sidebarTitle: "API"
+description: "API reference for the DropLeads plugin in Corsair: every `dropleads.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Companies
+
+### count
+
+`companies.count`
+
+Get the total number of companies matching filters. Does not consume credits.
+
+**Risk:** `read`
+
+```ts
+await corsair.dropleads.api.companies.count({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filters` | `object` | No | All fields optional. Combined with AND. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  companyNames?: string[],
+  companyDomains?: string[],
+  linkedinUrls?: string[],
+  industries?: string[],
+  industriesExclude?: string[],
+  keywords?: string[],
+  keywordsExclude?: string[],
+  technologies?: string[],
+  technologiesExclude?: string[],
+  employeeRanges?: string[],
+  customEmployeeRange?: {
+    min?: number,
+    max?: number
+  },
+  revenueRange?: {
+    min?: number | null,
+    max?: number | null
+  },
+  fundingRange?: {
+    min?: number | null,
+    max?: number | null
+  },
+  foundedYear?: {
+    min?: number | null,
+    max?: number | null
+  },
+  countries?: {
+    include?: string[],
+    exclude?: string[]
+  },
+  states?: {
+    include?: string[],
+    exclude?: string[]
+  },
+  cities?: {
+    include?: string[],
+    exclude?: string[]
+  },
+  regions?: {
+    include?: string[],
+    exclude?: string[]
+  },
+  lists?: {
+    type?: include | exclude,
+    listIds?: string[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `count` | `number \| null` | No | — |
+
+
+
+---
+
+### enrich
+
+`companies.enrich`
+
+Get full company records by domain or company name. DropLeads charges credits per match. Submit at most 50 domains and names in total.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dropleads.api.companies.enrich({
+	domains: ['example.com'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domains` | `string[]` | No | — |
+| `companyNames` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `credits` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  companies?: {
+    id?: string | null,
+    name?: string | null,
+    domain?: string | null,
+    websiteUrl?: string | null,
+    linkedinUrl?: string | null,
+    industry?: string | null,
+    keywords?: string | null | null,
+    employees?: number | null | null,
+    foundedYear?: number | null | null,
+    annualRevenue?: number | null | null,
+    totalFunding?: number | null | null,
+    city?: string | null | null,
+    state?: string | null | null,
+    country?: string | null | null,
+    phone?: string | null | null,
+    technologyNames?: string | null | null
+  }[] | null,
+  notFoundDomains?: string[] | null,
+  notFoundNames?: string[] | null,
+  totalRequested?: number | null,
+  totalFound?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="credits full type">
+
+```text
+{
+  success?: boolean | null,
+  creditsDeducted?: number | null,
+  sourceUsed?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### preview
+
+`companies.preview`
+
+Preview a small sample of companies matching filters. No credits charged.
+
+**Risk:** `read`
+
+```ts
+await corsair.dropleads.api.companies.preview({ limit: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filters` | `object` | No | All fields optional. Combined with AND. |
+| `limit` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  companyNames?: string[],
+  companyDomains?: string[],
+  linkedinUrls?: string[],
+  industries?: string[],
+  industriesExclude?: string[],
+  keywords?: string[],
+  keywordsExclude?: string[],
+  technologies?: string[],
+  technologiesExclude?: string[],
+  employeeRanges?: string[],
+  customEmployeeRange?: {
+    min?: number,
+    max?: number
+  },
+  revenueRange?: {
+    min?: number | null,
+    max?: number | null
+  },
+  fundingRange?: {
+    min?: number | null,
+    max?: number | null
+  },
+  foundedYear?: {
+    min?: number | null,
+    max?: number | null
+  },
+  countries?: {
+    include?: string[],
+    exclude?: string[]
+  },
+  states?: {
+    include?: string[],
+    exclude?: string[]
+  },
+  cities?: {
+    include?: string[],
+    exclude?: string[]
+  },
+  regions?: {
+    include?: string[],
+    exclude?: string[]
+  },
+  lists?: {
+    type?: include | exclude,
+    listIds?: string[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `note` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  companies?: {
+    id?: string | null,
+    name?: string | null,
+    domain?: string | null,
+    websiteUrl?: string | null,
+    linkedinUrl?: string | null,
+    industry?: string | null,
+    keywords?: string | null | null,
+    employees?: number | null | null,
+    foundedYear?: number | null | null,
+    annualRevenue?: number | null | null,
+    totalFunding?: number | null | null,
+    city?: string | null | null,
+    state?: string | null | null,
+    country?: string | null | null,
+    phone?: string | null | null,
+    technologyNames?: string | null | null
+  }[] | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### search
+
+`companies.search`
+
+Search for companies using filters. The public reference describes charges for returned companies.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dropleads.api.companies.search({
+	pagination: { page: 1, limit: 10 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filters` | `object` | No | All fields optional. Combined with AND. |
+| `pagination` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  companyNames?: string[],
+  companyDomains?: string[],
+  linkedinUrls?: string[],
+  industries?: string[],
+  industriesExclude?: string[],
+  keywords?: string[],
+  keywordsExclude?: string[],
+  technologies?: string[],
+  technologiesExclude?: string[],
+  employeeRanges?: string[],
+  customEmployeeRange?: {
+    min?: number,
+    max?: number
+  },
+  revenueRange?: {
+    min?: number | null,
+    max?: number | null
+  },
+  fundingRange?: {
+    min?: number | null,
+    max?: number | null
+  },
+  foundedYear?: {
+    min?: number | null,
+    max?: number | null
+  },
+  countries?: {
+    include?: string[],
+    exclude?: string[]
+  },
+  states?: {
+    include?: string[],
+    exclude?: string[]
+  },
+  cities?: {
+    include?: string[],
+    exclude?: string[]
+  },
+  regions?: {
+    include?: string[],
+    exclude?: string[]
+  },
+  lists?: {
+    type?: include | exclude,
+    listIds?: string[]
+  }
+}
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  page?: number,
+  limit?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  companies?: {
+    id?: string | null,
+    name?: string | null,
+    domain?: string | null,
+    websiteUrl?: string | null,
+    linkedinUrl?: string | null,
+    industry?: string | null,
+    keywords?: string | null | null,
+    employees?: number | null | null,
+    foundedYear?: number | null | null,
+    annualRevenue?: number | null | null,
+    totalFunding?: number | null | null,
+    city?: string | null | null,
+    state?: string | null | null,
+    country?: string | null | null,
+    phone?: string | null | null,
+    technologyNames?: string | null | null
+  }[] | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  page?: number | null,
+  limit?: number | null,
+  total?: number | null,
+  totalPages?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Credits
+
+### getBalance
+
+`credits.getBalance`
+
+Get the current credit balance from the unified V2 credits table.
+
+**Risk:** `read`
+
+```ts
+await corsair.dropleads.api.credits.getBalance({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `credits` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="credits full type">
+
+```text
+{
+  availableCredits?: number | null,
+  paygCredits?: number | null,
+  totalCredits?: number | null,
+  usePayg?: boolean | null,
+  totalAvailable?: number | null,
+  creditRate?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Emails
+
+### find
+
+`emails.find`
+
+Find a work email for a person given their name and company information. Required fields: `first_name`, `last_name`, and at least one of `company_domain` or `company_name`. Credits: 1 credit per successful lookup. No credits charged when status is `not_found`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dropleads.api.emails.find({ first_name: 'Taylor', last_name: 'Example', company_domain: 'example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `first_name` | `string` | Yes | Person's first name. |
+| `last_name` | `string` | Yes | Person's last name. |
+| `company_domain` | `string` | No | Company website or domain. At least one of `company_domain` or `company_name` is required. |
+| `company_name` | `string` | No | Company name. At least one of `company_domain` or `company_name` is required. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string \| null \| null` | No | Found email address, or `null` if not found. |
+| `status` | `string \| null` | No | Verification status of the found email. |
+| `first_name` | `string \| null` | No | Echoed first name. |
+| `last_name` | `string \| null` | No | Echoed last name. |
+| `company_domain` | `string \| null \| null` | No | Echoed company domain. |
+| `company_name` | `string \| null \| null` | No | Company name (may be `null` if only domain was provided). |
+| `company_size` | `string \| null \| null` | No | Company size range, if available. |
+| `industry` | `string \| null \| null` | No | Company industry, if available. |
+| `mx_record` | `string \| null` | No | MX record of the email domain. |
+| `mx_provider` | `string \| null` | No | Email provider name. |
+| `credits_charged` | `number \| null` | No | Credits deducted for this request. 0 if not found. |
+
+
+
+---
+
+### verify
+
+`emails.verify`
+
+Verify the deliverability of a single email address. Required fields: `email` Credits: 0.1 credits for `valid` or `invalid` results. No credits charged for `catch_all` or `unknown`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dropleads.api.emails.verify({ email: 'team@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | Email address to verify. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string \| null` | No | Echoed email address. |
+| `status` | `string \| null` | No | Verification result. |
+| `mx_record` | `string \| null` | No | MX record of the email domain. |
+| `mx_provider` | `string \| null` | No | Email provider name. |
+| `credits_charged` | `number \| null` | No | Credits deducted. 0.1 for valid/invalid, 0 for catch_all/unknown. |
+
+
+
+---
+
+## People
+
+### bulkEnrich
+
+`people.bulkEnrich`
+
+Enrich up to 10 people in a single request. Each match is verified individually. Deducts 0.2 credits per verified lead.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dropleads.api.people.bulkEnrich({
+	details: [{ id: 'lead_example' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `details` | `object[]` | Yes | — |
+| `email_verification_type` | `valid_only \| valid_and_catchall` | No | — |
+
+<AccordionGroup>
+<Accordion title="details full type">
+
+```text
+{
+  id?: string,
+  first_name?: string,
+  last_name?: string,
+  name?: string,
+  email?: string,
+  organization_name?: string,
+  domain?: string,
+  linkedin_url?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `total_requested_enrichments` | `number \| null` | No | — |
+| `unique_enriched_records` | `number \| null` | No | — |
+| `verified_records` | `number \| null` | No | — |
+| `missing_records` | `number \| null` | No | — |
+| `credits_consumed` | `number \| null` | No | — |
+| `matches` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="matches full type">
+
+```text
+{
+  id?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  name?: string | null,
+  title?: string | null,
+  email?: string | null,
+  linkedin_url?: string | null,
+  organization_name?: string | null,
+  organization_domain?: string | null,
+  city?: string | null,
+  state?: string | null,
+  country?: string | null,
+  seniority?: string | null,
+  departments?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### count
+
+`people.count`
+
+Get the total number of contacts matching filters. Does not consume credits.
+
+**Risk:** `read`
+
+```ts
+await corsair.dropleads.api.people.count({
+	filters: {
+		companyDomains: ['example.com'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filters` | `object` | No | All fields optional. Combined with AND. Most array filters support a parallel `*Exclude` key. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  jobTitles?: string[],
+  jobTitlesExclude?: string[],
+  jobTitlesSimilar?: string[],
+  industries?: string[],
+  industriesExclude?: string[],
+  keywords?: string[],
+  keywordsExclude?: string[],
+  technologies?: string[],
+  technologiesExclude?: string[],
+  departments?: (C-Suite | Product | Engineering & Technical | Design | Education | Finance | Human Resources | Information Technology | Legal | Marketing | Medical & Health | Operations | Sales | Consulting)[],
+  departmentsExclude?: string[],
+  seniority?: (Owner | Founder | C suite | Partner | Vp | Head | Director | Manager | Senior | Entry | Intern)[],
+  seniorityExclude?: string[],
+  companyNames?: string[],
+  companyDomains?: string[],
+  linkedinUrls?: string[],
+  employeeRanges?: (1-10 | 11-20 | 21-50 | 51-100 | 101-200 | 201-500 | 501-1000 | 1001-2000 | 2001-5000 | 5001-10000 | 10001+)[],
+  customEmployeeRange?: {
+    min?: number,
+    max?: number
+  },
+  revenueRange?: {
+    min?: number | null,
+    max?: number | null
+  },
+  fundingRange?: {
+    min?: number | null,
+    max?: number | null
+  },
+  foundedYear?: {
+    min?: number | null,
+    max?: number | null
+  },
+  countries?: string[],
+  states?: string[],
+  cities?: string[],
+  locationScope?: personal | company | both,
+  personalCountries?: {
+    include?: string[],
+    exclude?: string[]
+  },
+  personalStates?: {
+    include?: string[],
+    exclude?: string[]
+  },
+  personalCities?: {
+    include?: string[],
+    exclude?: string[]
+  },
+  personalRegions?: {
+    include?: string[],
+    exclude?: string[]
+  },
+  organizationCountries?: {
+    include?: string[],
+    exclude?: string[]
+  },
+  organizationStates?: {
+    include?: string[],
+    exclude?: string[]
+  },
+  organizationCities?: {
+    include?: string[],
+    exclude?: string[]
+  },
+  organizationRegions?: {
+    include?: string[],
+    exclude?: string[]
+  },
+  lists?: {
+    type?: include | exclude,
+    listIds?: string[]
+  },
+  companyLists?: {
+    listIds?: string[]
+  },
+  segments?: string[],
+  segmentsExclude?: string[],
+  buyingIntent?: string,
+  requireEmail?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `count` | `number \| null` | No | — |
+
+
+
+---
+
+### enrich
+
+`people.enrich`
+
+Enrich a single person. Runs email verification and returns the record only if the email is verified. Deducts 0.2 credits per verified lead. At least one identifier is required: `id` (lead ID from search), LinkedIn URL alone, email + organization, or name + organization/domain.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dropleads.api.people.enrich({ id: 'lead_example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | Lead ID from search results. If provided, skips name/company matching and directly looks up the lead. |
+| `first_name` | `string` | No | — |
+| `last_name` | `string` | No | — |
+| `name` | `string` | No | Full name (alternative to first_name+last_name) |
+| `email` | `string` | No | — |
+| `organization_name` | `string` | No | — |
+| `domain` | `string` | No | — |
+| `linkedin_url` | `string` | No | — |
+| `email_verification_type` | `valid_only \| valid_and_catchall` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `person` | `object \| null` | No | — |
+| `verified` | `boolean \| null` | No | — |
+| `credits_consumed` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="person full type">
+
+```text
+{
+  id?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  name?: string | null,
+  title?: string | null,
+  email?: string | null,
+  linkedin_url?: string | null,
+  organization_name?: string | null,
+  organization_domain?: string | null,
+  city?: string | null,
+  state?: string | null,
+  country?: string | null,
+  seniority?: string | null,
+  departments?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### estimateExportCost
+
+`people.estimateExportCost`
+
+Check the credit cost before saving/exporting leads by count or by explicit lead IDs. Does not consume credits.
+
+**Risk:** `read`
+
+```ts
+await corsair.dropleads.api.people.estimateExportCost({ count: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number` | No | Number of leads intended to save/export. |
+| `leadIds` | `string[]` | No | Alternative to count - explicit lead IDs. |
+| `filters` | `object` | No | All fields optional. Combined with AND. Most array filters support a parallel `*Exclude` key. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  jobTitles?: string[],
+  jobTitlesExclude?: string[],
+  jobTitlesSimilar?: string[],
+  industries?: string[],
+  industriesExclude?: string[],
+  keywords?: string[],
+  keywordsExclude?: string[],
+  technologies?: string[],
+  technologiesExclude?: string[],
+  departments?: (C-Suite | Product | Engineering & Technical | Design | Education | Finance | Human Resources | Information Technology | Legal | Marketing | Medical & Health | Operations | Sales | Consulting)[],
+  departmentsExclude?: string[],
+  seniority?: (Owner | Founder | C suite | Partner | Vp | Head | Director | Manager | Senior | Entry | Intern)[],
+  seniorityExclude?: string[],
+  companyNames?: string[],
+  companyDomains?: string[],
+  linkedinUrls?: string[],
+  employeeRanges?: (1-10 | 11-20 | 21-50 | 51-100 | 101-200 | 201-500 | 501-1000 | 1001-2000 | 2001-5000 | 5001-10000 | 10001+)[],
+  customEmployeeRange?: {
+    min?: number,
+    max?: number
+  },
+  revenueRange?: {
+    min?: number | null,
+    max?: number | null
+  },
+  fundingRange?: {
+    min?: number | null,
+    max?: number | null
+  },
+  foundedYear?: {
+    min?: number | null,
+    max?: number | null
+  },
+  countries?: string[],
+  states?: string[],
+  cities?: string[],
+  locationScope?: personal | company | both,
+  personalCountries?: {
+    include?: string[],
+    exclude?: string[]
+  },
+  personalStates?: {
+    include?: string[],
+    exclude?: string[]
+  },
+  personalCities?: {
+    include?: string[],
+    exclude?: string[]
+  },
+  personalRegions?: {
+    include?: string[],
+    exclude?: string[]
+  },
+  organizationCountries?: {
+    include?: string[],
+    exclude?: string[]
+  },
+  organizationStates?: {
+    include?: string[],
+    exclude?: string[]
+  },
+  organizationCities?: {
+    include?: string[],
+    exclude?: string[]
+  },
+  organizationRegions?: {
+    include?: string[],
+    exclude?: string[]
+  },
+  lists?: {
+    type?: include | exclude,
+    listIds?: string[]
+  },
+  companyLists?: {
+    listIds?: string[]
+  },
+  segments?: string[],
+  segmentsExclude?: string[],
+  buyingIntent?: string,
+  requireEmail?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  requiredCredits?: number | null,
+  availableCredits?: number | null,
+  canAfford?: boolean | null,
+  newLeads?: number | null,
+  availableSubscription?: number | null,
+  availablePayg?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### search
+
+`people.search`
+
+Search for contacts using filters. Returns masked data (no email/phone revealed). Does not consume credits.
+
+**Risk:** `read`
+
+```ts
+await corsair.dropleads.api.people.search({
+	filters: {
+		companyDomains: ['example.com'],
+	},
+	pagination: { page: 1, limit: 20 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filters` | `object` | No | All fields optional. Combined with AND. Most array filters support a parallel `*Exclude` key. |
+| `pagination` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  jobTitles?: string[],
+  jobTitlesExclude?: string[],
+  jobTitlesSimilar?: string[],
+  industries?: string[],
+  industriesExclude?: string[],
+  keywords?: string[],
+  keywordsExclude?: string[],
+  technologies?: string[],
+  technologiesExclude?: string[],
+  departments?: (C-Suite | Product | Engineering & Technical | Design | Education | Finance | Human Resources | Information Technology | Legal | Marketing | Medical & Health | Operations | Sales | Consulting)[],
+  departmentsExclude?: string[],
+  seniority?: (Owner | Founder | C suite | Partner | Vp | Head | Director | Manager | Senior | Entry | Intern)[],
+  seniorityExclude?: string[],
+  companyNames?: string[],
+  companyDomains?: string[],
+  linkedinUrls?: string[],
+  employeeRanges?: (1-10 | 11-20 | 21-50 | 51-100 | 101-200 | 201-500 | 501-1000 | 1001-2000 | 2001-5000 | 5001-10000 | 10001+)[],
+  customEmployeeRange?: {
+    min?: number,
+    max?: number
+  },
+  revenueRange?: {
+    min?: number | null,
+    max?: number | null
+  },
+  fundingRange?: {
+    min?: number | null,
+    max?: number | null
+  },
+  foundedYear?: {
+    min?: number | null,
+    max?: number | null
+  },
+  countries?: string[],
+  states?: string[],
+  cities?: string[],
+  locationScope?: personal | company | both,
+  personalCountries?: {
+    include?: string[],
+    exclude?: string[]
+  },
+  personalStates?: {
+    include?: string[],
+    exclude?: string[]
+  },
+  personalCities?: {
+    include?: string[],
+    exclude?: string[]
+  },
+  personalRegions?: {
+    include?: string[],
+    exclude?: string[]
+  },
+  organizationCountries?: {
+    include?: string[],
+    exclude?: string[]
+  },
+  organizationStates?: {
+    include?: string[],
+    exclude?: string[]
+  },
+  organizationCities?: {
+    include?: string[],
+    exclude?: string[]
+  },
+  organizationRegions?: {
+    include?: string[],
+    exclude?: string[]
+  },
+  lists?: {
+    type?: include | exclude,
+    listIds?: string[]
+  },
+  companyLists?: {
+    listIds?: string[]
+  },
+  segments?: string[],
+  segmentsExclude?: string[],
+  buyingIntent?: string,
+  requireEmail?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  page?: number,
+  limit?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  leads?: {
+    id?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    title?: string | null,
+    email?: string | null,
+    linkedin_url?: string | null,
+    organization_name?: string | null,
+    organization_industry?: string | null,
+    city?: string | null,
+    state?: string | null,
+    country?: string | null,
+    is_enriched?: boolean | null
+  }[] | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  page?: number | null,
+  limit?: number | null,
+  total?: number | null,
+  totalPages?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### simpleBulkEnrich
+
+`people.simpleBulkEnrich`
+
+Enrich up to 10 people without email verification. Deducts 0.2 credits per lead. Each item in `details` accepts `id` (lead ID from search) as the fastest identifier, or LinkedIn URL, email + organization, or name + organization/domain.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dropleads.api.people.simpleBulkEnrich({
+	details: [{ id: 'lead_example' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `details` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="details full type">
+
+```text
+{
+  id?: string,
+  first_name?: string,
+  last_name?: string,
+  name?: string,
+  email?: string,
+  organization_name?: string,
+  domain?: string,
+  linkedin_url?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `total_requested_enrichments` | `number \| null` | No | — |
+| `unique_enriched_records` | `number \| null` | No | — |
+| `credits_consumed` | `number \| null` | No | — |
+| `matches` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="matches full type">
+
+```text
+{
+  id?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  name?: string | null,
+  title?: string | null,
+  email?: string | null,
+  linkedin_url?: string | null,
+  organization_name?: string | null,
+  organization_domain?: string | null,
+  city?: string | null,
+  state?: string | null,
+  country?: string | null,
+  seniority?: string | null,
+  departments?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### simpleEnrich
+
+`people.simpleEnrich`
+
+Enrich a single person without email verification - returns the match directly. Deducts 0.2 credits per lead. At least one identifier is required: `id` (lead ID from search), LinkedIn URL alone, email + organization, or name + organization/domain.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dropleads.api.people.simpleEnrich({ id: 'lead_example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | Lead ID from search results. If provided, skips name/company matching and directly looks up the lead. |
+| `first_name` | `string` | No | — |
+| `last_name` | `string` | No | — |
+| `name` | `string` | No | Full name (alternative to first_name+last_name) |
+| `email` | `string` | No | — |
+| `organization_name` | `string` | No | — |
+| `domain` | `string` | No | — |
+| `linkedin_url` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `person` | `object \| null` | No | — |
+| `credits_consumed` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="person full type">
+
+```text
+{
+  id?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  name?: string | null,
+  title?: string | null,
+  email?: string | null,
+  linkedin_url?: string | null,
+  organization_name?: string | null,
+  organization_domain?: string | null,
+  city?: string | null,
+  state?: string | null,
+  country?: string | null,
+  seniority?: string | null,
+  departments?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Phones
+
+### findMobile
+
+`phones.findMobile`
+
+Find a mobile phone number for a person using their LinkedIn profile URL. Required fields: `linkedin_url` Credits: 3 credits per successful lookup.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dropleads.api.phones.findMobile({ linkedin_url: 'https://www.linkedin.com/in/example-contact' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `linkedin_url` | `string` | Yes | LinkedIn profile URL of the person. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `linkedin_url` | `string \| null` | No | Echoed LinkedIn URL. |
+| `mobile_number` | `string \| null` | No | Found mobile phone number. |
+| `credits_charged` | `number \| null` | No | Credits deducted (3 per successful lookup). |
+
+
+
+---
