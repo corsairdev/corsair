@@ -82,16 +82,17 @@ export async function requestEnvoy(key: string, request: EnvoyRequest) {
 		try {
 			value = JSON.parse(raw);
 		} catch {
-			value = scrub(raw.slice(0, 4_096));
+			value = raw;
 		}
 	}
+	if (typeof value === 'string') value = scrub(value).slice(0, 4_096);
 	if (response.ok)
 		return { status: response.status, value, unreadable: raw === undefined };
 
 	const parsed = errorResponse.safeParse(value);
 	const details = parsed.success ? parsed.data : undefined;
 	const text = (data: string | null | undefined) =>
-		data ? scrub(data.slice(0, 4_096)) : undefined;
+		data ? scrub(data).slice(0, 4_096) : undefined;
 	const reason = text(
 		details?.meta?.message ??
 			details?.error ??
@@ -107,6 +108,7 @@ export async function requestEnvoy(key: string, request: EnvoyRequest) {
 						.join(' '),
 		);
 	const context = [reason, ...(errors ?? [])].filter(Boolean).join('. ');
+	const seconds = retryAfter(response);
 	throw new ApiError(
 		{ method, url: 'Envoy API' },
 		{
@@ -117,6 +119,6 @@ export async function requestEnvoy(key: string, request: EnvoyRequest) {
 			body: { message: reason, errors },
 		},
 		`Envoy HTTP ${response.status}${context ? `: ${context}` : ''}`,
-		{ retryAfter: retryAfter(response) },
+		{ retryAfter: seconds === undefined ? undefined : seconds * 1_000 },
 	);
 }
