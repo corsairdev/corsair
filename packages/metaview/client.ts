@@ -15,22 +15,20 @@ const SIGNED_QUERY =
 	/[?&](?:api[-_]?key|token|access[-_]?token|signature|x-amz-signature|sig)=/i;
 const URL_PATTERN = /https?:\/\/[^\s"'<>]+/gi;
 
-function publicResult(value: unknown, key: string, depth = 0): unknown {
+function publicResult(value: unknown, depth = 0): unknown {
 	if (depth > 64) return undefined;
 	if (typeof value === 'string') {
-		return value
-			.replaceAll(key, '[REDACTED]')
-			.replace(URL_PATTERN, (url) =>
-				SIGNED_QUERY.test(url) ? '[REDACTED]' : url,
-			);
+		return value.replace(URL_PATTERN, (url) =>
+			SIGNED_QUERY.test(url) ? '[REDACTED]' : url,
+		);
 	}
 	if (Array.isArray(value))
-		return value.map((item) => publicResult(item, key, depth + 1));
+		return value.map((item) => publicResult(item, depth + 1));
 	if (!value || typeof value !== 'object') return value;
 	return Object.fromEntries(
 		Object.entries(value)
 			.filter(([field]) => !SECRET_FIELD.test(field))
-			.map(([field, item]) => [field, publicResult(item, key, depth + 1)]),
+			.map(([field, item]) => [field, publicResult(item, depth + 1)]),
 	);
 }
 
@@ -111,7 +109,7 @@ export async function callMetaviewTool(
 		});
 		if (result.isError) throw new Error('Metaview reported a tool error.');
 		if (result.structuredContent !== undefined)
-			return publicResult(result.structuredContent, key);
+			return publicResult(result.structuredContent);
 		if (!Array.isArray(result.content))
 			throw new Error('Metaview returned no tool data.');
 		const text = result.content
@@ -136,7 +134,7 @@ export async function callMetaviewTool(
 		} catch {
 			// MCP tools can include their result as plain text.
 		}
-		return publicResult(data, key);
+		return publicResult(data);
 	} catch (error) {
 		if (error instanceof ApiError) throw error;
 		if (error instanceof StreamableHTTPError && error.code && error.code > 0)
