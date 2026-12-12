@@ -1,3 +1,4 @@
+import { setTimeout as wait } from 'node:timers/promises';
 import type { ApiRequestOptions } from 'corsair/http';
 import { ApiError } from 'corsair/http';
 import type { Echo } from './privacy';
@@ -14,19 +15,43 @@ function retryAfter(response: Response) {
 	return Number.isFinite(delay) ? Math.max(0, delay) : undefined;
 }
 
-export async function send(url: URL, init: RequestInit, timeoutMs = 25_000) {
-	try {
-		return await fetch(url.toString(), {
-			...init,
-			redirect: 'error',
-			signal: AbortSignal.timeout(timeoutMs),
+export async function send(
+	url: URL,
+	init: RequestInit,
+	read: boolean,
+	timeoutMs = 25_000,
+) {
+	for (let attempt = 0; ; attempt++) {
+		let response: Response;
+		try {
+			response = await fetch(url.toString(), {
+				...init,
+				redirect: 'error',
+				signal: AbortSignal.timeout(timeoutMs),
+			});
+		} catch {
+			throw new Error('Could not reach StepFun');
+		}
+		let unreadable = false;
+		const raw = await readBody(response).catch((error: unknown) => {
+			if (response.ok && read) throw error;
+			unreadable = true;
+			return undefined;
 		});
-	} catch {
-		throw new Error('Could not reach StepFun');
+		const delay = retryAfter(response) ?? 250 * 2 ** attempt;
+		if (
+			init.method !== 'GET' ||
+			response.status !== 429 ||
+			providerErrorType(raw) !== 'rate_limited' ||
+			attempt >= 2 ||
+			delay > 15_000
+		)
+			return { response, raw, unreadable };
+		await wait(delay);
 	}
 }
 
-export async function readBody(response: Response): Promise<unknown> {
+async function readBody(response: Response): Promise<unknown> {
 	const text = await response.text();
 	if (!text.length) return undefined;
 	try {
@@ -114,6 +139,13 @@ const documentedErrorTypes = new Set([
 	'task_not_found',
 ]);
 
+function providerErrorType(body: unknown) {
+	const type = asRecord(asRecord(body).error).type;
+	return typeof type === 'string' && documentedErrorTypes.has(type)
+		? type
+		: undefined;
+}
+
 export function providerError(
 	method: ApiRequestOptions['method'],
 	route: string,
@@ -121,11 +153,7 @@ export function providerError(
 	body: unknown,
 	echoes: readonly Echo[],
 ) {
-	const rawType = asRecord(asRecord(body).error).type;
-	const type =
-		typeof rawType === 'string' && documentedErrorTypes.has(rawType)
-			? rawType
-			: undefined;
+	const type = providerErrorType(body);
 	let reasons: string[] = [];
 	try {
 		reasons = diagnostics(body, echoes);

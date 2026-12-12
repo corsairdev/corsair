@@ -266,3 +266,27 @@ it('masks a short message echoed into an error diagnostic', async () => {
 		message: expect.stringContaining('Invalid content [REDACTED]'),
 	});
 });
+
+it('retries documented transient 429 reads and surfaces quota exhaustion immediately', async () => {
+	const limit = (type: string) =>
+		Response.json(
+			{ error: { type } },
+			{
+				status: 429,
+				headers: { 'Retry-After': '0' },
+			},
+		);
+	const models = { object: 'list', data: [] };
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(limit('rate_limited'))
+		.mockResolvedValueOnce(Response.json(models))
+		.mockResolvedValueOnce(limit('member_project_credit_limit_exceeded'));
+	const list = createStepfunOperation('models.list');
+	await expect(list(ctx, {})).resolves.toEqual(models);
+	await expect(list(ctx, {})).rejects.toMatchObject({
+		status: 429,
+		body: { error: { type: 'member_project_credit_limit_exceeded' } },
+	});
+	expect(fetch).toHaveBeenCalledTimes(3);
+});

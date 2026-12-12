@@ -1,5 +1,5 @@
 import type { CorsairEndpoint } from 'corsair/core';
-import { API_ORIGIN, providerError, readBody, send } from '../client';
+import { API_ORIGIN, providerError, send } from '../client';
 import type { StepfunContext } from '../index';
 import type { Echo } from '../privacy';
 import { asRecord, collectEcho, maskOutput, scrubText } from '../privacy';
@@ -92,22 +92,14 @@ export function createStepfunOperation<Id extends StepfunOperationId>(
 			if (id === 'music.submit') validateMusic(body);
 			payload = JSON.stringify(body);
 		}
-		const response = await send(
-			url,
-			{ method: operation.method, headers, body: payload },
-			operation.timeoutMs,
-		);
-
 		const read =
 			operation.method === 'GET' || id === 'tokens.count' || id === 'music.get';
-		let unreadable = false;
-		const raw =
-			response.ok && read
-				? await readBody(response)
-				: await readBody(response).catch(() => {
-						unreadable = true;
-						return undefined;
-					});
+		const { response, raw, unreadable } = await send(
+			url,
+			{ method: operation.method, headers, body: payload },
+			read,
+			operation.timeoutMs,
+		);
 		if (!response.ok)
 			throw providerError(
 				operation.method,
