@@ -70,16 +70,11 @@ export function describeIssues(
 		.join('; ');
 }
 
+// The input schema allows scalars, filter objects and arrays, so their exact shapes vary by route.
 export function queryValue(value: unknown, join?: string): unknown {
-	if (Array.isArray(value) && join !== undefined) {
+	if (Array.isArray(value) && join !== undefined)
 		return value.map(String).join(join);
-	}
-	if (Array.isArray(value)) {
-		return value.map((item) =>
-			typeof item === 'object' && item !== null ? JSON.stringify(item) : item,
-		);
-	}
-	// A map goes through as is: core writes it as `name[key]=value` (deepObject).
+	// The client serializes each object and index into bracketed query fields.
 	return value;
 }
 

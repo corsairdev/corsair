@@ -341,12 +341,27 @@ it.each([
 	},
 );
 
-it('redacts a clipped employee note in provider diagnostics', async () => {
-	const note = 'Synthetic private role note. '.repeat(100);
-	reply(400, { message: `Review note: ${note.slice(0, 200)}` });
-	await expect(
-		humaansEndpointsNested.jobRoles.update(ctx(), { id: 'synthetic', note }),
-	).rejects.toThrow('Review note: [REDACTED]');
+it.each(['', '...', ' (invalid)'])(
+	'redacts a clipped employee note followed by %j',
+	async (suffix) => {
+		const note = 'Synthetic private role note. '.repeat(100);
+		reply(400, { message: `Review note: ${note.slice(0, 200)}${suffix}` });
+		await expect(
+			humaansEndpointsNested.jobRoles.update(ctx(), { id: 'synthetic', note }),
+		).rejects.toThrow(`Review note: [REDACTED]${suffix}`);
+	},
+);
+
+it('writes document any-match filters with bracketed indexes and preserves empty values', async () => {
+	reply(200, { data: [] });
+	await humaansEndpointsNested.documents.list(ctx(), {
+		$or: [{ personId: 'synthetic-person' }, { personId: '' }],
+	});
+	const query = new URL(String(calls[0]?.url)).searchParams;
+	expect([...query]).toEqual([
+		['$or[0][personId]', 'synthetic-person'],
+		['$or[1][personId]', ''],
+	]);
 });
 
 it('strips nested credential fields and preserves opaque JSON identifiers', async () => {
