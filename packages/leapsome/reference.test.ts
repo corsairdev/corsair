@@ -182,7 +182,7 @@ it.each(['15', '---'])(
 	},
 );
 
-it('reports empty reads and returns a write receipt after an unexpected success body', async () => {
+it('reports empty reads and malformed write responses', async () => {
 	reply(
 		token('receipt-jwt'),
 		new Response(null, { status: 200 }),
@@ -198,7 +198,7 @@ it('reports empty reads and returns a write receipt after an unexpected success 
 			keyResultId: resultId,
 			name: 'Customer retention',
 		}),
-	).resolves.toEqual({ ok: true, status: 200, response: [{}] });
+	).rejects.toThrow('HTTP 200). The write may already have applied.');
 });
 
 it('preserves the reason when both a secret-named field and an ordinary field are empty', () => {
@@ -245,4 +245,63 @@ it('creates a recruiting application and attaches its résumé in the same multi
 	expect(form.get('jobId')).toBe(goalId);
 	expect(form.get('email')).toBe('morgan@example.test');
 	expect(await (form.get('resume') as Blob).text()).toBe('%PDF-1.7\n');
+});
+
+it('honors a short rate limit during token exchange', async () => {
+	const mock = reply(
+		Response.json(
+			{ message: 'rate limited' },
+			{ status: 429, headers: { 'Retry-After': '0' } },
+		),
+		token('fixture-retry-token'),
+		Response.json({ data: [] }),
+	);
+	await expect(
+		api('fixture-token-retry-secret').employees.list({}),
+	).resolves.toEqual({ data: [] });
+	expect(mock).toHaveBeenCalledTimes(3);
+});
+
+it('requires candidate filters and an actual update field before exchange', async () => {
+	const mock = reply();
+	const candidate = api('fixture-criteria-secret').recruitingCandidates;
+	await expect(candidate.list({ page: 2 })).rejects.toThrow(
+		'Supply email or updatedAfter',
+	);
+	await expect(
+		candidate.update({
+			candidateId: goalId,
+			idempotencyKey: 'fixture-idempotency',
+		}),
+	).rejects.toThrow('Supply at least one candidate field');
+	expect(mock).not.toHaveBeenCalled();
+});
+
+it('redacts short candidate names and filenames echoed by multipart errors', async () => {
+	reply(
+		token('fixture-form-privacy-token'),
+		Response.json(
+			{
+				message: 'Invalid firstName: Al. File synthetic-resume.pdf rejected.',
+			},
+			{ status: 400 },
+		),
+	);
+	const result = api(
+		'fixture-form-privacy-secret',
+	).recruitingApplications.create({
+		jobId: goalId,
+		sourceId: userId,
+		firstName: 'Al',
+		lastName: 'Lee',
+		email: 'synthetic@example.test',
+		resume: {
+			base64: 'JVBERi0xLjcK',
+			filename: 'synthetic-resume.pdf',
+			contentType: 'application/pdf',
+		},
+	});
+	await expect(result).rejects.toThrow(
+		'Invalid firstName: [REDACTED]. File [REDACTED] rejected.',
+	);
 });

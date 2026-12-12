@@ -259,19 +259,14 @@ export function createLeapsomeOperation<Id extends LeapsomeOperationId>(
 		const badBody = typeof result === 'string' && /^\s*</.test(result);
 		if (parsed.success && !badBody)
 			return parsed.data as LeapsomeOperationOutputs[Id];
-		if (operation.method === 'GET') {
-			if (result === undefined)
-				throw new Error(
-					`Leapsome ${id} returned an empty response (HTTP ${reply.status}).`,
-				);
+		const consequence =
+			operation.method === 'GET' ? '' : ' The write may already have applied.';
+		if (result === undefined)
 			throw new Error(
-				`Leapsome ${id} response did not match its documented schema.`,
+				`Leapsome ${id} returned an empty response (HTTP ${reply.status}).${consequence}`,
 			);
-		}
-		return {
-			ok: true,
-			status: reply.status,
-			...(result === undefined ? {} : { response: result }),
-		} as unknown as LeapsomeOperationOutputs[Id];
+		throw new Error(
+			`Leapsome ${id} response did not match its documented schema (HTTP ${reply.status}).${consequence}`,
+		);
 	};
 }

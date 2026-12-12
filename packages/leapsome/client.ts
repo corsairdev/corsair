@@ -63,19 +63,32 @@ const TOKEN_CACHE_LIMIT = 128;
 
 async function fetchToken(key: string): Promise<Token> {
 	let response: Response;
-	try {
-		response = await fetch(LEAPSOME_API_BASE + '/v1/token', {
-			method: 'POST',
-			headers: {
-				'Content-Type': 'application/json',
-				Accept: 'application/json',
-			},
-			body: JSON.stringify({ secret: key }),
-			redirect: 'error',
-			signal: AbortSignal.timeout(20_000),
-		});
-	} catch {
-		throw new Error('Could not reach Leapsome token endpoint.');
+	for (let attempt = 0; ; attempt++) {
+		try {
+			response = await fetch(LEAPSOME_API_BASE + '/v1/token', {
+				method: 'POST',
+				headers: {
+					'Content-Type': 'application/json',
+					Accept: 'application/json',
+				},
+				body: JSON.stringify({ secret: key }),
+				redirect: 'error',
+				signal: AbortSignal.timeout(20_000),
+			});
+		} catch {
+			throw new Error('Could not reach Leapsome token endpoint.');
+		}
+		const delay = retryDelay(response.headers.get('Retry-After'));
+		if (
+			response.status !== 429 ||
+			attempt > 0 ||
+			delay === undefined ||
+			!Number.isFinite(delay) ||
+			delay > MAX_RATE_LIMIT_WAIT_MS
+		)
+			break;
+		await response.body?.cancel().catch(() => undefined);
+		await new Promise((resolve) => setTimeout(resolve, delay));
 	}
 	const data = decode(await response.text().catch(() => ''));
 	if (!response.ok) {

@@ -7,14 +7,16 @@ import type {
 import { z } from 'zod';
 import { tryGetStoredKey } from '../client';
 import type { LeapsomeContext } from '../index';
-import { objectOf, safeWebhookPayload } from '../privacy';
+import { objectOf } from '../privacy';
 
-const absence = z.looseObject({
-	metadata: z.looseObject({
+const absence = z.object({
+	metadata: z.object({
 		absenceID: z.union([z.string().min(1), z.number()]),
 		absenceType: z.string().nullish(),
 		absenceStart: z.union([z.string(), z.number()]).nullish(),
 		absenceEnd: z.union([z.string(), z.number()]).nullish(),
+		absenceStartDuration: z.string().nullish(),
+		absenceEndDuration: z.string().nullish(),
 		absenceDurationCalendarDays: z.number().nullish(),
 		absenceActualDurationDays: z.number().nullish(),
 		absenceStatus: z.enum(['active', 'removed']).nullish(),
@@ -74,6 +76,21 @@ export async function authorizeLeapsomeWebhook(
 	return actual.length === expected.length && timingSafeEqual(actual, expected);
 }
 
+export function cleanLeapsomeEvent(
+	request: WebhookRequest,
+): Absence | undefined {
+	const payload = request.payload;
+	if (!payload || typeof payload !== 'object') return;
+	const parsed = absence.safeParse(payload);
+	if (!parsed.success) return;
+	for (const field of Object.keys(payload)) {
+		if (!Object.hasOwn(parsed.data, field))
+			Reflect.deleteProperty(payload, field);
+	}
+	Object.assign(payload, parsed.data);
+	return parsed.data;
+}
+
 export const leapsomeWebhooks = {
 	absences: {
 		changed: {
@@ -86,19 +103,14 @@ export const leapsomeWebhooks = {
 						error: 'Invalid Leapsome webhook bearer credential or client ID.',
 					};
 				}
-				const parsed = absence.safeParse(safeWebhookPayload(request.payload));
-				if (!parsed.success)
+				const parsed = cleanLeapsomeEvent(request);
+				if (!parsed)
 					return {
 						success: false,
 						statusCode: 400,
 						error: 'Invalid Leapsome absence event.',
 					};
-				for (const field of Object.keys(request.payload)) {
-					if (!Object.hasOwn(parsed.data, field))
-						Reflect.deleteProperty(request.payload, field);
-				}
-				Object.assign(request.payload, parsed.data);
-				return { success: true, data: parsed.data };
+				return { success: true, data: parsed };
 			},
 		} satisfies CorsairWebhook<LeapsomeContext, Absence, Absence>,
 	},

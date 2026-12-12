@@ -467,6 +467,26 @@ export function getLeapsomeInputSchema(
 			// `unknown` because each cached request schema has its own fields.
 			Record<string, unknown>
 		>;
+		if (id === 'recruitingCandidates.list') {
+			schema = schema.refine(
+				(input) => Boolean(input.email || input.updatedAfter),
+				{
+					message: 'Supply email or updatedAfter when listing candidates.',
+				},
+			);
+		}
+		if (id === 'recruitingCandidates.update') {
+			schema = schema.refine(
+				(input) =>
+					Object.keys(input).some(
+						(field) =>
+							field !== 'candidateId' &&
+							field !== 'idempotencyKey' &&
+							input[field] !== undefined,
+					),
+				{ message: 'Supply at least one candidate field to update.' },
+			);
+		}
 		inputSchemaCache.set(id, schema);
 	}
 	return schema;

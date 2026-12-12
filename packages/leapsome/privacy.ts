@@ -17,6 +17,8 @@ const VENDOR =
 	/(?<![\w.@-])(?:support@leapsome\.com|(?:api\.|help\.|www\.)?leapsome\.com)(?![\w-]|\.[\w-])/gi;
 const SECRET_FIELD =
 	/^(?:password|passcode|secret|token|api[-_]?key|access[-_]?token|refresh[-_]?token|client[-_]?secret|authorization|x[-_]api[-_]key|webhook[-_]?url|signature|calendar[-_]?feed[-_]?token|tax[-_]?code|iban|bic|swift[-_]?code|sort[-_]?code|national[-_]?id|prod[-_]?endpoint[-_]?signature|test[-_]?endpoint[-_]?signature|private[-_]?key|ssn|social[-_]?security[-_]?number|tax[-_]?id|ein|account[-_]?number|routing[-_]?number|bank[-_]?account[-_]?number|passport[-_]?number|national[-_]?id|driver[-_]?license[-_]?number)$/i;
+const PERSONAL_NAME =
+	/^(?:(?:first|last|middle|display|given|family|legal|preferred|full)[_-]?name|name)$/i;
 const SECRET_LINK = /https?:\/\/[^\s"'<>]+/gi;
 
 function schemaVariants(value: unknown, depth = 0): Record<string, unknown>[] {
@@ -56,6 +58,7 @@ function sentValues(id: string, request: LeapsomeRequest) {
 		schema: unknown,
 		credential: boolean,
 		depth: number,
+		isName = false,
 	) {
 		if (depth > 24) return;
 		if (typeof value === 'number' && credential) {
@@ -67,7 +70,7 @@ function sentValues(id: string, request: LeapsomeRequest) {
 			if (!value) return;
 			if (credential) secrets.add(value);
 			else if (
-				value.length >= 3 &&
+				(isName || value.length >= 3) &&
 				HAS_TEXT.test(value) &&
 				!variants.some(
 					(item) =>
@@ -91,7 +94,11 @@ function sentValues(id: string, request: LeapsomeRequest) {
 				values.add(value.name);
 			return;
 		}
-		for (const [key, child] of Object.entries(objectOf(value) ?? {})) {
+		const entries =
+			value instanceof FormData
+				? value.entries()
+				: Object.entries(objectOf(value) ?? {});
+		for (const [key, child] of entries) {
 			const matching = variants.flatMap((item) => {
 				const field = objectOf(item.properties)?.[key];
 				return field ? [field] : [];
@@ -101,6 +108,7 @@ function sentValues(id: string, request: LeapsomeRequest) {
 				{ anyOf: matching },
 				credential || SECRET_FIELD.test(key),
 				depth + 1,
+				PERSONAL_NAME.test(key),
 			);
 		}
 	}
@@ -284,28 +292,4 @@ export function safeOutput(value: unknown, depth = 0): unknown {
 			.filter(([field]) => !SECRET_FIELD.test(field))
 			.map(([field, entry]) => [field, safeOutput(entry, depth + 1)]),
 	);
-}
-
-export function safeWebhookPayload(value: unknown): unknown {
-	const payload = safeOutput(value);
-	const scrub = (data: unknown): unknown => {
-		if (typeof data === 'string') {
-			const clean = data.includes('@') ? data.replace(EMAIL, REDACTED) : data;
-			return clean.replace(PHONE, REDACTED);
-		}
-		if (Array.isArray(data)) return data.map(scrub);
-		const object = objectOf(data);
-		if (!object) return data;
-		return Object.fromEntries(
-			Object.entries(object)
-				.filter(
-					([field]) =>
-						!/^(?:contact)?(?:email|phoneNumber|personalEmail|personalPhoneNumber|address)$/i.test(
-							field,
-						),
-				)
-				.map(([field, entry]) => [field, scrub(entry)]),
-		);
-	};
-	return scrub(payload);
 }

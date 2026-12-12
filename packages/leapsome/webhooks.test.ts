@@ -97,3 +97,20 @@ it('matches a verified Hub replay after the authorization header is removed', as
 		response: { success: true },
 	});
 });
+
+it('exposes only documented absence metadata after authentication', async () => {
+	const corsair = createCorsair({
+		plugins: [leapsome({ webhookSecret: 'mock-secret' })],
+	});
+	await expect(
+		processWebhook(corsair, headers('mock-secret'), {
+			employee: { firstName: 'Synthetic' },
+			metadata: { ...body.metadata, compensation: 42 },
+		}),
+	).resolves.toMatchObject({ body, response: { success: true } });
+	const result = await processWebhook(corsair, headers('mock-secret'), {
+		employee: { firstName: 'Synthetic' },
+		metadata: { ...body.metadata, compensation: 42 },
+	});
+	expect(result?.body).toEqual(body);
+});

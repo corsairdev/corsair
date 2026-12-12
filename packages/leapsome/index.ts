@@ -25,6 +25,7 @@ import { errorHandlers } from './error-handlers';
 import { LeapsomeSchema } from './schema';
 import {
 	authorizeLeapsomeWebhook,
+	cleanLeapsomeEvent,
 	leapsomeTenantMatcher,
 	leapsomeWebhookMatcher,
 	leapsomeWebhookSchemas,
@@ -110,7 +111,8 @@ function authenticatedHooks(
 			changed: {
 				...hook,
 				before: async (ctx, args) =>
-					(await authorizeLeapsomeWebhook(ctx, args))
+					(await authorizeLeapsomeWebhook(ctx, args)) &&
+					cleanLeapsomeEvent(args)
 						? before(ctx, args)
 						: { ctx, args, continue: true },
 			},
