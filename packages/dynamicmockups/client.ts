@@ -77,7 +77,19 @@ export async function requestDynamicmockups(
 		await delay(wait);
 		waited += wait;
 	}
-	const raw = await response.text().catch(() => '');
+	let raw: string;
+	try {
+		raw = await response.text();
+	} catch {
+		if (response.ok && method !== 'GET') {
+			return {
+				status: response.status,
+				value: undefined,
+				bodyUnavailable: true,
+			};
+		}
+		throw new Error('Dynamic Mockups response body could not be read.');
+	}
 	let data: unknown;
 	if (raw.trim()) {
 		try {
@@ -90,7 +102,9 @@ export async function requestDynamicmockups(
 		return { status: response.status, value: cleanVendorOutput(data, [key]) };
 	const scrub = errorRedactor([key], values);
 	const text = (v: unknown) =>
-		typeof v === 'string' ? scrub(v.slice(0, 4096)) : undefined;
+		typeof v === 'string' || typeof v === 'number'
+			? scrub(String(v)).slice(0, 4096)
+			: undefined;
 	const info = record(data);
 	const error = record(info.error);
 	const bodyErrors = Array.isArray(info.errors) ? info.errors : [];

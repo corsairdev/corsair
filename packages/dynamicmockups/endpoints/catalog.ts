@@ -174,7 +174,7 @@ const operations = {
 				artworks: z
 					.record(z.string(), z.url({ protocol: /^https?$/ }))
 					.optional(),
-				colors: z.strictObject({}).optional(),
+				colors: z.record(z.string(), z.string()).optional(),
 				export_label: z.string().optional(),
 				export_options: z
 					.strictObject({

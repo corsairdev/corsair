@@ -12,6 +12,18 @@ type Options = {
 const empty = z.object({ ok: z.literal(true), status: z.number() });
 const fallback = empty.extend({ body: z.unknown() });
 
+function issuePath(path: PropertyKey[]) {
+	const maps = new Set(['artworks', 'colors']);
+	const owner = path.findIndex(
+		(part) => typeof part === 'string' && maps.has(part),
+	);
+	const visible =
+		owner < 0
+			? path
+			: [...path.slice(0, owner + 1), '*', ...path.slice(owner + 2)];
+	return visible.join('.') || 'input';
+}
+
 export function define<S extends z.ZodRawShape, O extends z.ZodType>(
 	method: Verb,
 	route: string,
@@ -35,7 +47,7 @@ export function define<S extends z.ZodRawShape, O extends z.ZodType>(
 							? 'Unknown input fields. Accepted fields: ' +
 								Object.keys(fields).join(', ') +
 								'.'
-							: `${issue.path.join('.') || 'input'}: ${issue.message}`,
+							: `${issuePath(issue.path)}: ${issue.message}`,
 					)
 					.join(' ')}`,
 			);
@@ -59,6 +71,15 @@ export function define<S extends z.ZodRawShape, O extends z.ZodType>(
 			body,
 			values,
 		});
+		if (answer.bodyUnavailable)
+			return {
+				ok: true,
+				status: answer.status,
+				body: {
+					warning:
+						'The provider accepted the request, but its response body could not be read. Check the provider before retrying.',
+				},
+			};
 		if (answer.value === undefined) return { ok: true, status: answer.status };
 		const checked = output.safeParse(answer.value);
 		if (checked.success) return checked.data;

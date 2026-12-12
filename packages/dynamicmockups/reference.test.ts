@@ -1,6 +1,7 @@
 import { createCorsair } from 'corsair/core';
 import { createIntegrationAndAccount, createTestDatabase } from 'corsair/tests';
 import { dynamicmockups, dynamicmockupsEndpointSchemas } from './index';
+import { cleanVendorOutput, errorRedactor } from './privacy';
 
 const key = 'unit-mockup-credential';
 const api = () =>
@@ -159,7 +160,11 @@ const batch = {
 	renders: [render],
 	export_options: { image_format: 'png' as const },
 };
-const bulk = { collection_uuid: collection, artworks: { artwork_main: image } };
+const bulk = {
+	collection_uuid: collection,
+	artworks: { artwork_main: image },
+	colors: { color_main: '#ffffff' },
+};
 const print = { ...render, export_options: { image_dpi: 300 } };
 const embroidery = { image_url: image };
 const ai = {
@@ -418,4 +423,55 @@ it('uses a default option with empty database keys, then prefers the stored key'
 	} finally {
 		db.cleanup();
 	}
+});
+
+it('redacts numeric and punctuation-only secrets from vendor text and numeric echoes', () => {
+	const scrub = errorRedactor(['87654'], {
+		options: { PIN: 63214, password: '!?%', limit: 42 },
+	});
+	expect(scrub('87654 63214 !?% %21%3F%25 42')).toBe(
+		'[REDACTED] [REDACTED] [REDACTED] %21%3F%25 42',
+	);
+	expect(scrub('echo=' + encodeURIComponent('!?%'))).toBe('echo=[REDACTED]');
+	expect(cleanVendorOutput({ result: 87654, count: 42 }, ['87654'])).toEqual({
+		result: '[REDACTED]',
+		count: 42,
+	});
+});
+
+it('does not expose the prefix of a credential crossing the diagnostic limit', async () => {
+	jest
+		.mocked(fetch)
+		.mockResolvedValueOnce(
+			Response.json({ message: 'x'.repeat(4094) + key }, { status: 422 }),
+		);
+	await expect(api().catalogs.list({})).rejects.toMatchObject({
+		message: expect.not.stringContaining(key.slice(0, 2)),
+	});
+});
+
+it('reports interrupted reads and warns on an accepted write without replaying it', async () => {
+	const interrupted = () =>
+		new Response(
+			new ReadableStream({
+				start(controller) {
+					controller.error(new Error('interrupted'));
+				},
+			}),
+		);
+	jest
+		.mocked(fetch)
+		.mockResolvedValueOnce(interrupted())
+		.mockResolvedValueOnce(interrupted());
+	await expect(api().catalogs.list({})).rejects.toThrow(
+		'response body could not be read',
+	);
+	await expect(
+		api().renders.createForCollection({ body: bulk }),
+	).resolves.toMatchObject({
+		ok: true,
+		status: 200,
+		body: { warning: expect.stringContaining('accepted') },
+	});
+	expect(fetch).toHaveBeenCalledTimes(2);
 });
