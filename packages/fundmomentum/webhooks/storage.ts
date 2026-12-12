@@ -10,8 +10,8 @@ const entry = z.object({
 	secret: z.string().min(1),
 });
 const record = z.record(z.string(), entry);
-// Keep reservations separate from usable signing keys. Expire abandoned work
-// after five minutes, well beyond the request timeout, if the process exits.
+// Expiry allows another registration to take over this hook. A late reply
+// can still save its one-time secret until a new owner actually takes over.
 const reservations = z.array(
 	z.object({ hook: z.string(), owner: z.string(), expires: z.number() }),
 );
@@ -124,9 +124,9 @@ async function signingAccount(ctx: FundmomentumContext) {
 						: current.config
 				) as Record<string, string> | null;
 				const config = encrypted ? decryptConfig(encrypted, dek) : {};
-				const pending = reservations
-					.parse(JSON.parse(config.webhook_pending || '[]'))
-					.filter((item) => item.expires > Date.now());
+				const pending = reservations.parse(
+					JSON.parse(config.webhook_pending || '[]'),
+				);
 				const next = change(
 					parseSubscriptions(config.webhook_secrets),
 					pending,
@@ -174,16 +174,21 @@ export async function subscribe(
 	// Reserve in the same locked account row used for the final write. No
 	// transaction stays open across the provider request.
 	await account.update((latest, pending) => {
-		if (pending.some((item) => item.hook === hook))
-			throw new Error(
-				'Subscription setup is already in progress for this hook',
-			);
+		const previous = pending.findIndex((item) => item.hook === hook);
+		const now = Date.now();
+		if (previous >= 0) {
+			if (pending[previous]!.expires > now)
+				throw new Error(
+					'Subscription setup is already in progress for this hook',
+				);
+			pending.splice(previous, 1);
+		}
 		const existing = Object.hasOwn(latest, hook) ? latest[hook] : undefined;
 		// Support registrations stored before the routing field was added.
 		if (existing && existing.url === address) url = address;
 		if (existing && existing.url !== url)
 			throw new Error('Choose a different hook value for this callback URL');
-		pending.push({ hook, owner, expires: Date.now() + 300_000 });
+		pending.push({ hook, owner, expires: now + 300_000 });
 		return latest;
 	});
 	try {
@@ -206,11 +211,16 @@ export async function subscribe(
 		});
 		return result;
 	} catch (error) {
-		await account.update((latest, pending) => {
-			const index = pending.findIndex((item) => item.owner === owner);
-			if (index >= 0) pending.splice(index, 1);
-			return latest;
-		});
+		try {
+			await account.update((latest, pending) => {
+				const index = pending.findIndex((item) => item.owner === owner);
+				if (index >= 0) pending.splice(index, 1);
+				return latest;
+			});
+		} catch {
+			// An abandoned reservation can be reclaimed after expiry. Preserve
+			// the provider error, including its status and Retry-After value.
+		}
 		throw error;
 	}
 }

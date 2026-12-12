@@ -393,19 +393,84 @@ it('reserves a hook before registration and releases it after failure or success
 	}
 });
 
-it('keeps the replacement secret when deletion by URL is still in flight', async () => {
+async function setupRegistrations() {
 	const db = createTestDatabase();
 	try {
 		await createIntegrationAndAccount(db.db, 'fundmomentum', 'alpha');
-		const corsair = createCorsair({
+		const { api, keys } = createCorsair({
 			plugins: [fundmomentum({ permissions: { mode: 'open' } })],
 			database: db.db,
 			multiTenancy: true,
 			kek: Buffer.alloc(32, 77).toString('base64'),
-		});
-		const { api, keys } = corsair.withTenant('alpha').fundmomentum;
+		}).withTenant('alpha').fundmomentum;
 		await keys.issue_new_dek();
 		await keys.set_api_key(KEY);
+		return { db, api, keys };
+	} catch (error) {
+		db.cleanup();
+		throw error;
+	}
+}
+
+it.each([false, true])(
+	'keeps the right signing secret after expiry (same hook reclaimed: %s)',
+	async (reclaimed) => {
+		const { db, api, keys } = await setupRegistrations();
+		try {
+			const now = Date.now();
+			const other = reclaimed
+				? URL.replace('/fm-hook', '/new')
+				: URL.replace('closes', 'other');
+			jest
+				.spyOn(globalThis, 'fetch')
+				.mockImplementationOnce(async () => {
+					jest.spyOn(Date, 'now').mockReturnValue(now + 301_000);
+					await api.subscriptions.create({ url: other });
+					return Response.json({
+						subscription_id: 'late',
+						secret: 'late-secret',
+					});
+				})
+				.mockResolvedValueOnce(
+					Response.json({ subscription_id: 'next', secret: 'next-secret' }),
+				);
+			const first = api.subscriptions.create({ url: URL });
+			if (reclaimed) await expect(first).rejects.toThrow('reservation expired');
+			else
+				await expect(first).resolves.toMatchObject({ subscription_id: 'late' });
+			const stored = JSON.parse((await keys.get_webhook_secrets()) ?? '{}');
+			expect(stored.closes.secret).toBe(
+				reclaimed ? 'next-secret' : 'late-secret',
+			);
+			if (!reclaimed) expect(stored.other.secret).toBe('next-secret');
+		} finally {
+			db.cleanup();
+		}
+	},
+);
+
+it('preserves the provider error if account key rotation prevents cleanup', async () => {
+	const { db, api, keys } = await setupRegistrations();
+	try {
+		jest.spyOn(globalThis, 'fetch').mockImplementationOnce(async () => {
+			await keys.issue_new_dek();
+			return new Response(null, {
+				status: 429,
+				headers: { 'Retry-After': '120' },
+			});
+		});
+		await expect(api.subscriptions.create({ url: URL })).rejects.toMatchObject({
+			status: 429,
+			retryAfter: 120_000,
+		});
+	} finally {
+		db.cleanup();
+	}
+});
+
+it('keeps the replacement secret when deletion by URL is still in flight', async () => {
+	const { db, api, keys } = await setupRegistrations();
+	try {
 		const wire = jest
 			.spyOn(globalThis, 'fetch')
 			.mockResolvedValueOnce(
