@@ -59,6 +59,7 @@ export const BaseProviders = [
 	'alphavantage',
 	'altoviz',
 	'alttextai',
+	'alttextlab',
 	'amara',
 	'amazingmarvin',
 	'amazonsellingpartner',
@@ -70,6 +71,7 @@ export const BaseProviders = [
 	'anchorbrowser',
 	'anonyflow',
 	'anrok',
+	'anthropic',
 	'anthropicadministrator',
 	'anyapi',
 	'anymailfinder',
@@ -77,6 +79,7 @@ export const BaseProviders = [
 	'api2pdf',
 	'apibible',
 	'apiflash',
+	'apiframe',
 	'apify',
 	'apilabz',
 	'apininjas',
@@ -277,6 +280,7 @@ export const BaseProviders = [
 	'connecteam',
 	'constantcontact',
 	'contactout',
+	'contentdrips',
 	'contentfulgraphql',
 	'contentstack',
 	'contextdev',
@@ -342,6 +346,7 @@ export const BaseProviders = [
 	'dify',
 	'digicert',
 	'digitalocean',
+	'digits',
 	'discord',
 	'discourse',
 	'dnsfilter',
@@ -358,6 +363,7 @@ export const BaseProviders = [
 	'docuseal',
 	'docusign',
 	'dodopayments',
+	'donately',
 	'doppler',
 	'dopplermarketingautomation',
 	'dovetail',
@@ -370,6 +376,7 @@ export const BaseProviders = [
 	'dropcontact',
 	'dub',
 	'dungeonfighteronline',
+	'dynamicmockups',
 	'dynapictures',
 	'dynatrace',
 	'e2b',
@@ -445,6 +452,7 @@ export const BaseProviders = [
 	'flexisign',
 	'float',
 	'floo',
+	'flotiq',
 	'flutterwave',
 	'fluxguard',
 	'fly',
@@ -547,6 +555,7 @@ export const BaseProviders = [
 	'habitica',
 	'hackernews',
 	'hackerrankwork',
+	'hail',
 	'halopsa',
 	'handwrytten',
 	'happyscribe',
@@ -623,6 +632,7 @@ export const BaseProviders = [
 	'jina',
 	'jinko',
 	'jira',
+	'jiradatacenter',
 	'jobadder',
 	'jobber',
 	'jobnimbus',
@@ -836,6 +846,7 @@ export const BaseProviders = [
 	'openweathermap',
 	'orbit',
 	'ordinal',
+	'orshot',
 	'oura',
 	'outline',
 	'outlook',
@@ -930,7 +941,9 @@ export const BaseProviders = [
 	'pumble',
 	'pushbullet',
 	'pushbytechulus',
+	'pushinator',
 	'pushover',
+	'pushpaychms',
 	'pylon',
 	'qdrant',
 	'quaderno',
@@ -984,6 +997,7 @@ export const BaseProviders = [
 	'ritekit',
 	'roam',
 	'roboflow',
+	'rocketadmin',
 	'rocketlane',
 	'rocketreach',
 	'rollbar',
@@ -1048,6 +1062,7 @@ export const BaseProviders = [
 	'shopify',
 	'shopline',
 	'shortcut',
+	'shortenrest',
 	'shortio',
 	'shortpixel',
 	'shotstack',
@@ -1063,6 +1078,7 @@ export const BaseProviders = [
 	'simplero',
 	'simplesat',
 	'site24x7',
+	'siteleaf',
 	'sitespeakai',
 	'sixtyfour',
 	'skyfire',
@@ -1102,6 +1118,7 @@ export const BaseProviders = [
 	'storerocket',
 	'stormboard',
 	'stormglass',
+	'strale',
 	'strava',
 	'streamtime',
 	'stripe',
@@ -1363,6 +1380,7 @@ export const ProviderDisplayNames = {
 	alphavantage: 'Alpha Vantage',
 	altoviz: 'Altoviz',
 	alttextai: 'AltText.ai',
+	alttextlab: 'AltTextLab',
 	amara: 'Amara',
 	amazingmarvin: 'Amazing Marvin',
 	amazonsellingpartner: 'Amazon Selling Partner',
@@ -1374,6 +1392,7 @@ export const ProviderDisplayNames = {
 	anchorbrowser: 'Anchor Browser',
 	anonyflow: 'Anonyflow',
 	anrok: 'Anrok',
+	anthropic: 'Anthropic',
 	anthropicadministrator: 'Anthropic Administrator',
 	anyapi: 'AnyAPI',
 	anymailfinder: 'Anymail Finder',
@@ -1381,6 +1400,7 @@ export const ProviderDisplayNames = {
 	api2pdf: 'API2PDF',
 	apibible: 'API.Bible',
 	apiflash: 'ApiFlash',
+	apiframe: 'Apiframe',
 	apify: 'Apify',
 	apilabz: 'API Labz',
 	apininjas: 'API Ninjas',
@@ -1581,6 +1601,7 @@ export const ProviderDisplayNames = {
 	connecteam: 'Connecteam',
 	constantcontact: 'Constant Contact',
 	contactout: 'ContactOut',
+	contentdrips: 'ContentDrips',
 	contentfulgraphql: 'Contentful GraphQL',
 	contentstack: 'Contentstack',
 	contextdev: 'Context.dev',
@@ -1646,6 +1667,7 @@ export const ProviderDisplayNames = {
 	dify: 'Dify',
 	digicert: 'DigiCert',
 	digitalocean: 'DigitalOcean',
+	digits: 'Digits',
 	discord: 'Discord',
 	discourse: 'Discourse',
 	dnsfilter: 'DNSFilter',
@@ -1662,6 +1684,7 @@ export const ProviderDisplayNames = {
 	docuseal: 'DocuSeal',
 	docusign: 'DocuSign',
 	dodopayments: 'Dodo Payments',
+	donately: 'Donately',
 	doppler: 'Doppler',
 	dopplermarketingautomation: 'Doppler Marketing Automation',
 	dovetail: 'Dovetail',
@@ -1674,6 +1697,7 @@ export const ProviderDisplayNames = {
 	dropcontact: 'Dropcontact',
 	dub: 'Dub',
 	dungeonfighteronline: 'Dungeon Fighter Online',
+	dynamicmockups: 'Dynamic Mockups',
 	dynapictures: 'Dynapictures',
 	dynatrace: 'Dynatrace',
 	e2b: 'E2B',
@@ -1749,6 +1773,7 @@ export const ProviderDisplayNames = {
 	flexisign: 'Flexisign',
 	float: 'Float',
 	floo: 'Floo',
+	flotiq: 'Flotiq',
 	flutterwave: 'Flutterwave',
 	fluxguard: 'Fluxguard',
 	fly: 'Fly',
@@ -1851,6 +1876,7 @@ export const ProviderDisplayNames = {
 	habitica: 'Habitica',
 	hackernews: 'Hacker News',
 	hackerrankwork: 'HackerRank Work',
+	hail: 'Hail',
 	halopsa: 'HaloPSA',
 	handwrytten: 'Handwrytten',
 	happyscribe: 'Happy Scribe',
@@ -1927,6 +1953,7 @@ export const ProviderDisplayNames = {
 	jina: 'Jina',
 	jinko: 'Jinko',
 	jira: 'Jira',
+	jiradatacenter: 'Jira Data Center',
 	jobadder: 'JobAdder',
 	jobber: 'Jobber',
 	jobnimbus: 'JobNimbus',
@@ -2140,6 +2167,7 @@ export const ProviderDisplayNames = {
 	openweathermap: 'OpenWeatherMap',
 	orbit: 'Orbit',
 	ordinal: 'Ordinal',
+	orshot: 'Orshot',
 	oura: 'Oura',
 	outline: 'Outline',
 	outlook: 'Outlook',
@@ -2234,7 +2262,9 @@ export const ProviderDisplayNames = {
 	pumble: 'Pumble',
 	pushbullet: 'Pushbullet',
 	pushbytechulus: 'Push by Techulus',
+	pushinator: 'Pushinator',
 	pushover: 'Pushover',
+	pushpaychms: 'Pushpay ChMS',
 	pylon: 'Pylon',
 	qdrant: 'Qdrant',
 	quaderno: 'Quaderno',
@@ -2288,6 +2318,7 @@ export const ProviderDisplayNames = {
 	ritekit: 'RiteKit',
 	roam: 'Roam HQ',
 	roboflow: 'Roboflow',
+	rocketadmin: 'Rocketadmin',
 	rocketlane: 'Rocketlane',
 	rocketreach: 'RocketReach',
 	rollbar: 'Rollbar',
@@ -2352,6 +2383,7 @@ export const ProviderDisplayNames = {
 	shopify: 'Shopify',
 	shopline: 'SHOPLINE',
 	shortcut: 'Shortcut',
+	shortenrest: 'Shorten.REST',
 	shortio: 'Short.io',
 	shortpixel: 'ShortPixel',
 	shotstack: 'Shotstack',
@@ -2367,6 +2399,7 @@ export const ProviderDisplayNames = {
 	simplero: 'Simplero',
 	simplesat: 'Simplesat',
 	site24x7: 'Site24x7',
+	siteleaf: 'Siteleaf',
 	sitespeakai: 'SiteSpeakAI',
 	sixtyfour: 'Sixtyfour',
 	skyfire: 'Skyfire',
@@ -2406,6 +2439,7 @@ export const ProviderDisplayNames = {
 	storerocket: 'Storerocket',
 	stormboard: 'Stormboard',
 	stormglass: 'Stormglass',
+	strale: 'Strale',
 	strava: 'Strava',
 	streamtime: 'Streamtime',
 	stripe: 'Stripe',
@@ -2674,6 +2708,7 @@ export type AllProviders =
 	| 'alphavantage'
 	| 'altoviz'
 	| 'alttextai'
+	| 'alttextlab'
 	| 'amara'
 	| 'amazingmarvin'
 	| 'amazonsellingpartner'
@@ -2685,6 +2720,7 @@ export type AllProviders =
 	| 'anchorbrowser'
 	| 'anonyflow'
 	| 'anrok'
+	| 'anthropic'
 	| 'anthropicadministrator'
 	| 'anyapi'
 	| 'anymailfinder'
@@ -2692,6 +2728,7 @@ export type AllProviders =
 	| 'api2pdf'
 	| 'apibible'
 	| 'apiflash'
+	| 'apiframe'
 	| 'apify'
 	| 'apilabz'
 	| 'apininjas'
@@ -2892,6 +2929,7 @@ export type AllProviders =
 	| 'connecteam'
 	| 'constantcontact'
 	| 'contactout'
+	| 'contentdrips'
 	| 'contentfulgraphql'
 	| 'contentstack'
 	| 'contextdev'
@@ -2957,6 +2995,7 @@ export type AllProviders =
 	| 'dify'
 	| 'digicert'
 	| 'digitalocean'
+	| 'digits'
 	| 'discord'
 	| 'discourse'
 	| 'dnsfilter'
@@ -2973,6 +3012,7 @@ export type AllProviders =
 	| 'docuseal'
 	| 'docusign'
 	| 'dodopayments'
+	| 'donately'
 	| 'doppler'
 	| 'dopplermarketingautomation'
 	| 'dovetail'
@@ -2985,6 +3025,7 @@ export type AllProviders =
 	| 'dropcontact'
 	| 'dub'
 	| 'dungeonfighteronline'
+	| 'dynamicmockups'
 	| 'dynapictures'
 	| 'dynatrace'
 	| 'e2b'
@@ -3060,6 +3101,7 @@ export type AllProviders =
 	| 'flexisign'
 	| 'float'
 	| 'floo'
+	| 'flotiq'
 	| 'flutterwave'
 	| 'fluxguard'
 	| 'fly'
@@ -3162,6 +3204,7 @@ export type AllProviders =
 	| 'habitica'
 	| 'hackernews'
 	| 'hackerrankwork'
+	| 'hail'
 	| 'halopsa'
 	| 'handwrytten'
 	| 'happyscribe'
@@ -3238,6 +3281,7 @@ export type AllProviders =
 	| 'jina'
 	| 'jinko'
 	| 'jira'
+	| 'jiradatacenter'
 	| 'jobadder'
 	| 'jobber'
 	| 'jobnimbus'
@@ -3451,6 +3495,7 @@ export type AllProviders =
 	| 'openweathermap'
 	| 'orbit'
 	| 'ordinal'
+	| 'orshot'
 	| 'oura'
 	| 'outline'
 	| 'outlook'
@@ -3545,7 +3590,9 @@ export type AllProviders =
 	| 'pumble'
 	| 'pushbullet'
 	| 'pushbytechulus'
+	| 'pushinator'
 	| 'pushover'
+	| 'pushpaychms'
 	| 'pylon'
 	| 'qdrant'
 	| 'quaderno'
@@ -3599,6 +3646,7 @@ export type AllProviders =
 	| 'ritekit'
 	| 'roam'
 	| 'roboflow'
+	| 'rocketadmin'
 	| 'rocketlane'
 	| 'rocketreach'
 	| 'rollbar'
@@ -3663,6 +3711,7 @@ export type AllProviders =
 	| 'shopify'
 	| 'shopline'
 	| 'shortcut'
+	| 'shortenrest'
 	| 'shortio'
 	| 'shortpixel'
 	| 'shotstack'
@@ -3678,6 +3727,7 @@ export type AllProviders =
 	| 'simplero'
 	| 'simplesat'
 	| 'site24x7'
+	| 'siteleaf'
 	| 'sitespeakai'
 	| 'sixtyfour'
 	| 'skyfire'
@@ -3717,6 +3767,7 @@ export type AllProviders =
 	| 'storerocket'
 	| 'stormboard'
 	| 'stormglass'
+	| 'strale'
 	| 'strava'
 	| 'streamtime'
 	| 'stripe'

@@ -1,0 +1,1509 @@
+---
+title: "Digits webhooks"
+sidebarTitle: "Webhooks"
+description: "Digits incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+---
+
+The Digits plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/digits/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `bills`
+  - `approved` (`bills.approved`)
+  - `created` (`bills.created`)
+  - `deleted` (`bills.deleted`)
+  - `documentFailed` (`bills.documentFailed`)
+  - `documentProcessed` (`bills.documentProcessed`)
+  - `ingestion_failed` (`bills.ingestion_failed`)
+  - `markedAsPaid` (`bills.markedAsPaid`)
+  - `paymentFailed` (`bills.paymentFailed`)
+  - `paymentPaid` (`bills.paymentPaid`)
+  - `paymentProcessed` (`bills.paymentProcessed`)
+  - `paymentRefunded` (`bills.paymentRefunded`)
+  - `paymentScheduled` (`bills.paymentScheduled`)
+  - `paymentSettled` (`bills.paymentSettled`)
+  - `processing` (`bills.processing`)
+  - `rejected` (`bills.rejected`)
+  - `sentForApproval` (`bills.sentForApproval`)
+  - `updated` (`bills.updated`)
+  - `voided` (`bills.voided`)
+- `comments`
+  - `created` (`comments.created`)
+  - `threadMoved` (`comments.threadMoved`)
+  - `threadResolved` (`comments.threadResolved`)
+- `entities`
+  - `updated` (`entities.updated`)
+- `reports`
+  - `deleted` (`reports.deleted`)
+  - `published` (`reports.published`)
+- `webhook`
+  - `test` (`webhook.test`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // A refusal (bad signature) carries no status and answers 400; a handler
+    // that threw comes back with 500, so the sender retries it.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Bills
+
+### Approved
+
+`bills.approved`
+
+Digits bill.approved event.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `api_version` | `string` | Yes | — |
+| `created` | `string \| number` | Yes | — |
+| `entityId` | `string \| null` | No | — |
+| `entityExternalId` | `string \| null` | No | — |
+| `data` | `Record<string, any>` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  id: string,
+  type: string,
+  api_version: string,
+  created: string | number,
+  entityId?: string | null,
+  entityExternalId?: string | null,
+  data: Record<string, any>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+digits({
+    webhookHooks: {
+        bills: {
+            approved: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Created
+
+`bills.created`
+
+Digits bill.created event.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `api_version` | `string` | Yes | — |
+| `created` | `string \| number` | Yes | — |
+| `entityId` | `string \| null` | No | — |
+| `entityExternalId` | `string \| null` | No | — |
+| `data` | `Record<string, any>` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  id: string,
+  type: string,
+  api_version: string,
+  created: string | number,
+  entityId?: string | null,
+  entityExternalId?: string | null,
+  data: Record<string, any>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+digits({
+    webhookHooks: {
+        bills: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Deleted
+
+`bills.deleted`
+
+Digits bill.deleted event.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `api_version` | `string` | Yes | — |
+| `created` | `string \| number` | Yes | — |
+| `entityId` | `string \| null` | No | — |
+| `entityExternalId` | `string \| null` | No | — |
+| `data` | `Record<string, any>` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  id: string,
+  type: string,
+  api_version: string,
+  created: string | number,
+  entityId?: string | null,
+  entityExternalId?: string | null,
+  data: Record<string, any>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+digits({
+    webhookHooks: {
+        bills: {
+            deleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Document Failed
+
+`bills.documentFailed`
+
+Digits bill.document.failed event.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `api_version` | `string` | Yes | — |
+| `created` | `string \| number` | Yes | — |
+| `entityId` | `string \| null` | No | — |
+| `entityExternalId` | `string \| null` | No | — |
+| `data` | `Record<string, any>` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  id: string,
+  type: string,
+  api_version: string,
+  created: string | number,
+  entityId?: string | null,
+  entityExternalId?: string | null,
+  data: Record<string, any>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+digits({
+    webhookHooks: {
+        bills: {
+            documentFailed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Document Processed
+
+`bills.documentProcessed`
+
+Digits bill.document.processed event.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `api_version` | `string` | Yes | — |
+| `created` | `string \| number` | Yes | — |
+| `entityId` | `string \| null` | No | — |
+| `entityExternalId` | `string \| null` | No | — |
+| `data` | `Record<string, any>` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  id: string,
+  type: string,
+  api_version: string,
+  created: string | number,
+  entityId?: string | null,
+  entityExternalId?: string | null,
+  data: Record<string, any>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+digits({
+    webhookHooks: {
+        bills: {
+            documentProcessed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Ingestion Failed
+
+`bills.ingestion_failed`
+
+Digits bill.ingestion_failed event.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `api_version` | `string` | Yes | — |
+| `created` | `string \| number` | Yes | — |
+| `entityId` | `string \| null` | No | — |
+| `entityExternalId` | `string \| null` | No | — |
+| `data` | `Record<string, any>` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  id: string,
+  type: string,
+  api_version: string,
+  created: string | number,
+  entityId?: string | null,
+  entityExternalId?: string | null,
+  data: Record<string, any>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+digits({
+    webhookHooks: {
+        bills: {
+            ingestion_failed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Marked As Paid
+
+`bills.markedAsPaid`
+
+Digits bill.markedAsPaid event.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `api_version` | `string` | Yes | — |
+| `created` | `string \| number` | Yes | — |
+| `entityId` | `string \| null` | No | — |
+| `entityExternalId` | `string \| null` | No | — |
+| `data` | `Record<string, any>` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  id: string,
+  type: string,
+  api_version: string,
+  created: string | number,
+  entityId?: string | null,
+  entityExternalId?: string | null,
+  data: Record<string, any>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+digits({
+    webhookHooks: {
+        bills: {
+            markedAsPaid: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Payment Failed
+
+`bills.paymentFailed`
+
+Digits bill.payment.failed event.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `api_version` | `string` | Yes | — |
+| `created` | `string \| number` | Yes | — |
+| `entityId` | `string \| null` | No | — |
+| `entityExternalId` | `string \| null` | No | — |
+| `data` | `Record<string, any>` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  id: string,
+  type: string,
+  api_version: string,
+  created: string | number,
+  entityId?: string | null,
+  entityExternalId?: string | null,
+  data: Record<string, any>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+digits({
+    webhookHooks: {
+        bills: {
+            paymentFailed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Payment Paid
+
+`bills.paymentPaid`
+
+Digits bill.payment.paid event.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `api_version` | `string` | Yes | — |
+| `created` | `string \| number` | Yes | — |
+| `entityId` | `string \| null` | No | — |
+| `entityExternalId` | `string \| null` | No | — |
+| `data` | `Record<string, any>` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  id: string,
+  type: string,
+  api_version: string,
+  created: string | number,
+  entityId?: string | null,
+  entityExternalId?: string | null,
+  data: Record<string, any>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+digits({
+    webhookHooks: {
+        bills: {
+            paymentPaid: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Payment Processed
+
+`bills.paymentProcessed`
+
+Digits bill.payment.processed event.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `api_version` | `string` | Yes | — |
+| `created` | `string \| number` | Yes | — |
+| `entityId` | `string \| null` | No | — |
+| `entityExternalId` | `string \| null` | No | — |
+| `data` | `Record<string, any>` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  id: string,
+  type: string,
+  api_version: string,
+  created: string | number,
+  entityId?: string | null,
+  entityExternalId?: string | null,
+  data: Record<string, any>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+digits({
+    webhookHooks: {
+        bills: {
+            paymentProcessed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Payment Refunded
+
+`bills.paymentRefunded`
+
+Digits bill.payment.refunded event.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `api_version` | `string` | Yes | — |
+| `created` | `string \| number` | Yes | — |
+| `entityId` | `string \| null` | No | — |
+| `entityExternalId` | `string \| null` | No | — |
+| `data` | `Record<string, any>` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  id: string,
+  type: string,
+  api_version: string,
+  created: string | number,
+  entityId?: string | null,
+  entityExternalId?: string | null,
+  data: Record<string, any>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+digits({
+    webhookHooks: {
+        bills: {
+            paymentRefunded: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Payment Scheduled
+
+`bills.paymentScheduled`
+
+Digits bill.payment.scheduled event.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `api_version` | `string` | Yes | — |
+| `created` | `string \| number` | Yes | — |
+| `entityId` | `string \| null` | No | — |
+| `entityExternalId` | `string \| null` | No | — |
+| `data` | `Record<string, any>` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  id: string,
+  type: string,
+  api_version: string,
+  created: string | number,
+  entityId?: string | null,
+  entityExternalId?: string | null,
+  data: Record<string, any>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+digits({
+    webhookHooks: {
+        bills: {
+            paymentScheduled: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Payment Settled
+
+`bills.paymentSettled`
+
+Digits bill.payment.settled event.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `api_version` | `string` | Yes | — |
+| `created` | `string \| number` | Yes | — |
+| `entityId` | `string \| null` | No | — |
+| `entityExternalId` | `string \| null` | No | — |
+| `data` | `Record<string, any>` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  id: string,
+  type: string,
+  api_version: string,
+  created: string | number,
+  entityId?: string | null,
+  entityExternalId?: string | null,
+  data: Record<string, any>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+digits({
+    webhookHooks: {
+        bills: {
+            paymentSettled: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Processing
+
+`bills.processing`
+
+Digits bill.processing event.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `api_version` | `string` | Yes | — |
+| `created` | `string \| number` | Yes | — |
+| `entityId` | `string \| null` | No | — |
+| `entityExternalId` | `string \| null` | No | — |
+| `data` | `Record<string, any>` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  id: string,
+  type: string,
+  api_version: string,
+  created: string | number,
+  entityId?: string | null,
+  entityExternalId?: string | null,
+  data: Record<string, any>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+digits({
+    webhookHooks: {
+        bills: {
+            processing: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Rejected
+
+`bills.rejected`
+
+Digits bill.rejected event.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `api_version` | `string` | Yes | — |
+| `created` | `string \| number` | Yes | — |
+| `entityId` | `string \| null` | No | — |
+| `entityExternalId` | `string \| null` | No | — |
+| `data` | `Record<string, any>` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  id: string,
+  type: string,
+  api_version: string,
+  created: string | number,
+  entityId?: string | null,
+  entityExternalId?: string | null,
+  data: Record<string, any>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+digits({
+    webhookHooks: {
+        bills: {
+            rejected: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Sent For Approval
+
+`bills.sentForApproval`
+
+Digits bill.sentForApproval event.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `api_version` | `string` | Yes | — |
+| `created` | `string \| number` | Yes | — |
+| `entityId` | `string \| null` | No | — |
+| `entityExternalId` | `string \| null` | No | — |
+| `data` | `Record<string, any>` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  id: string,
+  type: string,
+  api_version: string,
+  created: string | number,
+  entityId?: string | null,
+  entityExternalId?: string | null,
+  data: Record<string, any>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+digits({
+    webhookHooks: {
+        bills: {
+            sentForApproval: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Updated
+
+`bills.updated`
+
+Digits bill.updated event.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `api_version` | `string` | Yes | — |
+| `created` | `string \| number` | Yes | — |
+| `entityId` | `string \| null` | No | — |
+| `entityExternalId` | `string \| null` | No | — |
+| `data` | `Record<string, any>` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  id: string,
+  type: string,
+  api_version: string,
+  created: string | number,
+  entityId?: string | null,
+  entityExternalId?: string | null,
+  data: Record<string, any>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+digits({
+    webhookHooks: {
+        bills: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Voided
+
+`bills.voided`
+
+Digits bill.voided event.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `api_version` | `string` | Yes | — |
+| `created` | `string \| number` | Yes | — |
+| `entityId` | `string \| null` | No | — |
+| `entityExternalId` | `string \| null` | No | — |
+| `data` | `Record<string, any>` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  id: string,
+  type: string,
+  api_version: string,
+  created: string | number,
+  entityId?: string | null,
+  entityExternalId?: string | null,
+  data: Record<string, any>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+digits({
+    webhookHooks: {
+        bills: {
+            voided: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Comments
+
+### Created
+
+`comments.created`
+
+Digits comment.created event.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `api_version` | `string` | Yes | — |
+| `created` | `string \| number` | Yes | — |
+| `entityId` | `string \| null` | No | — |
+| `entityExternalId` | `string \| null` | No | — |
+| `data` | `Record<string, any>` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  id: string,
+  type: string,
+  api_version: string,
+  created: string | number,
+  entityId?: string | null,
+  entityExternalId?: string | null,
+  data: Record<string, any>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+digits({
+    webhookHooks: {
+        comments: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Thread Moved
+
+`comments.threadMoved`
+
+Digits comment.thread.moved event.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `api_version` | `string` | Yes | — |
+| `created` | `string \| number` | Yes | — |
+| `entityId` | `string \| null` | No | — |
+| `entityExternalId` | `string \| null` | No | — |
+| `data` | `Record<string, any>` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  id: string,
+  type: string,
+  api_version: string,
+  created: string | number,
+  entityId?: string | null,
+  entityExternalId?: string | null,
+  data: Record<string, any>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+digits({
+    webhookHooks: {
+        comments: {
+            threadMoved: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Thread Resolved
+
+`comments.threadResolved`
+
+Digits comment.thread.resolved event.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `api_version` | `string` | Yes | — |
+| `created` | `string \| number` | Yes | — |
+| `entityId` | `string \| null` | No | — |
+| `entityExternalId` | `string \| null` | No | — |
+| `data` | `Record<string, any>` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  id: string,
+  type: string,
+  api_version: string,
+  created: string | number,
+  entityId?: string | null,
+  entityExternalId?: string | null,
+  data: Record<string, any>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+digits({
+    webhookHooks: {
+        comments: {
+            threadResolved: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Entities
+
+### Updated
+
+`entities.updated`
+
+Digits entity.updated event.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `api_version` | `string` | Yes | — |
+| `created` | `string \| number` | Yes | — |
+| `entityId` | `string \| null` | No | — |
+| `entityExternalId` | `string \| null` | No | — |
+| `data` | `Record<string, any>` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  id: string,
+  type: string,
+  api_version: string,
+  created: string | number,
+  entityId?: string | null,
+  entityExternalId?: string | null,
+  data: Record<string, any>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+digits({
+    webhookHooks: {
+        entities: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Reports
+
+### Deleted
+
+`reports.deleted`
+
+Digits report.deleted event.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `api_version` | `string` | Yes | — |
+| `created` | `string \| number` | Yes | — |
+| `entityId` | `string \| null` | No | — |
+| `entityExternalId` | `string \| null` | No | — |
+| `data` | `Record<string, any>` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  id: string,
+  type: string,
+  api_version: string,
+  created: string | number,
+  entityId?: string | null,
+  entityExternalId?: string | null,
+  data: Record<string, any>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+digits({
+    webhookHooks: {
+        reports: {
+            deleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Published
+
+`reports.published`
+
+Digits report.published event.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `api_version` | `string` | Yes | — |
+| `created` | `string \| number` | Yes | — |
+| `entityId` | `string \| null` | No | — |
+| `entityExternalId` | `string \| null` | No | — |
+| `data` | `Record<string, any>` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  id: string,
+  type: string,
+  api_version: string,
+  created: string | number,
+  entityId?: string | null,
+  entityExternalId?: string | null,
+  data: Record<string, any>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+digits({
+    webhookHooks: {
+        reports: {
+            published: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Webhook
+
+### Test
+
+`webhook.test`
+
+Digits webhook.test event.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `api_version` | `string` | Yes | — |
+| `created` | `string \| number` | Yes | — |
+| `entityId` | `string \| null` | No | — |
+| `entityExternalId` | `string \| null` | No | — |
+| `data` | `Record<string, any>` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  id: string,
+  type: string,
+  api_version: string,
+  created: string | number,
+  entityId?: string | null,
+  entityExternalId?: string | null,
+  data: Record<string, any>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+digits({
+    webhookHooks: {
+        webhook: {
+            test: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---

@@ -1,0 +1,249 @@
+---
+title: "Hail API: Providers"
+sidebarTitle: "Providers"
+description: "Hail API reference for Providers: 5 `hail.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Hail API reference](/plugins/hail/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## activate
+
+`providers.activate`
+
+Switch which saved provider is active for layer. 404 when that provider has no saved config.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hail.api.providers.activate({ provider: 'appointment', layer: 'appointment' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `layer` | `string` | Yes | — |
+| `provider` | `string` | Yes | Previously saved provider to make active for this layer. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  layer?: string | null,
+  provider?: string | null,
+  key_last4?: string | null | null,
+  key_set_at?: string | null | null,
+  params?: {
+  } | null,
+  fallback_enabled?: boolean | null,
+  is_active?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`providers.delete`
+
+Delete one provider row. Deleting the active row promotes the most-recently-updated sibling. Idempotent: deleting a row that isn't there is a 204 too. 404 on an unknown layer.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.hail.api.providers.delete({ layer: 'appointment', provider: 'appointment' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `layer` | `string` | Yes | — |
+| `provider` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## list
+
+`providers.list`
+
+Every saved provider row for the caller's organization, all layers.
+
+**Risk:** `read`
+
+```ts
+await corsair.hail.api.providers.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  providers?: {
+    layer?: string | null,
+    provider?: string | null,
+    key_last4?: string | null | null,
+    key_set_at?: string | null | null,
+    params?: {
+    } | null,
+    fallback_enabled?: boolean | null,
+    is_active?: boolean | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## upsert
+
+`providers.upsert`
+
+Save a provider for layer and make it the active one. A partial write: anything you omit keeps its saved value. Omitting api_key keeps the stored key, params keys you don't send are preserved, and omitting fallback_enabled leaves the flag alone (false on a new row). The merged result — not the partial input — is validated against the layer's schema (422 on a mismatch). 404 on an unknown layer.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hail.api.providers.upsert({ provider: 'appointment', layer: 'appointment' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `layer` | `string` | Yes | — |
+| `provider` | `string` | Yes | Provider name to save/activate for this layer (e.g. 'openai', 'cartesia'). |
+| `api_key` | `string \| null` | No | API key for this provider. Omit to edit params without resending the key. Write-only — never echoed back. |
+| `params` | `object` | No | Provider-specific config, validated against the layer's schema (LLMParams/TTSParams/STTParams). Only the keys you send are changed; other saved keys are kept. |
+| `fallback_enabled` | `boolean \| null` | No | Whether to fall back to Hail's default provider on failure. Omit to leave unchanged; defaults to false on a new row. |
+
+<AccordionGroup>
+<Accordion title="params full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  layer?: string | null,
+  provider?: string | null,
+  key_last4?: string | null | null,
+  key_set_at?: string | null | null,
+  params?: {
+  } | null,
+  fallback_enabled?: boolean | null,
+  is_active?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## validate
+
+`providers.validate`
+
+Probe a provider key against the real provider. Empty body tests the layer's active provider with its stored key; send provider to test a specific saved row, or api_key (plus provider/params) to test a key before saving it.
+
+**Risk:** `write`
+
+```ts
+await corsair.hail.api.providers.validate({ api_key: 'appointment', layer: 'appointment' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `layer` | `string` | Yes | — |
+| `api_key` | `string \| null` | No | Key to test instead of the stored one. Not persisted. |
+| `provider` | `string \| null` | No | Provider to test. Omitted: the layer's currently active provider. |
+| `params` | `object` | No | Provider-specific config to test alongside the key. |
+
+<AccordionGroup>
+<Accordion title="params full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  status?: string | null,
+  message?: string | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

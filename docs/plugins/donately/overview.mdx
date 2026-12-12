@@ -1,0 +1,129 @@
+---
+title: "Donately plugin"
+sidebarTitle: "Overview"
+description: "Manage Donately campaigns, donations, recurring gifts, and outbound webhook subscriptions."
+---
+
+Use **Donately** through Corsair: one client, typed API calls.
+
+Donately uses an API token and the 2022-12-15 API version. Set the connection account_id for account-scoped calls. For the default tenant, you can also pass accountId to donately(). You can manage webhook subscriptions through the API. Donately documents unsigned deliveries, so Corsair does not register an inbound handler.
+
+**What you get:**
+
+- 28 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/donately better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/donately better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/donately better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/donately better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { donately } from '@corsair-dev/donately';
+
+export const corsair = createCorsair({
+	plugins: [
+		donately(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Store the Donately API key before the first call: `pnpm corsair setup --plugin=donately --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+```ts
+donately()
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'donately',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Get the account for the API token**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.donately.api.accounts.getCurrent({});
+```
+
+
+**Subscribe to new donation events**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.donately.api.webhooks.create({ hook: 'account.donation.create.success', post_url: 'https://example.com/donately', title: 'New donations' });
+```
+
+
+See the full list on the [API](/plugins/donately/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/donately/api">
+    Every `donately.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>
