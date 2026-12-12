@@ -42,22 +42,24 @@ export async function requestKitt(key: string, request: KittRequest) {
 		try {
 			value = JSON.parse(raw);
 		} catch {
-			value = response.ok
-				? errorRedactor([key], { id, body })(raw.slice(0, 4_096))
-				: raw;
+			value = raw;
 		}
 	}
-	if (response.ok) return { status: response.status, value };
-
-	const parsed = errorResponse.safeParse(value);
 	const sent = { id, body };
 	const scrub = errorRedactor([key], sent);
+	if (response.ok)
+		return {
+			status: response.status,
+			value: typeof value === 'string' ? scrub(value).slice(0, 4_096) : value,
+		};
+
+	const parsed = errorResponse.safeParse(value);
 	const error = parsed.success ? parsed.data.error : undefined;
 	const reason =
 		(parsed.success ? parsed.data.message : undefined) ??
 		(typeof error === 'string' ? error : error?.message) ??
 		(typeof value === 'string' ? value : undefined);
-	const message = reason ? scrub(reason.slice(0, 4_096)) : undefined;
+	const message = reason ? scrub(reason).slice(0, 4_096) : undefined;
 	throw new ApiError(
 		{ method, url: 'Kitt AI API' },
 		{

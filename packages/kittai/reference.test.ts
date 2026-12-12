@@ -185,3 +185,25 @@ it('redacts credentials and contact data in an unexpected successful text respon
 		body: '[REDACTED] sent [REDACTED]',
 	});
 });
+
+it('scrubs the full key before trimming rejected and unexpected successful text', async () => {
+	const credential = 'unit-key-truncation-regression-0123456789';
+	const message = `${'a'.repeat(4_065)} ${credential}`;
+	mockFetch()
+		.mockResolvedValueOnce(Response.json({ message }, { status: 400 }))
+		.mockResolvedValueOnce(Response.json(message));
+	const run = () =>
+		api(credential).emails.verify({ body: { email: 'jamie@example.com' } });
+	await expect(run()).rejects.toThrow('[REDACTED]');
+	await expect(run()).resolves.toMatchObject({
+		ok: true,
+		body: expect.stringContaining('[REDACTED]'),
+	});
+});
+
+it('preserves public vendor references while masking a caller value ending in the vendor domain', () => {
+	const redacted = errorRedactor([], { customData: 'customer-482.trykitt.ai' })(
+		'customer-482.trykitt.ai was rejected. See trykitt.ai for help.',
+	);
+	expect(redacted).toBe('[REDACTED] was rejected. See trykitt.ai for help.');
+});

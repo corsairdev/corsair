@@ -61,6 +61,13 @@ export function errorRedactor(
 		const mask = new Uint8Array(result.length);
 		const protect = new Uint8Array(result.length);
 		for (const [from, to] of protectedParts) protect.fill(1, from, to);
+		for (const pattern of [email, phone]) {
+			for (const match of result.matchAll(pattern))
+				mask.fill(1, match.index, match.index + match[0].length);
+		}
+		for (let index = 0; index < result.length; index++) {
+			if (protect[index]) mask[index] = 0;
+		}
 		for (const value of privateValues) {
 			if (!alphanumeric.test(value)) continue;
 			for (
@@ -76,13 +83,6 @@ export function errorRedactor(
 					continue;
 				mask.fill(1, at, end);
 			}
-		}
-		for (const pattern of [email, phone]) {
-			for (const match of result.matchAll(pattern))
-				mask.fill(1, match.index, match.index + match[0].length);
-		}
-		for (let index = 0; index < result.length; index++) {
-			if (protect[index]) mask[index] = 0;
 		}
 		for (const match of result.matchAll(secretUrlSegment)) {
 			const prefix = match[1];

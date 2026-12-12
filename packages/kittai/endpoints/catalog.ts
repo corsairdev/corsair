@@ -99,12 +99,12 @@ export const meta = {
 		description: 'Check whether the API key authenticates.',
 	},
 	'emails.find': {
-		riskLevel: 'write',
+		riskLevel: 'read',
 		description:
 			'Find and verify the work email associated with a name and company domain.',
 	},
 	'emails.verify': {
-		riskLevel: 'write',
+		riskLevel: 'read',
 		description: 'Verify a single email address.',
 	},
 	'credits.getBalance': {
