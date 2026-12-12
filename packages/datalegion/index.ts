@@ -128,9 +128,17 @@ export function datalegion<const T extends DatalegionPluginOptions>(
 		})(),
 		keyBuilder: async (ctx: DatalegionKeyBuilderContext, source) => {
 			if (source !== 'endpoint') return '';
-			const fallback =
-				(ctx.tenantId ?? 'default') === 'default' ? options.key : undefined;
 			const stored = await tryGetStoredKey(() => ctx.keys?.get_api_key?.());
+			// Older SDKs cannot identify an explicit account selection. Only
+			// standalone clients can safely use the configured key in that case.
+			const unscoped =
+				'hasExplicitAccount' in ctx
+					? ctx.hasExplicitAccount === false
+					: !ctx.keys && !('database' in ctx && ctx.database);
+			const fallback =
+				unscoped && (ctx.tenantId ?? 'default') === 'default'
+					? options.key
+					: undefined;
 			const key = stored || fallback;
 			if (!key?.trim()) throw new AuthMissingError('datalegion', 'api_key');
 			return key;
