@@ -483,11 +483,12 @@ function asAcceptedEnvelope(output: AgentlineOpenApiSchema) {
 }
 
 function buildOutputSchema(operation: AgentlineOperationDefinition): z.ZodType {
-	const schema = schemaFromOpenApi(
-		operation.output,
-		'response',
-		definitionCache,
-	);
+	// AgentLine labels the untyped endpoints as JSON. Keep open object fields
+	// and collection shapes while rejecting text or HTML in place of JSON data.
+	const schema =
+		operation.output && Object.keys(operation.output).length
+			? schemaFromOpenApi(operation.output, 'response', definitionCache)
+			: z.union([z.looseObject({}), z.array(z.looseObject({}))]);
 	if (operation.method === 'GET' && operation.id !== 'events.poll')
 		return schema;
 	return operation.output && asAcceptedEnvelope(operation.output)

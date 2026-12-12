@@ -11,7 +11,9 @@ const event = {
 	payload: {
 		call_id: 'call_abc123',
 		turn_id: 'turn_abc123',
-		transcript: [{ role: 'human', text: 'Is the office open?' }],
+		transcript: [{ role: 'human', text: 'Call me at 212-555-0100' }],
+		caller: 'person@example.com',
+		text: 'synthetic customer text',
 	},
 	created_at: '2026-07-26T09:14:22Z',
 };
@@ -59,7 +61,13 @@ it('verifies the raw body and resolves tenants without using their secret as an 
 		await expect(
 			processWebhook(corsair, headers, raw + ' ', { account: 'harbor' }),
 		).resolves.toMatchObject({ response: { statusCode: 401 } });
-		expect(after.mock.calls[0]?.[1]).toMatchObject({ data: event });
+		expect(after.mock.calls[0]?.[1]?.data).toEqual({
+			...event,
+			payload: {
+				call_id: event.payload.call_id,
+				turn_id: event.payload.turn_id,
+			},
+		});
 		expect(after).toHaveBeenCalledTimes(1);
 	} finally {
 		db.cleanup();

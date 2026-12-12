@@ -3,7 +3,6 @@ import type { CorsairWebhook, RawWebhookRequest } from 'corsair/core';
 import { z } from 'zod';
 import { storedKey } from '../client';
 import type { AgentlineContext } from '../index';
-import { maskOutput } from '../privacy';
 import { getAgentWebhookConfig } from './config';
 
 const eventTypes = [
@@ -25,7 +24,22 @@ const envelope = z.looseObject({
 	payload: z.looseObject({}),
 	created_at: z.string().nullish(),
 });
-type Event = z.infer<typeof envelope>;
+const resourceId = z.string().regex(/^[a-zA-Z0-9_.-]{1,128}$/);
+const payload = z.object({
+	call_id: resourceId.optional(),
+	turn_id: resourceId.optional(),
+	message_id: resourceId.optional(),
+	conversation_id: resourceId.optional(),
+	direction: z.enum(['inbound', 'outbound']).optional(),
+});
+const delivery = z.object({
+	event_id: envelope.shape.event_id,
+	agent_id: envelope.shape.agent_id,
+	event_type: envelope.shape.event_type,
+	payload,
+	created_at: envelope.shape.created_at,
+});
+type Event = z.infer<typeof delivery>;
 type EventType = (typeof eventTypes)[number];
 
 export const agentlineWebhookAccountId = z
@@ -128,7 +142,20 @@ function event(
 					error: 'Could not load AgentLine webhook settings',
 				};
 			}
-			return { success: true, data: envelope.parse(maskOutput(data)) };
+			// The raw envelope can contain transcripts, customer phone numbers and
+			// SMS text. Deliver only routing metadata to application event hooks.
+			const fields = Object.fromEntries(
+				Object.entries(payload.shape).flatMap(([key, schema]) => {
+					const result = schema.safeParse(data.payload[key]);
+					return result.success && result.data !== undefined
+						? [[key, result.data]]
+						: [];
+				}),
+			);
+			return {
+				success: true,
+				data: delivery.parse({ ...data, payload: fields }),
+			};
 		},
 	};
 }
@@ -149,40 +176,40 @@ export const agentlineWebhooks = {
 };
 export const agentlineWebhookSchemas = {
 	'calls.received': {
-		payload: envelope,
+		payload: delivery,
 		description: 'Receive an inbound call event.',
 	},
 	'calls.utterance': {
-		payload: envelope,
+		payload: delivery,
 		description: 'Receive a live caller turn.',
 	},
 	'calls.completed': {
-		payload: envelope,
+		payload: delivery,
 		description: 'Receive a completed call.',
 	},
 	'calls.ownerTask': {
-		payload: envelope,
+		payload: delivery,
 		description: 'Receive a task from the account owner.',
 	},
-	'calls.failed': { payload: envelope, description: 'Receive a failed call.' },
+	'calls.failed': { payload: delivery, description: 'Receive a failed call.' },
 	'calls.busy': {
-		payload: envelope,
+		payload: delivery,
 		description: 'Receive a busy call outcome.',
 	},
 	'calls.noAnswer': {
-		payload: envelope,
+		payload: delivery,
 		description: 'Receive an unanswered call outcome.',
 	},
 	'calls.canceled': {
-		payload: envelope,
+		payload: delivery,
 		description: 'Receive a canceled call outcome.',
 	},
 	'messages.received': {
-		payload: envelope,
+		payload: delivery,
 		description: 'Receive an inbound SMS.',
 	},
 	'deliveries.tested': {
-		payload: envelope,
+		payload: delivery,
 		description: 'Receive a signed AgentLine test event.',
 	},
 };

@@ -246,3 +246,30 @@ it('masks percent-encoded credential spaces', () => {
 		'Invalid key [REDACTED]',
 	);
 });
+
+it('rejects HTML for a JSON read with no narrower provider schema', async () => {
+	const fetch = jest.spyOn(globalThis, 'fetch');
+	fetch.mockResolvedValueOnce(
+		new Response('<!doctype html><title>Error</title>'),
+	);
+	fetch.mockResolvedValueOnce(Response.json([{ id: 'agt_example' }]));
+	const list = createAgentlineOperation('agents.list');
+	await expect(list(ctx, {})).rejects.toThrow('documented schema');
+	await expect(list(ctx, {})).resolves.toEqual([{ id: 'agt_example' }]);
+});
+
+it('masks credential and contact echoes in an unexpected accepted write body', async () => {
+	const detail = `${key} person@example.com`;
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(new Response(detail));
+	const result = await createAgentlineOperation('agents.delete')(ctx, {
+		agent_id: 'agt_example',
+	});
+	expect(result).toEqual({
+		ok: true,
+		status: 200,
+		body: '[REDACTED] [REDACTED]',
+	});
+	expect(fetch).toHaveBeenCalledTimes(1);
+});

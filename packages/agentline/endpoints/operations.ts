@@ -8,7 +8,7 @@ import {
 } from '../client';
 import type { AgentlineContext } from '../index';
 import type { Echo } from '../privacy';
-import { asRecord, collectEcho, maskOutput } from '../privacy';
+import { asRecord, collectEcho, maskOutput, scrubText } from '../privacy';
 import { agentlineWebhookAccountId } from '../webhooks';
 import { getAgentWebhookConfig } from '../webhooks/config';
 import {
@@ -145,7 +145,8 @@ export function createAgentlineOperation<Id extends AgentlineOperationId>(
 				echoes,
 			);
 
-		const masked = maskOutput(raw);
+		const masked =
+			typeof raw === 'string' ? scrubText(raw, echoes) : maskOutput(raw);
 		const read = operation.method === 'GET' && id !== 'events.poll';
 
 		const done = { ok: true as const, status: response.status };
