@@ -1,0 +1,61 @@
+displayName: "Dynamic Mockups"
+description: "Render product mockups, generate mockup media, and browse templates."
+category: design
+docsUrl: https://docs.dynamicmockups.com/api-reference/render-api
+recommendedAuth: api_key
+overviewNote: |
+  Use an API key from the Dynamic Mockups API dashboard. Get mockup and smart object UUIDs from My Templates before generating images. Use the task or request ID from an AI operation to check its status. Model, duration and audio affect video costs.
+
+  Use public artwork URLs for URL-based inputs. MockAnything accepts a public image URL as an alternative to text generation. PSD import can create a reusable template and add it to a collection.
+examples:
+  read:
+    path: mockups.list
+    title: Find a coffee mug template
+    args: {"name": "My Coffee Mug", "include_all_catalogs": false}
+  write:
+    path: renders.create
+    title: Render a mockup
+    args: {"body": {"mockup_uuid": "754a46c5-7693-43a1-9cd4-aedabd273f57", "smart_objects": [{"uuid": "0ff99239-c91a-47f8-86e6-61229ff93626", "asset": {"url": "https://app-dynamicmockups-production.s3.eu-central-1.amazonaws.com/static/api_sandbox_icon.png"}}]}}
+apiExamples:
+  renders.createBatch:
+    args: {"body": {"renders": [{"mockup_uuid": "754a46c5-7693-43a1-9cd4-aedabd273f57", "smart_objects": [{"uuid": "0ff99239-c91a-47f8-86e6-61229ff93626", "asset": {"url": "https://app-dynamicmockups-production.s3.eu-central-1.amazonaws.com/static/api_sandbox_icon.png"}}]}], "export_options": {"image_format": "png"}}}
+  renders.createForCollection:
+    args: {"body": {"collection_uuid": "0663101b-f01c-4e85-89af-f90b4e9f983b", "artworks": {"artwork_main": "https://app-dynamicmockups-production.s3.eu-central-1.amazonaws.com/static/api_sandbox_icon.png"}}}
+  catalogs.list:
+    args: {}
+  catalogs.create:
+    args: {"body": {"name": "Summer photoshoot session"}}
+  effects.createEmbroidery:
+    args: {"body": {"image_url": "https://app-dynamicmockups-production.s3.eu-central-1.amazonaws.com/static/api_sandbox_icon.png"}}
+  collections.list:
+    args: {"catalog_uuid": "a1b2c3d4-e5f6-4a5b-9c8d-1e2f3a4b5c6d"}
+  collections.create:
+    args: {"body": {"name": "Winter photoshoot session", "catalog_uuid": "a1b2c3d4-e5f6-4a5b-9c8d-1e2f3a4b5c6d"}}
+  mockups.list:
+    args: {"name": "My Coffee Mug", "include_all_catalogs": false}
+  mockups.get:
+    args: {"uuid": "0460c0fe-a476-44da-bd2b-9f92a9f5f675"}
+  aiMockups.create:
+    args: {"body": {"prompt": "a person wearing a t-shirt in a sunny park", "model": "nano_banana_2", "product": {"uuid": "8429f141-5289-4d3b-9a83-7417130adc3a", "decorations": [{"location": "front_full_chest"}]}}}
+  aiMockups.getStatus:
+    args: {"taskId": "65c10d09-6724-4026-89a4-2cbf00f8670f"}
+  products.search:
+    args: {"query": "gildan"}
+  products.get:
+    args: {"uuid": "8429f141-5289-4d3b-9a83-7417130adc3a"}
+  styles.list:
+    args: {"model": "nano_banana_2"}
+  motionMockups.create:
+    args: {"body": {"start_image_url": "https://app-dynamicmockups-production.s3.eu-central-1.amazonaws.com/static/api_sandbox_icon.png", "model": "kling_v2.6", "duration": 5}}
+  motionMockups.getStatus:
+    args: {"requestId": "65c10d09-6724-4026-89a4-2cbf00f8670f"}
+  motionMockups.listModels:
+    args: {}
+  psdFiles.upload:
+    args: {"body": {"psd_file_url": "https://example.com/t-shirt.psd", "psd_name": "My custom name", "psd_category_id": 1, "mockup_template": {"create_after_upload": true}}}
+  psdFiles.delete:
+    args: {"body": {"psd_uuid": "38607fc2-fa2d-4113-ba70-8bded3f44c23", "delete_related_mockups": false}}
+  renders.create:
+    args: {"body": {"mockup_uuid": "754a46c5-7693-43a1-9cd4-aedabd273f57", "smart_objects": [{"uuid": "0ff99239-c91a-47f8-86e6-61229ff93626", "asset": {"url": "https://app-dynamicmockups-production.s3.eu-central-1.amazonaws.com/static/api_sandbox_icon.png"}}]}}
+  renders.createPrintFiles:
+    args: {"body": {"mockup_uuid": "754a46c5-7693-43a1-9cd4-aedabd273f57", "smart_objects": [{"uuid": "0ff99239-c91a-47f8-86e6-61229ff93626", "asset": {"url": "https://app-dynamicmockups-production.s3.eu-central-1.amazonaws.com/static/api_sandbox_icon.png"}}], "export_options": {"image_dpi": 300}}}

@@ -367,6 +367,7 @@ export const BaseProviders = [
 	'dropcontact',
 	'dub',
 	'dungeonfighteronline',
+	'dynamicmockups',
 	'dynapictures',
 	'dynatrace',
 	'e2b',
@@ -1660,6 +1661,7 @@ export const ProviderDisplayNames = {
 	dropcontact: 'Dropcontact',
 	dub: 'Dub',
 	dungeonfighteronline: 'Dungeon Fighter Online',
+	dynamicmockups: 'Dynamic Mockups',
 	dynapictures: 'Dynapictures',
 	dynatrace: 'Dynatrace',
 	e2b: 'E2B',
@@ -2960,6 +2962,7 @@ export type AllProviders =
 	| 'dropcontact'
 	| 'dub'
 	| 'dungeonfighteronline'
+	| 'dynamicmockups'
 	| 'dynapictures'
 	| 'dynatrace'
 	| 'e2b'

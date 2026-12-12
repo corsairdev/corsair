@@ -1,0 +1,1596 @@
+---
+title: "Dynamic Mockups API reference"
+sidebarTitle: "API"
+description: "API reference for Dynamic Mockups: every `dynamicmockups.api.*` operation with input and output types."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Ai Mockups
+
+### create
+
+`aiMockups.create`
+
+Start a MockAnything task from a text prompt or a public image URL. Image generation costs four credits. Prompt costs depend on the model, and failed generations are uncharged.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dynamicmockups.api.aiMockups.create({
+	body: {
+		prompt: 'a person wearing a t-shirt in a sunny park',
+		model: 'nano_banana_2',
+		product: {
+			uuid: '8429f141-5289-4d3b-9a83-7417130adc3a',
+			decorations: [{ location: 'front_full_chest' }],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  prompt?: string,
+  image_url?: string,
+  enhance_prompt?: boolean,
+  product?: {
+    uuid?: string,
+    selected_size?: string,
+    color_name?: string,
+    side?: front | back,
+    decorations?: {
+      location?: string,
+      position_id?: string,
+      source?: string,
+      decoration_method?: string,
+      imprint_size?: {
+        width?: number,
+        height?: number,
+        unit?: string
+      }
+    }[]
+  },
+  model?: nano_banana_2 | nano_banana_3 | nano_banana_lite | seedream_4_0 | seedream_4_5 | gpt_image_2,
+  style?: string,
+  name?: string,
+  collections?: {
+    uuid?: string,
+    name?: string
+  }[],
+  catalog_uuid?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    task_id?: string | null,
+    status?: string | null,
+    selected_size?: string | null | null,
+    aspect_ratio?: string | null | null,
+    side?: string | null | null,
+    model?: string | null | null,
+    warnings?: {
+      location?: string | null,
+      code?: string | null,
+      message?: string | null,
+      requested_model?: string | null,
+      model?: string | null
+    }[] | null
+  } | null,
+  success?: boolean | null,
+  message?: string | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### getStatus
+
+`aiMockups.getStatus`
+
+Poll an AI mockup task. On success, the response includes the generated mockup and its renderable UUID.
+
+**Risk:** `read`
+
+```ts
+await corsair.dynamicmockups.api.aiMockups.getStatus({ taskId: '65c10d09-6724-4026-89a4-2cbf00f8670f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taskId` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    task_id?: string | null,
+    state?: string | null,
+    image_url?: any | null,
+    status?: string | null,
+    mockup?: any | null,
+    model?: any | null,
+    warnings?: {
+      location?: any | null,
+      code?: any | null,
+      message?: any | null,
+      requested_model?: any | null,
+      model?: any | null
+    }[] | null
+  } | null,
+  success?: boolean | null,
+  message?: string | null
+} | {
+  data?: {
+    task_id?: string | null,
+    state?: string | null,
+    image_url?: string | null,
+    status?: string | null,
+    selected_size?: any | null,
+    aspect_ratio?: any | null,
+    side?: any | null,
+    model?: any | null,
+    mockup?: {
+      type?: string | null,
+      uuid?: string | null,
+      name?: string | null,
+      thumbnail?: string | null,
+      smart_objects?: any[] | null,
+      collections?: any[] | null,
+      thumbnails?: any[] | null,
+      products?: any[] | null,
+      unrendered_decorations?: any[] | null
+    } | null,
+    warnings?: {
+      location?: any | null,
+      code?: any | null,
+      message?: any | null,
+      requested_model?: any | null,
+      model?: any | null
+    }[] | null
+  } | null,
+  success?: boolean | null,
+  message?: string | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Catalogs
+
+### create
+
+`catalogs.create`
+
+Create a workspace catalog. Use its UUID to organize collections and templates.
+
+**Risk:** `write`
+
+```ts
+await corsair.dynamicmockups.api.catalogs.create({
+	body: { name: 'Summer photoshoot session' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    uuid?: string | null,
+    name?: string | null,
+    type?: string | null,
+    created_at?: string | null,
+    created_at_timestamp?: number | null
+  } | null,
+  success?: boolean | null,
+  message?: string | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`catalogs.list`
+
+List the workspace catalogs available to the API key.
+
+**Risk:** `read`
+
+```ts
+await corsair.dynamicmockups.api.catalogs.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    uuid?: string | null,
+    name?: string | null,
+    type?: string | null,
+    created_at?: string | null,
+    created_at_timestamp?: number | null
+  }[] | null,
+  success?: boolean | null,
+  message?: string | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Collections
+
+### create
+
+`collections.create`
+
+Create a collection in the specified catalog or the workspace default.
+
+**Risk:** `write`
+
+```ts
+await corsair.dynamicmockups.api.collections.create({
+	body: { name: 'Winter photoshoot session', catalog_uuid: 'a1b2c3d4-e5f6-4a5b-9c8d-1e2f3a4b5c6d' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  catalog_uuid?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: number | null,
+    uuid?: string | null,
+    workspace_id?: number | null,
+    catalog_id?: number | null,
+    name?: string | null,
+    slug?: string | null,
+    is_published?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null,
+  success?: boolean | null,
+  message?: string | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`collections.list`
+
+List collections in the default catalog, a specific catalog, or all catalogs.
+
+**Risk:** `read`
+
+```ts
+await corsair.dynamicmockups.api.collections.list({ catalog_uuid: 'a1b2c3d4-e5f6-4a5b-9c8d-1e2f3a4b5c6d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `catalog_uuid` | `string` | No | — |
+| `include_all_catalogs` | `boolean` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    uuid?: string | null,
+    name?: string | null,
+    mockup_count?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    created_at_timestamp?: number | null,
+    updated_at_timestamp?: number | null
+  }[] | null,
+  success?: boolean | null,
+  message?: string | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Effects
+
+### createEmbroidery
+
+`effects.createEmbroidery`
+
+Apply an embroidery effect to a URL or base64 image. A successful request costs six credits.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dynamicmockups.api.effects.createEmbroidery({
+	body: { image_url: 'https://app-dynamicmockups-production.s3.eu-central-1.amazonaws.com/static/api_sandbox_icon.png' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  image_url?: string,
+  image_data_b64?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    export_path?: string | null
+  } | null,
+  success?: boolean | null,
+  message?: string | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Mockups
+
+### get
+
+`mockups.get`
+
+Get a mockup with its template layers and smart object identifiers.
+
+**Risk:** `read`
+
+```ts
+await corsair.dynamicmockups.api.mockups.get({ uuid: '0460c0fe-a476-44da-bd2b-9f92a9f5f675' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    uuid?: string | null,
+    name?: string | null,
+    thumbnail?: string | null,
+    smart_objects?: {
+      uuid?: string | null,
+      name?: string | null,
+      size?: {
+        width?: any | null,
+        height?: any | null
+      } | null,
+      position?: {
+        top?: any | null,
+        left?: any | null
+      } | null,
+      print_area_presets?: any[] | null
+    }[] | null,
+    text_layers?: {
+      uuid?: string | null,
+      name?: string | null
+    }[] | null,
+    collections?: {
+      uuid?: string | null,
+      name?: string | null
+    }[] | null,
+    thumbnails?: {
+      width?: number | null,
+      url?: string | null
+    }[] | null
+  } | null,
+  success?: boolean | null,
+  message?: string | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`mockups.list`
+
+List My Templates. Filter by catalog UUID, collection UUID, or mockup name.
+
+**Risk:** `read`
+
+```ts
+await corsair.dynamicmockups.api.mockups.list({ name: 'My Coffee Mug', include_all_catalogs: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `catalog_uuid` | `string` | No | — |
+| `collection_uuid` | `string` | No | — |
+| `include_all_catalogs` | `boolean` | No | — |
+| `name` | `string` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    uuid?: string | null,
+    name?: string | null,
+    thumbnail?: string | null,
+    smart_objects?: {
+      uuid?: any | null,
+      name?: any | null,
+      size?: any | null,
+      position?: any | null,
+      print_area_presets?: any | null
+    }[] | null,
+    text_layers?: {
+      uuid?: any | null,
+      name?: any | null
+    }[] | null,
+    collections?: {
+      uuid?: any | null,
+      name?: any | null
+    }[] | null,
+    thumbnails?: {
+      width?: any | null,
+      url?: any | null
+    }[] | null
+  }[] | null,
+  success?: boolean | null,
+  message?: string | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Motion Mockups
+
+### create
+
+`motionMockups.create`
+
+Queue a mockup video from an image. Credit cost depends on model, duration and audio. List models for current costs. Failed requests refund reserved credits.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dynamicmockups.api.motionMockups.create({
+	body: { start_image_url: 'https://app-dynamicmockups-production.s3.eu-central-1.amazonaws.com/static/api_sandbox_icon.png', model: 'kling_v2.6', duration: 5 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  start_image_url: string,
+  model?: kling_v2.6 | kling_v3_pro,
+  prompt?: string,
+  negative_prompt?: string,
+  duration?: number,
+  aspect_ratio?: string,
+  generate_audio?: boolean,
+  skip_discovery?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    request_id?: string | null,
+    status?: string | null,
+    model?: string | null,
+    credits?: number | null,
+    status_url?: string | null
+  } | null,
+  success?: boolean | null,
+  message?: string | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### getStatus
+
+`motionMockups.getStatus`
+
+Poll a video generation request. A completed request returns its video URL.
+
+**Risk:** `read`
+
+```ts
+await corsair.dynamicmockups.api.motionMockups.getStatus({ requestId: '65c10d09-6724-4026-89a4-2cbf00f8670f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestId` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    request_id?: string | null,
+    status?: string | null,
+    queue_position?: number | null | null,
+    video?: {
+      url?: string | null,
+      content_type?: string | null,
+      file_name?: string | null,
+      file_size?: number | null | null
+    } | null
+  } | null,
+  success?: boolean | null,
+  message?: string | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listModels
+
+`motionMockups.listModels`
+
+List video models with durations, aspect ratios, and credit costs with and without audio.
+
+**Risk:** `read`
+
+```ts
+await corsair.dynamicmockups.api.motionMockups.listModels({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    models?: {
+      value?: string | null,
+      display_name?: string | null,
+      default_duration?: string | null,
+      durations?: any[] | null,
+      aspect_ratios?: any[] | null | null,
+      default_aspect_ratio?: string | null | null,
+      supports_aspect_ratio?: boolean | null
+    }[] | null,
+    default_model?: string | null
+  } | null,
+  success?: boolean | null,
+  message?: string | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Products
+
+### get
+
+`products.get`
+
+Get product colors, sizes, and decoration positions for MockAnything.
+
+**Risk:** `read`
+
+```ts
+await corsair.dynamicmockups.api.products.get({ uuid: '8429f141-5289-4d3b-9a83-7417130adc3a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    uuid?: string | null,
+    name?: string | null,
+    brand?: string | null | null,
+    style_code?: string | null | null,
+    category?: string | null | null,
+    subcategory?: string | null | null,
+    decorations?: {
+      position_id?: string | null,
+      location?: string | null,
+      name?: string | null,
+      surface?: string | null,
+      sources?: any[] | null,
+      enabled?: boolean | null,
+      decoration_methods?: any[] | null,
+      default_decoration_method?: any | null,
+      candidate_decoration_methods?: any[] | null
+    }[] | null,
+    colors?: {
+      name?: string | null,
+      hex?: any | null
+    }[] | null,
+    supported_sizes?: string[] | null
+  } | null,
+  success?: boolean | null,
+  message?: string | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### search
+
+`products.search`
+
+Search the print-on-demand catalog by product name to ground a mockup generation.
+
+**Risk:** `read`
+
+```ts
+await corsair.dynamicmockups.api.products.search({ query: 'gildan' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    name?: string | null,
+    uuid?: string | null
+  }[] | null,
+  success?: boolean | null,
+  message?: string | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Psd Files
+
+### delete
+
+`psdFiles.delete`
+
+Delete a PSD file, optionally removing its related mockups.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dynamicmockups.api.psdFiles.delete({
+	body: { psd_uuid: '38607fc2-fa2d-4113-ba70-8bded3f44c23', delete_related_mockups: false },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  psd_uuid: string,
+  delete_related_mockups?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: any[] | null,
+  success?: boolean | null,
+  message?: string | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### upload
+
+`psdFiles.upload`
+
+Import a PSD from a URL and optionally create a reusable template in the account.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dynamicmockups.api.psdFiles.upload({
+	body: {
+		psd_file_url: 'https://example.com/t-shirt.psd',
+		psd_name: 'My custom name',
+		psd_category_id: 1,
+		mockup_template: { create_after_upload: true },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  psd_file_url: string,
+  psd_name?: string,
+  psd_category_id?: number,
+  mockup_template?: {
+    create_after_upload?: boolean,
+    collections?: string[],
+    catalog_uuid?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    uuid?: string | null,
+    name?: string | null
+  } | null,
+  success?: boolean | null,
+  message?: string | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Renders
+
+### create
+
+`renders.create`
+
+Render a template with design assets and return the export URL. A successful render consumes credits.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dynamicmockups.api.renders.create({
+	body: {
+		mockup_uuid: '754a46c5-7693-43a1-9cd4-aedabd273f57',
+		smart_objects: [{
+			uuid: '0ff99239-c91a-47f8-86e6-61229ff93626',
+			asset: { url: 'https://app-dynamicmockups-production.s3.eu-central-1.amazonaws.com/static/api_sandbox_icon.png' },
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  mockup_uuid: string,
+  export_label?: string,
+  export_options?: {
+    image_format?: jpg | png | webp,
+    image_size?: number,
+    mode?: view | download
+  },
+  smart_objects: {
+    uuid?: string,
+    asset?: {
+      url?: string,
+      fit?: stretch | contain | cover,
+      size?: {
+        width?: number,
+        height?: number
+      },
+      position?: {
+        top?: number,
+        left?: number
+      },
+      rotate?: number
+    },
+    pattern?: {
+      enabled?: boolean,
+      scale_percent?: number
+    },
+    color?: string,
+    blending_mode?: NORMAL | DISSOLVE | DARKEN | MULTIPLY | COLOR_BURN | LINEAR_BURN | DARKER_COLOR | LIGHTEN | SCREEN | COLOR_DODGE | LINEAR_DODGE | LIGHTER_COLOR | OVERLAY | SOFT_LIGHT | HARD_LIGHT | VIVID_LIGHT | LINEAR_LIGHT | PIN_LIGHT | HARD_MIX | DIFFERENCE | EXCLUSION | SUBTRACT | DIVIDE | HUE | SATURATION | COLOR | LUMINOSITY,
+    adjustment_layers?: {
+      brightness?: number,
+      contrast?: number,
+      opacity?: number,
+      saturation?: number,
+      vibrance?: number,
+      blur?: number
+    },
+    print_area_preset_uuid?: string,
+    decoration_method?: {
+      method: universal | screen_print | dtg | dtf | uv_print | laser_engrave_surface | laser_engrave_deep | deboss,
+      options?: {
+        material?: metal | leather | wood,
+        desaturation?: number,
+        burn_darkness?: number,
+        wall_width?: number,
+        groove_darkness?: number,
+        depth?: number,
+        shadow_falloff?: number,
+        shadow_darkness?: number,
+        highlight_brightness?: number,
+        center_darkening?: number
+      }
+    }
+  }[],
+  text_layers?: {
+    uuid?: string,
+    text?: string,
+    font_family?: string,
+    font_size?: number,
+    font_color?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    export_label?: string | null,
+    export_path?: string | null
+  } | null,
+  success?: boolean | null,
+  message?: string | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### createBatch
+
+`renders.createBatch`
+
+Render several templates in one request. Successful images consume credits individually. The response includes successes and failures.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dynamicmockups.api.renders.createBatch({
+	body: {
+		renders: [{
+			mockup_uuid: '754a46c5-7693-43a1-9cd4-aedabd273f57',
+			smart_objects: [{
+				uuid: '0ff99239-c91a-47f8-86e6-61229ff93626',
+				asset: { url: 'https://app-dynamicmockups-production.s3.eu-central-1.amazonaws.com/static/api_sandbox_icon.png' },
+			}],
+		}],
+		export_options: { image_format: 'png' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  export_options?: {
+    image_format?: jpg | png | webp,
+    image_size?: number,
+    mode?: view | download
+  },
+  renders: {
+    export_label?: string,
+    mockup_uuid: string,
+    smart_objects: {
+      uuid?: string,
+      asset?: {
+        url?: string,
+        fit?: stretch | contain | cover,
+        size?: {
+          width?: number,
+          height?: number
+        },
+        position?: {
+          top?: number,
+          left?: number
+        },
+        rotate?: number
+      },
+      pattern?: {
+        enabled?: boolean,
+        scale_percent?: number
+      },
+      color?: string,
+      blending_mode?: NORMAL | DISSOLVE | DARKEN | MULTIPLY | COLOR_BURN | LINEAR_BURN | DARKER_COLOR | LIGHTEN | SCREEN | COLOR_DODGE | LINEAR_DODGE | LIGHTER_COLOR | OVERLAY | SOFT_LIGHT | HARD_LIGHT | VIVID_LIGHT | LINEAR_LIGHT | PIN_LIGHT | HARD_MIX | DIFFERENCE | EXCLUSION | SUBTRACT | DIVIDE | HUE | SATURATION | COLOR | LUMINOSITY,
+      adjustment_layers?: {
+        brightness?: number,
+        contrast?: number,
+        opacity?: number,
+        saturation?: number,
+        vibrance?: number,
+        blur?: number
+      },
+      print_area_preset_uuid?: string,
+      decoration_method?: {
+        method: universal | screen_print | dtg | dtf | uv_print | laser_engrave_surface | laser_engrave_deep | deboss,
+        options?: {
+          material?: metal | leather | wood,
+          desaturation?: number,
+          burn_darkness?: number,
+          wall_width?: number,
+          groove_darkness?: number,
+          depth?: number,
+          shadow_falloff?: number,
+          shadow_darkness?: number,
+          highlight_brightness?: number,
+          center_darkening?: number
+        }
+      }
+    }[],
+    text_layers?: {
+      uuid?: string,
+      text?: string,
+      font_family?: string,
+      font_size?: number,
+      font_color?: string
+    }[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    total_renders?: number | null,
+    successful_renders?: number | null,
+    failed_renders?: number | null,
+    renders?: {
+      status?: string | null,
+      export_path?: string | null,
+      export_label?: string | null,
+      mockup_uuid?: string | null
+    }[] | null
+  } | null,
+  success?: boolean | null,
+  message?: string | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### createForCollection
+
+`renders.createForCollection`
+
+Render all mockups linked to a collection using its artwork and color mappings. Credits depend on the number of outputs.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dynamicmockups.api.renders.createForCollection({
+	body: {
+		collection_uuid: '0663101b-f01c-4e85-89af-f90b4e9f983b',
+		artworks: { artwork_main: 'https://app-dynamicmockups-production.s3.eu-central-1.amazonaws.com/static/api_sandbox_icon.png' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  collection_uuid: string,
+  artworks?: Record<string, string>,
+  colors?: {
+  },
+  export_label?: string,
+  export_options?: {
+    image_format?: webp | jpg | png,
+    image_size?: number,
+    mode?: view | download
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success?: boolean | null,
+  message?: string | null,
+  data?: {
+    export_label?: string | null,
+    exports?: {
+      url?: string | null,
+      label?: string | null
+    }[] | null
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### createPrintFiles
+
+`renders.createPrintFiles`
+
+Export print-resolution files for the mockup smart objects. Each exported file consumes two credits.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dynamicmockups.api.renders.createPrintFiles({
+	body: {
+		mockup_uuid: '754a46c5-7693-43a1-9cd4-aedabd273f57',
+		smart_objects: [{
+			uuid: '0ff99239-c91a-47f8-86e6-61229ff93626',
+			asset: { url: 'https://app-dynamicmockups-production.s3.eu-central-1.amazonaws.com/static/api_sandbox_icon.png' },
+		}],
+		export_options: { image_dpi: 300 },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  mockup_uuid: string,
+  export_label?: string,
+  export_options?: {
+    image_format?: jpg | png | webp,
+    image_size?: number,
+    mode?: view | download,
+    image_dpi?: number
+  },
+  smart_objects: {
+    uuid?: string,
+    asset?: {
+      url?: string,
+      fit?: stretch | contain | cover,
+      size?: {
+        width?: number,
+        height?: number
+      },
+      position?: {
+        top?: number,
+        left?: number
+      },
+      rotate?: number
+    },
+    pattern?: {
+      enabled?: boolean,
+      scale_percent?: number
+    },
+    color?: string,
+    blending_mode?: NORMAL | DISSOLVE | DARKEN | MULTIPLY | COLOR_BURN | LINEAR_BURN | DARKER_COLOR | LIGHTEN | SCREEN | COLOR_DODGE | LINEAR_DODGE | LIGHTER_COLOR | OVERLAY | SOFT_LIGHT | HARD_LIGHT | VIVID_LIGHT | LINEAR_LIGHT | PIN_LIGHT | HARD_MIX | DIFFERENCE | EXCLUSION | SUBTRACT | DIVIDE | HUE | SATURATION | COLOR | LUMINOSITY,
+    adjustment_layers?: {
+      brightness?: number,
+      contrast?: number,
+      opacity?: number,
+      saturation?: number,
+      vibrance?: number,
+      blur?: number
+    },
+    print_area_preset_uuid?: string
+  }[],
+  text_layers?: {
+    uuid?: string,
+    text?: string,
+    font_family?: string,
+    font_size?: number,
+    font_color?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    export_label?: string | null | null,
+    print_files?: {
+      export_path?: string | null,
+      smart_object_uuid?: string | null,
+      smart_object_name?: string | null
+    }[] | null
+  } | null,
+  success?: boolean | null,
+  message?: string | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Styles
+
+### list
+
+`styles.list`
+
+List MockAnything visual styles and optionally filter by the generation model.
+
+**Risk:** `read`
+
+```ts
+await corsair.dynamicmockups.api.styles.list({ model: 'nano_banana_2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model` | `nano_banana_2 \| nano_banana_3 \| nano_banana_lite \| seedream_4_0 \| seedream_4_5 \| gpt_image_2` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    description?: string | null,
+    available_with?: string[] | null
+  }[] | null,
+  success?: boolean | null,
+  message?: string | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
