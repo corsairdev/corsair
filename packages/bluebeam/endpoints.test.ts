@@ -248,7 +248,7 @@ describe('requests', () => {
 			'https://api.bluebeamstudio.de',
 		);
 		await expect(baseUrlOf({ ...scoped, keys: undefined })).resolves.toBe(
-			BLUEBEAM_API_BASE,
+			'https://api.bluebeamstudio.com.au',
 		);
 	});
 
@@ -335,4 +335,14 @@ describe('errors', () => {
 			'Bluebeam 502: Bad Gateway',
 		);
 	});
+});
+
+test('accepts the documented empty session update acknowledgment', async () => {
+	reply(204, undefined);
+	await expect(
+		bluebeamEndpointsNested.sessions.update(ctx(), {
+			id: '123-456-789',
+			Name: 'Review',
+		}),
+	).resolves.toEqual({ success: true });
 });

@@ -6,7 +6,7 @@ beforeEach(() => {
 	unexpectedFetch = undefined;
 	if (
 		basename(expect.getState().testPath) === 'api.test.ts' &&
-		process.env.BLUEBEAM_API_KEY
+		process.env.BLUEBEAM_ACCESS_TOKEN
 	) {
 		return;
 	}

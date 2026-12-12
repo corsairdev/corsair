@@ -52,7 +52,8 @@
             "x-corsair-in": "path"
           },
           "Permission": {
-            "type": "string"
+            "type": "string",
+            "nullable": true
           },
           "UserId": {
             "type": "integer"
@@ -180,7 +181,7 @@
             "$ref": "JobsV2DeletePagesParameters"
           }
         },
-        "required": ["projectId", "fileId"]
+        "required": ["projectId", "fileId", "parameters"]
       },
       "output": {
         "$ref": "JobsV2CreateJobResponse"
@@ -304,7 +305,7 @@
             "$ref": "JobsV2ExtractPagesParameters"
           }
         },
-        "required": ["projectId", "fileId"]
+        "required": ["projectId", "fileId", "parameters"]
       },
       "output": {
         "$ref": "JobsV2CreateJobResponse"
@@ -366,7 +367,7 @@
             "$ref": "JobsV2FilePropertyParameters"
           }
         },
-        "required": ["projectId", "fileId"]
+        "required": ["projectId", "fileId", "parameters"]
       },
       "output": {
         "$ref": "JobsV2CreateJobResponse"
@@ -397,7 +398,7 @@
             "$ref": "JobsV2FilePropertyValueParameters"
           }
         },
-        "required": ["projectId", "fileId"]
+        "required": ["projectId", "fileId", "parameters"]
       },
       "output": {
         "$ref": "JobsV2CreateJobResponse"
@@ -505,7 +506,7 @@
             "$ref": "JobsV2ImportStatusStateModelsParameters"
           }
         },
-        "required": ["projectId", "fileId"]
+        "required": ["projectId", "fileId", "parameters"]
       },
       "output": {
         "$ref": "JobsV2CreateJobResponse"
@@ -536,7 +537,7 @@
             "$ref": "JobsV2InsertPagesParameters"
           }
         },
-        "required": ["projectId", "fileId"]
+        "required": ["projectId", "fileId", "parameters"]
       },
       "output": {
         "$ref": "JobsV2CreateJobResponse"
@@ -1380,10 +1381,11 @@
             "x-corsair-in": "path"
           },
           "Email": {
-            "type": "string"
+            "type": "string",
+            "format": "email"
           }
         },
-        "required": ["projectId"]
+        "required": ["projectId", "Email"]
       }
     },
     {
@@ -1950,7 +1952,7 @@
       "method": "POST",
       "path": "/publicapi/v1/sessions/{sessionId}/files/{id}/snapshot",
       "tag": "SessionFiles",
-      "summary": "Start Studio Session document snapshot job",
+      "summary": "Start a session document snapshot and check it using sessionFiles.getSnapshot",
       "request": "none",
       "response": "empty",
       "input": {
@@ -2090,10 +2092,11 @@
             "x-corsair-in": "path"
           },
           "Email": {
-            "type": "string"
+            "type": "string",
+            "format": "email"
           }
         },
-        "required": ["sessionId"]
+        "required": ["sessionId", "Email"]
       }
     },
     {
@@ -2355,7 +2358,8 @@
       },
       "output": {
         "$ref": "SessionDto"
-      }
+      },
+      "emptyOk": true
     },
     {
       "id": "sharedLinks.delete",
@@ -2477,13 +2481,15 @@
         "type": "object",
         "properties": {
           "callbackURI": {
-            "type": "string"
+            "type": "string",
+            "format": "uri"
           },
           "resourceId": {
             "type": "string"
           },
           "sourceType": {
-            "type": "string"
+            "type": "string",
+            "enum": ["project", "session"]
           }
         },
         "required": ["resourceId", "sourceType", "callbackURI"]
@@ -2594,7 +2600,7 @@
       "method": "PUT",
       "path": "/publicapi/v1/users/me",
       "tag": "Users",
-      "summary": "Get info about currently authenticated user",
+      "summary": "Update the authenticated user’s display name",
       "request": "json",
       "response": "json",
       "input": {
@@ -2821,12 +2827,8 @@
     "JobsV2ImportStatusStateModelsOptions": {
       "properties": {
         "stateModels": {
-          "allOf": [
-            {
-              "$ref": "JobsV2StatusStateModels"
-            }
-          ],
-          "description": "StateModels is the state model document, in the format the exportstatusstatemodels job writes. Required. Fields not listed here, such as additionalStateProperties and documentSettings, are accepted and passed to the worker unchecked."
+          "description": "StateModels is the state model document, in the format the exportstatusstatemodels job writes. Required. Fields not listed here, such as additionalStateProperties and documentSettings, are accepted and passed to the worker unchecked.",
+          "$ref": "JobsV2StatusStateModels"
         }
       },
       "required": ["stateModels"],
@@ -3235,7 +3237,8 @@
         }
       },
       "required": ["models"],
-      "type": "object"
+      "type": "object",
+      "additionalProperties": {}
     },
     "JobsV2UnflattenParameters": {
       "properties": {

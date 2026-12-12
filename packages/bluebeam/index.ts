@@ -149,7 +149,7 @@ export function bluebeam<const T extends BluebeamPluginOptions>(
 				return getOAuthAccessToken(ctx, {
 					plugin: 'bluebeam',
 					tokenUrl: base + '/oauth2/token',
-					tokenAuthMethod: 'body',
+					tokenAuthMethod: 'basic',
 				});
 			}
 			const token =

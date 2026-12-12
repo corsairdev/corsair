@@ -263,8 +263,7 @@ export const bluebeamEndpointSchemas = {
 export const bluebeamEndpointMeta = {
 	'folderPermissions.get': {
 		riskLevel: 'read',
-		description:
-			'Get project folder permission. Will return empty string if permission is not set. Select the relevant Studio region on the connection before sending this request.',
+		description: 'Change the display name of the authenticated Studio user.',
 	},
 	'folderPermissions.update': {
 		riskLevel: 'destructive',
@@ -603,7 +602,7 @@ export const bluebeamEndpointMeta = {
 	'sessionFiles.startSnapshot': {
 		riskLevel: 'destructive',
 		description:
-			'GET sessions/{id}/file/{id} will contain info of the last successful snapshot. Password protected documents, documents with complex javascript, or documents with errors in them may not work.',
+			'sessionFiles.getSnapshot will contain info of the last successful snapshot. Password protected documents, documents with complex javascript, or documents with errors in them may not work.',
 	},
 	'sessionMemberPermissions.get': {
 		riskLevel: 'read',

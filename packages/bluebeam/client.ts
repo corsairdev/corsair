@@ -58,12 +58,7 @@ export async function baseUrlOf(
 	ctx: Omit<BluebeamCallContext, 'key'>,
 ): Promise<string> {
 	const stored = await tryGetStoredKey(async () => ctx.keys?.get_region?.());
-	const regional =
-		stored ||
-		((ctx.tenantId ?? 'default') === 'default'
-			? ctx.options.region
-			: undefined) ||
-		'us';
+	const regional = stored || ctx.options.region || 'us';
 	if (!Object.hasOwn(bluebeamOrigins, regional)) {
 		throw new Error('Choose a Bluebeam Studio region: us, au, de, uk, or se');
 	}

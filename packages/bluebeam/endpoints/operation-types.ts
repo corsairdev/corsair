@@ -301,6 +301,7 @@ export type BluebeamJobsV2StatusStateModelsInput = {
 	models: Array<BluebeamJobsV2StatusStateModelInput>;
 	/** SchemaVersion is the document format version: absent or 1. */
 	schemaVersion?: 1;
+	[key: string]: unknown;
 };
 
 export type BluebeamJobsV2UnflattenParametersInput = {
@@ -865,7 +866,7 @@ export type BluebeamOperationInputs = {
 		projectId: string;
 		/** Studio file ID */
 		fileId: number;
-		parameters?: BluebeamJobsV2DeletePagesParametersInput;
+		parameters: BluebeamJobsV2DeletePagesParametersInput;
 	};
 	'jobs.documentReport': {
 		/** Studio session ID: three groups of three digits (NNN-NNN-NNN) */
@@ -893,7 +894,7 @@ export type BluebeamOperationInputs = {
 		projectId: string;
 		/** Studio file ID */
 		fileId: number;
-		parameters?: BluebeamJobsV2ExtractPagesParametersInput;
+		parameters: BluebeamJobsV2ExtractPagesParametersInput;
 	};
 	'jobs.fileProperties': {
 		/** Studio project ID: three groups of three digits (NNN-NNN-NNN) */
@@ -907,14 +908,14 @@ export type BluebeamOperationInputs = {
 		projectId: string;
 		/** Studio file ID */
 		fileId: number;
-		parameters?: BluebeamJobsV2FilePropertyParametersInput;
+		parameters: BluebeamJobsV2FilePropertyParametersInput;
 	};
 	'jobs.filePropertyValue': {
 		/** Studio project ID: three groups of three digits (NNN-NNN-NNN) */
 		projectId: string;
 		/** Studio file ID */
 		fileId: number;
-		parameters?: BluebeamJobsV2FilePropertyValueParametersInput;
+		parameters: BluebeamJobsV2FilePropertyValueParametersInput;
 	};
 	'jobs.flatten': {
 		/** Studio project ID: three groups of three digits (NNN-NNN-NNN) */
@@ -936,14 +937,14 @@ export type BluebeamOperationInputs = {
 		projectId: string;
 		/** Studio file ID */
 		fileId: number;
-		parameters?: BluebeamJobsV2ImportStatusStateModelsParametersInput;
+		parameters: BluebeamJobsV2ImportStatusStateModelsParametersInput;
 	};
 	'jobs.insertPages': {
 		/** Studio project ID: three groups of three digits (NNN-NNN-NNN) */
 		projectId: string;
 		/** Studio file ID */
 		fileId: number;
-		parameters?: BluebeamJobsV2InsertPagesParametersInput;
+		parameters: BluebeamJobsV2InsertPagesParametersInput;
 	};
 	'jobs.markupList': {
 		/** Studio project ID: three groups of three digits (NNN-NNN-NNN) */
@@ -1261,7 +1262,7 @@ export type BluebeamOperationInputs = {
 		ownedOrAttending?: string;
 	};
 	'sessions.update': {
-		id: string;
+		id: string | { success: true };
 		Name?: string;
 		Notification?: boolean;
 		OwnerEmailOrId?: string;
@@ -1291,7 +1292,7 @@ export type BluebeamOperationInputs = {
 	'subscriptions.create': {
 		callbackURI: string;
 		resourceId: string;
-		sourceType: string;
+		sourceType: 'project' | 'session';
 	};
 	'subscriptions.delete': {
 		subscriptionId: string;
@@ -1478,7 +1479,7 @@ export type BluebeamOperationOutputs = {
 	};
 	'sessions.get': BluebeamSessionDto;
 	'sessions.list': BluebeamSessionsDto;
-	'sessions.update': BluebeamSessionDto;
+	'sessions.update': BluebeamSessionDto | { success: true };
 	'sharedLinks.delete': {
 		/** Bluebeam accepted the call; it answered with no body. */
 		success: true;
