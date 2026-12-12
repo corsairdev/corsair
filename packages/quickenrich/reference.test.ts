@@ -191,18 +191,16 @@ it('does not retry billable GET failures, while retrying a parameterized status 
 
 it('masks short customer names in vendor diagnostics', async () => {
 	const client = createCorsair({ plugins: [quickenrich({ key })] });
-	jest
-		.spyOn(globalThis, 'fetch')
-		.mockResolvedValueOnce(
-			json(
-				{
-					message: 'No employee Al Li at example.com',
-					success: false,
-					code: 422,
-				},
-				422,
-			),
-		);
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		json(
+			{
+				message: 'No employee Al Li at example.com',
+				success: false,
+				code: 422,
+			},
+			422,
+		),
+	);
 	await expect(
 		client.quickenrich.api.contacts.reveal({
 			first_name: 'Al',
@@ -210,4 +208,22 @@ it('masks short customer names in vendor diagnostics', async () => {
 			company_url: 'example.com',
 		}),
 	).rejects.toThrow('No employee [REDACTED] [REDACTED] at [REDACTED]');
+});
+
+it('validates bulk verification fields on every response', async () => {
+	const client = createCorsair({ plugins: [quickenrich({ key })] });
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(json({ data: { status: 'completed', results: [] } }))
+		.mockResolvedValueOnce(
+			json({ data: { status: 'completed', results: 'invalid' } }),
+		);
+	const args = { task_id: 'a1b2c3d4e5f6789012345678abcdef01' };
+	expect(
+		(await client.quickenrich.api.employees.getBulkVerification(args)).data
+			?.results,
+	).toEqual([]);
+	await expect(
+		client.quickenrich.api.employees.getBulkVerification(args),
+	).rejects.toThrow('response did not match');
 });

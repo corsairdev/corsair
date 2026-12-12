@@ -335,101 +335,76 @@ export type QuickenrichOperationOutputs = {
 			| null;
 		meta?: QuickenrichCreditsMeta | null;
 	};
-	'employees.getBulkVerification':
-		| {
-				success?: boolean | null;
-				message?: string | null;
-				code?: number | null;
-				data?: {
-					task_id?: string | null;
-					status?: string | null;
-					reverify?: boolean | null;
-					include_risky?: boolean | null;
-					total_rows?: number | null;
-				} | null;
-		  }
-		| {
-				success?: boolean | null;
-				message?: string | null;
-				code?: number | null;
-				data?: {
-					task_id?: string | null;
-					status?: string | null;
-					reverify?: boolean | null;
-					include_risky?: boolean | null;
-					total_rows?: number | null;
-					results?: Array<
-						| {
-								first_name?: string | null;
-								last_name?: string | null;
-								company_url?: string | null;
-								status?: string | null;
-								email_status?: string | null;
-								title?: string | null;
-								email?: string | null;
-								employee_phone?: string | null;
-								employee_phone_type?: string | null;
-								employee_linkedin?: string | null;
-								email_verification_date?: string | null;
-								company_name?: string | null;
-								email_domain?: string | null;
-								company_linked?: string | null;
-								company_phone?: string | null;
-								industry?: string | null;
-								revenue?: string | null;
-								employee_count?: string | null;
-								address?: string | null;
-								city?: string | null;
-								region_code?: string | null;
-								zip?: string | null;
-								country_code?: string | null;
-						  }
-						| {
-								first_name?: string | null;
-								last_name?: string | null;
-								company_url?: string | null;
-								status?: string | null;
-								email_status?: QuickenrichJsonValue | null;
-								title?: string | null;
-								email?: string | null;
-								employee_phone?: string | null;
-								employee_phone_type?: string | null;
-								employee_linkedin?: string | null;
-								email_verification_date?: string | null;
-								company_name?: string | null;
-								email_domain?: string | null;
-								company_linked?: string | null;
-								company_phone?: string | null;
-								industry?: string | null;
-								revenue?: string | null;
-								employee_count?: string | null;
-								address?: string | null;
-								city?: string | null;
-								region_code?: string | null;
-								zip?: string | null;
-								country_code?: string | null;
-						  }
-					> | null;
-				} | null;
-				meta?: {
-					page?: number | null;
-					per_page?: number | null;
-					total?: number | null;
-				} | null;
-		  }
-		| {
-				success?: boolean | null;
-				message?: string | null;
-				code?: number | null;
-				data?: {
-					task_id?: string | null;
-					status?: string | null;
-					reverify?: boolean | null;
-					include_risky?: boolean | null;
-					total_rows?: number | null;
-					error_message?: string | null;
-				} | null;
-		  };
+	'employees.getBulkVerification': {
+		success?: boolean | null;
+		message?: string | null;
+		code?: number | null;
+		data?: {
+			task_id?: string | null;
+			status?: string | null;
+			reverify?: boolean | null;
+			include_risky?: boolean | null;
+			total_rows?: number | null;
+			error_message?: string | null;
+			results?: Array<
+				| {
+						first_name?: string | null;
+						last_name?: string | null;
+						company_url?: string | null;
+						status?: string | null;
+						email_status?: string | null;
+						title?: string | null;
+						email?: string | null;
+						employee_phone?: string | null;
+						employee_phone_type?: string | null;
+						employee_linkedin?: string | null;
+						email_verification_date?: string | null;
+						company_name?: string | null;
+						email_domain?: string | null;
+						company_linked?: string | null;
+						company_phone?: string | null;
+						industry?: string | null;
+						revenue?: string | null;
+						employee_count?: string | null;
+						address?: string | null;
+						city?: string | null;
+						region_code?: string | null;
+						zip?: string | null;
+						country_code?: string | null;
+				  }
+				| {
+						first_name?: string | null;
+						last_name?: string | null;
+						company_url?: string | null;
+						status?: string | null;
+						email_status?: QuickenrichJsonValue | null;
+						title?: string | null;
+						email?: string | null;
+						employee_phone?: string | null;
+						employee_phone_type?: string | null;
+						employee_linkedin?: string | null;
+						email_verification_date?: string | null;
+						company_name?: string | null;
+						email_domain?: string | null;
+						company_linked?: string | null;
+						company_phone?: string | null;
+						industry?: string | null;
+						revenue?: string | null;
+						employee_count?: string | null;
+						address?: string | null;
+						city?: string | null;
+						region_code?: string | null;
+						zip?: string | null;
+						country_code?: string | null;
+				  }
+			> | null;
+		} | null;
+		meta?: {
+			page?: number | null;
+			per_page?: number | null;
+			total?: number | null;
+		} | null;
+	};
 	'employees.reverseEmail': QuickenrichApiSuccess & {
 		data?: (QuickenrichEnrichmentEmployee | Array<QuickenrichJsonValue>) | null;
 		meta?: QuickenrichCreditsMeta | null;
