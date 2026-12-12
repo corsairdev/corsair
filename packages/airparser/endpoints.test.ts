@@ -399,3 +399,45 @@ describe('errors', () => {
 		);
 	});
 });
+
+it('preserves the custom extraction keys while removing the provider secret and known credential value', async () => {
+	reply(200, {
+		_id: 'doc-1',
+		secret: 'provider-secret',
+		json: { token: 'invoice column', credential_echo: KEY },
+	});
+	await expect(
+		endpointFor('documents.getExtended')(ctx(), { document_id: 'doc-1' }),
+	).resolves.toEqual({
+		_id: 'doc-1',
+		json: { token: 'invoice column', credential_echo: '[REDACTED]' },
+	});
+});
+
+it('redacts custom metadata labels from provider error text and retains declared locations', async () => {
+	reply(422, {
+		detail: [
+			{
+				loc: ['body', 'meta', 'ClientRef-839'],
+				msg: 'Invalid label ClientRef-839',
+			},
+		],
+	});
+	const error = await endpointFor('documents.parse')(ctx(), {
+		inbox_id: 'inbox-a',
+		file: { base64: 'YQ==', filename: 'invoice.txt' },
+		meta: { 'ClientRef-839': 42 },
+	}).catch((error: unknown) => error);
+	expect(error).toMatchObject({
+		status: 422,
+		body: {
+			detail: [
+				{
+					loc: ['body', 'meta', '[REDACTED]'],
+					msg: 'Invalid label [REDACTED]',
+				},
+			],
+		},
+	});
+	expect(JSON.stringify(error)).not.toContain('ClientRef-839');
+});

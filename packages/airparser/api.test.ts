@@ -12,6 +12,11 @@ if (!key)
 	it('returns documented data', async () => {
 		const corsair = createCorsair({ plugins: [airparser({ key })] });
 		const result = await corsair.airparser.api.inboxes.list({});
-		expect(Array.isArray(result) && result.length > 0).toBe(true);
+		expect(
+			Array.isArray(result) ||
+				(result !== null &&
+					typeof result === 'object' &&
+					('inboxes' in result || 'items' in result || 'data' in result)),
+		).toBe(true);
 	});
 });

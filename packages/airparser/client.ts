@@ -135,8 +135,13 @@ export async function makeAirparserRequest(
 		if (response.ok)
 			return { status: response.status, body: maskOutput(data, ctx.key) };
 		const retry = response.headers.get('retry-after');
+		const retryDate = retry ? Date.parse(retry) : NaN;
 		const retryAfter =
-			retry && /^\d+$/.test(retry) ? Number(retry) * 1000 : undefined;
+			retry && /^\d+$/.test(retry)
+				? Number(retry) * 1000
+				: Number.isFinite(retryDate)
+					? Math.max(0, retryDate - Date.now())
+					: undefined;
 		throw withoutRequestData(
 			new ApiError(
 				{
@@ -168,7 +173,11 @@ export async function makeAirparserRequest(
 const secretOutputField =
 	/^(?:signing[_-]?(?:links|url|secret)|(?:api|access|refresh)[_-]?(?:key|token)|password|pin|passcode|authorization|secret|token)$/i;
 
-export function maskOutput(value: unknown, key = ''): unknown {
+export function maskOutput(
+	value: unknown,
+	key = '',
+	extraction = false,
+): unknown {
 	if (typeof value === 'string') {
 		const safe = key ? value.split(key).join('[REDACTED]') : value;
 		return safe.replace(/https?:\/\/[^\s"'<>]+/gi, (text) => {
@@ -184,15 +193,20 @@ export function maskOutput(value: unknown, key = ''): unknown {
 			}
 		});
 	}
-	if (Array.isArray(value)) return value.map((item) => maskOutput(item, key));
+	if (Array.isArray(value))
+		return value.map((item) => maskOutput(item, key, extraction));
 	if (!value || typeof value !== 'object') return value;
 	return Object.fromEntries(
 		Object.entries(value)
 			.filter(
 				([name]) =>
-					!secretOutputField.test(name) && !(key && name.includes(key)),
+					(extraction || !secretOutputField.test(name)) &&
+					!(key && name.includes(key)),
 			)
-			.map(([name, item]) => [name, maskOutput(item, key)]),
+			.map(([name, item]) => [
+				name,
+				maskOutput(item, key, extraction || name === 'json'),
+			]),
 	);
 }
 
@@ -657,7 +671,14 @@ function sentStrings(request: ApiError['request']): SentString[] {
 			);
 		});
 		for (const [key, inner] of Object.entries(fields)) {
-			if (callerMap) add(key, false, true);
+			if (
+				callerMap ||
+				(matching.some((node) => node.additionalProperties === true) &&
+					!/^(?:pin|otp|passcode|password|secret|api[_ -]?key|token)$/i.test(
+						key,
+					))
+			)
+				add(key, false, true);
 			if (
 				[
 					'schema',
@@ -754,7 +775,7 @@ function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
 		return Object.fromEntries(
 			Object.entries(value).map(([field, child]) => [
 				field,
-				field === 'loc' || scrubSent(child, sent, depth + 1),
+				scrubSent(child, sent, depth + 1),
 			]),
 		);
 	}
