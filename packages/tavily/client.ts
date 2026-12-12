@@ -185,6 +185,9 @@ function withoutRequestData(error: ApiError, key: string): ApiError {
 /**
  * The body to send: on Corsair's key (managed_pricing) Tavily is always asked
  * for `usage.credits`, which Hub reads to charge for what the call used.
+ * `T` is each endpoint's own validated input type, passed through unchanged;
+ * the `Record<string, unknown>` bound only says it is an object, since the
+ * four inputs share no other shape.
  */
 export function withUsage<T extends Record<string, unknown>>(
 	authType: string | undefined,
