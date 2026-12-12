@@ -129,6 +129,7 @@ async function send(
 		if (response.ok) throw new Error('Could not read the Data Legion response');
 		return '';
 	});
+	// The transport can return JSON or plain text before the endpoint validates it.
 	let result: unknown;
 	if (text.trim()) {
 		try {
@@ -640,8 +641,19 @@ function sentStrings(request: ApiError['request']): SentString[] {
 				!Array.isArray(discriminator.enum) || discriminator.enum.includes(tag)
 			);
 		});
+		const allowsFreeKeys = matching.some(
+			(node) =>
+				node.additionalProperties === true ||
+				recordOf(node.additionalProperties),
+		);
+		const allowsFreeValues = matching.some(
+			(node) => node.additionalProperties === true,
+		);
 		for (const [key, inner] of Object.entries(fields)) {
-			if (callerMap) add(key, false, true);
+			const declared = matching.some((node) =>
+				Object.hasOwn(recordOf(node.properties) ?? {}, key),
+			);
+			if (!declared && (callerMap || allowsFreeKeys)) add(key, true, true);
 			if (
 				[
 					'schema',
@@ -650,9 +662,7 @@ function sentStrings(request: ApiError['request']): SentString[] {
 					'data_extraction_schema',
 					'output_schema',
 				].includes(key) &&
-				matching.some((node) =>
-					Object.hasOwn(recordOf(node.properties) ?? {}, key),
-				)
+				declared
 			) {
 				visitSchema(inner, depth + 1);
 				continue;
@@ -663,7 +673,13 @@ function sentStrings(request: ApiError['request']): SentString[] {
 					recordOf(node.properties)?.[key] ?? node.additionalProperties,
 				),
 			);
-			visit(inner, child, depth + 1, secret || SECRET_KEY.test(key), false);
+			visit(
+				inner,
+				child,
+				depth + 1,
+				secret || SECRET_KEY.test(key),
+				!declared && (callerMap || allowsFreeValues),
+			);
 		}
 	};
 

@@ -3,7 +3,7 @@ const SECRET_FIELD =
 const SECRET_LINK =
 	/https?:\/\/[^\s"'<>]*(?:hooks\.slack\.com\/services\/|[?&](?:x-goog-signature|x-amz-signature|token|access_key|signature)=)[^\s"'<>]*/gi;
 
-/** Mask credential fields and links without comparing parsed numeric data to the API key. */
+/** Scrub arbitrary provider JSON before validating the endpoint-specific response. */
 export function safeOutput(value: unknown, key = '', depth = 0): unknown {
 	if (depth > 64) return '[REDACTED]';
 	if (typeof value === 'string') {

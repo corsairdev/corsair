@@ -475,6 +475,7 @@ export function datalegionOperationFor(
 	return operation;
 }
 
+// Values come from heterogeneous input fields and may be absent or non-string.
 function nonBlank(value: unknown): boolean {
 	return typeof value === 'string' && value.trim().length > 0;
 }

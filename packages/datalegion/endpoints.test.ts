@@ -314,6 +314,38 @@ it('enforces the vendor batch cap and exactly one search query input', async () 
 	expect(calls).toHaveLength(0);
 });
 
+it.each(['filters', 'es_query'] as const)(
+	'scrubs caller map keys echoed in %s diagnostics',
+	async (field) => {
+		const outer = 'private-team-label';
+		const inner = 'private-region-label';
+		reply(422, {
+			detail: [
+				{
+					loc: ['body', field, outer, inner],
+					msg: `Unsupported filter ${outer}.${inner}`,
+				},
+			],
+		});
+		const result = datalegionEndpointsNested.people.count(ctx(), {
+			[field]: { [outer]: [{ [inner]: true }] },
+		});
+		await expect(result).rejects.toMatchObject({
+			message: expect.stringContaining(
+				'Unsupported filter [REDACTED].[REDACTED]',
+			),
+			body: {
+				errors: [
+					{
+						loc: ['body', field, '[REDACTED]', '[REDACTED]'],
+						msg: 'Unsupported filter [REDACTED].[REDACTED]',
+					},
+				],
+			},
+		});
+	},
+);
+
 it('keeps numerical balances and fails clearly on an empty HTTP 200 read', async () => {
 	const payload = {
 		contracts: [
