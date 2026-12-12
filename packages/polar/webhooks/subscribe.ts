@@ -45,10 +45,8 @@ async function call<T>(
 			body: extra.body,
 		})) as T;
 	} catch (error) {
-		if (
-			error instanceof ApiError &&
-			(error.status === 401 || error.status === 403)
-		) {
+		// 403 is a token without the permission; a 401 (a bad or expired key) is not fixed by adding one.
+		if (error instanceof ApiError && error.status === 403) {
 			throw new WebhookSubscribeError('missing_scope', 'webhooks:write');
 		}
 		throw error;

@@ -143,6 +143,15 @@ describe('polar subscribe', () => {
 		});
 	});
 
+	it('does not call a 401 a missing permission', async () => {
+		respond([401, { error: 'Unauthorized', detail: 'no' }]);
+		const error = await polarWebhookContract.subscribe!(ctx(), request).catch(
+			(e: unknown) => e,
+		);
+		expect(error).toBeDefined();
+		expect(error).not.toBeInstanceOf(WebhookSubscribeError);
+	});
+
 	it('unsubscribe deletes, and a 404 passes', async () => {
 		respond([404, { error: 'ResourceNotFound', detail: 'x' }]);
 		await expect(

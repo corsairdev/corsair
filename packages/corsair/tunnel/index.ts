@@ -153,6 +153,13 @@ async function subscriptionClientFor(
 		return noAccount('This delivery needs a plugin, tenant and account', false);
 	}
 	const internal = getCorsairInternal(corsair);
+	// Before the account: a plugin that can never subscribe must not get a retryable "no account".
+	const contract = internal.plugins.find(
+		(p) => p.id === payload.plugin,
+	)?.webhookContract;
+	if (!contract?.subscribe && !contract?.unsubscribe) {
+		return { ack: notSupported(payload.plugin) };
+	}
 	const multiTenant =
 		typeof (corsair as { withTenant?: unknown })?.withTenant === 'function';
 	const named = await namedAccount(

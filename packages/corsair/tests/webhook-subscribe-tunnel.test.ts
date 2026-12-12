@@ -208,6 +208,18 @@ describe('webhook.subscribe tunnel', () => {
 		});
 	});
 
+	it('reports not_supported before looking up the account', async () => {
+		const ack = await run(corsair, 'webhook.subscribe', {
+			...sub('no-such-account'),
+			plugin: 'bare',
+		});
+		expect(ack).toMatchObject({
+			status: 'failed',
+			retryable: false,
+			code: 'not_supported',
+		});
+	});
+
 	it('a single-tenant client refuses another account', async () => {
 		const single = makeSingle();
 		getCorsairInternal(single).database!.isPg = false;
