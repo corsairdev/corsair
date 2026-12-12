@@ -290,6 +290,7 @@ export function createFiltratOperation<Id extends FiltratOperationId>(
 			pathParameters,
 			query,
 			headers,
+			requireJsonResponse: operation.response === 'json',
 			// A route documented without a body is read as bytes: core turns both
 			// an empty body and JSON it can't decode into `undefined`, and only
 			// the second is an error.
@@ -336,7 +337,10 @@ export function createFiltratOperation<Id extends FiltratOperationId>(
 			if (typeof result === 'string' && /^\s*<(!doctype|html)/i.test(result)) {
 				throw new Error(`Filtrat ${id} answered with an HTML page, not JSON`);
 			}
-			if (result === undefined) {
+			if (
+				result === undefined ||
+				(result === null && !Object.keys(operation.output ?? {}).length)
+			) {
 				throw new Error(
 					`Filtrat ${id} returned an empty or unreadable JSON response`,
 				);

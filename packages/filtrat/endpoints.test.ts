@@ -508,9 +508,7 @@ it('rejects a documented read that returns an empty 200', async () => {
 	reply(200, undefined);
 	await expect(
 		filtratEndpointsNested.credits.getBalance(ctx(), {}),
-	).rejects.toThrow(
-		'Filtrat credits.getBalance returned an empty or unreadable JSON response',
-	);
+	).rejects.toThrow('Expected a valid JSON response');
 });
 
 it('does not wait for the daily LinkedIn cap to reset', async () => {
@@ -531,4 +529,50 @@ it('does not wait for the daily LinkedIn cap to reset', async () => {
 		message: 'Filtrat 429: The daily cap was reached. (LINKEDIN_DAILY_CAP)',
 	});
 	expect(calls).toHaveLength(1);
+});
+
+it('removes caller-defined filter map keys from an echoed validation location', async () => {
+	reply(422, {
+		detail: [
+			{
+				loc: ['body', 'search_filters', 'private-customer-label'],
+				msg: 'Unsupported filter.',
+			},
+		],
+	});
+	const request = filtratEndpointsNested.captureJobs.create(ctx(), {
+		requested_count: 1,
+		search_filters: { 'private-customer-label': 'sensitive-value' },
+	});
+	await expect(request).rejects.toMatchObject({
+		status: 422,
+		message: expect.stringContaining(
+			'search_filters.[REDACTED]: Unsupported filter.',
+		),
+	});
+});
+
+it.each(['error', 'detail'])(
+	'keeps scrubbed string %s error messages',
+	async (field) => {
+		reply(400, { [field]: 'Choose another plan.' });
+		await expect(
+			filtratEndpointsNested.credits.getBalance(ctx(), {}),
+		).rejects.toMatchObject({
+			status: 400,
+			message: expect.stringContaining('Choose another plan.'),
+		});
+	},
+);
+
+it('rejects garbage and null on an otherwise untyped JSON response', async () => {
+	const args = { watcher_id: '670b75da-e0df-5207-83d1-ea84f00c462e' };
+	reply(200, 'upstream unavailable', 'text/plain');
+	await expect(
+		filtratEndpointsNested.activityWatchers.cancel(ctx(), args),
+	).rejects.toThrow('Expected a valid JSON response');
+	reply(200, null);
+	await expect(
+		filtratEndpointsNested.activityWatchers.cancel(ctx(), args),
+	).rejects.toThrow(/empty or unreadable JSON response/i);
 });

@@ -687,7 +687,7 @@ export const filtratEndpointMeta = {
 	'credits.getRateCard': {
 		riskLevel: 'read',
 		description:
-			'Public, no API key: what each action costs in credits and when it is charged, and what credits cost in USD (packs and monthly plans). The same numbers the API charges by.',
+			'Check the Filtrat credit rates, charge conditions, and USD prices for packs and plans. Access through Corsair uses your configured Filtrat connection.',
 	},
 	'customColumns.create': {
 		riskLevel: 'write',
@@ -756,7 +756,7 @@ export const filtratEndpointMeta = {
 	'enrichmentJobs.create': {
 		riskLevel: 'destructive',
 		description:
-			"Fills the given columns for a list's leads or companies in the background. 10 credits per value found (5 with your own AI key). Rate limit: 20 requests a minute.",
+			"Fills the given columns for a list's leads or companies in the background. Each found value can consume credits. Use enrichmentJobs.estimate to see the cost with your workspace settings. Rate limit: 20 requests a minute.",
 	},
 	'enrichmentJobs.estimate': {
 		riskLevel: 'read',
@@ -1107,7 +1107,7 @@ export const filtratEndpointMeta = {
 			'The people who liked, commented on or reposted a post. Rate limit: 10 requests a minute.',
 	},
 	'linkedinSearch.companies': {
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		description:
 			'Company search from a Sales Navigator URL or filters. Free. Rate limit: 10 requests a minute.',
 	},

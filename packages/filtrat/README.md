@@ -52,7 +52,7 @@ pnpm add @corsair-dev/filtrat
 | `companyLists.startEnrich` | `filtrat.api.companyLists.startEnrich` | `destructive` | Rate limit: 30 requests a minute. |
 | `companyLists.update` | `filtrat.api.companyLists.update` | `write` | Rename a company list in the selected Filtrat workspace. |
 | `credits.getBalance` | `filtrat.api.credits.getBalance` | `read` | Your credits: subscription and pay-as-you-go. |
-| `credits.getRateCard` | `filtrat.api.credits.getRateCard` | `read` | Public, no API key: what each action costs in credits and when it is charged, and what credits cost in USD (packs and monthly plans). The same numbers the API charges by. |
+| `credits.getRateCard` | `filtrat.api.credits.getRateCard` | `read` | Check the Filtrat credit rates, charge conditions, and USD prices for packs and plans. Access through Corsair uses your configured Filtrat connection. |
 | `customColumns.create` | `filtrat.api.customColumns.create` | `write` | A question answered for each lead or company, with its answer type. Rate limit: 30 requests a minute. |
 | `customColumns.delete` | `filtrat.api.customColumns.delete` | `destructive` | Rate limit: 30 requests a minute. |
 | `customColumns.get` | `filtrat.api.customColumns.get` | `read` | Rate limit: 30 requests a minute. |
@@ -67,7 +67,7 @@ pnpm add @corsair-dev/filtrat
 | `emails.findByProfile` | `filtrat.api.emails.findByProfile` | `read` | Reads the person's name and current company from their LinkedIn profile, then finds their work email. 10 credits for the profile (free if we can't read it) plus 20 when an email is found. Rate limit: 100 requests a minute. |
 | `emails.verify` | `filtrat.api.emails.verify` | `read` | Checks one address against its mail server. Returns `status` (`verified`, `invalid`, `catchall`, `risky`, `unknown`), a confidence score, and the domain's mail setup. Set `resolve_catchall` to resolve a catch-all address to deliverable or bounce (+5 credits, only when it gets a clear answer). 1 credit for a valid or invalid result; unknown is free. Re-checking an address you already checked in the last 180 days is free when we have its result, `resolve_catchall` or not (a catch-all resolved before comes back resolved, for free). Resolving a catch-all for the first time is charged; `skip_cache=true` always runs a fresh, charged check. Answers within 175 seconds. Send an `Idempotency-Key` header to retry safely: a repeat gets the first call's answer (waiting for it while it runs) and is never charged twice. Rate limit: 200 requests a minute. |
 | `enrichmentJobs.cancel` | `filtrat.api.enrichmentJobs.cancel` | `destructive` | Cancel a run in the selected Filtrat workspace. |
-| `enrichmentJobs.create` | `filtrat.api.enrichmentJobs.create` | `destructive` | Fills the given columns for a list's leads or companies in the background. 10 credits per value found (5 with your own AI key). Rate limit: 20 requests a minute. |
+| `enrichmentJobs.create` | `filtrat.api.enrichmentJobs.create` | `destructive` | Fills the given columns for a list's leads or companies in the background. Each found value can consume credits. Use enrichmentJobs.estimate to see the cost with your workspace settings. Rate limit: 20 requests a minute. |
 | `enrichmentJobs.estimate` | `filtrat.api.enrichmentJobs.estimate` | `read` | How many cells a run would fill (filled cells are skipped) and what it would cost. Rate limit: 60 requests a minute. |
 | `enrichmentJobs.get` | `filtrat.api.enrichmentJobs.get` | `read` | Get a run in the selected Filtrat workspace. |
 | `eventWatchers.cancel` | `filtrat.api.eventWatchers.cancel` | `destructive` | Stop an event watcher in the selected Filtrat workspace. |
@@ -144,7 +144,7 @@ pnpm add @corsair-dev/filtrat
 | `linkedin.listAccounts` | `filtrat.api.linkedin.listAccounts` | `read` | The LinkedIn and Sales Navigator accounts you connected in the app. Searches and captures take one of their ids as `account_id` / `linkedin_account_id`. |
 | `linkedin.listEventAttendees` | `filtrat.api.linkedin.listEventAttendees` | `destructive` | The people attending an event. Rate limit: 5 requests a minute. |
 | `linkedin.listPostEngagers` | `filtrat.api.linkedin.listPostEngagers` | `destructive` | The people who liked, commented on or reposted a post. Rate limit: 10 requests a minute. |
-| `linkedinSearch.companies` | `filtrat.api.linkedinSearch.companies` | `destructive` | Company search from a Sales Navigator URL or filters. Free. Rate limit: 10 requests a minute. |
+| `linkedinSearch.companies` | `filtrat.api.linkedinSearch.companies` | `read` | Company search from a Sales Navigator URL or filters. Free. Rate limit: 10 requests a minute. |
 | `linkedinSearch.events` | `filtrat.api.linkedinSearch.events` | `destructive` | Events matching keywords. Rate limit: 10 requests a minute. |
 | `linkedinSearch.groups` | `filtrat.api.linkedinSearch.groups` | `destructive` | Groups matching keywords. Rate limit: 10 requests a minute. |
 | `linkedinSearch.jobs` | `filtrat.api.linkedinSearch.jobs` | `destructive` | Job posts matching keywords and filters. Rate limit: 10 requests a minute. |

@@ -165,6 +165,7 @@ describe('risk levels (R8)', () => {
 			'leadImports.previewFile',
 			'linkedin.getCompany',
 			'linkedin.getProfile',
+			'linkedinSearch.companies',
 			'profileJobs.preview',
 			'profiles.findByEmail',
 			'verificationJobs.previewReverification',

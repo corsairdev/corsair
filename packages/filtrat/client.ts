@@ -73,6 +73,7 @@ export type FiltratRequest = {
 	body?: unknown;
 	/** `binary`: the success comes back as `{ bytes, contentType }`. */
 	responseType?: 'binary';
+	requireJsonResponse?: boolean;
 	timeoutMs?: number;
 };
 
@@ -132,6 +133,7 @@ export async function makeFiltratRequest(
 		headers: options.headers,
 		body: options.body,
 		mediaType: mediaTypeFor(options),
+		requireJsonResponse: options.requireJsonResponse,
 		...(options.responseType ? { responseType: options.responseType } : {}),
 	};
 	try {
@@ -361,7 +363,10 @@ function scrubErrorEnvelope(body: unknown, sent: readonly SentString[]) {
 	return {
 		code: diagnosticText(error?.code, sent),
 		message: diagnosticText(
-			error?.message ?? (typeof body === 'string' ? body : undefined),
+			error?.message ??
+				(typeof root?.error === 'string' ? root.error : undefined) ??
+				(typeof error?.detail === 'string' ? error.detail : undefined) ??
+				(typeof body === 'string' ? body : undefined),
 			sent,
 		),
 		errors: issues,
@@ -628,7 +633,13 @@ function sentStrings(request: ApiError['request']): SentString[] {
 			);
 		});
 		for (const [key, inner] of Object.entries(fields)) {
-			if (callerMap) add(key, false, true);
+			if (
+				callerMap &&
+				!matching.some((node) =>
+					Object.hasOwn(recordOf(node.properties) ?? {}, key),
+				)
+			)
+				add(key, true, true);
 			if (
 				[
 					'schema',
@@ -650,7 +661,18 @@ function sentStrings(request: ApiError['request']): SentString[] {
 					recordOf(node.properties)?.[key] ?? node.additionalProperties,
 				),
 			);
-			visit(inner, child, depth + 1, secret || SECRET_KEY.test(key), false);
+			const isCallerMap = child.some(
+				(node) =>
+					node.additionalProperties === true ||
+					recordOf(node.additionalProperties) !== undefined,
+			);
+			visit(
+				inner,
+				child,
+				depth + 1,
+				secret || SECRET_KEY.test(key),
+				isCallerMap,
+			);
 		}
 	};
 
