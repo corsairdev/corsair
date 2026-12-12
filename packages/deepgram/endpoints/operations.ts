@@ -26,12 +26,35 @@ import type {
 	DeepgramOperationOutputs,
 } from './operation-types';
 
+// An inline control in speak text, written `\{...\}` (escaped braces), or a
+// structured pause, `{pause:{duration_ms:500}}`, written without backslashes.
+const ESCAPED_CONTROL = /\\\{(.*?)\\\}/gs;
+const STRUCTURED_PAUSE = /\{pause:\{[^{}]*\}\}/g;
+
 /**
- * Characters in the text a speak call sent, counted as Unicode code points,
- * which is what Deepgram bills text-to-speech by.
+ * The characters Deepgram bills for a speak call's text, counted as Unicode
+ * code points. Per Deepgram's voice-controls docs, pause markers are removed
+ * before billing and a pronunciation override
+ * (`\{"word": "Mr.", "pronounce": "ˈmɪstɚ"\}`) is billed as its `word` only.
+ * The `dg-char-count` header would say the same, but core's binary transport
+ * doesn't return headers.
  */
-function speakCharacters(text: unknown): number | undefined {
-	return typeof text === 'string' ? [...text].length : undefined;
+export function billedSpeechCharacters(text: string): number {
+	const billed = text
+		.replace(STRUCTURED_PAUSE, '')
+		.replace(ESCAPED_CONTROL, (marker, inner: string) => {
+			if (/^\s*pause\s*:/.test(inner)) return '';
+			try {
+				// `unknown` because the control is the caller's JSON, checked below.
+				const control: unknown = JSON.parse(`{${inner}}`);
+				const word = (control as { word?: unknown } | null)?.word;
+				if (typeof word === 'string') return word;
+			} catch {
+				// Not a control Deepgram documents: it is sent, and billed, as text.
+			}
+			return marker;
+		});
+	return [...billed].length;
 }
 
 /**
@@ -367,7 +390,9 @@ export function createDeepgramOperation<Id extends DeepgramOperationId>(
 			}
 		}
 		const characters = SPEAK_OPERATION_IDS.has(id)
-			? speakCharacters(valid.text)
+			? typeof valid.text === 'string'
+				? billedSpeechCharacters(valid.text)
+				: undefined
 			: undefined;
 		const fields = deepgramInputFields(id);
 		const wireNames = new Map(fields.map((field) => [field.name, field.wire]));

@@ -498,7 +498,7 @@ const SpeakOutputSchema = FileOutputSchema.extend({
 		.nonnegative()
 		.optional()
 		.describe(
-			'Characters in the text sent, which is what Deepgram bills text-to-speech by.',
+			'The characters Deepgram bills for the text sent: pause markers are left out and a pronunciation override counts as its word.',
 		),
 });
 

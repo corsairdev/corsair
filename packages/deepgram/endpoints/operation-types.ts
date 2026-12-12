@@ -6,7 +6,7 @@
 
 import type { FileOutput } from 'corsair/http';
 
-/** A speak result: the audio file and the characters billed for it. */
+/** A speak result: the audio file and the characters Deepgram bills for it. */
 export type DeepgramSpeakOutput = FileOutput & { characters?: number };
 
 export type DeepgramJsonValue =

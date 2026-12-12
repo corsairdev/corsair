@@ -1,7 +1,10 @@
 import { createCorsair } from 'corsair/core';
 import { createIntegrationAndAccount, createTestDatabase } from 'corsair/tests';
 import { deepgramOperations } from './endpoints/manifest';
-import { managedPricingRefusal } from './endpoints/operations';
+import {
+	billedSpeechCharacters,
+	managedPricingRefusal,
+} from './endpoints/operations';
 import { deepgram } from './index';
 
 // A call on Corsair's key, through the path customers use: createCorsair with
@@ -24,6 +27,7 @@ type ProviderReply = {
 
 function mockNetwork(
 	reply: ProviderReply,
+	// `unknown` because each test adds its own fields to Hub's credentials answer.
 	hubExtra: Record<string, unknown> = {},
 ) {
 	const sent: Sent[] = [];
@@ -265,5 +269,31 @@ describe('which operations run under managed pricing', () => {
 			'models.listForAgents',
 			'text.analyze',
 		]);
+	});
+});
+
+describe('billed speech characters', () => {
+	it('counts plain text as code points', () => {
+		expect(billedSpeechCharacters('Héllo 👋')).toBe(7);
+	});
+
+	it('bills a pronunciation override as its word only', () => {
+		expect(
+			billedSpeechCharacters(
+				'Hello, \\{"word": "Mr.", "pronounce": "ˈmɪstɚ"\\} Bond.',
+			),
+		).toBe('Hello, Mr. Bond.'.length);
+	});
+
+	it('leaves pause markers out', () => {
+		expect(
+			billedSpeechCharacters(
+				'Your number is 4 7 2. \\{pause:1s\\} Anything else?{pause:{duration_ms:500}}',
+			),
+		).toBe('Your number is 4 7 2.  Anything else?'.length);
+	});
+
+	it('counts braces that are not a documented control as text', () => {
+		expect(billedSpeechCharacters('a \\{not json\\} b')).toBe(16);
 	});
 });
