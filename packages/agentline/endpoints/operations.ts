@@ -9,6 +9,7 @@ import {
 import type { AgentlineContext } from '../index';
 import type { Echo } from '../privacy';
 import { asRecord, collectEcho, maskOutput } from '../privacy';
+import { agentlineWebhookAccountId } from '../webhooks';
 import { getAgentWebhookConfig } from '../webhooks/config';
 import {
 	agentlineInputFields,
@@ -65,7 +66,8 @@ export function createAgentlineOperation<Id extends AgentlineOperationId>(
 
 		for (const { name, location, schema, wire } of fields) {
 			const value = parsed.data[name];
-			if (value === undefined) continue;
+			if (value === undefined || (location === 'query' && value === null))
+				continue;
 			collectEcho(value, schema, name, echoes);
 			if (location === 'path') {
 				const segment = String(value);
@@ -92,6 +94,7 @@ export function createAgentlineOperation<Id extends AgentlineOperationId>(
 			const target = new URL(String(body.url));
 			if (
 				!account ||
+				!agentlineWebhookAccountId.safeParse(account).success ||
 				target.protocol !== 'https:' ||
 				target.searchParams.get('account') !== account ||
 				target.searchParams.getAll('account').length !== 1
@@ -123,10 +126,14 @@ export function createAgentlineOperation<Id extends AgentlineOperationId>(
 			operation.timeoutMs,
 		);
 
+		let unreadable = false;
 		const raw =
 			response.ok && operation.method === 'GET' && id !== 'events.poll'
 				? await readBody(response)
-				: await readBody(response).catch(() => undefined);
+				: await readBody(response).catch(() => {
+						unreadable = true;
+						return undefined;
+					});
 		if (!response.ok)
 			throw providerError(
 				operation.method,
@@ -144,7 +151,9 @@ export function createAgentlineOperation<Id extends AgentlineOperationId>(
 		if (result === undefined) {
 			if (read)
 				throw new Error(`AgentLine ${id} returned an empty response body`);
-			return done as AgentlineOperationOutputs[Id];
+			return (
+				unreadable ? { ...done, body: { responseReadFailed: true } } : done
+			) as AgentlineOperationOutputs[Id];
 		}
 		const output = getAgentlineOutputSchema(id).safeParse(result);
 		if (output.success) return output.data as AgentlineOperationOutputs[Id];

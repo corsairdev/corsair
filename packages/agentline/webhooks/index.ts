@@ -28,6 +28,10 @@ const envelope = z.looseObject({
 type Event = z.infer<typeof envelope>;
 type EventType = (typeof eventTypes)[number];
 
+export const agentlineWebhookAccountId = z
+	.string()
+	.regex(/^[A-Za-z0-9_.-]{1,128}$/);
+
 function decode(body: unknown) {
 	try {
 		return envelope.safeParse(
@@ -39,10 +43,7 @@ function decode(body: unknown) {
 }
 
 export function agentlineTenantMatcher(request: RawWebhookRequest) {
-	const account = z
-		.string()
-		.regex(/^[A-Za-z0-9_-]{1,128}$/)
-		.safeParse(request.query?.account);
+	const account = agentlineWebhookAccountId.safeParse(request.query?.account);
 	return account.success
 		? { linkType: 'webhook_account_id', externalId: account.data }
 		: null;
@@ -100,8 +101,14 @@ function event(
 	return {
 		match: ({ body }) => decode(body)?.event_type === type,
 		handler: async (ctx, request) => {
-			const data = decode(request.rawBody ?? request.payload);
-			if (data?.event_type !== type)
+			const data = decode(request.payload);
+			const original = decode(request.rawBody ?? request.payload);
+			if (
+				data?.event_type !== type ||
+				original?.event_type !== type ||
+				data.event_id !== original.event_id ||
+				data.agent_id !== original.agent_id
+			)
 				return {
 					success: false,
 					statusCode: 400,

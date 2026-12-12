@@ -301,7 +301,10 @@ export type AgentlineOperationOutputs = {
 	'agents.update':
 		| AgentlineJsonValue
 		| { ok: true; status: number; body?: unknown };
-	'billing.getBalance': AgentlineJsonValue;
+	'billing.getBalance': {
+		balance?: number | null;
+		currency?: string | null;
+	};
 	'billing.getExpenditure': AgentlineJsonValue;
 	'billing.getSummary': AgentlineJsonValue;
 	'billing.listCallCosts': AgentlineJsonValue;

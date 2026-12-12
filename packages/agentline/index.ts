@@ -109,9 +109,7 @@ function guardHook(hook: Hook): Hook {
 	return {
 		...hook,
 		before: async (ctx, args) => {
-			const valid = await authorizeAgentlineWebhook(ctx, args).catch(
-				() => false,
-			);
+			const valid = await authorizeAgentlineWebhook(ctx, args);
 			return valid ? before(ctx, args) : { ctx, args, continue: true };
 		},
 	};

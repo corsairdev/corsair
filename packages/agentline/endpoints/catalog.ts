@@ -158,9 +158,9 @@ export const agentlineEndpointMeta = {
 			"Make an outbound phone call from your AI agent. Dials a real person or business from the agent's number. The agent holds the whole conversation on its own with its system prompt, voice and greeting (or this call's overrides). The call reaches a third party and is billed to the account at $0.12 per minute, first minute charged in full, so confirm with the user first. Not idempotent: every successful call dials again. Prerequisites: an agent with an active number from buy_phone_number (HTTP 400 otherwise), plus remaining subscription minutes or at least $0.50 of wallet balance (HTTP 402 otherwise). Included minutes are used first; only uncovered call time is charged to the wallet. Returns right after dialing with the call id (call_...), agent_id, from_number, to_number, direction, status and started_at; the call runs on its own. Check get_call_details for progress and call get_call_transcript once status is completed.",
 	},
 	'calls.get': {
-		riskLevel: 'read',
+		riskLevel: 'destructive',
 		description:
-			"Get full details of a specific voice call. Returns the call's metadata including direction, phone numbers, status, duration, AI agent configuration used, and the full conversation transcript between the AI agent and the caller.",
+			'Read call metadata and the full conversation transcript. Private conversation data requires approval when the client enforces operation permissions.',
 	},
 	'calls.getTranscript': {
 		riskLevel: 'destructive',

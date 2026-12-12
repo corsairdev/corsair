@@ -220,3 +220,29 @@ it('prefers the connection key and falls back on the default tenant', async () =
 		db.cleanup();
 	}
 });
+
+it('rejects a nonnumeric balance and omits a null agent filter', async () => {
+	const invalid = Response.json({ balance: 'unavailable' });
+	const ok = Response.json({ events: [] });
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(invalid)
+		.mockResolvedValueOnce(ok);
+	await expect(
+		createAgentlineOperation('billing.getBalance')(ctx, {}),
+	).rejects.toThrow('documented schema');
+	await expect(
+		createAgentlineOperation('events.poll')(ctx, { agent_id: null }),
+	).resolves.toBeDefined();
+	expect(
+		new URL(String(fetch.mock.calls[1]?.[0])).searchParams.has('agent_id'),
+	).toBe(false);
+});
+
+it('masks percent-encoded credential spaces', () => {
+	const echoes: Echo[] = [];
+	collectEcho('alpha beta', {}, 'password', echoes);
+	expect(scrubText('Invalid key alpha%20beta', echoes)).toBe(
+		'Invalid key [REDACTED]',
+	);
+});
