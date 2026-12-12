@@ -1,9 +1,13 @@
 const REDACTED = '[REDACTED]';
 const CREDENTIAL =
 	/^(?:authorization|headers|requestheaders|password|passcode|pin|otp|secret|auth|token|access[_ -]?token|refresh[_ -]?token|api[_ -]?(?:token|key)|client[_ -]?secret|webhook[_ -]?(?:secret|url)|share[_ -]?(?:id|token)|.*share[_ -]?id)$/i;
-const URL_CANDIDATE = /https?:\/\/[^\s",<>]+/gi;
+const URL_CANDIDATE = /https?:\/\/[^\s"<>]+/gi;
 const PRIVATE_QUERY = /^(?:token|signature|sig|access_key|x-amz-[\w-]+)$/i;
+const EMBEDDED_PRIVATE_QUERY =
+	/(?:[?&]|%3f|%26)(?:token|signature|sig|access_key|x-amz-[\w-]+)(?:=|%3d)/i;
+
 function isPrivateLink(address: string): boolean {
+	if (EMBEDDED_PRIVATE_QUERY.test(address)) return true;
 	try {
 		return [...new URL(address).searchParams.keys()].some((key) =>
 			PRIVATE_QUERY.test(key),
