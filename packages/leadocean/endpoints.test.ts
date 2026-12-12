@@ -423,7 +423,12 @@ it('preserves a vendor quota code and returns without replaying the request', as
 	expect(calls).toHaveLength(1);
 });
 
-it.each(['export_limit_daily', 'export_limit_monthly'])(
+it.each([
+	'export_limit_daily',
+	'export_limit_monthly',
+	'export_limit_week',
+	'limit_reached',
+])(
 	'stops after a quota rejection of an export submission (%s)',
 	async (code) => {
 		reply(429, {

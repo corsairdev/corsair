@@ -105,14 +105,17 @@ export const LEADOCEAN_RATE_LIMIT_CONFIG: RateLimitConfig = {
 	headerNames: { retryAfter: 'Retry-After' },
 };
 
+// Provider error bodies can be non-JSON or vary by route. Inspect the code when present.
 function isQuotaPaced(body: unknown): boolean {
 	const root = recordOf(body);
 	const code = recordOf(root?.error)?.code ?? root?.code;
 	return (
 		code === 'key_quota' ||
 		code === 'fair_use_paced' ||
+		code === 'limit_reached' ||
 		code === 'export_limit_daily' ||
-		code === 'export_limit_monthly'
+		code === 'export_limit_monthly' ||
+		code === 'export_limit_week'
 	);
 }
 
