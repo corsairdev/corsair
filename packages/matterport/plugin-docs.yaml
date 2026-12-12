@@ -1,0 +1,69 @@
+displayName: Matterport
+description: Find Matterport models, manage tags and folders, and receive model events.
+category: design
+domain: matterport.com
+recommendedAuth: api_key
+overviewNote: |
+  Use the Matterport Token ID as api_key and Token Secret as api_secret. Store both credentials together for each selected account. Factory credentials and webhook settings require an SDK that confirms no account was selected for the default tenant. On older SDKs, store credentials and webhook settings on the account. Sandbox tokens work with sandbox models. Enterprise access is required for folders and webhook callbacks. Configure webhook_id, callback_user, and callback_secret on the receiver account with Basic authentication.
+examples:
+  read:
+    path: models.list
+    title: List available models
+    args: {"query": "*", "pageSize": 10}
+  write:
+    path: models.update
+    title: Rename a model
+    args: {"id": "mock-model-id", "patch": {"name": "Exhibition Hall"}}
+apiExamples:
+  models.list:
+    args: {"query": "*", "pageSize": 10}
+  models.get:
+    args: {"id": "mock-model-id"}
+  models.getPublication:
+    args: {"id": "mock-model-id"}
+  models.getProcessing:
+    args: {"id": "mock-model-id"}
+  models.listFloors:
+    args: {"id": "mock-model-id"}
+  models.listRooms:
+    args: {"id": "mock-model-id"}
+  models.update:
+    args: {"id": "mock-model-id", "patch": {"name": "Exhibition Hall"}}
+  tags.list:
+    args: {"id": "mock-model-id", "includeDisabled": true}
+  tags.create:
+    args: {"modelId": "mock-model-id", "mattertag": {"floorId": "mock-floor-id", "label": "Entrance", "enabled": true, "anchorPosition": {"x": 1, "y": 2, "z": 3}}}
+  tags.update:
+    args: {"modelId": "mock-model-id", "mattertagId": "mock-tag-id", "patch": {"label": "Entrance"}}
+  tags.delete:
+    args: {"modelId": "mock-model-id", "mattertagId": "mock-tag-id"}
+  tags.setMedia:
+    args: {"modelId": "mock-model-id", "mattertagId": "mock-tag-id", "url": "https://example.com/preview.jpg", "type": "photo"}
+  tags.removeMedia:
+    args: {"modelId": "mock-model-id", "mattertagId": "mock-tag-id"}
+  folders.getRoot:
+    args: {}
+  folders.get:
+    args: {"id": "mock-folder-id"}
+  folders.listChildren:
+    args: {"id": "mock-folder-id", "pageSize": 10}
+  folders.listModels:
+    args: {"id": "mock-folder-id", "pageSize": 10}
+  folders.create:
+    args: {"folderDetails": {"name": "Exhibitions", "parent": "mock-root-id"}}
+  folders.update:
+    args: {"id": "mock-folder-id", "patchInput": {"name": "Exhibitions"}}
+  folders.moveItems:
+    args: {"destinationFolderId": "mock-folder-id", "modelIds": ["mock-model-id"]}
+  folders.delete:
+    args: {"id": "mock-folder-id"}
+  callbacks.list:
+    args: {"pageSize": 10}
+  callbacks.create:
+    args: {"input": {"eventTypes": ["created", "processed"], "callback": {"host": "example.com", "path": "incoming/matterport", "credKey": "mock-callback-user", "credSecret": "mock-callback-secret"}}}
+  callbacks.update:
+    args: {"id": "mock-webhook-id", "input": {"eventTypes": ["processed"]}}
+  callbacks.delete:
+    args: {"id": "mock-webhook-id"}
+  callbacks.test:
+    args: {"id": "mock-webhook-id"}

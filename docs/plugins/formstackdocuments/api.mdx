@@ -1,0 +1,1424 @@
+---
+title: "Formstack Documents API reference"
+sidebarTitle: "API"
+description: "API reference for Formstack Documents: every `formstackdocuments.api.*` operation with input and output types."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Documents
+
+### copy
+
+`documents.copy`
+
+Copy the existing template under a new name.
+
+**Risk:** `write`
+
+```ts
+await corsair.formstackdocuments.api.documents.copy({ id: '436346', name: 'Contract Copy' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string | number,
+  name?: string,
+  type?: string,
+  output?: string,
+  fields?: {
+    key: string,
+    name: string
+  }[]
+} | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  responseError?: Formstack Documents response exceeds the 25 MiB limit,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### create
+
+`documents.create`
+
+Create an HTML or uploaded document template.
+
+**Risk:** `write`
+
+```ts
+await corsair.formstackdocuments.api.documents.create({
+	type: 'html',
+	name: 'Purchase Invoice',
+	output: 'pdf',
+	html: '<p>Dear {$FirstName}</p>',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `output` | `pdf \| docx \| xlsx \| pptx \| email` | Yes | — |
+| `output_name` | `string` | No | — |
+| `folder` | `string` | No | — |
+| `html` | `string` | No | — |
+| `size_width` | `number` | No | — |
+| `size_height` | `number` | No | — |
+| `file_contents` | `string` | No | — |
+| `file_url` | `string` | No | — |
+| `notification` | `object` | No | — |
+| `type` | `html \| pdf \| docx \| xlsx \| pptx` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="notification full type">
+
+```text
+{
+  to: string,
+  from: string,
+  subject: string,
+  html: string,
+  security?: low | medium | high,
+  password?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string | number,
+  name?: string,
+  type?: string,
+  output?: string,
+  fields?: {
+    key: string,
+    name: string
+  }[]
+} | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  responseError?: Formstack Documents response exceeds the 25 MiB limit,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### createDelivery
+
+`documents.createDelivery`
+
+Add a delivery configuration to the template.
+
+**Risk:** `write`
+
+```ts
+await corsair.formstackdocuments.api.documents.createDelivery({
+	id: '436346',
+	type: 'email',
+	settings: { to: '{$Email}', subject: 'Purchase Invoice' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `type` | `string` | Yes | — |
+| `settings` | `Record<string, JsonValue>` | Yes | — |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string | number,
+  type: string,
+  settings?: Record<string, JsonValue>
+} | {
+  id: string | number,
+  type: string,
+  settings?: Record<string, JsonValue>
+}[] | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  responseError?: Formstack Documents response exceeds the 25 MiB limit,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### delete
+
+`documents.delete`
+
+Delete a template.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.formstackdocuments.api.documents.delete({ id: '436346' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: 1 | 1 | true
+} | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  responseError?: Formstack Documents response exceeds the 25 MiB limit,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### get
+
+`documents.get`
+
+Read a template and its configuration.
+
+**Risk:** `read`
+
+```ts
+await corsair.formstackdocuments.api.documents.get({ id: '436346' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string` | No | — |
+| `type` | `string` | No | — |
+| `output` | `string` | No | — |
+| `fields` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+  key: string,
+  name: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getFile
+
+`documents.getFile`
+
+Retrieve the uploaded template as base64 with its last update timestamp.
+
+**Risk:** `read`
+
+```ts
+await corsair.formstackdocuments.api.documents.getFile({ id: '436346' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `string` | Yes | — |
+| `last_update` | `string` | No | — |
+| `contents` | `string` | Yes | — |
+
+
+
+---
+
+### list
+
+`documents.list`
+
+List templates and optionally filter by search term or folder.
+
+**Risk:** `read`
+
+```ts
+await corsair.formstackdocuments.api.documents.list({ search: 'Invoice', folder: 'Contracts' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search` | `string` | No | — |
+| `folder` | `string` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string | number,
+  name?: string,
+  type?: string,
+  output?: string,
+  fields?: {
+    key: string,
+    name: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listDeliveries
+
+`documents.listDeliveries`
+
+List configured deliveries for the template.
+
+**Risk:** `read`
+
+```ts
+await corsair.formstackdocuments.api.documents.listDeliveries({ id: '436346' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string | number,
+  type: string,
+  settings?: Record<string, JsonValue>
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listFields
+
+`documents.listFields`
+
+List the template merge fields.
+
+**Risk:** `read`
+
+```ts
+await corsair.formstackdocuments.api.documents.listFields({ id: '436346', attributes: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `attributes` | `boolean` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  key: string,
+  name: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### merge
+
+`documents.merge`
+
+Merge field data into the template. The vendor can deliver generated files and consume merge credits. Download mode returns the file or a data route file list, up to 25 MiB.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.formstackdocuments.api.documents.merge({
+	id: '436346',
+	data: {
+		FirstName: 'Taylor',
+		Lines: [{ Quantity: 2 }],
+	},
+	test: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `data` | `Record<string, JsonValue>` | Yes | — |
+| `test` | `boolean` | No | — |
+| `download` | `boolean` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: 1 | 1 | true,
+  files?: {
+    name: string,
+    file_contents: string
+  }[]
+} | {
+  contentBase64?: string,
+  text?: string,
+  contentType: string,
+  byteLength: number,
+  filename?: string,
+  contentOmitted?: not_requested | over_limit,
+  fileId?: string
+} | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  responseError?: Formstack Documents response exceeds the 25 MiB limit,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### update
+
+`documents.update`
+
+Change selected settings or replace the template contents.
+
+**Risk:** `write`
+
+```ts
+await corsair.formstackdocuments.api.documents.update({ id: '436346', name: 'Updated Purchase Invoice' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | — |
+| `output` | `pdf \| docx \| xlsx \| pptx \| email` | No | — |
+| `output_name` | `string` | No | — |
+| `folder` | `string` | No | — |
+| `html` | `string` | No | — |
+| `size_width` | `number` | No | — |
+| `size_height` | `number` | No | — |
+| `file_contents` | `string` | No | — |
+| `file_url` | `string` | No | — |
+| `notification` | `object` | No | — |
+| `id` | `string \| number` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="notification full type">
+
+```text
+{
+  to: string,
+  from: string,
+  subject: string,
+  html: string,
+  security?: low | medium | high,
+  password?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string | number,
+  name?: string,
+  type?: string,
+  output?: string,
+  fields?: {
+    key: string,
+    name: string
+  }[]
+} | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  responseError?: Formstack Documents response exceeds the 25 MiB limit,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Routes
+
+### create
+
+`routes.create`
+
+Create a data route with document selection rules.
+
+**Risk:** `write`
+
+```ts
+await corsair.formstackdocuments.api.routes.create({
+	name: 'New Employee Kit',
+	rules: [{ document_id: '436346', combine: 1 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `rules` | `object[]` | Yes | — |
+| `output_name` | `string` | No | — |
+| `folder` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="rules full type">
+
+```text
+{
+  id?: string | number,
+  document_id?: string | number,
+  file?: string,
+  sort?: number,
+  combine?: 0 | 1,
+  combine_docx?: 0 | 1,
+  loop_field?: string,
+  conditions?: {
+    field: string,
+    exp: == | != | < | <= |> |>= | contains | !contains,
+    value: string | number | boolean | null
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string | number,
+  name?: string,
+  rules?: {
+    id: string | number,
+    document_id?: string | number | null,
+    file?: string | null
+  }[]
+} | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  responseError?: Formstack Documents response exceeds the 25 MiB limit,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### createDelivery
+
+`routes.createDelivery`
+
+Add a delivery configuration to the data route.
+
+**Risk:** `write`
+
+```ts
+await corsair.formstackdocuments.api.routes.createDelivery({
+	id: '436346',
+	type: 'email',
+	settings: { to: '{$Email}', subject: 'Purchase Invoice' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `type` | `string` | Yes | — |
+| `settings` | `Record<string, JsonValue>` | Yes | — |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string | number,
+  type: string,
+  settings?: Record<string, JsonValue>
+} | {
+  id: string | number,
+  type: string,
+  settings?: Record<string, JsonValue>
+}[] | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  responseError?: Formstack Documents response exceeds the 25 MiB limit,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### delete
+
+`routes.delete`
+
+Delete a data route.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.formstackdocuments.api.routes.delete({ id: '436346' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: 1 | 1 | true
+} | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  responseError?: Formstack Documents response exceeds the 25 MiB limit,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### get
+
+`routes.get`
+
+Read a data route and its configuration.
+
+**Risk:** `read`
+
+```ts
+await corsair.formstackdocuments.api.routes.get({ id: '436346' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string` | No | — |
+| `rules` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="rules full type">
+
+```text
+{
+  id: string | number,
+  document_id?: string | number | null,
+  file?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`routes.list`
+
+List the data routes in the connected account.
+
+**Risk:** `read`
+
+```ts
+await corsair.formstackdocuments.api.routes.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string | number,
+  name?: string,
+  rules?: {
+    id: string | number,
+    document_id?: string | number | null,
+    file?: string | null
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listDeliveries
+
+`routes.listDeliveries`
+
+List configured deliveries for the data route.
+
+**Risk:** `read`
+
+```ts
+await corsair.formstackdocuments.api.routes.listDeliveries({ id: '436346' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string | number,
+  type: string,
+  settings?: Record<string, JsonValue>
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listFields
+
+`routes.listFields`
+
+List merge fields from documents used by the data route.
+
+**Risk:** `read`
+
+```ts
+await corsair.formstackdocuments.api.routes.listFields({ id: '436346' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  key: string,
+  name: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listRules
+
+`routes.listRules`
+
+List the data route rules.
+
+**Risk:** `read`
+
+```ts
+await corsair.formstackdocuments.api.routes.listRules({ id: '436346' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string | number,
+  document_id?: string | number | null,
+  file?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### merge
+
+`routes.merge`
+
+Merge field data into the data route. The vendor can deliver generated files and consume merge credits. Download mode returns the file or a data route file list, up to 25 MiB.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.formstackdocuments.api.routes.merge({
+	id: '436346',
+	data: {
+		FirstName: 'Taylor',
+		Lines: [{ Quantity: 2 }],
+	},
+	test: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `data` | `Record<string, JsonValue>` | Yes | — |
+| `test` | `boolean` | No | — |
+| `download` | `boolean` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: 1 | 1 | true,
+  files?: {
+    name: string,
+    file_contents: string
+  }[]
+} | {
+  contentBase64?: string,
+  text?: string,
+  contentType: string,
+  byteLength: number,
+  filename?: string,
+  contentOmitted?: not_requested | over_limit,
+  fileId?: string
+} | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  responseError?: Formstack Documents response exceeds the 25 MiB limit,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### update
+
+`routes.update`
+
+Change the selected routing settings and rules.
+
+**Risk:** `write`
+
+```ts
+await corsair.formstackdocuments.api.routes.update({
+	id: '436346',
+	name: 'New Employee Kit',
+	rules: [{ document_id: '436346', combine: 1 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | — |
+| `rules` | `object[]` | No | — |
+| `output_name` | `string` | No | — |
+| `folder` | `string` | No | — |
+| `id` | `string \| number` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="rules full type">
+
+```text
+{
+  id?: string | number,
+  document_id?: string | number,
+  file?: string,
+  sort?: number,
+  combine?: 0 | 1,
+  combine_docx?: 0 | 1,
+  loop_field?: string,
+  conditions?: {
+    field: string,
+    exp: == | != | < | <= |> |>= | contains | !contains,
+    value: string | number | boolean | null
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string | number,
+  name?: string,
+  rules?: {
+    id: string | number,
+    document_id?: string | number | null,
+    file?: string | null
+  }[]
+} | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  responseError?: Formstack Documents response exceeds the 25 MiB limit,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Tools
+
+### combine
+
+`tools.combine`
+
+Combine files into one PDF or Word file. This operation may consume credits and returns up to 25 MiB.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.formstackdocuments.api.tools.combine({
+	output: 'pdf',
+	files: [{ name: 'contract.pdf', contents: 'JVBERi0xLjc=' }, { name: 'appendix.pdf', url: 'https://example.com/appendix.pdf' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `output` | `pdf \| docx` | Yes | — |
+| `files` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="files full type">
+
+```text
+(
+  {
+    name: string,
+    url: string
+  } | {
+    name: string,
+    contents: string
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  contentBase64?: string,
+  text?: string,
+  contentType: string,
+  byteLength: number,
+  filename?: string,
+  contentOmitted?: not_requested | over_limit,
+  fileId?: string
+} | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  responseError?: Formstack Documents response exceeds the 25 MiB limit,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### compressPdf
+
+`tools.compressPdf`
+
+Compress a PDF. This operation may consume credits and returns up to 25 MiB.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.formstackdocuments.api.tools.compressPdf({
+	file: { name: 'contract.pdf', contents: 'JVBERi0xLjc=' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+{
+  name: string,
+  url: string
+} | {
+  name: string,
+  contents: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  contentBase64?: string,
+  text?: string,
+  contentType: string,
+  byteLength: number,
+  filename?: string,
+  contentOmitted?: not_requested | over_limit,
+  fileId?: string
+} | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  responseError?: Formstack Documents response exceeds the 25 MiB limit,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### convertToPdf
+
+`tools.convertToPdf`
+
+Convert one file to PDF. This operation may consume credits and returns up to 25 MiB.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.formstackdocuments.api.tools.convertToPdf({
+	file: { name: 'contract.pdf', contents: 'JVBERi0xLjc=' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+{
+  name: string,
+  url: string
+} | {
+  name: string,
+  contents: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  contentBase64?: string,
+  text?: string,
+  contentType: string,
+  byteLength: number,
+  filename?: string,
+  contentOmitted?: not_requested | over_limit,
+  fileId?: string
+} | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  responseError?: Formstack Documents response exceeds the 25 MiB limit,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### encryptPdf
+
+`tools.encryptPdf`
+
+Set PDF owner permissions and an optional open password. This operation may consume credits and returns up to 25 MiB.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.formstackdocuments.api.tools.encryptPdf({
+	file: { name: 'contract.pdf', contents: 'JVBERi0xLjc=' },
+	password: 'mock-owner-password',
+	permissions: ['Printing'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `object` | Yes | — |
+| `password` | `string` | Yes | — |
+| `user_password` | `string` | No | — |
+| `permissions` | `(Printing \| DegradedPrinting \| ModifyContents \| Assembly \| CopyContents \| FillIn \| AllFeatures)[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+{
+  name: string,
+  url: string
+} | {
+  name: string,
+  contents: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  contentBase64?: string,
+  text?: string,
+  contentType: string,
+  byteLength: number,
+  filename?: string,
+  contentOmitted?: not_requested | over_limit,
+  fileId?: string
+} | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  responseError?: Formstack Documents response exceeds the 25 MiB limit,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### splitPdf
+
+`tools.splitPdf`
+
+Split a PDF or extract or remove selected page ranges. This operation may consume credits and returns up to 25 MiB.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.formstackdocuments.api.tools.splitPdf({
+	file: { name: 'contract.pdf', contents: 'JVBERi0xLjc=' },
+	extract: '1-3, 5',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `object` | Yes | — |
+| `extract` | `string` | No | — |
+| `remove` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+{
+  name: string,
+  url: string
+} | {
+  name: string,
+  contents: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  contentBase64?: string,
+  text?: string,
+  contentType: string,
+  byteLength: number,
+  filename?: string,
+  contentOmitted?: not_requested | over_limit,
+  fileId?: string
+} | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  responseError?: Formstack Documents response exceeds the 25 MiB limit,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

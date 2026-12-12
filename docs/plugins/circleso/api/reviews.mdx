@@ -1,0 +1,175 @@
+---
+title: "Circle API: Reviews"
+sidebarTitle: "Reviews"
+description: "Circle API reference for Reviews: 3 `circleso.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Circle API reference](/plugins/circleso/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`reviews.get`
+
+Retrieves a single community review by id.
+
+**Risk:** `read`
+
+```ts
+await corsair.circleso.api.reviews.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Community review ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `rating` | `number \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `source` | `string \| null` | No | — |
+| `tags` | `object[] \| null` | No | — |
+| `reviewer` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tags full type">
+
+```text
+{
+  key?: string | null,
+  label?: string | null,
+  rating_bucket?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="reviewer full type">
+
+```text
+{
+  name?: string | null,
+  avatar_url?: string | null | null,
+  headline?: string | null | null,
+  community_member_id?: number | null | null,
+  is_member?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSummary
+
+`reviews.getSummary`
+
+Returns the community's precomputed review totals: review count, average rating, and the rating distribution.
+
+**Risk:** `read`
+
+```ts
+await corsair.circleso.api.reviews.getSummary({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reviews_count` | `number \| null` | No | — |
+| `average_rating` | `string \| null \| null` | No | — |
+| `rating_distribution` | `object \| null` | No | — |
+| `computed_at` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="rating_distribution full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`reviews.list`
+
+Lists the community's reviews.
+
+**Risk:** `read`
+
+```ts
+await corsair.circleso.api.reviews.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number |
+| `per_page` | `number` | No | Records per page (max 50) |
+| `query` | `string` | No | Free-text search across the review description, reviewer name, and tags |
+| `rating` | `1 \| 2 \| 3 \| 4 \| 5` | No | Filter to reviews with this star rating |
+| `sort` | `newest \| oldest \| highest \| lowest` | No | Sort order. Defaults to newest |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number \| null` | No | — |
+| `per_page` | `number \| null` | No | — |
+| `has_next_page` | `boolean \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `page_count` | `number \| null` | No | — |
+| `records` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  id?: number | null,
+  rating?: number | null,
+  description?: string | null,
+  created_at?: string | null,
+  source?: string | null,
+  tags?: {
+    key?: string | null,
+    label?: string | null,
+    rating_bucket?: string | null
+  }[] | null,
+  reviewer?: {
+    name?: string | null,
+    avatar_url?: string | null | null,
+    headline?: string | null | null,
+    community_member_id?: number | null | null,
+    is_member?: boolean | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

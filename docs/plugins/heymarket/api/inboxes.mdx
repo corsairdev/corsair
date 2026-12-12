@@ -1,0 +1,157 @@
+---
+title: "Heymarket API: Inboxes"
+sidebarTitle: "Inboxes"
+description: "Heymarket API reference for Inboxes: 2 `heymarket.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Heymarket API reference](/plugins/heymarket/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`inboxes.list`
+
+Get all the Inbox objects associated with your team.
+
+**Risk:** `read`
+
+```ts
+await corsair.heymarket.api.inboxes.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  allowed_domains?: string[] | null,
+  auto_assignable?: boolean | null,
+  bco_chats?: boolean | null,
+  forward_number?: string | null,
+  id?: number | null,
+  invited?: string[] | null,
+  members?: number[] | null,
+  name?: string | null,
+  op?: string | null,
+  phone?: string | null,
+  phones?: string[] | null,
+  rev?: number | null,
+  team?: number | null,
+  widget_code?: string | null,
+  widget_settings?: {
+    background_color?: string | null,
+    button_color?: string | null,
+    fab_background_color?: string | null,
+    fab_text_color?: string | null,
+    message?: string | null,
+    name?: string | null,
+    phone?: string | null,
+    position?: number | null,
+    preview_enabled?: boolean | null,
+    title_background_color?: string | null,
+    title_text_color?: string | null,
+    tos?: string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateMembers
+
+`inboxes.updateMembers`
+
+Add users to an inbox and remove users from it, by email, and assign or unassign user
+groups by id. Only inbox membership changes: no user is created, invited to the team, or
+removed from the team, and no group or its members are changed.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.heymarket.api.inboxes.updateMembers({
+	body: {
+		inbox_id: 42,
+		add_group_ids: [7],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  inbox_id: number,
+  add_emails?: string[],
+  remove_emails?: string[],
+  add_group_ids?: number[],
+  remove_group_ids?: number[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  inbox?: {
+    id?: number | null,
+    name?: string | null,
+    team_id?: number | null,
+    phone?: string | null,
+    phones?: string[] | null,
+    forward_number?: string | null,
+    member_emails?: string[] | null,
+    invited_emails?: string[] | null,
+    group_ids?: number[] | null,
+    members?: {
+      id?: number | null,
+      name?: string | null,
+      role_id?: number | null,
+      email?: string | null
+    }[] | null,
+    business_hours?: {
+    } | null,
+    created_at?: string | null
+  } | null,
+  add_emails_not_found?: string[] | null,
+  remove_emails_not_found?: string[] | null,
+  add_group_ids_not_found?: number[] | null,
+  remove_group_ids_not_found?: number[] | null,
+  errors?: {
+    error?: string | null,
+    details?: string | null
+  }[] | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

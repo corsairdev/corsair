@@ -1,0 +1,577 @@
+---
+title: "Matterport webhooks"
+sidebarTitle: "Webhooks"
+description: "Matterport incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+---
+
+The Matterport plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/matterport/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `models`
+  - `activationChanged` (`models.activationChanged`)
+  - `bundleUpdated` (`models.bundleUpdated`)
+  - `created` (`models.created`)
+  - `deleted` (`models.deleted`)
+  - `detailsChanged` (`models.detailsChanged`)
+  - `processed` (`models.processed`)
+  - `restored` (`models.restored`)
+  - `transferredIn` (`models.transferredIn`)
+  - `transferredOut` (`models.transferredOut`)
+  - `visibilityChanged` (`models.visibilityChanged`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // A refusal (bad signature) carries no status and answers 400; a handler
+    // that threw comes back with 500, so the sender retries it.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Models
+
+### Activation Changed
+
+`models.activationChanged`
+
+A model activation status changed.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `modelId` | `string` | Yes | — |
+| `webhookId` | `string` | Yes | — |
+| `version` | `number \| string` | Yes | — |
+| `timestamp` | `string` | Yes | — |
+| `type` | `activation_state_changed` | Yes | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  type?: copy | demo | transfer | processing | unknown,
+  status?: requested | delivered | canceled | failed | succeeded,
+  bundleId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+matterport({
+    webhookHooks: {
+        models: {
+            activationChanged: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Bundle Updated
+
+`models.bundleUpdated`
+
+An add-on bundle changed its status.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `modelId` | `string` | Yes | — |
+| `webhookId` | `string` | Yes | — |
+| `version` | `number \| string` | Yes | — |
+| `timestamp` | `string` | Yes | — |
+| `type` | `bundle_updated` | Yes | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  type?: copy | demo | transfer | processing | unknown,
+  status?: requested | delivered | canceled | failed | succeeded,
+  bundleId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+matterport({
+    webhookHooks: {
+        models: {
+            bundleUpdated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Created
+
+`models.created`
+
+A new model was created.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `modelId` | `string` | Yes | — |
+| `webhookId` | `string` | Yes | — |
+| `version` | `number \| string` | Yes | — |
+| `timestamp` | `string` | Yes | — |
+| `type` | `created` | Yes | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  type?: copy | demo | transfer | processing | unknown,
+  status?: requested | delivered | canceled | failed | succeeded,
+  bundleId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+matterport({
+    webhookHooks: {
+        models: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Deleted
+
+`models.deleted`
+
+A model was removed.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `modelId` | `string` | Yes | — |
+| `webhookId` | `string` | Yes | — |
+| `version` | `number \| string` | Yes | — |
+| `timestamp` | `string` | Yes | — |
+| `type` | `deleted` | Yes | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  type?: copy | demo | transfer | processing | unknown,
+  status?: requested | delivered | canceled | failed | succeeded,
+  bundleId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+matterport({
+    webhookHooks: {
+        models: {
+            deleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Details Changed
+
+`models.detailsChanged`
+
+A model changed its details.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `modelId` | `string` | Yes | — |
+| `webhookId` | `string` | Yes | — |
+| `version` | `number \| string` | Yes | — |
+| `timestamp` | `string` | Yes | — |
+| `type` | `details_changed` | Yes | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  type?: copy | demo | transfer | processing | unknown,
+  status?: requested | delivered | canceled | failed | succeeded,
+  bundleId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+matterport({
+    webhookHooks: {
+        models: {
+            detailsChanged: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Processed
+
+`models.processed`
+
+Model processing completed or failed.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `modelId` | `string` | Yes | — |
+| `webhookId` | `string` | Yes | — |
+| `version` | `number \| string` | Yes | — |
+| `timestamp` | `string` | Yes | — |
+| `type` | `processed` | Yes | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  type?: copy | demo | transfer | processing | unknown,
+  status?: requested | delivered | canceled | failed | succeeded,
+  bundleId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+matterport({
+    webhookHooks: {
+        models: {
+            processed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Restored
+
+`models.restored`
+
+A model was restored.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `modelId` | `string` | Yes | — |
+| `webhookId` | `string` | Yes | — |
+| `version` | `number \| string` | Yes | — |
+| `timestamp` | `string` | Yes | — |
+| `type` | `restored` | Yes | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  type?: copy | demo | transfer | processing | unknown,
+  status?: requested | delivered | canceled | failed | succeeded,
+  bundleId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+matterport({
+    webhookHooks: {
+        models: {
+            restored: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Transferred In
+
+`models.transferredIn`
+
+A model was transferred into the organization.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `modelId` | `string` | Yes | — |
+| `webhookId` | `string` | Yes | — |
+| `version` | `number \| string` | Yes | — |
+| `timestamp` | `string` | Yes | — |
+| `type` | `transferred_in` | Yes | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  type?: copy | demo | transfer | processing | unknown,
+  status?: requested | delivered | canceled | failed | succeeded,
+  bundleId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+matterport({
+    webhookHooks: {
+        models: {
+            transferredIn: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Transferred Out
+
+`models.transferredOut`
+
+A model was transferred out of the organization.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `modelId` | `string` | Yes | — |
+| `webhookId` | `string` | Yes | — |
+| `version` | `number \| string` | Yes | — |
+| `timestamp` | `string` | Yes | — |
+| `type` | `transferred_out` | Yes | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  type?: copy | demo | transfer | processing | unknown,
+  status?: requested | delivered | canceled | failed | succeeded,
+  bundleId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+matterport({
+    webhookHooks: {
+        models: {
+            transferredOut: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Visibility Changed
+
+`models.visibilityChanged`
+
+A model changed its visibility.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `modelId` | `string` | Yes | — |
+| `webhookId` | `string` | Yes | — |
+| `version` | `number \| string` | Yes | — |
+| `timestamp` | `string` | Yes | — |
+| `type` | `visibility_changed` | Yes | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  type?: copy | demo | transfer | processing | unknown,
+  status?: requested | delivered | canceled | failed | succeeded,
+  bundleId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+matterport({
+    webhookHooks: {
+        models: {
+            visibilityChanged: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---

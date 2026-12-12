@@ -1,0 +1,53 @@
+---
+title: "Lumos API: App Categories"
+sidebarTitle: "App Categories"
+description: "Lumos API reference for App Categories: 1 `lumos.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Lumos API reference](/plugins/lumos/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## listAppCategories
+
+`appCategories.listAppCategories`
+
+List every category an app can belong to. These are the values the `category` field reports on the app read endpoints. Paginated via opaque cursor: pass the `next_page_token` value from the previous response back as the `page_token` query parameter to fetch the next page. When `next_page_token` is `null`, the current page is the last one.
+
+**Risk:** `read`
+
+```ts
+await corsair.lumos.api.appCategories.listAppCategories({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_token` | `string \| null` | No | Opaque cursor from a previous response's `next_page_token`. Omit to fetch the first page. Treat as opaque: do not decode, construct, or interpret it. |
+| `page_size` | `number` | No | Maximum number of items to return per page. Values above 1000 are clamped to 1000 rather than rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `next_page_token` | `string \| null \| null` | No | Token for the next page, or null when this is the last page. An absent token is the only end-of-results signal. A page holding fewer than `page_size` items does not mean the results are exhausted. Treat the value as opaque: do not decode, construct, or interpret it. |
+| `app_categories` | `object[] \| null` | No | Every category an app can belong to, ordered by label. |
+
+<AccordionGroup>
+<Accordion title="app_categories full type">
+
+```text
+{
+  label?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

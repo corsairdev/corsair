@@ -1,0 +1,468 @@
+---
+title: "Filtrat API: Icps"
+sidebarTitle: "Icps"
+description: "Filtrat API reference for Icps: 14 `filtrat.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Filtrat API reference](/plugins/filtrat/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancelScoreJobs
+
+`icps.cancelScoreJobs`
+
+Cancel a scoring run in the selected Filtrat workspace.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.filtrat.api.icps.cancelScoreJobs({ persona_id: 'acc3574f-bdf3-59c9-b131-d1a646231087', icp_id: '7bea2ba0-0bbc-52f3-aeee-0452c9f9da87', job_id: '9a0b940a-ae2d-4c82-b30c-a8039fe2018d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `persona_id` | `string` | Yes | Company profile ID. |
+| `icp_id` | `string` | Yes | ICP ID. |
+| `job_id` | `string` | Yes | Scoring run ID. |
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+
+
+
+**Output:** `any`
+
+
+---
+
+## clearScores
+
+`icps.clearScores`
+
+Removes one ICP's scores from a list. Scoring it again reuses earlier checks. Rate limit: 5 requests a minute.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.filtrat.api.icps.clearScores({ icp_id: '7bea2ba0-0bbc-52f3-aeee-0452c9f9da87', list_id: '571b69bd-90e1-4373-ac5e-5d9f6ff18d56' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+| `icp_id` | `string` | Yes | ICP whose scores to remove. |
+| `list_id` | `string` | Yes | Lead list or company list to remove them from. |
+
+
+
+**Output:** `any`
+
+
+---
+
+## create
+
+`icps.create`
+
+Describe the fit in plain words (`company_fit_text`, `person_fit_text`, `disqualify_text`): they are turned into checkable criteria, returned in the response. Rate limit: 30 requests a minute.
+
+**Risk:** `write`
+
+```ts
+await corsair.filtrat.api.icps.create({ persona_id: 'acc3574f-bdf3-59c9-b131-d1a646231087' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `persona_id` | `string` | Yes | Company profile ID (`GET /persona`). |
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+| `name` | `string \| null` | No | The ICP's name (default `New ICP`). |
+| `source` | `string \| null` | No | Where the ICP comes from, shown with it (default `Created by you`). |
+| `company_fit_text` | `string \| null` | No | What a good-fit company looks like, in your words. When `criteria` is left out, criteria are drafted from the fit texts. |
+| `person_fit_text` | `string \| null` | No | Who you want to reach at those companies (roles, seniority, location). |
+| `disqualify_text` | `string \| null` | No | What rules a prospect out. |
+| `triggers` | `string \| null` | No | Events that make this audience buy now; used to spot buying signals in posts. |
+| `pains` | `string \| null` | No | Problems this audience has that you solve; used to spot buying signals in posts. |
+| `value_prop` | `string \| null` | No | Why this audience buys from you. |
+| `criteria` | `object[] \| null` | No | The criteria prospects are scored on (up to 40). Replaces the current criteria; leave it out to keep them, or to draft them from the fit texts. |
+
+<AccordionGroup>
+<Accordion title="criteria full type">
+
+```text
+{
+  label: string,
+  kind?: string,
+  subject?: string,
+  important?: boolean,
+  group?: string | null,
+  weak?: boolean
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `any`
+
+
+---
+
+## delete
+
+`icps.delete`
+
+Stops its running scores and removes its scores from every list.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.filtrat.api.icps.delete({ persona_id: 'acc3574f-bdf3-59c9-b131-d1a646231087', icp_id: '7bea2ba0-0bbc-52f3-aeee-0452c9f9da87' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `persona_id` | `string` | Yes | Company profile ID. |
+| `icp_id` | `string` | Yes | ICP ID. |
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+
+
+
+**Output:** `any`
+
+
+---
+
+## estimateScore
+
+`icps.estimateScore`
+
+How many rows would be scored and the most it can cost (reused results cost less).
+
+**Risk:** `read`
+
+```ts
+await corsair.filtrat.api.icps.estimateScore({ persona_id: 'acc3574f-bdf3-59c9-b131-d1a646231087', icp_id: '7bea2ba0-0bbc-52f3-aeee-0452c9f9da87', list_id: '571b69bd-90e1-4373-ac5e-5d9f6ff18d56' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `persona_id` | `string` | Yes | Company profile ID. |
+| `icp_id` | `string` | Yes | ICP ID. |
+| `list_id` | `string` | Yes | Lead list or company list to score. |
+| `list_type` | `string \| null` | No | `lead` or `company` (default: read from `list_id`). |
+| `scope` | `string` | No | `both` (company and person fit, default), `company` or `person`. Company lists are always scored on `company`. |
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+
+
+
+**Output:** `any`
+
+
+---
+
+## getTest
+
+`icps.getTest`
+
+Get the test results in the selected Filtrat workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.filtrat.api.icps.getTest({ persona_id: 'acc3574f-bdf3-59c9-b131-d1a646231087', icp_id: '7bea2ba0-0bbc-52f3-aeee-0452c9f9da87' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `persona_id` | `string` | Yes | Company profile ID. |
+| `icp_id` | `string` | Yes | ICP ID. |
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+
+
+
+**Output:** `any`
+
+
+---
+
+## list
+
+`icps.list`
+
+The profile's ICPs with their criteria.
+
+**Risk:** `read`
+
+```ts
+await corsair.filtrat.api.icps.list({ persona_id: 'acc3574f-bdf3-59c9-b131-d1a646231087' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `persona_id` | `string` | Yes | Company profile ID (`GET /persona`). |
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+
+
+
+**Output:** `any`
+
+
+---
+
+## listAll
+
+`icps.listAll`
+
+Every ICP on your account, across profiles. Rate limit: 30 requests a minute.
+
+**Risk:** `read`
+
+```ts
+await corsair.filtrat.api.icps.listAll({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description_text?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  persona_id?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listScoreJobs
+
+`icps.listScoreJobs`
+
+Every list scored with this ICP, with its latest run's progress.
+
+**Risk:** `read`
+
+```ts
+await corsair.filtrat.api.icps.listScoreJobs({ persona_id: 'acc3574f-bdf3-59c9-b131-d1a646231087', icp_id: '7bea2ba0-0bbc-52f3-aeee-0452c9f9da87' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `persona_id` | `string` | Yes | Company profile ID. |
+| `icp_id` | `string` | Yes | ICP ID. |
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+
+
+
+**Output:** `any`
+
+
+---
+
+## replace
+
+`icps.replace`
+
+Rescoring after an edit re-checks only the criteria that changed (half price).
+
+**Risk:** `write`
+
+```ts
+await corsair.filtrat.api.icps.replace({ persona_id: 'acc3574f-bdf3-59c9-b131-d1a646231087', icp_id: '7bea2ba0-0bbc-52f3-aeee-0452c9f9da87' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `persona_id` | `string` | Yes | Company profile ID. |
+| `icp_id` | `string` | Yes | ICP ID. |
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+| `name` | `string \| null` | No | The ICP's name (default `New ICP`). |
+| `source` | `string \| null` | No | Where the ICP comes from, shown with it (default `Created by you`). |
+| `company_fit_text` | `string \| null` | No | What a good-fit company looks like, in your words. When `criteria` is left out, criteria are drafted from the fit texts. |
+| `person_fit_text` | `string \| null` | No | Who you want to reach at those companies (roles, seniority, location). |
+| `disqualify_text` | `string \| null` | No | What rules a prospect out. |
+| `triggers` | `string \| null` | No | Events that make this audience buy now; used to spot buying signals in posts. |
+| `pains` | `string \| null` | No | Problems this audience has that you solve; used to spot buying signals in posts. |
+| `value_prop` | `string \| null` | No | Why this audience buys from you. |
+| `criteria` | `object[] \| null` | No | The criteria prospects are scored on (up to 40). Replaces the current criteria; leave it out to keep them, or to draft them from the fit texts. |
+
+<AccordionGroup>
+<Accordion title="criteria full type">
+
+```text
+{
+  label: string,
+  kind?: string,
+  subject?: string,
+  important?: boolean,
+  group?: string | null,
+  weak?: boolean
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `any`
+
+
+---
+
+## resumeScoreJobs
+
+`icps.resumeScoreJobs`
+
+Continues a run that stopped (e.g. out of credits).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.filtrat.api.icps.resumeScoreJobs({ persona_id: 'acc3574f-bdf3-59c9-b131-d1a646231087', icp_id: '7bea2ba0-0bbc-52f3-aeee-0452c9f9da87', job_id: '9a0b940a-ae2d-4c82-b30c-a8039fe2018d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `persona_id` | `string` | Yes | Company profile ID. |
+| `icp_id` | `string` | Yes | ICP ID. |
+| `job_id` | `string` | Yes | ID of a scoring run paused for lack of credits. |
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+
+
+
+**Output:** `any`
+
+
+---
+
+## score
+
+`icps.score`
+
+Scores a lead or company list in the background: each row gets a fit label (Strong fit, Partial, Low fit, Disqualified, Needs data), a percentage and the reason for every criterion. 15 credits per row (5 with your own AI key). Rate limit: 10 requests a minute.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.filtrat.api.icps.score({ persona_id: 'acc3574f-bdf3-59c9-b131-d1a646231087', icp_id: '7bea2ba0-0bbc-52f3-aeee-0452c9f9da87', list_id: '571b69bd-90e1-4373-ac5e-5d9f6ff18d56' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `persona_id` | `string` | Yes | Company profile ID. |
+| `icp_id` | `string` | Yes | ICP ID. |
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+| `list_type` | `string \| null` | No | `lead` or `company`. |
+| `list_id` | `string` | Yes | The list to score. |
+| `scope` | `string` | No | `both` (company and person fit, default for lead lists) or `company`. |
+
+
+
+**Output:** `any`
+
+
+---
+
+## scoreRow
+
+`icps.scoreRow`
+
+Scores a single lead or company and returns its score. Rate limit: 30 requests a minute.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.filtrat.api.icps.scoreRow({
+	persona_id: 'acc3574f-bdf3-59c9-b131-d1a646231087',
+	icp_id: '7bea2ba0-0bbc-52f3-aeee-0452c9f9da87',
+	list_type: 'lead',
+	row_id: '67226daf-f9fc-5aea-ba17-153be6f01b26',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `persona_id` | `string` | Yes | Company profile ID. |
+| `icp_id` | `string` | Yes | ICP ID. |
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+| `list_type` | `string` | Yes | `lead` or `company`. |
+| `row_id` | `string` | Yes | ID of the lead or company row to score. |
+
+
+
+**Output:** `any`
+
+
+---
+
+## test
+
+`icps.test`
+
+Scores a handful of leads or companies (from a list, or pasted LinkedIn URLs) without charging, so you can check the ICP judges them as you would. Rate limit: 10 requests a minute.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.filtrat.api.icps.test({ persona_id: 'acc3574f-bdf3-59c9-b131-d1a646231087', icp_id: '7bea2ba0-0bbc-52f3-aeee-0452c9f9da87' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `persona_id` | `string` | Yes | Company profile ID. |
+| `icp_id` | `string` | Yes | ICP ID. |
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+| `list_id` | `string \| null` | No | Test on a few people from this lead list. |
+| `profile_urls` | `string[] \| null` | No | Test on these LinkedIn profiles (up to 20 URLs; the first 6 are used). |
+| `company_list_id` | `string \| null` | No | Test on a few companies from this company list. |
+| `company_urls` | `string[] \| null` | No | Test on these company websites or LinkedIn company pages (up to 20; the first 6 are used). |
+
+
+
+**Output:** `any`
+
+
+---

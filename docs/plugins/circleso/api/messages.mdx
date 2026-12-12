@@ -1,0 +1,112 @@
+---
+title: "Circle API: Messages"
+sidebarTitle: "Messages"
+description: "Circle API reference for Messages: 1 `circleso.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Circle API reference](/plugins/circleso/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`messages.create`
+
+Sends a chat message from the authenticated community member. Provide user_email for a direct message, user_emails for a group chat, or chat_room_uuid to post in an existing chat room. Set parent_message_id to reply in a thread.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.circleso.api.messages.create({
+	user_email: 'member@example.com',
+	rich_text_body: {
+		body: {
+			type: 'doc',
+			content: [{
+				type: 'paragraph',
+				content: [{ type: 'text', text: 'The workshop starts at noon.' }],
+			}],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rich_text_body` | `object \| null` | Yes | Message content in Circle's rich text format, a TipTap document under body. See https://api.circle.so/get-started/concepts/rich-text-body for the structure. |
+| `user_email` | `string` | No | Email of the community member to send a direct message to. |
+| `user_emails` | `string[]` | No | Emails of the community members to message together in a group chat. |
+| `chat_room_uuid` | `string` | No | UUID of an existing chat room in the community to post the message in. |
+| `parent_message_id` | `number` | No | ID of a top-level message in the target chat room to reply to in its thread. |
+
+<AccordionGroup>
+<Accordion title="rich_text_body full type">
+
+```text
+{
+  body?: {
+    type?: string,
+    content?: {
+      type: string,
+      content: {
+        text?: string | null,
+        type: string,
+        circle_ios_fallback_text?: string | null,
+        attrs?: {
+          sgid: string,
+          href?: string | null,
+          target?: string | null
+        },
+        marks?: {
+          type?: string,
+          attrs?: {
+            href?: string,
+            target?: string
+          }
+        }[] | null
+      }[]
+    }[]
+  },
+  circle_ios_fallback_text?: string,
+  attachments?: {
+  }[],
+  inline_attachments?: {
+  }[],
+  sgids_to_object_map?: {
+  },
+  format?: string,
+  community_members?: {
+  }[],
+  entities?: {
+  }[],
+  group_mentions?: {
+  }[],
+  polls?: {
+  }[]
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `any \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+any | {
+  success: true,
+  status: number,
+  responseVerified: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

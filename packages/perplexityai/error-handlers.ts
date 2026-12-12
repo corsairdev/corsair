@@ -1,39 +1,33 @@
 import type { CorsairErrorHandler } from 'corsair/core';
-import { PerplexityAiAPIError } from './client';
+import { ApiError } from 'corsair/http';
+import { isSpentQuota } from './client';
+
+function status(error: Error): number | undefined {
+	return error instanceof ApiError ? error.status : undefined;
+}
 
 export const errorHandlers = {
+	// Checked before the rate-limit retry: a spent balance can also answer 429,
+	// and retrying it only sends more requests against nothing.
+	QUOTA_EXCEEDED_ERROR: {
+		match: (error: Error) => isSpentQuota(error),
+		handler: async () => ({ maxRetries: 0 }),
+	},
 	RATE_LIMIT_ERROR: {
-		match: (error: Error) => {
-			if (error instanceof PerplexityAiAPIError && error.status === 429)
-				return true;
-			const msg = error.message.toLowerCase();
-			return (
-				msg.includes('rate_limited') ||
-				msg.includes('429') ||
-				msg.includes('too many requests')
-			);
-		},
-		handler: async (error: Error) => {
-			let retryAfterMs: number | undefined;
-			if (
-				error instanceof PerplexityAiAPIError &&
-				error.retryAfter !== undefined &&
-				error.retryAfter !== null
-			) {
-				const retryAfterVal = Number(error.retryAfter);
-				if (!isNaN(retryAfterVal)) {
-					retryAfterMs = retryAfterVal;
-				}
-			}
-			return { maxRetries: 5, headersRetryAfterMs: retryAfterMs };
-		},
+		// The transport's own 429 loop is off (client.ts), so this is the only
+		// retry. Perplexity refused the call before running it, so a retry is
+		// safe.
+		match: (error: Error) => status(error) === 429,
+		handler: async (error: Error) => ({
+			maxRetries: 3,
+			headersRetryAfterMs:
+				error instanceof ApiError ? (error.retryAfter ?? 1000) : 1000,
+		}),
 	},
 	AUTH_ERROR: {
 		match: (error: Error) => {
-			if (error instanceof PerplexityAiAPIError && error.status === 401)
-				return true;
-			const msg = error.message.toLowerCase();
-			return msg.includes('unauthorized') || msg.includes('invalid_auth');
+			const code = status(error);
+			return code === 401 || code === 403;
 		},
 		handler: async () => ({ maxRetries: 0 }),
 	},
