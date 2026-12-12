@@ -144,8 +144,9 @@ export function jinko<const T extends JinkoPluginOptions>(
 					local?.webhookSecret ??
 					''
 				);
-			// With account storage, the selected account must supply its own credential.
-			const standalone = ctx.keys ? undefined : local;
+			// Core builds ctx.keys whenever a database is configured, so the
+			// options still apply to the default tenant when nothing is stored.
+			const standalone = local;
 			const token = (
 				(await storedKey(() => ctx.keys?.get_api_key())) ?? standalone?.key
 			)?.trim();

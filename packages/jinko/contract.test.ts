@@ -83,7 +83,7 @@ it('scrubs credential echoes and handles blank and punctuation-only values', () 
 	expect(scrubText('Bad input: --..', echoes)).toBe('Bad input: [REDACTED]');
 });
 
-it('requires a stored credential when account storage is configured', async () => {
+it('uses the option credential with a database until a key is stored', async () => {
 	const db = createTestDatabase();
 	try {
 		await createIntegrationAndAccount(db.db, 'jinko', 'default');
@@ -94,9 +94,9 @@ it('requires a stored credential when account storage is configured', async () =
 		});
 		const fetch = jest
 			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(response({ status: 'ok' }))
 			.mockResolvedValueOnce(response({ status: 'ok' }));
-		await expect(corsair.jinko.api.account.health({})).rejects.toThrow();
-		expect(fetch).not.toHaveBeenCalled();
+		await corsair.jinko.api.account.health({});
 		await corsair.jinko.keys.issue_new_dek();
 		await corsair.jinko.keys.set_api_key('stored-jinko-connection');
 		await corsair.jinko.api.account.health({});
@@ -104,7 +104,28 @@ it('requires a stored credential when account storage is configured', async () =
 			fetch.mock.calls.map(([, init]) =>
 				new Headers(init?.headers).get('X-API-Key'),
 			),
-		).toEqual(['stored-jinko-connection']);
+		).toEqual([key, 'stored-jinko-connection']);
+	} finally {
+		db.cleanup();
+	}
+});
+
+it('routes the environment option to the sandbox API when none is stored', async () => {
+	const db = createTestDatabase();
+	try {
+		await createIntegrationAndAccount(db.db, 'jinko', 'default');
+		const corsair = createCorsair({
+			plugins: [jinko({ key, environment: 'sandbox' })],
+			database: db.db,
+			kek: '0123456789abcdef0123456789abcdef',
+		});
+		const fetch = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(response({ status: 'ok' }));
+		await corsair.jinko.api.account.health({});
+		expect(new URL(String(fetch.mock.calls[0]?.[0])).hostname).toBe(
+			'api.sandbox.gojinko.com',
+		);
 	} finally {
 		db.cleanup();
 	}
