@@ -1,9 +1,9 @@
 import type { CorsairEndpoint } from 'corsair/core';
 import { logEventFromContext } from 'corsair/core';
-import type { AutoboundRequest } from '../client.js';
-import { makeAutoboundRequest } from '../client.js';
-import type { AutoboundContext } from '../index.js';
-import { autoboundEndpointMeta } from './catalog.js';
+import type { AutoboundRequest } from '../client';
+import { makeAutoboundRequest } from '../client';
+import type { AutoboundContext } from '../index';
+import { autoboundEndpointMeta } from './catalog';
 import {
 	autoboundInputFields,
 	autoboundOperationFor,
@@ -11,12 +11,12 @@ import {
 	getAutoboundOutputSchema,
 	MASKED_KEY,
 	maskedIssuePath,
-} from './openapi-schema.js';
+} from './openapi-schema';
 import type {
 	AutoboundOperationId,
 	AutoboundOperationInputs,
 	AutoboundOperationOutputs,
-} from './operation-types.js';
+} from './operation-types';
 
 export type AutoboundOperationEndpoint<Id extends AutoboundOperationId> =
 	CorsairEndpoint<

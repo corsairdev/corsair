@@ -5,8 +5,8 @@ import type {
 	RequiredPluginEndpointMeta,
 	RequiredPluginEndpointSchemas,
 } from 'corsair/core';
-import { autoboundSchemaEntry } from './openapi-schema.js';
-import { createAutoboundOperation as op } from './operations.js';
+import { autoboundSchemaEntry } from './openapi-schema';
+import { createAutoboundOperation as op } from './operations';
 
 export const autoboundEndpointsNested = {
 	account: {

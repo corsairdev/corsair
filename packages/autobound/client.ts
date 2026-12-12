@@ -1,7 +1,7 @@
 import { setTimeout as sleep } from 'node:timers/promises';
 import { AuthMissingError } from 'corsair/core';
 import { ApiError, downloadPublicFile, toFileOutput } from 'corsair/http';
-import { objectOf, safeOutput, vendorError } from './privacy.js';
+import { objectOf, safeOutput, vendorError } from './privacy';
 
 export const AUTOBOUND_API_BASE = 'https://signals.autobound.ai';
 

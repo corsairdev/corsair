@@ -10,18 +10,18 @@ import type {
 	PluginPermissionsConfig,
 	RequiredPluginEndpointMeta,
 } from 'corsair/core';
-import { tryGetStoredKey } from './client.js';
+import { tryGetStoredKey } from './client';
 import {
 	autoboundEndpointSchemas,
 	autoboundEndpointsNested,
 	autoboundEndpointMeta as generatedEndpointMeta,
-} from './endpoints/catalog.js';
+} from './endpoints/catalog';
 import type {
 	AutoboundEndpointInputs,
 	AutoboundEndpointOutputs,
-} from './endpoints/types.js';
-import { errorHandlers } from './error-handlers.js';
-import { AutoboundSchema } from './schema/index.js';
+} from './endpoints/types';
+import { errorHandlers } from './error-handlers';
+import { AutoboundSchema } from './schema';
 
 export type AutoboundPluginOptions = {
 	authType?: PickAuth<'api_key'>;
@@ -142,14 +142,14 @@ export {
 	createAutoboundOperation,
 	getAutoboundInputSchema,
 	getAutoboundOutputSchema,
-} from './endpoints/index.js';
+} from './endpoints';
 export type {
 	AutoboundEndpointInputs,
 	AutoboundEndpointOutputs,
 	AutoboundJsonValue,
 	AutoboundOperationId,
-} from './endpoints/types.js';
+} from './endpoints/types';
 export {
 	AutoboundEndpointInputSchemas,
 	AutoboundEndpointOutputSchemas,
-} from './endpoints/types.js';
+} from './endpoints/types';

@@ -124,7 +124,6 @@ Submit an asynchronous bulk export of intent-scored contacts for the requested t
 ```ts
 await corsair.autobound.api.buyerIntent.exportContacts({
 	topic_ids: ['b2b_2990', 'b2b_27322'],
-	since: '2026-05-31',
 	limit: 100000,
 });
 ```
@@ -269,7 +268,7 @@ await corsair.autobound.api.buyerIntent.getCompanyTimeline({ domain: 'acme.com' 
 
 `buyerIntent.getExport`
 
-Unified status poll for bulk export jobs. Handles both contact exports (`exp_`-prefixed IDs, from `POST /v1/buyer-intent/contacts/export`) and company exports (`cexp_`-prefixed IDs, from `POST /v1/buyer-intent/companies/export`) — the ID prefix selects the handler. Poll until `status` is `ready` or `failed`: - `processing` — job still running (or queued). A job that fails is marked `failed` at once (and refunded under the new pricing). A job can run for up to 60 minutes. - `ready` — includes a 24-hour signed `download_url` to the JSONL result file (auto-deleted after 24 hours). - `failed` — includes a generic `error` message and any refunded credits. Credit cost: free (status reads are not charged). Fetch the result with buyerIntent.downloadExport when status is ready.
+Poll a buyer-intent export job. Fetch the file with buyerIntent.downloadExport after it is ready.
 
 **Risk:** `read`
 
@@ -479,6 +478,7 @@ await corsair.autobound.api.buyerIntent.searchCompanies({
 | `company_country` | `string[]` | No | Filter by the company's HQ country. Alias for `country` (same filter). When both are sent, their values are unioned. |
 | `page_size` | `number` | No | — |
 | `cursor` | `string` | No | Cursor from a previous response's `next_cursor` for keyset pagination |
+| `limit` | `number` | No | Alias for page_size. Use matching values if both are sent. |
 
 
 
@@ -574,6 +574,7 @@ await corsair.autobound.api.buyerIntent.searchContacts({
 | `email_validated` | `boolean` | No | Only return contacts with a validated email address |
 | `page_size` | `number` | No | Results per page. `limit` is also read as `page_size`, with a note in `warnings`. Both with different values is a 400. |
 | `cursor` | `string` | No | Cursor from a previous response's `next_cursor` for keyset pagination |
+| `limit` | `number` | No | Alias for page_size. Use matching values if both are sent. |
 
 
 

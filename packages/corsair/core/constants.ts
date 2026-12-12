@@ -178,6 +178,7 @@ export const BaseProviders = [
 	'bubble',
 	'buddyworks',
 	'buffer',
+	'bugbug',
 	'bugherd',
 	'bugsnag',
 	'builderio',
@@ -600,6 +601,7 @@ export const BaseProviders = [
 	'inkbox',
 	'insightoai',
 	'instabox',
+	'instacart',
 	'instagram',
 	'instantly',
 	'intercom',
@@ -1472,6 +1474,7 @@ export const ProviderDisplayNames = {
 	bubble: 'Bubble',
 	buddyworks: 'Buddy',
 	buffer: 'Buffer',
+	bugbug: 'BugBug',
 	bugherd: 'BugHerd',
 	bugsnag: 'BugSnag',
 	builderio: 'Builder.io',
@@ -1894,6 +1897,7 @@ export const ProviderDisplayNames = {
 	inkbox: 'Inkbox',
 	insightoai: 'Insighto.ai',
 	instabox: 'InstaBox',
+	instacart: 'Instacart',
 	instagram: 'Instagram',
 	instantly: 'Instantly',
 	intercom: 'Intercom',
@@ -2773,6 +2777,7 @@ export type AllProviders =
 	| 'bubble'
 	| 'buddyworks'
 	| 'buffer'
+	| 'bugbug'
 	| 'bugherd'
 	| 'bugsnag'
 	| 'builderio'
@@ -3195,6 +3200,7 @@ export type AllProviders =
 	| 'inkbox'
 	| 'insightoai'
 	| 'instabox'
+	| 'instacart'
 	| 'instagram'
 	| 'instantly'
 	| 'intercom'
