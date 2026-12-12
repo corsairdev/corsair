@@ -26,7 +26,16 @@ it.each(fixtures)('serializes $name as $method $url', async (fixture) => {
 			Record<string, (args: unknown) => Promise<unknown>>
 		>
 	)[group]?.[action];
-	await invoke?.(fixture.args);
+	const result = await invoke?.(fixture.args);
+	if (
+		[
+			'calls.list',
+			'users.list',
+			'sms.checkReply',
+			'webhookSubscriptions.create',
+		].includes(name)
+	)
+		expect(result).toEqual(fixture.reply);
 	const call = jest.mocked(fetch).mock.lastCall;
 	expect(String(call?.[0])).toBe(fixture.url);
 	expect(call?.[1]).toMatchObject({
@@ -110,4 +119,64 @@ it('preserves query credential redaction when a submitted field matches the para
 	);
 	const encoded = errorRedactor(['!?%'], {});
 	expect(encoded('Reflected %21%3f%25')).toBe('Reflected [REDACTED]');
+});
+
+it('passes numeric result identifiers back to get routes', async () => {
+	jest.mocked(fetch).mockResolvedValue(Response.json({ id: 1204 }));
+	await api().calls.get({ id: 1204 });
+	expect(String(jest.mocked(fetch).mock.lastCall?.[0])).toBe(
+		'https://api.justcall.io/v2.1/calls/1204',
+	);
+});
+
+it('sends named RCS variables and rejects a malformed read-only POST result', async () => {
+	jest
+		.mocked(fetch)
+		.mockResolvedValueOnce(Response.json({ id: 1204 }))
+		.mockResolvedValueOnce(new Response('unexpected success body'));
+	const template = {
+		name: 'Test template',
+		body: 'Hi {{firstname}}',
+		variables: { firstname: 'Test' },
+	};
+	await api().rcsTemplates.createATextTemplate({ body: template });
+	expect(
+		JSON.parse(String(jest.mocked(fetch).mock.lastCall?.[1]?.body)),
+	).toEqual(template);
+	await expect(
+		api().sms.checkReply({ body: { contact_number: '+12025550125' } }),
+	).rejects.toThrow('does not match');
+});
+
+it('masks known numeric telephone values and short customer names in errors', () => {
+	const redact = errorRedactor([], {
+		body: {
+			phone_number: 12025550125,
+			first_name: 'Li',
+			last_name: 'Wu',
+			page: 42,
+		},
+	});
+	expect(redact('Invalid contact Li Wu at 12025550125 on page 42')).toBe(
+		'Invalid contact [REDACTED] [REDACTED] at [REDACTED] on page 42',
+	);
+});
+
+it('keeps a saved callback with its query credential redacted', () => {
+	expect(
+		cleanVendorOutput(
+			{ webhook_url: 'https://example.com/hook?token=private' },
+			[],
+			true,
+		),
+	).toEqual({
+		webhook_url: 'https://example.com/hook?token=[REDACTED]',
+	});
+	expect(
+		cleanVendorOutput(
+			{ webhook_url: 'https://user:pass@example.com/hook' },
+			[],
+			true,
+		),
+	).toEqual({ webhook_url: null });
 });

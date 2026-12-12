@@ -10,6 +10,7 @@ type Request = {
 	route: string;
 	headers: Headers;
 	timeoutMs?: number;
+	readOnly?: boolean;
 	query: URLSearchParams;
 	body: unknown;
 	values: Record<string, unknown>;
@@ -105,7 +106,7 @@ export async function requestJustcall(ctx: JustcallContext, request: Request) {
 	try {
 		raw = await response.text();
 	} catch {
-		if (response.ok && method !== 'GET') {
+		if (response.ok && method !== 'GET' && !request.readOnly) {
 			return {
 				status: response.status,
 				value: undefined,
@@ -127,7 +128,11 @@ export async function requestJustcall(ctx: JustcallContext, request: Request) {
 	if (response.ok)
 		return {
 			status: response.status,
-			value: cleanVendorOutput(data, credentials),
+			value: cleanVendorOutput(
+				data,
+				credentials,
+				request.route.startsWith('/v2.1/webhooks'),
+			),
 		};
 	const scrub = errorRedactor(credentials, values);
 	const text = (v: unknown) =>

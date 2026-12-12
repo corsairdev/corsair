@@ -10,6 +10,7 @@ type Options = {
 	headers?: readonly string[];
 	body?: string;
 	timeoutMs?: number;
+	readOnly?: boolean;
 };
 
 const empty = z.object({ ok: z.literal(true), status: z.number() });
@@ -76,6 +77,7 @@ export function define<S extends z.ZodRawShape, O extends z.ZodType>(
 			body,
 			values,
 			timeoutMs: options.timeoutMs,
+			readOnly: options.readOnly,
 		});
 		if (answer.bodyUnavailable)
 			return {
@@ -86,10 +88,11 @@ export function define<S extends z.ZodRawShape, O extends z.ZodType>(
 						'The provider accepted the request, but its response body could not be read. Check the provider before retrying.',
 				},
 			};
-		if (answer.value === undefined) return { ok: true, status: answer.status };
+		if (answer.value === undefined && !options.readOnly)
+			return { ok: true, status: answer.status };
 		const checked = output.safeParse(answer.value);
 		if (checked.success) return checked.data;
-		if (method !== 'GET')
+		if (method !== 'GET' && !options.readOnly)
 			return { ok: true, status: answer.status, body: answer.value };
 		throw new Error(
 			'JustCall returned a response that does not match its documented shape.',

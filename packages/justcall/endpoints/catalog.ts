@@ -56,98 +56,105 @@ const operations = {
 			to_datetime: z.string().optional(),
 		},
 		z.looseObject({
-			agent_active: z.string().nullish(),
-			agent_email: z.string().nullish(),
-			agent_id: z.number().nullish(),
-			agent_name: z.string().nullish(),
-			call_date: z.string().nullish(),
-			call_duration: z
-				.looseObject({
-					conversation_time: z.number().nullish(),
-					friendly_duration: z.string().nullish(),
-					handle_time: z.number().nullish(),
-					hold_time: z.number().nullish(),
-					queue_wait_time: z.number().nullish(),
-					ring_time: z.number().nullish(),
-					total_duration: z.number().nullish(),
-					wrap_up_time: z.number().nullish(),
-				})
-				.nullish(),
-			call_info: z
-				.looseObject({
-					call_traits: z.array(z.string()).nullish(),
-					direction: z.string().nullish(),
-					disposition: z.string().nullish(),
-					missed_call_reason: z.string().nullish(),
-					notes: z.string().nullish(),
-					rating: z.string().nullish(),
-					recording: z.string().nullish(),
-					recording_child: z.string().nullish(),
-					status: z.string().nullish(),
-					type: z.string().nullish(),
-					voicemail_transcription: z.string().nullish(),
-				})
-				.nullish(),
-			call_sid: z.string().nullish(),
-			call_time: z.string().nullish(),
-			call_user_date: z.string().nullish(),
-			call_user_time: z.string().nullish(),
-			contact_email: z.string().nullish(),
-			contact_name: z.string().nullish(),
-			contact_number: z.string().nullish(),
-			cost_incurred: z.number().nullish(),
-			id: z.number().nullish(),
-			ivr_info: z
-				.looseObject({
-					content: z.string().nullish(),
-					digit_pressed: z.string().nullish(),
-				})
-				.nullish(),
-			justcall_ai: z
-				.looseObject({
-					call_moments: z.array(z.string()).nullish(),
-					call_score: z.number().nullish(),
-					call_score_parameters: z
+			status: z.string().nullish(),
+			count: z.int().nullish(),
+			next_page_link: z.string().nullish(),
+			data: z.array(
+				z.looseObject({
+					agent_active: z.string().nullish(),
+					agent_email: z.string().nullish(),
+					agent_id: z.number().nullish(),
+					agent_name: z.string().nullish(),
+					call_date: z.string().nullish(),
+					call_duration: z
 						.looseObject({
-							call_etiquette: z.number().nullish(),
-							customer_sentiment_score: z.number().nullish(),
-							de_escalation: z.number().nullish(),
-							dead_air_time: z.number().nullish(),
-							empathy: z.number().nullish(),
-							filler_word: z.number().nullish(),
-							greetings: z.number().nullish(),
-							monologue_duration: z.number().nullish(),
-							talk_listen_ratio: z.number().nullish(),
-							words_per_minute: z.number().nullish(),
+							conversation_time: z.number().nullish(),
+							friendly_duration: z.string().nullish(),
+							handle_time: z.number().nullish(),
+							hold_time: z.number().nullish(),
+							queue_wait_time: z.number().nullish(),
+							ring_time: z.number().nullish(),
+							total_duration: z.number().nullish(),
+							wrap_up_time: z.number().nullish(),
 						})
 						.nullish(),
-					call_summary: z.string().nullish(),
-					customer_sentiment: z.string().nullish(),
-					manual_call_score: z.number().nullish(),
-					tags: z.array(z.string()).nullish(),
-				})
-				.nullish(),
-			justcall_line_name: z.string().nullish(),
-			justcall_number: z.string().nullish(),
-			queue: z
-				.looseObject({
-					entered_at_position: z.string().nullish(),
-					exit_reason: z.string().nullish(),
-				})
-				.nullish(),
-			queue_callback: z
-				.looseObject({
-					callback_attempted: z.string().nullish(),
-					callback_attempted_time: z.string().nullish(),
-					callback_reached: z.string().nullish(),
-					callback_reached_duration: z.string().nullish(),
-					callback_reached_time: z.string().nullish(),
-					callback_requested: z.string().nullish(),
-					callback_requested_time: z.string().nullish(),
-					callback_status: z.string().nullish(),
-					callback_wait_duration: z.string().nullish(),
-				})
-				.nullish(),
+					call_info: z
+						.looseObject({
+							call_traits: z.array(z.string()).nullish(),
+							direction: z.string().nullish(),
+							disposition: z.string().nullish(),
+							missed_call_reason: z.string().nullish(),
+							notes: z.string().nullish(),
+							rating: z.string().nullish(),
+							recording: z.string().nullish(),
+							recording_child: z.string().nullish(),
+							status: z.string().nullish(),
+							type: z.string().nullish(),
+							voicemail_transcription: z.string().nullish(),
+						})
+						.nullish(),
+					call_sid: z.string().nullish(),
+					call_time: z.string().nullish(),
+					call_user_date: z.string().nullish(),
+					call_user_time: z.string().nullish(),
+					contact_email: z.string().nullish(),
+					contact_name: z.string().nullish(),
+					contact_number: z.string().nullish(),
+					cost_incurred: z.number().nullish(),
+					id: z.number().nullish(),
+					ivr_info: z
+						.looseObject({
+							content: z.string().nullish(),
+							digit_pressed: z.string().nullish(),
+						})
+						.nullish(),
+					justcall_ai: z
+						.looseObject({
+							call_moments: z.array(z.string()).nullish(),
+							call_score: z.number().nullish(),
+							call_score_parameters: z
+								.looseObject({
+									call_etiquette: z.number().nullish(),
+									customer_sentiment_score: z.number().nullish(),
+									de_escalation: z.number().nullish(),
+									dead_air_time: z.number().nullish(),
+									empathy: z.number().nullish(),
+									filler_word: z.number().nullish(),
+									greetings: z.number().nullish(),
+									monologue_duration: z.number().nullish(),
+									talk_listen_ratio: z.number().nullish(),
+									words_per_minute: z.number().nullish(),
+								})
+								.nullish(),
+							call_summary: z.string().nullish(),
+							customer_sentiment: z.string().nullish(),
+							manual_call_score: z.number().nullish(),
+							tags: z.array(z.string()).nullish(),
+						})
+						.nullish(),
+					justcall_line_name: z.string().nullish(),
+					justcall_number: z.string().nullish(),
+					queue: z
+						.looseObject({
+							entered_at_position: z.string().nullish(),
+							exit_reason: z.string().nullish(),
+						})
+						.nullish(),
+					queue_callback: z
+						.looseObject({
+							callback_attempted: z.string().nullish(),
+							callback_attempted_time: z.string().nullish(),
+							callback_reached: z.string().nullish(),
+							callback_reached_duration: z.string().nullish(),
+							callback_reached_time: z.string().nullish(),
+							callback_requested: z.string().nullish(),
+							callback_requested_time: z.string().nullish(),
+							callback_status: z.string().nullish(),
+							callback_wait_duration: z.string().nullish(),
+						})
+						.nullish(),
+				}),
+			),
 		}),
 		{
 			query: [
@@ -178,7 +185,7 @@ const operations = {
 		{
 			fetch_ai_data: z.boolean().optional(),
 			fetch_queue_data: z.boolean().optional(),
-			id: z.string().min(1),
+			id: z.union([z.string().min(1), z.int().positive()]),
 		},
 		z.looseObject({
 			agent_active: z.string().nullish(),
@@ -1389,7 +1396,7 @@ const operations = {
 				media_url: z.string().optional(),
 				name: z.string(),
 				title: z.string().optional(),
-				variables: z.strictObject({}).optional(),
+				variables: z.record(z.string(), z.string()).optional(),
 			}),
 		},
 		z.looseObject({
@@ -1434,7 +1441,7 @@ const operations = {
 				fallback_text: z.string().optional(),
 				language: z.string().optional(),
 				name: z.string(),
-				variables: z.strictObject({}).optional(),
+				variables: z.record(z.string(), z.string()).optional(),
 			}),
 		},
 		z.looseObject({
@@ -1460,7 +1467,7 @@ const operations = {
 				language: z.string().optional(),
 				media_url: z.string(),
 				name: z.string(),
-				variables: z.strictObject({}).optional(),
+				variables: z.record(z.string(), z.string()).optional(),
 			}),
 		},
 		z.looseObject({
@@ -1485,7 +1492,7 @@ const operations = {
 				fallback_text: z.string().optional(),
 				language: z.string().optional(),
 				name: z.string(),
-				variables: z.strictObject({}).optional(),
+				variables: z.record(z.string(), z.string()).optional(),
 			}),
 		},
 		z.looseObject({
@@ -1976,7 +1983,7 @@ const operations = {
 			sms_user_date: z.string().nullish(),
 			sms_user_time: z.string().nullish(),
 		}),
-		{ body: 'body' },
+		{ body: 'body', readOnly: true },
 	),
 	'sms.send': define(
 		'POST',
@@ -2783,21 +2790,28 @@ const operations = {
 			role: z.string().optional(),
 		},
 		z.looseObject({
-			available: z.string().nullish(),
-			created_at: z.string().nullish(),
-			email: z.string().nullish(),
-			extension: z.number().nullish(),
-			groups: z.array(z.string()).nullish(),
-			id: z.number().nullish(),
-			last_login_timestamp: z.string().nullish(),
-			name: z.string().nullish(),
-			on_call: z.string().nullish(),
-			owned_numbers: z.array(z.string()).nullish(),
-			role: z.string().nullish(),
-			shared_numbers: z.array(z.string()).nullish(),
-			timezone: z.string().nullish(),
-			unavailability_reason: z.string().nullish(),
-			working_hours_type: z.string().nullish(),
+			status: z.string().nullish(),
+			count: z.int().nullish(),
+			next_page_link: z.string().nullish(),
+			data: z.array(
+				z.looseObject({
+					available: z.string().nullish(),
+					created_at: z.string().nullish(),
+					email: z.string().nullish(),
+					extension: z.number().nullish(),
+					groups: z.array(z.string()).nullish(),
+					id: z.number().nullish(),
+					last_login_timestamp: z.string().nullish(),
+					name: z.string().nullish(),
+					on_call: z.string().nullish(),
+					owned_numbers: z.array(z.string()).nullish(),
+					role: z.string().nullish(),
+					shared_numbers: z.array(z.string()).nullish(),
+					timezone: z.string().nullish(),
+					unavailability_reason: z.string().nullish(),
+					working_hours_type: z.string().nullish(),
+				}),
+			),
 		}),
 		{
 			query: [
@@ -4771,7 +4785,7 @@ const operations = {
 	'appointments.getAnAppointment': define(
 		'GET',
 		'/v2.1/appointments/{id}',
-		{ id: z.number() },
+		{ id: z.union([z.int().positive(), z.string().min(1)]) },
 		z.looseObject({
 			data: z
 				.looseObject({
