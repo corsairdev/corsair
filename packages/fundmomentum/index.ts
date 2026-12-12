@@ -27,6 +27,10 @@ import {
 	fundmomentumWebhooks,
 	matchFundmomentumWebhook,
 } from './webhooks';
+import {
+	FUND_MOMENTUM_WEBHOOK_ACCOUNT,
+	webhookAccountFrom,
+} from './webhooks/storage';
 
 export type FundmomentumPluginOptions = {
 	authType?: PickAuth<'api_key'>;
@@ -44,7 +48,13 @@ export type FundmomentumPluginOptions = {
 
 /** One API key per connected account, sent in the `X-API-Key` header. */
 export const fundmomentumAuthConfig = {
-	api_key: { account: ['webhook_secrets', 'api_origin'] as const },
+	api_key: {
+		account: [
+			'webhook_secrets',
+			'api_origin',
+			FUND_MOMENTUM_WEBHOOK_ACCOUNT,
+		] as const,
+	},
 } as const satisfies PluginAuthConfig;
 
 export type FundmomentumContext = CorsairPluginContext<
@@ -120,6 +130,12 @@ export function fundmomentum<const T extends FundmomentumPluginOptions>(
 		endpointMeta: fundmomentumEndpointMeta,
 		endpointSchemas: fundmomentumEndpointSchemas,
 		pluginWebhookMatcher: matchFundmomentumWebhook,
+		pluginTenantWebhookMatcher: (request) => {
+			const id = webhookAccountFrom(request.query?.account);
+			return id
+				? { linkType: FUND_MOMENTUM_WEBHOOK_ACCOUNT, externalId: id }
+				: null;
+		},
 		errorHandlers: (() => {
 			// Core uses the first handler whose matcher accepts the error, and
 			// DEFAULT matches everything, so DEFAULT always goes last; otherwise

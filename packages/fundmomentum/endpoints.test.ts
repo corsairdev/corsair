@@ -118,7 +118,12 @@ afterEach(() => {
 });
 
 describe('every operation', () => {
-	it.each(fundmomentumOperations.map((o) => [o.id, o] as const))(
+	// Subscription mutations use a real encrypted workspace fixture in reference.test.ts.
+	const directOperations = fundmomentumOperations.filter(
+		(op) =>
+			op.id !== 'subscriptions.create' && op.id !== 'subscriptions.delete',
+	);
+	it.each(directOperations.map((o) => [o.id, o] as const))(
 		'%s sends its documented method, route and auth',
 		async (id, operation) => {
 			const output = resolveSchema(operation.output);

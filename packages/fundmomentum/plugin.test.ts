@@ -38,7 +38,9 @@ describe('fundmomentum plugin', () => {
 		expect(Object.keys(plugin.endpointSchemas ?? {}).sort()).toEqual(ids);
 		expect(plugin.options?.authType).toBe('api_key');
 		expect(plugin.authConfig).toEqual({
-			api_key: { account: ['webhook_secrets', 'api_origin'] },
+			api_key: {
+				account: ['webhook_secrets', 'api_origin', 'webhook_account'],
+			},
 		});
 	});
 

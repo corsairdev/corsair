@@ -142,6 +142,8 @@ export function createFundmomentumOperation<Id extends FundmomentumOperationId>(
 			}
 		}
 
+		if (id === 'funds.search' && typeof query.max_credits === 'number')
+			query.max_credits = Math.min(query.max_credits, 25);
 		const request: FundmomentumRequest = {
 			method: operation.method,
 			allowMissingKey: operation.path.startsWith('/_api/v1/'),
@@ -165,7 +167,9 @@ export function createFundmomentumOperation<Id extends FundmomentumOperationId>(
 		const makeRequest = () => makeFundmomentumRequest(ctx, request);
 		let result: unknown;
 		if (id === 'subscriptions.create') {
-			result = await subscribe(ctx, String(body.url), makeRequest);
+			result = await subscribe(ctx, String(body.url), (url) =>
+				makeFundmomentumRequest(ctx, { ...request, body: { ...body, url } }),
+			);
 		} else if (id === 'subscriptions.delete') {
 			const subscription_id =
 				typeof body.subscription_id === 'string'
@@ -174,7 +178,9 @@ export function createFundmomentumOperation<Id extends FundmomentumOperationId>(
 			const url = typeof body.url === 'string' ? body.url : undefined;
 			if (!subscription_id && !url)
 				throw new Error('Provide subscription_id or url');
-			result = await unsubscribe(ctx, { subscription_id, url }, makeRequest);
+			result = await unsubscribe(ctx, { subscription_id, url }, (target) =>
+				makeFundmomentumRequest(ctx, { ...request, body: target }),
+			);
 		} else {
 			result = await makeRequest();
 		}
@@ -188,10 +194,9 @@ export function createFundmomentumOperation<Id extends FundmomentumOperationId>(
 		const parsedOutput = getFundmomentumOutputSchema(id).safeParse(safeResult);
 		if (!parsedOutput.success) {
 			if (operation.method !== 'GET')
-				return {
-					success: true,
-					response: safeResult,
-				} as unknown as FundmomentumOperationOutputs[Id];
+				throw new Error(
+					`Fund Momentum ${id} could not confirm the write result: response did not match its documented schema`,
+				);
 			throw new Error(
 				`Fundmomentum ${id} response did not match its documented schema: ${describeIssues(id, parsedOutput.error.issues, 'output', 3)}`,
 			);

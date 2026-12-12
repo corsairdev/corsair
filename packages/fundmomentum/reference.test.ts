@@ -186,7 +186,9 @@ it('preserves numbers while scrubbing digit and punctuation keys and empty echoe
 	).toEqual({ credits: 7942 });
 	const long = error('a'.repeat(80_000));
 	const start = performance.now();
-	expect(withoutRequestData(long, KEY).message).toContain('aaaaaaaa');
+	expect(withoutRequestData(long, KEY).body).toEqual({
+		error: { message: '[REDACTED]' },
+	});
 	expect(performance.now() - start).toBeLessThan(process.env.CI ? 10_000 : 100);
 });
 
@@ -257,7 +259,10 @@ it('saves the new signing secret without returning it and uses the correct tenan
 					{ status: 201 },
 				),
 			)
-			.mockResolvedValueOnce(Response.json({ deleted: true }));
+			.mockResolvedValueOnce(new Response('<html>Proxy login</html>'))
+			.mockResolvedValueOnce(
+				Response.json({ deleted: 'sub_12', deleted_count: 1 }),
+			);
 		const api = corsair.withTenant('alpha').fundmomentum.api;
 		const returned = await api.subscriptions.create({
 			url: URL,
@@ -266,7 +271,12 @@ it('saves the new signing secret without returning it and uses the correct tenan
 		expect(returned).toMatchObject({ subscription_id: 'sub_12' });
 		expect(JSON.stringify(returned)).not.toContain(secret);
 		const [address, init] = wire.mock.calls[0] ?? [];
-		expect([address, init?.method, JSON.parse(String(init?.body))]).toEqual([
+		const sent = JSON.parse(String(init?.body));
+		const routed = new globalThis.URL(sent.url);
+		const account = routed.searchParams.get('account') ?? '';
+		expect(account).toMatch(/^[a-f0-9]{64}$/);
+		routed.searchParams.delete('account');
+		expect([address, init?.method, { ...sent, url: routed.href }]).toEqual([
 			'https://fundmomentum.vc/_api/webhooks/subscribe',
 			'POST',
 			{ url: URL, filters: { stage: 'seed', country: 'Germany' } },
@@ -290,6 +300,7 @@ it('saves the new signing secret without returning it and uses the correct tenan
 			processWebhook(corsair, headers, raw, {
 				tenantId: 'alpha',
 				hook: 'closes',
+				account,
 			}),
 		).resolves.toMatchObject({
 			action: 'events.closeUpdated',
@@ -305,16 +316,28 @@ it('saves the new signing secret without returning it and uses the correct tenan
 			processWebhook(corsair, headers, raw + ' ', {
 				tenantId: 'alpha',
 				hook: 'closes',
+				account,
 			}),
 		).resolves.toMatchObject({ response: { success: false, statusCode: 401 } });
+		await expect(
+			api.subscriptions.delete({ subscription_id: 'sub_12' }),
+		).rejects.toThrow('did not confirm deletion');
+		await expect(
+			processWebhook(corsair, headers, raw, {
+				tenantId: 'alpha',
+				hook: 'closes',
+				account,
+			}),
+		).resolves.toMatchObject({ response: { success: true } });
 		await api.subscriptions.delete({ subscription_id: 'sub_12' });
-		expect(wire.mock.calls[1]?.[0]).toBe(
+		expect(wire.mock.calls[2]?.[0]).toBe(
 			'https://fundmomentum.vc/_api/webhooks/delete',
 		);
 		await expect(
 			processWebhook(corsair, headers, raw, {
 				tenantId: 'alpha',
 				hook: 'closes',
+				account,
 			}),
 		).resolves.toMatchObject({ response: { success: false, statusCode: 401 } });
 	} finally {
@@ -335,5 +358,120 @@ it('accepts a Hub-verified close whose stripped signature is absent', async () =
 	).resolves.toMatchObject({
 		action: 'events.closeUpdated',
 		response: { success: true },
+	});
+});
+
+it('routes callbacks to a specifically connected account and retains simultaneous hook writes', async () => {
+	const db = createTestDatabase();
+	try {
+		await createIntegrationAndAccount(db.db, 'fundmomentum', 'alpha');
+		await db.db
+			.insertInto('corsair_accounts')
+			.values({
+				id: 'fundmomentum-alpha-second',
+				tenant_id: 'alpha',
+				integration_id: 'fundmomentum-integration',
+				created_at: new Date(),
+				updated_at: new Date(),
+				config: {},
+				dek: undefined,
+			} as never)
+			.execute();
+		const corsair = createCorsair({
+			plugins: [fundmomentum({ permissions: { mode: 'open' } })],
+			database: db.db,
+			multiTenancy: true,
+			multiAccount: true,
+			kek: Buffer.alloc(32, 77).toString('base64'),
+		});
+		const bound = corsair.withTenant('alpha', {
+			accounts: { fundmomentum: 'fundmomentum-alpha-second' },
+		}).fundmomentum;
+		await bound.keys.issue_new_dek();
+		await bound.keys.set_api_key(KEY);
+		const signingKeys = {
+			closes: 'fixture-signing-key-a',
+			second: 'fixture-signing-key-b',
+		};
+		const routed: globalThis.URL[] = [];
+		const wire = jest
+			.spyOn(globalThis, 'fetch')
+			.mockImplementation(async (_address, init) => {
+				const current = new globalThis.URL(JSON.parse(String(init?.body)).url);
+				routed.push(current);
+				const hook = current.searchParams.get(
+					'hook',
+				) as keyof typeof signingKeys;
+				return Response.json({
+					subscription_id: `sub_${hook}`,
+					secret: signingKeys[hook],
+				});
+			});
+		await Promise.all([
+			bound.api.subscriptions.create({ url: URL }),
+			bound.api.subscriptions.create({ url: URL.replace('closes', 'second') }),
+		]);
+		expect(wire).toHaveBeenCalledTimes(2);
+		for (const callback of routed) {
+			const hook = callback.searchParams.get(
+				'hook',
+			) as keyof typeof signingKeys;
+			const raw = JSON.stringify(close);
+			const timestamp = Math.floor(Date.now() / 1000);
+			const digest = createHmac('sha256', signingKeys[hook])
+				.update(`${timestamp}.${raw}`)
+				.digest('hex');
+			await expect(
+				processWebhook(
+					corsair,
+					{ 'fm-signature': `t=${timestamp},v1=${digest}` },
+					raw,
+					Object.fromEntries(callback.searchParams),
+				),
+			).resolves.toMatchObject({ response: { success: true } });
+		}
+		wire.mockResolvedValueOnce(
+			Response.json({ subscription_id: 'sub_closes', secret: null }),
+		);
+		await expect(
+			bound.api.subscriptions.create({ url: URL }),
+		).resolves.toMatchObject({ subscription_id: 'sub_closes' });
+		wire.mockResolvedValueOnce(
+			Response.json({ subscription_id: 'sub_lost', secret: null }),
+		);
+		await expect(
+			bound.api.subscriptions.create({ url: URL.replace('closes', 'lost') }),
+		).rejects.toThrow('without a locally saved signing secret');
+	} finally {
+		db.cleanup();
+	}
+});
+
+it('clamps a positive fund search credit cap to the published limit', async () => {
+	const wire = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json({ funds: [] }));
+	await api().funds.search({ max_credits: 26 });
+	expect(
+		new globalThis.URL(String(wire.mock.calls[0]?.[0])).searchParams.get(
+			'max_credits',
+		),
+	).toBe('25');
+});
+
+it('drops a private credential echoed as an error property name', () => {
+	const error = new ApiError(
+		{ method: 'POST', url: '/_api/webhooks/test' },
+		{
+			url: '/_api/webhooks/test',
+			ok: false,
+			status: 400,
+			statusText: '',
+			body: { error: { message: 'Invalid callback', [KEY]: true } },
+		},
+		'HTTP 400',
+	);
+	expect(withoutRequestData(error, KEY).body).toEqual({
+		error: { message: 'Invalid callback' },
 	});
 });
