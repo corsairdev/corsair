@@ -2,7 +2,10 @@ import {
 	appendFields,
 	appendFile,
 	elevenLabsJson,
+	elevenLabsJsonWithHeaders,
+	isManagedPricing,
 	logQuietly,
+	ownAccountOnly,
 	pathId,
 	TIMEOUTS_MS,
 } from '../client';
@@ -20,6 +23,11 @@ export const convert: ElevenLabsEndpoints['speechToTextConvert'] = async (
 ) => {
 	const input =
 		ElevenLabsEndpointInputSchemas.speechToTextConvert.parse(rawInput);
+	if (input.webhook && isManagedPricing(ctx)) {
+		throw ownAccountOnly(
+			"speechToText.convert with webhook true delivers the transcript to the account's own webhooks",
+		);
+	}
 	const form = new FormData();
 	if (input.fileBase64) {
 		appendFile(form, 'file', {
@@ -46,14 +54,18 @@ export const convert: ElevenLabsEndpoints['speechToTextConvert'] = async (
 	});
 	for (const term of input.keyterms ?? []) form.append('keyterms', term);
 
-	const response = ElevenLabsEndpointOutputSchemas.speechToTextConvert.parse(
-		await elevenLabsJson('/v1/speech-to-text', ctx.key, {
-			method: 'POST',
-			query: { enable_logging: input.enableLogging },
-			form,
-			timeoutMs: TIMEOUTS_MS.longGeneration,
-		}),
-	);
+	const { body, metadata } = await elevenLabsJsonWithHeaders<
+		Record<string, unknown>
+	>('/v1/speech-to-text', ctx.key, {
+		method: 'POST',
+		query: { enable_logging: input.enableLogging },
+		form,
+		timeoutMs: TIMEOUTS_MS.longGeneration,
+	});
+	const response = ElevenLabsEndpointOutputSchemas.speechToTextConvert.parse({
+		...body,
+		characterCost: metadata.characterCost,
+	});
 	await logQuietly(ctx, 'elevenlabs.speechToText.convert', {
 		webhook: input.webhook ?? false,
 		transcriptionId: response.transcription_id,
@@ -108,13 +120,17 @@ export const align: ElevenLabsEndpoints['forcedAlignmentCreate'] = async (
 	const form = new FormData();
 	appendFile(form, 'file', input);
 	appendFields(form, { text: input.text });
-	const response = ElevenLabsEndpointOutputSchemas.forcedAlignmentCreate.parse(
-		await elevenLabsJson('/v1/forced-alignment', ctx.key, {
-			method: 'POST',
-			form,
-			timeoutMs: TIMEOUTS_MS.longGeneration,
-		}),
-	);
+	const { body, metadata } = await elevenLabsJsonWithHeaders<
+		Record<string, unknown>
+	>('/v1/forced-alignment', ctx.key, {
+		method: 'POST',
+		form,
+		timeoutMs: TIMEOUTS_MS.longGeneration,
+	});
+	const response = ElevenLabsEndpointOutputSchemas.forcedAlignmentCreate.parse({
+		...body,
+		characterCost: metadata.characterCost,
+	});
 	await logQuietly(ctx, 'elevenlabs.forcedAlignment.create', {
 		words: response.words?.length ?? 0,
 	});

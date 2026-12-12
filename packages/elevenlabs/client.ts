@@ -362,6 +362,12 @@ export type BinaryResultOptions = {
 	maxBytes?: number;
 	/** The bytes can be read again from where they came (a read, not a generation). */
 	refetchable?: boolean;
+	/**
+	 * false when the caller can't read the history item back, which is the case
+	 * under managed pricing: the item is on Corsair's shared account. The audio is
+	 * then treated as kept nowhere else.
+	 */
+	historyReadable?: boolean;
 	/** Where to download them directly when they're over HARD_MAX_CONTENT_BYTES. */
 	downloadPath?: string;
 };
@@ -383,13 +389,15 @@ export function contentOmission(
 ):
 	| { contentOmitted: 'not_requested' | 'over_limit'; note: string }
 	| undefined {
-	const refetchable = options.refetchable || Boolean(historyItemId);
+	const historyId =
+		options.historyReadable === false ? undefined : historyItemId;
+	const refetchable = options.refetchable || Boolean(historyId);
 
 	if (refetchable && options.includeContent === false) {
 		return {
 			contentOmitted: 'not_requested',
-			note: historyItemId
-				? `Left out as asked. Read it with history.getAudio({ historyItemId: '${historyItemId}' }); a new item can take a few seconds to appear.`
+			note: historyId
+				? `Left out as asked. Read it with history.getAudio({ historyItemId: '${historyId}' }); a new item can take a few seconds to appear.`
 				: 'Left out as asked. Ask again with includeContent true to get it.',
 		};
 	}
@@ -404,13 +412,13 @@ export function contentOmission(
 
 	const downloadPath =
 		options.downloadPath ??
-		(historyItemId ? `/v1/history/${pathId(historyItemId)}/audio` : undefined);
+		(historyId ? `/v1/history/${pathId(historyId)}/audio` : undefined);
 	const how = !refetchable
 		? "ElevenLabs keeps no copy of this output, so it can't be fetched again; generate less at a time."
 		: byteLength > HARD_MAX_CONTENT_BYTES && downloadPath
 			? directDownload(downloadPath)
-			: historyItemId
-				? `Read it with history.getAudio({ historyItemId: '${historyItemId}', maxBytes: ${byteLength} }).`
+			: historyId
+				? `Read it with history.getAudio({ historyItemId: '${historyId}', maxBytes: ${byteLength} }).`
 				: `Read it again with maxBytes: ${byteLength}.`;
 	return {
 		contentOmitted: 'over_limit',
@@ -448,6 +456,44 @@ export async function logQuietly(
 	} catch (error) {
 		console.warn('Failed to log event:', error);
 	}
+}
+
+// ── Managed pricing ─────────────────────────────────────────────────────────
+
+/**
+ * Under managed pricing every caller shares Corsair's ElevenLabs account, so
+ * whatever that account stores (history, transcripts, voices, dubs, agents,
+ * webhooks) and its own user, plan and usage belong to no one caller.
+ */
+export function isManagedPricing(ctx: {
+	options?: { authType?: string };
+}): boolean {
+	return ctx.options?.authType === 'managed_pricing';
+}
+
+/** The error for something that only works on the caller's own ElevenLabs account. */
+export function ownAccountOnly(what: string): ElevenLabsRequestError {
+	return new ElevenLabsRequestError(
+		`elevenlabs: ${what}, so this isn't available with authType 'managed_pricing', which runs on Corsair's shared ElevenLabs account. Use your own key (authType 'api_key') for it.`,
+	);
+}
+
+/**
+ * Binary options for a speech operation, whose audio also lands in history.
+ * Under managed pricing that history is Corsair's, so the audio can't be read
+ * back later: includeContent false is refused before anything is generated,
+ * and the audio always comes back in the result (up to HARD_MAX_CONTENT_BYTES).
+ */
+export function speechResultOptions<
+	T extends { includeContent?: boolean; maxBytes?: number },
+>(ctx: { options?: { authType?: string } }, operation: string, input: T) {
+	if (!isManagedPricing(ctx)) return input;
+	if (input.includeContent === false) {
+		throw ownAccountOnly(
+			`${operation} with includeContent false leaves the audio in history, which can't be read back on a shared account`,
+		);
+	}
+	return { ...input, historyReadable: false };
 }
 
 // ── Inputs ──────────────────────────────────────────────────────────────────

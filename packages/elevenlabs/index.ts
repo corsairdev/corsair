@@ -17,6 +17,11 @@ import type {
 } from 'corsair/core';
 import { AuthMissingError } from 'corsair/core';
 import {
+	createManagedPricingCredentialCache,
+	resolveManagedPricingApiKey,
+} from 'corsair/hub';
+import { isManagedPricing, ownAccountOnly } from './client';
+import {
 	Account,
 	Agents,
 	AudioIsolation,
@@ -73,7 +78,12 @@ import {
 } from './webhooks/types';
 
 export type ElevenLabsPluginOptions = {
-	authType?: PickAuth<'api_key'>;
+	/**
+	 * `managed_pricing` runs generation and transcription on Corsair's
+	 * ElevenLabs key, billed in Corsair credits. Operations that read or change
+	 * what the account stores are refused there.
+	 */
+	authType?: PickAuth<'api_key' | 'managed_pricing'>;
 	/** An ElevenLabs API key. Overrides the stored key. */
 	key?: string;
 	/** The webhook's HMAC secret. Overrides the stored webhook_signature. */
@@ -197,6 +207,28 @@ export type ElevenLabsBoundWebhooks = BindWebhooks<
 	typeof elevenLabsWebhooksNested
 >;
 
+/**
+ * Operations that read or change what an ElevenLabs account stores, or the
+ * account itself. Under managed pricing that account is Corsair's and shared by
+ * every caller, so history, transcripts, voices, dubs and agents would be other
+ * callers' (or Corsair's), and the user, plan and usage reads are Corsair's.
+ * Signed URLs and single-use tokens would start realtime use on Corsair's key
+ * that no call here can meter.
+ */
+function ownAccount<Args, Res>(
+	operation: string,
+	endpoint: CorsairEndpoint<ElevenLabsContext, Args, Res>,
+): CorsairEndpoint<ElevenLabsContext, Args, Res> {
+	return async (ctx, args) => {
+		if (isManagedPricing(ctx)) {
+			throw ownAccountOnly(
+				`${operation} reads or changes what the ElevenLabs account stores`,
+			);
+		}
+		return endpoint(ctx, args);
+	};
+}
+
 const elevenLabsEndpointsNested = {
 	textToSpeech: {
 		convert: TextToSpeech.convert,
@@ -207,8 +239,14 @@ const elevenLabsEndpointsNested = {
 	},
 	speechToText: {
 		convert: SpeechToText.convert,
-		getTranscript: SpeechToText.getTranscript,
-		deleteTranscript: SpeechToText.deleteTranscript,
+		getTranscript: ownAccount(
+			'speechToText.getTranscript',
+			SpeechToText.getTranscript,
+		),
+		deleteTranscript: ownAccount(
+			'speechToText.deleteTranscript',
+			SpeechToText.deleteTranscript,
+		),
 	},
 	forcedAlignment: {
 		create: ForcedAlignment.create,
@@ -228,57 +266,66 @@ const elevenLabsEndpointsNested = {
 		convert: VoiceChanger.convert,
 	},
 	voices: {
-		list: Voices.list,
-		get: Voices.get,
+		list: ownAccount('voices.list', Voices.list),
+		get: ownAccount('voices.get', Voices.get),
 		searchLibrary: Voices.searchLibrary,
-		addFromLibrary: Voices.addFromLibrary,
-		edit: Voices.edit,
-		delete: Voices.delete,
-		getSettings: Voices.getSettings,
-		editSettings: Voices.editSettings,
+		addFromLibrary: ownAccount('voices.addFromLibrary', Voices.addFromLibrary),
+		edit: ownAccount('voices.edit', Voices.edit),
+		delete: ownAccount('voices.delete', Voices.delete),
+		getSettings: ownAccount('voices.getSettings', Voices.getSettings),
+		editSettings: ownAccount('voices.editSettings', Voices.editSettings),
 		defaultSettings: Voices.defaultSettings,
 	},
 	voiceDesign: {
-		design: VoiceDesign.design,
-		getPreview: VoiceDesign.getPreview,
-		create: VoiceDesign.create,
-		remix: VoiceDesign.remix,
+		design: ownAccount('voiceDesign.design', VoiceDesign.design),
+		getPreview: ownAccount('voiceDesign.getPreview', VoiceDesign.getPreview),
+		create: ownAccount('voiceDesign.create', VoiceDesign.create),
+		remix: ownAccount('voiceDesign.remix', VoiceDesign.remix),
 	},
 	dubbing: {
-		create: Dubbing.create,
-		get: Dubbing.get,
-		list: Dubbing.list,
-		delete: Dubbing.delete,
-		getAudio: Dubbing.getAudio,
-		getTranscript: Dubbing.getTranscript,
+		create: ownAccount('dubbing.create', Dubbing.create),
+		get: ownAccount('dubbing.get', Dubbing.get),
+		list: ownAccount('dubbing.list', Dubbing.list),
+		delete: ownAccount('dubbing.delete', Dubbing.delete),
+		getAudio: ownAccount('dubbing.getAudio', Dubbing.getAudio),
+		getTranscript: ownAccount('dubbing.getTranscript', Dubbing.getTranscript),
 	},
 	history: {
-		list: History.list,
-		get: History.get,
-		getAudio: History.getAudio,
-		delete: History.delete,
+		list: ownAccount('history.list', History.list),
+		get: ownAccount('history.get', History.get),
+		getAudio: ownAccount('history.getAudio', History.getAudio),
+		delete: ownAccount('history.delete', History.delete),
 	},
 	models: {
 		list: Models.list,
 	},
 	account: {
-		user: Account.user,
-		subscription: Account.subscription,
-		usageStats: Account.usageStats,
+		user: ownAccount('account.user', Account.user),
+		subscription: ownAccount('account.subscription', Account.subscription),
+		usageStats: ownAccount('account.usageStats', Account.usageStats),
 	},
 	agents: {
-		list: Agents.list,
-		get: Agents.get,
-		create: Agents.create,
-		update: Agents.update,
-		delete: Agents.delete,
-		conversationsList: Agents.conversationsList,
-		conversationGet: Agents.conversationGet,
-		conversationDelete: Agents.conversationDelete,
-		signedUrl: Agents.signedUrl,
+		list: ownAccount('agents.list', Agents.list),
+		get: ownAccount('agents.get', Agents.get),
+		create: ownAccount('agents.create', Agents.create),
+		update: ownAccount('agents.update', Agents.update),
+		delete: ownAccount('agents.delete', Agents.delete),
+		conversationsList: ownAccount(
+			'agents.conversationsList',
+			Agents.conversationsList,
+		),
+		conversationGet: ownAccount(
+			'agents.conversationGet',
+			Agents.conversationGet,
+		),
+		conversationDelete: ownAccount(
+			'agents.conversationDelete',
+			Agents.conversationDelete,
+		),
+		signedUrl: ownAccount('agents.signedUrl', Agents.signedUrl),
 	},
 	singleUseTokens: {
-		create: SingleUseTokens.create,
+		create: ownAccount('singleUseTokens.create', SingleUseTokens.create),
 	},
 } as const;
 
@@ -552,6 +599,10 @@ const elevenLabsWebhookSchemas = {
 >;
 
 const defaultAuthType: AuthTypes = 'api_key' as const;
+
+// Short-lived keys Hub mints for Corsair's own ElevenLabs account, one per
+// metered operation, cached until they expire.
+const elevenLabsManagedPricingCache = createManagedPricingCredentialCache();
 
 // A dub runs on ElevenLabs after create returns. Status values are
 // DUBBING_STATES (endpoints/types.ts); jobs.test.ts keeps them in step.
@@ -833,6 +884,14 @@ export function elevenlabs<const T extends ElevenLabsPluginOptions>(
 		...incomingOptions,
 		authType: incomingOptions.authType ?? defaultAuthType,
 	};
+	// managed_pricing runs on Corsair's key, which core gets from Hub without
+	// asking the keyBuilder, so an explicit key would be dropped silently and
+	// the call billed to Corsair credits. The two can't both apply.
+	if (options.authType === 'managed_pricing' && options.key) {
+		throw new Error(
+			"elevenlabs: `key` can't be used with authType 'managed_pricing', which runs on Corsair's ElevenLabs key. Drop `key`, or use authType 'api_key' to call ElevenLabs with your own key.",
+		);
+	}
 	return {
 		id: 'elevenlabs',
 		authConfig: elevenLabsAuthConfig,
@@ -849,9 +908,16 @@ export function elevenlabs<const T extends ElevenLabsPluginOptions>(
 		errorHandlers: withCustomHandlers(options.errorHandlers),
 		keyBuilder: async (ctx: ElevenLabsKeyBuilderContext, source) => {
 			if (source === 'webhook') {
-				if (options.webhookSecret) return options.webhookSecret;
 				// Throwing stops a delivery before any webhook hook sees it, and
 				// processWebhook reports a failure instead of acknowledging it.
+				// Webhooks are set up on an ElevenLabs workspace, and under
+				// managed pricing that is Corsair's shared one, not the caller's.
+				if (ctx.authType === 'managed_pricing') {
+					throw ownAccountOnly(
+						"webhooks come from the account's own ElevenLabs workspace",
+					);
+				}
+				if (options.webhookSecret) return options.webhookSecret;
 				const secret = await ctx.keys.get_webhook_signature();
 				if (!secret)
 					throw new AuthMissingError('elevenlabs', 'webhook_signature');
@@ -859,6 +925,14 @@ export function elevenlabs<const T extends ElevenLabsPluginOptions>(
 			}
 
 			if (options.key) return options.key;
+
+			if (ctx.authType === 'managed_pricing') {
+				return resolveManagedPricingApiKey(ctx, {
+					plugin: 'elevenlabs',
+					cache: elevenLabsManagedPricingCache,
+					operation: ctx.meteredOperationId,
+				});
+			}
 
 			if (ctx.authType === 'api_key') {
 				const key = await ctx.keys.get_api_key();
