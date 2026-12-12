@@ -93,12 +93,14 @@ export async function cloudRequest<T>(
 	path: string,
 	body?: unknown,
 ): Promise<T> {
-	// Without the account, the strictest mode any account could get: a server
-	// that predates per-account modes reads only this one.
+	// Without the account, the strictest mode any account or plugin could get: a
+	// server that predates per-account modes reads only this one.
 	const mode = activeMode();
 	const scopes = currentModeScopes();
-	const perAccount = scopes.some(
-		(s) => typeof s !== 'string' && s.accounts !== undefined,
+	const perScope = scopes.some(
+		(s) =>
+			typeof s !== 'string' &&
+			(s.accounts !== undefined || s.plugins !== undefined),
 	);
 	const doFetch = transport.fetch ?? globalThis.fetch;
 	const timeoutMs = transport.timeoutMs ?? DEFAULT_TIMEOUT_MS;
@@ -121,7 +123,7 @@ export async function cloudRequest<T>(
 				// The scope is process-local, so the mode travels for the server to
 				// judge an operation by it.
 				...(mode ? { 'x-corsair-mode': mode } : {}),
-				...(perAccount ? { 'x-corsair-mode-scopes': asciiJson(scopes) } : {}),
+				...(perScope ? { 'x-corsair-mode-scopes': asciiJson(scopes) } : {}),
 			},
 			body: body === undefined ? undefined : JSON.stringify(body),
 			signal: controller.signal,
