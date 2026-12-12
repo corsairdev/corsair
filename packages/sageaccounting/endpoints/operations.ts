@@ -185,11 +185,17 @@ export function createSageAccountingOperation<
 				filename: 'sage-attachment',
 			})) as SageAccountingOperationOutputs[Id];
 		}
-		if (operation.response === 'empty' && result.body === undefined) {
+		if (
+			(operation.response === 'empty' || operation.emptyOk) &&
+			result.body === undefined
+		) {
 			return { success: true } as unknown as SageAccountingOperationOutputs[Id];
 		}
 
 		const safe = protectSageAccountingOutput(result.body, result.secrets);
+		if (operation.method === 'GET' && typeof safe === 'string') {
+			throw new Error(`Sage Accounting ${id} answered without a JSON record.`);
+		}
 		const output = getSageAccountingOutputSchema(id).safeParse(safe);
 		if (safe === undefined || (!output.success && operation.method !== 'GET')) {
 			return {

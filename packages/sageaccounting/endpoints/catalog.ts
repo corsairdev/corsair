@@ -1987,7 +1987,7 @@ export const sageaccountingEndpointMeta = {
 			'Voids a Sales Credit Note in Sage Accounting. Available for Accounting Plus: CA, 🇫🇷, IE, GB, 🇺🇸; Accounting Start: CA, GB, IE.',
 	},
 	'salesCreditNotes.get': {
-		riskLevel: 'read',
+		riskLevel: 'destructive',
 		description:
 			'Returns a Sales Credit Note in Sage Accounting. Available for Accounting Plus: CA, 🇫🇷, IE, GB, 🇺🇸; Accounting Standard: CA, 🇫🇷, IE, GB, 🇺🇸; Accounting Start: CA, 🇫🇷, IE, GB, 🇺🇸.',
 	},
@@ -2042,7 +2042,7 @@ export const sageaccountingEndpointMeta = {
 			'Voids a Sales Invoice in Sage Accounting. Available for Accounting Plus: CA, GB, IE; Accounting Standard: GB, IE; Accounting Start: CA, GB, IE.',
 	},
 	'salesInvoices.get': {
-		riskLevel: 'read',
+		riskLevel: 'destructive',
 		description:
 			'Returns a Sales Invoice in Sage Accounting. Available for Accounting Plus: CA, GB, IE; Accounting Standard: GB, IE; Accounting Start: CA, GB, IE.',
 	},

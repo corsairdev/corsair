@@ -63,6 +63,7 @@ function redactReason(
 	secrets: string[],
 	accountId: string | undefined,
 ) {
+	text = text.slice(0, 16_384);
 	const vendor = matches(text, VENDOR);
 	const data = [...matches(text, EMAIL), ...matches(text, PHONE)];
 	for (const value of accountId ? [...sent, accountId] : sent) {
@@ -136,6 +137,10 @@ export function collectSageAccountingInput(
 	sent: Set<string>,
 	secrets: Set<string>,
 ) {
+	if (typeof value === 'number' && SECRET_FIELD.test(field)) {
+		secrets.add(String(value));
+		return;
+	}
 	if (typeof value === 'string') {
 		if (SECRET_FIELD.test(field)) {
 			if (value) secrets.add(value);
@@ -168,8 +173,16 @@ export function protectSageAccountingOutput(
 ): unknown {
 	if (typeof value === 'string') {
 		const spans = matches(value, PAYMENT_SECRET);
-		for (const secret of secrets) markValue(value, secret, spans);
-		return SIGNED_QUERY.test(value) ? REDACTED : mask(value, spans);
+		for (const secret of secrets) {
+			if (secret.length >= 6 || value === secret)
+				markValue(value, secret, spans);
+		}
+		const url = URL.parse(value);
+		return url &&
+			['https:', 'http:'].includes(url.protocol) &&
+			SIGNED_QUERY.test(value)
+			? REDACTED
+			: mask(value, spans);
 	}
 	if (Array.isArray(value))
 		return value.map((item) => protectSageAccountingOutput(item, secrets));
@@ -178,8 +191,10 @@ export function protectSageAccountingOutput(
 			Object.entries(value)
 				.filter(
 					([key]) =>
-						!SECRET_FIELD.test(key) &&
-						!secrets.some((secret) => key.includes(secret)),
+						(!SECRET_FIELD.test(key) || key === 'payment_method') &&
+						!secrets.some((secret) =>
+							secret.length >= 6 ? key.includes(secret) : key === secret,
+						),
 				)
 				.map(([key, child]) => [
 					key,
