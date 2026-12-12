@@ -1,0 +1,4109 @@
+---
+title: "Maxio API: Invoices"
+sidebarTitle: "Invoices"
+description: "Maxio API reference for Invoices: 14 `maxio.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Maxio API reference](/plugins/maxio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`invoices.create`
+
+Creates an ad hoc invoice.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.maxio.api.invoices.create({
+	subscriptionId: 42,
+	invoice: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriptionId` | `number` | Yes | — |
+| `uniqueness_token` | `string` | No | Reuse the same value to prevent duplicate submissions of this change. |
+| `invoice` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="invoice full type">
+
+```text
+{
+  line_items?: {
+    title?: string,
+    quantity?: number | string,
+    unit_price?: number | string,
+    taxable?: boolean,
+    tax_code?: string,
+    period_range_start?: string,
+    period_range_end?: string,
+    product_id?: string | number,
+    component_id?: string | number,
+    price_point_id?: string | number,
+    product_price_point_id?: string | number,
+    description?: string
+  }[],
+  issue_date?: string,
+  net_terms?: number,
+  payment_instructions?: string,
+  memo?: string,
+  seller_address?: {
+    first_name?: string,
+    last_name?: string,
+    phone?: string,
+    address?: string,
+    address_2?: string,
+    city?: string,
+    state?: string,
+    zip?: string,
+    country?: string
+  },
+  billing_address?: {
+    first_name?: string,
+    last_name?: string,
+    phone?: string,
+    address?: string,
+    address_2?: string,
+    city?: string,
+    state?: string,
+    zip?: string,
+    country?: string
+  },
+  shipping_address?: {
+    first_name?: string,
+    last_name?: string,
+    phone?: string,
+    address?: string,
+    address_2?: string,
+    city?: string,
+    state?: string,
+    zip?: string,
+    country?: string
+  },
+  coupons?: {
+    code?: string,
+    subcode?: string,
+    percentage?: string | number,
+    amount?: string | number,
+    description?: string,
+    product_family_id?: string | number,
+    compounding_strategy?: compound | full-price
+  }[],
+  status?: draft | open
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  invoice?: {
+    id?: number | null,
+    uid?: string | null,
+    site_id?: number | null,
+    customer_id?: number | null,
+    subscription_id?: number | null,
+    number?: string | null,
+    sequence_number?: number | null,
+    transaction_time?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    issue_date?: string | null,
+    due_date?: string | null,
+    paid_date?: string | null | null,
+    status?: string | null,
+    role?: string | null,
+    parent_invoice_id?: number | null | null,
+    collection_method?: string | null,
+    payment_instructions?: string | null,
+    currency?: string | null,
+    consolidation_level?: string | null,
+    parent_invoice_uid?: string | null | null,
+    subscription_group_id?: number | null | null,
+    parent_invoice_number?: number | null | null,
+    group_primary_subscription_id?: number | null | null,
+    product_name?: string | null,
+    product_family_name?: string | null,
+    seller?: {
+      name?: string | null,
+      address?: {
+        street?: string | null | null,
+        line2?: string | null | null,
+        city?: string | null | null,
+        state?: string | null | null,
+        zip?: string | null | null,
+        country?: string | null | null
+      } | null,
+      phone?: string | null,
+      logo_url?: string | null | null
+    } | null,
+    customer?: {
+      chargify_id?: number | null | null,
+      first_name?: string | null,
+      last_name?: string | null,
+      organization?: string | null | null,
+      email?: string | null,
+      vat_number?: string | null | null,
+      reference?: string | null | null
+    } | null,
+    payer?: {
+      chargify_id?: number | null,
+      first_name?: string | null,
+      last_name?: string | null,
+      organization?: string | null | null,
+      email?: string | null,
+      vat_number?: string | null | null
+    } | null,
+    recipient_emails?: string[] | null,
+    net_terms?: number | null,
+    memo?: string | null,
+    billing_address?: {
+      street?: string | null | null,
+      line2?: string | null | null,
+      city?: string | null | null,
+      state?: string | null | null,
+      zip?: string | null | null,
+      country?: string | null | null
+    } | null,
+    shipping_address?: {
+      street?: string | null | null,
+      line2?: string | null | null,
+      city?: string | null | null,
+      state?: string | null | null,
+      zip?: string | null | null,
+      country?: string | null | null
+    } | null,
+    subtotal_amount?: string | null,
+    discount_amount?: string | null,
+    tax_amount?: string | null,
+    total_amount?: string | null,
+    credit_amount?: string | null,
+    debit_amount?: string | null,
+    refund_amount?: string | null,
+    paid_amount?: string | null,
+    due_amount?: string | null,
+    line_items?: {
+      uid?: string | null,
+      title?: string | null,
+      description?: string | null,
+      quantity?: string | null,
+      unit_price?: string | null,
+      subtotal_amount?: string | null,
+      discount_amount?: string | null,
+      tax_amount?: string | null,
+      tax_included?: boolean | null,
+      total_amount?: string | null,
+      tiered_unit_price?: boolean | null,
+      period_range_start?: string | null,
+      period_range_end?: string | null,
+      transaction_id?: number | null,
+      product_id?: number | null | null,
+      product_version?: number | null | null,
+      component_id?: number | null | null,
+      price_point_id?: number | null | null,
+      billing_schedule_item_id?: number | null | null,
+      hide?: boolean | null,
+      component_cost_data?: {
+        rates?: {
+          component_code_id?: number | null | null,
+          price_point_id?: number | null,
+          product_id?: number | null,
+          quantity?: string | null,
+          amount?: string | null,
+          pricing_scheme?: string | null,
+          tiers?: {
+            starting_quantity?: number | null,
+            ending_quantity?: number | null | null,
+            quantity?: string | null,
+            unit_price?: string | null,
+            amount?: string | null
+          }[] | null
+        }[] | null
+      } | null | null,
+      product_price_point_id?: number | null | null,
+      list_unit_price?: string | null | null,
+      list_total_amount?: string | null | null,
+      list_discount_amount?: string | null | null,
+      list_discount_rate?: string | null | null,
+      list_price_point_id?: number | null | null,
+      custom_item?: boolean | null,
+      kind?: string | null,
+      prepaid_allocation_expires_at?: string | null | null
+    }[] | null,
+    discounts?: {
+      uid?: string | null,
+      title?: string | null,
+      description?: string | null | null,
+      code?: string | null,
+      source_type?: string | null,
+      source_id?: number | null,
+      discount_type?: string | null,
+      percentage?: string | null,
+      eligible_amount?: string | null,
+      discount_amount?: string | null,
+      transaction_id?: number | null,
+      line_item_breakouts?: {
+        uid?: string | null,
+        eligible_amount?: string | null,
+        discount_amount?: string | null
+      }[] | null
+    }[] | null,
+    taxes?: {
+      uid?: string | null,
+      title?: string | null,
+      description?: string | null | null,
+      source_type?: string | null,
+      source_id?: number | null,
+      percentage?: string | null,
+      taxable_amount?: string | null,
+      tax_amount?: string | null,
+      transaction_id?: number | null,
+      line_item_breakouts?: {
+        uid?: string | null,
+        taxable_amount?: string | null,
+        tax_amount?: string | null,
+        tax_exempt_amount?: string | null
+      }[] | null,
+      tax_component_breakouts?: {
+        tax_rule_id?: number | null,
+        percentage?: string | null,
+        country_code?: string | null,
+        subdivision_code?: string | null,
+        tax_amount?: string | null,
+        taxable_amount?: string | null,
+        tax_exempt_amount?: string | null,
+        non_taxable_amount?: string | null,
+        tax_name?: string | null,
+        tax_type?: string | null,
+        rate_type?: string | null,
+        tax_authority_type?: number | null,
+        state_assigned_no?: string | null,
+        tax_sub_type?: string | null
+      }[] | null,
+      eu_vat?: boolean | null,
+      type?: string | null,
+      tax_exempt_amount?: string | null
+    }[] | null,
+    credits?: {
+      uid?: string | null,
+      credit_note_number?: string | null,
+      credit_note_uid?: string | null,
+      transaction_time?: string | null,
+      memo?: string | null,
+      original_amount?: string | null,
+      applied_amount?: string | null
+    }[] | null,
+    debits?: {
+      uid?: string | null,
+      debit_note_number?: string | null,
+      debit_note_uid?: string | null,
+      role?: string | null,
+      transaction_time?: string | null,
+      memo?: string | null,
+      original_amount?: string | null,
+      applied_amount?: string | null
+    }[] | null,
+    refunds?: {
+      transaction_id?: number | null,
+      payment_id?: number | null,
+      memo?: string | null,
+      original_amount?: string | null,
+      applied_amount?: string | null,
+      gateway_transaction_id?: string | null | null,
+      gateway_used?: string | null,
+      gateway_handle?: string | null | null,
+      ach_late_reject?: boolean | null | null
+    }[] | null,
+    payments?: {
+      transaction_time?: string | null,
+      memo?: string | null,
+      original_amount?: string | null,
+      applied_amount?: string | null,
+      payment_method?: {
+        details?: string | null,
+        kind?: string | null,
+        memo?: string | null,
+        type?: string | null,
+        card_brand?: string | null,
+        card_expiration?: string | null,
+        last_four?: string | null | null,
+        masked_card_number?: string | null
+      } | null,
+      transaction_id?: number | null,
+      prepayment?: boolean | null,
+      gateway_handle?: string | null | null,
+      gateway_used?: string | null,
+      gateway_transaction_id?: string | null | null,
+      received_on?: string | null | null,
+      uid?: string | null
+    }[] | null,
+    custom_fields?: {
+      owner_id?: number | null,
+      owner_type?: string | null,
+      name?: string | null,
+      value?: string | null,
+      metadatum_id?: number | null
+    }[] | null,
+    display_settings?: {
+      hide_zero_subtotal_lines?: boolean | null,
+      include_discounts_on_lines?: boolean | null
+    } | null,
+    avatax_details?: {
+      id?: number | null | null,
+      status?: string | null | null,
+      document_code?: string | null | null,
+      commit_date?: string | null | null,
+      modify_date?: string | null | null
+    } | null,
+    public_url?: string | null,
+    previous_balance_data?: {
+      captured_at?: string | null,
+      invoices?: {
+        uid?: string | null,
+        number?: string | null,
+        outstanding_amount?: string | null
+      }[] | null
+    } | null,
+    public_url_expires_on?: string | null,
+    branding_theme_id?: number | null | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`invoices.delete`
+
+Deletes an ad hoc invoice while it is in the `draft` state.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.maxio.api.invoices.delete({ subscriptionId: 42, uid: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriptionId` | `number` | Yes | — |
+| `uid` | `string` | Yes | — |
+| `uniqueness_token` | `string` | No | Reuse the same value to prevent duplicate submissions of this change. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Maxio accepted the call. |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## get
+
+`invoices.get`
+
+Returns the details for an invoice.
+
+**Risk:** `read`
+
+```ts
+await corsair.maxio.api.invoices.get({ uid: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uid` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  uid?: string | null,
+  site_id?: number | null,
+  customer_id?: number | null,
+  subscription_id?: number | null,
+  number?: string | null,
+  sequence_number?: number | null,
+  transaction_time?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  issue_date?: string | null,
+  due_date?: string | null,
+  paid_date?: string | null | null,
+  status?: string | null,
+  role?: string | null,
+  parent_invoice_id?: number | null | null,
+  collection_method?: string | null,
+  payment_instructions?: string | null,
+  currency?: string | null,
+  consolidation_level?: string | null,
+  parent_invoice_uid?: string | null | null,
+  subscription_group_id?: number | null | null,
+  parent_invoice_number?: number | null | null,
+  group_primary_subscription_id?: number | null | null,
+  product_name?: string | null,
+  product_family_name?: string | null,
+  seller?: {
+    name?: string | null,
+    address?: {
+      street?: string | null | null,
+      line2?: string | null | null,
+      city?: string | null | null,
+      state?: string | null | null,
+      zip?: string | null | null,
+      country?: string | null | null
+    } | null,
+    phone?: string | null,
+    logo_url?: string | null | null
+  } | null,
+  customer?: {
+    chargify_id?: number | null | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    organization?: string | null | null,
+    email?: string | null,
+    vat_number?: string | null | null,
+    reference?: string | null | null
+  } | null,
+  payer?: {
+    chargify_id?: number | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    organization?: string | null | null,
+    email?: string | null,
+    vat_number?: string | null | null
+  } | null,
+  recipient_emails?: string[] | null,
+  net_terms?: number | null,
+  memo?: string | null,
+  billing_address?: {
+    street?: string | null | null,
+    line2?: string | null | null,
+    city?: string | null | null,
+    state?: string | null | null,
+    zip?: string | null | null,
+    country?: string | null | null
+  } | null,
+  shipping_address?: {
+    street?: string | null | null,
+    line2?: string | null | null,
+    city?: string | null | null,
+    state?: string | null | null,
+    zip?: string | null | null,
+    country?: string | null | null
+  } | null,
+  subtotal_amount?: string | null,
+  discount_amount?: string | null,
+  tax_amount?: string | null,
+  total_amount?: string | null,
+  credit_amount?: string | null,
+  debit_amount?: string | null,
+  refund_amount?: string | null,
+  paid_amount?: string | null,
+  due_amount?: string | null,
+  line_items?: {
+    uid?: string | null,
+    title?: string | null,
+    description?: string | null,
+    quantity?: string | null,
+    unit_price?: string | null,
+    subtotal_amount?: string | null,
+    discount_amount?: string | null,
+    tax_amount?: string | null,
+    tax_included?: boolean | null,
+    total_amount?: string | null,
+    tiered_unit_price?: boolean | null,
+    period_range_start?: string | null,
+    period_range_end?: string | null,
+    transaction_id?: number | null,
+    product_id?: number | null | null,
+    product_version?: number | null | null,
+    component_id?: number | null | null,
+    price_point_id?: number | null | null,
+    billing_schedule_item_id?: number | null | null,
+    hide?: boolean | null,
+    component_cost_data?: {
+      rates?: {
+        component_code_id?: number | null | null,
+        price_point_id?: number | null,
+        product_id?: number | null,
+        quantity?: string | null,
+        amount?: string | null,
+        pricing_scheme?: string | null,
+        tiers?: {
+          starting_quantity?: number | null,
+          ending_quantity?: number | null | null,
+          quantity?: string | null,
+          unit_price?: string | null,
+          amount?: string | null
+        }[] | null
+      }[] | null
+    } | null | null,
+    product_price_point_id?: number | null | null,
+    list_unit_price?: string | null | null,
+    list_total_amount?: string | null | null,
+    list_discount_amount?: string | null | null,
+    list_discount_rate?: string | null | null,
+    list_price_point_id?: number | null | null,
+    custom_item?: boolean | null,
+    kind?: string | null,
+    prepaid_allocation_expires_at?: string | null | null
+  }[] | null,
+  discounts?: {
+    uid?: string | null,
+    title?: string | null,
+    description?: string | null | null,
+    code?: string | null,
+    source_type?: string | null,
+    source_id?: number | null,
+    discount_type?: string | null,
+    percentage?: string | null,
+    eligible_amount?: string | null,
+    discount_amount?: string | null,
+    transaction_id?: number | null,
+    line_item_breakouts?: {
+      uid?: string | null,
+      eligible_amount?: string | null,
+      discount_amount?: string | null
+    }[] | null
+  }[] | null,
+  taxes?: {
+    uid?: string | null,
+    title?: string | null,
+    description?: string | null | null,
+    source_type?: string | null,
+    source_id?: number | null,
+    percentage?: string | null,
+    taxable_amount?: string | null,
+    tax_amount?: string | null,
+    transaction_id?: number | null,
+    line_item_breakouts?: {
+      uid?: string | null,
+      taxable_amount?: string | null,
+      tax_amount?: string | null,
+      tax_exempt_amount?: string | null
+    }[] | null,
+    tax_component_breakouts?: {
+      tax_rule_id?: number | null,
+      percentage?: string | null,
+      country_code?: string | null,
+      subdivision_code?: string | null,
+      tax_amount?: string | null,
+      taxable_amount?: string | null,
+      tax_exempt_amount?: string | null,
+      non_taxable_amount?: string | null,
+      tax_name?: string | null,
+      tax_type?: string | null,
+      rate_type?: string | null,
+      tax_authority_type?: number | null,
+      state_assigned_no?: string | null,
+      tax_sub_type?: string | null
+    }[] | null,
+    eu_vat?: boolean | null,
+    type?: string | null,
+    tax_exempt_amount?: string | null
+  }[] | null,
+  credits?: {
+    uid?: string | null,
+    credit_note_number?: string | null,
+    credit_note_uid?: string | null,
+    transaction_time?: string | null,
+    memo?: string | null,
+    original_amount?: string | null,
+    applied_amount?: string | null
+  }[] | null,
+  debits?: {
+    uid?: string | null,
+    debit_note_number?: string | null,
+    debit_note_uid?: string | null,
+    role?: string | null,
+    transaction_time?: string | null,
+    memo?: string | null,
+    original_amount?: string | null,
+    applied_amount?: string | null
+  }[] | null,
+  refunds?: {
+    transaction_id?: number | null,
+    payment_id?: number | null,
+    memo?: string | null,
+    original_amount?: string | null,
+    applied_amount?: string | null,
+    gateway_transaction_id?: string | null | null,
+    gateway_used?: string | null,
+    gateway_handle?: string | null | null,
+    ach_late_reject?: boolean | null | null
+  }[] | null,
+  payments?: {
+    transaction_time?: string | null,
+    memo?: string | null,
+    original_amount?: string | null,
+    applied_amount?: string | null,
+    payment_method?: {
+      details?: string | null,
+      kind?: string | null,
+      memo?: string | null,
+      type?: string | null,
+      card_brand?: string | null,
+      card_expiration?: string | null,
+      last_four?: string | null | null,
+      masked_card_number?: string | null
+    } | null,
+    transaction_id?: number | null,
+    prepayment?: boolean | null,
+    gateway_handle?: string | null | null,
+    gateway_used?: string | null,
+    gateway_transaction_id?: string | null | null,
+    received_on?: string | null | null,
+    uid?: string | null
+  }[] | null,
+  custom_fields?: {
+    owner_id?: number | null,
+    owner_type?: string | null,
+    name?: string | null,
+    value?: string | null,
+    metadatum_id?: number | null
+  }[] | null,
+  display_settings?: {
+    hide_zero_subtotal_lines?: boolean | null,
+    include_discounts_on_lines?: boolean | null
+  } | null,
+  avatax_details?: {
+    id?: number | null | null,
+    status?: string | null | null,
+    document_code?: string | null | null,
+    commit_date?: string | null | null,
+    modify_date?: string | null | null
+  } | null,
+  public_url?: string | null,
+  previous_balance_data?: {
+    captured_at?: string | null,
+    invoices?: {
+      uid?: string | null,
+      number?: string | null,
+      outstanding_amount?: string | null
+    }[] | null
+  } | null,
+  public_url_expires_on?: string | null,
+  branding_theme_id?: number | null | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getCreditNote
+
+`invoices.getCreditNote`
+
+Returns the details for a credit note.
+
+**Risk:** `read`
+
+```ts
+await corsair.maxio.api.invoices.getCreditNote({ uid: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uid` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  uid?: string | null,
+  site_id?: number | null,
+  customer_id?: number | null,
+  subscription_id?: number | null,
+  number?: string | null | null,
+  sequence_number?: number | null | null,
+  issue_date?: string | null,
+  applied_date?: string | null,
+  status?: string | null,
+  currency?: string | null,
+  memo?: string | null,
+  seller?: {
+    name?: string | null,
+    address?: {
+      street?: string | null | null,
+      line2?: string | null | null,
+      city?: string | null | null,
+      state?: string | null | null,
+      zip?: string | null | null,
+      country?: string | null | null
+    } | null,
+    phone?: string | null,
+    logo_url?: string | null | null
+  } | null,
+  customer?: {
+    chargify_id?: number | null | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    organization?: string | null | null,
+    email?: string | null,
+    vat_number?: string | null | null,
+    reference?: string | null | null
+  } | null,
+  billing_address?: {
+    street?: string | null | null,
+    line2?: string | null | null,
+    city?: string | null | null,
+    state?: string | null | null,
+    zip?: string | null | null,
+    country?: string | null | null
+  } | null,
+  shipping_address?: {
+    street?: string | null | null,
+    line2?: string | null | null,
+    city?: string | null | null,
+    state?: string | null | null,
+    zip?: string | null | null,
+    country?: string | null | null
+  } | null,
+  subtotal_amount?: string | null,
+  discount_amount?: string | null,
+  tax_amount?: string | null,
+  total_amount?: string | null,
+  applied_amount?: string | null,
+  remaining_amount?: string | null,
+  line_items?: {
+    uid?: string | null,
+    title?: string | null,
+    description?: string | null,
+    quantity?: string | null,
+    unit_price?: string | null,
+    subtotal_amount?: string | null,
+    discount_amount?: string | null,
+    tax_amount?: string | null,
+    tax_included?: boolean | null,
+    total_amount?: string | null,
+    tiered_unit_price?: boolean | null,
+    period_range_start?: string | null,
+    period_range_end?: string | null,
+    product_id?: number | null,
+    product_version?: number | null,
+    component_id?: number | null | null,
+    price_point_id?: number | null | null,
+    list_unit_price?: string | null | null,
+    list_total_amount?: string | null | null,
+    list_price_point_id?: number | null | null,
+    billing_schedule_item_id?: number | null | null,
+    custom_item?: boolean | null,
+    prepaid_allocation_expires_at?: string | null | null
+  }[] | null,
+  discounts?: {
+    uid?: string | null,
+    title?: string | null,
+    description?: string | null | null,
+    code?: string | null,
+    source_type?: string | null,
+    source_id?: number | null,
+    discount_type?: string | null,
+    percentage?: string | null,
+    eligible_amount?: string | null,
+    discount_amount?: string | null,
+    transaction_id?: number | null,
+    line_item_breakouts?: {
+      uid?: string | null,
+      eligible_amount?: string | null,
+      discount_amount?: string | null
+    }[] | null
+  }[] | null,
+  taxes?: {
+    uid?: string | null,
+    title?: string | null,
+    description?: string | null | null,
+    source_type?: string | null,
+    source_id?: number | null,
+    percentage?: string | null,
+    taxable_amount?: string | null,
+    tax_amount?: string | null,
+    transaction_id?: number | null,
+    line_item_breakouts?: {
+      uid?: string | null,
+      taxable_amount?: string | null,
+      tax_amount?: string | null,
+      tax_exempt_amount?: string | null
+    }[] | null,
+    tax_component_breakouts?: {
+      tax_rule_id?: number | null,
+      percentage?: string | null,
+      country_code?: string | null,
+      subdivision_code?: string | null,
+      tax_amount?: string | null,
+      taxable_amount?: string | null,
+      tax_exempt_amount?: string | null,
+      non_taxable_amount?: string | null,
+      tax_name?: string | null,
+      tax_type?: string | null,
+      rate_type?: string | null,
+      tax_authority_type?: number | null,
+      state_assigned_no?: string | null,
+      tax_sub_type?: string | null
+    }[] | null,
+    eu_vat?: boolean | null,
+    type?: string | null,
+    tax_exempt_amount?: string | null
+  }[] | null,
+  applications?: {
+    uid?: string | null,
+    transaction_time?: string | null,
+    invoice_uid?: string | null,
+    memo?: string | null,
+    applied_amount?: string | null
+  }[] | null,
+  refunds?: {
+    transaction_id?: number | null,
+    payment_id?: number | null,
+    memo?: string | null,
+    original_amount?: string | null,
+    applied_amount?: string | null,
+    gateway_transaction_id?: string | null | null,
+    gateway_used?: string | null,
+    gateway_handle?: string | null | null,
+    ach_late_reject?: boolean | null | null
+  }[] | null,
+  origin_invoices?: {
+    uid?: string | null,
+    number?: string | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## issue
+
+`invoices.issue`
+
+Issues an invoice that is in "pending" or "draft" status. For example, you can issue an invoice that was created when allocating new quantity on a component and using "accrue charges" option. You cannot issue a pending child invoice that was created for a member subscription in a group. For Remittance subscriptions, the invoice will go into "open" status and payment won't be attempted. The value for `on_failed_payment` would be rejected if sent. Any prepayments or service credits that exist on the subscription will be automatically applied. Additionally, if the setting is enabled, an email will be sent for the issued invoice. For Automatic subscriptions, prepayments and service credits will apply to the invoice before payment is attempted. On successful payment, the invoice will go into "paid" status and email will be sent to the customer (if setting applies). When payment fails, the next event depends on the `on_failed_payment` value: - `leave_open_invoice` - prepayments and credits applied to invoice; invoice status set to "open"; email sent to the customer for the issued invoice (if setting applies); payment failure recorded in the invoice history. This is the default option. - `rollback_to_pending` - prepayments and credits not applied; invoice remains in "pending" status; no email sent to the customer; payment failure recorded in the invoice history. - `initiate_dunning` - prepayments and credits applied to the invoice; invoice status set to "open"; email sent to the customer for the issued invoice (if setting applies); payment failure recorded in the invoice history; subscription will most likely go into "past_due" or "canceled" state (depending upon net terms and dunning settings).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.maxio.api.invoices.issue({ uid: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uid` | `string` | Yes | — |
+| `uniqueness_token` | `string` | No | Reuse the same value to prevent duplicate submissions of this change. |
+| `on_failed_payment` | `leave_open_invoice \| rollback_to_pending \| initiate_dunning` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  uid?: string | null,
+  site_id?: number | null,
+  customer_id?: number | null,
+  subscription_id?: number | null,
+  number?: string | null,
+  sequence_number?: number | null,
+  transaction_time?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  issue_date?: string | null,
+  due_date?: string | null,
+  paid_date?: string | null | null,
+  status?: string | null,
+  role?: string | null,
+  parent_invoice_id?: number | null | null,
+  collection_method?: string | null,
+  payment_instructions?: string | null,
+  currency?: string | null,
+  consolidation_level?: string | null,
+  parent_invoice_uid?: string | null | null,
+  subscription_group_id?: number | null | null,
+  parent_invoice_number?: number | null | null,
+  group_primary_subscription_id?: number | null | null,
+  product_name?: string | null,
+  product_family_name?: string | null,
+  seller?: {
+    name?: string | null,
+    address?: {
+      street?: string | null | null,
+      line2?: string | null | null,
+      city?: string | null | null,
+      state?: string | null | null,
+      zip?: string | null | null,
+      country?: string | null | null
+    } | null,
+    phone?: string | null,
+    logo_url?: string | null | null
+  } | null,
+  customer?: {
+    chargify_id?: number | null | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    organization?: string | null | null,
+    email?: string | null,
+    vat_number?: string | null | null,
+    reference?: string | null | null
+  } | null,
+  payer?: {
+    chargify_id?: number | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    organization?: string | null | null,
+    email?: string | null,
+    vat_number?: string | null | null
+  } | null,
+  recipient_emails?: string[] | null,
+  net_terms?: number | null,
+  memo?: string | null,
+  billing_address?: {
+    street?: string | null | null,
+    line2?: string | null | null,
+    city?: string | null | null,
+    state?: string | null | null,
+    zip?: string | null | null,
+    country?: string | null | null
+  } | null,
+  shipping_address?: {
+    street?: string | null | null,
+    line2?: string | null | null,
+    city?: string | null | null,
+    state?: string | null | null,
+    zip?: string | null | null,
+    country?: string | null | null
+  } | null,
+  subtotal_amount?: string | null,
+  discount_amount?: string | null,
+  tax_amount?: string | null,
+  total_amount?: string | null,
+  credit_amount?: string | null,
+  debit_amount?: string | null,
+  refund_amount?: string | null,
+  paid_amount?: string | null,
+  due_amount?: string | null,
+  line_items?: {
+    uid?: string | null,
+    title?: string | null,
+    description?: string | null,
+    quantity?: string | null,
+    unit_price?: string | null,
+    subtotal_amount?: string | null,
+    discount_amount?: string | null,
+    tax_amount?: string | null,
+    tax_included?: boolean | null,
+    total_amount?: string | null,
+    tiered_unit_price?: boolean | null,
+    period_range_start?: string | null,
+    period_range_end?: string | null,
+    transaction_id?: number | null,
+    product_id?: number | null | null,
+    product_version?: number | null | null,
+    component_id?: number | null | null,
+    price_point_id?: number | null | null,
+    billing_schedule_item_id?: number | null | null,
+    hide?: boolean | null,
+    component_cost_data?: {
+      rates?: {
+        component_code_id?: number | null | null,
+        price_point_id?: number | null,
+        product_id?: number | null,
+        quantity?: string | null,
+        amount?: string | null,
+        pricing_scheme?: string | null,
+        tiers?: {
+          starting_quantity?: number | null,
+          ending_quantity?: number | null | null,
+          quantity?: string | null,
+          unit_price?: string | null,
+          amount?: string | null
+        }[] | null
+      }[] | null
+    } | null | null,
+    product_price_point_id?: number | null | null,
+    list_unit_price?: string | null | null,
+    list_total_amount?: string | null | null,
+    list_discount_amount?: string | null | null,
+    list_discount_rate?: string | null | null,
+    list_price_point_id?: number | null | null,
+    custom_item?: boolean | null,
+    kind?: string | null,
+    prepaid_allocation_expires_at?: string | null | null
+  }[] | null,
+  discounts?: {
+    uid?: string | null,
+    title?: string | null,
+    description?: string | null | null,
+    code?: string | null,
+    source_type?: string | null,
+    source_id?: number | null,
+    discount_type?: string | null,
+    percentage?: string | null,
+    eligible_amount?: string | null,
+    discount_amount?: string | null,
+    transaction_id?: number | null,
+    line_item_breakouts?: {
+      uid?: string | null,
+      eligible_amount?: string | null,
+      discount_amount?: string | null
+    }[] | null
+  }[] | null,
+  taxes?: {
+    uid?: string | null,
+    title?: string | null,
+    description?: string | null | null,
+    source_type?: string | null,
+    source_id?: number | null,
+    percentage?: string | null,
+    taxable_amount?: string | null,
+    tax_amount?: string | null,
+    transaction_id?: number | null,
+    line_item_breakouts?: {
+      uid?: string | null,
+      taxable_amount?: string | null,
+      tax_amount?: string | null,
+      tax_exempt_amount?: string | null
+    }[] | null,
+    tax_component_breakouts?: {
+      tax_rule_id?: number | null,
+      percentage?: string | null,
+      country_code?: string | null,
+      subdivision_code?: string | null,
+      tax_amount?: string | null,
+      taxable_amount?: string | null,
+      tax_exempt_amount?: string | null,
+      non_taxable_amount?: string | null,
+      tax_name?: string | null,
+      tax_type?: string | null,
+      rate_type?: string | null,
+      tax_authority_type?: number | null,
+      state_assigned_no?: string | null,
+      tax_sub_type?: string | null
+    }[] | null,
+    eu_vat?: boolean | null,
+    type?: string | null,
+    tax_exempt_amount?: string | null
+  }[] | null,
+  credits?: {
+    uid?: string | null,
+    credit_note_number?: string | null,
+    credit_note_uid?: string | null,
+    transaction_time?: string | null,
+    memo?: string | null,
+    original_amount?: string | null,
+    applied_amount?: string | null
+  }[] | null,
+  debits?: {
+    uid?: string | null,
+    debit_note_number?: string | null,
+    debit_note_uid?: string | null,
+    role?: string | null,
+    transaction_time?: string | null,
+    memo?: string | null,
+    original_amount?: string | null,
+    applied_amount?: string | null
+  }[] | null,
+  refunds?: {
+    transaction_id?: number | null,
+    payment_id?: number | null,
+    memo?: string | null,
+    original_amount?: string | null,
+    applied_amount?: string | null,
+    gateway_transaction_id?: string | null | null,
+    gateway_used?: string | null,
+    gateway_handle?: string | null | null,
+    ach_late_reject?: boolean | null | null
+  }[] | null,
+  payments?: {
+    transaction_time?: string | null,
+    memo?: string | null,
+    original_amount?: string | null,
+    applied_amount?: string | null,
+    payment_method?: {
+      details?: string | null,
+      kind?: string | null,
+      memo?: string | null,
+      type?: string | null,
+      card_brand?: string | null,
+      card_expiration?: string | null,
+      last_four?: string | null | null,
+      masked_card_number?: string | null
+    } | null,
+    transaction_id?: number | null,
+    prepayment?: boolean | null,
+    gateway_handle?: string | null | null,
+    gateway_used?: string | null,
+    gateway_transaction_id?: string | null | null,
+    received_on?: string | null | null,
+    uid?: string | null
+  }[] | null,
+  custom_fields?: {
+    owner_id?: number | null,
+    owner_type?: string | null,
+    name?: string | null,
+    value?: string | null,
+    metadatum_id?: number | null
+  }[] | null,
+  display_settings?: {
+    hide_zero_subtotal_lines?: boolean | null,
+    include_discounts_on_lines?: boolean | null
+  } | null,
+  avatax_details?: {
+    id?: number | null | null,
+    status?: string | null | null,
+    document_code?: string | null | null,
+    commit_date?: string | null | null,
+    modify_date?: string | null | null
+  } | null,
+  public_url?: string | null,
+  previous_balance_data?: {
+    captured_at?: string | null,
+    invoices?: {
+      uid?: string | null,
+      number?: string | null,
+      outstanding_amount?: string | null
+    }[] | null
+  } | null,
+  public_url_expires_on?: string | null,
+  branding_theme_id?: number | null | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`invoices.list`
+
+Lists invoices for a site. By default, invoices returned on the index will only include totals, not detailed breakdowns for `line_items`, `discounts`, `taxes`, `credits`, `payments`, `custom_fields`, or `refunds`. To include breakdowns, pass the specific field as a key in the query with a value set to `true`.
+
+**Risk:** `read`
+
+```ts
+await corsair.maxio.api.invoices.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_date` | `string` | No | — |
+| `end_date` | `string` | No | — |
+| `status` | `draft \| open \| paid \| pending \| voided \| canceled \| processing` | No | — |
+| `subscription_id` | `number` | No | — |
+| `subscription_group_uid` | `string` | No | — |
+| `consolidation_level` | `string` | No | — |
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+| `direction` | `asc \| desc` | No | — |
+| `line_items` | `boolean` | No | — |
+| `discounts` | `boolean` | No | — |
+| `taxes` | `boolean` | No | — |
+| `credits` | `boolean` | No | — |
+| `payments` | `boolean` | No | — |
+| `custom_fields` | `boolean` | No | — |
+| `refunds` | `boolean` | No | — |
+| `date_field` | `created_at \| due_date \| issue_date \| updated_at \| paid_date` | No | — |
+| `start_datetime` | `string` | No | — |
+| `end_datetime` | `string` | No | — |
+| `customer_ids` | `number[]` | No | — |
+| `number` | `string[]` | No | — |
+| `product_ids` | `number[]` | No | — |
+| `sort` | `status \| total_amount \| due_amount \| created_at \| updated_at \| issue_date \| due_date \| number` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  invoices?: {
+    id?: number | null,
+    uid?: string | null,
+    site_id?: number | null,
+    customer_id?: number | null,
+    subscription_id?: number | null,
+    number?: string | null,
+    sequence_number?: number | null,
+    transaction_time?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    issue_date?: string | null,
+    due_date?: string | null,
+    paid_date?: string | null | null,
+    status?: string | null,
+    role?: string | null,
+    parent_invoice_id?: number | null | null,
+    collection_method?: string | null,
+    payment_instructions?: string | null,
+    currency?: string | null,
+    consolidation_level?: string | null,
+    parent_invoice_uid?: string | null | null,
+    subscription_group_id?: number | null | null,
+    parent_invoice_number?: number | null | null,
+    group_primary_subscription_id?: number | null | null,
+    product_name?: string | null,
+    product_family_name?: string | null,
+    seller?: {
+      name?: string | null,
+      address?: {
+        street?: string | null | null,
+        line2?: string | null | null,
+        city?: string | null | null,
+        state?: string | null | null,
+        zip?: string | null | null,
+        country?: string | null | null
+      } | null,
+      phone?: string | null,
+      logo_url?: string | null | null
+    } | null,
+    customer?: {
+      chargify_id?: number | null | null,
+      first_name?: string | null,
+      last_name?: string | null,
+      organization?: string | null | null,
+      email?: string | null,
+      vat_number?: string | null | null,
+      reference?: string | null | null
+    } | null,
+    payer?: {
+      chargify_id?: number | null,
+      first_name?: string | null,
+      last_name?: string | null,
+      organization?: string | null | null,
+      email?: string | null,
+      vat_number?: string | null | null
+    } | null,
+    recipient_emails?: string[] | null,
+    net_terms?: number | null,
+    memo?: string | null,
+    billing_address?: {
+      street?: string | null | null,
+      line2?: string | null | null,
+      city?: string | null | null,
+      state?: string | null | null,
+      zip?: string | null | null,
+      country?: string | null | null
+    } | null,
+    shipping_address?: {
+      street?: string | null | null,
+      line2?: string | null | null,
+      city?: string | null | null,
+      state?: string | null | null,
+      zip?: string | null | null,
+      country?: string | null | null
+    } | null,
+    subtotal_amount?: string | null,
+    discount_amount?: string | null,
+    tax_amount?: string | null,
+    total_amount?: string | null,
+    credit_amount?: string | null,
+    debit_amount?: string | null,
+    refund_amount?: string | null,
+    paid_amount?: string | null,
+    due_amount?: string | null,
+    line_items?: {
+      uid?: string | null,
+      title?: string | null,
+      description?: string | null,
+      quantity?: string | null,
+      unit_price?: string | null,
+      subtotal_amount?: string | null,
+      discount_amount?: string | null,
+      tax_amount?: string | null,
+      tax_included?: boolean | null,
+      total_amount?: string | null,
+      tiered_unit_price?: boolean | null,
+      period_range_start?: string | null,
+      period_range_end?: string | null,
+      transaction_id?: number | null,
+      product_id?: number | null | null,
+      product_version?: number | null | null,
+      component_id?: number | null | null,
+      price_point_id?: number | null | null,
+      billing_schedule_item_id?: number | null | null,
+      hide?: boolean | null,
+      component_cost_data?: {
+        rates?: {
+          component_code_id?: number | null | null,
+          price_point_id?: number | null,
+          product_id?: number | null,
+          quantity?: string | null,
+          amount?: string | null,
+          pricing_scheme?: string | null,
+          tiers?: {
+            starting_quantity?: number | null,
+            ending_quantity?: number | null | null,
+            quantity?: string | null,
+            unit_price?: string | null,
+            amount?: string | null
+          }[] | null
+        }[] | null
+      } | null | null,
+      product_price_point_id?: number | null | null,
+      list_unit_price?: string | null | null,
+      list_total_amount?: string | null | null,
+      list_discount_amount?: string | null | null,
+      list_discount_rate?: string | null | null,
+      list_price_point_id?: number | null | null,
+      custom_item?: boolean | null,
+      kind?: string | null,
+      prepaid_allocation_expires_at?: string | null | null
+    }[] | null,
+    discounts?: {
+      uid?: string | null,
+      title?: string | null,
+      description?: string | null | null,
+      code?: string | null,
+      source_type?: string | null,
+      source_id?: number | null,
+      discount_type?: string | null,
+      percentage?: string | null,
+      eligible_amount?: string | null,
+      discount_amount?: string | null,
+      transaction_id?: number | null,
+      line_item_breakouts?: {
+        uid?: string | null,
+        eligible_amount?: string | null,
+        discount_amount?: string | null
+      }[] | null
+    }[] | null,
+    taxes?: {
+      uid?: string | null,
+      title?: string | null,
+      description?: string | null | null,
+      source_type?: string | null,
+      source_id?: number | null,
+      percentage?: string | null,
+      taxable_amount?: string | null,
+      tax_amount?: string | null,
+      transaction_id?: number | null,
+      line_item_breakouts?: {
+        uid?: string | null,
+        taxable_amount?: string | null,
+        tax_amount?: string | null,
+        tax_exempt_amount?: string | null
+      }[] | null,
+      tax_component_breakouts?: {
+        tax_rule_id?: number | null,
+        percentage?: string | null,
+        country_code?: string | null,
+        subdivision_code?: string | null,
+        tax_amount?: string | null,
+        taxable_amount?: string | null,
+        tax_exempt_amount?: string | null,
+        non_taxable_amount?: string | null,
+        tax_name?: string | null,
+        tax_type?: string | null,
+        rate_type?: string | null,
+        tax_authority_type?: number | null,
+        state_assigned_no?: string | null,
+        tax_sub_type?: string | null
+      }[] | null,
+      eu_vat?: boolean | null,
+      type?: string | null,
+      tax_exempt_amount?: string | null
+    }[] | null,
+    credits?: {
+      uid?: string | null,
+      credit_note_number?: string | null,
+      credit_note_uid?: string | null,
+      transaction_time?: string | null,
+      memo?: string | null,
+      original_amount?: string | null,
+      applied_amount?: string | null
+    }[] | null,
+    debits?: {
+      uid?: string | null,
+      debit_note_number?: string | null,
+      debit_note_uid?: string | null,
+      role?: string | null,
+      transaction_time?: string | null,
+      memo?: string | null,
+      original_amount?: string | null,
+      applied_amount?: string | null
+    }[] | null,
+    refunds?: {
+      transaction_id?: number | null,
+      payment_id?: number | null,
+      memo?: string | null,
+      original_amount?: string | null,
+      applied_amount?: string | null,
+      gateway_transaction_id?: string | null | null,
+      gateway_used?: string | null,
+      gateway_handle?: string | null | null,
+      ach_late_reject?: boolean | null | null
+    }[] | null,
+    payments?: {
+      transaction_time?: string | null,
+      memo?: string | null,
+      original_amount?: string | null,
+      applied_amount?: string | null,
+      payment_method?: {
+        details?: string | null,
+        kind?: string | null,
+        memo?: string | null,
+        type?: string | null,
+        card_brand?: string | null,
+        card_expiration?: string | null,
+        last_four?: string | null | null,
+        masked_card_number?: string | null
+      } | null,
+      transaction_id?: number | null,
+      prepayment?: boolean | null,
+      gateway_handle?: string | null | null,
+      gateway_used?: string | null,
+      gateway_transaction_id?: string | null | null,
+      received_on?: string | null | null,
+      uid?: string | null
+    }[] | null,
+    custom_fields?: {
+      owner_id?: number | null,
+      owner_type?: string | null,
+      name?: string | null,
+      value?: string | null,
+      metadatum_id?: number | null
+    }[] | null,
+    display_settings?: {
+      hide_zero_subtotal_lines?: boolean | null,
+      include_discounts_on_lines?: boolean | null
+    } | null,
+    avatax_details?: {
+      id?: number | null | null,
+      status?: string | null | null,
+      document_code?: string | null | null,
+      commit_date?: string | null | null,
+      modify_date?: string | null | null
+    } | null,
+    public_url?: string | null,
+    previous_balance_data?: {
+      captured_at?: string | null,
+      invoices?: {
+        uid?: string | null,
+        number?: string | null,
+        outstanding_amount?: string | null
+      }[] | null
+    } | null,
+    public_url_expires_on?: string | null,
+    branding_theme_id?: number | null | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listCreditNotes
+
+`invoices.listCreditNotes`
+
+Lists credit notes for a site. Credit Notes are like inverse invoices. They reduce the amount a customer owes. By default, the credit notes returned by this endpoint will exclude the arrays of `line_items`, `discounts`, `taxes`, `applications`, or `refunds`. To include these arrays, pass the specific field as a key in the query with a value set to `true`.
+
+**Risk:** `read`
+
+```ts
+await corsair.maxio.api.invoices.listCreditNotes({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscription_id` | `number` | No | — |
+| `date_field` | `issue_date \| applied_date \| created_at \| updated_at` | No | — |
+| `start_date` | `string` | No | — |
+| `end_date` | `string` | No | — |
+| `start_datetime` | `string` | No | — |
+| `end_datetime` | `string` | No | — |
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+| `direction` | `asc \| desc` | No | — |
+| `line_items` | `boolean` | No | — |
+| `discounts` | `boolean` | No | — |
+| `taxes` | `boolean` | No | — |
+| `refunds` | `boolean` | No | — |
+| `applications` | `boolean` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  credit_notes?: {
+    uid?: string | null,
+    site_id?: number | null,
+    customer_id?: number | null,
+    subscription_id?: number | null,
+    number?: string | null | null,
+    sequence_number?: number | null | null,
+    issue_date?: string | null,
+    applied_date?: string | null,
+    status?: string | null,
+    currency?: string | null,
+    memo?: string | null,
+    seller?: {
+      name?: string | null,
+      address?: {
+        street?: string | null | null,
+        line2?: string | null | null,
+        city?: string | null | null,
+        state?: string | null | null,
+        zip?: string | null | null,
+        country?: string | null | null
+      } | null,
+      phone?: string | null,
+      logo_url?: string | null | null
+    } | null,
+    customer?: {
+      chargify_id?: number | null | null,
+      first_name?: string | null,
+      last_name?: string | null,
+      organization?: string | null | null,
+      email?: string | null,
+      vat_number?: string | null | null,
+      reference?: string | null | null
+    } | null,
+    billing_address?: {
+      street?: string | null | null,
+      line2?: string | null | null,
+      city?: string | null | null,
+      state?: string | null | null,
+      zip?: string | null | null,
+      country?: string | null | null
+    } | null,
+    shipping_address?: {
+      street?: string | null | null,
+      line2?: string | null | null,
+      city?: string | null | null,
+      state?: string | null | null,
+      zip?: string | null | null,
+      country?: string | null | null
+    } | null,
+    subtotal_amount?: string | null,
+    discount_amount?: string | null,
+    tax_amount?: string | null,
+    total_amount?: string | null,
+    applied_amount?: string | null,
+    remaining_amount?: string | null,
+    line_items?: {
+      uid?: string | null,
+      title?: string | null,
+      description?: string | null,
+      quantity?: string | null,
+      unit_price?: string | null,
+      subtotal_amount?: string | null,
+      discount_amount?: string | null,
+      tax_amount?: string | null,
+      tax_included?: boolean | null,
+      total_amount?: string | null,
+      tiered_unit_price?: boolean | null,
+      period_range_start?: string | null,
+      period_range_end?: string | null,
+      product_id?: number | null,
+      product_version?: number | null,
+      component_id?: number | null | null,
+      price_point_id?: number | null | null,
+      list_unit_price?: string | null | null,
+      list_total_amount?: string | null | null,
+      list_price_point_id?: number | null | null,
+      billing_schedule_item_id?: number | null | null,
+      custom_item?: boolean | null,
+      prepaid_allocation_expires_at?: string | null | null
+    }[] | null,
+    discounts?: {
+      uid?: string | null,
+      title?: string | null,
+      description?: string | null | null,
+      code?: string | null,
+      source_type?: string | null,
+      source_id?: number | null,
+      discount_type?: string | null,
+      percentage?: string | null,
+      eligible_amount?: string | null,
+      discount_amount?: string | null,
+      transaction_id?: number | null,
+      line_item_breakouts?: {
+        uid?: string | null,
+        eligible_amount?: string | null,
+        discount_amount?: string | null
+      }[] | null
+    }[] | null,
+    taxes?: {
+      uid?: string | null,
+      title?: string | null,
+      description?: string | null | null,
+      source_type?: string | null,
+      source_id?: number | null,
+      percentage?: string | null,
+      taxable_amount?: string | null,
+      tax_amount?: string | null,
+      transaction_id?: number | null,
+      line_item_breakouts?: {
+        uid?: string | null,
+        taxable_amount?: string | null,
+        tax_amount?: string | null,
+        tax_exempt_amount?: string | null
+      }[] | null,
+      tax_component_breakouts?: {
+        tax_rule_id?: number | null,
+        percentage?: string | null,
+        country_code?: string | null,
+        subdivision_code?: string | null,
+        tax_amount?: string | null,
+        taxable_amount?: string | null,
+        tax_exempt_amount?: string | null,
+        non_taxable_amount?: string | null,
+        tax_name?: string | null,
+        tax_type?: string | null,
+        rate_type?: string | null,
+        tax_authority_type?: number | null,
+        state_assigned_no?: string | null,
+        tax_sub_type?: string | null
+      }[] | null,
+      eu_vat?: boolean | null,
+      type?: string | null,
+      tax_exempt_amount?: string | null
+    }[] | null,
+    applications?: {
+      uid?: string | null,
+      transaction_time?: string | null,
+      invoice_uid?: string | null,
+      memo?: string | null,
+      applied_amount?: string | null
+    }[] | null,
+    refunds?: {
+      transaction_id?: number | null,
+      payment_id?: number | null,
+      memo?: string | null,
+      original_amount?: string | null,
+      applied_amount?: string | null,
+      gateway_transaction_id?: string | null | null,
+      gateway_used?: string | null,
+      gateway_handle?: string | null | null,
+      ach_late_reject?: boolean | null | null
+    }[] | null,
+    origin_invoices?: {
+      uid?: string | null,
+      number?: string | null
+    }[] | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listEvents
+
+`invoices.listEvents`
+
+Lists invoice events for a site. Each event contains event "data" (such as an applied payment) as well as a snapshot of the `invoice` at the time of event completion. Exposed event types are: + issue_invoice + apply_credit_note + apply_payment + refund_invoice + void_invoice + void_remainder + backport_invoice + change_invoice_status + change_invoice_collection_method + remove_payment + failed_payment + apply_debit_note + create_debit_note + change_chargeback_status Invoice events are returned in ascending order. If both a `since_date` and `since_id` are provided in request parameters, the `since_date` will be used. Note - invoice events that occurred prior to 09/05/2018 __will not__ contain an `invoice` snapshot.
+
+**Risk:** `read`
+
+```ts
+await corsair.maxio.api.invoices.listEvents({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `since_date` | `string` | No | — |
+| `since_id` | `number` | No | — |
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+| `invoice_uid` | `string` | No | — |
+| `with_change_invoice_status` | `string` | No | — |
+| `event_types` | `(issue_invoice \| apply_credit_note \| create_credit_note \| apply_payment \| apply_debit_note \| create_debit_note \| refund_invoice \| void_invoice \| void_remainder \| backport_invoice \| change_invoice_status \| change_invoice_collection_method \| remove_payment \| failed_payment \| change_chargeback_status)[]` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  events?: (
+    {
+      id?: number | null,
+      timestamp?: string | null,
+      invoice?: {
+        id?: number | null,
+        uid?: string | null,
+        site_id?: number | null,
+        customer_id?: number | null,
+        subscription_id?: number | null,
+        number?: string | null,
+        sequence_number?: number | null,
+        transaction_time?: string | null,
+        created_at?: string | null,
+        updated_at?: string | null,
+        issue_date?: string | null,
+        due_date?: string | null,
+        paid_date?: string | null | null,
+        status?: string | null,
+        role?: string | null,
+        parent_invoice_id?: number | null | null,
+        collection_method?: string | null,
+        payment_instructions?: string | null,
+        currency?: string | null,
+        consolidation_level?: string | null,
+        parent_invoice_uid?: string | null | null,
+        subscription_group_id?: number | null | null,
+        parent_invoice_number?: number | null | null,
+        group_primary_subscription_id?: number | null | null,
+        product_name?: string | null,
+        product_family_name?: string | null,
+        seller?: {
+          name?: string | null,
+          address?: {
+            street?: string | null | null,
+            line2?: string | null | null,
+            city?: string | null | null,
+            state?: string | null | null,
+            zip?: string | null | null,
+            country?: string | null | null
+          } | null,
+          phone?: string | null,
+          logo_url?: string | null | null
+        } | null,
+        customer?: {
+          chargify_id?: number | null | null,
+          first_name?: string | null,
+          last_name?: string | null,
+          organization?: string | null | null,
+          email?: string | null,
+          vat_number?: string | null | null,
+          reference?: string | null | null
+        } | null,
+        payer?: {
+          chargify_id?: number | null,
+          first_name?: string | null,
+          last_name?: string | null,
+          organization?: string | null | null,
+          email?: string | null,
+          vat_number?: string | null | null
+        } | null,
+        recipient_emails?: string[] | null,
+        net_terms?: number | null,
+        memo?: string | null,
+        billing_address?: {
+          street?: string | null | null,
+          line2?: string | null | null,
+          city?: string | null | null,
+          state?: string | null | null,
+          zip?: string | null | null,
+          country?: string | null | null
+        } | null,
+        shipping_address?: {
+          street?: string | null | null,
+          line2?: string | null | null,
+          city?: string | null | null,
+          state?: string | null | null,
+          zip?: string | null | null,
+          country?: string | null | null
+        } | null,
+        subtotal_amount?: string | null,
+        discount_amount?: string | null,
+        tax_amount?: string | null,
+        total_amount?: string | null,
+        credit_amount?: string | null,
+        debit_amount?: string | null,
+        refund_amount?: string | null,
+        paid_amount?: string | null,
+        due_amount?: string | null,
+        line_items?: {
+          uid?: string | null,
+          title?: string | null,
+          description?: string | null,
+          quantity?: string | null,
+          unit_price?: string | null,
+          subtotal_amount?: string | null,
+          discount_amount?: string | null,
+          tax_amount?: string | null,
+          tax_included?: boolean | null,
+          total_amount?: string | null,
+          tiered_unit_price?: boolean | null,
+          period_range_start?: string | null,
+          period_range_end?: string | null,
+          transaction_id?: number | null,
+          product_id?: number | null | null,
+          product_version?: number | null | null,
+          component_id?: number | null | null,
+          price_point_id?: number | null | null,
+          billing_schedule_item_id?: number | null | null,
+          hide?: boolean | null,
+          component_cost_data?: {
+            rates?: {
+              component_code_id?: number | null | null,
+              price_point_id?: number | null,
+              product_id?: number | null,
+              quantity?: string | null,
+              amount?: string | null,
+              pricing_scheme?: string | null,
+              tiers?: {
+                starting_quantity?: number | null,
+                ending_quantity?: number | null | null,
+                quantity?: string | null,
+                unit_price?: string | null,
+                amount?: string | null
+              }[] | null
+            }[] | null
+          } | null | null,
+          product_price_point_id?: number | null | null,
+          list_unit_price?: string | null | null,
+          list_total_amount?: string | null | null,
+          list_discount_amount?: string | null | null,
+          list_discount_rate?: string | null | null,
+          list_price_point_id?: number | null | null,
+          custom_item?: boolean | null,
+          kind?: string | null,
+          prepaid_allocation_expires_at?: string | null | null
+        }[] | null,
+        discounts?: {
+          uid?: string | null,
+          title?: string | null,
+          description?: string | null | null,
+          code?: string | null,
+          source_type?: string | null,
+          source_id?: number | null,
+          discount_type?: string | null,
+          percentage?: string | null,
+          eligible_amount?: string | null,
+          discount_amount?: string | null,
+          transaction_id?: number | null,
+          line_item_breakouts?: {
+            uid?: string | null,
+            eligible_amount?: string | null,
+            discount_amount?: string | null
+          }[] | null
+        }[] | null,
+        taxes?: {
+          uid?: string | null,
+          title?: string | null,
+          description?: string | null | null,
+          source_type?: string | null,
+          source_id?: number | null,
+          percentage?: string | null,
+          taxable_amount?: string | null,
+          tax_amount?: string | null,
+          transaction_id?: number | null,
+          line_item_breakouts?: {
+            uid?: string | null,
+            taxable_amount?: string | null,
+            tax_amount?: string | null,
+            tax_exempt_amount?: string | null
+          }[] | null,
+          tax_component_breakouts?: {
+            tax_rule_id?: number | null,
+            percentage?: string | null,
+            country_code?: string | null,
+            subdivision_code?: string | null,
+            tax_amount?: string | null,
+            taxable_amount?: string | null,
+            tax_exempt_amount?: string | null,
+            non_taxable_amount?: string | null,
+            tax_name?: string | null,
+            tax_type?: string | null,
+            rate_type?: string | null,
+            tax_authority_type?: number | null,
+            state_assigned_no?: string | null,
+            tax_sub_type?: string | null
+          }[] | null,
+          eu_vat?: boolean | null,
+          type?: string | null,
+          tax_exempt_amount?: string | null
+        }[] | null,
+        credits?: {
+          uid?: string | null,
+          credit_note_number?: string | null,
+          credit_note_uid?: string | null,
+          transaction_time?: string | null,
+          memo?: string | null,
+          original_amount?: string | null,
+          applied_amount?: string | null
+        }[] | null,
+        debits?: {
+          uid?: string | null,
+          debit_note_number?: string | null,
+          debit_note_uid?: string | null,
+          role?: string | null,
+          transaction_time?: string | null,
+          memo?: string | null,
+          original_amount?: string | null,
+          applied_amount?: string | null
+        }[] | null,
+        refunds?: {
+          transaction_id?: number | null,
+          payment_id?: number | null,
+          memo?: string | null,
+          original_amount?: string | null,
+          applied_amount?: string | null,
+          gateway_transaction_id?: string | null | null,
+          gateway_used?: string | null,
+          gateway_handle?: string | null | null,
+          ach_late_reject?: boolean | null | null
+        }[] | null,
+        payments?: {
+          transaction_time?: string | null,
+          memo?: string | null,
+          original_amount?: string | null,
+          applied_amount?: string | null,
+          payment_method?: {
+            details?: string | null,
+            kind?: string | null,
+            memo?: string | null,
+            type?: string | null,
+            card_brand?: string | null,
+            card_expiration?: string | null,
+            last_four?: string | null | null,
+            masked_card_number?: string | null
+          } | null,
+          transaction_id?: number | null,
+          prepayment?: boolean | null,
+          gateway_handle?: string | null | null,
+          gateway_used?: string | null,
+          gateway_transaction_id?: string | null | null,
+          received_on?: string | null | null,
+          uid?: string | null
+        }[] | null,
+        custom_fields?: {
+          owner_id?: number | null,
+          owner_type?: string | null,
+          name?: string | null,
+          value?: string | null,
+          metadatum_id?: number | null
+        }[] | null,
+        display_settings?: {
+          hide_zero_subtotal_lines?: boolean | null,
+          include_discounts_on_lines?: boolean | null
+        } | null,
+        avatax_details?: {
+          id?: number | null | null,
+          status?: string | null | null,
+          document_code?: string | null | null,
+          commit_date?: string | null | null,
+          modify_date?: string | null | null
+        } | null,
+        public_url?: string | null,
+        previous_balance_data?: {
+          captured_at?: string | null,
+          invoices?: {
+            uid?: string | null,
+            number?: string | null,
+            outstanding_amount?: string | null
+          }[] | null
+        } | null,
+        public_url_expires_on?: string | null,
+        branding_theme_id?: number | null | null
+      } | null,
+      event_type?: string | null,
+      event_data?: {
+        uid?: string | null,
+        credit_note_number?: string | null,
+        credit_note_uid?: string | null,
+        original_amount?: string | null,
+        applied_amount?: string | null,
+        transaction_time?: string | null,
+        memo?: string | null | null,
+        role?: string | null,
+        consolidated_invoice?: boolean | null,
+        applied_credit_notes?: {
+          uid?: string | null,
+          number?: string | null
+        }[] | null
+      } | null
+    } | {
+      id?: number | null,
+      timestamp?: string | null,
+      invoice?: {
+        id?: number | null,
+        uid?: string | null,
+        site_id?: number | null,
+        customer_id?: number | null,
+        subscription_id?: number | null,
+        number?: string | null,
+        sequence_number?: number | null,
+        transaction_time?: string | null,
+        created_at?: string | null,
+        updated_at?: string | null,
+        issue_date?: string | null,
+        due_date?: string | null,
+        paid_date?: string | null | null,
+        status?: string | null,
+        role?: string | null,
+        parent_invoice_id?: number | null | null,
+        collection_method?: string | null,
+        payment_instructions?: string | null,
+        currency?: string | null,
+        consolidation_level?: string | null,
+        parent_invoice_uid?: string | null | null,
+        subscription_group_id?: number | null | null,
+        parent_invoice_number?: number | null | null,
+        group_primary_subscription_id?: number | null | null,
+        product_name?: string | null,
+        product_family_name?: string | null,
+        seller?: {
+          name?: string | null,
+          address?: {
+            street?: string | null | null,
+            line2?: string | null | null,
+            city?: string | null | null,
+            state?: string | null | null,
+            zip?: string | null | null,
+            country?: string | null | null
+          } | null,
+          phone?: string | null,
+          logo_url?: string | null | null
+        } | null,
+        customer?: {
+          chargify_id?: number | null | null,
+          first_name?: string | null,
+          last_name?: string | null,
+          organization?: string | null | null,
+          email?: string | null,
+          vat_number?: string | null | null,
+          reference?: string | null | null
+        } | null,
+        payer?: {
+          chargify_id?: number | null,
+          first_name?: string | null,
+          last_name?: string | null,
+          organization?: string | null | null,
+          email?: string | null,
+          vat_number?: string | null | null
+        } | null,
+        recipient_emails?: string[] | null,
+        net_terms?: number | null,
+        memo?: string | null,
+        billing_address?: {
+          street?: string | null | null,
+          line2?: string | null | null,
+          city?: string | null | null,
+          state?: string | null | null,
+          zip?: string | null | null,
+          country?: string | null | null
+        } | null,
+        shipping_address?: {
+          street?: string | null | null,
+          line2?: string | null | null,
+          city?: string | null | null,
+          state?: string | null | null,
+          zip?: string | null | null,
+          country?: string | null | null
+        } | null,
+        subtotal_amount?: string | null,
+        discount_amount?: string | null,
+        tax_amount?: string | null,
+        total_amount?: string | null,
+        credit_amount?: string | null,
+        debit_amount?: string | null,
+        refund_amount?: string | null,
+        paid_amount?: string | null,
+        due_amount?: string | null,
+        line_items?: {
+          uid?: string | null,
+          title?: string | null,
+          description?: string | null,
+          quantity?: string | null,
+          unit_price?: string | null,
+          subtotal_amount?: string | null,
+          discount_amount?: string | null,
+          tax_amount?: string | null,
+          tax_included?: boolean | null,
+          total_amount?: string | null,
+          tiered_unit_price?: boolean | null,
+          period_range_start?: string | null,
+          period_range_end?: string | null,
+          transaction_id?: number | null,
+          product_id?: number | null | null,
+          product_version?: number | null | null,
+          component_id?: number | null | null,
+          price_point_id?: number | null | null,
+          billing_schedule_item_id?: number | null | null,
+          hide?: boolean | null,
+          component_cost_data?: {
+            rates?: {
+              component_code_id?: number | null | null,
+              price_point_id?: number | null,
+              product_id?: number | null,
+              quantity?: string | null,
+              amount?: string | null,
+              pricing_scheme?: string | null,
+              tiers?: {
+                starting_quantity?: number | null,
+                ending_quantity?: number | null | null,
+                quantity?: string | null,
+                unit_price?: string | null,
+                amount?: string | null
+              }[] | null
+            }[] | null
+          } | null | null,
+          product_price_point_id?: number | null | null,
+          list_unit_price?: string | null | null,
+          list_total_amount?: string | null | null,
+          list_discount_amount?: string | null | null,
+          list_discount_rate?: string | null | null,
+          list_price_point_id?: number | null | null,
+          custom_item?: boolean | null,
+          kind?: string | null,
+          prepaid_allocation_expires_at?: string | null | null
+        }[] | null,
+        discounts?: {
+          uid?: string | null,
+          title?: string | null,
+          description?: string | null | null,
+          code?: string | null,
+          source_type?: string | null,
+          source_id?: number | null,
+          discount_type?: string | null,
+          percentage?: string | null,
+          eligible_amount?: string | null,
+          discount_amount?: string | null,
+          transaction_id?: number | null,
+          line_item_breakouts?: {
+            uid?: string | null,
+            eligible_amount?: string | null,
+            discount_amount?: string | null
+          }[] | null
+        }[] | null,
+        taxes?: {
+          uid?: string | null,
+          title?: string | null,
+          description?: string | null | null,
+          source_type?: string | null,
+          source_id?: number | null,
+          percentage?: string | null,
+          taxable_amount?: string | null,
+          tax_amount?: string | null,
+          transaction_id?: number | null,
+          line_item_breakouts?: {
+            uid?: string | null,
+            taxable_amount?: string | null,
+            tax_amount?: string | null,
+            tax_exempt_amount?: string | null
+          }[] | null,
+          tax_component_breakouts?: {
+            tax_rule_id?: number | null,
+            percentage?: string | null,
+            country_code?: string | null,
+            subdivision_code?: string | null,
+            tax_amount?: string | null,
+            taxable_amount?: string | null,
+            tax_exempt_amount?: string | null,
+            non_taxable_amount?: string | null,
+            tax_name?: string | null,
+            tax_type?: string | null,
+            rate_type?: string | null,
+            tax_authority_type?: number | null,
+            state_assigned_no?: string | null,
+            tax_sub_type?: string | null
+          }[] | null,
+          eu_vat?: boolean | null,
+          type?: string | null,
+          tax_exempt_amount?: string | null
+        }[] | null,
+        credits?: {
+          uid?: string | null,
+          credit_note_number?: string | null,
+          credit_note_uid?: string | null,
+          transaction_time?: string | null,
+          memo?: string | null,
+          original_amount?: string | null,
+          applied_amount?: string | null
+        }[] | null,
+        debits?: {
+          uid?: string | null,
+          debit_note_number?: string | null,
+          debit_note_uid?: string | null,
+          role?: string | null,
+          transaction_time?: string | null,
+          memo?: string | null,
+          original_amount?: string | null,
+          applied_amount?: string | null
+        }[] | null,
+        refunds?: {
+          transaction_id?: number | null,
+          payment_id?: number | null,
+          memo?: string | null,
+          original_amount?: string | null,
+          applied_amount?: string | null,
+          gateway_transaction_id?: string | null | null,
+          gateway_used?: string | null,
+          gateway_handle?: string | null | null,
+          ach_late_reject?: boolean | null | null
+        }[] | null,
+        payments?: {
+          transaction_time?: string | null,
+          memo?: string | null,
+          original_amount?: string | null,
+          applied_amount?: string | null,
+          payment_method?: {
+            details?: string | null,
+            kind?: string | null,
+            memo?: string | null,
+            type?: string | null,
+            card_brand?: string | null,
+            card_expiration?: string | null,
+            last_four?: string | null | null,
+            masked_card_number?: string | null
+          } | null,
+          transaction_id?: number | null,
+          prepayment?: boolean | null,
+          gateway_handle?: string | null | null,
+          gateway_used?: string | null,
+          gateway_transaction_id?: string | null | null,
+          received_on?: string | null | null,
+          uid?: string | null
+        }[] | null,
+        custom_fields?: {
+          owner_id?: number | null,
+          owner_type?: string | null,
+          name?: string | null,
+          value?: string | null,
+          metadatum_id?: number | null
+        }[] | null,
+        display_settings?: {
+          hide_zero_subtotal_lines?: boolean | null,
+          include_discounts_on_lines?: boolean | null
+        } | null,
+        avatax_details?: {
+          id?: number | null | null,
+          status?: string | null | null,
+          document_code?: string | null | null,
+          commit_date?: string | null | null,
+          modify_date?: string | null | null
+        } | null,
+        public_url?: string | null,
+        previous_balance_data?: {
+          captured_at?: string | null,
+          invoices?: {
+            uid?: string | null,
+            number?: string | null,
+            outstanding_amount?: string | null
+          }[] | null
+        } | null,
+        public_url_expires_on?: string | null,
+        branding_theme_id?: number | null | null
+      } | null,
+      event_type?: string | null,
+      event_data?: {
+        debit_note_number?: string | null,
+        debit_note_uid?: string | null,
+        original_amount?: string | null,
+        applied_amount?: string | null,
+        memo?: string | null | null,
+        transaction_time?: string | null | null
+      } | null
+    } | {
+      id?: number | null,
+      timestamp?: string | null,
+      invoice?: {
+        id?: number | null,
+        uid?: string | null,
+        site_id?: number | null,
+        customer_id?: number | null,
+        subscription_id?: number | null,
+        number?: string | null,
+        sequence_number?: number | null,
+        transaction_time?: string | null,
+        created_at?: string | null,
+        updated_at?: string | null,
+        issue_date?: string | null,
+        due_date?: string | null,
+        paid_date?: string | null | null,
+        status?: string | null,
+        role?: string | null,
+        parent_invoice_id?: number | null | null,
+        collection_method?: string | null,
+        payment_instructions?: string | null,
+        currency?: string | null,
+        consolidation_level?: string | null,
+        parent_invoice_uid?: string | null | null,
+        subscription_group_id?: number | null | null,
+        parent_invoice_number?: number | null | null,
+        group_primary_subscription_id?: number | null | null,
+        product_name?: string | null,
+        product_family_name?: string | null,
+        seller?: {
+          name?: string | null,
+          address?: {
+            street?: string | null | null,
+            line2?: string | null | null,
+            city?: string | null | null,
+            state?: string | null | null,
+            zip?: string | null | null,
+            country?: string | null | null
+          } | null,
+          phone?: string | null,
+          logo_url?: string | null | null
+        } | null,
+        customer?: {
+          chargify_id?: number | null | null,
+          first_name?: string | null,
+          last_name?: string | null,
+          organization?: string | null | null,
+          email?: string | null,
+          vat_number?: string | null | null,
+          reference?: string | null | null
+        } | null,
+        payer?: {
+          chargify_id?: number | null,
+          first_name?: string | null,
+          last_name?: string | null,
+          organization?: string | null | null,
+          email?: string | null,
+          vat_number?: string | null | null
+        } | null,
+        recipient_emails?: string[] | null,
+        net_terms?: number | null,
+        memo?: string | null,
+        billing_address?: {
+          street?: string | null | null,
+          line2?: string | null | null,
+          city?: string | null | null,
+          state?: string | null | null,
+          zip?: string | null | null,
+          country?: string | null | null
+        } | null,
+        shipping_address?: {
+          street?: string | null | null,
+          line2?: string | null | null,
+          city?: string | null | null,
+          state?: string | null | null,
+          zip?: string | null | null,
+          country?: string | null | null
+        } | null,
+        subtotal_amount?: string | null,
+        discount_amount?: string | null,
+        tax_amount?: string | null,
+        total_amount?: string | null,
+        credit_amount?: string | null,
+        debit_amount?: string | null,
+        refund_amount?: string | null,
+        paid_amount?: string | null,
+        due_amount?: string | null,
+        line_items?: {
+          uid?: string | null,
+          title?: string | null,
+          description?: string | null,
+          quantity?: string | null,
+          unit_price?: string | null,
+          subtotal_amount?: string | null,
+          discount_amount?: string | null,
+          tax_amount?: string | null,
+          tax_included?: boolean | null,
+          total_amount?: string | null,
+          tiered_unit_price?: boolean | null,
+          period_range_start?: string | null,
+          period_range_end?: string | null,
+          transaction_id?: number | null,
+          product_id?: number | null | null,
+          product_version?: number | null | null,
+          component_id?: number | null | null,
+          price_point_id?: number | null | null,
+          billing_schedule_item_id?: number | null | null,
+          hide?: boolean | null,
+          component_cost_data?: {
+            rates?: {
+              component_code_id?: number | null | null,
+              price_point_id?: number | null,
+              product_id?: number | null,
+              quantity?: string | null,
+              amount?: string | null,
+              pricing_scheme?: string | null,
+              tiers?: {
+                starting_quantity?: number | null,
+                ending_quantity?: number | null | null,
+                quantity?: string | null,
+                unit_price?: string | null,
+                amount?: string | null
+              }[] | null
+            }[] | null
+          } | null | null,
+          product_price_point_id?: number | null | null,
+          list_unit_price?: string | null | null,
+          list_total_amount?: string | null | null,
+          list_discount_amount?: string | null | null,
+          list_discount_rate?: string | null | null,
+          list_price_point_id?: number | null | null,
+          custom_item?: boolean | null,
+          kind?: string | null,
+          prepaid_allocation_expires_at?: string | null | null
+        }[] | null,
+        discounts?: {
+          uid?: string | null,
+          title?: string | null,
+          description?: string | null | null,
+          code?: string | null,
+          source_type?: string | null,
+          source_id?: number | null,
+          discount_type?: string | null,
+          percentage?: string | null,
+          eligible_amount?: string | null,
+          discount_amount?: string | null,
+          transaction_id?: number | null,
+          line_item_breakouts?: {
+            uid?: string | null,
+            eligible_amount?: string | null,
+            discount_amount?: string | null
+          }[] | null
+        }[] | null,
+        taxes?: {
+          uid?: string | null,
+          title?: string | null,
+          description?: string | null | null,
+          source_type?: string | null,
+          source_id?: number | null,
+          percentage?: string | null,
+          taxable_amount?: string | null,
+          tax_amount?: string | null,
+          transaction_id?: number | null,
+          line_item_breakouts?: {
+            uid?: string | null,
+            taxable_amount?: string | null,
+            tax_amount?: string | null,
+            tax_exempt_amount?: string | null
+          }[] | null,
+          tax_component_breakouts?: {
+            tax_rule_id?: number | null,
+            percentage?: string | null,
+            country_code?: string | null,
+            subdivision_code?: string | null,
+            tax_amount?: string | null,
+            taxable_amount?: string | null,
+            tax_exempt_amount?: string | null,
+            non_taxable_amount?: string | null,
+            tax_name?: string | null,
+            tax_type?: string | null,
+            rate_type?: string | null,
+            tax_authority_type?: number | null,
+            state_assigned_no?: string | null,
+            tax_sub_type?: string | null
+          }[] | null,
+          eu_vat?: boolean | null,
+          type?: string | null,
+          tax_exempt_amount?: string | null
+        }[] | null,
+        credits?: {
+          uid?: string | null,
+          credit_note_number?: string | null,
+          credit_note_uid?: string | null,
+          transaction_time?: string | null,
+          memo?: string | null,
+          original_amount?: string | null,
+          applied_amount?: string | null
+        }[] | null,
+        debits?: {
+          uid?: string | null,
+          debit_note_number?: string | null,
+          debit_note_uid?: string | null,
+          role?: string | null,
+          transaction_time?: string | null,
+          memo?: string | null,
+          original_amount?: string | null,
+          applied_amount?: string | null
+        }[] | null,
+        refunds?: {
+          transaction_id?: number | null,
+          payment_id?: number | null,
+          memo?: string | null,
+          original_amount?: string | null,
+          applied_amount?: string | null,
+          gateway_transaction_id?: string | null | null,
+          gateway_used?: string | null,
+          gateway_handle?: string | null | null,
+          ach_late_reject?: boolean | null | null
+        }[] | null,
+        payments?: {
+          transaction_time?: string | null,
+          memo?: string | null,
+          original_amount?: string | null,
+          applied_amount?: string | null,
+          payment_method?: {
+            details?: string | null,
+            kind?: string | null,
+            memo?: string | null,
+            type?: string | null,
+… 4,501 more lines. The plugin package's TypeScript types have the full type.
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## recordBulkPayment
+
+`invoices.recordBulkPayment`
+
+Records an external payment against multiple invoices. To apply a payment to multiple invoices, at minimum, specify the `amount` and `applications` (i.e., `invoice_uid` and `amount`) details. Note that the invoice payment amounts must be greater than 0. Total amount must be greater or equal to invoices payment amount sum.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.maxio.api.invoices.recordBulkPayment({
+	payment: {
+		amount: 'example',
+		applications: [{ invoice_uid: 'example', amount: 'example' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uniqueness_token` | `string` | No | Reuse the same value to prevent duplicate submissions of this change. |
+| `payment` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="payment full type">
+
+```text
+{
+  memo?: string,
+  details?: string,
+  method?: credit_card | check | cash | money_order | ach | other,
+  amount: string | number,
+  received_on?: string,
+  applications: {
+    invoice_uid: string,
+    amount: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  payment?: {
+    transaction_id?: number | null,
+    total_amount?: string | null,
+    currency_code?: string | null,
+    applications?: {
+      invoice_uid?: string | null,
+      application_uid?: string | null,
+      applied_amount?: string | null
+    }[] | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## recordPayment
+
+`invoices.recordPayment`
+
+Applies a payment of a given type against a specific invoice. If you would like to apply a payment across multiple invoices, you can use the [Record Payment for Multiple Invoices]($e/Invoices/recordPaymentForMultipleInvoices) endpoint.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.maxio.api.invoices.recordPayment({
+	uid: 'example',
+	payment: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uid` | `string` | Yes | — |
+| `uniqueness_token` | `string` | No | Reuse the same value to prevent duplicate submissions of this change. |
+| `payment` | `object` | Yes | — |
+| `type` | `external \| prepayment \| service_credit \| payment` | No | — |
+
+<AccordionGroup>
+<Accordion title="payment full type">
+
+```text
+{
+  amount?: string | number,
+  memo?: string,
+  method?: credit_card | check | cash | money_order | ach | other,
+  details?: string,
+  payment_profile_id?: number,
+  received_on?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  uid?: string | null,
+  site_id?: number | null,
+  customer_id?: number | null,
+  subscription_id?: number | null,
+  number?: string | null,
+  sequence_number?: number | null,
+  transaction_time?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  issue_date?: string | null,
+  due_date?: string | null,
+  paid_date?: string | null | null,
+  status?: string | null,
+  role?: string | null,
+  parent_invoice_id?: number | null | null,
+  collection_method?: string | null,
+  payment_instructions?: string | null,
+  currency?: string | null,
+  consolidation_level?: string | null,
+  parent_invoice_uid?: string | null | null,
+  subscription_group_id?: number | null | null,
+  parent_invoice_number?: number | null | null,
+  group_primary_subscription_id?: number | null | null,
+  product_name?: string | null,
+  product_family_name?: string | null,
+  seller?: {
+    name?: string | null,
+    address?: {
+      street?: string | null | null,
+      line2?: string | null | null,
+      city?: string | null | null,
+      state?: string | null | null,
+      zip?: string | null | null,
+      country?: string | null | null
+    } | null,
+    phone?: string | null,
+    logo_url?: string | null | null
+  } | null,
+  customer?: {
+    chargify_id?: number | null | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    organization?: string | null | null,
+    email?: string | null,
+    vat_number?: string | null | null,
+    reference?: string | null | null
+  } | null,
+  payer?: {
+    chargify_id?: number | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    organization?: string | null | null,
+    email?: string | null,
+    vat_number?: string | null | null
+  } | null,
+  recipient_emails?: string[] | null,
+  net_terms?: number | null,
+  memo?: string | null,
+  billing_address?: {
+    street?: string | null | null,
+    line2?: string | null | null,
+    city?: string | null | null,
+    state?: string | null | null,
+    zip?: string | null | null,
+    country?: string | null | null
+  } | null,
+  shipping_address?: {
+    street?: string | null | null,
+    line2?: string | null | null,
+    city?: string | null | null,
+    state?: string | null | null,
+    zip?: string | null | null,
+    country?: string | null | null
+  } | null,
+  subtotal_amount?: string | null,
+  discount_amount?: string | null,
+  tax_amount?: string | null,
+  total_amount?: string | null,
+  credit_amount?: string | null,
+  debit_amount?: string | null,
+  refund_amount?: string | null,
+  paid_amount?: string | null,
+  due_amount?: string | null,
+  line_items?: {
+    uid?: string | null,
+    title?: string | null,
+    description?: string | null,
+    quantity?: string | null,
+    unit_price?: string | null,
+    subtotal_amount?: string | null,
+    discount_amount?: string | null,
+    tax_amount?: string | null,
+    tax_included?: boolean | null,
+    total_amount?: string | null,
+    tiered_unit_price?: boolean | null,
+    period_range_start?: string | null,
+    period_range_end?: string | null,
+    transaction_id?: number | null,
+    product_id?: number | null | null,
+    product_version?: number | null | null,
+    component_id?: number | null | null,
+    price_point_id?: number | null | null,
+    billing_schedule_item_id?: number | null | null,
+    hide?: boolean | null,
+    component_cost_data?: {
+      rates?: {
+        component_code_id?: number | null | null,
+        price_point_id?: number | null,
+        product_id?: number | null,
+        quantity?: string | null,
+        amount?: string | null,
+        pricing_scheme?: string | null,
+        tiers?: {
+          starting_quantity?: number | null,
+          ending_quantity?: number | null | null,
+          quantity?: string | null,
+          unit_price?: string | null,
+          amount?: string | null
+        }[] | null
+      }[] | null
+    } | null | null,
+    product_price_point_id?: number | null | null,
+    list_unit_price?: string | null | null,
+    list_total_amount?: string | null | null,
+    list_discount_amount?: string | null | null,
+    list_discount_rate?: string | null | null,
+    list_price_point_id?: number | null | null,
+    custom_item?: boolean | null,
+    kind?: string | null,
+    prepaid_allocation_expires_at?: string | null | null
+  }[] | null,
+  discounts?: {
+    uid?: string | null,
+    title?: string | null,
+    description?: string | null | null,
+    code?: string | null,
+    source_type?: string | null,
+    source_id?: number | null,
+    discount_type?: string | null,
+    percentage?: string | null,
+    eligible_amount?: string | null,
+    discount_amount?: string | null,
+    transaction_id?: number | null,
+    line_item_breakouts?: {
+      uid?: string | null,
+      eligible_amount?: string | null,
+      discount_amount?: string | null
+    }[] | null
+  }[] | null,
+  taxes?: {
+    uid?: string | null,
+    title?: string | null,
+    description?: string | null | null,
+    source_type?: string | null,
+    source_id?: number | null,
+    percentage?: string | null,
+    taxable_amount?: string | null,
+    tax_amount?: string | null,
+    transaction_id?: number | null,
+    line_item_breakouts?: {
+      uid?: string | null,
+      taxable_amount?: string | null,
+      tax_amount?: string | null,
+      tax_exempt_amount?: string | null
+    }[] | null,
+    tax_component_breakouts?: {
+      tax_rule_id?: number | null,
+      percentage?: string | null,
+      country_code?: string | null,
+      subdivision_code?: string | null,
+      tax_amount?: string | null,
+      taxable_amount?: string | null,
+      tax_exempt_amount?: string | null,
+      non_taxable_amount?: string | null,
+      tax_name?: string | null,
+      tax_type?: string | null,
+      rate_type?: string | null,
+      tax_authority_type?: number | null,
+      state_assigned_no?: string | null,
+      tax_sub_type?: string | null
+    }[] | null,
+    eu_vat?: boolean | null,
+    type?: string | null,
+    tax_exempt_amount?: string | null
+  }[] | null,
+  credits?: {
+    uid?: string | null,
+    credit_note_number?: string | null,
+    credit_note_uid?: string | null,
+    transaction_time?: string | null,
+    memo?: string | null,
+    original_amount?: string | null,
+    applied_amount?: string | null
+  }[] | null,
+  debits?: {
+    uid?: string | null,
+    debit_note_number?: string | null,
+    debit_note_uid?: string | null,
+    role?: string | null,
+    transaction_time?: string | null,
+    memo?: string | null,
+    original_amount?: string | null,
+    applied_amount?: string | null
+  }[] | null,
+  refunds?: {
+    transaction_id?: number | null,
+    payment_id?: number | null,
+    memo?: string | null,
+    original_amount?: string | null,
+    applied_amount?: string | null,
+    gateway_transaction_id?: string | null | null,
+    gateway_used?: string | null,
+    gateway_handle?: string | null | null,
+    ach_late_reject?: boolean | null | null
+  }[] | null,
+  payments?: {
+    transaction_time?: string | null,
+    memo?: string | null,
+    original_amount?: string | null,
+    applied_amount?: string | null,
+    payment_method?: {
+      details?: string | null,
+      kind?: string | null,
+      memo?: string | null,
+      type?: string | null,
+      card_brand?: string | null,
+      card_expiration?: string | null,
+      last_four?: string | null | null,
+      masked_card_number?: string | null
+    } | null,
+    transaction_id?: number | null,
+    prepayment?: boolean | null,
+    gateway_handle?: string | null | null,
+    gateway_used?: string | null,
+    gateway_transaction_id?: string | null | null,
+    received_on?: string | null | null,
+    uid?: string | null
+  }[] | null,
+  custom_fields?: {
+    owner_id?: number | null,
+    owner_type?: string | null,
+    name?: string | null,
+    value?: string | null,
+    metadatum_id?: number | null
+  }[] | null,
+  display_settings?: {
+    hide_zero_subtotal_lines?: boolean | null,
+    include_discounts_on_lines?: boolean | null
+  } | null,
+  avatax_details?: {
+    id?: number | null | null,
+    status?: string | null | null,
+    document_code?: string | null | null,
+    commit_date?: string | null | null,
+    modify_date?: string | null | null
+  } | null,
+  public_url?: string | null,
+  previous_balance_data?: {
+    captured_at?: string | null,
+    invoices?: {
+      uid?: string | null,
+      number?: string | null,
+      outstanding_amount?: string | null
+    }[] | null
+  } | null,
+  public_url_expires_on?: string | null,
+  branding_theme_id?: number | null | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## refund
+
+`invoices.refund`
+
+Refunds an invoice, segment, or consolidated invoice.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.maxio.api.invoices.refund({
+	uid: 'example',
+	refund: { amount: 'example', memo: 'example', payment_id: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uid` | `string` | Yes | — |
+| `uniqueness_token` | `string` | No | Reuse the same value to prevent duplicate submissions of this change. |
+| `refund` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="refund full type">
+
+```text
+{
+  amount: string,
+  memo: string,
+  payment_id: number,
+  external?: boolean,
+  apply_credit?: boolean,
+  void_invoice?: boolean
+} | {
+  memo: string,
+  payment_id: number,
+  segment_uids: string[] | string,
+  external?: boolean,
+  apply_credit?: boolean,
+  amount?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  uid?: string | null,
+  site_id?: number | null,
+  customer_id?: number | null,
+  subscription_id?: number | null,
+  number?: string | null,
+  sequence_number?: number | null,
+  transaction_time?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  issue_date?: string | null,
+  due_date?: string | null,
+  paid_date?: string | null | null,
+  status?: string | null,
+  role?: string | null,
+  parent_invoice_id?: number | null | null,
+  collection_method?: string | null,
+  payment_instructions?: string | null,
+  currency?: string | null,
+  consolidation_level?: string | null,
+  parent_invoice_uid?: string | null | null,
+  subscription_group_id?: number | null | null,
+  parent_invoice_number?: number | null | null,
+  group_primary_subscription_id?: number | null | null,
+  product_name?: string | null,
+  product_family_name?: string | null,
+  seller?: {
+    name?: string | null,
+    address?: {
+      street?: string | null | null,
+      line2?: string | null | null,
+      city?: string | null | null,
+      state?: string | null | null,
+      zip?: string | null | null,
+      country?: string | null | null
+    } | null,
+    phone?: string | null,
+    logo_url?: string | null | null
+  } | null,
+  customer?: {
+    chargify_id?: number | null | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    organization?: string | null | null,
+    email?: string | null,
+    vat_number?: string | null | null,
+    reference?: string | null | null
+  } | null,
+  payer?: {
+    chargify_id?: number | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    organization?: string | null | null,
+    email?: string | null,
+    vat_number?: string | null | null
+  } | null,
+  recipient_emails?: string[] | null,
+  net_terms?: number | null,
+  memo?: string | null,
+  billing_address?: {
+    street?: string | null | null,
+    line2?: string | null | null,
+    city?: string | null | null,
+    state?: string | null | null,
+    zip?: string | null | null,
+    country?: string | null | null
+  } | null,
+  shipping_address?: {
+    street?: string | null | null,
+    line2?: string | null | null,
+    city?: string | null | null,
+    state?: string | null | null,
+    zip?: string | null | null,
+    country?: string | null | null
+  } | null,
+  subtotal_amount?: string | null,
+  discount_amount?: string | null,
+  tax_amount?: string | null,
+  total_amount?: string | null,
+  credit_amount?: string | null,
+  debit_amount?: string | null,
+  refund_amount?: string | null,
+  paid_amount?: string | null,
+  due_amount?: string | null,
+  line_items?: {
+    uid?: string | null,
+    title?: string | null,
+    description?: string | null,
+    quantity?: string | null,
+    unit_price?: string | null,
+    subtotal_amount?: string | null,
+    discount_amount?: string | null,
+    tax_amount?: string | null,
+    tax_included?: boolean | null,
+    total_amount?: string | null,
+    tiered_unit_price?: boolean | null,
+    period_range_start?: string | null,
+    period_range_end?: string | null,
+    transaction_id?: number | null,
+    product_id?: number | null | null,
+    product_version?: number | null | null,
+    component_id?: number | null | null,
+    price_point_id?: number | null | null,
+    billing_schedule_item_id?: number | null | null,
+    hide?: boolean | null,
+    component_cost_data?: {
+      rates?: {
+        component_code_id?: number | null | null,
+        price_point_id?: number | null,
+        product_id?: number | null,
+        quantity?: string | null,
+        amount?: string | null,
+        pricing_scheme?: string | null,
+        tiers?: {
+          starting_quantity?: number | null,
+          ending_quantity?: number | null | null,
+          quantity?: string | null,
+          unit_price?: string | null,
+          amount?: string | null
+        }[] | null
+      }[] | null
+    } | null | null,
+    product_price_point_id?: number | null | null,
+    list_unit_price?: string | null | null,
+    list_total_amount?: string | null | null,
+    list_discount_amount?: string | null | null,
+    list_discount_rate?: string | null | null,
+    list_price_point_id?: number | null | null,
+    custom_item?: boolean | null,
+    kind?: string | null,
+    prepaid_allocation_expires_at?: string | null | null
+  }[] | null,
+  discounts?: {
+    uid?: string | null,
+    title?: string | null,
+    description?: string | null | null,
+    code?: string | null,
+    source_type?: string | null,
+    source_id?: number | null,
+    discount_type?: string | null,
+    percentage?: string | null,
+    eligible_amount?: string | null,
+    discount_amount?: string | null,
+    transaction_id?: number | null,
+    line_item_breakouts?: {
+      uid?: string | null,
+      eligible_amount?: string | null,
+      discount_amount?: string | null
+    }[] | null
+  }[] | null,
+  taxes?: {
+    uid?: string | null,
+    title?: string | null,
+    description?: string | null | null,
+    source_type?: string | null,
+    source_id?: number | null,
+    percentage?: string | null,
+    taxable_amount?: string | null,
+    tax_amount?: string | null,
+    transaction_id?: number | null,
+    line_item_breakouts?: {
+      uid?: string | null,
+      taxable_amount?: string | null,
+      tax_amount?: string | null,
+      tax_exempt_amount?: string | null
+    }[] | null,
+    tax_component_breakouts?: {
+      tax_rule_id?: number | null,
+      percentage?: string | null,
+      country_code?: string | null,
+      subdivision_code?: string | null,
+      tax_amount?: string | null,
+      taxable_amount?: string | null,
+      tax_exempt_amount?: string | null,
+      non_taxable_amount?: string | null,
+      tax_name?: string | null,
+      tax_type?: string | null,
+      rate_type?: string | null,
+      tax_authority_type?: number | null,
+      state_assigned_no?: string | null,
+      tax_sub_type?: string | null
+    }[] | null,
+    eu_vat?: boolean | null,
+    type?: string | null,
+    tax_exempt_amount?: string | null
+  }[] | null,
+  credits?: {
+    uid?: string | null,
+    credit_note_number?: string | null,
+    credit_note_uid?: string | null,
+    transaction_time?: string | null,
+    memo?: string | null,
+    original_amount?: string | null,
+    applied_amount?: string | null
+  }[] | null,
+  debits?: {
+    uid?: string | null,
+    debit_note_number?: string | null,
+    debit_note_uid?: string | null,
+    role?: string | null,
+    transaction_time?: string | null,
+    memo?: string | null,
+    original_amount?: string | null,
+    applied_amount?: string | null
+  }[] | null,
+  refunds?: {
+    transaction_id?: number | null,
+    payment_id?: number | null,
+    memo?: string | null,
+    original_amount?: string | null,
+    applied_amount?: string | null,
+    gateway_transaction_id?: string | null | null,
+    gateway_used?: string | null,
+    gateway_handle?: string | null | null,
+    ach_late_reject?: boolean | null | null
+  }[] | null,
+  payments?: {
+    transaction_time?: string | null,
+    memo?: string | null,
+    original_amount?: string | null,
+    applied_amount?: string | null,
+    payment_method?: {
+      details?: string | null,
+      kind?: string | null,
+      memo?: string | null,
+      type?: string | null,
+      card_brand?: string | null,
+      card_expiration?: string | null,
+      last_four?: string | null | null,
+      masked_card_number?: string | null
+    } | null,
+    transaction_id?: number | null,
+    prepayment?: boolean | null,
+    gateway_handle?: string | null | null,
+    gateway_used?: string | null,
+    gateway_transaction_id?: string | null | null,
+    received_on?: string | null | null,
+    uid?: string | null
+  }[] | null,
+  custom_fields?: {
+    owner_id?: number | null,
+    owner_type?: string | null,
+    name?: string | null,
+    value?: string | null,
+    metadatum_id?: number | null
+  }[] | null,
+  display_settings?: {
+    hide_zero_subtotal_lines?: boolean | null,
+    include_discounts_on_lines?: boolean | null
+  } | null,
+  avatax_details?: {
+    id?: number | null | null,
+    status?: string | null | null,
+    document_code?: string | null | null,
+    commit_date?: string | null | null,
+    modify_date?: string | null | null
+  } | null,
+  public_url?: string | null,
+  previous_balance_data?: {
+    captured_at?: string | null,
+    invoices?: {
+      uid?: string | null,
+      number?: string | null,
+      outstanding_amount?: string | null
+    }[] | null
+  } | null,
+  public_url_expires_on?: string | null,
+  branding_theme_id?: number | null | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## send
+
+`invoices.send`
+
+Sends an invoice to the customer via email. This endpoint supports the delivery of both ad-hoc and automatically generated invoices. Additionally, this endpoint supports email delivery to direct recipients, carbon-copy (cc) recipients, and blind carbon-copy (bcc) recipients.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.maxio.api.invoices.send({ uid: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uid` | `string` | Yes | — |
+| `uniqueness_token` | `string` | No | Reuse the same value to prevent duplicate submissions of this change. |
+| `recipient_emails` | `string[]` | No | — |
+| `cc_recipient_emails` | `string[]` | No | — |
+| `bcc_recipient_emails` | `string[]` | No | — |
+| `attachment_urls` | `string[]` | No | Array of URLs to files to attach to the invoice email. Max 10 files, 10MB each. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Maxio accepted the call. |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## update
+
+`invoices.update`
+
+Updates an ad hoc invoice while it is in the `draft` state.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.maxio.api.invoices.update({
+	subscriptionId: 42,
+	uid: 'example',
+	invoice: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriptionId` | `number` | Yes | — |
+| `uid` | `string` | Yes | — |
+| `uniqueness_token` | `string` | No | Reuse the same value to prevent duplicate submissions of this change. |
+| `invoice` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="invoice full type">
+
+```text
+{
+  line_items?: {
+    title?: string,
+    quantity?: number | string,
+    unit_price?: number | string,
+    taxable?: boolean,
+    tax_code?: string,
+    period_range_start?: string,
+    period_range_end?: string,
+    product_id?: string | number,
+    component_id?: string | number,
+    price_point_id?: string | number,
+    product_price_point_id?: string | number,
+    description?: string,
+    uid?: string,
+    _destroy?: boolean
+  }[],
+  issue_date?: string,
+  net_terms?: number,
+  payment_instructions?: string,
+  memo?: string,
+  seller_address?: {
+    first_name?: string,
+    last_name?: string,
+    phone?: string,
+    address?: string,
+    address_2?: string,
+    city?: string,
+    state?: string,
+    zip?: string,
+    country?: string
+  },
+  billing_address?: {
+    first_name?: string,
+    last_name?: string,
+    phone?: string,
+    address?: string,
+    address_2?: string,
+    city?: string,
+    state?: string,
+    zip?: string,
+    country?: string
+  },
+  shipping_address?: {
+    first_name?: string,
+    last_name?: string,
+    phone?: string,
+    address?: string,
+    address_2?: string,
+    city?: string,
+    state?: string,
+    zip?: string,
+    country?: string
+  },
+  coupons?: {
+    code?: string,
+    subcode?: string,
+    percentage?: string | number,
+    amount?: string | number,
+    description?: string,
+    product_family_id?: string | number,
+    compounding_strategy?: compound | full-price
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  invoice?: {
+    id?: number | null,
+    uid?: string | null,
+    site_id?: number | null,
+    customer_id?: number | null,
+    subscription_id?: number | null,
+    number?: string | null,
+    sequence_number?: number | null,
+    transaction_time?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    issue_date?: string | null,
+    due_date?: string | null,
+    paid_date?: string | null | null,
+    status?: string | null,
+    role?: string | null,
+    parent_invoice_id?: number | null | null,
+    collection_method?: string | null,
+    payment_instructions?: string | null,
+    currency?: string | null,
+    consolidation_level?: string | null,
+    parent_invoice_uid?: string | null | null,
+    subscription_group_id?: number | null | null,
+    parent_invoice_number?: number | null | null,
+    group_primary_subscription_id?: number | null | null,
+    product_name?: string | null,
+    product_family_name?: string | null,
+    seller?: {
+      name?: string | null,
+      address?: {
+        street?: string | null | null,
+        line2?: string | null | null,
+        city?: string | null | null,
+        state?: string | null | null,
+        zip?: string | null | null,
+        country?: string | null | null
+      } | null,
+      phone?: string | null,
+      logo_url?: string | null | null
+    } | null,
+    customer?: {
+      chargify_id?: number | null | null,
+      first_name?: string | null,
+      last_name?: string | null,
+      organization?: string | null | null,
+      email?: string | null,
+      vat_number?: string | null | null,
+      reference?: string | null | null
+    } | null,
+    payer?: {
+      chargify_id?: number | null,
+      first_name?: string | null,
+      last_name?: string | null,
+      organization?: string | null | null,
+      email?: string | null,
+      vat_number?: string | null | null
+    } | null,
+    recipient_emails?: string[] | null,
+    net_terms?: number | null,
+    memo?: string | null,
+    billing_address?: {
+      street?: string | null | null,
+      line2?: string | null | null,
+      city?: string | null | null,
+      state?: string | null | null,
+      zip?: string | null | null,
+      country?: string | null | null
+    } | null,
+    shipping_address?: {
+      street?: string | null | null,
+      line2?: string | null | null,
+      city?: string | null | null,
+      state?: string | null | null,
+      zip?: string | null | null,
+      country?: string | null | null
+    } | null,
+    subtotal_amount?: string | null,
+    discount_amount?: string | null,
+    tax_amount?: string | null,
+    total_amount?: string | null,
+    credit_amount?: string | null,
+    debit_amount?: string | null,
+    refund_amount?: string | null,
+    paid_amount?: string | null,
+    due_amount?: string | null,
+    line_items?: {
+      uid?: string | null,
+      title?: string | null,
+      description?: string | null,
+      quantity?: string | null,
+      unit_price?: string | null,
+      subtotal_amount?: string | null,
+      discount_amount?: string | null,
+      tax_amount?: string | null,
+      tax_included?: boolean | null,
+      total_amount?: string | null,
+      tiered_unit_price?: boolean | null,
+      period_range_start?: string | null,
+      period_range_end?: string | null,
+      transaction_id?: number | null,
+      product_id?: number | null | null,
+      product_version?: number | null | null,
+      component_id?: number | null | null,
+      price_point_id?: number | null | null,
+      billing_schedule_item_id?: number | null | null,
+      hide?: boolean | null,
+      component_cost_data?: {
+        rates?: {
+          component_code_id?: number | null | null,
+          price_point_id?: number | null,
+          product_id?: number | null,
+          quantity?: string | null,
+          amount?: string | null,
+          pricing_scheme?: string | null,
+          tiers?: {
+            starting_quantity?: number | null,
+            ending_quantity?: number | null | null,
+            quantity?: string | null,
+            unit_price?: string | null,
+            amount?: string | null
+          }[] | null
+        }[] | null
+      } | null | null,
+      product_price_point_id?: number | null | null,
+      list_unit_price?: string | null | null,
+      list_total_amount?: string | null | null,
+      list_discount_amount?: string | null | null,
+      list_discount_rate?: string | null | null,
+      list_price_point_id?: number | null | null,
+      custom_item?: boolean | null,
+      kind?: string | null,
+      prepaid_allocation_expires_at?: string | null | null
+    }[] | null,
+    discounts?: {
+      uid?: string | null,
+      title?: string | null,
+      description?: string | null | null,
+      code?: string | null,
+      source_type?: string | null,
+      source_id?: number | null,
+      discount_type?: string | null,
+      percentage?: string | null,
+      eligible_amount?: string | null,
+      discount_amount?: string | null,
+      transaction_id?: number | null,
+      line_item_breakouts?: {
+        uid?: string | null,
+        eligible_amount?: string | null,
+        discount_amount?: string | null
+      }[] | null
+    }[] | null,
+    taxes?: {
+      uid?: string | null,
+      title?: string | null,
+      description?: string | null | null,
+      source_type?: string | null,
+      source_id?: number | null,
+      percentage?: string | null,
+      taxable_amount?: string | null,
+      tax_amount?: string | null,
+      transaction_id?: number | null,
+      line_item_breakouts?: {
+        uid?: string | null,
+        taxable_amount?: string | null,
+        tax_amount?: string | null,
+        tax_exempt_amount?: string | null
+      }[] | null,
+      tax_component_breakouts?: {
+        tax_rule_id?: number | null,
+        percentage?: string | null,
+        country_code?: string | null,
+        subdivision_code?: string | null,
+        tax_amount?: string | null,
+        taxable_amount?: string | null,
+        tax_exempt_amount?: string | null,
+        non_taxable_amount?: string | null,
+        tax_name?: string | null,
+        tax_type?: string | null,
+        rate_type?: string | null,
+        tax_authority_type?: number | null,
+        state_assigned_no?: string | null,
+        tax_sub_type?: string | null
+      }[] | null,
+      eu_vat?: boolean | null,
+      type?: string | null,
+      tax_exempt_amount?: string | null
+    }[] | null,
+    credits?: {
+      uid?: string | null,
+      credit_note_number?: string | null,
+      credit_note_uid?: string | null,
+      transaction_time?: string | null,
+      memo?: string | null,
+      original_amount?: string | null,
+      applied_amount?: string | null
+    }[] | null,
+    debits?: {
+      uid?: string | null,
+      debit_note_number?: string | null,
+      debit_note_uid?: string | null,
+      role?: string | null,
+      transaction_time?: string | null,
+      memo?: string | null,
+      original_amount?: string | null,
+      applied_amount?: string | null
+    }[] | null,
+    refunds?: {
+      transaction_id?: number | null,
+      payment_id?: number | null,
+      memo?: string | null,
+      original_amount?: string | null,
+      applied_amount?: string | null,
+      gateway_transaction_id?: string | null | null,
+      gateway_used?: string | null,
+      gateway_handle?: string | null | null,
+      ach_late_reject?: boolean | null | null
+    }[] | null,
+    payments?: {
+      transaction_time?: string | null,
+      memo?: string | null,
+      original_amount?: string | null,
+      applied_amount?: string | null,
+      payment_method?: {
+        details?: string | null,
+        kind?: string | null,
+        memo?: string | null,
+        type?: string | null,
+        card_brand?: string | null,
+        card_expiration?: string | null,
+        last_four?: string | null | null,
+        masked_card_number?: string | null
+      } | null,
+      transaction_id?: number | null,
+      prepayment?: boolean | null,
+      gateway_handle?: string | null | null,
+      gateway_used?: string | null,
+      gateway_transaction_id?: string | null | null,
+      received_on?: string | null | null,
+      uid?: string | null
+    }[] | null,
+    custom_fields?: {
+      owner_id?: number | null,
+      owner_type?: string | null,
+      name?: string | null,
+      value?: string | null,
+      metadatum_id?: number | null
+    }[] | null,
+    display_settings?: {
+      hide_zero_subtotal_lines?: boolean | null,
+      include_discounts_on_lines?: boolean | null
+    } | null,
+    avatax_details?: {
+      id?: number | null | null,
+      status?: string | null | null,
+      document_code?: string | null | null,
+      commit_date?: string | null | null,
+      modify_date?: string | null | null
+    } | null,
+    public_url?: string | null,
+    previous_balance_data?: {
+      captured_at?: string | null,
+      invoices?: {
+        uid?: string | null,
+        number?: string | null,
+        outstanding_amount?: string | null
+      }[] | null
+    } | null,
+    public_url_expires_on?: string | null,
+    branding_theme_id?: number | null | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## void
+
+`invoices.void`
+
+Voids any invoice with the "open" or "canceled" status. It will also allow voiding of an invoice with the "pending" status if it is not a consolidated invoice.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.maxio.api.invoices.void({
+	uid: 'example',
+	void: { reason: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uid` | `string` | Yes | — |
+| `uniqueness_token` | `string` | No | Reuse the same value to prevent duplicate submissions of this change. |
+| `void` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="void full type">
+
+```text
+{
+  reason: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  uid?: string | null,
+  site_id?: number | null,
+  customer_id?: number | null,
+  subscription_id?: number | null,
+  number?: string | null,
+  sequence_number?: number | null,
+  transaction_time?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  issue_date?: string | null,
+  due_date?: string | null,
+  paid_date?: string | null | null,
+  status?: string | null,
+  role?: string | null,
+  parent_invoice_id?: number | null | null,
+  collection_method?: string | null,
+  payment_instructions?: string | null,
+  currency?: string | null,
+  consolidation_level?: string | null,
+  parent_invoice_uid?: string | null | null,
+  subscription_group_id?: number | null | null,
+  parent_invoice_number?: number | null | null,
+  group_primary_subscription_id?: number | null | null,
+  product_name?: string | null,
+  product_family_name?: string | null,
+  seller?: {
+    name?: string | null,
+    address?: {
+      street?: string | null | null,
+      line2?: string | null | null,
+      city?: string | null | null,
+      state?: string | null | null,
+      zip?: string | null | null,
+      country?: string | null | null
+    } | null,
+    phone?: string | null,
+    logo_url?: string | null | null
+  } | null,
+  customer?: {
+    chargify_id?: number | null | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    organization?: string | null | null,
+    email?: string | null,
+    vat_number?: string | null | null,
+    reference?: string | null | null
+  } | null,
+  payer?: {
+    chargify_id?: number | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    organization?: string | null | null,
+    email?: string | null,
+    vat_number?: string | null | null
+  } | null,
+  recipient_emails?: string[] | null,
+  net_terms?: number | null,
+  memo?: string | null,
+  billing_address?: {
+    street?: string | null | null,
+    line2?: string | null | null,
+    city?: string | null | null,
+    state?: string | null | null,
+    zip?: string | null | null,
+    country?: string | null | null
+  } | null,
+  shipping_address?: {
+    street?: string | null | null,
+    line2?: string | null | null,
+    city?: string | null | null,
+    state?: string | null | null,
+    zip?: string | null | null,
+    country?: string | null | null
+  } | null,
+  subtotal_amount?: string | null,
+  discount_amount?: string | null,
+  tax_amount?: string | null,
+  total_amount?: string | null,
+  credit_amount?: string | null,
+  debit_amount?: string | null,
+  refund_amount?: string | null,
+  paid_amount?: string | null,
+  due_amount?: string | null,
+  line_items?: {
+    uid?: string | null,
+    title?: string | null,
+    description?: string | null,
+    quantity?: string | null,
+    unit_price?: string | null,
+    subtotal_amount?: string | null,
+    discount_amount?: string | null,
+    tax_amount?: string | null,
+    tax_included?: boolean | null,
+    total_amount?: string | null,
+    tiered_unit_price?: boolean | null,
+    period_range_start?: string | null,
+    period_range_end?: string | null,
+    transaction_id?: number | null,
+    product_id?: number | null | null,
+    product_version?: number | null | null,
+    component_id?: number | null | null,
+    price_point_id?: number | null | null,
+    billing_schedule_item_id?: number | null | null,
+    hide?: boolean | null,
+    component_cost_data?: {
+      rates?: {
+        component_code_id?: number | null | null,
+        price_point_id?: number | null,
+        product_id?: number | null,
+        quantity?: string | null,
+        amount?: string | null,
+        pricing_scheme?: string | null,
+        tiers?: {
+          starting_quantity?: number | null,
+          ending_quantity?: number | null | null,
+          quantity?: string | null,
+          unit_price?: string | null,
+          amount?: string | null
+        }[] | null
+      }[] | null
+    } | null | null,
+    product_price_point_id?: number | null | null,
+    list_unit_price?: string | null | null,
+    list_total_amount?: string | null | null,
+    list_discount_amount?: string | null | null,
+    list_discount_rate?: string | null | null,
+    list_price_point_id?: number | null | null,
+    custom_item?: boolean | null,
+    kind?: string | null,
+    prepaid_allocation_expires_at?: string | null | null
+  }[] | null,
+  discounts?: {
+    uid?: string | null,
+    title?: string | null,
+    description?: string | null | null,
+    code?: string | null,
+    source_type?: string | null,
+    source_id?: number | null,
+    discount_type?: string | null,
+    percentage?: string | null,
+    eligible_amount?: string | null,
+    discount_amount?: string | null,
+    transaction_id?: number | null,
+    line_item_breakouts?: {
+      uid?: string | null,
+      eligible_amount?: string | null,
+      discount_amount?: string | null
+    }[] | null
+  }[] | null,
+  taxes?: {
+    uid?: string | null,
+    title?: string | null,
+    description?: string | null | null,
+    source_type?: string | null,
+    source_id?: number | null,
+    percentage?: string | null,
+    taxable_amount?: string | null,
+    tax_amount?: string | null,
+    transaction_id?: number | null,
+    line_item_breakouts?: {
+      uid?: string | null,
+      taxable_amount?: string | null,
+      tax_amount?: string | null,
+      tax_exempt_amount?: string | null
+    }[] | null,
+    tax_component_breakouts?: {
+      tax_rule_id?: number | null,
+      percentage?: string | null,
+      country_code?: string | null,
+      subdivision_code?: string | null,
+      tax_amount?: string | null,
+      taxable_amount?: string | null,
+      tax_exempt_amount?: string | null,
+      non_taxable_amount?: string | null,
+      tax_name?: string | null,
+      tax_type?: string | null,
+      rate_type?: string | null,
+      tax_authority_type?: number | null,
+      state_assigned_no?: string | null,
+      tax_sub_type?: string | null
+    }[] | null,
+    eu_vat?: boolean | null,
+    type?: string | null,
+    tax_exempt_amount?: string | null
+  }[] | null,
+  credits?: {
+    uid?: string | null,
+    credit_note_number?: string | null,
+    credit_note_uid?: string | null,
+    transaction_time?: string | null,
+    memo?: string | null,
+    original_amount?: string | null,
+    applied_amount?: string | null
+  }[] | null,
+  debits?: {
+    uid?: string | null,
+    debit_note_number?: string | null,
+    debit_note_uid?: string | null,
+    role?: string | null,
+    transaction_time?: string | null,
+    memo?: string | null,
+    original_amount?: string | null,
+    applied_amount?: string | null
+  }[] | null,
+  refunds?: {
+    transaction_id?: number | null,
+    payment_id?: number | null,
+    memo?: string | null,
+    original_amount?: string | null,
+    applied_amount?: string | null,
+    gateway_transaction_id?: string | null | null,
+    gateway_used?: string | null,
+    gateway_handle?: string | null | null,
+    ach_late_reject?: boolean | null | null
+  }[] | null,
+  payments?: {
+    transaction_time?: string | null,
+    memo?: string | null,
+    original_amount?: string | null,
+    applied_amount?: string | null,
+    payment_method?: {
+      details?: string | null,
+      kind?: string | null,
+      memo?: string | null,
+      type?: string | null,
+      card_brand?: string | null,
+      card_expiration?: string | null,
+      last_four?: string | null | null,
+      masked_card_number?: string | null
+    } | null,
+    transaction_id?: number | null,
+    prepayment?: boolean | null,
+    gateway_handle?: string | null | null,
+    gateway_used?: string | null,
+    gateway_transaction_id?: string | null | null,
+    received_on?: string | null | null,
+    uid?: string | null
+  }[] | null,
+  custom_fields?: {
+    owner_id?: number | null,
+    owner_type?: string | null,
+    name?: string | null,
+    value?: string | null,
+    metadatum_id?: number | null
+  }[] | null,
+  display_settings?: {
+    hide_zero_subtotal_lines?: boolean | null,
+    include_discounts_on_lines?: boolean | null
+  } | null,
+  avatax_details?: {
+    id?: number | null | null,
+    status?: string | null | null,
+    document_code?: string | null | null,
+    commit_date?: string | null | null,
+    modify_date?: string | null | null
+  } | null,
+  public_url?: string | null,
+  previous_balance_data?: {
+    captured_at?: string | null,
+    invoices?: {
+      uid?: string | null,
+      number?: string | null,
+      outstanding_amount?: string | null
+    }[] | null
+  } | null,
+  public_url_expires_on?: string | null,
+  branding_theme_id?: number | null | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

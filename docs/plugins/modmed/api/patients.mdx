@@ -1,0 +1,256 @@
+---
+title: "ModMed API: Patients"
+sidebarTitle: "Patients"
+description: "ModMed API reference for Patients: 4 `modmed.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [ModMed API reference](/plugins/modmed/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`patients.create`
+
+Create a patient resource in the connected firm.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.modmed.api.patients.create({
+	resource: {
+		resourceType: 'Patient',
+		name: [{
+			family: 'Example',
+			given: ['Avery'],
+		}],
+		gender: 'unknown',
+		birthDate: '1990-01-01',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="resource full type">
+
+```text
+{
+  resourceType: Patient,
+  id?: string,
+  name: {
+  }[],
+  gender?: string,
+  birthDate?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  resourceType?: string | null,
+  id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`patients.get`
+
+Get one patient resource by its ModMed ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.modmed.api.patients.get({ id: 'fixture-101' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The resource ID |
+| `contentFlag` | `Referral` | No | Optional header. `Referral` adds Referral Contact and Referral Source information to the Patient payload. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  resourceType?: string | null,
+  id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## search
+
+`patients.search`
+
+Search patient resources for the connected firm with the documented filters.
+
+**Risk:** `read`
+
+```ts
+await corsair.modmed.api.patients.search({ count: 20, page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number` | No | Number of records to use as the page size for paginated search. The maximum page size for this Resource is 50 |
+| `lastUpdated` | `string` | No | This is an Optional Date in the format _lastUpdated=gtDATE, _lastUpdated=eqDATE and _lastUpdated=leDATE in the format yyyy-mm-dd |
+| `postalCode` | `string` | No | A postalCode specified in an address |
+| `active` | `string` | No | Whether the patient record is active (true\|false) |
+| `birthdate` | `string` | No | This is the patient's Date of birth - Valid format yyyy-MM-dd |
+| `email` | `string` | No | A value in an email contact |
+| `family` | `string` | No | This is the patient's last name - Supports exact matches |
+| `gender` | `string` | No | This is the patient's gender - male, female, or unknown |
+| `generalPractitioner` | `string` | No | Patient's nominated general practitioner, not the organization that manages the record |
+| `given` | `string` | No | A portion of the given name of the patient |
+| `identifier` | `string` | No | This is a List of Identifiers for a Patient. Valid Identifier Systems are MRN with a system value of https://www.hl7.org/fhir/v2/0203/index.html#v2-0203-MR, SSN with a system value of http://hl7.org/fhir/sid/us-ssn, or PMS to be used for the PMS Id |
+| `language` | `string` | No | Language code (irrespective of use value) |
+| `page` | `number` | No | Page to be used for paginated search |
+| `phone` | `string` | No | A value in a phone contact |
+| `usCoreEthnicity` | `string` | No | Returns patients with an ethnicity extension matching the specified code. Detailed Extension specification can be found at: http://hl7.org/fhir/us/core/StructureDefinition/us-core-ethnicity. |
+| `usCoreRace` | `string` | No | Returns patients with a race extension matching the specified code. Detailed Extension specification can be found at: http://hl7.org/fhir/us/core/StructureDefinition/us-core-race. |
+| `referralSource` | `string` | No | If the Patient has been assigned a Referral Source in MMPM, this will be a reference to that ID. Referral Sources can be found by querying the following Value Set: &#123;base url&#125;/&#123;firm_url_prefix&#125;/ema/fhir/v2/ValueSet/referral-source |
+| `contentFlag` | `Referral \| Pagination_optimization_disabled` | No | Optional header. `Referral` adds Referral Contact and Referral Source information to the Patient payload. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  resourceType?: string | null,
+  id?: string | null,
+  type?: string | null,
+  total?: number | null,
+  link?: {
+    relation?: string | null,
+    url?: string | null
+  }[] | null,
+  entry?: {
+    resource?: {
+    } | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`patients.update`
+
+Update an existing patient resource by its ModMed ID.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.modmed.api.patients.update({
+	id: 'fixture-101',
+	resource: {
+		resourceType: 'Patient',
+		id: 'fixture-101',
+		name: [{
+			family: 'Example',
+			given: ['Avery'],
+		}],
+		gender: 'unknown',
+		birthDate: '1990-01-01',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The resource ID |
+| `resource` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="resource full type">
+
+```text
+{
+  resourceType: Patient,
+  id?: string,
+  name?: {
+  }[],
+  gender?: string,
+  birthDate?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  resourceType?: string | null,
+  id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

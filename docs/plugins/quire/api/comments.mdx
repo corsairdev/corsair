@@ -1,0 +1,1356 @@
+---
+title: "Quire API: Comments"
+sidebarTitle: "Comments"
+description: "Quire API reference for Comments: 15 `quire.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Quire API reference](/plugins/quire/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addEmoji
+
+`comments.addEmoji`
+
+Adds the caller's reactions with the given emojis. The request has no body; the emojis are in the URL path. Only the emojis that Quire's reaction picker offers are accepted. Each can be given as the emoji itself or, more simply, by its name — the shortcode GitHub and Slack use — with or without colons and in any case: 😃 `smiley`, 😞 `disappointed`, 😐 `neutral_face`, 😂 `joy`, 😍 `heart_eyes`, 😜 `stuck_out_tongue_winking_eye`, 😏 `smirk`, 😱 `scream`, 😭 `sob`, 😡 `rage` (or `pout`), 👍 `+1` (or `thumbsup`), 👎 `-1` (or `thumbsdown`), 🙌 `raised_hands`, 👊 `punch` (or `facepunch`, `fist_oncoming`), 💪 `muscle`, ❤️ `heart`, 🎉 `tada`, 🚀 `rocket`, 💯 `100`, ⚠️ `warning`. ❤ and ⚠ without the variation selector (U+FE0F) are accepted as ❤️ and ⚠️. See also Emojis. All or nothing: if any emoji is invalid, none is added and `400` is returned. Adding a reaction the caller already has is a no-op. Anyone who can view the comment can react. A reaction always belongs to the authorizing user, never to the app. The comment's author is notified of each reaction added, except one the caller already had and one on the caller's own comment. Returns `204 No Content`. To see the reactions, read the comment with `GET /comment/{commentOid}`: its `emojis` lists each emoji with the users who reacted. Example: `POST /comment/add-emoji/iDsPd.QP_qM.hN.Trymukn8b/+1,tada` adds 👍 and 🎉, and so does `POST /comment/add-emoji/iDsPd.QP_qM.hN.Trymukn8b/%F0%9F%91%8D,%F0%9F%8E%89`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.quire.api.comments.addEmoji({ commentOid: 'YxjapXXRCOYxoaiCT4tT3OQm', emojis: '+1,tada' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `commentOid` | `string` | Yes | Comment OID. |
+| `emojis` | `string` | Yes | One or more emojis separated by commas, each as the emoji itself or its name (listed in the endpoint's description), percent-encoded. Names need no encoding, so prefer them, e.g. `+1,tada`. At most 20 per request. Duplicates and empty items are ignored. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+| `responseUnrecognized` | `true` | No | — |
+
+
+
+---
+
+## create
+
+`comments.create`
+
+Adds a new comment to the specified task.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.quire.api.comments.create({ taskOid: 'YxjapXXRCOYxoaiCT4tT3OQm', description: 'Adjust style' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taskOid` | `string` | Yes | OID of the task. |
+| `return` | `full \| compact` | No | (Optional) Response shape: - `full` (default): the full comment record. - `compact`: the OID only (`{"oid": "…"}`). Saves payload, tokens, and a server-side reload + render, so prefer it when you only need the OID to chain follow-up calls. Any other value returns `400 Bad Request`. |
+| `description` | `string` | Yes | Content of the new comment (Markdown supported). An embedded `data:` image is rejected — upload the image as an attachment instead. |
+| `asUser` | `boolean` | No | (Optional) If true, marks this comment as created by the app. Read `asUser` as *app-as-user*: the app itself is the user, not the authorizing user. Default: false (created by the authorizing user). Either way, the authorizing user, not the app, follows the task or chat commented on. |
+| `pinned` | `boolean` | No | (Optional) Whether to pin this comment. Default: false. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  oid?: string | null,
+  description?: string | null,
+  descriptionHtml?: string | null,
+  descriptionText?: string | null,
+  attachments?: {
+    type?: number | null,
+    url?: string | null,
+    length?: number | null,
+    name?: string | null,
+    createdAt?: string | null,
+    createdBy?: {
+      url?: string | null,
+      id?: string | null,
+      image?: string | null,
+      iconColor?: string | null,
+      name?: string | null,
+      oid?: string | null
+    } | null
+  }[] | null,
+  emojis?: {
+    emoji?: string | null,
+    users?: {
+      url?: string | null,
+      id?: string | null,
+      image?: string | null,
+      iconColor?: string | null,
+      name?: string | null,
+      oid?: string | null
+    }[] | null
+  }[] | null,
+  url?: string | null,
+  editedAt?: string | null,
+  pinAt?: string | null,
+  pinBy?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null,
+  editedBy?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null,
+  owner?: {
+    url?: string | null,
+    id?: number | string | null,
+    type?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null,
+  createdAt?: string | null,
+  createdBy?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any,
+  responseUnrecognized?: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createById
+
+`comments.createById`
+
+Adds a new comment to the specified task.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.quire.api.comments.createById({ projectId: 'my_project', taskId: 42, description: 'Adjust style' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | Project ID. |
+| `taskId` | `number` | Yes | Task ID. |
+| `return` | `full \| compact` | No | (Optional) Response shape: - `full` (default): the full comment record. - `compact`: the OID only (`{"oid": "…"}`). Saves payload, tokens, and a server-side reload + render, so prefer it when you only need the OID to chain follow-up calls. Any other value returns `400 Bad Request`. |
+| `description` | `string` | Yes | Content of the new comment (Markdown supported). An embedded `data:` image is rejected — upload the image as an attachment instead. |
+| `asUser` | `boolean` | No | (Optional) If true, marks this comment as created by the app. Read `asUser` as *app-as-user*: the app itself is the user, not the authorizing user. Default: false (created by the authorizing user). Either way, the authorizing user, not the app, follows the task or chat commented on. |
+| `pinned` | `boolean` | No | (Optional) Whether to pin this comment. Default: false. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  oid?: string | null,
+  description?: string | null,
+  descriptionHtml?: string | null,
+  descriptionText?: string | null,
+  attachments?: {
+    type?: number | null,
+    url?: string | null,
+    length?: number | null,
+    name?: string | null,
+    createdAt?: string | null,
+    createdBy?: {
+      url?: string | null,
+      id?: string | null,
+      image?: string | null,
+      iconColor?: string | null,
+      name?: string | null,
+      oid?: string | null
+    } | null
+  }[] | null,
+  emojis?: {
+    emoji?: string | null,
+    users?: {
+      url?: string | null,
+      id?: string | null,
+      image?: string | null,
+      iconColor?: string | null,
+      name?: string | null,
+      oid?: string | null
+    }[] | null
+  }[] | null,
+  url?: string | null,
+  editedAt?: string | null,
+  pinAt?: string | null,
+  pinBy?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null,
+  editedBy?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null,
+  owner?: {
+    url?: string | null,
+    id?: number | string | null,
+    type?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null,
+  createdAt?: string | null,
+  createdBy?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any,
+  responseUnrecognized?: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createForChat
+
+`comments.createForChat`
+
+Adds a new comment to the specified chat channel.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.quire.api.comments.createForChat({ chatOid: 'YxjapXXRCOYxoaiCT4tT3OQm', description: 'Adjust style' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chatOid` | `string` | Yes | OID of the chat channel. |
+| `return` | `full \| compact` | No | (Optional) Response shape: - `full` (default): the full comment record. - `compact`: the OID only (`{"oid": "…"}`). Saves payload, tokens, and a server-side reload + render, so prefer it when you only need the OID to chain follow-up calls. Any other value returns `400 Bad Request`. |
+| `description` | `string` | Yes | Content of the new comment (Markdown supported). An embedded `data:` image is rejected — upload the image as an attachment instead. |
+| `asUser` | `boolean` | No | (Optional) If true, marks this comment as created by the app. Read `asUser` as *app-as-user*: the app itself is the user, not the authorizing user. Default: false (created by the authorizing user). Either way, the authorizing user, not the app, follows the task or chat commented on. |
+| `pinned` | `boolean` | No | (Optional) Whether to pin this comment. Default: false. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  oid?: string | null,
+  description?: string | null,
+  descriptionHtml?: string | null,
+  descriptionText?: string | null,
+  attachments?: {
+    type?: number | null,
+    url?: string | null,
+    length?: number | null,
+    name?: string | null,
+    createdAt?: string | null,
+    createdBy?: {
+      url?: string | null,
+      id?: string | null,
+      image?: string | null,
+      iconColor?: string | null,
+      name?: string | null,
+      oid?: string | null
+    } | null
+  }[] | null,
+  emojis?: {
+    emoji?: string | null,
+    users?: {
+      url?: string | null,
+      id?: string | null,
+      image?: string | null,
+      iconColor?: string | null,
+      name?: string | null,
+      oid?: string | null
+    }[] | null
+  }[] | null,
+  url?: string | null,
+  editedAt?: string | null,
+  pinAt?: string | null,
+  pinBy?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null,
+  editedBy?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null,
+  owner?: {
+    url?: string | null,
+    id?: number | string | null,
+    type?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null,
+  createdAt?: string | null,
+  createdBy?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any,
+  responseUnrecognized?: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createForChatById
+
+`comments.createForChatById`
+
+Adds a new comment to the specified chat channel.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.quire.api.comments.createForChatById({ projectId: 'my_project', chatId: '1234', description: 'Adjust style' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | Project ID. |
+| `chatId` | `string` | Yes | Chat channel ID. |
+| `return` | `full \| compact` | No | (Optional) Response shape: - `full` (default): the full comment record. - `compact`: the OID only (`{"oid": "…"}`). Saves payload, tokens, and a server-side reload + render, so prefer it when you only need the OID to chain follow-up calls. Any other value returns `400 Bad Request`. |
+| `description` | `string` | Yes | Content of the new comment (Markdown supported). An embedded `data:` image is rejected — upload the image as an attachment instead. |
+| `asUser` | `boolean` | No | (Optional) If true, marks this comment as created by the app. Read `asUser` as *app-as-user*: the app itself is the user, not the authorizing user. Default: false (created by the authorizing user). Either way, the authorizing user, not the app, follows the task or chat commented on. |
+| `pinned` | `boolean` | No | (Optional) Whether to pin this comment. Default: false. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  oid?: string | null,
+  description?: string | null,
+  descriptionHtml?: string | null,
+  descriptionText?: string | null,
+  attachments?: {
+    type?: number | null,
+    url?: string | null,
+    length?: number | null,
+    name?: string | null,
+    createdAt?: string | null,
+    createdBy?: {
+      url?: string | null,
+      id?: string | null,
+      image?: string | null,
+      iconColor?: string | null,
+      name?: string | null,
+      oid?: string | null
+    } | null
+  }[] | null,
+  emojis?: {
+    emoji?: string | null,
+    users?: {
+      url?: string | null,
+      id?: string | null,
+      image?: string | null,
+      iconColor?: string | null,
+      name?: string | null,
+      oid?: string | null
+    }[] | null
+  }[] | null,
+  url?: string | null,
+  editedAt?: string | null,
+  pinAt?: string | null,
+  pinBy?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null,
+  editedBy?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null,
+  owner?: {
+    url?: string | null,
+    id?: number | string | null,
+    type?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null,
+  createdAt?: string | null,
+  createdBy?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any,
+  responseUnrecognized?: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`comments.delete`
+
+Deletes an existing comment. Restore it with `PUT /comment/undo-remove/{commentOid}`. Anyone can edit, delete or restore their own comment. Doing so to someone else's needs edit access to the project (with *Edit with limitations*, or as a guest, you can do so only to your own) and, if the author is a project member, the project (or chat channel) must allow editing comments posted by other members, which is the default. External team members can never do so to a project member's comment. Otherwise `403`. &gt; Note: Returns `204 No Content` regardless of whether the comment exists.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.quire.api.comments.delete({ commentOid: 'YxjapXXRCOYxoaiCT4tT3OQm' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `commentOid` | `string` | Yes | Comment OID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+| `responseUnrecognized` | `true` | No | — |
+
+
+
+---
+
+## get
+
+`comments.get`
+
+Returns the full comment record.
+
+**Risk:** `read`
+
+```ts
+await corsair.quire.api.comments.get({ commentOid: 'YxjapXXRCOYxoaiCT4tT3OQm' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `commentOid` | `string` | Yes | Comment OID. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  oid?: string | null,
+  description?: string | null,
+  descriptionHtml?: string | null,
+  descriptionText?: string | null,
+  attachments?: {
+    type?: number | null,
+    url?: string | null,
+    length?: number | null,
+    name?: string | null,
+    createdAt?: string | null,
+    createdBy?: {
+      url?: string | null,
+      id?: string | null,
+      image?: string | null,
+      iconColor?: string | null,
+      name?: string | null,
+      oid?: string | null
+    } | null
+  }[] | null,
+  emojis?: {
+    emoji?: string | null,
+    users?: {
+      url?: string | null,
+      id?: string | null,
+      image?: string | null,
+      iconColor?: string | null,
+      name?: string | null,
+      oid?: string | null
+    }[] | null
+  }[] | null,
+  url?: string | null,
+  editedAt?: string | null,
+  pinAt?: string | null,
+  pinBy?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null,
+  editedBy?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null,
+  owner?: {
+    url?: string | null,
+    id?: number | string | null,
+    type?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null,
+  createdAt?: string | null,
+  createdBy?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any,
+  responseUnrecognized?: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listByChat
+
+`comments.listByChat`
+
+Returns the comments of the specified chat channel. All of them come in one response, with no paging: pinned comments first, most recently pinned first, then the rest, newest first. Deleted comments are left out.
+
+**Risk:** `read`
+
+```ts
+await corsair.quire.api.comments.listByChat({ chatOid: 'YxjapXXRCOYxoaiCT4tT3OQm' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chatOid` | `string` | Yes | OID of the chat channel. |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  oid?: string | null,
+  description?: string | null,
+  descriptionHtml?: string | null,
+  descriptionText?: string | null,
+  attachments?: {
+    type?: number | null,
+    url?: string | null,
+    length?: number | null,
+    name?: string | null,
+    createdAt?: string | null,
+    createdBy?: {
+      url?: string | null,
+      id?: string | null,
+      image?: string | null,
+      iconColor?: string | null,
+      name?: string | null,
+      oid?: string | null
+    } | null
+  }[] | null,
+  emojis?: {
+    emoji?: string | null,
+    users?: {
+      url?: string | null,
+      id?: string | null,
+      image?: string | null,
+      iconColor?: string | null,
+      name?: string | null,
+      oid?: string | null
+    }[] | null
+  }[] | null,
+  url?: string | null,
+  editedAt?: string | null,
+  pinAt?: string | null,
+  pinBy?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null,
+  editedBy?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null,
+  owner?: {
+    url?: string | null,
+    id?: number | string | null,
+    type?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null,
+  createdAt?: string | null,
+  createdBy?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null
+}[] | {
+  success: true,
+  status: number,
+  body?: any,
+  responseUnrecognized?: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listByChatById
+
+`comments.listByChatById`
+
+Returns the comments of the specified chat channel. All of them come in one response, with no paging: pinned comments first, most recently pinned first, then the rest, newest first. Deleted comments are left out.
+
+**Risk:** `read`
+
+```ts
+await corsair.quire.api.comments.listByChatById({ projectId: 'my_project', chatId: '1234' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | Project ID. |
+| `chatId` | `string` | Yes | Chat channel ID. |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  oid?: string | null,
+  description?: string | null,
+  descriptionHtml?: string | null,
+  descriptionText?: string | null,
+  attachments?: {
+    type?: number | null,
+    url?: string | null,
+    length?: number | null,
+    name?: string | null,
+    createdAt?: string | null,
+    createdBy?: {
+      url?: string | null,
+      id?: string | null,
+      image?: string | null,
+      iconColor?: string | null,
+      name?: string | null,
+      oid?: string | null
+    } | null
+  }[] | null,
+  emojis?: {
+    emoji?: string | null,
+    users?: {
+      url?: string | null,
+      id?: string | null,
+      image?: string | null,
+      iconColor?: string | null,
+      name?: string | null,
+      oid?: string | null
+    }[] | null
+  }[] | null,
+  url?: string | null,
+  editedAt?: string | null,
+  pinAt?: string | null,
+  pinBy?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null,
+  editedBy?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null,
+  owner?: {
+    url?: string | null,
+    id?: number | string | null,
+    type?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null,
+  createdAt?: string | null,
+  createdBy?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null
+}[] | {
+  success: true,
+  status: number,
+  body?: any,
+  responseUnrecognized?: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listByTask
+
+`comments.listByTask`
+
+Returns the comments of the specified task. All of them come in one response, with no paging: pinned comments first, most recently pinned first, then the rest, newest first. Deleted comments are left out.
+
+**Risk:** `read`
+
+```ts
+await corsair.quire.api.comments.listByTask({ taskOid: 'YxjapXXRCOYxoaiCT4tT3OQm' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taskOid` | `string` | Yes | OID of the task. |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  oid?: string | null,
+  description?: string | null,
+  descriptionHtml?: string | null,
+  descriptionText?: string | null,
+  attachments?: {
+    type?: number | null,
+    url?: string | null,
+    length?: number | null,
+    name?: string | null,
+    createdAt?: string | null,
+    createdBy?: {
+      url?: string | null,
+      id?: string | null,
+      image?: string | null,
+      iconColor?: string | null,
+      name?: string | null,
+      oid?: string | null
+    } | null
+  }[] | null,
+  emojis?: {
+    emoji?: string | null,
+    users?: {
+      url?: string | null,
+      id?: string | null,
+      image?: string | null,
+      iconColor?: string | null,
+      name?: string | null,
+      oid?: string | null
+    }[] | null
+  }[] | null,
+  url?: string | null,
+  editedAt?: string | null,
+  pinAt?: string | null,
+  pinBy?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null,
+  editedBy?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null,
+  owner?: {
+    url?: string | null,
+    id?: number | string | null,
+    type?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null,
+  createdAt?: string | null,
+  createdBy?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null
+}[] | {
+  success: true,
+  status: number,
+  body?: any,
+  responseUnrecognized?: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listByTaskById
+
+`comments.listByTaskById`
+
+Returns the comments of the specified task. All of them come in one response, with no paging: pinned comments first, most recently pinned first, then the rest, newest first. Deleted comments are left out.
+
+**Risk:** `read`
+
+```ts
+await corsair.quire.api.comments.listByTaskById({ projectId: 'my_project', taskId: 42 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | Project ID. |
+| `taskId` | `number` | Yes | Task ID. |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  oid?: string | null,
+  description?: string | null,
+  descriptionHtml?: string | null,
+  descriptionText?: string | null,
+  attachments?: {
+    type?: number | null,
+    url?: string | null,
+    length?: number | null,
+    name?: string | null,
+    createdAt?: string | null,
+    createdBy?: {
+      url?: string | null,
+      id?: string | null,
+      image?: string | null,
+      iconColor?: string | null,
+      name?: string | null,
+      oid?: string | null
+    } | null
+  }[] | null,
+  emojis?: {
+    emoji?: string | null,
+    users?: {
+      url?: string | null,
+      id?: string | null,
+      image?: string | null,
+      iconColor?: string | null,
+      name?: string | null,
+      oid?: string | null
+    }[] | null
+  }[] | null,
+  url?: string | null,
+  editedAt?: string | null,
+  pinAt?: string | null,
+  pinBy?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null,
+  editedBy?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null,
+  owner?: {
+    url?: string | null,
+    id?: number | string | null,
+    type?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null,
+  createdAt?: string | null,
+  createdBy?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null
+}[] | {
+  success: true,
+  status: number,
+  body?: any,
+  responseUnrecognized?: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## removeEmoji
+
+`comments.removeEmoji`
+
+Removes the caller's reactions with the given emojis. The request has no body; the emojis are in the URL path. Each can be given as the emoji itself or by its name, with or without colons and in any case: 😃 `smiley`, 😞 `disappointed`, 😐 `neutral_face`, 😂 `joy`, 😍 `heart_eyes`, 😜 `stuck_out_tongue_winking_eye`, 😏 `smirk`, 😱 `scream`, 😭 `sob`, 😡 `rage` (or `pout`), 👍 `+1` (or `thumbsup`), 👎 `-1` (or `thumbsdown`), 🙌 `raised_hands`, 👊 `punch` (or `facepunch`, `fist_oncoming`), 💪 `muscle`, ❤️ `heart`, 🎉 `tada`, 🚀 `rocket`, 💯 `100`, ⚠️ `warning`. ❤ and ⚠ without the variation selector (U+FE0F) are taken as ❤️ and ⚠️. Any other non-empty value is accepted too, so a reaction with an emoji the picker no longer offers can still be removed. See also Emojis. Removing a reaction the caller doesn't have is a no-op. Returns `204 No Content`. To see the remaining reactions, read the comment with `GET /comment/{commentOid}`. &gt; Note: Like deleting a comment, returns `204 No Content` regardless of whether the comment exists. If it doesn't, or it has been deleted, nothing is changed. Example: `DELETE /comment/remove-emoji/iDsPd.QP_qM.hN.Trymukn8b/+1` removes the caller's 👍.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.quire.api.comments.removeEmoji({ commentOid: 'YxjapXXRCOYxoaiCT4tT3OQm', emojis: '+1,tada' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `commentOid` | `string` | Yes | Comment OID. |
+| `emojis` | `string` | Yes | One or more emojis separated by commas, each as the emoji itself or its name (listed in the endpoint's description), percent-encoded. Names need no encoding, so prefer them, e.g. `+1,tada`. At most 20 per request. Duplicates and empty items are ignored. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+| `responseUnrecognized` | `true` | No | — |
+
+
+
+---
+
+## restore
+
+`comments.restore`
+
+Restores a previously-removed comment. Idempotent: if the comment is not currently removed, this is a no-op and returns the current comment record. Anyone can edit, delete or restore their own comment. Doing so to someone else's needs edit access to the project (with *Edit with limitations*, or as a guest, you can do so only to your own) and, if the author is a project member, the project (or chat channel) must allow editing comments posted by other members, which is the default. External team members can never do so to a project member's comment. Otherwise `403`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.quire.api.comments.restore({ commentOid: 'YxjapXXRCOYxoaiCT4tT3OQm' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `commentOid` | `string` | Yes | Comment OID. |
+| `return` | `full \| compact` | No | (Optional) Response shape: - `full` (default): the full comment record. - `compact`: the OID only (`{"oid": "…"}`). Saves payload, tokens, and a server-side reload + render, so prefer it when you only need the OID to chain follow-up calls. Any other value returns `400 Bad Request`. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  oid?: string | null,
+  description?: string | null,
+  descriptionHtml?: string | null,
+  descriptionText?: string | null,
+  attachments?: {
+    type?: number | null,
+    url?: string | null,
+    length?: number | null,
+    name?: string | null,
+    createdAt?: string | null,
+    createdBy?: {
+      url?: string | null,
+      id?: string | null,
+      image?: string | null,
+      iconColor?: string | null,
+      name?: string | null,
+      oid?: string | null
+    } | null
+  }[] | null,
+  emojis?: {
+    emoji?: string | null,
+    users?: {
+      url?: string | null,
+      id?: string | null,
+      image?: string | null,
+      iconColor?: string | null,
+      name?: string | null,
+      oid?: string | null
+    }[] | null
+  }[] | null,
+  url?: string | null,
+  editedAt?: string | null,
+  pinAt?: string | null,
+  pinBy?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null,
+  editedBy?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null,
+  owner?: {
+    url?: string | null,
+    id?: number | string | null,
+    type?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null,
+  createdAt?: string | null,
+  createdBy?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any,
+  responseUnrecognized?: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`comments.update`
+
+Updates an existing comment and returns the updated record. Anyone can edit, delete or restore their own comment. Doing so to someone else's needs edit access to the project (with *Edit with limitations*, or as a guest, you can do so only to your own) and, if the author is a project member, the project (or chat channel) must allow editing comments posted by other members, which is the default. External team members can never do so to a project member's comment. Otherwise `403`. Pinning or unpinning someone else's comment (sending `pinned` alone) needs only edit access to the project, whatever the setting.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.quire.api.comments.update({ commentOid: 'YxjapXXRCOYxoaiCT4tT3OQm', description: 'Adjust style' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `commentOid` | `string` | Yes | Comment OID. |
+| `return` | `full \| compact` | No | (Optional) Response shape: - `full` (default): the full comment record. - `compact`: the OID only (`{"oid": "…"}`). Saves payload, tokens, and a server-side reload + render, so prefer it when you only need the OID to chain follow-up calls. Any other value returns `400 Bad Request`. |
+| `description` | `string` | No | (Optional) New comment content (Markdown supported). An embedded `data:` image is rejected — upload the image as an attachment instead. |
+| `asUser` | `boolean` | No | (Optional) If true, the app, not the authorizing user, is recorded as the one who made this change: `editedBy` when `description` is changed, and `pinBy` when the comment is pinned. Default: false. |
+| `pinned` | `boolean` | No | (Optional) Whether the comment is pinned. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  oid?: string | null,
+  description?: string | null,
+  descriptionHtml?: string | null,
+  descriptionText?: string | null,
+  attachments?: {
+    type?: number | null,
+    url?: string | null,
+    length?: number | null,
+    name?: string | null,
+    createdAt?: string | null,
+    createdBy?: {
+      url?: string | null,
+      id?: string | null,
+      image?: string | null,
+      iconColor?: string | null,
+      name?: string | null,
+      oid?: string | null
+    } | null
+  }[] | null,
+  emojis?: {
+    emoji?: string | null,
+    users?: {
+      url?: string | null,
+      id?: string | null,
+      image?: string | null,
+      iconColor?: string | null,
+      name?: string | null,
+      oid?: string | null
+    }[] | null
+  }[] | null,
+  url?: string | null,
+  editedAt?: string | null,
+  pinAt?: string | null,
+  pinBy?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null,
+  editedBy?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null,
+  owner?: {
+    url?: string | null,
+    id?: number | string | null,
+    type?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null,
+  createdAt?: string | null,
+  createdBy?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any,
+  responseUnrecognized?: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## uploadAttachment
+
+`comments.uploadAttachment`
+
+Uploads an attachment to an existing comment. Executable files (`.exe`, `.com`, `.bat`) are rejected unless the project has enabled uploading executable files. A file larger than the plan allows, or one that would exceed the organization's storage quota, is rejected with `402` (`code` `469`).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.quire.api.comments.uploadAttachment({
+	commentOid: 'YxjapXXRCOYxoaiCT4tT3OQm',
+	filename: 'Content-Type',
+	file: { base64: 'IyBRdWlyZSBhdHRhY2htZW50Cg==', filename: 'readme.txt', contentType: 'text/plain' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `commentOid` | `string` | Yes | Comment OID. |
+| `filename` | `string` | Yes | Attachment file name, e.g., `readme.txt`. Percent-encode it, e.g., `My%20Report.pdf` for `My Report.pdf`. It can't contain `/` or `\\`. Provide a meaningful extension so the browser can recognize the MIME type (e.g., `revenue.pdf`, `contacts.json`). Alternatively, set the MIME type via the `Content-Type` header. |
+| `file` | `string \| object \| custom` | Yes | The file to upload. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  url?: string | null,
+  length?: number | null,
+  name?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any,
+  responseUnrecognized?: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

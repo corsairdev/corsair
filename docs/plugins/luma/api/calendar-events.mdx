@@ -1,0 +1,332 @@
+---
+title: "Luma API: Calendar Events"
+sidebarTitle: "Calendar Events"
+description: "Luma API reference for Calendar Events: 5 `luma.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Luma API reference](/plugins/luma/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## add
+
+`calendarEvents.add`
+
+Add or submit an existing event (on Luma or on an external platform) to the Luma calendar.
+
+**Risk:** `write`
+
+```ts
+await corsair.luma.api.calendarEvents.add({
+	body: {
+		platform: 'external',
+		url: 'https://example.com/event',
+		name: 'example',
+		start_at: '2026-12-18T18:00:00Z',
+		duration_interval: 'PT2H',
+		timezone: 'America/New_York',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `calendarId` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  platform: external,
+  submission_mode?: auto | pending,
+  url: string,
+  name: string,
+  start_at: string,
+  duration_interval: string,
+  timezone: string,
+  geo_address_json?: {
+    type: manual,
+    address: string
+  } | {
+    type: google,
+    place_id: string,
+    description?: string | null
+  } | {
+    type: lookup,
+    query: string,
+    description?: string | null
+  } | null,
+  host?: string | null
+} | {
+  platform: luma,
+  submission_mode?: auto | pending,
+  event_id?: string,
+  event_api_id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  status?: string | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## approve
+
+`calendarEvents.approve`
+
+Approve a pending event submission on your calendar.
+
+**Risk:** `write`
+
+```ts
+await corsair.luma.api.calendarEvents.approve({
+	body: { calendar_event_id: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `calendarId` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  calendar_event_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`calendarEvents.list`
+
+Every event and API key on Luma is managed by a [Luma Calendar](https://help.luma.com/p/luma-calendar-overview).
+
+**Risk:** `read`
+
+```ts
+await corsair.luma.api.calendarEvents.list({
+	pagination_cursor: 'cursor-2',
+	pagination_limit: 1,
+	platforms: ['luma', 'external'],
+	access: ['manage', 'view'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `calendarId` | `string` | No | — |
+| `before` | `string` | No | — |
+| `after` | `string` | No | — |
+| `pagination_cursor` | `string` | No | — |
+| `pagination_limit` | `number` | No | — |
+| `platforms` | `(luma \| external)[]` | No | — |
+| `sort_column` | `start_at` | No | — |
+| `sort_direction` | `asc \| desc \| asc nulls last \| desc nulls last` | No | — |
+| `status` | `approved \| pending` | No | — |
+| `access` | `(manage \| view)[]` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  entries?: {
+    tags?: any[] | null,
+    submitted_by?: any | null
+  }[] | null,
+  has_more?: boolean | null,
+  next_cursor?: string | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## lookup
+
+`calendarEvents.lookup`
+
+See if an event already exists on the calendar.
+
+**Risk:** `read`
+
+```ts
+await corsair.luma.api.calendarEvents.lookup({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `calendarId` | `string` | No | — |
+| `platform` | `external \| luma` | No | — |
+| `url` | `string` | No | — |
+| `event_id` | `string` | No | — |
+| `event_api_id` | `string` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  event?: {
+    id?: string | null,
+    status?: string | null,
+    submitted_by?: {
+      id?: any | null,
+      name?: any | null,
+      avatar_url?: any | null,
+      email?: any | null,
+      first_name?: any | null,
+      last_name?: any | null
+    } | null | null
+  } | null | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## reject
+
+`calendarEvents.reject`
+
+Reject a pending event submission on your calendar.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.luma.api.calendarEvents.reject({
+	body: { calendar_event_id: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `calendarId` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  calendar_event_id: string,
+  message?: string,
+  notify_submitter?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

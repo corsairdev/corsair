@@ -1,0 +1,2476 @@
+---
+title: "Vincere API: Jobs"
+sidebarTitle: "Jobs"
+description: "Vincere API reference for Jobs: 41 `vincere.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Vincere API reference](/plugins/vincere/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## activities.create
+
+`jobs.activities.create`
+
+Search activities linked to a Position. Each call returns a slice of maximum 25 activities. Each slice has its index and a field to indicate if it is the last slice. To get the next slice, need to repeat the call with the index of the next slice.
+
+**Risk:** `read`
+
+```ts
+await corsair.vincere.api.jobs.activities.create({
+	job_id: 9999,
+	completed: true,
+	text: 'string',
+	creator_id: 9999,
+	include_comment: true,
+	include_meeting: true,
+	include_task: true,
+	index: 0,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `number \| null` | Yes | ID of position |
+| `completed` | `boolean \| null` | No | If the value is true, the task or meeting must be completed. If the value is false, the task or meeting must not be completed yet |
+| `text` | `string \| null` | No | The text that is contained (case-insensitive) in the field content or subject of the activity |
+| `creator_id` | `number \| null` | No | ID of an user in Vincere |
+| `include_comment` | `boolean \| null` | No | True or false |
+| `include_meeting` | `boolean \| null` | No | True or false |
+| `include_task` | `boolean \| null` | No | True or false |
+| `index` | `number \| null` | No | Index of the slice, start at 0 and increase by 1 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `slice_index` | `number \| null \| null` | No | Index of the slice, start at 0 and increase by 1 |
+| `num_of_elements` | `number \| null \| null` | No | The number of elements of the slice |
+| `last` | `boolean \| null \| null` | No | Indicate that this slice is latest or not |
+| `content` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+  action_id?: number | null | null,
+  activity_type?: string | null | null,
+  assignee?: {
+    email?: string | null | null,
+    full_name?: string | null | null,
+    id?: number | null | null
+  } | null,
+  candidate_first_name?: string | null | null,
+  candidate_last_name?: string | null | null,
+  candidate_middle_name?: string | null | null,
+  categories?: {
+    background_color?: string | null | null,
+    id?: number | null | null,
+    label_name?: string | null | null,
+    text_color?: string | null | null
+  }[] | null,
+  company_name?: string | null | null,
+  completed?: boolean | null | null,
+  contact_first_name?: string | null | null,
+  contact_last_name?: string | null | null,
+  contact_middle_name?: string | null | null,
+  content?: string | null | null,
+  creator?: {
+    email?: string | null | null,
+    full_name?: string | null | null,
+    id?: number | null | null
+  } | null,
+  due_date_start?: string | null | null,
+  due_date_end?: string | null | null,
+  id?: number | null | null,
+  insert_timestamp?: string | null | null,
+  job_title?: string | null | null,
+  main_candidate_id?: number | null | null,
+  main_company_id?: number | null | null,
+  main_contact_id?: number | null | null,
+  main_entity_type?: string | null | null,
+  main_position_id?: number | null | null,
+  subject?: string | null | null,
+  attachment_count?: number | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## application.countStageCount
+
+`jobs.application.countStageCount`
+
+Get the number of job's applications which are in the given stages.
+
+**Risk:** `read`
+
+```ts
+await corsair.vincere.api.jobs.application.countStageCount({
+	id: 1,
+	body: ['SHORTLISTED'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Job ID |
+| `body` | `(APPLICATION \| SHORTLISTED \| SENT \| FIRST_INTERVIEW \| SECOND_INTERVIEW \| THIRD_INTERVIEW \| FOURTH_INTERVIEW \| FIFTH_INTERVIEW \| SIXTH_INTERVIEW \| SEVENTH_INTERVIEW \| EIGHT_INTERVIEW \| NINTH_INTERVIEW \| TENTH_INTERVIEW \| ELEVENTH_INTERVIEW \| TWELFTH_INTERVIEW \| THIRTEENTH_INTERVIEW \| FOURTEENTH_INTERVIEW \| FIFTEENTH_INTERVIEW \| SIXTEENTH_INTERVIEW \| SEVENTEENTH_INTERVIEW \| EIGHTEENTH_INTERVIEW \| NINETEENTH_INTERVIEW \| LAST_INTERVIEW_ROUND \| OFFERED \| PLACED \| PLACEMENT_PERMANENT \| PLACEMENT_CONTRACT \| PLACEMENT_TEMP \| INVOICED \| null)[]` | Yes | — |
+
+
+
+**Output:** `number`
+
+
+---
+
+## application.createStageList
+
+`jobs.application.createStageList`
+
+Get job's applications which are in the given stages. Each call returns a slice of maximum 25 applications. Each slice has its index and a field to indicate if it is the last slice. To get the next slice, need to repeat the call with the index of the next slice.
+
+**Risk:** `read`
+
+```ts
+await corsair.vincere.api.jobs.application.createStageList({
+	id: 1,
+	index: 1,
+	body: ['SHORTLISTED'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Job ID |
+| `index` | `number` | Yes | Index of the slice to get, start at 0 and increase by 1 and index must be less than 400. |
+| `body` | `(APPLICATION \| SHORTLISTED \| SENT \| FIRST_INTERVIEW \| SECOND_INTERVIEW \| THIRD_INTERVIEW \| FOURTH_INTERVIEW \| FIFTH_INTERVIEW \| SIXTH_INTERVIEW \| SEVENTH_INTERVIEW \| EIGHT_INTERVIEW \| NINTH_INTERVIEW \| TENTH_INTERVIEW \| ELEVENTH_INTERVIEW \| TWELFTH_INTERVIEW \| THIRTEENTH_INTERVIEW \| FOURTEENTH_INTERVIEW \| FIFTEENTH_INTERVIEW \| SIXTEENTH_INTERVIEW \| SEVENTEENTH_INTERVIEW \| EIGHTEENTH_INTERVIEW \| NINETEENTH_INTERVIEW \| LAST_INTERVIEW_ROUND \| OFFERED \| PLACED \| PLACEMENT_PERMANENT \| PLACEMENT_CONTRACT \| PLACEMENT_TEMP \| INVOICED \| null)[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `slice_index` | `number \| null \| null` | No | Index of the slice, start at 0 and increase by 1 |
+| `num_of_elements` | `number \| null \| null` | No | The number of elements of the slice |
+| `last` | `boolean \| null \| null` | No | Indicate that this slice is latest or not |
+| `content` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+  id?: number | null | null,
+  external_id?: string | null | null,
+  candidate_id?: number | null | null,
+  candidate_first_name?: string | null | null,
+  candidate_last_name?: string | null | null,
+  candidate_middle_name?: string | null | null,
+  job_id?: number | null | null,
+  job_title?: string | null | null,
+  job_type?: string | null | null,
+  job_category?: string | null,
+  company_name?: string | null | null,
+  company_id?: number | null | null,
+  stage?: string | null | null,
+  status?: string | null | null,
+  registration_date?: string | null | null,
+  application_stage_associated_date?: string | null | null,
+  shortlisted_stage_associated_date?: string | null | null,
+  cv_sent_stage_associated_date?: string | null | null,
+  interview_1_stage_associated_date?: string | null | null,
+  interview_2_plus_stage_associated_date?: string | null | null,
+  offer_stage_associated_date?: string | null | null,
+  placed_stage_associated_date?: string | null | null,
+  work_start_date?: string | null | null,
+  work_end_date?: string | null | null,
+  invoice_stage_associated_date?: string | null | null,
+  rejected_date?: string | null | null,
+  creator_id?: number | null | null,
+  substatus?: {
+    id?: number | null | null,
+    name?: string | null | null,
+    color_code?: string | null | null
+  } | null | null,
+  valid_move_forward_stages?: (string | null)[] | null | null,
+  customer_portal_document_count?: number | null | null,
+  modified_date?: string | null | null,
+  candidate_status?: string | null | null,
+  candidate_status_id?: number | null | null,
+  profit?: number | null | null,
+  formatted_profit?: string | null | null,
+  currency?: string | null | null,
+  placement_id?: number | null | null,
+  application_source_id?: number | null | null,
+  application_user_id?: number | null | null,
+  shortlisted_user_id?: number | null | null,
+  offer_pdf_url?: string | null | null,
+  work_address?: {
+    id?: number | null | null,
+    location_name?: string | null | null,
+    address?: string | null | null,
+    address_line1?: string | null | null,
+    address_line2?: string | null | null,
+    district_suburb?: string | null | null,
+    town_city?: string | null | null,
+    zip_postal_code?: string | null | null,
+    country?: string | null | null,
+    state?: string | null | null,
+    nearest_train_stn?: string | null | null,
+    types?: string | null | null,
+    phone_number?: string | null | null,
+    note?: string | null | null
+  } | null | null,
+  first_interview_date?: string | null | null,
+  second_plus_interview_date?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## applications.list
+
+`jobs.applications.list`
+
+Get job's applications. Each call returns a slice of maximum 25 applications. Each slice has its index and a field to indicate if it is the last slice. To get the next slice, need to repeat the call with the index of the next slice.
+
+**Risk:** `read`
+
+```ts
+await corsair.vincere.api.jobs.applications.list({ id: 1, index: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Job ID |
+| `index` | `number` | Yes | Index of the slice to get, start at 0 and increase by 1 and index must be less than 400. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `slice_index` | `number \| null \| null` | No | Index of the slice, start at 0 and increase by 1 |
+| `num_of_elements` | `number \| null \| null` | No | The number of elements of the slice |
+| `last` | `boolean \| null \| null` | No | Indicate that this slice is latest or not |
+| `content` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+  id?: number | null | null,
+  external_id?: string | null | null,
+  candidate_id?: number | null | null,
+  candidate_first_name?: string | null | null,
+  candidate_last_name?: string | null | null,
+  candidate_middle_name?: string | null | null,
+  job_id?: number | null | null,
+  job_title?: string | null | null,
+  job_type?: string | null | null,
+  job_category?: string | null,
+  company_name?: string | null | null,
+  company_id?: number | null | null,
+  stage?: string | null | null,
+  status?: string | null | null,
+  registration_date?: string | null | null,
+  application_stage_associated_date?: string | null | null,
+  shortlisted_stage_associated_date?: string | null | null,
+  cv_sent_stage_associated_date?: string | null | null,
+  interview_1_stage_associated_date?: string | null | null,
+  interview_2_plus_stage_associated_date?: string | null | null,
+  offer_stage_associated_date?: string | null | null,
+  placed_stage_associated_date?: string | null | null,
+  work_start_date?: string | null | null,
+  work_end_date?: string | null | null,
+  invoice_stage_associated_date?: string | null | null,
+  rejected_date?: string | null | null,
+  creator_id?: number | null | null,
+  substatus?: {
+    id?: number | null | null,
+    name?: string | null | null,
+    color_code?: string | null | null
+  } | null | null,
+  valid_move_forward_stages?: (string | null)[] | null | null,
+  customer_portal_document_count?: number | null | null,
+  modified_date?: string | null | null,
+  candidate_status?: string | null | null,
+  candidate_status_id?: number | null | null,
+  profit?: number | null | null,
+  formatted_profit?: string | null | null,
+  currency?: string | null | null,
+  placement_id?: number | null | null,
+  application_source_id?: number | null | null,
+  application_user_id?: number | null | null,
+  shortlisted_user_id?: number | null | null,
+  offer_pdf_url?: string | null | null,
+  work_address?: {
+    id?: number | null | null,
+    location_name?: string | null | null,
+    address?: string | null | null,
+    address_line1?: string | null | null,
+    address_line2?: string | null | null,
+    district_suburb?: string | null | null,
+    town_city?: string | null | null,
+    zip_postal_code?: string | null | null,
+    country?: string | null | null,
+    state?: string | null | null,
+    nearest_train_stn?: string | null | null,
+    types?: string | null | null,
+    phone_number?: string | null | null,
+    note?: string | null | null
+  } | null | null,
+  first_interview_date?: string | null | null,
+  second_plus_interview_date?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## branches.list
+
+`jobs.branches.list`
+
+Branches for the connected Vincere tenant.
+
+**Risk:** `read`
+
+```ts
+await corsair.vincere.api.jobs.branches.list({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Job ID |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null | null,
+  name?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## branches.update
+
+`jobs.branches.update`
+
+Branches for the connected Vincere tenant.
+
+**Risk:** `write`
+
+```ts
+await corsair.vincere.api.jobs.branches.update({
+	id: 1,
+	body: [22334, 34344],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Job ID |
+| `body` | `(number \| null)[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null \| null` | No | ID of position |
+
+
+
+---
+
+## brands.list
+
+`jobs.brands.list`
+
+Brands for the connected Vincere tenant.
+
+**Risk:** `read`
+
+```ts
+await corsair.vincere.api.jobs.brands.list({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Job ID |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null | null,
+  name?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## brands.update
+
+`jobs.brands.update`
+
+Brands for the connected Vincere tenant.
+
+**Risk:** `write`
+
+```ts
+await corsair.vincere.api.jobs.brands.update({
+	id: 1,
+	body: [22334, 34344],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Job ID |
+| `body` | `(number \| null)[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null \| null` | No | ID of position |
+
+
+
+---
+
+## compensation.list
+
+`jobs.compensation.list`
+
+Get a specific job compensation.
+
+**Risk:** `read`
+
+```ts
+await corsair.vincere.api.jobs.compensation.list({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Job ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contract_length` | `number \| null \| null` | No | Contract Length |
+| `currency` | `string \| null \| null` | No | Currency. [Please refer to reference list for the currency values.](#operation/getCurrencies). |
+| `formatted_pay_rate` | `string \| null \| null` | No | Formatted Pay Rate (e.g. USD $55,000.00) |
+| `formatted_salary_from` | `string \| null \| null` | No | Formatted Salary Range From |
+| `formatted_salary_to` | `string \| null \| null` | No | Formatted Salary Range To |
+| `id` | `number \| null \| null` | No | ID of compensation |
+| `pay_rate` | `number \| null \| null` | No | Pay rate |
+| `salary_from` | `number \| null \| null` | No | Salary Range From |
+| `salary_to` | `number \| null \| null` | No | Salary Range To |
+| `salary_type` | `string \| null \| null` | No | Salary type |
+| `use_quick_fee_forecast` | `boolean \| null \| null` | No | This is check use quick fee forecast |
+| `quick_fee` | `number \| null \| null` | No | Total percentage fee |
+| `profit` | `number \| null \| null` | No | Total amount of profit |
+| `profit_per_hour` | `number \| null \| null` | No | Total amount of profit per hour |
+| `profit_per_day` | `number \| null \| null` | No | Total amount of profit per day |
+| `profit_per_week` | `number \| null \| null` | No | Total amount of profit per week |
+| `profit_per_month` | `number \| null \| null` | No | Total amount of profit per month |
+| `profit_per_year` | `number \| null \| null` | No | Total amount of profit per year |
+| `formatted_profit_per_hour` | `string \| null \| null` | No | Formatted profit rate per hour |
+| `formatted_profit_per_day` | `string \| null \| null` | No | Formatted profit rate per day |
+| `formatted_profit_per_week` | `string \| null \| null` | No | Formatted profit rate per week |
+| `formatted_profit_per_month` | `string \| null \| null` | No | Formatted profit rate per month |
+| `formatted_profit_per_year` | `string \| null \| null` | No | Formatted profit rate per year |
+| `total_cost` | `number \| null \| null` | No | Total cost of pay rate. |
+| `formatted_total_cost` | `string \| null \| null` | No | Formatted with currency symbol. |
+| `excluding_deduction` | `boolean \| null \| null` | No | Is excluding deduction from rate or not. |
+| `deductions` | `object[] \| null` | No | — |
+| `loadings` | `object[] \| null` | No | — |
+| `allowance_statutory` | `any \| null` | No | — |
+| `job_type` | `string \| null \| null` | No | Job Type. [Please refer to reference section of job types for possible values](#operation/getJobTypes). |
+| `employment_type` | `string \| null \| null` | No | Employment Type. Please refer to reference section of employment type for possible values. |
+| `mths_year` | `number \| null \| null` | No | The length of contract |
+| `salary_rate_per_month` | `number \| null \| null` | No | Salary per month |
+| `formatted_salary_rate_per_month` | `string \| null \| null` | No | Formatted Salary rate per month |
+| `annual_salary` | `number \| null \| null` | No | Total salary per year |
+| `formatted_annual_salary` | `string \| null \| null` | No | Formatted Salary rate per year |
+| `gross_annual_salary` | `number \| null \| null` | No | Total salary include tax |
+| `formatted_gross_annual_salary` | `string \| null \| null` | No | Formatted gross salary annual |
+| `formatted_profit` | `string \| null \| null` | No | Formatted profit rate |
+| `incentives` | `object[] \| null` | No | — |
+| `exempt_incentives` | `object[] \| null` | No | — |
+| `optional_factors` | `object[] \| null` | No | — |
+| `stat_gov_taxes` | `object[] \| null` | No | — |
+| `annual_paid_holidays` | `number \| null \| null` | No | Number of paid holiday |
+| `working_hours_per_day` | `number \| null \| null` | No | Number of working hours per day |
+| `working_hours_per_week` | `number \| null \| null` | No | Number of working hours per week |
+| `working_days_per_month` | `number \| null \| null` | No | Number of working day per month |
+| `annual_paid_sick_days` | `number \| null \| null` | No | Number of paid sick day per yeary |
+| `working_days_per_week` | `number \| null \| null` | No | Number of working day per week |
+| `working_weeks_per_month` | `number \| null \| null` | No | Number of working day per month |
+| `fee_model_name` | `string \| null \| null` | No | Fee model name only for permanent job |
+| `fee_model_type` | `string \| null \| null` | No | Fee model type only for permanent job |
+| `fee_model_detail_job_type` | `string \| null \| null` | No | This is same job type |
+| `fee_model_fee_rate` | `number \| null \| null` | No | This is fee rate only on fee model |
+| `fee_model_gross_annual_salary` | `boolean \| null \| null` | No | Append gross annual salary on fee model |
+| `fee_model_incentives_guarantee` | `boolean \| null \| null` | No | Append incentives guarantee on fee model |
+| `fee_model_exempt_incentives` | `boolean \| null \| null` | No | Append exempt incentives |
+| `fee_model_stat_gov_taxes` | `boolean \| null \| null` | No | Append stat gov taxes on fee model |
+| `fee_model_optional_factor` | `boolean \| null \| null` | No | Append optional factor on fee model |
+| `fee_model_comment` | `boolean \| null \| null` | No | True if have fee model comment |
+| `fee_model_contract_period` | `string \| null \| null` | No | Check fixed period or no fixed period |
+| `fee_model_start_date` | `string \| null \| null` | No | Start date fee model. Must be in format "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'" |
+| `fee_model_invoice_date` | `string \| null \| null` | No | Start date fee model. Must be in format "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'" |
+| `fee_model_invoice_payment_term` | `number \| null \| null` | No | Invoice payment term |
+| `fee_model_fixed_fee_currency` | `string \| null \| null` | No | Same currency of job |
+| `fee_model_fixed_fee_amount` | `number \| null \| null` | No | Only on fee model retainer |
+| `formatted_fee_model_fixed_fee_amount` | `string \| null \| null` | No | Only on fee model retainer |
+| `fee_model_fixed_fee_comment` | `string \| null \| null` | No | Content of fee model comment |
+| `fee_model_retainer_currency` | `string \| null \| null` | No | Same job currency |
+| `fee_model_retainer_comment` | `string \| null \| null` | No | Only on fee model retainer |
+| `fee_model_retainer_details` | `object[] \| null` | No | — |
+| `fee_model_retainer_total_amount` | `number \| null \| null` | No | Total fee model retainer amount |
+| `fee_model_no_fee_payable_description` | `string \| null \| null` | No | This comment content when check no feemodel payable |
+| `interval_base_pay` | `number \| null \| null` | No | This is number of base pay on Monthy, Daily, Yearly |
+| `formatted_interval_base_pay` | `string \| null \| null` | No | — |
+| `interval_base_charge` | `number \| null \| null` | No | This is number of base charge on Monthy, Daily, Yearly |
+| `formatted_interval_base_charge` | `string \| null \| null` | No | — |
+| `interval_base_profit` | `number \| null \| null` | No | This is number of base profit on Monthy, Daily, Yearly |
+| `formatted_interval_base_profit` | `string \| null \| null` | No | — |
+| `total_contract_pay` | `number \| null \| null` | No | This is number of total contract pay |
+| `formatted_total_contract_pay` | `string \| null \| null` | No | — |
+| `total_contract_charge` | `number \| null \| null` | No | This is number of total contract charge |
+| `formatted_total_contract_charge` | `string \| null \| null` | No | — |
+| `total_contract_profit` | `number \| null \| null` | No | This is number of total contract profit |
+| `formatted_total_contract_profit` | `string \| null \| null` | No | — |
+| `time_management` | `string \| null \| null` | No | This is get from job with three value |
+| `pay_interval` | `string \| null \| null` | No | This is pay interval, HOURLY, WEEEKLY, MONTHY,...[Please reference the list of contract pay intervals](#operation/getPayintervals) |
+| `contract_length_type` | `string \| null \| null` | No | This is the unit type for the contract length. [Please reference the list of contract length types](#operation/getContractlengthtypes) |
+| `pay_range_from` | `number \| null \| null` | No | Minium of pay salary |
+| `pay_range_to` | `number \| null \| null` | No | Maxium of pay salary |
+| `formatted_pay_range_from` | `string \| null \| null` | No | — |
+| `formatted_pay_range_to` | `string \| null \| null` | No | — |
+| `base_pay_rate` | `number \| null \| null` | No | Pay rate with not contain tax and allowances |
+| `formatted_base_pay_rate` | `string \| null \| null` | No | — |
+| `on_costs_number` | `number \| null \| null` | No | Cost number |
+| `formatted_on_costs_number` | `string \| null \| null` | No | — |
+| `on_costs_percentage_in_decimal` | `number \| null \| null` | No | Cost number in percentage |
+| `total_pay_rate` | `number \| null \| null` | No | Pay rate with include tax and allowances |
+| `formatted_total_pay_rate` | `string \| null \| null` | No | — |
+| `margin_percentage_in_decimal` | `number \| null \| null` | No | Profit and margin percentage |
+| `markup_percentage_in_decimal` | `number \| null \| null` | No | Profit and margin percentage |
+| `profit_margin` | `number \| null \| null` | No | Profit and margin percentage |
+| `formatted_profit_margin` | `string \| null \| null` | No | — |
+| `charge_rate` | `number \| null \| null` | No | Pay rate with include tax and allowances |
+| `formatted_charge_rate` | `string \| null \| null` | No | — |
+| `total_pay_calculation` | `string \| null \| null` | No | Select pay type |
+| `calculate_charge_using` | `string \| null \| null` | No | Select charge type. [Please refer to reference section for charge types](#operation/getCalculatecharges). |
+| `start_of_week` | `string \| null \| null` | No | Start day working of week |
+| `pay_cycle` | `string \| null \| null` | No | Pay period |
+| `astute_pay_cycle_id` | `number \| null \| null` | No | Astute rate only on time managerment Astute Payroll |
+| `astute_rule_group_id` | `number \| null \| null` | No | Astute rule only on time managerment Astute Payroll |
+| `astute_rate_card_id` | `number \| null \| null` | No | Astute rate only on time managerment Astute Payroll |
+| `first_half_of_month` | `number \| null \| null` | No | Only on Pay cycle Semi-monthy |
+| `second_half_of_month` | `number \| null \| null` | No | Only on Pay cycle Semi-monthy |
+| `pay_and_charge_incl_overtimes` | `object[] \| null` | No | — |
+| `allowances_subject_to_stat_govt_taxes` | `object[] \| null` | No | — |
+| `allowances_not_subject_to_stat_govt_taxes` | `object[] \| null` | No | — |
+| `contract_based_optional_factors` | `object[] \| null` | No | — |
+| `pto_paid_time_off_in_hours` | `object[] \| null` | No | — |
+| `timesheets_pay_rules` | `object[] \| null` | No | — |
+| `timesheets_pay_rule_exceptions` | `object[] \| null` | No | — |
+| `fee_model_invoice_pay_interval` | `string \| null \| null` | No | — |
+| `invoice_sent` | `number \| null \| null` | No | Invoice sent |
+| `invoice_balance` | `number \| null \| null` | No | Invoice balance |
+
+<AccordionGroup>
+<Accordion title="deductions full type">
+
+```text
+{
+  name?: string | null | null,
+  fixed_or_percentage?: string | null | null,
+  number_or_percentage?: number | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="loadings full type">
+
+```text
+{
+  name?: string | null | null,
+  fixed_or_percentage?: string | null | null,
+  number_or_percentage?: number | null | null,
+  calc_links?: (number | null)[] | null,
+  apply_to_pay?: (number | null)[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="incentives full type">
+
+```text
+{
+  name?: string | null | null,
+  fixed_or_percentage?: string | null | null,
+  number_or_percentage?: number | null | null,
+  description?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="exempt_incentives full type">
+
+```text
+{
+  name?: string | null | null,
+  fixed_or_percentage?: string | null | null,
+  number_or_percentage?: number | null | null,
+  description?: string | null | null,
+  charge_rate?: number | null | null,
+  threshold?: boolean | null | null,
+  budget_by?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="optional_factors full type">
+
+```text
+{
+  name?: string | null | null,
+  fixed_or_percentage?: string | null | null,
+  number_or_percentage?: number | null | null,
+  add_to_margin?: boolean | null | null,
+  add_to_charge_rate?: boolean | null | null,
+  add_to_pay_rate?: boolean | null | null,
+  index?: number | null | null,
+  calc_links?: (number | null)[] | null,
+  threshold?: boolean | null | null,
+  apply_to_pay?: (number | null)[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="stat_gov_taxes full type">
+
+```text
+{
+  name?: string | null | null,
+  type_of_taxes?: string | null | null,
+  employer_contribution_percentage?: number | null | null,
+  employee_contribution_percentage?: number | null | null,
+  employer_contribution_amount?: number | null | null,
+  employee_contribution_amount?: number | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="fee_model_retainer_details full type">
+
+```text
+{
+  amount?: number | null | null,
+  invoice_date?: string | null | null,
+  description?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pay_and_charge_incl_overtimes full type">
+
+```text
+{
+  pay_name?: string | null | null,
+  pay_rate?: number | null | null,
+  formatted_pay_rate?: string | null | null,
+  on_costs_number?: number | null | null,
+  formatted_on_costs_number?: string | null | null,
+  total_pay_rate?: number | null | null,
+  formatted_total_pay_rate?: string | null | null,
+  charge_rate?: number | null | null,
+  formatted_charge_rate?: string | null | null,
+  profit_margin?: number | null | null,
+  formatted_profit_margin?: string | null | null,
+  pay_level?: number | null | null,
+  total_cost?: number | null | null,
+  formatted_total_cost?: string | null | null,
+  deduction?: number | null | null,
+  formatted_deduction?: string | null | null,
+  loadings?: number | null | null,
+  formatted_loadings?: string | null | null,
+  multiplier_percent?: number | null | null,
+  fixed_or_percentage?: string | null | null,
+  index?: number | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="allowances_subject_to_stat_govt_taxes full type">
+
+```text
+{
+  name?: string | null | null,
+  percentage_in_decimal?: number | null | null,
+  description?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="allowances_not_subject_to_stat_govt_taxes full type">
+
+```text
+{
+  name?: string | null | null,
+  fixed_or_percentage?: string | null | null,
+  number_or_percentage?: number | null | null,
+  description?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="contract_based_optional_factors full type">
+
+```text
+{
+  enter_item_here?: string | null | null,
+  percentage_in_decimal?: number | null | null,
+  description?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pto_paid_time_off_in_hours full type">
+
+```text
+{
+  code_name?: string | null | null,
+  code_type?: string | null | null,
+  accrual_tracking?: boolean | null | null,
+  charge_to_client?: boolean | null | null,
+  paid_hours?: number | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="timesheets_pay_rules full type">
+
+```text
+{
+  rules?: string | null | null,
+  hours?: number | null | null,
+  hours_to?: string | null | null,
+  hours_from?: string | null | null,
+  period?: string | null | null,
+  apply_pay_name?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="timesheets_pay_rule_exceptions full type">
+
+```text
+{
+  rules?: string | null | null,
+  hours?: number | null | null,
+  hours_to?: string | null | null,
+  hours_from?: string | null | null,
+  period?: string | null | null,
+  apply_pay_name?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## compensation.update
+
+`jobs.compensation.update`
+
+Create or update position Compensation.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vincere.api.jobs.compensation.update({
+	id: 1,
+	salary_type: 'ANNUAL',
+	mths_year: 12,
+	salary_rate_per_month: 1100,
+	annual_salary: 1000,
+	use_quick_fee_forecast: true,
+	quick_fee: 0.25,
+	currency: 'aed',
+	pay_interval: 'HOURLY',
+	contract_length: 12,
+	contract_length_type: 'MONTH',
+	salary_from: 800,
+	salary_to: 1000,
+	pay_rate: 11000,
+	calculate_charge_using: 'PROFIT',
+	charge_rate: 28000,
+	margin_percentage_in_decimal: 0.2,
+	markup_percentage_in_decimal: 0.04,
+	profit_margin: 3,
+	forecast_annual_fee: 1000.22,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Job ID |
+| `salary_type` | `ANNUAL \| HOURLY \| DAILY \| WEEKLY \| MONTHLY \| QUATERLY \| YEARLY \| null` | No | Salary type |
+| `mths_year` | `number \| null` | No | The length of contract |
+| `salary_rate_per_month` | `number \| null` | No | Salary per month |
+| `annual_salary` | `number \| null` | No | Total salary per year |
+| `use_quick_fee_forecast` | `boolean \| null` | No | This is check use quick fee forecast |
+| `quick_fee` | `number \| null` | No | Total percentage fee |
+| `currency` | `string \| null` | No | Currency. [Please refer to reference list for the currency values.](#operation/getCurrencies). |
+| `pay_interval` | `HOURLY \| DAILY \| WEEKLY \| MONTHLY \| YEARLY \| null` | No | This is pay interval, HOURLY, WEEEKLY, MONTHY,...[Please reference the list of contract pay intervals](#operation/getPayintervals) |
+| `contract_length` | `number \| null` | No | Contract Length |
+| `contract_length_type` | `HOUR \| DAY \| WEEK \| MONTH \| YEAR \| null` | No | This is the unit type for the contract length. [Please reference the list of contract length types](#operation/getContractlengthtypes) |
+| `salary_from` | `number \| null` | No | Salary Range From |
+| `salary_to` | `number \| null` | No | Salary Range To |
+| `pay_rate` | `number \| null` | No | Pay rate |
+| `calculate_charge_using` | `PROFIT \| MARGIN \| MARKUP \| CHARGE_RATE \| null` | No | Select charge type. [Please refer to reference section for charge types](#operation/getCalculatecharges). |
+| `charge_rate` | `number \| null` | No | Pay rate with include tax and allowances |
+| `margin_percentage_in_decimal` | `number \| null` | No | Profit and margin percentage |
+| `markup_percentage_in_decimal` | `number \| null` | No | Profit and margin percentage |
+| `profit_margin` | `number \| null` | No | Profit and margin percentage |
+| `forecast_annual_fee` | `number \| null` | No | This is set forecast_annual_fee set for position. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null \| null` | No | ID of position |
+
+
+
+---
+
+## create
+
+`jobs.create`
+
+Posting to Job endpoint creates the job. job_title is required. Either contact_id or contact_external_id need to be specified.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vincere.api.jobs.create({
+	auto_submit_candidate: true,
+	category: 'JOB',
+	close_date: '2018-04-05T00:00:00.000Z',
+	company_location_id: 9999,
+	compensation: { contract_length: 12, currency: 'aed', pay_rate: 11000 },
+	contact_id: 8888,
+	creator_id: 9999,
+	difficulty_level: 0,
+	employment_type: 'FULL_TIME',
+	external_id: 'A112299',
+	forecast_annual_fee: 0,
+	forecast_annual_fee_currency: 'aed',
+	head_count: 100,
+	hiring_line_manager: 'string',
+	hot_end_date: '2018-04-05T04:29:19.387Z',
+	industry_id: 9999,
+	internal_description: 'This is internal description for job',
+	internal_recruiter_contact_id: 8888,
+	job_title: 'Java Developer',
+	job_type: 'PERMANENT',
+	job_sub_type: 'CONTINGENT',
+	note: 'This is note',
+	open_date: '2018-04-05T00:00:00.000Z',
+	percentage_placement: 0,
+	private_job: true,
+	projected_placement_date: '2018-04-05T00:00:00.000Z',
+	public_description: 'This is public description for job',
+	reason_for_difficulty: 'string',
+	registration_date: '2018-04-05T00:00:00.000Z',
+	site_manager_contact_id: 8888,
+	skill_keywords: 'C++, Microsoft Word',
+	sourcing_difficulty: 0,
+	summary: 'summary',
+	visible_to_all: true,
+	approver_id: 9999,
+	notify_user_ids: [1234678],
+	use_first_approver: true,
+	job_teams: [1021],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `auto_submit_candidate` | `boolean \| null` | No | — |
+| `category` | `JOB \| JOB_LEAD` | No | The category of job. |
+| `close_date` | `string \| null` | No | Close Date for the job. Must be in format "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'" |
+| `company_location_id` | `number \| null` | No | Company location id. |
+| `compensation` | `object` | No | — |
+| `contact_id` | `number \| null` | No | Contact id |
+| `creator_id` | `number \| null` | No | ID of an user in Vincere |
+| `difficulty_level` | `number \| null` | No | — |
+| `employment_type` | `string \| null` | No | Employment Type. Please refer to reference section of employment type for possible values. |
+| `external_id` | `string \| null` | No | External Reference id |
+| `forecast_annual_fee` | `number \| null` | No | This is set forecast_annual_fee set for position. |
+| `forecast_annual_fee_currency` | `string \| null` | No | Currency. [Please refer to reference list for the currency values.](#operation/getCurrencies) Note: Forecast fee currency is not available for Perm job, sub type = Retained. This should be same as currency of compensation. |
+| `head_count` | `number \| null` | No | Head count |
+| `hiring_line_manager` | `string \| null` | No | — |
+| `hot_end_date` | `string \| null` | No | Hot End Date Time for the job. Must be in this format "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'" |
+| `industry_id` | `number \| null` | No | Industry id. Please refer to reference section of industry. |
+| `internal_description` | `string \| null` | No | Internal Description |
+| `internal_recruiter_contact_id` | `number \| null` | No | Contact id |
+| `job_title` | `string \| null` | No | Job Title |
+| `job_type` | `PERMANENT \| PART_TIME \| TEMPORARY \| CONTRACT \| TEMP_TO_PERM \| null` | No | Job Type. [Please refer to reference section of job types for possible values](#operation/getJobTypes). |
+| `job_sub_type` | `CONTINGENT \| RETAINED \| EXCLUSIVE \| null` | No | Job Subtype. Default is CONTINGENT. [Please refer to reference section of job subtypes for possible values](#operation/getJobSubtypes). |
+| `note` | `string \| null` | No | Note |
+| `open_date` | `string \| null` | No | Open Date for the job. Must be in format "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'" |
+| `percentage_placement` | `number \| null` | No | — |
+| `private_job` | `boolean \| null` | No | — |
+| `projected_placement_date` | `string \| null` | No | Projected placement date for the job. Must be in format "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'" |
+| `public_description` | `string \| null` | No | Public Description |
+| `reason_for_difficulty` | `string \| null` | No | — |
+| `registration_date` | `string \| null` | No | Registration Date. Must be in format "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'. |
+| `site_manager_contact_id` | `number \| null` | No | Contact id |
+| `skill_keywords` | `string \| null` | No | Skill Summary, skills are deliminated by comma, i.e. "," |
+| `sourcing_difficulty` | `number \| null` | No | From 1 to 10. |
+| `summary` | `string \| null` | No | Summary |
+| `visible_to_all` | `boolean \| null` | No | — |
+| `approver_id` | `number \| null` | No | ID of an user in Vincere. That is required when approval is mandatory in [Setting](#operation/settingOfferapproval). [Please refer to the section for approvers list](#operation/getAllApprovers). |
+| `notify_user_ids` | `(number \| null)[]` | No | List of users who will receive notifications for new jobs |
+| `use_first_approver` | `boolean \| null` | No | This allows the system to use the first approver in the list of job approvers if approver_id is null. This is only used when approval is mandatory in [Setting](#operation/settingOfferapproval). |
+| `job_teams` | `(number \| null)[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="compensation full type">
+
+```text
+{
+  contract_length?: number | null,
+  currency?: string | null,
+  pay_rate?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null \| null` | No | ID of position |
+
+
+
+---
+
+## customfields.list
+
+`jobs.customfields.list`
+
+Custom fields for the connected Vincere tenant.
+
+**Risk:** `read`
+
+```ts
+await corsair.vincere.api.jobs.customfields.list({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Job ID |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  key?: string | null | null,
+  type?: string | null | null,
+  field_value_ids?: (number | null)[] | null,
+  field_values?: (number | null)[] | null,
+  field_value?: string | null | null,
+  date_value?: string | null | null,
+  element_value_groups?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## customfields.update
+
+`jobs.customfields.update`
+
+Create or update custom fields of the job. All the existing custom fields of job will be replaced by the data given in the request body.
+
+**Risk:** `write`
+
+```ts
+await corsair.vincere.api.jobs.customfields.update({
+	id: 1,
+	data: [{
+		field_key: 'e08ec359f7201367f1d2ad645e1d8168',
+		field_value_ids: [],
+		field_values: [0],
+		field_value: 'HCMC Bach Khoa University',
+		date_value: '',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Job ID |
+| `data` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  field_key?: string | null,
+  field_value_ids?: (number | null)[],
+  field_values?: (number | null)[],
+  field_value?: string | null,
+  date_value?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null \| null` | No | ID of position |
+
+
+
+---
+
+## file.create
+
+`jobs.file.create`
+
+Upload a Job document (Resume, offer letter, ...).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vincere.api.jobs.file.create({
+	id: 1,
+	file_name: 'ipsum.docx',
+	document_type_id: 1,
+	base_64_content: 'TG9yZW0gaXBzdW0gZG9sb3Igc2l0IGFtZXQsIGNvbnNlY3RldHVyIGFkaXBpc2NpbmcgZWxpdC4gSW4gZWxlbWVudHVtLCBudW5jIHZpdGFlIHNjZWxlcmlzcXVlIG1hdHRpcywgcmlzdXMgdHVycGlzIGJpYmVuZHVtIGV4LCBzZWQgbGFjaW5pYSBwdXJ1cyBtZXR1cyBpZCBzYXBpZW4uIEZ1c2NlIG1vbGxpcyBjb25zZXF1YXQgbGFjdXMgdmVoaWN1bGEgdWxsYW1jb3JwZXIuIER1aXMgbmVjIG51bmMgZGlhbS4gUHJhZXNlbnQgY29uZGltZW50dW0gbWV0dXMgaWQgcmhvbmN1cyB0ZW1wdXMuIFNlZCBmYXVjaWJ1cyB0ZWxsdXMgZXQgYXVndWUgdml2ZXJyYSBpYWN1bGlzLiBTdXNwZW5kaXNzZSBxdWlzIGxhb3JlZXQgb3JjaSwgbmVjIHRyaXN0aXF1ZSBxdWFtLiBQcmFlc2VudCBpZCBlc3QgbG9ib3J0aXMsIHJ1dHJ1bSBsaWJlcm8gYSwgcmhvbmN1cyB1cm5hLiBFdGlhbSBsb2JvcnRpcyBsaWJlcm8gdmVsIGlwc3VtIHNlbXBlciwgZXUgcG9ydHRpdG9yIGp1c3RvIGNvbnZhbGxpcy4gRG9uZWMgYXQgbWF0dGlzIG1hdXJpcywgdml0YWUgbWFsZXN1YWRhIHF1YW0uIE51bGxhbSBuZXF1ZSByaXN1cywgYXVjdG9yIG5lYyBsYW9yZWV0IGV0LCBmaW5pYnVzIGluIG1hdXJpcy4gTmFtIHZlc3RpYnVsdW0gc2VtcGVyIG5pc2ksIHV0IHJ1dHJ1bSB0b3J0b3IgaGVuZHJlcml0IGVnZXQuIEluIGxhY3VzIGVsaXQsIGlhY3VsaXMgbmVjIGVyb3MgYSwgY29uc2VjdGV0dXIgY29tbW9kbyBuaXNpLiBTZWQgZXJhdCBudWxsYSwgY3Vyc3VzIGV1IHNjZWxlcmlzcXVlIHZpdGFlLCBpYWN1bGlzIHZpdGFlIHRvcnRvci4=',
+	creator_id: 9999,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Job ID |
+| `file_name` | `string \| null` | Yes | Name of the document. |
+| `document_type_id` | `number \| null` | Yes | Document type ID. |
+| `url` | `string \| null` | No | URL where the document is stored. THE FILE CONTENT MUST BE LESS THAN 10MB. |
+| `base_64_content` | `string \| null` | No | Content of the document encoded with base64 encoding |
+| `creator_id` | `number \| null` | No | ID of an user in Vincere |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `document_type_id` | `number \| null \| null` | No | Document type ID. |
+| `file_name` | `string \| null \| null` | No | Name of the document. |
+| `id` | `number \| null \| null` | No | Document ID. |
+| `url` | `string \| null \| null` | No | Download url of the document. THIS URL IS ONLY AVAILABLE FOR 24h. |
+| `uploaded_date` | `string \| null \| null` | No | Must be in format "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'" |
+| `job_id` | `number \| null \| null` | No | ID of position |
+
+
+
+---
+
+## file.delete
+
+`jobs.file.delete`
+
+Job's document for the connected Vincere tenant.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vincere.api.jobs.file.delete({ id: 1, doc_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Job ID |
+| `doc_id` | `number` | Yes | description |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null \| null` | No | Status of action. |
+| `errors` | `any[] \| null` | No | List of errors |
+
+
+
+---
+
+## file.get
+
+`jobs.file.get`
+
+Get job's document detail. The url will be hidden if the user does not have permission to view the document.
+
+**Risk:** `read`
+
+```ts
+await corsair.vincere.api.jobs.file.get({ id: 1, doc_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Job ID |
+| `doc_id` | `number` | Yes | description |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `document_type_id` | `number \| null \| null` | No | Document type ID. |
+| `file_name` | `string \| null \| null` | No | Name of the document. |
+| `id` | `number \| null \| null` | No | Document ID. |
+| `url` | `string \| null \| null` | No | Download url of the document. THIS URL IS ONLY AVAILABLE FOR 24h. |
+| `uploaded_date` | `string \| null \| null` | No | Must be in format "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'" |
+| `job_id` | `number \| null \| null` | No | ID of position |
+
+
+
+---
+
+## files.list
+
+`jobs.files.list`
+
+get detail of all documents. The url will be hidden if the user does not have permission to view the document.
+
+**Risk:** `read`
+
+```ts
+await corsair.vincere.api.jobs.files.list({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Job ID |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  document_type_id?: number | null | null,
+  file_name?: string | null | null,
+  id?: number | null | null,
+  url?: string | null | null,
+  uploaded_date?: string | null | null,
+  contact_id?: number | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## functionalexpertise.listSubfunctionalexpertises
+
+`jobs.functionalexpertise.listSubfunctionalexpertises`
+
+Get contact's subfunctional expertises.
+
+**Risk:** `read`
+
+```ts
+await corsair.vincere.api.jobs.functionalexpertise.listSubfunctionalexpertises({ id: 1, func_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Job ID |
+| `func_id` | `number` | Yes | Functional expertise id. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null | null,
+  name?: string | null | null,
+  functional_expertise_id?: number | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## functionalexpertise.updateSubfunctionalexpertises
+
+`jobs.functionalexpertise.updateSubfunctionalexpertises`
+
+Link the subfunctional expertises whose Ids are in the request body with the job.
+
+**Risk:** `write`
+
+```ts
+await corsair.vincere.api.jobs.functionalexpertise.updateSubfunctionalexpertises({
+	id: 1,
+	func_id: 1,
+	ids: [42],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Job ID |
+| `func_id` | `number` | Yes | Functional expertise id. |
+| `ids` | `number[]` | Yes | List of sub functional expertise ids |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null \| null` | No | ID of position |
+
+
+
+---
+
+## functionalexpertises.list
+
+`jobs.functionalexpertises.list`
+
+Get job's functional expertises.
+
+**Risk:** `read`
+
+```ts
+await corsair.vincere.api.jobs.functionalexpertises.list({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Job ID |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null | null,
+  name?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## functionalexpertises.update
+
+`jobs.functionalexpertises.update`
+
+Link the functional expertises whose Ids are in the request body with the job.
+
+**Risk:** `write`
+
+```ts
+await corsair.vincere.api.jobs.functionalexpertises.update({
+	id: 1,
+	ids: [42],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Job ID |
+| `ids` | `number[]` | Yes | List of functional expertise ids |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null \| null` | No | ID of position |
+
+
+
+---
+
+## functionalexpertises.updateSubfunctionalexpertises
+
+`jobs.functionalexpertises.updateSubfunctionalexpertises`
+
+Link the Functional Expertise (in the request body) as well as its Subfunctional Expertise with a job.
+
+**Risk:** `write`
+
+```ts
+await corsair.vincere.api.jobs.functionalexpertises.updateSubfunctionalexpertises({
+	id: 1,
+	body: [{
+		func_id: 122,
+		sub_func_ids: [234, 235],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Job ID |
+| `body` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  func_id?: number | null,
+  sub_func_ids?: (number | null)[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null \| null` | No | ID of position |
+
+
+
+---
+
+## get
+
+`jobs.get`
+
+View A Job for the connected Vincere tenant.
+
+**Risk:** `read`
+
+```ts
+await corsair.vincere.api.jobs.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Job ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `summary` | `string \| null \| null` | No | Summary |
+| `id` | `number \| null \| null` | No | ID of position |
+| `external_id` | `string \| null \| null` | No | External Reference id |
+| `job_title` | `string \| null \| null` | No | Job Title |
+| `job_type` | `string \| null \| null` | No | Job Type. [Please refer to reference section of job types for possible values](#operation/getJobTypes). |
+| `job_sub_type` | `string \| null \| any \| null \| null` | No | — |
+| `category` | `string \| null` | No | The category of job. |
+| `employment_type` | `string \| null \| null` | No | Employment Type. Please refer to reference section of employment type for possible values. |
+| `head_count` | `number \| null \| null` | No | Head count |
+| `open_date` | `string \| null \| null` | No | Open Date for the job. Must be in format "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'" |
+| `close_date` | `string \| null \| null` | No | Close Date for the job. Must be in format "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'" |
+| `published_date` | `string \| null \| null` | No | Must be in format "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'" |
+| `public_description` | `string \| null \| null` | No | Public Description |
+| `internal_description` | `string \| null \| null` | No | Internal Description |
+| `contact_id` | `number \| null \| null` | No | Contact id |
+| `company_id` | `number \| null \| null` | No | Company id |
+| `note` | `string \| null \| null` | No | Note |
+| `industry_id` | `number \| null \| null` | No | Industry id. Please refer to reference section of industry. |
+| `hot_end_date` | `string \| null \| null` | No | Hot End Date Time for the job. Must be in this format "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'" |
+| `compensation` | `object \| null` | No | — |
+| `company_location_id` | `number \| null \| null` | No | Company location id. |
+| `floated_job` | `boolean \| null \| null` | No | True if this is a floated job. |
+| `auto_submit_candidate` | `boolean \| null \| null` | No | — |
+| `visible_to_all` | `boolean \| null \| null` | No | — |
+| `sourcing_difficulty` | `number \| null \| null` | No | From 1 to 10. |
+| `registration_date` | `string \| null \| null` | No | Registration Date. Must be in format "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'. |
+| `indeed_published_date` | `string \| null \| null` | No | The last date the job is posted in Indeed. Must be in format "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'" |
+| `updated_timestamp` | `string \| null \| null` | No | Must be in format "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'" |
+| `update_user_id` | `number \| null \| null` | No | ID of an user in Vincere |
+| `creator_id` | `number \| null \| null` | No | ID of an user in Vincere |
+| `percentage_placement` | `number \| null \| null` | No | — |
+| `forecast_annual_fee` | `number \| null \| null` | No | This is set forecast_annual_fee set for position. |
+| `forecast_annual_fee_currency` | `string \| null \| null` | No | Currency. [Please refer to reference list for the currency values.](#operation/getCurrencies) Note: Forecast fee currency is not available for Perm job, sub type = Retained. This should be same as currency of compensation. |
+| `projected_placement_date` | `string \| null \| null` | No | Projected placement date for the job. Must be in format "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'" |
+| `difficulty_level` | `number \| null \| null` | No | — |
+| `reason_for_difficulty` | `string \| null \| null` | No | — |
+| `hiring_line_manager` | `string \| null \| null` | No | — |
+| `internal_recruiter_contact_id` | `number \| null \| null` | No | Contact id |
+| `site_manager_contact_id` | `number \| null \| null` | No | Contact id |
+| `skill_keywords` | `string \| null \| null` | No | Skill Summary, skills are deliminated by comma, i.e. "," |
+| `private_job` | `boolean \| null \| null` | No | — |
+| `live_list_url` | `string \| null \| null` | No | Candidate live list url |
+| `max_stage` | `string \| null \| null` | No | The maximum stage an application has reached for the job. [Please reference the list of stages of an application](#operation/countAppByCandAndStage) |
+| `active_candidate_count` | `number \| null \| null` | No | The number of active candidates that have applied to the job |
+| `status_id` | `number \| null \| null` | No | Status id |
+| `from_job_lead_converted` | `boolean \| null \| null` | No | Flag set to true if the job was converted from a job lead |
+| `deal_id` | `number \| null \| null` | No | Deal ID |
+| `job_teams` | `(number \| null)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="compensation full type">
+
+```text
+{
+  id?: number | null | null,
+  contract_length?: number | null | null,
+  contract_length_type?: string | null | null,
+  currency?: string | null | null,
+  salary_type?: string | null | null,
+  pay_rate?: number | null | null,
+  formatted_pay_rate?: string | null | null,
+  salary_from?: number | null | null,
+  salary_to?: number | null | null,
+  formatted_salary_from?: string | null | null,
+  formatted_salary_to?: string | null | null,
+  use_quick_fee_forecast?: boolean | null | null,
+  quick_fee?: number | null | null,
+  profit?: number | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## logo.list
+
+`jobs.logo.list`
+
+Job's company logo for the connected Vincere tenant.
+
+**Risk:** `read`
+
+```ts
+await corsair.vincere.api.jobs.logo.list({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Job ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_name` | `string \| null \| null` | No | Name of the document. |
+| `url` | `string \| null \| null` | No | Download url of the document. THIS URL IS ONLY AVAILABLE FOR 24h. |
+
+
+
+---
+
+## onboarding.listRequireddocuments
+
+`jobs.onboarding.listRequireddocuments`
+
+Get job's required documents for onboarding.
+
+**Risk:** `read`
+
+```ts
+await corsair.vincere.api.jobs.onboarding.listRequireddocuments({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Job ID |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null | null,
+  description?: string | null | null,
+  job_id?: number | null | null,
+  document_type_id?: number | null | null,
+  document_type_name?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## owners.list
+
+`jobs.owners.list`
+
+Job's owners for the connected Vincere tenant.
+
+**Risk:** `read`
+
+```ts
+await corsair.vincere.api.jobs.owners.list({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Job ID |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  currency?: string | null | null,
+  date_format?: string | null | null,
+  deactivated?: boolean | null | null,
+  display_language?: string | null | null,
+  email?: string | null | null,
+  full_name?: string | null | null,
+  id?: number | null | null,
+  insert_timestamp?: string | null | null,
+  last_updated_timestamp?: string | null | null,
+  timezone?: string | null | null,
+  user_location?: string | null | null,
+  phone_number?: string | null | null,
+  photo_url?: string | null | null,
+  is_primary?: boolean | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## owners.update
+
+`jobs.owners.update`
+
+Link the owners whose Ids are in the request body with the job.
+
+**Risk:** `write`
+
+```ts
+await corsair.vincere.api.jobs.owners.update({
+	id: 1,
+	body: [2985, 2986, 2987],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Job ID |
+| `body` | `(number \| null)[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null \| null` | No | ID of position |
+
+
+
+---
+
+## placements.list
+
+`jobs.placements.list`
+
+Get a specific job placements. Each call returns a slice of maximum 25 placements.
+
+**Risk:** `read`
+
+```ts
+await corsair.vincere.api.jobs.placements.list({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Job ID |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  placement_id?: number | null | null,
+  candidate_id?: number | null | null,
+  placed_date?: string | null | null,
+  placed_by?: number | null | null,
+  offer_date?: string | null | null,
+  placement_date?: string | null | null,
+  start_date?: string | null | null,
+  end_date?: string | null | null,
+  status?: string | null | null,
+  application_id?: number | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## positionstatus.list
+
+`jobs.positionstatus.list`
+
+Position status for the connected Vincere tenant.
+
+**Risk:** `read`
+
+```ts
+await corsair.vincere.api.jobs.positionstatus.list({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Job ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status_id` | `number \| null \| null` | No | Status id |
+
+
+
+---
+
+## positionstatus.update
+
+`jobs.positionstatus.update`
+
+Update status of a position.
+
+**Risk:** `write`
+
+```ts
+await corsair.vincere.api.jobs.positionstatus.update({ id: 1, status_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Job ID |
+| `status_id` | `number \| null` | No | Status id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null \| null` | No | ID of position |
+
+
+
+---
+
+## ratingskill.update
+
+`jobs.ratingskill.update`
+
+Edit the rating skill of the job.
+
+**Risk:** `write`
+
+```ts
+await corsair.vincere.api.jobs.ratingskill.update({ id: 1, r_id: 1, skill: 'Attitude' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Job ID |
+| `r_id` | `number` | Yes | Rating skill id |
+| `skill` | `string \| null` | No | A skill for job |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null \| null` | No | ID of position |
+
+
+
+---
+
+## ratingskills.list
+
+`jobs.ratingskills.list`
+
+Get rating skills of the job.
+
+**Risk:** `read`
+
+```ts
+await corsair.vincere.api.jobs.ratingskills.list({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Job ID |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null | null,
+  position_id?: number | null | null,
+  order?: number | null | null,
+  registration_date?: string | null | null,
+  skill?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## ratingskills.update
+
+`jobs.ratingskills.update`
+
+Set the given rating skills to the job.
+
+**Risk:** `write`
+
+```ts
+await corsair.vincere.api.jobs.ratingskills.update({
+	id: 1,
+	body: [{ skill: 'Attitude' }, { skill: 'Communication' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Job ID |
+| `body` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  skill?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null \| null` | No | ID of position |
+
+
+
+---
+
+## screeningquestion.update
+
+`jobs.screeningquestion.update`
+
+Edit the screening question of the job.
+
+**Risk:** `write`
+
+```ts
+await corsair.vincere.api.jobs.screeningquestion.update({
+	id: 1,
+	q_id: 1,
+	question: 'Have you ever developed a website?',
+	success_answer: 'yes',
+	fail_answer: 'no',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Job ID |
+| `q_id` | `number` | Yes | Screening question id |
+| `question` | `string \| null` | No | Question text |
+| `success_answer` | `yes \| no \| null` | No | Yes or no |
+| `fail_answer` | `yes \| no \| null` | No | Yes or no |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null \| null` | No | ID of position |
+
+
+
+---
+
+## screeningquestions.list
+
+`jobs.screeningquestions.list`
+
+Get screening questions of the job.
+
+**Risk:** `read`
+
+```ts
+await corsair.vincere.api.jobs.screeningquestions.list({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Job ID |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null | null,
+  position_id?: number | null | null,
+  question?: string | null | null,
+  success_answer?: string | null | null,
+  fail_answer?: string | null | null,
+  order?: number | null | null,
+  registration_date?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## screeningquestions.update
+
+`jobs.screeningquestions.update`
+
+Set the given screening questions to the job.
+
+**Risk:** `write`
+
+```ts
+await corsair.vincere.api.jobs.screeningquestions.update({
+	id: 1,
+	body: [{ question: 'Have you ever developed a website?', success_answer: 'yes', fail_answer: 'no' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Job ID |
+| `body` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  question?: string | null,
+  success_answer?: yes | no | null,
+  fail_answer?: yes | no | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null \| null` | No | ID of position |
+
+
+
+---
+
+## search.search
+
+`jobs.search.search`
+
+Return a list of job records matched with the search criterias.
+
+**Risk:** `read`
+
+```ts
+await corsair.vincere.api.jobs.search.search({ matrix_vars: 'fl=id,name;sort=id desc' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `matrix_vars` | `string` | Yes | Matrix variables:&lt;br&gt; Example: &lt;code&gt;fl=id,job_title,keywords;mlt.fl=keywords,job_title;sort=id desc,created_date asc&lt;/code&gt;&lt;br&gt; * &lt;code&gt;fl&lt;/code&gt;: Returned fields. Example: &lt;code&gt;fl=id,job_title,keywords&lt;/code&gt; * &lt;code&gt;mlt.fl&lt;/code&gt;: More-Like-This search fields. Example: &lt;code&gt;mlt.fl=job_title,keywords&lt;/code&gt; * &lt;code&gt;sort&lt;/code&gt;: Sorting fields. Example: &lt;code&gt;sort=id desc,created_date asc&lt;/code&gt; Field list. &lt;mark&gt;Only the fields that have value will be return&lt;/mark&gt;. Returned field \| Description \| sortable ------------ \| ----------- \| ----------- &lt;code&gt;id&lt;/code&gt; \| ID of job \| yes &lt;code&gt;job_title&lt;/code&gt; \| Job title \| yes &lt;code&gt;keywords&lt;/code&gt; \| Keywords \| no &lt;code&gt;fe&lt;/code&gt; \| List of functional expertise \| no &lt;code&gt;sfe&lt;/code&gt; \| List of sub functional expertise \| no &lt;code&gt;industry&lt;/code&gt; \| List of industry \| no &lt;code&gt;sub_industry&lt;/code&gt; \| List of sub industry \| no &lt;code&gt;branch&lt;/code&gt; \| Job branch \| no &lt;code&gt;branches&lt;/code&gt; \| Assigned branches \| no &lt;code&gt;brands&lt;/code&gt; \| Assigned brands \| no &lt;code&gt;internal_description&lt;/code&gt; \| Internal description \| no &lt;code&gt;public_description&lt;/code&gt; \| Public description \| no &lt;code&gt;job_summary&lt;/code&gt; \| Job summary \| no &lt;code&gt;open_date&lt;/code&gt; \| Job open date \| yes &lt;code&gt;closed_date&lt;/code&gt; \| Job closed date \| yes &lt;code&gt;hot_end_date&lt;/code&gt; \| Hot end date \| yes &lt;code&gt;from_job_lead_converted&lt;/code&gt; \| Flag set to true if the job was converted from a job lead &lt;code&gt;head_count&lt;/code&gt; \| Head count \| no &lt;code&gt;currency&lt;/code&gt; \| Currency type \| yes &lt;code&gt;pay_rate&lt;/code&gt; \| Pay rate \| yes &lt;code&gt;formatted_pay_rate&lt;/code&gt; \| Formatted pay rate \| yes &lt;code&gt;monthly_pay_rate&lt;/code&gt; \| Monthly pay rate \| yes &lt;code&gt;formatted_monthly_pay_rate&lt;/code&gt; \| Formatted monthly pay rate \| no &lt;code&gt;salary_from&lt;/code&gt; \| Salary from \| yes &lt;code&gt;formatted_salary_from&lt;/code&gt; \| Formatted salary from \| no &lt;code&gt;salary_to&lt;/code&gt; \| Salary to \| yes &lt;code&gt;formatted_salary_to&lt;/code&gt; \| Formatted salary to \| no &lt;code&gt;contract_length&lt;/code&gt; \| Contract length \| no &lt;code&gt;created_date&lt;/code&gt; \| Created date of job \| yes &lt;code&gt;last_update&lt;/code&gt; \| Last update timestamp \| yes &lt;code&gt;note&lt;/code&gt; \| Job note \| no &lt;code&gt;location&lt;/code&gt; \| Job location object \| no &lt;code&gt;job_type&lt;/code&gt; \| Job type enum values \| no &lt;code&gt;employment_type&lt;/code&gt; \| Employment type \| yes \| &lt;code&gt;private_job&lt;/code&gt; \| Private job value. (1/0) is returned \| no &lt;code&gt;published_date&lt;/code&gt; \| The date job is made public \| yes &lt;code&gt;description&lt;/code&gt; \| Description of job. Summary, or in case of NULL value, public description is returned \| no &lt;code&gt;owners&lt;/code&gt; \| List of job owners \| no &lt;code&gt;company&lt;/code&gt; \| Company summary of the job \| no &lt;code&gt;contact&lt;/code&gt; \| Contact summary of the job \| no &lt;code&gt;start_date&lt;/code&gt; \| Job start date \| no &lt;code&gt;end_date&lt;/code&gt; \| Job end date \| no &lt;code&gt;salary_type&lt;/code&gt; \| Salary Type for permanent jobs \| no &lt;code&gt;pay_interval&lt;/code&gt; \| Pay interval for contract jobs \| no &lt;code&gt;photo&lt;/code&gt; \| URL to logo \| no &lt;code&gt;monthly_salary_from&lt;/code&gt; \| Formatted monthly salary from \| yes &lt;code&gt;monthly_salary_to&lt;/code&gt; \| Monthly salary to \| yes &lt;code&gt;formatted_monthly_salary_from&lt;/code&gt; \| Formatted monthly salary from \| no &lt;code&gt;formatted_monthly_salary_to&lt;/code&gt; \| Formatted monthly salary to \| no &lt;code&gt;live_list_url&lt;/code&gt; \| Candidate live list url \| no &lt;code&gt;no_of_active_applications&lt;/code&gt; \| Number of active applications \| no &lt;code&gt;created_by&lt;/code&gt; \| Name of user creator job \| no &lt;code&gt;last_update_by&lt;/code&gt; \| Name of user job update job \| no &lt;code&gt;category&lt;/code&gt; \| Job category value. (1/2) is returned \| no &lt;code&gt;forecast_annual_fee&lt;/code&gt; \| Forecast annual fee \| no &lt;code&gt;forecast_annual_fee_currency&lt;/code&gt; \| Forecast annual fee currency \| no &lt;code&gt;job_status&lt;/code&gt; \| The job's status. Please refer to [Get list job status](#operation/listJobStatus) \| no &lt;code&gt;max_stage&lt;/code&gt; \| Maximum stage an application has reached for the job. [Please reference the list of stages of an application](#operation/countAppByCandAndStage) \| no &lt;code&gt;company_location_id&lt;/code&gt; \| Company location ID \| no &lt;code&gt;company_id&lt;/code&gt; \| Company ID \| no &lt;code&gt;contact_id&lt;/code&gt; \| Contact ID \| no &lt;code&gt;deal_id&lt;/code&gt; \| Deal ID \| no &lt;code&gt;job_open_closed_status&lt;/code&gt; \| The job's status on where 1 is Open, Placed and where 0 is Closed, Placed & Closed. \| no &lt;code&gt;external_id&lt;/code&gt; \| External ID \| no |
+| `q` | `string` | No | Search query.&lt;br&gt; * Single search term: &lt;code&gt;q=&#123;search field&#125;:&#123;search value&#125;#&lt;/code&gt;&lt;br&gt; * Multiple search terms: &lt;code&gt;q=&#123;search field 1&#125;:&#123;search value 1&#125;# AND (&#123;search field 2&#125;:&#123;search value 2&#125;# OR &#123;...&#125;:&#123;...&#125;#)&lt;/code&gt;&lt;br&gt; Example: &lt;br&gt; * RAW: &lt;code&gt;q=job_title:developer# AND (currency:singd# OR last_update:[2023-01-01T00:00:00.000Z TO NOW]#)&lt;/code&gt; * ENCODED: &lt;code&gt;q=job_title%3Adeveloper%23%20AND%20(currency%3Asingd%23%20OR%20last_update%3A%5B2023-01-01T00%3A00%3A00.000Z%20TO%20NOW%5D%23)&lt;/code&gt;&lt;br&gt; Search type:&lt;br&gt; Search type \| Description \| Example ------------ \| ----------- \| ----------- text \| Search a text. Two mode: &lt;ul&gt;&lt;li&gt;Exact: &lt;code&gt;"search value"&lt;/code&gt;&lt;/li&gt;&lt;li&gt;Containing: &lt;code&gt;search value&lt;/code&gt;&lt;/li&gt;&lt;/ul&gt; \| &lt;ul&gt;&lt;li&gt;Exact: &lt;code&gt;q=name:"david"#&lt;/code&gt;&lt;/li&gt;&lt;li&gt;Containing: &lt;code&gt;q=name:david#&lt;/code&gt;&lt;/li&gt;&lt;/ul&gt; value \| Same as &lt;code&gt;text&lt;/code&gt; type, but you need to use value_search defined in reference section. \| &lt;code&gt;q=id:23124#&lt;/code&gt; range \| Used for number type. Static value: ALL & NOW \| &lt;code&gt;q=current_salary:[2300 TO 3000]#&lt;/code&gt; date_time_range \| Used for date or datetime type. Static value: ALL & NOW \| &lt;ul&gt;&lt;li&gt;Date: &lt;code&gt;q=last_update:[2023-01-01 TO NOW]#&lt;/code&gt;&lt;/li&gt;&lt;li&gt;Datetime: &lt;code&gt;q=last_update:[2023-01-01T00:00:00.000Z TO NOW]#&lt;/code&gt;&lt;/li&gt;&lt;/ul&gt; radius \| Used for searching location \| &lt;code&gt;q=location_radius:d=5,unit=km,lat=30.5587915,lng=-96.24604569999997#&lt;/code&gt; Field list:&lt;br&gt; Search field \| Description \| Search type ------------ \| ----------- \| ----------- &lt;code&gt;id&lt;/code&gt; \| ID of job \| value &lt;code&gt;industry_id&lt;/code&gt; \| Industry Id \| value &lt;code&gt;sub_industry_id&lt;/code&gt; \| Sub Industry id \| value &lt;code&gt;fe_id&lt;/code&gt; \| Functional expertise id \| value &lt;code&gt;sfe_id&lt;/code&gt; \| Sub functional expertise id \| value &lt;code&gt;branch_id&lt;/code&gt; \| Branch id \| value &lt;code&gt;brand_id&lt;/code&gt; \| Brand id \| value &lt;code&gt;text&lt;/code&gt; \| Text search in multiple fields: job title, summary, public description and keyword \| text &lt;code&gt;summary&lt;/code&gt; \| Summary \| text &lt;code&gt;internal_description&lt;/code&gt; \| Internal description \| text &lt;code&gt;public_description&lt;/code&gt; \| Public description \| text &lt;code&gt;private_job&lt;/code&gt; \| Find jobs which are set private / public. 0= public, 1=private \| value &lt;code&gt;closed_date&lt;/code&gt; \| Closed date of job. \| date_time_range &lt;code&gt;open_date&lt;/code&gt; \| Open date \| date_time_range &lt;code&gt;published_date&lt;/code&gt; \| The timestamp that job is published \| date_time_range &lt;code&gt;job_type&lt;/code&gt; \| Job type. Reference job type section for accepted \| value &lt;code&gt;employment_type&lt;/code&gt; \| Employment type. Reference employment type section for accepted search value \| value &lt;code&gt;job_description&lt;/code&gt; \| General text field. It includes keywords, job title, summary and public description \| text &lt;code&gt;location_radius&lt;/code&gt; \| Radius search. See search section for how to construct radius term \| radius &lt;code&gt;salary_from&lt;/code&gt; \| Salary from. Range search type \| range &lt;code&gt;salary_to&lt;/code&gt; \| Salary to. Range search type \| range &lt;code&gt;currency&lt;/code&gt; \| Currency type \| value &lt;code&gt;pay_interval&lt;/code&gt; \| Pay interval. Reference pay interval type section for accepted search value \| value &lt;code&gt;salary_type&lt;/code&gt; \| Salary type. Reference salary type section for accepted value \| value &lt;code&gt;location_name&lt;/code&gt; \| Text search for location name. \| text &lt;code&gt;address&lt;/code&gt; \| Text search for address. \| text &lt;code&gt;country_code&lt;/code&gt; \| Text search for country_code. \| text &lt;code&gt;state&lt;/code&gt; \| Text search for state. \| text &lt;code&gt;city&lt;/code&gt; \| Text search for city. \| text &lt;code&gt;district&lt;/code&gt; \| Text search for district. \| text &lt;code&gt;postal_code&lt;/code&gt; \| Text search for postal_code. \| text &lt;code&gt;pay_rate&lt;/code&gt; \| Pay rate \| range &lt;code&gt;monthly_pay_rate&lt;/code&gt; \| Monthly pay rate \| range &lt;code&gt;last_update&lt;/code&gt; \| Last update on job \| date_time_range &lt;code&gt;created_date&lt;/code&gt; \| Created date of job \| date_time_range &lt;code&gt;owner_id&lt;/code&gt; \| Job owner id \| value &lt;code&gt;contact_id&lt;/code&gt; \| Contact id of jobs \| value &lt;code&gt;company_id&lt;/code&gt; \| Company id of jobs \| value &lt;code&gt;hot_end_date&lt;/code&gt; \| Hot end date of jobs \| date_time_range &lt;code&gt;from_job_lead_converted&lt;/code&gt; \| Find jobs that have/have not been converted from a job lead. 1=true 0=false \| value &lt;code&gt;job_title&lt;/code&gt; \| Job Title \| text &lt;code&gt;monthly_salary_from&lt;/code&gt; \| Monthly salary from. Range search type \| range &lt;code&gt;monthly_salary_to&lt;/code&gt; \| Monthly salary to. Range search type \| range &lt;code&gt;category&lt;/code&gt; \| Job category. 1 = job, 2 = lead \| value &lt;code&gt;deal_id&lt;/code&gt; \| Deal id \| value &lt;code&gt;active_job_status&lt;/code&gt; \| Filter jobs that is both posted as public and has an open status. 1=true 0=false \| value &lt;code&gt;job_open_closed_status&lt;/code&gt; \| Filter jobs that is either open or closed. 1=open 0=closed \| value &lt;code&gt;external_id&lt;/code&gt; \| External id of job \| value |
+| `fq` | `string` | No | Filter query.&lt;br&gt; Example: &lt;br&gt; * RAW: &lt;code&gt;q=job_title:developer# AND (currency:singd# OR last_update:[2023-01-01T00:00:00.000Z TO NOW]#)&lt;/code&gt; * ENCODED: &lt;code&gt;q=job_title%3Adeveloper%23%20AND%20(currency%3Asingd%23%20OR%20last_update%3A%5B2023-01-01T00%3A00%3A00.000Z%20TO%20NOW%5D%23)&lt;/code&gt;&lt;br&gt; Field list: The same as &lt;code&gt;q&lt;/code&gt; field list. |
+| `start` | `number` | No | From the set of matched results, return record numbers start from. Default to 0 |
+| `limit` | `number` | No | Limit on the number of records to return. Default to 25, max limit is 100. |
+| `language` | `string` | No | Supported languages in system. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `category` | `string \| null \| null` | No | Entity of objects |
+| `result` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  start?: number | null,
+  total?: number | null,
+  items?: {
+    job_type?: string | null | null,
+    closed_date?: string | null | null,
+    employment_type?: string | null | null,
+    public_description?: string | null | null,
+    formatted_salary_to?: string | null | null,
+    forecast_annual_fee_currency?: string | null | null,
+    private_job?: number | null | null,
+    description?: string | null | null,
+    owners?: {
+      id?: number | null | null,
+      name?: string | null | null,
+      email?: string | null | null
+    }[] | null,
+    contact_id?: string | null | null,
+    from_job_lead_converted?: boolean | null | null,
+    last_update_by?: {
+      id?: number | null | null,
+      name?: string | null | null,
+      email?: string | null | null
+    } | null,
+    salary_from?: string | null | null,
+    last_update?: string | null | null,
+    contact?: {
+      id?: number | null | null,
+      firstName?: string | null | null,
+      lastName?: string | null | null,
+      middleName?: string | null | null
+    } | null,
+    currency?: string | null | null,
+    company?: {
+      id?: number | null | null,
+      name?: string | null | null
+    } | null,
+    id?: number | null | null,
+    company_location_id?: string | null | null,
+    job_title?: string | null | null,
+    internal_description?: string | null | null,
+    open_date?: string | null | null,
+    brands?: {
+      value?: string | null | null,
+      description?: string | null | null,
+      value_search?: string | null | null
+    }[] | null,
+    company_id?: string | null | null,
+    no_of_active_applications?: number | null | null,
+    salary_to?: string | null | null,
+    forecast_annual_fee?: string | null | null,
+    live_list_url?: string | null | null,
+    photo?: string | null | null,
+    head_count?: number | null | null,
+    created_by?: {
+      id?: number | null | null,
+      name?: string | null | null,
+      email?: string | null | null
+    } | null,
+    formatted_pay_rate?: string | null | null,
+    job_status?: string | null | null,
+    sfe?: {
+      value?: string | null | null,
+      description?: string | null | null,
+      value_search?: string | null | null
+    }[] | null,
+    formatted_salary_from?: string | null | null,
+    location?: {
+      id?: number | null | null,
+      address?: string | null | null,
+      district?: string | null | null,
+      city?: string | null | null,
+      state?: string | null | null,
+      location_name?: string | null | null,
+      address_line1?: string | null | null,
+      address_line2?: string | null | null,
+      post_code?: string | null | null,
+      country_code?: string | null | null,
+      country?: string | null | null,
+      nearest_train_station?: string | null | null,
+      longitude?: number | null | null,
+      latitude?: number | null | null,
+      location_types?: (string | null)[] | null,
+      billing_group_name?: string | null | null,
+      trading_name?: string | null | null,
+      general_po_number?: string | null | null,
+      tax_exempt?: boolean | null | null,
+      company_number?: string | null | null,
+      business_number?: string | null | null,
+      company_payment_term?: string | null | null,
+      primary_billing_address?: boolean | null | null,
+      billing_account_code?: string | null | null
+    } | null,
+    created_date?: string | null | null,
+    salary_type?: string | null | null,
+    category?: number | null | null,
+    pay_rate?: string | null | null,
+    fe?: {
+      value?: string | null | null,
+      description?: string | null | null,
+      value_search?: string | null | null
+    }[] | null,
+    pay_interval?: string | null | null,
+    contract_length?: string | null | null,
+    max_stage?: string | null | null,
+    external_id?: string | null | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## subindustries.list
+
+`jobs.subindustries.list`
+
+Get position's sub-industries.
+
+**Risk:** `read`
+
+```ts
+await corsair.vincere.api.jobs.subindustries.list({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Job ID |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null | null,
+  name?: string | null | null,
+  parent_id?: number | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## subindustries.update
+
+`jobs.subindustries.update`
+
+Set all industry and child sub-industry values for a job. Cannot set more than 1 industry per job.
+
+**Risk:** `write`
+
+```ts
+await corsair.vincere.api.jobs.subindustries.update({
+	id: 1,
+	body: [{
+		parent_id: 9999,
+		ids: [23242, 32432],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Job ID |
+| `body` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  parent_id?: number | null,
+  ids?: (number | null)[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null \| null` | No | ID of position |
+
+
+
+---
+
+## unlinkDeal.update
+
+`jobs.unlinkDeal.update`
+
+Remove relation from job to deal.
+
+**Risk:** `write`
+
+```ts
+await corsair.vincere.api.jobs.unlinkDeal.update({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Job ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null \| null` | No | Status of action. |
+| `errors` | `any[] \| null` | No | List of errors |
+
+
+
+---
+
+## update
+
+`jobs.update`
+
+Update job for the connected Vincere tenant.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vincere.api.jobs.update({
+	id: 234565,
+	auto_submit_candidate: true,
+	close_date: '2018-04-05T00:00:00.000Z',
+	company_location_id: 9999,
+	compensation: { contract_length: 12, currency: 'aed', pay_rate: 11000 },
+	contact_id: 8888,
+	creator_id: 9999,
+	difficulty_level: 0,
+	employment_type: 'FULL_TIME',
+	external_id: 'A112299',
+	forecast_annual_fee: 0,
+	forecast_annual_fee_currency: 'aed',
+	head_count: 100,
+	hiring_line_manager: 'string',
+	hot_end_date: '2018-04-05T04:29:19.387Z',
+	industry_id: 9999,
+	internal_description: 'This is internal description for job',
+	internal_recruiter_contact_id: 8888,
+	job_title: 'Java Developer',
+	job_type: 'PERMANENT',
+	job_sub_type: 'CONTINGENT',
+	note: 'This is note',
+	open_date: '2018-04-05T00:00:00.000Z',
+	percentage_placement: 0,
+	private_job: true,
+	projected_placement_date: '2018-04-05T00:00:00.000Z',
+	public_description: 'This is public description for job',
+	reason_for_difficulty: 'string',
+	registration_date: '2018-04-05T00:00:00.000Z',
+	site_manager_contact_id: 8888,
+	skill_keywords: 'C++, Microsoft Word',
+	sourcing_difficulty: 0,
+	summary: 'summary',
+	visible_to_all: true,
+	job_teams: [1021],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Job ID |
+| `auto_submit_candidate` | `boolean \| null` | No | — |
+| `close_date` | `string \| null` | No | Close Date for the job. Must be in format "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'" |
+| `company_location_id` | `number \| null` | No | Company location id. |
+| `compensation` | `object` | No | — |
+| `contact_id` | `number \| null` | No | Contact id |
+| `creator_id` | `number \| null` | No | ID of an user in Vincere |
+| `difficulty_level` | `number \| null` | No | — |
+| `employment_type` | `string \| null` | No | Employment Type. Please refer to reference section of employment type for possible values. |
+| `external_id` | `string \| null` | No | External Reference id |
+| `forecast_annual_fee` | `number \| null` | No | This is set forecast_annual_fee set for position. |
+| `forecast_annual_fee_currency` | `string \| null` | No | Currency. [Please refer to reference list for the currency values.](#operation/getCurrencies) Note: Forecast fee currency is not available for Perm job, sub type = Retained. This should be same as currency of compensation. |
+| `head_count` | `number \| null` | No | Head count |
+| `hiring_line_manager` | `string \| null` | No | — |
+| `hot_end_date` | `string \| null` | No | Hot End Date Time for the job. Must be in this format "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'" |
+| `industry_id` | `number \| null` | No | Industry id. Please refer to reference section of industry. |
+| `internal_description` | `string \| null` | No | Internal Description |
+| `internal_recruiter_contact_id` | `number \| null` | No | Contact id |
+| `job_title` | `string \| null` | No | Job Title |
+| `job_type` | `PERMANENT \| PART_TIME \| TEMPORARY \| CONTRACT \| TEMP_TO_PERM \| null` | No | Job Type. [Please refer to reference section of job types for possible values](#operation/getJobTypes). |
+| `job_sub_type` | `CONTINGENT \| RETAINED \| EXCLUSIVE \| null` | No | Job Subtype. Default is CONTINGENT. [Please refer to reference section of job subtypes for possible values](#operation/getJobSubtypes). |
+| `note` | `string \| null` | No | Note |
+| `open_date` | `string \| null` | No | Open Date for the job. Must be in format "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'" |
+| `percentage_placement` | `number \| null` | No | — |
+| `private_job` | `boolean \| null` | No | — |
+| `projected_placement_date` | `string \| null` | No | Projected placement date for the job. Must be in format "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'" |
+| `public_description` | `string \| null` | No | Public Description |
+| `reason_for_difficulty` | `string \| null` | No | — |
+| `registration_date` | `string \| null` | No | Registration Date. Must be in format "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'. |
+| `site_manager_contact_id` | `number \| null` | No | Contact id |
+| `skill_keywords` | `string \| null` | No | Skill Summary, skills are deliminated by comma, i.e. "," |
+| `sourcing_difficulty` | `number \| null` | No | From 1 to 10. |
+| `summary` | `string \| null` | No | Summary |
+| `visible_to_all` | `boolean \| null` | No | — |
+| `job_teams` | `(number \| null)[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="compensation full type">
+
+```text
+{
+  contract_length?: number | null,
+  currency?: string | null,
+  pay_rate?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null \| null` | No | ID of position |
+
+
+
+---

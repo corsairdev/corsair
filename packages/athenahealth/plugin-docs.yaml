@@ -1,0 +1,144 @@
+# Display copy for the generated docs and the catalog, plus one call
+# example per operation. Generated with the plugin from Athenahealth's OpenAPI spec;
+# docs-examples.test.ts parses every example with its input schema.
+displayName: athenahealth
+domain: athenahealth.com
+category: other
+description: "Manage athenaOne practice information, scheduling, patient records, providers and event subscriptions."
+recommendedAuth: api_key
+overviewNote: |
+  Register a 2-legged OAuth app with athenahealth. Set clientId, clientSecret, environment and practiceId for the default tenant, or store client_id, client_secret, environment and practice_id on a connection. Environment is preview or production. Use the practice ID your app is authorized to access. The connector requests athena/service/Athenanet.MDP.* by default; store scope or set scope to include the enabled event subscription scopes when using FHIR subscriptions.
+
+  For self-hosted FHIR event deliveries, configure a unique shared webhook secret on each connection and include athenahealth=fhir and tenantId in the HTTPS callback URL. Creating or updating a subscription sends the saved secret as X-Hub-Secret. Forward request headers, query and the raw body to processWebhook. Outputs omit government identifiers, payment account numbers and callback credentials.
+examples:
+  read:
+    path: departments.list
+    title: List practice departments
+    args: {"limit": 20}
+  write:
+    path: appointments.book
+    title: Book an open appointment
+    args: {"appointmentId": 101, "patientid": 201}
+apiExamples:
+  appointmentNotes.create:
+    args: {"appointmentId": 101, "notetext": "Please confirm the appointment time."}
+  appointmentNotes.delete:
+    args: {"appointmentId": 1, "noteId": 1}
+  appointmentNotes.list:
+    args: {"appointmentId": 1}
+  appointmentNotes.update:
+    args: {"appointmentId": 1, "noteId": 1, "notetext": "example"}
+  appointmentTypes.get:
+    args: {"appointmentTypeId": 1}
+  appointmentTypes.list:
+    args: {}
+  appointmentTypes.listCancellationReasons:
+    args: {}
+  appointmentTypes.listConfirmationStatuses:
+    args: {}
+  appointmentTypes.listExistingPatientReasons:
+    args: {"departmentId": 1, "providerId": 1}
+  appointmentTypes.listNewPatientReasons:
+    args: {"departmentId": 1, "providerId": 1}
+  appointmentTypes.listReasons:
+    args: {"departmentId": 1, "providerId": 1}
+  appointments.book:
+    args: {"appointmentId": 1, "patientid": 1}
+  appointments.cancel:
+    args: {"appointmentId": 1, "patientid": 1}
+  appointments.cancelCheckIn:
+    args: {"appointmentId": 1}
+  appointments.checkIn:
+    args: {"appointmentId": 1}
+  appointments.checkOut:
+    args: {"appointmentId": 1}
+  appointments.createSlot:
+    args: {"appointmentdate": "12/01/2026", "appointmenttime": ["09:30"], "departmentid": 1, "providerid": 1, "appointmenttypeid": 1}
+  appointments.deleteOpen:
+    args: {"appointmentId": 1}
+  appointments.get:
+    args: {"appointmentId": 1}
+  appointments.getCheckIn:
+    args: {"appointmentId": 1}
+  appointments.getConfirmation:
+    args: {"appointmentId": 1}
+  appointments.listBooked:
+    args: {"startdate": "12/01/2026", "enddate": "12/07/2026"}
+  appointments.listBookedByDepartment:
+    args: {"departmentId": [1], "startdate": "12/01/2026", "enddate": "12/07/2026"}
+  appointments.listBookedByIds:
+    args: {"appointmentids": [101, 102]}
+  appointments.listOpen:
+    args: {"departmentId": [1], "startdate": "12/01/2026", "enddate": "12/07/2026"}
+  appointments.reschedule:
+    args: {"appointmentId": 1, "patientid": 1, "newappointmentid": 1}
+  appointments.setFrozen:
+    args: {"appointmentId": 1, "freeze": true}
+  appointments.startCheckIn:
+    args: {"appointmentId": 1}
+  appointments.updateBooked:
+    args: {"appointmentId": 101, "departmentid": 1}
+  appointments.updateConfirmation:
+    args: {"appointmentId": 1, "appointmentconfirmationid": 1}
+  departments.checkInRequired:
+    args: {"departmentId": 1}
+  departments.get:
+    args: {"departmentId": 1}
+  departments.list:
+    args: {"limit": 20}
+  patients.get:
+    args: {"patientId": 1}
+  patients.list:
+    args: {}
+  patients.listAppointments:
+    args: {"patientId": 1}
+  patients.listInsurance:
+    args: {"patientId": 1}
+  practice.get:
+    args: {}
+  practice.ping:
+    args: {}
+  providers.get:
+    args: {"providerId": 1}
+  providers.getClinical:
+    args: {"clinicalProviderId": 1}
+  providers.getReferring:
+    args: {"referringProviderId": 1}
+  providers.list:
+    args: {}
+  providers.listReferring:
+    args: {}
+  providers.listSpecialties:
+    args: {}
+  providers.listTypes:
+    args: {}
+  providers.searchClinical:
+    args: {}
+  reference.listCustomFields:
+    args: {}
+  reference.listIndustries:
+    args: {}
+  reference.listLanguages:
+    args: {}
+  reference.listOccupations:
+    args: {}
+  reference.listPatientLocations:
+    args: {}
+  reference.listReferralSources:
+    args: {}
+  reference.listStates:
+    args: {}
+  reference.listTopInsurancePackages:
+    args: {}
+  subscriptions.create:
+    args: {"resourceType": "Subscription", "status": "requested", "reason": "Track appointment changes", "criteria": "https://api.preview.platform.athenahealth.com/fhir/r4/SubscriptionTopic/Appointment.schedule", "_criteria": {"extension": [{"url": "http://hl7.org/fhir/uv/subscriptions-backport/StructureDefinition/backport-filter-criteria", "valueString": "ah-practice=Organization/a-1.Practice-195900"}]}, "channel": {"type": "rest-hook", "endpoint": "https://example.com/events?athenahealth=fhir&tenantId=default", "payload": "application/fhir+json", "_payload": {"extension": [{"url": "http://hl7.org/fhir/uv/subscriptions-backport/StructureDefinition/backport-payload-content", "valueCode": "id-only"}]}}}
+  subscriptions.delete:
+    args: {"id": "1f19a07d-fb61-48da-8d4a-02cc645f21dc"}
+  subscriptions.get:
+    args: {"id": "1f19a07d-fb61-48da-8d4a-02cc645f21dc"}
+  subscriptions.list:
+    args: {}
+  subscriptions.listTopics:
+    args: {}
+  subscriptions.update:
+    args: {"id": "1f19a07d-fb61-48da-8d4a-02cc645f21dc", "resourceType": "Subscription", "status": "requested", "reason": "Track appointment changes", "criteria": "https://api.preview.platform.athenahealth.com/fhir/r4/SubscriptionTopic/Appointment.schedule", "_criteria": {"extension": [{"url": "http://hl7.org/fhir/uv/subscriptions-backport/StructureDefinition/backport-filter-criteria", "valueString": "ah-practice=Organization/a-1.Practice-195900"}]}, "channel": {"type": "rest-hook", "endpoint": "https://example.com/events?athenahealth=fhir&tenantId=default", "payload": "application/fhir+json", "_payload": {"extension": [{"url": "http://hl7.org/fhir/uv/subscriptions-backport/StructureDefinition/backport-payload-content", "valueCode": "id-only"}]}}}

@@ -1,0 +1,409 @@
+---
+title: "Holded API: Bookings"
+sidebarTitle: "Bookings"
+description: "Holded API reference for Bookings: 7 `holded.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Holded API reference](/plugins/holded/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`bookings.create`
+
+Required permission: `crm:booking-services.write` Workflow: Always call `GET /api/v2/booking-locations/{locationId}/slots` first to retrieve available time slots. Use the exact `from` value of a slot as `date_time`. Collect any fields from the `form` array before calling this endpoint. Creates a new booking for a specific service at a location. Requires a valid location, service, date/time, timezone and language.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.holded.api.bookings.create({
+	location_id: 'example',
+	service_id: 'example',
+	date_time: 'example',
+	language: 'example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `location_id` | `string` | Yes | Location identifier |
+| `service_id` | `string` | Yes | Service identifier |
+| `date_time` | `string` | Yes | Booking start time as ISO 8601 datetime. Use the exact `from` value returned by the slots endpoint (e.g. 2024-01-15T10:30:00+01:00). The timezone offset must match the slot timezone — do not convert to UTC. |
+| `language` | `string` | Yes | ISO 639-1 language code |
+| `custom_fields` | `object[]` | No | Custom field values |
+
+<AccordionGroup>
+<Accordion title="custom_fields full type">
+
+```text
+{
+  key?: string,
+  value?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`bookings.delete`
+
+Required permission: `crm:booking-services.write` Cancels an existing booking. This operation cannot be undone.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.holded.api.bookings.delete({ bookingId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bookingId` | `string` | Yes | Booking ID (24-char hex ObjectId) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Holded accepted the call. |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## get
+
+`bookings.get`
+
+Required permission: `crm:booking-services.read` Returns a single booking identified by its unique ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.holded.api.bookings.get({ bookingId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bookingId` | `string` | Yes | Booking ID (24-char hex ObjectId) |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  start_time?: string | null,
+  end_time?: string | null,
+  duration?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null | null,
+  status?: string | null,
+  service?: {
+    id?: string | null,
+    name?: string | null,
+    description?: string | null | null,
+    duration?: number | null,
+    subtotal?: {
+      amount?: string | null,
+      currency?: string | null
+    } | null | null,
+    total?: {
+      amount?: string | null,
+      currency?: string | null
+    } | null | null
+  } | null,
+  space?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  outcome?: {
+    document_id?: string | null,
+    type?: string | null | null,
+    exported_at?: string | null
+  } | null | null,
+  custom_fields?: {
+    key?: string | null,
+    label?: string | null,
+    type?: string | null,
+    value?: string | null | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getBookingLocationSlots
+
+`bookings.getBookingLocationSlots`
+
+Required permission: `crm:booking-services.read` Returns available time slots for a specific service at a location on a given day. The response also includes the booking form fields (under `form`) that must be collected from the user before calling Create a booking.
+
+**Risk:** `read`
+
+```ts
+await corsair.holded.api.bookings.getBookingLocationSlots({ locationId: '507f1f77bcf86cd799439011', service_id: 'example', day: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `locationId` | `string` | Yes | Location ID (24-char hex ObjectId) |
+| `service_id` | `string` | Yes | Service identifier |
+| `day` | `string` | Yes | Date in YYYY-MM-DD format |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  items?: {
+    from?: string | null,
+    to?: string | null,
+    duration?: number | null
+  }[] | null,
+  form?: {
+    key?: string | null,
+    label?: string | null,
+    type?: string | null,
+    required?: boolean | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`bookings.list`
+
+Required permission: `crm:booking-services.read` Returns a paginated list of bookings for your account. Results are cursor-paginated: the response includes a `cursor` value and a `has_more` boolean. Default page size is 50, configurable up to 200 with `limit`. You can filter by date range and service. To query bookings for a single day pass the same date for both `start_date` and `end_date` (e.g. `start_date=2024-01-15&end_date=2024-01-15`). A date-only value for `end_date` automatically includes the full day up to 23:59:59. When `items` is an empty array and `has_more` is false, there are no bookings matching the given criteria — this is a definitive result, do not retry with different parameters.
+
+**Risk:** `read`
+
+```ts
+await corsair.holded.api.bookings.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_date` | `string` | No | Filter bookings starting from this date. Accepts ISO 8601 datetime (e.g. 2024-01-01T00:00:00+00:00) or date only (e.g. 2024-01-01) |
+| `end_date` | `string` | No | Filter bookings up to this date (inclusive). Accepts ISO 8601 datetime (e.g. 2024-12-31T23:59:59+00:00) or date only (e.g. 2024-12-31). A date-only value includes the full day up to 23:59:59. |
+| `service_id` | `string` | No | Filter by service identifier |
+| `sort_field` | `start_time \| created_at` | No | Field to sort by |
+| `sort_order` | `asc \| desc` | No | Sort direction |
+| `cursor` | `string` | No | Opaque cursor for pagination |
+| `limit` | `number` | No | Number of items per page |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  items?: {
+    id?: string | null,
+    start_time?: string | null,
+    end_time?: string | null,
+    duration?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null | null,
+    status?: string | null,
+    service?: {
+      id?: string | null,
+      name?: string | null,
+      description?: string | null | null,
+      duration?: number | null,
+      subtotal?: {
+        amount?: string | null,
+        currency?: string | null
+      } | null | null,
+      total?: {
+        amount?: string | null,
+        currency?: string | null
+      } | null | null
+    } | null,
+    space?: {
+      id?: string | null,
+      name?: string | null
+    } | null,
+    outcome?: {
+      document_id?: string | null,
+      type?: string | null | null,
+      exported_at?: string | null
+    } | null | null,
+    custom_fields?: {
+      key?: string | null,
+      label?: string | null,
+      type?: string | null,
+      value?: string | null | null
+    }[] | null
+  }[] | null,
+  cursor?: string | null | null,
+  has_more?: boolean | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listBookingLocations
+
+`bookings.listBookingLocations`
+
+Required permission: `crm:booking-services.read` Returns all booking locations for your account. Locations are not paginated — all are returned in a single response.
+
+**Risk:** `read`
+
+```ts
+await corsair.holded.api.bookings.listBookingLocations({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  items?: {
+    id?: string | null,
+    name?: string | null,
+    description?: string | null,
+    active?: boolean | null,
+    available_services?: string[] | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`bookings.update`
+
+Required permission: `crm:booking-services.write` Updates the date/time and/or custom fields of an existing booking. At least one of `date_time` or `custom_fields` must be provided.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.holded.api.bookings.update({ bookingId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bookingId` | `string` | Yes | Booking ID (24-char hex ObjectId) |
+| `date_time` | `string \| null` | No | New booking start time in the user's local timezone. Use ISO 8601 format without UTC offset (e.g. 2024-01-15T10:30:00) so the API interprets it in the account timezone. Do not use +00:00 — it will shift the stored time by the account's UTC offset. Date-only (e.g. 2024-01-15) is also accepted. |
+| `custom_fields` | `object[] \| null` | No | Updated custom field values |
+
+<AccordionGroup>
+<Accordion title="custom_fields full type">
+
+```text
+{
+  key?: string,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
