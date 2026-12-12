@@ -13,7 +13,7 @@ pnpm add @corsair-dev/surfe
 | Operation | Operation ID | Risk | Description |
 |-----------|--------------|------|-------------|
 | `companies.getEnrichment` | `surfe.api.companies.getEnrichment` | `read` | Retrieve company results and status for the requested enrichment job. |
-| `companies.getLeadershipChanges` | `surfe.api.companies.getLeadershipChanges` | `destructive` | Find recent leadership changes at a company domain, with optional pagination and leadership filters. Results may consume credits through the plan’s signals allowance. |
+| `companies.getLeadershipChanges` | `surfe.api.companies.getLeadershipChanges` | `destructive` | Find recent leadership changes at a company domain, with optional pagination and leadership filters. Changes count toward the people search quota. With search credits enabled, each request costs one credit per ten changes returned, rounded up. |
 | `companies.search` | `surfe.api.companies.search` | `destructive` | Search companies by location, size, funding, hiring and other filters. Use the nextPageToken to continue. Search normally uses the plan allowance. With search credit charging enabled, each page consumes one credit per ten returned results, rounded up. |
 | `companies.startEnrichment` | `surfe.api.companies.startEnrichment` | `destructive` | Submit company domains for asynchronous enrichment. Use the returned enrichmentID to retrieve results. Each submitted domain counts against your company quota. |
 | `credits.getBalance` | `surfe.api.credits.getBalance` | `read` | Check totals for email, mobile, and search credits on the connected account. |

@@ -132,6 +132,17 @@ describe('schemas', () => {
 });
 
 describe('risk levels (R8)', () => {
+	it.each([
+		'companies.search',
+		'people.search',
+		'companies.getLeadershipChanges',
+	] as const)(
+		'requires approval for %s because charges scale with result count',
+		(id) => {
+			expect(surfeEndpointMeta[id].riskLevel).toBe('destructive');
+		},
+	);
+
 	it('marks every DELETE destructive', () => {
 		const wrong = surfeOperations
 			.filter((o) => o.method === 'DELETE')

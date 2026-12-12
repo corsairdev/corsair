@@ -61,7 +61,7 @@ export const surfeEndpointMeta = {
 	'companies.getLeadershipChanges': {
 		riskLevel: 'destructive',
 		description:
-			'Find recent leadership changes at a company domain, with optional pagination and leadership filters. Results may consume credits through the plan’s signals allowance.',
+			'Find recent leadership changes at a company domain, with optional pagination and leadership filters. Changes count toward the people search quota. With search credits enabled, each request costs one credit per ten changes returned, rounded up.',
 	},
 	'companies.search': {
 		riskLevel: 'destructive',
