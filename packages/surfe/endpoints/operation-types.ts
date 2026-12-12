@@ -276,7 +276,7 @@ export type SurfeOperationInputs = {
 		/** Limit - Is the maximum amount of results per page, must be between 1 and 200 */
 		limit?: number;
 		/** Mapping of an organization domain to its corresponding ID. Search results associated with the same organization will return this ID in the `externalID` field */
-		organizationIDMappings?: Record<string, SurfeJsonValue>;
+		organizationIDMappings?: Record<string, string>;
 		/** PageToken - token to retrieve the next page of results. When provided, the filters originally used for the first page are reused and any changes to filters are ignored. */
 		pageToken?: string;
 		people?: {
@@ -402,7 +402,7 @@ export type SurfeOperationInputs = {
 			employeeCount?: {
 				from?: number;
 				to?: number;
-			};
+			} | null;
 			/** EmployeeCounts - List of employee quantity ranges. This provides a more granular filtering than employeeCount. A null or empty array means that this filter is not used. */
 			employeeCounts?: Array<{
 				from?: number;
@@ -439,7 +439,7 @@ export type SurfeOperationInputs = {
 			revenue?: {
 				from?: number;
 				to?: number;
-			};
+			} | null;
 			/** Revenues - List of annual revenue ranges in USD. This provides a more granular filtering than revenue. A null or empty array means that this filter is not used. */
 			revenues?: Array<{
 				from?: number;
@@ -477,7 +477,7 @@ export type SurfeOperationInputs = {
 			/** JobChangePeriodInDays - Max amount of days passed since last job change date. The zero value means that this filter is not used. */
 			jobChangePeriodInDays?: number;
 			/** Job titles to filter by. Check filters documentation for accepted values. Sending null is equivalent to not filtering by job title — results will include contacts with any job title. (maximum: 400, max length of each job title: 50 characters) */
-			jobTitles?: Array<string>;
+			jobTitles?: Array<string> | null;
 			/** PreviousCompanyDomains - Limit the results to the employees in this list of companies web domains. A null or empty array means that this filter is not used. */
 			previousCompanyDomains?: Array<string>;
 			/** Seniorities - List of seniorities, searches for people that matches at-least one of the provided (maximum: 10). Check [seniorities](/assets/filters/people/seniorities.json) for the full list of accepted values. */

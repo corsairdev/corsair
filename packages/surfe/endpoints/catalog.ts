@@ -66,7 +66,7 @@ export const surfeEndpointMeta = {
 	'companies.search': {
 		riskLevel: 'destructive',
 		description:
-			'Search companies by location, size, funding, hiring and other filters. Use the nextPageToken to continue. New results beyond the included plan allowance can cost 0.2 credits each.',
+			'Search companies by location, size, funding, hiring and other filters. Use the nextPageToken to continue. Search normally uses the plan allowance. With search credit charging enabled, each page consumes one credit per ten returned results, rounded up.',
 	},
 	'companies.startEnrichment': {
 		riskLevel: 'destructive',
@@ -90,7 +90,7 @@ export const surfeEndpointMeta = {
 	'people.search': {
 		riskLevel: 'destructive',
 		description:
-			'Search people by profile and company filters. Follow nextPageToken with the same search. New results beyond the included plan allowance can cost 0.2 credits each.',
+			'Search people by profile and company filters. Follow nextPageToken with the same search. Search normally uses the plan allowance. With search credit charging enabled, each page consumes one credit per ten returned results, rounded up.',
 	},
 	'people.startEnrichment': {
 		riskLevel: 'destructive',

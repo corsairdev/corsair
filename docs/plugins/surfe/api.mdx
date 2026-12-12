@@ -205,7 +205,7 @@ await corsair.surfe.api.companies.getLeadershipChanges({
 
 `companies.search`
 
-Search companies by location, size, funding, hiring and other filters. Use the nextPageToken to continue. New results beyond the included plan allowance can cost 0.2 credits each.
+Search companies by location, size, funding, hiring and other filters. Use the nextPageToken to continue. Search normally uses the plan allowance. With search credit charging enabled, each page consumes one credit per ten returned results, rounded up.
 
 **Risk:** `destructive`
 
@@ -564,7 +564,7 @@ await corsair.surfe.api.people.getFilters({});
 
 `people.search`
 
-Search people by profile and company filters. Follow nextPageToken with the same search. New results beyond the included plan allowance can cost 0.2 credits each.
+Search people by profile and company filters. Follow nextPageToken with the same search. Search normally uses the plan allowance. With search credit charging enabled, each page consumes one credit per ten returned results, rounded up.
 
 **Risk:** `destructive`
 
@@ -583,7 +583,7 @@ await corsair.surfe.api.people.search({
 |------|------|----------|-------------|
 | `companies` | `object` | No | — |
 | `limit` | `number` | No | Limit - Is the maximum amount of results per page, must be between 1 and 200 |
-| `organizationIDMappings` | `object` | No | Mapping of an organization domain to its corresponding ID. Search results associated with the same organization will return this ID in the `externalID` field |
+| `organizationIDMappings` | `Record<string, string>` | No | Mapping of an organization domain to its corresponding ID. Search results associated with the same organization will return this ID in the `externalID` field |
 | `pageToken` | `string` | No | PageToken - token to retrieve the next page of results. When provided, the filters originally used for the first page are reused and any changes to filters are ignored. |
 | `people` | `object` | No | — |
 | `peoplePerCompany` | `number` | No | PeoplePerCompany - Limits the number of people returned per company when searching by domain or name only. Valid values are between 1 and 40. For more in-depth results, search using a single domain and omit this parameter. This field is ignored if the search includes criteria beyond domain or name. |
@@ -638,14 +638,6 @@ await corsair.surfe.api.people.search({
     from?: number,
     to?: number
   }
-}
-```
-</Accordion>
-
-<Accordion title="organizationIDMappings full type">
-
-```text
-{
 }
 ```
 </Accordion>
@@ -1188,7 +1180,7 @@ await corsair.surfe.api.recommendations.saveProfile({
   employeeCount?: {
     from?: number,
     to?: number
-  },
+  } | null,
   employeeCounts?: {
     from?: number,
     to?: number
@@ -1215,7 +1207,7 @@ await corsair.surfe.api.recommendations.saveProfile({
   revenue?: {
     from?: number,
     to?: number
-  },
+  } | null,
   revenues?: {
     from?: number,
     to?: number
@@ -1246,7 +1238,7 @@ await corsair.surfe.api.recommendations.saveProfile({
   exactJobTitles?: string[],
   excludeDepartments?: string[],
   jobChangePeriodInDays?: number,
-  jobTitles?: string[],
+  jobTitles?: string[] | null,
   previousCompanyDomains?: string[],
   seniorities?: string[],
   states?: {

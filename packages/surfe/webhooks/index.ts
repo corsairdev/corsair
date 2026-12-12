@@ -48,7 +48,11 @@ function hasValidSignature(
 ): boolean {
 	// Surfe signs the ASCII millisecond timestamp, a period, and the exact request body.
 	const pieces = signature.split(',').map((part) => part.trim());
-	if (pieces.length !== 2) return false;
+	if (
+		pieces.filter((part) => part.startsWith('t=')).length !== 1 ||
+		pieces.filter((part) => part.startsWith('v0=')).length !== 1
+	)
+		return false;
 	const timestamp = pieces.find((part) => /^t=\d{1,16}$/.test(part))?.slice(2);
 	const hash = pieces.find((part) => /^v0=[0-9a-f]{64}$/i.test(part))?.slice(3);
 	if (!timestamp || !hash || Math.abs(Date.now() - Number(timestamp)) > 300_000)

@@ -17,7 +17,7 @@ function signed(raw: string, secret: string, time = timestamp) {
 	const hash = createHmac('sha256', secret)
 		.update(`${time}.${raw}`)
 		.digest('hex');
-	return { 'X-Surfe-Signature': `t=${time}, v0=${hash}` };
+	return { 'X-Surfe-Signature': `t=${time}, v0=${hash}, version=1` };
 }
 
 beforeEach(() => jest.spyOn(Date, 'now').mockReturnValue(timestamp));

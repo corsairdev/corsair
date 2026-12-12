@@ -379,3 +379,59 @@ it('preserves diagnostics when optional caller text is empty', async () => {
 		message: expect.stringContaining('Invalid recommendation pagination.'),
 	});
 });
+
+it('rejects a malformed API key with a fixed diagnostic before creating a header', async () => {
+	await expect(
+		surfeEndpointsNested.credits.getBalance(
+			{ ...ctx(), key: 'secret\nfragment' },
+			{},
+		),
+	).rejects.toThrow(/^Surfe API key contains invalid header characters$/);
+	expect(calls).toHaveLength(0);
+});
+
+it('redacts caller-owned map keys from validation errors', async () => {
+	reply(400, { message: 'Mapping for private.example.org is invalid.' });
+	await expect(
+		surfeEndpointsNested.people.search(ctx(), {
+			companies: { domains: ['example.org'] },
+			organizationIDMappings: { 'private.example.org': 'crm-id' },
+		}),
+	).rejects.toMatchObject({
+		status: 400,
+		message: expect.stringContaining('Mapping for [REDACTED] is invalid.'),
+	});
+});
+
+it('preserves explicit null recommendation filters', async () => {
+	reply(200, {});
+	await surfeEndpointsNested.recommendations.saveProfile(ctx(), {
+		companies: { employeeCount: null },
+		people: { jobTitles: null },
+	});
+	expect(JSON.parse(String(calls[0]?.body))).toEqual({
+		companies: { employeeCount: null },
+		people: { jobTitles: null },
+	});
+});
+
+it('rejects a per-company limit above the documented maximum', async () => {
+	await expect(
+		surfeEndpointsNested.people.search(ctx(), {
+			companies: { domains: ['example.org'] },
+			peoplePerCompany: 41,
+		}),
+	).rejects.toThrow('Invalid input');
+	expect(calls).toHaveLength(0);
+});
+
+it('keeps opaque external IDs in authenticated enrichment responses', async () => {
+	const id = '0195be44-1a0d-718a-967b-042c9d17ffd7';
+	const externalID = 'https://example.org/record?token=campaign';
+	reply(200, { enrichmentID: id, people: [{ externalID }] });
+	await expect(
+		surfeEndpointsNested.people.getEnrichment(ctx(), { id }),
+	).resolves.toMatchObject({
+		people: [{ externalID }],
+	});
+});

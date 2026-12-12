@@ -119,6 +119,8 @@ export async function makeSurfeRequest(
 	if (!ctx.key) {
 		throw new AuthMissingError('surfe', 'api_key');
 	}
+	if (/[^!-~]/.test(ctx.key))
+		throw new Error('Surfe API key contains invalid header characters');
 	const base = SURFE_API_BASE;
 	const config = configFor(base, ctx.key, options.timeoutMs);
 	const requestOptions: ApiRequestOptions = {
@@ -603,7 +605,13 @@ function sentStrings(request: ApiError['request']): SentString[] {
 			);
 		});
 		for (const [key, inner] of Object.entries(fields)) {
-			if (callerMap) add(key, false, true);
+			if (
+				callerMap &&
+				!matching.some((node) =>
+					Object.hasOwn(recordOf(node.properties) ?? {}, key),
+				)
+			)
+				add(key, true, true);
 			if (
 				[
 					'schema',
@@ -625,7 +633,18 @@ function sentStrings(request: ApiError['request']): SentString[] {
 					recordOf(node.properties)?.[key] ?? node.additionalProperties,
 				),
 			);
-			visit(inner, child, depth + 1, secret || SECRET_KEY.test(key), false);
+			const isCallerMap = child.some(
+				(node) =>
+					node.additionalProperties === true ||
+					recordOf(node.additionalProperties) !== undefined,
+			);
+			visit(
+				inner,
+				child,
+				depth + 1,
+				secret || SECRET_KEY.test(key),
+				isCallerMap,
+			);
 		}
 	};
 
