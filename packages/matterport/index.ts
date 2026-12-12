@@ -9,7 +9,7 @@ import type {
 	RequiredPluginEndpointMeta,
 } from 'corsair/core';
 import { AuthMissingError } from 'corsair/core';
-import { storedValue } from './client';
+import { canUseDefaults, storedValue } from './client';
 import {
 	matterportEndpointMeta,
 	matterportEndpointSchemas,
@@ -125,24 +125,23 @@ export function matterport<const T extends MatterportPluginOptions>(
 			>,
 			source,
 		) => {
-			const defaults =
-				(ctx.tenantId ?? 'default') === 'default' ? options : undefined;
 			if (source === 'webhook') {
-				const user =
-					(await storedValue(() => ctx.keys?.get_callback_user?.())) ||
-					defaults?.callbackUser;
-				const secret =
-					(await storedValue(() => ctx.keys?.get_callback_secret?.())) ||
-					defaults?.callbackSecret;
+				let user = await storedValue(() => ctx.keys?.get_callback_user?.());
+				let secret = await storedValue(() => ctx.keys?.get_callback_secret?.());
+				if (!user && !secret && canUseDefaults(ctx)) {
+					user = options.callbackUser;
+					secret = options.callbackSecret;
+				}
 				return user && secret && !user.includes(':')
 					? Buffer.from(`${user}:${secret}`).toString('base64')
 					: '';
 			}
-			const key =
-				(await storedValue(() => ctx.keys?.get_api_key?.())) || defaults?.key;
-			const secret =
-				(await storedValue(() => ctx.keys?.get_api_secret?.())) ||
-				defaults?.apiSecret;
+			let key = await storedValue(() => ctx.keys?.get_api_key?.());
+			let secret = await storedValue(() => ctx.keys?.get_api_secret?.());
+			if (!key && !secret && canUseDefaults(ctx)) {
+				key = options.key;
+				secret = options.apiSecret;
+			}
 			if (!key || !secret || /[^!-~]|:/.test(key) || /[^!-~]/.test(secret))
 				throw new AuthMissingError('matterport', 'api_key');
 			return key + '\n' + secret;

@@ -1,7 +1,7 @@
 import { timingSafeEqual } from 'node:crypto';
 import type { CorsairWebhook, RawWebhookRequest } from 'corsair/core';
 import { z } from 'zod';
-import { storedValue } from '../client';
+import { canUseDefaults, storedValue } from '../client';
 import type { MatterportContext } from '../index';
 
 const id = z.string().min(1).max(256);
@@ -92,10 +92,7 @@ function handler(
 			}
 			const savedId = await storedValue(() => ctx.keys?.get_webhook_id?.());
 			const webhookId =
-				savedId ||
-				((ctx.tenantId ?? 'default') === 'default'
-					? ctx.options.webhookId
-					: undefined);
+				savedId || (canUseDefaults(ctx) ? ctx.options.webhookId : undefined);
 			const received = auth(request.headers);
 			const expected = Buffer.from(ctx.key ?? '', 'base64');
 			const supplied = received ? Buffer.from(received, 'base64') : undefined;

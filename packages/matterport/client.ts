@@ -53,6 +53,14 @@ const SUPPORT =
 	/(?<![\w.@-])(?:support@matterport\.com|(?:[\w-]+\.)*matterport\.com)(?![\w.-])/gi;
 const CONTROL_VALUES = new Set(['type', 'sort', 'include']);
 
+export function canUseDefaults(ctx: { tenantId?: string }) {
+	return (
+		ctx.tenantId === 'default' &&
+		'hasExplicitAccount' in ctx &&
+		ctx.hasExplicitAccount === false
+	);
+}
+
 export async function storedValue(
 	get: () => Promise<string | null | undefined> | undefined,
 ): Promise<string | undefined> {

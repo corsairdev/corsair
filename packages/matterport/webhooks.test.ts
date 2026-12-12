@@ -10,6 +10,7 @@ const headers = { Authorization: `Basic ${key}` };
 const ctx = {
 	key,
 	tenantId: 'default',
+	hasExplicitAccount: false,
 	options: { webhookId: 'mock-hook' },
 } as unknown as MatterportContext;
 const event = {
@@ -38,6 +39,15 @@ describe('Matterport callbacks', () => {
 			statusCode: 200,
 			data: { ...event, body: { status: 'succeeded' } },
 		});
+	});
+	it('does not borrow the default registration for a selected account', async () => {
+		const selected = { ...ctx, hasExplicitAccount: true };
+		await expect(
+			matterportWebhooks.models.processed.handler(selected, {
+				headers,
+				payload: event,
+			}),
+		).resolves.toMatchObject({ success: false, statusCode: 401 });
 	});
 	it('rejects a wrong registration, token, or duplicate Authorization header', async () => {
 		for (const req of [

@@ -1,4 +1,5 @@
-import { createCorsair } from 'corsair/core';
+import { AuthMissingError, createCorsair } from 'corsair/core';
+import { createIntegrationAndAccount, createTestDatabase } from 'corsair/tests';
 import { GRAPH_URL, scrubErrorText, scrubOutput } from './client';
 import { matterport, matterportEndpointSchemas } from './index';
 
@@ -6,7 +7,21 @@ const key = 'mock-matterport-token';
 const apiSecret = 'mock-matterport-secret';
 const token = Buffer.from(`${key}:${apiSecret}`).toString('base64');
 const plugin = matterport({ key, apiSecret });
-const api = createCorsair({ plugins: [plugin] }).matterport.api;
+const { db, cleanup } = createTestDatabase();
+const client = createCorsair({
+	plugins: [plugin],
+	database: db,
+	kek: Buffer.alloc(32, 7).toString('base64'),
+});
+const api = client.matterport.api;
+beforeAll(async () => {
+	await createIntegrationAndAccount(db, 'matterport');
+	await client.matterport.keys.issue_new_dek();
+	await client.matterport.keys.set_api_key(key);
+	await client.matterport.keys.set_api_secret(apiSecret);
+});
+afterAll(cleanup);
+
 type Case = {
 	id: string;
 	args: Record<string, unknown>;
@@ -60,11 +75,74 @@ describe('Matterport GraphQL', () => {
 			}
 		},
 	);
+	it('never sends factory credentials for an explicit selection without storage', async () => {
+		const provider = matterport({
+			key,
+			apiSecret,
+			callbackUser: 'user',
+			callbackSecret: 'pass',
+		});
+		const build = jest.spyOn(provider, 'keyBuilder');
+		const selected = createCorsair({
+			plugins: [provider],
+			multiTenancy: true,
+			multiAccount: true,
+		}).withTenant('default', {
+			accounts: { matterport: 'other' },
+			connectLinks: false,
+		}).matterport;
+		const fetcher = jest
+			.spyOn(globalThis, 'fetch')
+			.mockImplementation(async () =>
+				Response.json({ data: { models: { totalResults: 0, results: [] } } }),
+			);
+		await expect(selected.api.models.list({})).rejects.toBeInstanceOf(
+			AuthMissingError,
+		);
+		expect(fetcher).not.toHaveBeenCalled();
+		const context = build.mock.calls[0]?.[0];
+		if (!context) throw new Error('Missing account context');
+		await expect(provider.keyBuilder!(context, 'webhook')).resolves.toBe('');
+		const standalone = createCorsair({ plugins: [provider] }).matterport.api;
+		if (Object.hasOwn(context, 'hasExplicitAccount')) {
+			await standalone.models.list({});
+			expect(
+				new Headers(fetcher.mock.lastCall?.[1]?.headers).get('Authorization'),
+			).toBe('Basic ' + token);
+		} else {
+			await expect(standalone.models.list({})).rejects.toBeInstanceOf(
+				AuthMissingError,
+			);
+			expect(fetcher).not.toHaveBeenCalled();
+		}
+	});
+	it('never completes partial saved pairs from factory defaults', async () => {
+		const build = matterport({
+			key,
+			apiSecret,
+			callbackUser: 'user',
+			callbackSecret: 'pass',
+		}).keyBuilder;
+		if (!build) throw new Error('Missing key builder');
+		const partial = {
+			tenantId: 'default',
+			hasExplicitAccount: false,
+			keys: {
+				get_api_key: async () => 'saved',
+				get_callback_secret: async () => 'saved',
+			},
+		} as unknown as Parameters<typeof build>[0];
+		await expect(build(partial, 'endpoint')).rejects.toBeInstanceOf(
+			AuthMissingError,
+		);
+		await expect(build(partial, 'webhook')).resolves.toBe('');
+	});
 	it('takes the stored credential pair first and isolates named tenants', async () => {
 		const build = plugin.keyBuilder;
 		if (!build) throw new Error('Missing key builder');
 		type Context = Parameters<typeof build>[0];
 		const empty = {
+			hasExplicitAccount: false,
 			tenantId: 'default',
 			keys: { get_api_key: async () => '', get_api_secret: async () => '' },
 		};
