@@ -13,6 +13,7 @@ const headers = { 'X-Favro-Webhook': signature };
 const ctx = {
 	key: webhookSecret,
 	tenantId: 'default',
+	hasExplicitAccount: false,
 	options: { callbackUrl, organizationId },
 } as unknown as FavroContext;
 const event = {

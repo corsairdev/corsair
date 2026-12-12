@@ -52,12 +52,11 @@ const SUPPORT =
 	/(?<![\w.@-])(?:support@favro\.com|(?:[\w-]+\.)*favro\.com)(?![\w.-])/gi;
 const CONTROL_VALUES = new Set(['type', 'sort', 'include']);
 
-export function canUseDefaults(ctx: { tenantId?: string }) {
-	if ((ctx.tenantId ?? 'default') !== 'default') return false;
-	if ('hasExplicitAccount' in ctx) return ctx.hasExplicitAccount === false;
-	// Older SDKs cannot tell an unscoped database call from an explicit
-	// selection by row ID. Only standalone clients can use defaults there.
-	return !('keys' in ctx && ctx.keys) && !('database' in ctx && ctx.database);
+export function canUseDefaults(ctx: {
+	tenantId?: string;
+	hasExplicitAccount?: boolean;
+}) {
+	return ctx.tenantId === 'default' && ctx.hasExplicitAccount === false;
 }
 
 export async function storedValue(
