@@ -331,3 +331,50 @@ it('keeps import column headers and removes unrelated HTTP headers', async () =>
 		import: { headers, suggestedMapping: { 'Given name': 'First Name' } },
 	});
 });
+
+it('saves a company search result without forwarding display-only fields', async () => {
+	const company = {
+		preferred_name: 'Example',
+		domains: ['example.test'],
+		location_consensus: { country: 'US' },
+	};
+	const second = { domains: ['another.example.test'] };
+	mockFetch()
+		.mockResolvedValueOnce(
+			Response.json({
+				companies: [
+					{ ...company, isSaved: false },
+					{
+						...second,
+						preferred_name: null,
+						employee_count_consensus: null,
+						isSaved: true,
+					},
+				],
+			}),
+		)
+		.mockResolvedValueOnce(
+			Response.json({
+				listId: 'example-list',
+				companyIds: ['first', 'second'],
+			}),
+		);
+	const client = api();
+	const result = await client.companies.searchCompanies({
+		body: { query: 'Example companies' },
+	});
+	if (!('companies' in result) || !result.companies)
+		throw new Error('Missing company search results');
+	await expect(
+		client.companies.saveSelectedCompaniesToList({
+			body: {
+				companies: result.companies,
+				listName: 'Example companies',
+			},
+		}),
+	).resolves.toMatchObject({ companyIds: ['first', 'second'] });
+	expect(JSON.parse(String(mockFetch().mock.lastCall?.[1]?.body))).toEqual({
+		companies: [company, second],
+		listName: 'Example companies',
+	});
+});

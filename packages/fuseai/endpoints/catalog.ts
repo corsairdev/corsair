@@ -86,242 +86,254 @@ const outputSchema5 = z.looseObject({
 		})
 		.nullish(),
 });
+const customColumnFilter = z.discriminatedUnion('dataType', [
+	z.strictObject({
+		dataType: z.literal('string'),
+		include: z.array(z.string()).optional(),
+		exclude: z.array(z.string()).optional(),
+	}),
+	z.strictObject({ dataType: z.literal('boolean'), value: z.boolean() }),
+	z.strictObject({
+		dataType: z.literal('number'),
+		rangeMin: z.number().optional(),
+		rangeMax: z.number().optional(),
+	}),
+]);
+const rowFilters = z.strictObject({
+	name: z
+		.union([
+			z.array(z.string().min(1).max(500)).min(1).max(200),
+			z.strictObject({
+				include: z.array(z.string().min(1).max(500)).max(200).optional(),
+				exclude: z.array(z.string().min(1).max(500)).max(200).optional(),
+			}),
+		])
+		.optional(),
+	title: z
+		.union([
+			z.array(z.string().min(1).max(500)).min(1).max(200),
+			z.strictObject({
+				include: z.array(z.string().min(1).max(500)).max(200).optional(),
+				exclude: z.array(z.string().min(1).max(500)).max(200).optional(),
+			}),
+		])
+		.optional(),
+	dept: z
+		.union([
+			z.array(z.string().min(1).max(500)).min(1).max(200),
+			z.strictObject({
+				include: z.array(z.string().min(1).max(500)).max(200).optional(),
+				exclude: z.array(z.string().min(1).max(500)).max(200).optional(),
+			}),
+		])
+		.optional(),
+	level: z
+		.union([
+			z.array(z.string().min(1).max(500)).min(1).max(200),
+			z.strictObject({
+				include: z.array(z.string().min(1).max(500)).max(200).optional(),
+				exclude: z.array(z.string().min(1).max(500)).max(200).optional(),
+			}),
+		])
+		.optional(),
+	industryName: z
+		.union([
+			z.array(z.string().min(1).max(500)).min(1).max(200),
+			z.strictObject({
+				include: z.array(z.string().min(1).max(500)).max(200).optional(),
+				exclude: z.array(z.string().min(1).max(500)).max(200).optional(),
+			}),
+		])
+		.optional(),
+	country: z
+		.union([
+			z.array(z.string().min(1).max(500)).min(1).max(200),
+			z.strictObject({
+				include: z.array(z.string().min(1).max(500)).max(200).optional(),
+				exclude: z.array(z.string().min(1).max(500)).max(200).optional(),
+			}),
+		])
+		.optional(),
+	state: z
+		.union([
+			z.array(z.string().min(1).max(500)).min(1).max(200),
+			z.strictObject({
+				include: z.array(z.string().min(1).max(500)).max(200).optional(),
+				exclude: z.array(z.string().min(1).max(500)).max(200).optional(),
+			}),
+		])
+		.optional(),
+	personalLocation: z
+		.union([
+			z.array(z.string().min(1).max(500)).min(1).max(200),
+			z.strictObject({
+				include: z.array(z.string().min(1).max(500)).max(200).optional(),
+				exclude: z.array(z.string().min(1).max(500)).max(200).optional(),
+			}),
+		])
+		.optional(),
+	companyName: z
+		.union([
+			z.array(z.string().min(1).max(500)).min(1).max(200),
+			z.strictObject({
+				include: z.array(z.string().min(1).max(500)).max(200).optional(),
+				exclude: z.array(z.string().min(1).max(500)).max(200).optional(),
+			}),
+		])
+		.optional(),
+	companyIndustry: z
+		.union([
+			z.array(z.string().min(1).max(500)).min(1).max(200),
+			z.strictObject({
+				include: z.array(z.string().min(1).max(500)).max(200).optional(),
+				exclude: z.array(z.string().min(1).max(500)).max(200).optional(),
+			}),
+		])
+		.optional(),
+	companyHeadQuartersCountry: z
+		.union([
+			z.array(z.string().min(1).max(500)).min(1).max(200),
+			z.strictObject({
+				include: z.array(z.string().min(1).max(500)).max(200).optional(),
+				exclude: z.array(z.string().min(1).max(500)).max(200).optional(),
+			}),
+		])
+		.optional(),
+	companyLocation: z
+		.union([
+			z.array(z.string().min(1).max(500)).min(1).max(200),
+			z.strictObject({
+				include: z.array(z.string().min(1).max(500)).max(200).optional(),
+				exclude: z.array(z.string().min(1).max(500)).max(200).optional(),
+			}),
+		])
+		.optional(),
+	website: z
+		.union([
+			z.array(z.string().min(1).max(500)).min(1).max(200),
+			z.strictObject({
+				include: z.array(z.string().min(1).max(500)).max(200).optional(),
+				exclude: z.array(z.string().min(1).max(500)).max(200).optional(),
+			}),
+		])
+		.optional(),
+	numberOfEmployees: z
+		.union([
+			z
+				.array(z.union([z.string().min(1).max(500), z.number()]))
+				.min(1)
+				.max(200),
+			z.strictObject({
+				include: z
+					.array(z.union([z.string().min(1).max(500), z.number()]))
+					.max(200)
+					.optional(),
+				exclude: z
+					.array(z.union([z.string().min(1).max(500), z.number()]))
+					.max(200)
+					.optional(),
+			}),
+		])
+		.optional(),
+	revenue: z
+		.union([
+			z
+				.array(z.union([z.string().min(1).max(500), z.number()]))
+				.min(1)
+				.max(200),
+			z.strictObject({
+				include: z
+					.array(z.union([z.string().min(1).max(500), z.number()]))
+					.max(200)
+					.optional(),
+				exclude: z
+					.array(z.union([z.string().min(1).max(500), z.number()]))
+					.max(200)
+					.optional(),
+			}),
+		])
+		.optional(),
+	keywords: z.string().min(1).max(500).optional(),
+	linkedinUrl: z.string().min(1).max(500).optional(),
+	enrichedEmail: z
+		.strictObject({
+			include: z
+				.array(z.enum(['enriched', 'not_enriched', 'no_emails_found']))
+				.optional(),
+			exclude: z
+				.array(z.enum(['enriched', 'not_enriched', 'no_emails_found']))
+				.optional(),
+		})
+		.optional(),
+	enrichedPhone: z
+		.strictObject({
+			include: z.array(z.enum(['enriched', 'not_enriched'])).optional(),
+			exclude: z.array(z.enum(['enriched', 'not_enriched'])).optional(),
+		})
+		.optional(),
+	emailValidity: z
+		.strictObject({
+			include: z
+				.array(
+					z.enum([
+						'valid',
+						'invalid',
+						'catch-all',
+						'unknown',
+						'do_not_mail',
+						'personal',
+						'unverified',
+					]),
+				)
+				.optional(),
+			exclude: z
+				.array(
+					z.enum([
+						'valid',
+						'invalid',
+						'catch-all',
+						'unknown',
+						'do_not_mail',
+						'personal',
+						'unverified',
+					]),
+				)
+				.optional(),
+		})
+		.optional(),
+	icpMatch: z
+		.union([
+			z.array(z.enum(['yes', 'no'])).min(1),
+			z.strictObject({
+				include: z.array(z.enum(['yes', 'no'])).optional(),
+				exclude: z.array(z.enum(['yes', 'no'])).optional(),
+			}),
+		])
+		.optional(),
+	campaignEngagement: z
+		.union([
+			z.array(z.string().min(1).max(500)).min(1).max(200),
+			z.strictObject({
+				include: z.array(z.string().min(1).max(500)).max(200).optional(),
+				exclude: z.array(z.string().min(1).max(500)).max(200).optional(),
+			}),
+		])
+		.optional(),
+	otherLists: z
+		.union([
+			z.array(z.string().min(1).max(500)).min(1).max(200),
+			z.strictObject({
+				include: z.array(z.string().min(1).max(500)).max(200).optional(),
+				exclude: z.array(z.string().min(1).max(500)).max(200).optional(),
+			}),
+		])
+		.optional(),
+	customColumns: z.record(z.string(), customColumnFilter).optional(),
+});
 const inputSchema6 = z.strictObject({
 	sourceListId: z.string(),
 	limit: z.int().min(1).max(10000),
-	filters: z
-		.strictObject({
-			name: z
-				.union([
-					z.array(z.string().min(1).max(500)).min(1).max(200),
-					z.strictObject({
-						include: z.array(z.string().min(1).max(500)).max(200).optional(),
-						exclude: z.array(z.string().min(1).max(500)).max(200).optional(),
-					}),
-				])
-				.optional(),
-			title: z
-				.union([
-					z.array(z.string().min(1).max(500)).min(1).max(200),
-					z.strictObject({
-						include: z.array(z.string().min(1).max(500)).max(200).optional(),
-						exclude: z.array(z.string().min(1).max(500)).max(200).optional(),
-					}),
-				])
-				.optional(),
-			dept: z
-				.union([
-					z.array(z.string().min(1).max(500)).min(1).max(200),
-					z.strictObject({
-						include: z.array(z.string().min(1).max(500)).max(200).optional(),
-						exclude: z.array(z.string().min(1).max(500)).max(200).optional(),
-					}),
-				])
-				.optional(),
-			level: z
-				.union([
-					z.array(z.string().min(1).max(500)).min(1).max(200),
-					z.strictObject({
-						include: z.array(z.string().min(1).max(500)).max(200).optional(),
-						exclude: z.array(z.string().min(1).max(500)).max(200).optional(),
-					}),
-				])
-				.optional(),
-			industryName: z
-				.union([
-					z.array(z.string().min(1).max(500)).min(1).max(200),
-					z.strictObject({
-						include: z.array(z.string().min(1).max(500)).max(200).optional(),
-						exclude: z.array(z.string().min(1).max(500)).max(200).optional(),
-					}),
-				])
-				.optional(),
-			country: z
-				.union([
-					z.array(z.string().min(1).max(500)).min(1).max(200),
-					z.strictObject({
-						include: z.array(z.string().min(1).max(500)).max(200).optional(),
-						exclude: z.array(z.string().min(1).max(500)).max(200).optional(),
-					}),
-				])
-				.optional(),
-			state: z
-				.union([
-					z.array(z.string().min(1).max(500)).min(1).max(200),
-					z.strictObject({
-						include: z.array(z.string().min(1).max(500)).max(200).optional(),
-						exclude: z.array(z.string().min(1).max(500)).max(200).optional(),
-					}),
-				])
-				.optional(),
-			personalLocation: z
-				.union([
-					z.array(z.string().min(1).max(500)).min(1).max(200),
-					z.strictObject({
-						include: z.array(z.string().min(1).max(500)).max(200).optional(),
-						exclude: z.array(z.string().min(1).max(500)).max(200).optional(),
-					}),
-				])
-				.optional(),
-			companyName: z
-				.union([
-					z.array(z.string().min(1).max(500)).min(1).max(200),
-					z.strictObject({
-						include: z.array(z.string().min(1).max(500)).max(200).optional(),
-						exclude: z.array(z.string().min(1).max(500)).max(200).optional(),
-					}),
-				])
-				.optional(),
-			companyIndustry: z
-				.union([
-					z.array(z.string().min(1).max(500)).min(1).max(200),
-					z.strictObject({
-						include: z.array(z.string().min(1).max(500)).max(200).optional(),
-						exclude: z.array(z.string().min(1).max(500)).max(200).optional(),
-					}),
-				])
-				.optional(),
-			companyHeadQuartersCountry: z
-				.union([
-					z.array(z.string().min(1).max(500)).min(1).max(200),
-					z.strictObject({
-						include: z.array(z.string().min(1).max(500)).max(200).optional(),
-						exclude: z.array(z.string().min(1).max(500)).max(200).optional(),
-					}),
-				])
-				.optional(),
-			companyLocation: z
-				.union([
-					z.array(z.string().min(1).max(500)).min(1).max(200),
-					z.strictObject({
-						include: z.array(z.string().min(1).max(500)).max(200).optional(),
-						exclude: z.array(z.string().min(1).max(500)).max(200).optional(),
-					}),
-				])
-				.optional(),
-			website: z
-				.union([
-					z.array(z.string().min(1).max(500)).min(1).max(200),
-					z.strictObject({
-						include: z.array(z.string().min(1).max(500)).max(200).optional(),
-						exclude: z.array(z.string().min(1).max(500)).max(200).optional(),
-					}),
-				])
-				.optional(),
-			numberOfEmployees: z
-				.union([
-					z
-						.array(z.union([z.string().min(1).max(500), z.number()]))
-						.min(1)
-						.max(200),
-					z.strictObject({
-						include: z
-							.array(z.union([z.string().min(1).max(500), z.number()]))
-							.max(200)
-							.optional(),
-						exclude: z
-							.array(z.union([z.string().min(1).max(500), z.number()]))
-							.max(200)
-							.optional(),
-					}),
-				])
-				.optional(),
-			revenue: z
-				.union([
-					z
-						.array(z.union([z.string().min(1).max(500), z.number()]))
-						.min(1)
-						.max(200),
-					z.strictObject({
-						include: z
-							.array(z.union([z.string().min(1).max(500), z.number()]))
-							.max(200)
-							.optional(),
-						exclude: z
-							.array(z.union([z.string().min(1).max(500), z.number()]))
-							.max(200)
-							.optional(),
-					}),
-				])
-				.optional(),
-			keywords: z.string().min(1).max(500).optional(),
-			linkedinUrl: z.string().min(1).max(500).optional(),
-			enrichedEmail: z
-				.strictObject({
-					include: z
-						.array(z.enum(['enriched', 'not_enriched', 'no_emails_found']))
-						.optional(),
-					exclude: z
-						.array(z.enum(['enriched', 'not_enriched', 'no_emails_found']))
-						.optional(),
-				})
-				.optional(),
-			enrichedPhone: z
-				.strictObject({
-					include: z.array(z.enum(['enriched', 'not_enriched'])).optional(),
-					exclude: z.array(z.enum(['enriched', 'not_enriched'])).optional(),
-				})
-				.optional(),
-			emailValidity: z
-				.strictObject({
-					include: z
-						.array(
-							z.enum([
-								'valid',
-								'invalid',
-								'catch-all',
-								'unknown',
-								'do_not_mail',
-								'personal',
-								'unverified',
-							]),
-						)
-						.optional(),
-					exclude: z
-						.array(
-							z.enum([
-								'valid',
-								'invalid',
-								'catch-all',
-								'unknown',
-								'do_not_mail',
-								'personal',
-								'unverified',
-							]),
-						)
-						.optional(),
-				})
-				.optional(),
-			icpMatch: z
-				.union([
-					z.array(z.enum(['yes', 'no'])).min(1),
-					z.strictObject({
-						include: z.array(z.enum(['yes', 'no'])).optional(),
-						exclude: z.array(z.enum(['yes', 'no'])).optional(),
-					}),
-				])
-				.optional(),
-			campaignEngagement: z
-				.union([
-					z.array(z.string().min(1).max(500)).min(1).max(200),
-					z.strictObject({
-						include: z.array(z.string().min(1).max(500)).max(200).optional(),
-						exclude: z.array(z.string().min(1).max(500)).max(200).optional(),
-					}),
-				])
-				.optional(),
-			otherLists: z
-				.union([
-					z.array(z.string().min(1).max(500)).min(1).max(200),
-					z.strictObject({
-						include: z.array(z.string().min(1).max(500)).max(200).optional(),
-						exclude: z.array(z.string().min(1).max(500)).max(200).optional(),
-					}),
-				])
-				.optional(),
-			customColumns: z.strictObject({}).optional(),
-		})
-		.optional(),
+	filters: rowFilters.optional(),
 	listId: z.string().optional(),
 	listName: z.string().min(1).max(255).optional(),
 });
@@ -426,7 +438,7 @@ const inputSchema11 = z.strictObject({
 	prompt: z.string().min(1).max(2000),
 	runOn: z.enum(['first_1', 'first_10', 'first_100', 'first_1000', 'all']),
 	engine: z.enum(['standard', 'deep_research']).optional(),
-	filters: z.strictObject({}).optional(),
+	filters: rowFilters.optional(),
 	providerIds: z.array(z.string().min(1).max(64)).min(1).max(50).optional(),
 });
 const outputSchema12 = z.looseObject({
@@ -525,239 +537,7 @@ const inputSchema19 = z.strictObject({
 		'demographics',
 	]),
 	offset: z.int().min(0).optional(),
-	filters: z
-		.strictObject({
-			name: z
-				.union([
-					z.array(z.string().min(1).max(500)).min(1).max(200),
-					z.strictObject({
-						include: z.array(z.string().min(1).max(500)).max(200).optional(),
-						exclude: z.array(z.string().min(1).max(500)).max(200).optional(),
-					}),
-				])
-				.optional(),
-			title: z
-				.union([
-					z.array(z.string().min(1).max(500)).min(1).max(200),
-					z.strictObject({
-						include: z.array(z.string().min(1).max(500)).max(200).optional(),
-						exclude: z.array(z.string().min(1).max(500)).max(200).optional(),
-					}),
-				])
-				.optional(),
-			dept: z
-				.union([
-					z.array(z.string().min(1).max(500)).min(1).max(200),
-					z.strictObject({
-						include: z.array(z.string().min(1).max(500)).max(200).optional(),
-						exclude: z.array(z.string().min(1).max(500)).max(200).optional(),
-					}),
-				])
-				.optional(),
-			level: z
-				.union([
-					z.array(z.string().min(1).max(500)).min(1).max(200),
-					z.strictObject({
-						include: z.array(z.string().min(1).max(500)).max(200).optional(),
-						exclude: z.array(z.string().min(1).max(500)).max(200).optional(),
-					}),
-				])
-				.optional(),
-			industryName: z
-				.union([
-					z.array(z.string().min(1).max(500)).min(1).max(200),
-					z.strictObject({
-						include: z.array(z.string().min(1).max(500)).max(200).optional(),
-						exclude: z.array(z.string().min(1).max(500)).max(200).optional(),
-					}),
-				])
-				.optional(),
-			country: z
-				.union([
-					z.array(z.string().min(1).max(500)).min(1).max(200),
-					z.strictObject({
-						include: z.array(z.string().min(1).max(500)).max(200).optional(),
-						exclude: z.array(z.string().min(1).max(500)).max(200).optional(),
-					}),
-				])
-				.optional(),
-			state: z
-				.union([
-					z.array(z.string().min(1).max(500)).min(1).max(200),
-					z.strictObject({
-						include: z.array(z.string().min(1).max(500)).max(200).optional(),
-						exclude: z.array(z.string().min(1).max(500)).max(200).optional(),
-					}),
-				])
-				.optional(),
-			personalLocation: z
-				.union([
-					z.array(z.string().min(1).max(500)).min(1).max(200),
-					z.strictObject({
-						include: z.array(z.string().min(1).max(500)).max(200).optional(),
-						exclude: z.array(z.string().min(1).max(500)).max(200).optional(),
-					}),
-				])
-				.optional(),
-			companyName: z
-				.union([
-					z.array(z.string().min(1).max(500)).min(1).max(200),
-					z.strictObject({
-						include: z.array(z.string().min(1).max(500)).max(200).optional(),
-						exclude: z.array(z.string().min(1).max(500)).max(200).optional(),
-					}),
-				])
-				.optional(),
-			companyIndustry: z
-				.union([
-					z.array(z.string().min(1).max(500)).min(1).max(200),
-					z.strictObject({
-						include: z.array(z.string().min(1).max(500)).max(200).optional(),
-						exclude: z.array(z.string().min(1).max(500)).max(200).optional(),
-					}),
-				])
-				.optional(),
-			companyHeadQuartersCountry: z
-				.union([
-					z.array(z.string().min(1).max(500)).min(1).max(200),
-					z.strictObject({
-						include: z.array(z.string().min(1).max(500)).max(200).optional(),
-						exclude: z.array(z.string().min(1).max(500)).max(200).optional(),
-					}),
-				])
-				.optional(),
-			companyLocation: z
-				.union([
-					z.array(z.string().min(1).max(500)).min(1).max(200),
-					z.strictObject({
-						include: z.array(z.string().min(1).max(500)).max(200).optional(),
-						exclude: z.array(z.string().min(1).max(500)).max(200).optional(),
-					}),
-				])
-				.optional(),
-			website: z
-				.union([
-					z.array(z.string().min(1).max(500)).min(1).max(200),
-					z.strictObject({
-						include: z.array(z.string().min(1).max(500)).max(200).optional(),
-						exclude: z.array(z.string().min(1).max(500)).max(200).optional(),
-					}),
-				])
-				.optional(),
-			numberOfEmployees: z
-				.union([
-					z
-						.array(z.union([z.string().min(1).max(500), z.number()]))
-						.min(1)
-						.max(200),
-					z.strictObject({
-						include: z
-							.array(z.union([z.string().min(1).max(500), z.number()]))
-							.max(200)
-							.optional(),
-						exclude: z
-							.array(z.union([z.string().min(1).max(500), z.number()]))
-							.max(200)
-							.optional(),
-					}),
-				])
-				.optional(),
-			revenue: z
-				.union([
-					z
-						.array(z.union([z.string().min(1).max(500), z.number()]))
-						.min(1)
-						.max(200),
-					z.strictObject({
-						include: z
-							.array(z.union([z.string().min(1).max(500), z.number()]))
-							.max(200)
-							.optional(),
-						exclude: z
-							.array(z.union([z.string().min(1).max(500), z.number()]))
-							.max(200)
-							.optional(),
-					}),
-				])
-				.optional(),
-			keywords: z.string().min(1).max(500).optional(),
-			linkedinUrl: z.string().min(1).max(500).optional(),
-			enrichedEmail: z
-				.strictObject({
-					include: z
-						.array(z.enum(['enriched', 'not_enriched', 'no_emails_found']))
-						.optional(),
-					exclude: z
-						.array(z.enum(['enriched', 'not_enriched', 'no_emails_found']))
-						.optional(),
-				})
-				.optional(),
-			enrichedPhone: z
-				.strictObject({
-					include: z.array(z.enum(['enriched', 'not_enriched'])).optional(),
-					exclude: z.array(z.enum(['enriched', 'not_enriched'])).optional(),
-				})
-				.optional(),
-			emailValidity: z
-				.strictObject({
-					include: z
-						.array(
-							z.enum([
-								'valid',
-								'invalid',
-								'catch-all',
-								'unknown',
-								'do_not_mail',
-								'personal',
-								'unverified',
-							]),
-						)
-						.optional(),
-					exclude: z
-						.array(
-							z.enum([
-								'valid',
-								'invalid',
-								'catch-all',
-								'unknown',
-								'do_not_mail',
-								'personal',
-								'unverified',
-							]),
-						)
-						.optional(),
-				})
-				.optional(),
-			icpMatch: z
-				.union([
-					z.array(z.enum(['yes', 'no'])).min(1),
-					z.strictObject({
-						include: z.array(z.enum(['yes', 'no'])).optional(),
-						exclude: z.array(z.enum(['yes', 'no'])).optional(),
-					}),
-				])
-				.optional(),
-			campaignEngagement: z
-				.union([
-					z.array(z.string().min(1).max(500)).min(1).max(200),
-					z.strictObject({
-						include: z.array(z.string().min(1).max(500)).max(200).optional(),
-						exclude: z.array(z.string().min(1).max(500)).max(200).optional(),
-					}),
-				])
-				.optional(),
-			otherLists: z
-				.union([
-					z.array(z.string().min(1).max(500)).min(1).max(200),
-					z.strictObject({
-						include: z.array(z.string().min(1).max(500)).max(200).optional(),
-						exclude: z.array(z.string().min(1).max(500)).max(200).optional(),
-					}),
-				])
-				.optional(),
-			customColumns: z.strictObject({}).optional(),
-		})
-		.optional(),
+	filters: rowFilters.optional(),
 	contactIds: z.array(z.string()).min(1).max(500).optional(),
 	limit: z.int().min(1).max(10000).optional(),
 	providers: z.enum(['fuse', 'waterfall']).optional(),
@@ -6431,14 +6211,16 @@ const outputSchema159 = z.looseObject({
 				preferred_name: z.string().nullish(),
 				names: z.array(z.string()).nullish(),
 				domains: z.array(z.string()).nullish(),
-				linkedin_primary_slug: z.unknown().nullish(),
+				linkedin_primary_slug: z.string().nullish(),
 				standard_industries: z.array(z.string()).nullish(),
 				naics_codes: z.array(z.string()).nullish(),
 				tags: z.array(z.string()).nullish(),
-				status_consensus: z.unknown().nullish(),
-				funding_stage: z.unknown().nullish(),
-				employee_count_consensus: z.unknown().nullish(),
-				location_consensus: z.unknown().nullish(),
+				status_consensus: z.string().nullish(),
+				funding_stage: z.string().nullish(),
+				employee_count_consensus: z
+					.looseObject({ gte: z.int().optional(), lte: z.int().optional() })
+					.nullish(),
+				location_consensus: z.record(z.string(), z.json()).nullish(),
 			}),
 		)
 		.nullish(),
@@ -6672,58 +6454,66 @@ const inputSchema160 = z.strictObject({
 const inputSchema161 = z.strictObject({
 	companies: z
 		.array(
-			z.strictObject({
-				preferred_name: z.string().optional(),
-				names: z.union([z.array(z.string()), z.null()]).optional(),
-				domains: z.union([z.array(z.string()), z.null()]).optional(),
-				websites: z.union([z.array(z.string()), z.null()]).optional(),
-				short_description: z.union([z.string(), z.null()]).optional(),
-				long_description: z.union([z.string(), z.null()]).optional(),
-				standard_industries: z
-					.union([z.array(z.string()), z.null()])
-					.optional(),
-				employee_count_consensus: z
-					.union([
-						z.number(),
-						z.strictObject({
-							gte: z.union([z.number(), z.null()]).optional(),
-							lte: z.union([z.number(), z.null()]).optional(),
-						}),
-					])
-					.optional(),
-				revenue_estimate: z
-					.union([
-						z.strictObject({
-							sources: z.array(z.string()).optional(),
-							fiscal_year: z.number().optional(),
-							value_usd: z
-								.strictObject({
-									gte: z.union([z.number(), z.null()]).optional(),
-									lte: z.union([z.number(), z.null()]).optional(),
-								})
-								.optional(),
-						}),
-						z.null(),
-					])
-					.optional(),
-				total_funding_consensus: z.union([z.number(), z.null()]).optional(),
-				latest_funding_consensus: z.union([z.number(), z.null()]).optional(),
-				funding_stage: z.union([z.string(), z.null()]).optional(),
-				founded_on_consensus: z.union([z.string(), z.null()]).optional(),
-				location_consensus: z.union([z.strictObject({}), z.null()]).optional(),
-				linkedin_primary_slug: z.union([z.string(), z.null()]).optional(),
-				logo_url: z.union([z.string(), z.null()]).optional(),
-				tags: z.union([z.array(z.string()), z.null()]).optional(),
-				naics_codes: z.union([z.array(z.string()), z.null()]).optional(),
-				status_consensus: z.union([z.string(), z.null()]).optional(),
-				twitter_handles: z.union([z.array(z.string()), z.null()]).optional(),
-				facebook_urls: z.union([z.array(z.string()), z.null()]).optional(),
-				instagram_handles: z.union([z.array(z.string()), z.null()]).optional(),
-				youtube_urls: z.union([z.array(z.string()), z.null()]).optional(),
-				github_usernames: z.union([z.array(z.string()), z.null()]).optional(),
-				linkedin_id: z.union([z.string(), z.number()]).optional(),
-				linkedin_slugs: z.union([z.array(z.string()), z.null()]).optional(),
-			}),
+			z
+				.object({
+					preferred_name: z.string().nullish(),
+					names: z.union([z.array(z.string()), z.null()]).optional(),
+					domains: z.union([z.array(z.string()), z.null()]).optional(),
+					websites: z.union([z.array(z.string()), z.null()]).optional(),
+					short_description: z.union([z.string(), z.null()]).optional(),
+					long_description: z.union([z.string(), z.null()]).optional(),
+					standard_industries: z
+						.union([z.array(z.string()), z.null()])
+						.optional(),
+					employee_count_consensus: z
+						.union([
+							z.number(),
+							z.strictObject({
+								gte: z.union([z.number(), z.null()]).optional(),
+								lte: z.union([z.number(), z.null()]).optional(),
+							}),
+						])
+						.nullish(),
+					revenue_estimate: z
+						.union([
+							z.strictObject({
+								sources: z.array(z.string()).optional(),
+								fiscal_year: z.number().optional(),
+								value_usd: z
+									.strictObject({
+										gte: z.union([z.number(), z.null()]).optional(),
+										lte: z.union([z.number(), z.null()]).optional(),
+									})
+									.optional(),
+							}),
+							z.null(),
+						])
+						.optional(),
+					total_funding_consensus: z.union([z.number(), z.null()]).optional(),
+					latest_funding_consensus: z.union([z.number(), z.null()]).optional(),
+					funding_stage: z.union([z.string(), z.null()]).optional(),
+					founded_on_consensus: z.union([z.string(), z.null()]).optional(),
+					location_consensus: z.record(z.string(), z.json()).nullish(),
+					linkedin_primary_slug: z.union([z.string(), z.null()]).optional(),
+					logo_url: z.union([z.string(), z.null()]).optional(),
+					tags: z.union([z.array(z.string()), z.null()]).optional(),
+					naics_codes: z.union([z.array(z.string()), z.null()]).optional(),
+					status_consensus: z.union([z.string(), z.null()]).optional(),
+					twitter_handles: z.union([z.array(z.string()), z.null()]).optional(),
+					facebook_urls: z.union([z.array(z.string()), z.null()]).optional(),
+					instagram_handles: z
+						.union([z.array(z.string()), z.null()])
+						.optional(),
+					youtube_urls: z.union([z.array(z.string()), z.null()]).optional(),
+					github_usernames: z.union([z.array(z.string()), z.null()]).optional(),
+					linkedin_id: z.union([z.string(), z.number()]).optional(),
+					linkedin_slugs: z.union([z.array(z.string()), z.null()]).optional(),
+				})
+				.refine(
+					(company) =>
+						Boolean(company.preferred_name?.trim() || company.domains?.length),
+					'Provide a name or at least one domain for each company.',
+				),
 		)
 		.min(1)
 		.max(100),
@@ -9777,7 +9567,17 @@ const operations = {
 		'/business/companies/save-selected-to-list',
 		{ body: inputSchema161 },
 		outputSchema162,
-		{ body: true },
+		{
+			prepareBody: ({ body }) => ({
+				...body,
+				companies: body.companies.map((company) => ({
+					...company,
+					preferred_name: company.preferred_name ?? undefined,
+					employee_count_consensus:
+						company.employee_count_consensus ?? undefined,
+				})),
+			}),
+		},
 	),
 	'savedSearches.list': define(
 		'GET',

@@ -12,9 +12,10 @@ import type { PreservedOutputField } from '../privacy';
 import { cleanVendorOutput, errorRedactor } from '../privacy';
 
 type Verb = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
-type Options = {
+type Options<S extends z.ZodRawShape> = {
 	query?: readonly string[];
 	body?: true;
+	prepareBody?: (args: z.output<z.ZodObject<S>>) => unknown;
 	idempotency?: true;
 	multipart?: true;
 	upload?: true;
@@ -38,7 +39,7 @@ export function define<S extends z.ZodRawShape, O extends z.ZodType>(
 	route: string,
 	fields: S,
 	output: O,
-	options: Options & { read: true; emptyStatus?: never },
+	options: Options<S> & { read: true; emptyStatus?: never },
 ): {
 	endpoint: CorsairEndpoint<
 		FuseaiContext,
@@ -53,7 +54,7 @@ export function define<S extends z.ZodRawShape, O extends z.ZodType>(
 	route: string,
 	fields: S,
 	output: O,
-	options: Options,
+	options: Options<S>,
 ): {
 	endpoint: CorsairEndpoint<
 		FuseaiContext,
@@ -68,7 +69,7 @@ export function define<S extends z.ZodRawShape, O extends z.ZodType>(
 	route: string,
 	fields: S,
 	output: O,
-	options: Options,
+	options: Options<S>,
 ) {
 	const input = z.strictObject(fields);
 	const endpoint: CorsairEndpoint<
@@ -94,6 +95,7 @@ export function define<S extends z.ZodRawShape, O extends z.ZodType>(
 			} else if (value !== undefined) query.set(name, String(value));
 		}
 		let body = options.body ? sent.body : undefined;
+		if (options.prepareBody) body = options.prepareBody(parsed.data);
 		let uploadFile: Blob | undefined;
 		if (options.multipart || options.upload) {
 			const fields = z

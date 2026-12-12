@@ -886,7 +886,10 @@ Save hand-picked companies to a company list.
 ```ts
 await corsair.fuseai.api.companies.saveSelectedCompaniesToList({
 	body: {
-		companies: [{}],
+		companies: [{
+			preferred_name: 'Example',
+			domains: ['example.test'],
+		}],
 	},
 });
 ```
@@ -903,7 +906,7 @@ await corsair.fuseai.api.companies.saveSelectedCompaniesToList({
 ```text
 {
   companies: {
-    preferred_name?: string,
+    preferred_name?: string | null,
     names?: string[] | null,
     domains?: string[] | null,
     websites?: string[] | null,
@@ -913,7 +916,7 @@ await corsair.fuseai.api.companies.saveSelectedCompaniesToList({
     employee_count_consensus?: number | {
       gte?: number | null,
       lte?: number | null
-    },
+    } | null,
     revenue_estimate?: {
       sources?: string[],
       fiscal_year?: number,
@@ -926,8 +929,7 @@ await corsair.fuseai.api.companies.saveSelectedCompaniesToList({
     latest_funding_consensus?: number | null,
     funding_stage?: string | null,
     founded_on_consensus?: string | null,
-    location_consensus?: {
-    } | null,
+    location_consensus?: Record<string, JsonValue> | null,
     linkedin_primary_slug?: string | null,
     logo_url?: string | null,
     tags?: string[] | null,
@@ -1155,14 +1157,17 @@ await corsair.fuseai.api.companies.searchCompanies({
     preferred_name?: string | null,
     names?: string[] | null,
     domains?: string[] | null,
-    linkedin_primary_slug?: any | null,
+    linkedin_primary_slug?: string | null,
     standard_industries?: string[] | null,
     naics_codes?: string[] | null,
     tags?: string[] | null,
-    status_consensus?: any | null,
-    funding_stage?: any | null,
-    employee_count_consensus?: any | null,
-    location_consensus?: any | null
+    status_consensus?: string | null,
+    funding_stage?: string | null,
+    employee_count_consensus?: {
+      gte?: number,
+      lte?: number
+    } | null,
+    location_consensus?: Record<string, JsonValue> | null
   }[] | null,
   total?: number | null | null,
   nextCursor?: string | null | null,
