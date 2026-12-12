@@ -556,6 +556,16 @@ function buildInputSchema(operation: TripoOperationDefinition): z.ZodType {
 					break;
 				case 'models.texture': {
 					const prompt = input.texture_prompt;
+					const model = input.input;
+					if (
+						prompt === undefined &&
+						typeof model === 'string' &&
+						/^(?:file_|https?:\/\/)/i.test(model.trim())
+					)
+						issue(
+							'Provide texture guidance for an uploaded file or public model URL',
+							'texture_prompt',
+						);
 					if (!isRecord(prompt) || !Array.isArray(prompt.images)) break;
 					const images = prompt.images;
 					if (images.every(isRecord)) {

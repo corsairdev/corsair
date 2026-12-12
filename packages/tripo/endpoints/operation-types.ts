@@ -561,7 +561,7 @@ export type TripoOperationInputs = {
 		input: string;
 		/** Texture model version. */
 		model?: string;
-		/** Texture guidance input. Optional if the model was generated via Tripo.**`text` / `image` / `images` are mutually exclusive — use exactly one (`style_image` may accompany `text`).** */
+		/** Texture guidance. Required for a file token or URL. Use one of text, image, or images. A style image can accompany text. */
 		texture_prompt?: TripoTexturePrompt;
 		/** Enable PBR material generation. */
 		pbr?: boolean;

@@ -366,6 +366,24 @@ it('validates typed texture guidance and supports omitted views', async () => {
 	fetch.mockResolvedValueOnce(Response.json(answer));
 	const texture = createTripoOperation('models.texture');
 	const input = '550e8400-e29b-41d4-a716-446655440000';
+	await expect(texture(ctx, { input: 'file_mock_model' })).rejects.toThrow(
+		'Provide texture guidance',
+	);
+	await expect(
+		texture(ctx, { input: 'https://example.com/model.glb' }),
+	).rejects.toThrow('Provide texture guidance');
+	await expect(
+		texture(ctx, {
+			input,
+			texture_prompt: { images: [{ front: ' ' }, { left: 'file_left' }] },
+		}),
+	).rejects.toThrow('texture_prompt');
+	await expect(
+		texture(ctx, {
+			input,
+			texture_prompt: { images: [{ front: 'file_front' }, { left: ' ' }] },
+		}),
+	).rejects.toThrow('texture_prompt');
 	await expect(
 		texture(ctx, { input, texture_prompt: { text: 123 } } as never),
 	).rejects.toThrow('texture_prompt');
