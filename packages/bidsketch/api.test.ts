@@ -15,6 +15,6 @@ if (!key)
 			page: 1,
 			per_page: 1,
 		});
-		expect(Array.isArray(result) && result.length > 0).toBe(true);
+		expect(Array.isArray(result)).toBe(true);
 	});
 });

@@ -118,9 +118,11 @@ export function createBidsketchOperation<Id extends BidsketchOperationId>(
 			ok: true as const,
 			status: result.status,
 		};
+		const acceptedWrite = bidsketchEndpointMeta[id].riskLevel !== 'read';
+		if (!acceptedWrite && result.output == null)
+			throw new Error(`Bidsketch ${id} returned no documented JSON response`);
 		const candidate = result.output ?? ack;
 		const parsedOutput = getBidsketchOutputSchema(id).safeParse(candidate);
-		const acceptedWrite = bidsketchEndpointMeta[id].riskLevel !== 'read';
 		if (!parsedOutput.success && !acceptedWrite) {
 			throw new Error(
 				`Bidsketch ${id} response did not match its documented schema: ${describeIssues(id, parsedOutput.error.issues, 'output', 3)}`,

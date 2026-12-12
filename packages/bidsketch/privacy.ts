@@ -62,6 +62,10 @@ function sentValues(id: string, request: BidsketchRequest) {
 		depth: number,
 	) {
 		if (depth > 24) return;
+		if (typeof value === 'number' && credential) {
+			secrets.add(String(value));
+			return;
+		}
 		const variants = schemaVariants(schema);
 		if (typeof value === 'string') {
 			if (!value) return;
@@ -179,6 +183,7 @@ export function vendorError(
 	const scrub = diagnosticScrubber(key, id, request);
 	const text = (value: unknown) =>
 		typeof value === 'string' &&
+		value.length <= 16_384 &&
 		value.trim() &&
 		!value.trimStart().startsWith('<')
 			? scrub(value).slice(0, 1000)
@@ -235,6 +240,8 @@ export function vendorError(
 /** Remove secret fields and signed links before normal parsing or write fallback. */
 export function safeOutput(value: unknown, key: string, depth = 0): unknown {
 	if (depth > 64) return REDACTED;
+	if (typeof value === 'number' && key && String(value).includes(key))
+		return REDACTED;
 	if (typeof value === 'string') {
 		let result = value.replace(SECRET_LINK, REDACTED);
 		if (key && result.includes(key)) result = result.replaceAll(key, REDACTED);

@@ -212,3 +212,24 @@ it('does not retry a 429 whose wait exceeds the request budget', async () => {
 	});
 	expect(transport).toHaveBeenCalledTimes(1);
 });
+
+it('accepts an empty collection and rejects an empty response body on reads', async () => {
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(response([]))
+		.mockResolvedValueOnce(response(undefined));
+	await expect(client.bidsketch.api.clients.list({})).resolves.toEqual([]);
+	await expect(client.bidsketch.api.clients.list({})).rejects.toThrow(
+		'returned no documented JSON response',
+	);
+});
+
+it('masks a numeric token echoed as a number in a successful record', async () => {
+	const client = createCorsair({ plugins: [bidsketch({ key: '792101' })] });
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(response([{ id: 123, echo: 792101 }]));
+	await expect(client.bidsketch.api.clients.list({})).resolves.toMatchObject([
+		{ id: 123, echo: '[REDACTED]' },
+	]);
+});
