@@ -435,6 +435,7 @@ export const BaseProviders = [
 	'eventzilla',
 	'everhour',
 	'eversign',
+	'everyinfra',
 	'exa',
 	'exactonline',
 	'excel',
@@ -1798,6 +1799,7 @@ export const ProviderDisplayNames = {
 	eventzilla: 'Eventzilla',
 	everhour: 'Everhour',
 	eversign: 'Eversign',
+	everyinfra: 'Everyinfra',
 	exa: 'Exa',
 	exactonline: 'Exact Online',
 	excel: 'Excel',
@@ -3168,6 +3170,7 @@ export type AllProviders =
 	| 'eventzilla'
 	| 'everhour'
 	| 'eversign'
+	| 'everyinfra'
 	| 'exa'
 	| 'exactonline'
 	| 'excel'
