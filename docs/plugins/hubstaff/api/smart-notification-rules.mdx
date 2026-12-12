@@ -1,0 +1,400 @@
+---
+title: "Hubstaff API: Smart Notification Rules"
+sidebarTitle: "Smart Notification Rules"
+description: "Hubstaff API reference for Smart Notification Rules: 6 `hubstaff.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Hubstaff API reference](/plugins/hubstaff/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`smartNotificationRules.create`
+
+Creates a new smart notification rule. Returns the created smart notification rule. New rules are enabled by default. Note: The `metric_type` of type `time_spent_in_tool` (used to measure time spent in an app/url) is not yet supported. Target field options: - To target all members: `{"all_members": true}` - To target specific teams: `{"team_ids": [team_id]}` - To target specific members: `{"user_ids": [user_id_1, user_id_2]}` - You can combine `team_ids` and `user_ids` Recipients field options: - To notify by role: `{"roles": ["owner", "manager"]}` - To notify specific members: `{"user_ids": [user_id_1, user_id_2]}` - You can combine `roles` and `user_ids` - Only owners, managers, and team leads can be recipients Deliver_by field: - The value 'insights' is always included (notifications appear on the insights page) - You can also include 'email' and 'slack'.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hubstaff.api.smartNotificationRules.create({
+	organization_id: 13,
+	name: 'Operations',
+	frequency: 'hourly',
+	metric_type: 'work_time',
+	condition: 'above',
+	condition_value: 1,
+	target: { all_members: false },
+	recipients: {
+		roles: ['REG'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `number` | Yes | — |
+| `name` | `string` | Yes | Rule name |
+| `frequency` | `hourly \| daily \| weekly \| monthly` | Yes | Determines how often the conditions for notifications are checked |
+| `metric_type` | `work_time \| core_time \| non_core_time \| unproductive_time \| activity \| suspicious_activity \| unusual_activity \| time_spent_in_tool \| idle_time \| idle_time_percent \| manual_time \| manual_time_percent \| geo_ip_changes \| users_per_ip \| geo_ip_list_match` | Yes | Metric type to be monitored |
+| `condition` | `above \| below` | Yes | Rule condition |
+| `condition_value` | `number` | Yes | Rule threshold value (in seconds if metric type is work_timeor time_spent_in_tool) |
+| `target` | `object` | Yes | Who will be monitored by the rule |
+| `recipients` | `object` | Yes | Who will receive the notifications |
+| `deliver_by` | `(email \| slack \| insights)[]` | No | List of delivery methods for sending notifications |
+| `time_unit` | `per_hour \| per_day \| per_week \| per_month` | No | Duration of time over which the rule is evaluated |
+
+<AccordionGroup>
+<Accordion title="target full type">
+
+```text
+{
+  all_members?: boolean,
+  team_ids?: number[],
+  user_ids?: number[]
+}
+```
+</Accordion>
+
+<Accordion title="recipients full type">
+
+```text
+{
+  roles?: string[],
+  user_ids?: number[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  smart_notification_rule?: {
+    id?: number | null,
+    name?: string | null,
+    enabled?: boolean | null,
+    frequency?: string | null,
+    metric_type?: string | null,
+    condition?: string | null,
+    condition_value?: number | null,
+    time_unit?: string | null,
+    target?: {
+    } | null,
+    recipients?: {
+    } | null,
+    deliver_by?: string[] | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`smartNotificationRules.delete`
+
+Deletes a smart notification rule.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.hubstaff.api.smartNotificationRules.delete({ rule_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rule_id` | `number` | Yes | smart notification rule ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## get
+
+`smartNotificationRules.get`
+
+Returns the smart notification rule with the given ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.hubstaff.api.smartNotificationRules.get({ rule_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rule_id` | `number` | Yes | smart notification rule ID |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  smart_notification_rule?: {
+    id?: number | null,
+    name?: string | null,
+    enabled?: boolean | null,
+    frequency?: string | null,
+    metric_type?: string | null,
+    condition?: string | null,
+    condition_value?: number | null,
+    time_unit?: string | null,
+    target?: {
+    } | null,
+    recipients?: {
+    } | null,
+    deliver_by?: string[] | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`smartNotificationRules.list`
+
+Returns a collection of smart notification rules for the given organization . Send pagination.next_page_start_id as page_start_id for the following page.
+
+**Risk:** `read`
+
+```ts
+await corsair.hubstaff.api.smartNotificationRules.list({ organization_id: 13 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `number` | Yes | — |
+| `page_start_id` | `number` | No | The page start ID. |
+| `page_limit` | `number` | No | The default page size |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  smart_notification_rules?: {
+    id?: number | null,
+    name?: string | null,
+    enabled?: boolean | null,
+    frequency?: string | null,
+    metric_type?: string | null,
+    condition?: string | null,
+    condition_value?: number | null,
+    time_unit?: string | null,
+    target?: {
+    } | null,
+    recipients?: {
+    } | null,
+    deliver_by?: string[] | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## toggleStatus
+
+`smartNotificationRules.toggleStatus`
+
+Sets the status of a smart notification rule to either enabled or disabled. The 'enabled' parameter determines the new status of the rule.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hubstaff.api.smartNotificationRules.toggleStatus({ rule_id: 1, enabled: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rule_id` | `number` | Yes | smart notification rule ID |
+| `enabled` | `boolean` | Yes | Specifies the new status of the smart notification rule (true for enabled, false for disabled) |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  smart_notification_rule?: {
+    id?: number | null,
+    name?: string | null,
+    enabled?: boolean | null,
+    frequency?: string | null,
+    metric_type?: string | null,
+    condition?: string | null,
+    condition_value?: number | null,
+    time_unit?: string | null,
+    target?: {
+    } | null,
+    recipients?: {
+    } | null,
+    deliver_by?: string[] | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`smartNotificationRules.update`
+
+Updates a smart notification rule. Returns the updated smart notification rule. Only pass in the fields you want to change.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hubstaff.api.smartNotificationRules.update({ rule_id: 1, name: 'Operations' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rule_id` | `number` | Yes | smart notification rule ID |
+| `name` | `string` | No | Rule name |
+| `frequency` | `hourly \| daily \| weekly \| monthly` | No | Determines how often the conditions for notifications are checked |
+| `metric_type` | `work_time \| core_time \| non_core_time \| unproductive_time \| activity \| suspicious_activity \| unusual_activity \| time_spent_in_tool \| idle_time \| idle_time_percent \| manual_time \| manual_time_percent \| geo_ip_changes \| users_per_ip \| geo_ip_list_match` | No | Metric type to be monitored |
+| `condition` | `above \| below` | No | Rule condition |
+| `condition_value` | `number` | No | Rule threshold value (in seconds if metric type is work_timeor time_spent_in_tool) |
+| `target` | `object` | No | — |
+| `recipients` | `object` | No | Who will receive the notifications |
+| `deliver_by` | `(email \| slack \| insights)[]` | No | List of delivery methods for sending notifications |
+| `time_unit` | `per_hour \| per_day \| per_week \| per_month` | No | Duration of time over which the rule is evaluated |
+
+<AccordionGroup>
+<Accordion title="target full type">
+
+```text
+{
+  all_members?: boolean,
+  team_ids?: number[],
+  user_ids?: number[]
+}
+```
+</Accordion>
+
+<Accordion title="recipients full type">
+
+```text
+{
+  roles?: string[],
+  user_ids?: number[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  smart_notification_rule?: {
+    id?: number | null,
+    name?: string | null,
+    enabled?: boolean | null,
+    frequency?: string | null,
+    metric_type?: string | null,
+    condition?: string | null,
+    condition_value?: number | null,
+    time_unit?: string | null,
+    target?: {
+    } | null,
+    recipients?: {
+    } | null,
+    deliver_by?: string[] | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

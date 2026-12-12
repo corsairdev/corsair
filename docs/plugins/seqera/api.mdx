@@ -1,0 +1,2660 @@
+---
+title: "Seqera API reference"
+sidebarTitle: "API"
+description: "API reference for the Seqera plugin in Corsair: every `seqera.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Datasets
+
+### get
+
+`datasets.get`
+
+Read metadata for an existing dataset by ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.seqera.api.datasets.get({ datasetId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `number` | No | Workspace numeric identifier |
+| `datasetId` | `string` | Yes | Dataset string identifier |
+| `attributes` | `labels[]` | No | Additional attribute values to include in the response (`labels`). Returns an empty value (`labels: null`) if omitted. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: JsonValue,
+  responseVerified?: false
+} | {
+  dataset?: {
+    dateCreated?: string | null,
+    deleted?: boolean | null,
+    description?: string | null,
+    hidden?: boolean | null,
+    id?: string | null,
+    labels?: {
+      dateCreated?: string | null,
+      id?: number | null,
+      isDefault?: boolean | null,
+      isDynamic?: boolean | null,
+      isInterpolated?: boolean | null,
+      name?: string | null,
+      resource?: boolean | null,
+      value?: string | null
+    }[] | null | null,
+    lastUpdated?: string | null,
+    lastUpdatedBy?: {
+      avatar?: string | null | null,
+      email?: string | null,
+      id?: number | null,
+      userName?: string | null
+    } | null,
+    mediaType?: string | null | null,
+    name?: string | null,
+    organizationId?: number | null,
+    runsInfo?: {
+      lastUsed?: string | null | null,
+      runsCount?: number | null
+    } | null,
+    sourceType?: string | null,
+    user?: {
+      avatar?: string | null | null,
+      email?: string | null,
+      id?: number | null,
+      userName?: string | null
+    } | null,
+    version?: number | null,
+    workspaceId?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`datasets.list`
+
+List dataset metadata scoped to the selected workspace using offset pagination.
+
+**Risk:** `read`
+
+```ts
+await corsair.seqera.api.datasets.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `number` | No | Workspace numeric identifier |
+| `max` | `number` | No | Pagination max results |
+| `offset` | `number` | No | Pagination offset |
+| `search` | `string` | No | Optional dataset search query. Free text matches the dataset name. Supports the `userName`, `createdAfter`, `createdBefore`, `updatedAfter`, `updatedBefore`, `usedAfter`, `usedBefore`, `label`, and `visibility` keywords. A `visibility` search keyword takes precedence over the separate `visibility` query parameter. |
+| `sortBy` | `string` | No | Sort field supports (`name`, `modified`), defaults to `name` |
+| `sortDir` | `string` | No | Sort direction supports (`asc`, `desc`), defaults to `asc` |
+| `visibility` | `string` | No | Visibility option supports (`visible`, `hidden`, `all`), defaults to `visible` |
+| `attributes` | `labels[]` | No | Additional attribute values to include in the response (`labels`). Returns an empty value (`labels: null`) if omitted. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: JsonValue,
+  responseVerified?: false
+} | {
+  datasets?: {
+    dateCreated?: string | null,
+    deleted?: boolean | null,
+    description?: string | null,
+    hidden?: boolean | null,
+    id?: string | null,
+    labels?: {
+      dateCreated?: string | null,
+      id?: number | null,
+      isDefault?: boolean | null,
+      isDynamic?: boolean | null,
+      isInterpolated?: boolean | null,
+      name?: string | null,
+      resource?: boolean | null,
+      value?: string | null
+    }[] | null | null,
+    lastUpdated?: string | null,
+    lastUpdatedBy?: {
+      avatar?: string | null | null,
+      email?: string | null,
+      id?: number | null,
+      userName?: string | null
+    } | null,
+    mediaType?: string | null | null,
+    name?: string | null,
+    organizationId?: number | null,
+    runsInfo?: {
+      lastUsed?: string | null | null,
+      runsCount?: number | null
+    } | null,
+    sourceType?: string | null,
+    user?: {
+      avatar?: string | null | null,
+      email?: string | null,
+      id?: number | null,
+      userName?: string | null
+    } | null,
+    version?: number | null,
+    workspaceId?: number | null
+  }[] | null,
+  totalSize?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listLatestVersions
+
+`datasets.listLatestVersions`
+
+List the newest version of each visible dataset using offset pagination.
+
+**Risk:** `read`
+
+```ts
+await corsair.seqera.api.datasets.listLatestVersions({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `number` | No | Workspace numeric identifier |
+| `mimeType` | `string` | No | Dataset MIME type |
+| `max` | `number` | No | Pagination max results |
+| `offset` | `number` | No | Pagination offset |
+| `search` | `string` | No | Optional dataset-version search query. Free text matches the dataset name. Supports the `userName`, `createdAfter`, `createdBefore`, `updatedAfter`, `updatedBefore`, `usedAfter`, and `usedBefore` keywords. The `label` and `visibility` keywords supported by dataset search are not supported for dataset versions. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: JsonValue,
+  responseVerified?: false
+} | {
+  totalSize?: number | null,
+  versions?: {
+    createdBy?: {
+      avatar?: string | null | null,
+      email?: string | null,
+      id?: number | null,
+      userName?: string | null
+    } | null,
+    datasetDescription?: string | null,
+    datasetId?: string | null,
+    datasetName?: string | null,
+    dateCreated?: string | null,
+    disabled?: boolean | null,
+    fileName?: string | null,
+    fileSize?: number | null,
+    hasHeader?: boolean | null,
+    lastUpdated?: string | null,
+    linkedSource?: {
+      changeStatus?: string | null,
+      checkedAt?: string | null,
+      hasChangeIndicators?: boolean | null,
+      url?: string | null
+    } | null | null,
+    mediaType?: string | null,
+    url?: string | null,
+    version?: number | null,
+    workspaceId?: number | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listVersions
+
+`datasets.listVersions`
+
+List the version history for a single dataset, optionally filtered by media type.
+
+**Risk:** `read`
+
+```ts
+await corsair.seqera.api.datasets.listVersions({ datasetId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `number` | No | Workspace numeric identifier |
+| `datasetId` | `string` | Yes | Dataset string identifier |
+| `mimeType` | `string` | No | Optional MIME type filter |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: JsonValue,
+  responseVerified?: false
+} | {
+  totalSize?: number | null,
+  versions?: {
+    createdBy?: {
+      avatar?: string | null | null,
+      email?: string | null,
+      id?: number | null,
+      userName?: string | null
+    } | null,
+    datasetDescription?: string | null,
+    datasetId?: string | null,
+    datasetName?: string | null,
+    dateCreated?: string | null,
+    disabled?: boolean | null,
+    fileName?: string | null,
+    fileSize?: number | null,
+    hasHeader?: boolean | null,
+    lastUpdated?: string | null,
+    linkedSource?: {
+      changeStatus?: string | null,
+      checkedAt?: string | null,
+      hasChangeIndicators?: boolean | null,
+      url?: string | null
+    } | null | null,
+    mediaType?: string | null,
+    url?: string | null,
+    version?: number | null,
+    workspaceId?: number | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Labels
+
+### create
+
+`labels.create`
+
+Create a label. Resource labels can tag cloud resources and affect cost allocation.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.seqera.api.labels.create({ workspaceId: 123, name: 'reviewed' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `number` | No | Workspace numeric identifier |
+| `isDefault` | `boolean` | No | — |
+| `name` | `string` | Yes | — |
+| `resource` | `boolean` | No | — |
+| `value` | `string` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: JsonValue,
+  responseVerified?: false
+} | {
+  id?: number | null,
+  isDefault?: boolean | null,
+  name?: string | null,
+  resource?: boolean | null,
+  value?: string | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### delete
+
+`labels.delete`
+
+Remove a workspace label by numeric ID.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.seqera.api.labels.delete({ labelId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `labelId` | `number` | Yes | Label numeric identifier |
+| `workspaceId` | `number` | No | Workspace numeric identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Seqera accepted the call; it answered with no body. |
+
+
+
+---
+
+### list
+
+`labels.list`
+
+List workspace labels by type, search term, and default status.
+
+**Risk:** `read`
+
+```ts
+await corsair.seqera.api.labels.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `number` | No | Workspace numeric identifier |
+| `max` | `number` | No | Pagination max results |
+| `offset` | `number` | No | Pagination offset |
+| `search` | `string` | No | Optional case-insensitive search of label names. Use `name=value` to match the name exactly and the value partially. Explicit wildcards are supported in either part. |
+| `type` | `simple \| resource \| all` | No | — |
+| `isDefault` | `boolean` | No | Label default flag |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: JsonValue,
+  responseVerified?: false
+} | {
+  labels?: {
+    dateCreated?: string | null,
+    id?: number | null,
+    isDefault?: boolean | null,
+    isDynamic?: boolean | null,
+    isInterpolated?: boolean | null,
+    name?: string | null,
+    resource?: boolean | null,
+    value?: string | null
+  }[] | null,
+  totalSize?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### update
+
+`labels.update`
+
+Update a label’s name, value, or default status. This can affect resource classification.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.seqera.api.labels.update({ workspaceId: 123, labelId: 8, name: 'ready' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `labelId` | `number` | Yes | Label numeric identifier |
+| `workspaceId` | `number` | No | Workspace numeric identifier |
+| `isDefault` | `boolean` | No | — |
+| `name` | `string` | No | — |
+| `value` | `string` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: JsonValue,
+  responseVerified?: false
+} | {
+  id?: number | null,
+  isDefault?: boolean | null,
+  name?: string | null,
+  value?: string | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Organizations
+
+### get
+
+`organizations.get`
+
+Read organization metadata by numeric ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.seqera.api.organizations.get({ orgId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgId` | `number` | Yes | Organization numeric identifier |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: JsonValue,
+  responseVerified?: false
+} | {
+  organization?: {
+    description?: string | null | null,
+    fullName?: string | null,
+    location?: string | null | null,
+    logoId?: string | null | null,
+    logoUrl?: string | null | null,
+    memberId?: number | null | null,
+    memberRole?: string | null | null,
+    name?: string | null,
+    orgId?: number | null,
+    paying?: boolean | null,
+    type?: string | null,
+    website?: string | null | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### getQuotas
+
+`organizations.getQuotas`
+
+Read configured quota limits and their current utilization.
+
+**Risk:** `read`
+
+```ts
+await corsair.seqera.api.organizations.getQuotas({ orgId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgId` | `number` | Yes | Organization numeric identifier |
+| `include` | `string[]` | No | Optional list of quota names to include |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: JsonValue,
+  responseVerified?: false
+} | {
+  quotas?: {
+    maxCustomRolesPerOrg?: number | null | null,
+    maxDataStudiosRunning?: number | null | null,
+    maxDatasetsPerWorkspace?: number | null | null,
+    maxFusionThroughputBytes?: number | null | null,
+    maxLabelsPerWorkspace?: number | null | null,
+    maxMembers?: number | null | null,
+    maxParticipantsPerWorkspace?: number | null | null,
+    maxPipelinesPerWorkspace?: number | null | null,
+    maxRunHistory?: number | null | null,
+    maxRuns?: number | null | null,
+    maxSeqeraComputeComputeEnvs?: number | null | null,
+    maxTeams?: number | null | null,
+    maxVersionsPerDataset?: number | null | null,
+    maxWorkspaces?: number | null | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`organizations.list`
+
+List organizations visible to the token holder, optionally filtered by the holder’s role.
+
+**Risk:** `read`
+
+```ts
+await corsair.seqera.api.organizations.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `role` | `string` | No | Organization user role identifier |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: JsonValue,
+  responseVerified?: false
+} | {
+  organizations?: {
+    description?: string | null | null,
+    fullName?: string | null,
+    location?: string | null | null,
+    logoId?: string | null | null,
+    logoUrl?: string | null | null,
+    memberId?: number | null | null,
+    memberRole?: string | null | null,
+    name?: string | null,
+    orgId?: number | null,
+    paying?: boolean | null,
+    type?: string | null,
+    website?: string | null | null
+  }[] | null,
+  totalSize?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Pipelines
+
+### get
+
+`pipelines.get`
+
+Read pipeline metadata by numeric ID and optional workspace. Launch settings that can carry credentials are excluded.
+
+**Risk:** `read`
+
+```ts
+await corsair.seqera.api.pipelines.get({ pipelineId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pipelineId` | `number` | Yes | Pipeline numeric identifier |
+| `attributes` | `(optimized \| labels \| computeEnv)[]` | No | Additional attribute values to include in the response (`labels`, `optimized` status, `computeEnv`). Returns an empty value (`labels: null`, etc.) if omitted. |
+| `workspaceId` | `number` | No | Workspace numeric identifier |
+| `sourceWorkspaceId` | `number \| null` | No | Source workspace numeric identifier |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: JsonValue,
+  responseVerified?: false
+} | {
+  pipeline?: {
+    computeEnv?: {
+      id?: string | null,
+      name?: string | null,
+      platform?: string | null,
+      region?: string | null
+    } | null | null,
+    deleted?: boolean | null,
+    description?: string | null | null,
+    icon?: string | null | null,
+    labels?: {
+      dateCreated?: string | null,
+      id?: number | null,
+      isDefault?: boolean | null,
+      isDynamic?: boolean | null,
+      isInterpolated?: boolean | null,
+      name?: string | null,
+      resource?: boolean | null,
+      value?: string | null
+    }[] | null | null,
+    lastUpdated?: string | null,
+    name?: string | null,
+    optimizationId?: string | null | null,
+    optimizationStatus?: string | null | null,
+    optimizationTargets?: string | null | null,
+    orgId?: number | null | null,
+    orgName?: string | null | null,
+    pipelineId?: number | null,
+    repository?: string | null,
+    userFirstName?: string | null | null,
+    userId?: number | null,
+    userLastName?: string | null | null,
+    userName?: string | null,
+    version?: {
+      creatorAvatarUrl?: string | null | null,
+      creatorFirstName?: string | null | null,
+      creatorLastName?: string | null | null,
+      creatorUserId?: number | null,
+      creatorUserName?: string | null | null,
+      dateCreated?: string | null,
+      hash?: string | null,
+      id?: string | null,
+      isDefault?: boolean | null,
+      lastUpdated?: string | null,
+      name?: string | null | null
+    } | null,
+    visibility?: string | null | null,
+    workspaceId?: number | null | null,
+    workspaceName?: string | null | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`pipelines.list`
+
+List registered pipelines with filters and offset pagination. Pass workspaceId to inspect an organization workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.seqera.api.pipelines.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attributes` | `(optimized \| labels \| computeEnv)[]` | No | Additional attribute values to include in the response (`labels`, `optimized` status, `computeEnv`). Returns an empty value (`labels: null`, etc.) if omitted. |
+| `workspaceId` | `number` | No | Workspace numeric identifier |
+| `max` | `number` | No | Pagination max results |
+| `offset` | `number` | No | Pagination offset |
+| `sortBy` | `CREATED_DATE \| UPDATED_DATE \| NAME \| CREATED \| MODIFIED` | No | — |
+| `sortDir` | `ASCENDING \| DESCENDING` | No | — |
+| `search` | `string` | No | Optional case-insensitive search of pipeline names and descriptions. Use double quotes for an exact match, and `*` at the start or end to match any text there. |
+| `visibility` | `string` | No | Filter visibility parameter |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: JsonValue,
+  responseVerified?: false
+} | {
+  pipelines?: {
+    computeEnv?: {
+      id?: string | null,
+      name?: string | null,
+      platform?: string | null,
+      region?: string | null
+    } | null | null,
+    deleted?: boolean | null,
+    description?: string | null | null,
+    icon?: string | null | null,
+    labels?: {
+      dateCreated?: string | null,
+      id?: number | null,
+      isDefault?: boolean | null,
+      isDynamic?: boolean | null,
+      isInterpolated?: boolean | null,
+      name?: string | null,
+      resource?: boolean | null,
+      value?: string | null
+    }[] | null | null,
+    lastUpdated?: string | null,
+    name?: string | null,
+    optimizationId?: string | null | null,
+    optimizationStatus?: string | null | null,
+    optimizationTargets?: string | null | null,
+    orgId?: number | null | null,
+    orgName?: string | null | null,
+    pipelineId?: number | null,
+    repository?: string | null,
+    userFirstName?: string | null | null,
+    userId?: number | null,
+    userLastName?: string | null | null,
+    userName?: string | null,
+    version?: {
+      creatorAvatarUrl?: string | null | null,
+      creatorFirstName?: string | null | null,
+      creatorLastName?: string | null | null,
+      creatorUserId?: number | null,
+      creatorUserName?: string | null | null,
+      dateCreated?: string | null,
+      hash?: string | null,
+      id?: string | null,
+      isDefault?: boolean | null,
+      lastUpdated?: string | null,
+      name?: string | null | null
+    } | null,
+    visibility?: string | null | null,
+    workspaceId?: number | null | null,
+    workspaceName?: string | null | null
+  }[] | null,
+  totalSize?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listVersions
+
+`pipelines.listVersions`
+
+Read published and unpublished version metadata subject to the caller’s permissions.
+
+**Risk:** `read`
+
+```ts
+await corsair.seqera.api.pipelines.listVersions({ pipelineId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pipelineId` | `number` | Yes | Pipeline numeric identifier |
+| `workspaceId` | `number` | No | Workspace numeric identifier |
+| `max` | `number` | No | Pagination max results |
+| `offset` | `number` | No | Pagination offset |
+| `search` | `string` | No | Optional pipeline-version search query. Free text matches the version name. Supports the `versionId`, `versionName`, and `versionHash` keywords. |
+| `isPublished` | `boolean` | No | Set to true to retrieve published versions, false to fetch draft versions |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: JsonValue,
+  responseVerified?: false
+} | {
+  totalSize?: number | null,
+  versions?: {
+    computeEnv?: {
+      id?: string | null,
+      name?: string | null,
+      platform?: string | null,
+      region?: string | null
+    } | null | null,
+    deleted?: boolean | null,
+    description?: string | null | null,
+    icon?: string | null | null,
+    labels?: {
+      dateCreated?: string | null,
+      id?: number | null,
+      isDefault?: boolean | null,
+      isDynamic?: boolean | null,
+      isInterpolated?: boolean | null,
+      name?: string | null,
+      resource?: boolean | null,
+      value?: string | null
+    }[] | null | null,
+    lastUpdated?: string | null,
+    name?: string | null,
+    optimizationId?: string | null | null,
+    optimizationStatus?: string | null | null,
+    optimizationTargets?: string | null | null,
+    orgId?: number | null | null,
+    orgName?: string | null | null,
+    pipelineId?: number | null,
+    repository?: string | null,
+    userFirstName?: string | null | null,
+    userId?: number | null,
+    userLastName?: string | null | null,
+    userName?: string | null,
+    version?: {
+      creatorAvatarUrl?: string | null | null,
+      creatorFirstName?: string | null | null,
+      creatorLastName?: string | null | null,
+      creatorUserId?: number | null,
+      creatorUserName?: string | null | null,
+      dateCreated?: string | null,
+      hash?: string | null,
+      id?: string | null,
+      isDefault?: boolean | null,
+      lastUpdated?: string | null,
+      name?: string | null | null
+    } | null,
+    visibility?: string | null | null,
+    workspaceId?: number | null | null,
+    workspaceName?: string | null | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Runs
+
+### cancel
+
+`runs.cancel`
+
+Request cancellation of an active workflow run. With force enabled, Seqera can mark the run cancelled even if its compute provider could not stop it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.seqera.api.runs.cancel({ workflowId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflowId` | `string` | Yes | Workflow string identifier |
+| `workspaceId` | `number` | No | Workspace numeric identifier |
+| `force` | `boolean` | No | Cancel on the Platform side even if it cannot be cancelled on the CE provider side |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Seqera accepted the call; it answered with no body. |
+
+
+
+---
+
+### delete
+
+`runs.delete`
+
+Remove a workflow run record. Force can bypass the normal status checks.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.seqera.api.runs.delete({ workflowId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflowId` | `string` | Yes | Workflow string identifier |
+| `workspaceId` | `number` | No | Workspace numeric identifier |
+| `force` | `boolean` | No | Force the deletion even if the workflow is active |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Seqera accepted the call; it answered with no body. |
+
+
+
+---
+
+### get
+
+`runs.get`
+
+Read a workflow run’s status, timing, and execution metadata. Command lines, configuration text, parameters and error payloads are excluded.
+
+**Risk:** `read`
+
+```ts
+await corsair.seqera.api.runs.get({ workspaceId: 123, workflowId: 'wf_93b8af1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflowId` | `string` | Yes | Workflow string identifier |
+| `workspaceId` | `number` | No | Workspace numeric identifier |
+| `attributes` | `(optimized \| labels \| messages \| minimal \| pipelineInfo)[]` | No | Comma-separated list of attributes to retrieve. Returns an empty value for each attribute not specified. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: JsonValue,
+  responseVerified?: false
+} | {
+  cost?: number | null | null,
+  costCurrency?: string | null | null,
+  costIsEstimate?: boolean | null | null,
+  instancesOnDemand?: number | null | null,
+  instancesProvisioned?: number | null | null,
+  instancesSpot?: number | null | null,
+  instancesUnknown?: number | null | null,
+  labels?: {
+    dateCreated?: string | null,
+    id?: number | null,
+    isDefault?: boolean | null,
+    isDynamic?: boolean | null,
+    isInterpolated?: boolean | null,
+    name?: string | null,
+    resource?: boolean | null,
+    value?: string | null
+  }[] | null | null,
+  optimized?: boolean | null | null,
+  orgId?: number | null,
+  orgName?: string | null,
+  pipelineInfo?: {
+    id?: number | null,
+    version?: {
+      dateCreated?: string | null,
+      hash?: string | null,
+      id?: string | null,
+      isDefault?: boolean | null,
+      isDraftVersion?: boolean | null,
+      lastUpdated?: string | null,
+      name?: string | null
+    } | null,
+    workspaceId?: number | null
+  } | null | null,
+  platform?: {
+    id?: string | null,
+    name?: string | null
+  } | null | null,
+  progress?: {
+    processesProgress?: {
+      aborted?: number | null,
+      cached?: number | null,
+      cpuEfficiency?: number | null,
+      cpuLoad?: number | null,
+      cpuShareMillis?: number | null | null,
+      cpuShares?: number | null | null,
+      cpuTime?: number | null,
+      cpus?: number | null,
+      dateCreated?: string | null,
+      failed?: number | null,
+      firstSubmit?: string | null | null,
+      ignored?: number | null,
+      invCtxSwitch?: number | null,
+      lastComplete?: string | null | null,
+      lastUpdated?: string | null,
+      loadCpus?: number | null,
+      loadMemory?: number | null,
+      loadTasks?: number | null,
+      memoryEfficiency?: number | null,
+      memoryReq?: number | null,
+      memoryRss?: number | null,
+      peakCpus?: number | null,
+      peakMemory?: number | null,
+      peakTasks?: number | null,
+      pending?: number | null,
+      process?: string | null,
+      readBytes?: number | null,
+      retries?: number | null,
+      running?: number | null,
+      submitted?: number | null,
+      succeeded?: number | null,
+      version?: number | null | null,
+      volCtxSwitch?: number | null,
+      writeBytes?: number | null
+    }[] | null,
+    totalProcesses?: number | null,
+    workflowProgress?: {
+      aborted?: number | null,
+      cached?: number | null,
+      cost?: number | null | null,
+      cpuEfficiency?: number | null,
+      cpuLoad?: number | null,
+      cpuShareMillis?: number | null | null,
+      cpuShares?: number | null | null,
+      cpuTime?: number | null,
+      cpus?: number | null,
+      dateCreated?: string | null,
+      executors?: string[] | null | null,
+      failed?: number | null,
+      ignored?: number | null,
+      invCtxSwitch?: number | null,
+      lastUpdated?: string | null,
+      loadCpus?: number | null,
+      loadMemory?: number | null,
+      loadTasks?: number | null,
+      memoryEfficiency?: number | null,
+      memoryReq?: number | null,
+      memoryRss?: number | null,
+      netCost?: number | null | null,
+      netCpuLoad?: number | null | null,
+      netCpuShareMillis?: number | null | null,
+      netCpuShares?: number | null | null,
+      netCpuTime?: number | null | null,
+      netCpus?: number | null | null,
+      netInvCtxSwitch?: number | null | null,
+      netMemoryConsumption?: number | null | null,
+      netMemoryReq?: number | null | null,
+      netMemoryRss?: number | null | null,
+      netReadBytes?: number | null | null,
+      netVolCtxSwitch?: number | null | null,
+      netWriteBytes?: number | null | null,
+      numSpotInterruptions?: number | null | null,
+      peakCpus?: number | null,
+      peakMemory?: number | null,
+      peakTasks?: number | null,
+      pending?: number | null,
+      readBytes?: number | null,
+      requestedCpuTime?: number | null | null,
+      requestedMemory?: number | null | null,
+      retries?: number | null,
+      running?: number | null,
+      submitted?: number | null,
+      succeeded?: number | null,
+      version?: number | null | null,
+      volCtxSwitch?: number | null,
+      writeBytes?: number | null
+    } | null
+  } | null | null,
+  provisioningModel?: string | null | null,
+  schedConfig?: {
+    additionalRegions?: {
+      network?: {
+        securityGroups?: string[] | null | null,
+        subnetIds?: string[] | null | null,
+        vpcId?: string | null | null
+      } | null | null,
+      region?: string | null
+    }[] | null | null,
+    backendStrategy?: string | null,
+    billingExportTable?: string | null | null,
+    diskAllocation?: string | null,
+    fusionSnapshots?: boolean | null,
+    machineTypes?: string[] | null,
+    maxCpusPerUser?: number | null,
+    maxSpotAttempts?: number | null,
+    nvmeEnabled?: boolean | null,
+    pool?: {
+      desiredWarm?: number | null,
+      enabled?: boolean | null,
+      scaleToZeroSecs?: number | null
+    } | null,
+    predictionModel?: string | null,
+    provisioningModel?: string | null
+  } | null | null,
+  schedEnabled?: boolean | null | null,
+  schedRunId?: string | null | null,
+  workflow?: {
+    commitId?: string | null | null,
+    complete?: string | null | null,
+    container?: string | null | null,
+    containerEngine?: string | null | null,
+    dateCreated?: string | null,
+    deleted?: boolean | null | null,
+    duration?: number | null | null,
+    exitStatus?: number | null | null,
+    homeDir?: string | null | null,
+    id?: string | null,
+    lastUpdated?: string | null,
+    launchId?: string | null,
+    manifest?: {
+      author?: string | null | null,
+      defaultBranch?: string | null,
+      description?: string | null,
+      gitmodules?: string | null | null,
+      homePage?: string | null,
+      icon?: string | null | null,
+      mainScript?: string | null,
+      name?: string | null,
+      nextflowVersion?: string | null,
+      version?: string | null
+    } | null | null,
+    nextflow?: {
+      build?: string | null,
+      timestamp?: string | null,
+      version?: string | null
+    } | null | null,
+    ownerId?: number | null,
+    profile?: string | null | null,
+    projectDir?: string | null | null,
+    projectName?: string | null,
+    repository?: string | null | null,
+    requiresAttention?: boolean | null,
+    resume?: boolean | null,
+    revision?: string | null | null,
+    runName?: string | null,
+    scriptFile?: string | null | null,
+    scriptId?: string | null | null,
+    scriptName?: string | null | null,
+    sessionId?: string | null,
+    start?: string | null | null,
+    stats?: {
+      cachedCount?: number | null,
+      cachedCountFmt?: string | null,
+      cachedDuration?: number | null,
+      cachedPct?: number | null,
+      computeTimeFmt?: string | null,
+      failedCount?: number | null,
+      failedCountFmt?: string | null,
+      failedDuration?: number | null,
+      failedPct?: number | null | null,
+      ignoredCount?: number | null,
+      ignoredCountFmt?: string | null,
+      ignoredPct?: number | null,
+      succeedCount?: number | null,
+      succeedCountFmt?: string | null,
+      succeedDuration?: number | null,
+      succeedPct?: number | null
+    } | null | null,
+    status?: string | null,
+    submit?: string | null,
+    success?: boolean | null | null,
+    userName?: string | null,
+    workDir?: string | null,
+    configProfiles?: string[] | null | null,
+    fusion?: {
+      enabled?: boolean | null,
+      version?: string | null
+    } | null | null,
+    fusionVersion?: string | null | null,
+    globalCachePath?: string | null | null,
+    logFile?: string | null | null,
+    nextflowVersion?: string | null | null,
+    operationId?: string | null | null,
+    outFile?: string | null | null,
+    syntaxParser?: string | null | null,
+    wave?: {
+      enabled?: boolean | null
+    } | null | null
+  } | null,
+  workspaceId?: number | null,
+  workspaceName?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### getMetrics
+
+`runs.getMetrics`
+
+Read compute resource and execution metrics for a workflow run.
+
+**Risk:** `read`
+
+```ts
+await corsair.seqera.api.runs.getMetrics({ workflowId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflowId` | `string` | Yes | Workflow string identifier |
+| `workspaceId` | `number` | No | Workspace numeric identifier |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: JsonValue,
+  responseVerified?: false
+} | {
+  metrics?: {
+    cpu?: {
+      max?: number | null,
+      maxLabel?: string | null,
+      mean?: number | null,
+      min?: number | null,
+      minLabel?: string | null,
+      q1?: number | null,
+      q1Label?: string | null,
+      q2?: number | null,
+      q2Label?: string | null,
+      q3?: number | null,
+      q3Label?: string | null,
+      warnings?: string[] | null
+    } | null,
+    cpuUsage?: {
+      max?: number | null,
+      maxLabel?: string | null,
+      mean?: number | null,
+      min?: number | null,
+      minLabel?: string | null,
+      q1?: number | null,
+      q1Label?: string | null,
+      q2?: number | null,
+      q2Label?: string | null,
+      q3?: number | null,
+      q3Label?: string | null,
+      warnings?: string[] | null
+    } | null,
+    gpuMemAvg?: {
+      max?: number | null,
+      maxLabel?: string | null,
+      mean?: number | null,
+      min?: number | null,
+      minLabel?: string | null,
+      q1?: number | null,
+      q1Label?: string | null,
+      q2?: number | null,
+      q2Label?: string | null,
+      q3?: number | null,
+      q3Label?: string | null,
+      warnings?: string[] | null
+    } | null | null,
+    gpuMemPeak?: {
+      max?: number | null,
+      maxLabel?: string | null,
+      mean?: number | null,
+      min?: number | null,
+      minLabel?: string | null,
+      q1?: number | null,
+      q1Label?: string | null,
+      q2?: number | null,
+      q2Label?: string | null,
+      q3?: number | null,
+      q3Label?: string | null,
+      warnings?: string[] | null
+    } | null | null,
+    gpuUsage?: {
+      max?: number | null,
+      maxLabel?: string | null,
+      mean?: number | null,
+      min?: number | null,
+      minLabel?: string | null,
+      q1?: number | null,
+      q1Label?: string | null,
+      q2?: number | null,
+      q2Label?: string | null,
+      q3?: number | null,
+      q3Label?: string | null,
+      warnings?: string[] | null
+    } | null | null,
+    id?: number | null | null,
+    mem?: {
+      max?: number | null,
+      maxLabel?: string | null,
+      mean?: number | null,
+      min?: number | null,
+      minLabel?: string | null,
+      q1?: number | null,
+      q1Label?: string | null,
+      q2?: number | null,
+      q2Label?: string | null,
+      q3?: number | null,
+      q3Label?: string | null,
+      warnings?: string[] | null
+    } | null | null,
+    memUsage?: {
+      max?: number | null,
+      maxLabel?: string | null,
+      mean?: number | null,
+      min?: number | null,
+      minLabel?: string | null,
+      q1?: number | null,
+      q1Label?: string | null,
+      q2?: number | null,
+      q2Label?: string | null,
+      q3?: number | null,
+      q3Label?: string | null,
+      warnings?: string[] | null
+    } | null | null,
+    process?: string | null,
+    reads?: {
+      max?: number | null,
+      maxLabel?: string | null,
+      mean?: number | null,
+      min?: number | null,
+      minLabel?: string | null,
+      q1?: number | null,
+      q1Label?: string | null,
+      q2?: number | null,
+      q2Label?: string | null,
+      q3?: number | null,
+      q3Label?: string | null,
+      warnings?: string[] | null
+    } | null,
+    time?: {
+      max?: number | null,
+      maxLabel?: string | null,
+      mean?: number | null,
+      min?: number | null,
+      minLabel?: string | null,
+      q1?: number | null,
+      q1Label?: string | null,
+      q2?: number | null,
+      q2Label?: string | null,
+      q3?: number | null,
+      q3Label?: string | null,
+      warnings?: string[] | null
+    } | null,
+    timeUsage?: {
+      max?: number | null,
+      maxLabel?: string | null,
+      mean?: number | null,
+      min?: number | null,
+      minLabel?: string | null,
+      q1?: number | null,
+      q1Label?: string | null,
+      q2?: number | null,
+      q2Label?: string | null,
+      q3?: number | null,
+      q3Label?: string | null,
+      warnings?: string[] | null
+    } | null | null,
+    vmem?: {
+      max?: number | null,
+      maxLabel?: string | null,
+      mean?: number | null,
+      min?: number | null,
+      minLabel?: string | null,
+      q1?: number | null,
+      q1Label?: string | null,
+      q2?: number | null,
+      q2Label?: string | null,
+      q3?: number | null,
+      q3Label?: string | null,
+      warnings?: string[] | null
+    } | null | null,
+    writes?: {
+      max?: number | null,
+      maxLabel?: string | null,
+      mean?: number | null,
+      min?: number | null,
+      minLabel?: string | null,
+      q1?: number | null,
+      q1Label?: string | null,
+      q2?: number | null,
+      q2Label?: string | null,
+      q3?: number | null,
+      q3Label?: string | null,
+      warnings?: string[] | null
+    } | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### getProgress
+
+`runs.getProgress`
+
+Read task-state counts and progress from a workflow run.
+
+**Risk:** `read`
+
+```ts
+await corsair.seqera.api.runs.getProgress({ workflowId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflowId` | `string` | Yes | Workflow string identifier |
+| `workspaceId` | `number` | No | Workspace numeric identifier |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: JsonValue,
+  responseVerified?: false
+} | {
+  progress?: {
+    processesProgress?: {
+      aborted?: number | null,
+      cached?: number | null,
+      cpuEfficiency?: number | null,
+      cpuLoad?: number | null,
+      cpuShareMillis?: number | null | null,
+      cpuShares?: number | null | null,
+      cpuTime?: number | null,
+      cpus?: number | null,
+      dateCreated?: string | null,
+      failed?: number | null,
+      firstSubmit?: string | null | null,
+      ignored?: number | null,
+      invCtxSwitch?: number | null,
+      lastComplete?: string | null | null,
+      lastUpdated?: string | null,
+      loadCpus?: number | null,
+      loadMemory?: number | null,
+      loadTasks?: number | null,
+      memoryEfficiency?: number | null,
+      memoryReq?: number | null,
+      memoryRss?: number | null,
+      peakCpus?: number | null,
+      peakMemory?: number | null,
+      peakTasks?: number | null,
+      pending?: number | null,
+      process?: string | null,
+      readBytes?: number | null,
+      retries?: number | null,
+      running?: number | null,
+      submitted?: number | null,
+      succeeded?: number | null,
+      version?: number | null | null,
+      volCtxSwitch?: number | null,
+      writeBytes?: number | null
+    }[] | null,
+    totalProcesses?: number | null,
+    workflowProgress?: {
+      aborted?: number | null,
+      cached?: number | null,
+      cost?: number | null | null,
+      cpuEfficiency?: number | null,
+      cpuLoad?: number | null,
+      cpuShareMillis?: number | null | null,
+      cpuShares?: number | null | null,
+      cpuTime?: number | null,
+      cpus?: number | null,
+      dateCreated?: string | null,
+      executors?: string[] | null | null,
+      failed?: number | null,
+      ignored?: number | null,
+      invCtxSwitch?: number | null,
+      lastUpdated?: string | null,
+      loadCpus?: number | null,
+      loadMemory?: number | null,
+      loadTasks?: number | null,
+      memoryEfficiency?: number | null,
+      memoryReq?: number | null,
+      memoryRss?: number | null,
+      netCost?: number | null | null,
+      netCpuLoad?: number | null | null,
+      netCpuShareMillis?: number | null | null,
+      netCpuShares?: number | null | null,
+      netCpuTime?: number | null | null,
+      netCpus?: number | null | null,
+      netInvCtxSwitch?: number | null | null,
+      netMemoryConsumption?: number | null | null,
+      netMemoryReq?: number | null | null,
+      netMemoryRss?: number | null | null,
+      netReadBytes?: number | null | null,
+      netVolCtxSwitch?: number | null | null,
+      netWriteBytes?: number | null | null,
+      numSpotInterruptions?: number | null | null,
+      peakCpus?: number | null,
+      peakMemory?: number | null,
+      peakTasks?: number | null,
+      pending?: number | null,
+      readBytes?: number | null,
+      requestedCpuTime?: number | null | null,
+      requestedMemory?: number | null | null,
+      retries?: number | null,
+      running?: number | null,
+      submitted?: number | null,
+      succeeded?: number | null,
+      version?: number | null | null,
+      volCtxSwitch?: number | null,
+      writeBytes?: number | null
+    } | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### getStar
+
+`runs.getStar`
+
+Check whether the token holder starred the specified workflow run.
+
+**Risk:** `read`
+
+```ts
+await corsair.seqera.api.runs.getStar({ workflowId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflowId` | `string` | Yes | Workflow string identifier |
+| `workspaceId` | `number` | No | Workspace numeric identifier |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: JsonValue,
+  responseVerified?: false
+} | {
+  workflowId?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`runs.list`
+
+List workflow runs with offset pagination. Pass workspaceId for an organization workspace. The default scope is the token holder’s personal workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.seqera.api.runs.list({ workspaceId: 123, max: 25, offset: 0 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attributes` | `(optimized \| labels \| messages \| minimal \| pipelineInfo)[]` | No | Additional attribute values to include in the response (`labels`, `optimized` status). Returns an empty value (`labels: null`) if omitted. |
+| `workspaceId` | `number` | No | Workspace numeric identifier. |
+| `max` | `number` | No | Maximum number of workflow records to return. Default: `50`. The installation maximum is configurable and defaults to `100`. |
+| `offset` | `number` | No | Number of workflow records to skip for pagination. Default: `0`. |
+| `search` | `string` | No | Optional workflow search query. Free text matches project name, run name, session ID, and pipeline manifest name. Supports `is:starred` and the `workflowId`, `runName`, `projectName`, `sessionId`, `userName`, `status`, `before`, `after`, `label`, `pipelineId`, and `datasetId` keywords. Use the separate `workspaceId` query parameter to select a workspace. |
+| `includeTotalSize` | `boolean` | No | Whether to calculate `totalSize`. Default: `true`. When `false`, `totalSize` is returned as `-1` (not calculated); use `hasMore` to detect additional pages. `hasMore` is returned in both modes. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: JsonValue,
+  responseVerified?: false
+} | {
+  hasMore?: boolean | null,
+  totalSize?: number | null,
+  workflows?: {
+    labels?: {
+      dateCreated?: string | null,
+      id?: number | null,
+      isDefault?: boolean | null,
+      isDynamic?: boolean | null,
+      isInterpolated?: boolean | null,
+      name?: string | null,
+      resource?: boolean | null,
+      value?: string | null
+    }[] | null | null,
+    optimized?: boolean | null | null,
+    orgId?: number | null,
+    orgName?: string | null,
+    pipelineInfo?: {
+      id?: number | null,
+      version?: {
+        dateCreated?: string | null,
+        hash?: string | null,
+        id?: string | null,
+        isDefault?: boolean | null,
+        isDraftVersion?: boolean | null,
+        lastUpdated?: string | null,
+        name?: string | null
+      } | null,
+      workspaceId?: number | null
+    } | null | null,
+    progress?: {
+      processesProgress?: {
+        aborted?: number | null,
+        cached?: number | null,
+        cpuEfficiency?: number | null,
+        cpuLoad?: number | null,
+        cpuShareMillis?: number | null | null,
+        cpuShares?: number | null | null,
+        cpuTime?: number | null,
+        cpus?: number | null,
+        dateCreated?: string | null,
+        failed?: number | null,
+        firstSubmit?: string | null | null,
+        ignored?: number | null,
+        invCtxSwitch?: number | null,
+        lastComplete?: string | null | null,
+        lastUpdated?: string | null,
+        loadCpus?: number | null,
+        loadMemory?: number | null,
+        loadTasks?: number | null,
+        memoryEfficiency?: number | null,
+        memoryReq?: number | null,
+        memoryRss?: number | null,
+        peakCpus?: number | null,
+        peakMemory?: number | null,
+        peakTasks?: number | null,
+        pending?: number | null,
+        process?: string | null,
+        readBytes?: number | null,
+        retries?: number | null,
+        running?: number | null,
+        submitted?: number | null,
+        succeeded?: number | null,
+        version?: number | null | null,
+        volCtxSwitch?: number | null,
+        writeBytes?: number | null
+      }[] | null,
+      totalProcesses?: number | null,
+      workflowProgress?: {
+        aborted?: number | null,
+        cached?: number | null,
+        cost?: number | null | null,
+        cpuEfficiency?: number | null,
+        cpuLoad?: number | null,
+        cpuShareMillis?: number | null | null,
+        cpuShares?: number | null | null,
+        cpuTime?: number | null,
+        cpus?: number | null,
+        dateCreated?: string | null,
+        executors?: string[] | null | null,
+        failed?: number | null,
+        ignored?: number | null,
+        invCtxSwitch?: number | null,
+        lastUpdated?: string | null,
+        loadCpus?: number | null,
+        loadMemory?: number | null,
+        loadTasks?: number | null,
+        memoryEfficiency?: number | null,
+        memoryReq?: number | null,
+        memoryRss?: number | null,
+        netCost?: number | null | null,
+        netCpuLoad?: number | null | null,
+        netCpuShareMillis?: number | null | null,
+        netCpuShares?: number | null | null,
+        netCpuTime?: number | null | null,
+        netCpus?: number | null | null,
+        netInvCtxSwitch?: number | null | null,
+        netMemoryConsumption?: number | null | null,
+        netMemoryReq?: number | null | null,
+        netMemoryRss?: number | null | null,
+        netReadBytes?: number | null | null,
+        netVolCtxSwitch?: number | null | null,
+        netWriteBytes?: number | null | null,
+        numSpotInterruptions?: number | null | null,
+        peakCpus?: number | null,
+        peakMemory?: number | null,
+        peakTasks?: number | null,
+        pending?: number | null,
+        readBytes?: number | null,
+        requestedCpuTime?: number | null | null,
+        requestedMemory?: number | null | null,
+        retries?: number | null,
+        running?: number | null,
+        submitted?: number | null,
+        succeeded?: number | null,
+        version?: number | null | null,
+        volCtxSwitch?: number | null,
+        writeBytes?: number | null
+      } | null
+    } | null | null,
+    starred?: boolean | null,
+    workflow?: {
+      commitId?: string | null | null,
+      complete?: string | null | null,
+      container?: string | null | null,
+      containerEngine?: string | null | null,
+      dateCreated?: string | null,
+      deleted?: boolean | null | null,
+      duration?: number | null | null,
+      exitStatus?: number | null | null,
+      homeDir?: string | null | null,
+      id?: string | null,
+      lastUpdated?: string | null,
+      launchId?: string | null,
+      manifest?: {
+        author?: string | null | null,
+        defaultBranch?: string | null,
+        description?: string | null,
+        gitmodules?: string | null | null,
+        homePage?: string | null,
+        icon?: string | null | null,
+        mainScript?: string | null,
+        name?: string | null,
+        nextflowVersion?: string | null,
+        version?: string | null
+      } | null | null,
+      nextflow?: {
+        build?: string | null,
+        timestamp?: string | null,
+        version?: string | null
+      } | null | null,
+      ownerId?: number | null,
+      profile?: string | null | null,
+      projectDir?: string | null | null,
+      projectName?: string | null,
+      repository?: string | null | null,
+      requiresAttention?: boolean | null,
+      resume?: boolean | null,
+      revision?: string | null | null,
+      runName?: string | null,
+      scriptFile?: string | null | null,
+      scriptId?: string | null | null,
+      scriptName?: string | null | null,
+      sessionId?: string | null,
+      start?: string | null | null,
+      stats?: {
+        cachedCount?: number | null,
+        cachedCountFmt?: string | null,
+        cachedDuration?: number | null,
+        cachedPct?: number | null,
+        computeTimeFmt?: string | null,
+        failedCount?: number | null,
+        failedCountFmt?: string | null,
+        failedDuration?: number | null,
+        failedPct?: number | null | null,
+        ignoredCount?: number | null,
+        ignoredCountFmt?: string | null,
+        ignoredPct?: number | null,
+        succeedCount?: number | null,
+        succeedCountFmt?: string | null,
+        succeedDuration?: number | null,
+        succeedPct?: number | null
+      } | null | null,
+      status?: string | null,
+      submit?: string | null,
+      success?: boolean | null | null,
+      userName?: string | null,
+      workDir?: string | null
+    } | null,
+    workspaceId?: number | null,
+    workspaceName?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listTasks
+
+`runs.listTasks`
+
+List a run’s tasks by process and search filter. Task scripts, configuration, and execution messages are excluded.
+
+**Risk:** `read`
+
+```ts
+await corsair.seqera.api.runs.listTasks({ workflowId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflowId` | `string` | Yes | Workflow string identifier |
+| `workspaceId` | `number` | No | Workspace numeric identifier |
+| `max` | `number` | No | Pagination max results |
+| `offset` | `number` | No | Pagination offset |
+| `sortBy` | `string` | No | Field to sort by |
+| `sortDir` | `string` | No | Sorting direction (asc\|desc) |
+| `search` | `string` | No | Optional case-insensitive partial search of task process names, tags, hashes, and statuses. |
+| `process` | `string` | No | Exact process name filter |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: JsonValue,
+  responseVerified?: false
+} | {
+  tasks?: {
+    task?: {
+      attempt?: number | null,
+      cloudZone?: string | null,
+      complete?: string | null,
+      container?: string | null,
+      cost?: number | null,
+      cpus?: number | null,
+      dateCreated?: string | null | null,
+      disk?: number | null | null,
+      duration?: number | null,
+      errorAction?: string | null | null,
+      executor?: string | null,
+      exit?: number | null,
+      exitStatus?: number | null,
+      gpuMetrics?: {
+        active_time?: number | null,
+        avg_mem?: number | null,
+        avg_mem_bw_util?: number | null,
+        driver?: string | null,
+        mem?: number | null,
+        name?: string | null,
+        pct?: number | null,
+        pct_mem?: number | null,
+        peak?: number | null,
+        peak_mem?: number | null,
+        peak_mem_bw_util?: number | null,
+        peak_mem_used?: number | null
+      } | null | null,
+      hash?: string | null,
+      id?: number | null | null,
+      invCtxt?: number | null,
+      lastUpdated?: string | null | null,
+      logStreamId?: string | null | null,
+      machineType?: string | null,
+      memory?: number | null | null,
+      module?: string[] | null,
+      name?: string | null,
+      nativeId?: string | null,
+      numSpotInterruptions?: number | null | null,
+      pcpu?: number | null,
+      peakRss?: number | null,
+      peakVmem?: number | null,
+      pmem?: number | null,
+      priceModel?: string | null,
+      process?: string | null,
+      queue?: string | null,
+      rchar?: number | null,
+      readBytes?: number | null,
+      realtime?: number | null,
+      resourceAllocation?: {
+        acceleratorCount?: number | null,
+        acceleratorName?: string | null,
+        acceleratorType?: string | null,
+        cpuShares?: number | null,
+        memoryMiB?: number | null,
+        time?: string | null
+      } | null | null,
+      rss?: number | null,
+      scratch?: string | null | null,
+      start?: string | null,
+      status?: string | null,
+      submit?: string | null,
+      syscr?: number | null,
+      syscw?: number | null,
+      tag?: string | null | null,
+      taskId?: number | null,
+      time?: number | null | null,
+      vmem?: number | null,
+      volCtxt?: number | null,
+      wchar?: number | null,
+      workdir?: string | null,
+      writeBytes?: number | null
+    } | null
+  }[] | null,
+  total?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### star
+
+`runs.star`
+
+Add the specified workflow run to the token holder’s starred runs.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.seqera.api.runs.star({ workflowId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflowId` | `string` | Yes | Workflow string identifier |
+| `workspaceId` | `number` | No | Workspace numeric identifier |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: JsonValue,
+  responseVerified?: false
+} | {
+  workflowId?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### summarizeTasks
+
+`runs.summarizeTasks`
+
+Read task counts grouped by process name for the run, filtered by the supplied search.
+
+**Risk:** `read`
+
+```ts
+await corsair.seqera.api.runs.summarizeTasks({ workflowId: 'example', search: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflowId` | `string` | Yes | Workflow string identifier |
+| `workspaceId` | `number` | No | Workspace numeric identifier |
+| `search` | `string` | Yes | Search tasks by name; required and must not be blank, since an unfiltered summary would run an unfiltered GROUP BY over every task in the run |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: JsonValue,
+  responseVerified?: false
+} | {
+  processes?: {
+    firstSubmit?: string | null | null,
+    lastComplete?: string | null | null,
+    process?: string | null,
+    taskCount?: number | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### unstar
+
+`runs.unstar`
+
+Remove the specified workflow run from the token holder’s starred runs.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.seqera.api.runs.unstar({ workflowId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflowId` | `string` | Yes | Workflow string identifier |
+| `workspaceId` | `number` | No | Workspace numeric identifier |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: JsonValue,
+  responseVerified?: false
+} | {
+  workflowId?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Service
+
+### getInfo
+
+`service.getInfo`
+
+Get the API version and the features offered by Seqera Platform Cloud.
+
+**Risk:** `read`
+
+```ts
+await corsair.seqera.api.service.getInfo({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: JsonValue,
+  responseVerified?: false
+} | {
+  serviceInfo?: {
+    allowInstanceCredentials?: boolean | null,
+    allowLocalRepos?: boolean | null,
+    allowNextflowCliLogs?: boolean | null,
+    allowSchedRoleCredentials?: boolean | null,
+    analytics?: {
+      hubspotId?: string | null | null,
+      posthogApiHost?: string | null | null,
+      posthogApiKey?: string | null | null
+    } | null | null,
+    apiVersion?: string | null,
+    authTypes?: string[] | null,
+    commitId?: string | null,
+    contactEmail?: string | null,
+    contentMaxFileSize?: number | null,
+    contentUrl?: string | null,
+    creditPurchasesEnabled?: boolean | null,
+    dataStudioApproachingExpirationThresholdMinutes?: number | null,
+    evalWorkspaceIds?: number[] | null | null,
+    forgePrefix?: string | null,
+    groundswellAllowedWorkspaces?: number[] | null | null,
+    groundswellEnabled?: boolean | null,
+    heartbeatInterval?: number | null,
+    landingUrl?: string | null | null,
+    launchConfigTextMaxSize?: number | null,
+    launchParamsTextMaxSize?: number | null,
+    llmEnabled?: boolean | null,
+    loginPath?: string | null,
+    logoutUrl?: string | null | null,
+    navbar?: {
+      menus?: {
+        label?: string | null,
+        url?: string | null
+      }[] | null | null
+    } | null | null,
+    seqeraAgentBackendUrl?: string | null | null,
+    seqeraAiBaseUrl?: string | null | null,
+    seqeraCloud?: boolean | null,
+    seqeraComputeEnabled?: boolean | null,
+    studiosEnabled?: boolean | null,
+    termsOfUseUrl?: string | null,
+    userWorkspaceEnabled?: boolean | null,
+    version?: string | null,
+    waveEnabled?: boolean | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Teams
+
+### get
+
+`teams.get`
+
+Read team metadata by organization and team numeric IDs.
+
+**Risk:** `read`
+
+```ts
+await corsair.seqera.api.teams.get({ orgId: 1, teamId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgId` | `number` | Yes | Organization numeric identifier |
+| `teamId` | `number` | Yes | Team numeric identifier |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: JsonValue,
+  responseVerified?: false
+} | {
+  team?: {
+    avatarUrl?: string | null | null,
+    description?: string | null,
+    idpGroupId?: number | null | null,
+    idpGroupName?: string | null | null,
+    membersCount?: number | null,
+    name?: string | null,
+    teamId?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`teams.list`
+
+List teams in the organization using offset pagination and an optional search.
+
+**Risk:** `read`
+
+```ts
+await corsair.seqera.api.teams.list({ orgId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgId` | `number` | Yes | Organization numeric identifier |
+| `max` | `number` | No | Pagination max results |
+| `offset` | `number` | No | Pagination offset |
+| `search` | `string` | No | Optional team search query. Free text matches team names and descriptions. Supports the `userName` keyword. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: JsonValue,
+  responseVerified?: false
+} | {
+  teams?: {
+    avatarUrl?: string | null | null,
+    description?: string | null,
+    idpGroupId?: number | null | null,
+    idpGroupName?: string | null | null,
+    membersCount?: number | null,
+    name?: string | null,
+    teamId?: number | null
+  }[] | null,
+  totalSize?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Workspaces
+
+### create
+
+`workspaces.create`
+
+Create a workspace with a slug, display name, and visibility. Shared workspaces can be visible to other members of the organization.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.seqera.api.workspaces.create({
+	orgId: 10,
+	workspace: { name: 'data-platform', fullName: 'Data Platform', visibility: 'PRIVATE' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgId` | `number` | Yes | Organization numeric identifier |
+| `workspace` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="workspace full type">
+
+```text
+{
+  description?: string,
+  fullName: string,
+  name: string,
+  visibility: PRIVATE | SHARED
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: JsonValue,
+  responseVerified?: false
+} | {
+  workspace?: {
+    dateCreated?: string | null,
+    description?: string | null,
+    fullName?: string | null,
+    id?: number | null | null,
+    lastUpdated?: string | null,
+    name?: string | null,
+    visibility?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### delete
+
+`workspaces.delete`
+
+Delete a workspace from its organization. This can remove workspace resources and access.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.seqera.api.workspaces.delete({ orgId: 1, workspaceId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgId` | `number` | Yes | Organization numeric identifier |
+| `workspaceId` | `number` | Yes | Workspace numeric identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Seqera accepted the call; it answered with no body. |
+
+
+
+---
+
+### get
+
+`workspaces.get`
+
+Read a workspace by organization and workspace numeric IDs.
+
+**Risk:** `read`
+
+```ts
+await corsair.seqera.api.workspaces.get({ orgId: 1, workspaceId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgId` | `number` | Yes | Organization numeric identifier |
+| `workspaceId` | `number` | Yes | Workspace numeric identifier |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: JsonValue,
+  responseVerified?: false
+} | {
+  workspace?: {
+    dateCreated?: string | null,
+    description?: string | null,
+    fullName?: string | null,
+    id?: number | null | null,
+    lastUpdated?: string | null,
+    name?: string | null,
+    visibility?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`workspaces.list`
+
+List workspaces the token holder can access in an organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.seqera.api.workspaces.list({ orgId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgId` | `number` | Yes | Organization numeric identifier |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: JsonValue,
+  responseVerified?: false
+} | {
+  workspaces?: {
+    description?: string | null | null,
+    fullName?: string | null,
+    id?: number | null,
+    name?: string | null,
+    visibility?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### update
+
+`workspaces.update`
+
+Update workspace metadata or visibility. Changing visibility can affect who can access it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.seqera.api.workspaces.update({ orgId: 10, workspaceId: 123, description: 'Analytics workspace' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgId` | `number` | Yes | Organization numeric identifier |
+| `workspaceId` | `number` | Yes | Workspace numeric identifier |
+| `description` | `string` | No | — |
+| `fullName` | `string` | No | — |
+| `name` | `string` | No | — |
+| `visibility` | `PRIVATE \| SHARED` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: JsonValue,
+  responseVerified?: false
+} | {
+  workspace?: {
+    dateCreated?: string | null,
+    description?: string | null,
+    fullName?: string | null,
+    id?: number | null | null,
+    lastUpdated?: string | null,
+    name?: string | null,
+    visibility?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### validateName
+
+`workspaces.validateName`
+
+Check whether a workspace slug is available in the organization. A successful response has no body.
+
+**Risk:** `read`
+
+```ts
+await corsair.seqera.api.workspaces.validateName({ orgId: 10, name: 'data-platform' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgId` | `number` | Yes | Organization numeric identifier |
+| `name` | `string` | Yes | Workspace name to validate |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Seqera accepted the call; it answered with no body. |
+
+
+
+---

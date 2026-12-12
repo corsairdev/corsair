@@ -1,0 +1,608 @@
+---
+title: "Glean API: Agent Versions"
+sidebarTitle: "Agent Versions"
+description: "Glean API reference for Agent Versions: 4 `glean.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Glean API reference](/plugins/glean/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`agentVersions.create`
+
+Save a complete agent as a named version without publishing it. The agent's published definition is unchanged. When the agent already has 50 saved versions, the oldest one is deleted. Requires permission to edit the agent.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.glean.api.agentVersions.create({
+	agent_id: '3e58ccf6251242119d17907d69dfee55',
+	display_name: 'HR Policy Agent v2',
+	agent: { name: 'HR Policy Agent', instructions: 'Answer employee questions about HR policies and benefits.' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | ID of the agent to save a version of. |
+| `display_name` | `string` | Yes | Name of the version. Leading and trailing whitespace is removed. |
+| `agent` | `object` | Yes | Complete agent definition. |
+
+<AccordionGroup>
+<Accordion title="agent full type">
+
+```text
+{
+  name: string,
+  description?: string,
+  instructions?: string,
+  skills?: {
+    display_name: string,
+    main_content: string,
+    files?: {
+      path: string,
+      content: string
+    }[]
+  }[],
+  dependencies?: {
+    id: string,
+    type: SKILL | AGENT
+  }[],
+  tools?: {
+    tool_provider_id: string,
+    selected_tools?: {
+      display_name: string
+    }[],
+    customisation_data?: {
+      skip_confirmation?: boolean
+    }
+  }[],
+  glean_search_config?: {
+    knowledge_profile_id?: string,
+    datasource_instances?: string[],
+    urls?: string[]
+  },
+  model?: {
+    model_set_id?: string,
+    mode?: ADVANCED | FAST,
+    auto_upgrade?: boolean
+  },
+  service_credentials?: {
+    service_credential_id: string
+  }[],
+  use_agent_identity?: boolean,
+  channels?: {
+    slack?: {
+      service_credential_id?: string,
+      channel_mappings?: {
+        channel_id: string,
+        auto_engage?: boolean
+      }[],
+      engagement_filter_instructions?: string,
+      allow_mentions_outside_channel_mappings?: boolean
+    }
+  },
+  subagents?: {
+    name: string,
+    description?: string,
+    instructions?: string,
+    skills?: {
+      display_name: string,
+      main_content: string,
+      files?: {
+        path: string,
+        content: string
+      }[]
+    }[],
+    dependencies?: {
+      id: string,
+      type: SKILL | AGENT
+    }[],
+    tools?: {
+      tool_provider_id: string,
+      selected_tools?: {
+        display_name: string
+      }[],
+      customisation_data?: {
+        skip_confirmation?: boolean
+      }
+    }[],
+    glean_search_config?: {
+      knowledge_profile_id?: string,
+      datasource_instances?: string[],
+      urls?: string[]
+    },
+    model?: {
+      model_set_id?: string,
+      mode?: ADVANCED | FAST,
+      auto_upgrade?: boolean
+    },
+    service_credentials?: {
+      service_credential_id: string
+    }[],
+    subagent_id?: string
+  }[],
+  trigger?: {
+    type: CHAT_MESSAGE | INPUT_FORM | CONTENT_TRIGGER,
+    input_fields?: {
+      display_name: string,
+      type: TEXT | SELECT | DATE | DOCUMENT,
+      description?: string,
+      default_value?: string,
+      is_optional?: boolean,
+      options?: {
+        value: string
+      }[]
+    }[],
+    schedule?: {
+      frequency: string,
+      timezone: string,
+      start_at?: string
+    },
+    prompts?: {
+      display_name: string,
+      template: string
+    }[],
+    content?: {
+      triggers: {
+        datasource: string,
+        template_id: string,
+        document_type?: string,
+        time_offset_seconds?: number,
+        filters?: {
+          field: string,
+          operator: IS_ONE_OF | IS_NOT_ONE_OF | CONTAINS | FIELD_CHANGED,
+          values?: string[]
+        }[]
+      }[]
+    }
+  },
+  draft?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `version` | `object \| null` | No | A saved version of an agent and the complete agent it saved. |
+| `request_id` | `string \| null` | No | Platform-generated request ID for support correlation. |
+
+<AccordionGroup>
+<Accordion title="version full type">
+
+```text
+{
+  version_id?: string | null,
+  display_name?: string | null,
+  created_at?: string | null,
+  agent?: {
+    name?: string | null,
+    description?: string | null,
+    instructions?: string | null,
+    skills?: {
+      display_name?: string | null,
+      main_content?: string | null,
+      files?: {
+        path?: string | null,
+        content?: string | null
+      }[] | null
+    }[] | null,
+    dependencies?: {
+      id?: string | null,
+      type?: string | null
+    }[] | null,
+    tools?: {
+      tool_provider_id?: string | null,
+      selected_tools?: {
+        display_name?: string | null
+      }[] | null,
+      customisation_data?: {
+        skip_confirmation?: boolean | null
+      } | null
+    }[] | null,
+    glean_search_config?: {
+      knowledge_profile_id?: string | null,
+      datasource_instances?: string[] | null,
+      urls?: string[] | null
+    } | null,
+    model?: {
+      model_set_id?: string | null,
+      mode?: string | null,
+      auto_upgrade?: boolean | null
+    } | null,
+    service_credentials?: {
+      service_credential_id?: string | null
+    }[] | null,
+    agent_id?: string | null,
+    metadata?: {
+    } | null,
+    capabilities?: {
+      ap.io.messages?: boolean | null,
+      ap.io.streaming?: boolean | null
+    } | null,
+    use_agent_identity?: boolean | null,
+    channels?: {
+      slack?: {
+        service_credential_id?: string | null,
+        channel_mappings?: {
+          channel_id?: string | null,
+          auto_engage?: boolean | null
+        }[] | null,
+        engagement_filter_instructions?: string | null,
+        allow_mentions_outside_channel_mappings?: boolean | null
+      } | null
+    } | null,
+    subagents?: {
+      name?: string | null,
+      description?: string | null,
+      instructions?: string | null,
+      skills?: {
+        display_name?: string | null,
+        main_content?: string | null,
+        files?: {
+          path?: string | null,
+          content?: string | null
+        }[] | null
+      }[] | null,
+      dependencies?: {
+        id?: string | null,
+        type?: string | null
+      }[] | null,
+      tools?: {
+        tool_provider_id?: string | null,
+        selected_tools?: {
+          display_name?: string | null
+        }[] | null,
+        customisation_data?: {
+          skip_confirmation?: boolean | null
+        } | null
+      }[] | null,
+      glean_search_config?: {
+        knowledge_profile_id?: string | null,
+        datasource_instances?: string[] | null,
+        urls?: string[] | null
+      } | null,
+      model?: {
+        model_set_id?: string | null,
+        mode?: string | null,
+        auto_upgrade?: boolean | null
+      } | null,
+      service_credentials?: {
+        service_credential_id?: string | null
+      }[] | null,
+      subagent_id?: string | null
+    }[] | null,
+    trigger?: {
+      type?: string | null,
+      input_fields?: {
+        display_name?: string | null,
+        type?: string | null,
+        description?: string | null,
+        default_value?: string | null,
+        is_optional?: boolean | null,
+        options?: {
+          value?: string | null
+        }[] | null
+      }[] | null,
+      schedule?: {
+        frequency?: string | null,
+        timezone?: string | null,
+        start_at?: string | null
+      } | null,
+      prompts?: {
+        display_name?: string | null,
+        template?: string | null
+      }[] | null,
+      content?: {
+        triggers?: {
+          datasource?: string | null,
+          template_id?: string | null,
+          document_type?: string | null,
+          time_offset_seconds?: number | null,
+          filters?: {
+            field?: string | null,
+            operator?: string | null,
+            values?: string[] | null
+          }[] | null
+        }[] | null
+      } | null
+    } | null,
+    is_draft?: boolean | null,
+    created_by?: {
+      id?: string | null,
+      name?: string | null
+    } | null,
+    updated_by?: {
+      id?: string | null,
+      name?: string | null
+    } | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`agentVersions.delete`
+
+Delete a saved version of an agent. The agent itself is unchanged. Requires permission to edit the agent.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.glean.api.agentVersions.delete({ agent_id: '3e58ccf6251242119d17907d69dfee55', version_id: 'v2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | ID of the agent. |
+| `version_id` | `string` | Yes | Opaque ID of the agent version to delete, as returned by List agent versions. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number` | Yes | — |
+| `success` | `true` | Yes | Glean accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`agentVersions.get`
+
+Retrieve a saved version of an agent, including the complete agent it saved.
+
+**Risk:** `read`
+
+```ts
+await corsair.glean.api.agentVersions.get({ agent_id: '3e58ccf6251242119d17907d69dfee55', version_id: 'v2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | ID of the agent. |
+| `version_id` | `string` | Yes | Opaque ID of the agent version to retrieve, as returned by List agent versions. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `version` | `object \| null` | No | A saved version of an agent and the complete agent it saved. |
+| `request_id` | `string \| null` | No | Platform-generated request ID for support correlation. |
+
+<AccordionGroup>
+<Accordion title="version full type">
+
+```text
+{
+  version_id?: string | null,
+  display_name?: string | null,
+  created_at?: string | null,
+  agent?: {
+    name?: string | null,
+    description?: string | null,
+    instructions?: string | null,
+    skills?: {
+      display_name?: string | null,
+      main_content?: string | null,
+      files?: {
+        path?: string | null,
+        content?: string | null
+      }[] | null
+    }[] | null,
+    dependencies?: {
+      id?: string | null,
+      type?: string | null
+    }[] | null,
+    tools?: {
+      tool_provider_id?: string | null,
+      selected_tools?: {
+        display_name?: string | null
+      }[] | null,
+      customisation_data?: {
+        skip_confirmation?: boolean | null
+      } | null
+    }[] | null,
+    glean_search_config?: {
+      knowledge_profile_id?: string | null,
+      datasource_instances?: string[] | null,
+      urls?: string[] | null
+    } | null,
+    model?: {
+      model_set_id?: string | null,
+      mode?: string | null,
+      auto_upgrade?: boolean | null
+    } | null,
+    service_credentials?: {
+      service_credential_id?: string | null
+    }[] | null,
+    agent_id?: string | null,
+    metadata?: {
+    } | null,
+    capabilities?: {
+      ap.io.messages?: boolean | null,
+      ap.io.streaming?: boolean | null
+    } | null,
+    use_agent_identity?: boolean | null,
+    channels?: {
+      slack?: {
+        service_credential_id?: string | null,
+        channel_mappings?: {
+          channel_id?: string | null,
+          auto_engage?: boolean | null
+        }[] | null,
+        engagement_filter_instructions?: string | null,
+        allow_mentions_outside_channel_mappings?: boolean | null
+      } | null
+    } | null,
+    subagents?: {
+      name?: string | null,
+      description?: string | null,
+      instructions?: string | null,
+      skills?: {
+        display_name?: string | null,
+        main_content?: string | null,
+        files?: {
+          path?: string | null,
+          content?: string | null
+        }[] | null
+      }[] | null,
+      dependencies?: {
+        id?: string | null,
+        type?: string | null
+      }[] | null,
+      tools?: {
+        tool_provider_id?: string | null,
+        selected_tools?: {
+          display_name?: string | null
+        }[] | null,
+        customisation_data?: {
+          skip_confirmation?: boolean | null
+        } | null
+      }[] | null,
+      glean_search_config?: {
+        knowledge_profile_id?: string | null,
+        datasource_instances?: string[] | null,
+        urls?: string[] | null
+      } | null,
+      model?: {
+        model_set_id?: string | null,
+        mode?: string | null,
+        auto_upgrade?: boolean | null
+      } | null,
+      service_credentials?: {
+        service_credential_id?: string | null
+      }[] | null,
+      subagent_id?: string | null
+    }[] | null,
+    trigger?: {
+      type?: string | null,
+      input_fields?: {
+        display_name?: string | null,
+        type?: string | null,
+        description?: string | null,
+        default_value?: string | null,
+        is_optional?: boolean | null,
+        options?: {
+          value?: string | null
+        }[] | null
+      }[] | null,
+      schedule?: {
+        frequency?: string | null,
+        timezone?: string | null,
+        start_at?: string | null
+      } | null,
+      prompts?: {
+        display_name?: string | null,
+        template?: string | null
+      }[] | null,
+      content?: {
+        triggers?: {
+          datasource?: string | null,
+          template_id?: string | null,
+          document_type?: string | null,
+          time_offset_seconds?: number | null,
+          filters?: {
+            field?: string | null,
+            operator?: string | null,
+            values?: string[] | null
+          }[] | null
+        }[] | null
+      } | null
+    } | null,
+    is_draft?: boolean | null,
+    created_by?: {
+      id?: string | null,
+      name?: string | null
+    } | null,
+    updated_by?: {
+      id?: string | null,
+      name?: string | null
+    } | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`agentVersions.list`
+
+List saved versions of an agent, newest first. Requires permission to edit the agent.
+
+**Risk:** `read`
+
+```ts
+await corsair.glean.api.agentVersions.list({ agent_id: '3e58ccf6251242119d17907d69dfee55', page_size: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | ID of the agent whose versions to list. |
+| `page_size` | `number` | No | Maximum number of versions to return. Defaults to 20. Maximum is 50. |
+| `cursor` | `string` | No | Opaque pagination cursor returned as next_cursor by the previous page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | Versions of the agent, newest first. |
+| `has_more` | `boolean \| null` | No | Whether more versions are available after this page. |
+| `next_cursor` | `string \| null \| null` | No | Opaque cursor for the next page; null or absent when has_more is false. |
+| `request_id` | `string \| null` | No | Platform-generated request ID for support correlation. |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  version_id?: string | null,
+  display_name?: string | null,
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

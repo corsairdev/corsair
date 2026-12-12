@@ -1,0 +1,143 @@
+---
+title: "Holded webhooks"
+sidebarTitle: "Webhooks"
+description: "Holded incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+---
+
+The Holded plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/holded/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `contacts`
+  - [`created`](/plugins/holded/webhooks/contacts#created) (`contacts.created`)
+  - [`deleted`](/plugins/holded/webhooks/contacts#deleted) (`contacts.deleted`)
+  - [`updated`](/plugins/holded/webhooks/contacts#updated) (`contacts.updated`)
+- `creditNotes`
+  - [`approved`](/plugins/holded/webhooks/credit-notes#approved) (`creditNotes.approved`)
+  - [`created`](/plugins/holded/webhooks/credit-notes#created) (`creditNotes.created`)
+  - [`deleted`](/plugins/holded/webhooks/credit-notes#deleted) (`creditNotes.deleted`)
+  - [`updated`](/plugins/holded/webhooks/credit-notes#updated) (`creditNotes.updated`)
+- `estimates`
+  - [`created`](/plugins/holded/webhooks/estimates#created) (`estimates.created`)
+  - [`deleted`](/plugins/holded/webhooks/estimates#deleted) (`estimates.deleted`)
+  - [`updated`](/plugins/holded/webhooks/estimates#updated) (`estimates.updated`)
+- `invoices`
+  - [`approved`](/plugins/holded/webhooks/invoices#approved) (`invoices.approved`)
+  - [`created`](/plugins/holded/webhooks/invoices#created) (`invoices.created`)
+  - [`deleted`](/plugins/holded/webhooks/invoices#deleted) (`invoices.deleted`)
+  - [`updated`](/plugins/holded/webhooks/invoices#updated) (`invoices.updated`)
+- `payments`
+  - [`created`](/plugins/holded/webhooks/payments#created) (`payments.created`)
+  - [`deleted`](/plugins/holded/webhooks/payments#deleted) (`payments.deleted`)
+  - [`updated`](/plugins/holded/webhooks/payments#updated) (`payments.updated`)
+- `products`
+  - [`created`](/plugins/holded/webhooks/products#created) (`products.created`)
+  - [`deleted`](/plugins/holded/webhooks/products#deleted) (`products.deleted`)
+  - [`updated`](/plugins/holded/webhooks/products#updated) (`products.updated`)
+- `proformas`
+  - [`created`](/plugins/holded/webhooks/proformas#created) (`proformas.created`)
+  - [`deleted`](/plugins/holded/webhooks/proformas#deleted) (`proformas.deleted`)
+  - [`updated`](/plugins/holded/webhooks/proformas#updated) (`proformas.updated`)
+- `purchaseOrders`
+  - [`created`](/plugins/holded/webhooks/purchase-orders#created) (`purchaseOrders.created`)
+  - [`deleted`](/plugins/holded/webhooks/purchase-orders#deleted) (`purchaseOrders.deleted`)
+  - [`updated`](/plugins/holded/webhooks/purchase-orders#updated) (`purchaseOrders.updated`)
+- `purchaseRefunds`
+  - [`approved`](/plugins/holded/webhooks/purchase-refunds#approved) (`purchaseRefunds.approved`)
+  - [`created`](/plugins/holded/webhooks/purchase-refunds#created) (`purchaseRefunds.created`)
+  - [`deleted`](/plugins/holded/webhooks/purchase-refunds#deleted) (`purchaseRefunds.deleted`)
+  - [`updated`](/plugins/holded/webhooks/purchase-refunds#updated) (`purchaseRefunds.updated`)
+- `purchases`
+  - [`approved`](/plugins/holded/webhooks/purchases#approved) (`purchases.approved`)
+  - [`created`](/plugins/holded/webhooks/purchases#created) (`purchases.created`)
+  - [`deleted`](/plugins/holded/webhooks/purchases#deleted) (`purchases.deleted`)
+  - [`updated`](/plugins/holded/webhooks/purchases#updated) (`purchases.updated`)
+- `receiptNotes`
+  - [`approved`](/plugins/holded/webhooks/receipt-notes#approved) (`receiptNotes.approved`)
+  - [`created`](/plugins/holded/webhooks/receipt-notes#created) (`receiptNotes.created`)
+  - [`deleted`](/plugins/holded/webhooks/receipt-notes#deleted) (`receiptNotes.deleted`)
+  - [`updated`](/plugins/holded/webhooks/receipt-notes#updated) (`receiptNotes.updated`)
+- `receipts`
+  - [`created`](/plugins/holded/webhooks/receipts#created) (`receipts.created`)
+  - [`deleted`](/plugins/holded/webhooks/receipts#deleted) (`receipts.deleted`)
+  - [`updated`](/plugins/holded/webhooks/receipts#updated) (`receipts.updated`)
+- `salesOrders`
+  - [`created`](/plugins/holded/webhooks/sales-orders#created) (`salesOrders.created`)
+  - [`deleted`](/plugins/holded/webhooks/sales-orders#deleted) (`salesOrders.deleted`)
+  - [`updated`](/plugins/holded/webhooks/sales-orders#updated) (`salesOrders.updated`)
+- `salesReceipts`
+  - [`approved`](/plugins/holded/webhooks/sales-receipts#approved) (`salesReceipts.approved`)
+  - [`created`](/plugins/holded/webhooks/sales-receipts#created) (`salesReceipts.created`)
+  - [`deleted`](/plugins/holded/webhooks/sales-receipts#deleted) (`salesReceipts.deleted`)
+  - [`updated`](/plugins/holded/webhooks/sales-receipts#updated) (`salesReceipts.updated`)
+- `services`
+  - [`created`](/plugins/holded/webhooks/services#created) (`services.created`)
+  - [`deleted`](/plugins/holded/webhooks/services#deleted) (`services.deleted`)
+  - [`updated`](/plugins/holded/webhooks/services#updated) (`services.updated`)
+- `stock`
+  - [`updated`](/plugins/holded/webhooks/stock#updated) (`stock.updated`)
+- `warehouses`
+  - [`created`](/plugins/holded/webhooks/warehouses#created) (`warehouses.created`)
+  - [`deleted`](/plugins/holded/webhooks/warehouses#deleted) (`warehouses.deleted`)
+  - [`updated`](/plugins/holded/webhooks/warehouses#updated) (`warehouses.updated`)
+- `waybills`
+  - [`created`](/plugins/holded/webhooks/waybills#created) (`waybills.created`)
+  - [`deleted`](/plugins/holded/webhooks/waybills#deleted) (`waybills.deleted`)
+  - [`updated`](/plugins/holded/webhooks/waybills#updated) (`waybills.updated`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // A refusal (bad signature) carries no status and answers 400; a handler
+    // that threw comes back with 500, so the sender retries it.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+Holded has 58 webhook events, too many for one page, so they are on the pages below, by group. The map above links every event to its reference.
+
+| Group | Events | Reference |
+|-------|-------:|-----------|
+| Contacts | 3 | [Contacts](/plugins/holded/webhooks/contacts) |
+| Credit Notes | 4 | [Credit Notes](/plugins/holded/webhooks/credit-notes) |
+| Estimates | 3 | [Estimates](/plugins/holded/webhooks/estimates) |
+| Invoices | 4 | [Invoices](/plugins/holded/webhooks/invoices) |
+| Payments | 3 | [Payments](/plugins/holded/webhooks/payments) |
+| Products | 3 | [Products](/plugins/holded/webhooks/products) |
+| Proformas | 3 | [Proformas](/plugins/holded/webhooks/proformas) |
+| Purchase Orders | 3 | [Purchase Orders](/plugins/holded/webhooks/purchase-orders) |
+| Purchase Refunds | 4 | [Purchase Refunds](/plugins/holded/webhooks/purchase-refunds) |
+| Purchases | 4 | [Purchases](/plugins/holded/webhooks/purchases) |
+| Receipt Notes | 4 | [Receipt Notes](/plugins/holded/webhooks/receipt-notes) |
+| Receipts | 3 | [Receipts](/plugins/holded/webhooks/receipts) |
+| Sales Orders | 3 | [Sales Orders](/plugins/holded/webhooks/sales-orders) |
+| Sales Receipts | 4 | [Sales Receipts](/plugins/holded/webhooks/sales-receipts) |
+| Services | 3 | [Services](/plugins/holded/webhooks/services) |
+| Stock | 1 | [Stock](/plugins/holded/webhooks/stock) |
+| Warehouses | 3 | [Warehouses](/plugins/holded/webhooks/warehouses) |
+| Waybills | 3 | [Waybills](/plugins/holded/webhooks/waybills) |

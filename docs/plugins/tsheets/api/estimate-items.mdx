@@ -1,0 +1,247 @@
+---
+title: "QuickBooks Time API: Estimate Items"
+sidebarTitle: "Estimate Items"
+description: "QuickBooks Time API reference for Estimate Items: 3 `tsheets.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [QuickBooks Time API reference](/plugins/tsheets/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`estimateItems.create`
+
+Add one or more estimate items to your company. Inspect the per-item status before retrying a batch.
+
+**Risk:** `write`
+
+```ts
+await corsair.tsheets.api.estimateItems.create({
+	data: [{
+		estimated_seconds: 46800,
+		estimate_id: 841513,
+		active: true,
+		type: 'tag_clouds',
+		type_id: 8681617,
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  estimated_seconds?: number,
+  active?: boolean,
+  type: string,
+  type_id?: number,
+  estimate_id: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  results?: {
+    estimate_items?: Record<string, {
+      _status_code?: number | null,
+      _status_message?: string | null,
+      id?: number | null,
+      estimated_seconds?: number | null,
+      estimate_id?: number | null,
+      active?: boolean | null,
+      created?: string | null,
+      last_modified?: string | null,
+      type?: string | null,
+      type_id?: number | null
+    }> | null
+  } | null,
+  supplemental_data?: {
+    estimates?: Record<string, {
+      id?: number | null,
+      project_id?: number | null,
+      active?: boolean | null,
+      created?: string | null,
+      last_modified?: string | null,
+      estimate_by?: string | null,
+      estimate_by__id?: number | null
+    }> | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`estimateItems.list`
+
+Retrieves a list of all estimate items associated with your company, with optional filters to narrow down the results. Increment page while more is true.
+
+**Risk:** `read`
+
+```ts
+await corsair.tsheets.api.estimateItems.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `number[]` | No | Comma-separated list of estimate item ids. |
+| `estimate_ids` | `number[]` | No | Comma-separated list of estimate ids associated with an estimate item. |
+| `active` | `yes \| no \| both` | No | 'yes', 'no', or 'both'. Default is 'yes'. |
+| `modified_before` | `string` | No | Only estimate items modified before this date/time will be returned, in ISO 8601 format (`YYYY-MM-DDThh:mm:ss±hh:mm`) |
+| `modified_since` | `string` | No | Only estimate items modified since this date/time will be returned, in ISO 8601 format (`YYYY-MM-DDThh:mm:ss±hh:mm`) |
+| `supplemental_data` | `yes \| no` | No | 'yes' or 'no'. Default is 'yes'. Indicates whether supplemental data should be returned. |
+| `limit` | `number` | No | Represents how many results you'd like to retrieve per request. Default is 200. Max is 200. If present, this value must be: an integer, greater than zero, and not greater than 200. Setting `limit` less than 1 or greater than 200 will result in an error. |
+| `page` | `number` | No | Represents the page of results you'd like to retrieve. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  results?: {
+    estimate_items?: Record<string, {
+      id?: number | null,
+      estimated_seconds?: number | null,
+      estimate_id?: number | null,
+      active?: boolean | null,
+      created?: string | null,
+      last_modified?: string | null,
+      type?: string | null,
+      type_id?: number | null
+    }> | null
+  } | null,
+  supplemental_data?: {
+    estimates?: Record<string, {
+      id?: number | null,
+      project_id?: number | null,
+      active?: boolean | null,
+      created?: string | null,
+      last_modified?: string | null,
+      estimate_by?: string | null,
+      estimate_by__id?: number | null
+    }> | null
+  } | null,
+  more?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`estimateItems.update`
+
+Edit one or more estimate items in your company. Inspect the per-item status before retrying a batch.
+
+**Risk:** `write`
+
+```ts
+await corsair.tsheets.api.estimateItems.update({
+	data: [{ id: 596275, type: 'none', type_id: 0 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  estimated_seconds?: number,
+  active?: boolean,
+  type?: string,
+  type_id?: number,
+  id: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  results?: {
+    estimate_items?: Record<string, {
+      _status_code?: number | null,
+      _status_message?: string | null,
+      id?: number | null,
+      estimated_seconds?: number | null,
+      estimate_id?: number | null,
+      active?: boolean | null,
+      created?: string | null,
+      last_modified?: string | null,
+      type?: string | null,
+      type_id?: number | null
+    }> | null
+  } | null,
+  supplemental_data?: {
+    estimates?: Record<string, {
+      id?: number | null,
+      project_id?: number | null,
+      active?: boolean | null,
+      created?: string | null,
+      last_modified?: string | null,
+      estimate_by?: string | null,
+      estimate_by__id?: number | null
+    }> | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

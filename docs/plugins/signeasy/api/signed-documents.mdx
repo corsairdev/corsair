@@ -1,0 +1,251 @@
+---
+title: "Signeasy API: Signed Documents"
+sidebarTitle: "Signed Documents"
+description: "Signeasy API reference for Signed Documents: 6 `signeasy.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Signeasy API reference](/plugins/signeasy/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`signedDocuments.delete`
+
+Delete a signed envelope without fields. There's no undo, so download it first if you need a copy.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.signeasy.api.signedDocuments.delete({ signed_file_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `signed_file_id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Signeasy accepted the call. |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## download
+
+`signedDocuments.download`
+
+Download a signed envelope without fields as a PDF.
+
+**Risk:** `read`
+
+```ts
+await corsair.signeasy.api.signedDocuments.download({ signed_file_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `signed_file_id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## downloadBundle
+
+`signedDocuments.downloadBundle`
+
+Download the signed documents of an envelope in one call. Pick merged or split with `type`, and choose whether to add the audit trail certificate and the signers' attachments. Attachments are only available on the Advanced plan.
+
+**Risk:** `read`
+
+```ts
+await corsair.signeasy.api.signedDocuments.downloadBundle({ signed_file_id: 1, type: 'merged', include_certificate: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `signed_file_id` | `number` | Yes | The ID of the completed envelope. It's `signed_file_id` in the `rs.completed` webhook payload. |
+| `type` | `merged \| split` | Yes | `merged` returns one PDF with the documents (and the audit trail when `include_certificate` is true). `split` returns a ZIP with separate files. |
+| `include_certificate` | `boolean` | Yes | Set `true` to include the audit trail certificate. |
+| `include_attachments` | `boolean` | No | If the envelope has an attachment requested from the recipients, include `true` or `false` to download it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## downloadCertificate
+
+`signedDocuments.downloadCertificate`
+
+Download the audit trail certificate of a signed envelope without fields as a PDF.
+
+**Risk:** `read`
+
+```ts
+await corsair.signeasy.api.signedDocuments.downloadCertificate({ signed_file_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `signed_file_id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## get
+
+`signedDocuments.get`
+
+Get the details of one signed envelope without fields, using its `signed_file_id`.
+
+**Risk:** `read`
+
+```ts
+await corsair.signeasy.api.signedDocuments.get({ signed_file_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `signed_file_id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `aadhaar_enabled` | `any \| null` | No | — |
+| `checksum` | `string \| null` | No | — |
+| `created_time` | `number \| null` | No | — |
+| `fa_aadhaar_enabled` | `any \| null` | No | — |
+| `id` | `number \| null` | No | — |
+| `last_modified_time` | `number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `pending_file` | `object \| null` | No | — |
+| `public_identifier` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pending_file full type">
+
+```text
+{
+  created_time?: number | null,
+  has_markers?: number | null,
+  id?: number | null,
+  is_in_person?: number | null,
+  is_ordered?: number | null,
+  last_modified_time?: number | null,
+  name?: string | null,
+  next?: number | null,
+  owner_company?: any | null,
+  owner_email?: string | null,
+  owner_first_name?: string | null,
+  owner_last_name?: string | null,
+  recipients?: {
+    created_time?: number | null,
+    email?: string | null,
+    first_name?: string | null,
+    last_modified_time?: number | null,
+    last_name?: string | null,
+    order_id?: number | null,
+    recipient_id?: number | null,
+    recipient_user_id?: number | null,
+    status?: string | null
+  }[] | null,
+  status?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`signedDocuments.list`
+
+List the envelopes without fields that have been fully signed. This list comes back a page at a time, newest first. You get up to 100 results per page. Set `size` for smaller pages. Use `offset` to get the next page, and keep going while `has_more` is `true`. Use size, offset and order to page through up to 100 results at a time. The count is the number returned on this page.
+
+**Risk:** `read`
+
+```ts
+await corsair.signeasy.api.signedDocuments.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | No | How many results to skip. Add the `count` of the page you just got to fetch the next one. |
+| `size` | `number` | No | How many results to return, up to 100. Anything above 100 is treated as 100. |
+| `order` | `desc \| asc` | No | `desc` for newest first or `asc` for oldest first. |
+
+
+
+**Output:** `any`
+
+
+---

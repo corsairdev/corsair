@@ -1,0 +1,159 @@
+---
+title: "Revolut Business API: Expenses"
+sidebarTitle: "Expenses"
+description: "Revolut Business API reference for Expenses: 2 `revolutbusiness.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Revolut Business API reference](/plugins/revolutbusiness/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`expenses.get`
+
+Get the information about a specific expense by ID. The data enriched by the user, for example, VAT and cost centre, is returned under `splits[].tax_rate` and `splits[].labels`, respectively. This feature is not available in Sandbox. For more information, see the guides: Retrieve expenses and receipts (https://developer.revolut.com/docs/guides/manage-accounts/accounts-and-transactions/retrieve-expenses).
+
+**Risk:** `read`
+
+```ts
+await corsair.revolutbusiness.api.expenses.get({ expense_id: '123e4567-e89b-12d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expense_id` | `string` | Yes | The ID of the expense to retrieve. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The ID of the expense. |
+| `state` | `string \| null` | No | Indicates the state of the expense. Possible values: \| Value \| Description \| \| --- \| --- \| \| **`missing_info`** \| The expense is missing some required information. This is the initial state of the expense when it's first created. Once the missing information is provided, the expense is ready to be submitted. \| \| **`awaiting_review`** \| The expense is awaiting approval before it can be completed. The approver can approve, reject, or request repayment for the expense. It is also possible for the submitter to undo the submission at this stage. \| \| **`rejected`** \| The expense has been rejected by the approver. The expense submitter (typically, the payer) should fix the issue that was the reason for the rejection and resubmit the expense. \| \| **`pending_reimbursement`** \| The reimbursement request has been approved, and the expense is awaiting reimbursement. This state is possible for reimbursements (transaction type = `External`). \| \| **`refund_requested`** \| The expense has been rejected and repayment has been requested.* This state is possible for card transactions. It indicates that following the review, the approver rejected the expense and requested that it be paid back to the business account. This can happen, for example, if an employee accidentally makes a personal purchase with their business card. Once the money has been returned, the **admin** can mark this expense as repaid. \| \| **`refunded`** \| The expense has been repaid.* This state indicates that the admin has marked the expense as repaid. \| \| **`approved`** \| The expense has been approved and is now completed.* \| \| **`reverted`** \| The expense has been reverted. This status indicates that the transaction related to the expense has been reverted. In such a case, the expense status is automatically set to `reverted`, and the expense is completed. This can happen, for example, when the transaction has been reverted by the merchant. \| _*Additionally, if an admin has previously approved the expense, marked it as repaid/completed, or requested repayment, they can revert their decision. In such a case, the expense goes back to the initial `missing_info` state._ For more information, see the guides: [Retrieve expenses and receipts](https://developer.revolut.com/docs/guides/manage-accounts/accounts-and-transactions/retrieve-expenses#expense-state). |
+| `transaction_type` | `string \| null` | No | The type of the [transaction](https://developer.revolut.com/docs/api/business#get-transaction) related to the expense. |
+| `description` | `string \| null` | No | The description of the expense. |
+| `submitted_at` | `string \| null` | No | The date and time the expense was submitted in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. |
+| `completed_at` | `string \| null` | No | The date and time the expense was completed in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. |
+| `payer` | `string \| null` | No | The name of the [team member](https://developer.revolut.com/docs/api/business#delete-team-member) who made the transaction, refund request, or ATM withdrawal, or the name of the business if the related transaction is of type `fee`. |
+| `merchant` | `string \| null` | No | The name of the merchant. |
+| `transaction_id` | `string \| null` | No | The ID of the [transaction](https://developer.revolut.com/docs/api/business#get-transaction) related to the expense. Not available for transactions of type `external`. |
+| `expense_date` | `string \| null` | No | The expense data depends on the type of the expense and whether it has been completed. Typically, it's the date and time of the expense [transaction](https://developer.revolut.com/docs/api/business#get-transaction) in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. - If the transaction related to the expense is completed, it is the date and time of its completion ([`completed_at`](https://developer.revolut.com/docs/api/business#get-transaction#response)). - Otherwise, it is the date and time of its creation ([`created_at`](https://developer.revolut.com/docs/api/business#get-transaction#response)). For reimbursements, it's the payment date provided in the reimbursement request. |
+| `labels` | `Record<string, string[]> \| null` | No | :::warning [Deprecated] This field is deprecated. Labels are now assigned per split and returned in `splits[].labels`. During the deprecation period, this field is still returned for backwards compatibility, and the labels are filled as follows: - For expenses created before the migration, the expense-level label is copied to all splits of the expense. - For new expenses, the labels are set at the split level, and the expense-level label is populated with the label from the first split. This field will be removed in a future release. ::: The [labels](https://developer.revolut.com/docs/api/business#delete-label) added to the expense, organised in groups. You can have up to 5 label groups, with max. 1 label per group. The labels are provided as an object, where each key is the name of a label group, and each value is a single-element array containing the selected label from that group. This field is always returned, but it can be an empty object (`{}`) if no label is assigned. |
+| `splits` | `object[] \| null` | No | The splits of the expense. A single expense can be divided into multiple parts (splits), for example, to allocate different portions of the expense to different categories. |
+| `receipt_ids` | `string[] \| null` | No | The IDs of the receipts related to the expense. |
+| `spent_amount` | `object \| null` | No | The expense amount in billed currency. If the expense involves FX, this currency can differ from the currency of the splits. |
+
+<AccordionGroup>
+<Accordion title="splits full type">
+
+```text
+{
+  amount?: {
+    amount?: number | null,
+    currency?: string | null
+  } | null,
+  category?: {
+    id?: string | null,
+    name?: string | null,
+    code?: string | null
+  } | null,
+  labels?: Record<string, string[]> | null,
+  tax_rate?: {
+    id?: string | null,
+    name?: string | null,
+    percentage?: number | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="spent_amount full type">
+
+```text
+{
+  amount?: number | null,
+  currency?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`expenses.list`
+
+Get all your expenses, or use the query parameters to filter the results. The expenses are sorted by the `expense_date` value in reverse chronological order, and they're paginated. The maximum number of expenses returned per page is specified by the `count` parameter. To get the next page of results, make a new request and use the `expense_date` value from the last item of the previous page as the value for the `to` parameter. The data enriched by the user, for example, VAT and cost centre, is returned under `splits[].tax_rate` and `splits[].labels`, respectively. - The API returns a maximum of 500 expenses per request. - This feature is not available in Sandbox. For more information, see the guides: Retrieve expenses and receipts (https://developer.revolut.com/docs/guides/manage-accounts/accounts-and-transactions/retrieve-expenses).
+
+**Risk:** `read`
+
+```ts
+await corsair.revolutbusiness.api.expenses.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string` | No | The date and time to retrieve the expenses from, including this date-time. Corresponds to the value of `expense_date`. Provided in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. Used also for pagination. To get back to the previous page of results, make a new request and use the `expense_date` value from the first item of the current page as the value for the `from` parameter. |
+| `to` | `string` | No | The date and time to retrieve the expenses to, excluding this date-time. Corresponds to the value of `expense_date`. Provided in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. The default value is the date and time at which you're calling the endpoint. Used also for pagination. To get back to the next page of results, make a new request and use the `expense_date` value from the last item of the previous (current) page as the value for the `to` parameter. |
+| `count` | `number` | No | The maximum number of the expenses to retrieve per page. To get the next page of results, make a new request and use the `expense_date` value from the last item of the previous page as the value for the `to` parameter. |
+| `state` | `missing_info \| awaiting_review \| reverted \| pending_reimbursement \| refund_requested \| refunded \| approved \| rejected` | No | Retrieves the expenses in the specified state. |
+| `transaction_type` | `atm \| card_payment \| fee \| transfer \| external \| mileage_reimbursement \| rev_payment` | No | The type of the transaction related to the expense. If provided, only expenses with transactions of this type are returned. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  state?: string | null,
+  transaction_type?: string | null,
+  description?: string | null,
+  submitted_at?: string | null,
+  completed_at?: string | null,
+  payer?: string | null,
+  merchant?: string | null,
+  transaction_id?: string | null,
+  expense_date?: string | null,
+  labels?: Record<string, string[]> | null,
+  splits?: {
+    amount?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null,
+    category?: {
+      id?: string | null,
+      name?: string | null,
+      code?: string | null
+    } | null,
+    labels?: Record<string, string[]> | null,
+    tax_rate?: {
+      id?: string | null,
+      name?: string | null,
+      percentage?: number | null
+    } | null
+  }[] | null,
+  receipt_ids?: string[] | null,
+  spent_amount?: {
+    amount?: number | null,
+    currency?: string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

@@ -1,0 +1,988 @@
+---
+title: "Ironclad API: Records"
+sidebarTitle: "Records"
+description: "Ironclad API reference for Records: 9 `ironclad.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Ironclad API reference](/plugins/ironclad/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`records.create`
+
+Create a contract record by specifying its intended metadata properties. See more documentation (https://developer.ironcladapp.com/docs/create-a-record-1) on creating a record. If a request to create a record times out, check whether the record was created before you send it again. Otherwise you may end up with two records. To give groups or users access to the new record, call `POST /records/{id}/group-grants` or `POST /records/{id}/user-grants` after it's created. OAuth Scope required: `public.records.createRecords`.
+
+**Risk:** `write`
+
+```ts
+await corsair.ironclad.api.records.create({
+	type: 'mutualNDA',
+	name: 'Mutual NDA with Example Corp',
+	properties: {
+		counterpartyName: { type: 'string', value: 'Example Corp' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asUserEmail` | `string` | No | Denotes the actor of the request. When used, the API will take into account this user's permissions and access. This or `x-as-user-id` is required when the associated token was produced from the Client Credentials grant or with legacy bearer tokens on select endpoints. A token produced from the Authorization Code grant (which is already scoped to a user) may also use this header to act as a different user in the same company, provided the token carries the `identity.users.impersonate` scope and the token's own user has been granted the API User Impersonation permission. A request that sends this header without both never acts as the named user; depending on the company's configuration it either proceeds as the token's own user or is rejected with a 403. More information about [permissions](https://support.ironcladapp.com/hc/en-us/articles/23063233934999-Ironclad-Permissions-Overview). |
+| `asUserId` | `string` | No | Denotes the actor of the request. When used, the API will take into account this user's permissions and access. This or `x-as-user-email` is required when the associated token was produced from the Client Credentials grant or with legacy bearer tokens on select endpoints. A token produced from the Authorization Code grant (which is already scoped to a user) may also use this header to act as a different user in the same company, provided the token carries the `identity.users.impersonate` scope and the token's own user has been granted the API User Impersonation permission. A request that sends this header without both never acts as the named user; depending on the company's configuration it either proceeds as the token's own user or is rejected with a 403. More information about [permissions](https://support.ironcladapp.com/hc/en-us/articles/23063233934999-Ironclad-Permissions-Overview). |
+| `addressAsObject` | `boolean` | No | When true, returns addresses as objects instead of strings. |
+| `type` | `string` | Yes | The type of record to be created. You can view available record types by retrieving records metadata. |
+| `name` | `string` | Yes | The name of the record. |
+| `properties` | `object` | Yes | Object containing key/value pairs of metadata attached to the record. The key you specify must have a value with a supported type as outlined in the Supported Property Types section. |
+| `links` | `object[]` | No | — |
+| `parent` | `object` | No | Object containing Record IDs or Ironclad IDs to be set as the parent of the current record. |
+| `propertiesToAmend` | `object` | No | Configuration specifying which properties should be amended from this amendment record to its parent. Keys are property names, values define the amendment behavior. Only valid when parentLinkType is 'amendment'. |
+| `children` | `object[]` | No | List of objects containing the Record IDs or Ironclad IDs of the records to be set as child records of the current record. |
+
+<AccordionGroup>
+<Accordion title="properties full type">
+
+```text
+{
+  agreementDate?: {
+    type?: string,
+    value?: string
+  },
+  counterpartyName?: {
+    type?: string,
+    value?: string
+  },
+  contractValue?: {
+    type?: string,
+    value?: {
+      currency: string,
+      amount: number
+    }
+  }
+}
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  recordId: string
+}[]
+```
+</Accordion>
+
+<Accordion title="parent full type">
+
+```text
+{
+  recordId: string,
+  parentLinkType?: amendment | obligation
+}
+```
+</Accordion>
+
+<Accordion title="propertiesToAmend full type">
+
+```text
+Record<string, {
+  amendmentType: replace
+}>
+```
+</Accordion>
+
+<Accordion title="children full type">
+
+```text
+{
+  recordId: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  ironcladId?: string | null,
+  type?: string | null,
+  typeDisplayName?: string | null,
+  name?: string | null,
+  lastUpdated?: string | null,
+  properties?: Record<string, any | any | any | any | any | any | any | any | any | any | any | any> | null,
+  attachments?: Record<string, {
+    filename?: string | null,
+    contentType?: string | null,
+    href?: string | null,
+    fileHash?: string | null,
+    hashAlgorithm?: string | null
+  }> | null,
+  links?: {
+    recordId?: string | null
+  }[] | null,
+  parentId?: string | null,
+  parentLinkType?: string | null,
+  childIds?: string[] | null,
+  contractStatus?: {
+    status?: string | null,
+    enhancedStatus?: string | null,
+    remainingDuration?: string | null,
+    eventDate?: string | null,
+    message?: string | null
+  } | null,
+  source?: {
+    type?: string | null,
+    workflowId?: string | null
+  } | {
+    type?: string | null,
+    importId?: string | null
+  } | {
+    type?: string | null
+  } | {
+    type?: string | null,
+    clickwrapId?: string | null
+  } | {
+    type?: string | null,
+    connectorId?: string | null
+  } | {
+    type?: string | null,
+    integrationName?: string | null
+  } | {
+    type?: string | null,
+    contractId?: string | null
+  } | {
+    type?: string | null,
+    metadataImportId?: string | null
+  } | {
+    type?: string | null,
+    chatId?: string | null
+  } | {
+    type?: string | null,
+    bulkRunId?: string | null
+  } | null,
+  amendments?: string[] | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`records.delete`
+
+Delete an existing record. OAuth Scope required: `public.records.deleteRecords`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ironclad.api.records.delete({ id: '611fbd699f4a33b41d9f8295' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asUserEmail` | `string` | No | Denotes the actor of the request. When used, the API will take into account this user's permissions and access. This or `x-as-user-id` is required when the associated token was produced from the Client Credentials grant or with legacy bearer tokens on select endpoints. A token produced from the Authorization Code grant (which is already scoped to a user) may also use this header to act as a different user in the same company, provided the token carries the `identity.users.impersonate` scope and the token's own user has been granted the API User Impersonation permission. A request that sends this header without both never acts as the named user; depending on the company's configuration it either proceeds as the token's own user or is rejected with a 403. More information about [permissions](https://support.ironcladapp.com/hc/en-us/articles/23063233934999-Ironclad-Permissions-Overview). |
+| `asUserId` | `string` | No | Denotes the actor of the request. When used, the API will take into account this user's permissions and access. This or `x-as-user-email` is required when the associated token was produced from the Client Credentials grant or with legacy bearer tokens on select endpoints. A token produced from the Authorization Code grant (which is already scoped to a user) may also use this header to act as a different user in the same company, provided the token carries the `identity.users.impersonate` scope and the token's own user has been granted the API User Impersonation permission. A request that sends this header without both never acts as the named user; depending on the company's configuration it either proceeds as the token's own user or is rejected with a 403. More information about [permissions](https://support.ironcladapp.com/hc/en-us/articles/23063233934999-Ironclad-Permissions-Overview). |
+| `id` | `string` | Yes | The ID or Ironclad ID of the Record. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Ironclad accepted the call. |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## downloadSpreadsheet
+
+`records.downloadSpreadsheet`
+
+Export a records report with filtering available via query parameters. OAuth Scope required: `public.records.readRecords`.
+
+**Risk:** `read`
+
+```ts
+await corsair.ironclad.api.records.downloadSpreadsheet({ types: 'mutualNDA,NDA', properties: 'counterpartyName,agreementDate' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asUserEmail` | `string` | No | Denotes the actor of the request. When used, the API will take into account this user's permissions and access. This or `x-as-user-id` is required when the associated token was produced from the Client Credentials grant or with legacy bearer tokens on select endpoints. A token produced from the Authorization Code grant (which is already scoped to a user) may also use this header to act as a different user in the same company, provided the token carries the `identity.users.impersonate` scope and the token's own user has been granted the API User Impersonation permission. A request that sends this header without both never acts as the named user; depending on the company's configuration it either proceeds as the token's own user or is rejected with a 403. More information about [permissions](https://support.ironcladapp.com/hc/en-us/articles/23063233934999-Ironclad-Permissions-Overview). |
+| `asUserId` | `string` | No | Denotes the actor of the request. When used, the API will take into account this user's permissions and access. This or `x-as-user-email` is required when the associated token was produced from the Client Credentials grant or with legacy bearer tokens on select endpoints. A token produced from the Authorization Code grant (which is already scoped to a user) may also use this header to act as a different user in the same company, provided the token carries the `identity.users.impersonate` scope and the token's own user has been granted the API User Impersonation permission. A request that sends this header without both never acts as the named user; depending on the company's configuration it either proceeds as the token's own user or is rejected with a 403. More information about [permissions](https://support.ironcladapp.com/hc/en-us/articles/23063233934999-Ironclad-Permissions-Overview). |
+| `types` | `string` | Yes | Comma separated list of record types to export. Example: `mutualNDA,NDA` |
+| `properties` | `string` | Yes | IDs of properties to export, comma separated. Example: `counterpartyName,agreementDate` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## get
+
+`records.get`
+
+View a specific record and its associated data. OAuth Scope required: `public.records.readRecords`.
+
+**Risk:** `read`
+
+```ts
+await corsair.ironclad.api.records.get({ id: '611fbd699f4a33b41d9f8295' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asUserEmail` | `string` | No | Denotes the actor of the request. When used, the API will take into account this user's permissions and access. This or `x-as-user-id` is required when the associated token was produced from the Client Credentials grant or with legacy bearer tokens on select endpoints. A token produced from the Authorization Code grant (which is already scoped to a user) may also use this header to act as a different user in the same company, provided the token carries the `identity.users.impersonate` scope and the token's own user has been granted the API User Impersonation permission. A request that sends this header without both never acts as the named user; depending on the company's configuration it either proceeds as the token's own user or is rejected with a 403. More information about [permissions](https://support.ironcladapp.com/hc/en-us/articles/23063233934999-Ironclad-Permissions-Overview). |
+| `asUserId` | `string` | No | Denotes the actor of the request. When used, the API will take into account this user's permissions and access. This or `x-as-user-email` is required when the associated token was produced from the Client Credentials grant or with legacy bearer tokens on select endpoints. A token produced from the Authorization Code grant (which is already scoped to a user) may also use this header to act as a different user in the same company, provided the token carries the `identity.users.impersonate` scope and the token's own user has been granted the API User Impersonation permission. A request that sends this header without both never acts as the named user; depending on the company's configuration it either proceeds as the token's own user or is rejected with a 403. More information about [permissions](https://support.ironcladapp.com/hc/en-us/articles/23063233934999-Ironclad-Permissions-Overview). |
+| `hydrateEntities` | `boolean` | No | Indicates whether to fully hydrate related entities (true) or return minimal information (false). |
+| `addressAsObject` | `boolean` | No | When true, returns addresses as objects instead of strings. |
+| `id` | `string` | Yes | The ID or Ironclad ID of the Record. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The unique identifier of the record |
+| `ironcladId` | `string \| null` | No | The unique Ironclad identifier of the record |
+| `type` | `string \| null` | No | The record type id. The same id is returned as `recordType` by the Workflows API, so records and workflows can be matched on record type. |
+| `typeDisplayName` | `string \| null` | No | The human-readable label for the record type (`type`), for example "Consulting Agreement". Omitted when the record type has no display label; it is never returned as an empty string. |
+| `name` | `string \| null` | No | The name of the record |
+| `lastUpdated` | `string \| null` | No | The date (ISO8601 format) the record was last updated |
+| `properties` | `Record<string, any \| any \| any \| any \| any \| any \| any \| any \| any \| any \| any \| any> \| null` | No | The record properties associated with the record |
+| `attachments` | `object \| null` | No | The attachments associated with the record keyed by the attachment key |
+| `links` | `object[] \| null` | No | The unique identifiers for the linked records |
+| `parentId` | `string \| null` | No | The unique identifier of the parent record |
+| `parentLinkType` | `string \| null` | No | Identifies the type of relationship this child record has with its parent (e.g. amendment) |
+| `childIds` | `string[] \| null` | No | The unique identifiers of the child records |
+| `contractStatus` | `object \| null` | No | A record or contract status indicates whether a contract is active or inactive in addition to a sub-status calculated based on the contract's lifecycle data such as the effective date, expiration date, and auto-renewal type etc. For a detailed description of contract statuses reference this [article](https://support.ironcladapp.com/hc/en-us/articles/17438784927127-Contract-and-Record-Status-Overview). |
+| `source` | `object \| null` | No | The origin of how the record was created |
+| `amendments` | `string[] \| null` | No | The unique identifiers of amendment records that amend this record |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+Record<string, {
+  filename?: string | null,
+  contentType?: string | null,
+  href?: string | null,
+  fileHash?: string | null,
+  hashAlgorithm?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  recordId?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="contractStatus full type">
+
+```text
+{
+  status?: string | null,
+  enhancedStatus?: string | null,
+  remainingDuration?: string | null,
+  eventDate?: string | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="source full type">
+
+```text
+{
+  type?: string | null,
+  workflowId?: string | null
+} | {
+  type?: string | null,
+  importId?: string | null
+} | {
+  type?: string | null
+} | {
+  type?: string | null,
+  clickwrapId?: string | null
+} | {
+  type?: string | null,
+  connectorId?: string | null
+} | {
+  type?: string | null,
+  integrationName?: string | null
+} | {
+  type?: string | null,
+  contractId?: string | null
+} | {
+  type?: string | null,
+  metadataImportId?: string | null
+} | {
+  type?: string | null,
+  chatId?: string | null
+} | {
+  type?: string | null,
+  bulkRunId?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`records.list`
+
+View all records in the company, with filtering available via query parameters. OAuth Scope required: `public.records.readRecords`.
+
+**Risk:** `read`
+
+```ts
+await corsair.ironclad.api.records.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asUserEmail` | `string` | No | Denotes the actor of the request. When used, the API will take into account this user's permissions and access. This or `x-as-user-id` is required when the associated token was produced from the Client Credentials grant or with legacy bearer tokens on select endpoints. A token produced from the Authorization Code grant (which is already scoped to a user) may also use this header to act as a different user in the same company, provided the token carries the `identity.users.impersonate` scope and the token's own user has been granted the API User Impersonation permission. A request that sends this header without both never acts as the named user; depending on the company's configuration it either proceeds as the token's own user or is rejected with a 403. More information about [permissions](https://support.ironcladapp.com/hc/en-us/articles/23063233934999-Ironclad-Permissions-Overview). |
+| `asUserId` | `string` | No | Denotes the actor of the request. When used, the API will take into account this user's permissions and access. This or `x-as-user-email` is required when the associated token was produced from the Client Credentials grant or with legacy bearer tokens on select endpoints. A token produced from the Authorization Code grant (which is already scoped to a user) may also use this header to act as a different user in the same company, provided the token carries the `identity.users.impersonate` scope and the token's own user has been granted the API User Impersonation permission. A request that sends this header without both never acts as the named user; depending on the company's configuration it either proceeds as the token's own user or is rejected with a 403. More information about [permissions](https://support.ironcladapp.com/hc/en-us/articles/23063233934999-Ironclad-Permissions-Overview). |
+| `page` | `number` | No | The page number used when paginating through a list of results. |
+| `pageSize` | `number` | No | A limit of the number of results to return. |
+| `hydrateEntities` | `boolean` | No | Indicates whether to fully hydrate related entities (true) or return minimal information (false). |
+| `types` | `string` | No | Comma separated (no spaces) record types to export. Use the [Retrieve Records Schema](https://developer.ironcladapp.com/reference/list-all-records-metadata) endpoint to retrieve a list of types. |
+| `lastUpdated` | `string` | No | Get records updated since (UTC) |
+| `filter` | `string` | No | Filter records using a formula. The record property ID should be enclosed in brackets `[ ]` and the value should be enclosed in single quotes `' '`. Record properties can be identified using the [Retrieve Records Schema](https://developer.ironcladapp.com/reference/list-all-records-metadata) endpoint. Supported formula operations include the following with documentation found [here](/reference/filter-query-param): &lt;ul&gt; &lt;li&gt;Equals / NotEqual&lt;/li&gt; &lt;li&gt;Contains&lt;/li&gt; &lt;li&gt;IsEmpty / IsNotEmpty&lt;/li&gt; &lt;li&gt;LessThan / LessThanOrEqual&lt;/li&gt; &lt;li&gt;GreaterThan / GreaterThanOrEqual&lt;/li&gt; &lt;li&gt;Date / Today / RelativeDate&lt;/li&gt; &lt;li&gt;And / Or&lt;/li&gt; &lt;/ul&gt; |
+| `search` | `string` | No | Free-text search across all record properties, matching the in-app search. Combined with `filter` and any other parameters using logical AND. Maximum 1000 characters. |
+| `sortField` | `agreementDate \| name \| lastUpdated` | No | The field to sort Records. Only one field is supported in the sort operation. |
+| `sortDirection` | `ASC \| DESC` | No | The direction the records are sorted by in correlation with the `sortField`. |
+| `addressAsObject` | `boolean` | No | When true, returns addresses as objects instead of strings. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number \| null` | No | — |
+| `pageSize` | `number \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `list` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="list full type">
+
+```text
+{
+  id?: string | null,
+  ironcladId?: string | null,
+  type?: string | null,
+  typeDisplayName?: string | null,
+  name?: string | null,
+  lastUpdated?: string | null,
+  properties?: Record<string, any | any | any | any | any | any | any | any | any | any | any | any> | null,
+  attachments?: Record<string, {
+    filename?: string | null,
+    contentType?: string | null,
+    href?: string | null,
+    fileHash?: string | null,
+    hashAlgorithm?: string | null
+  }> | null,
+  links?: {
+    recordId?: string | null
+  }[] | null,
+  parentId?: string | null,
+  parentLinkType?: string | null,
+  childIds?: string[] | null,
+  contractStatus?: {
+    status?: string | null,
+    enhancedStatus?: string | null,
+    remainingDuration?: string | null,
+    eventDate?: string | null,
+    message?: string | null
+  } | null,
+  source?: {
+    type?: string | null,
+    workflowId?: string | null
+  } | {
+    type?: string | null,
+    importId?: string | null
+  } | {
+    type?: string | null
+  } | {
+    type?: string | null,
+    clickwrapId?: string | null
+  } | {
+    type?: string | null,
+    connectorId?: string | null
+  } | {
+    type?: string | null,
+    integrationName?: string | null
+  } | {
+    type?: string | null,
+    contractId?: string | null
+  } | {
+    type?: string | null,
+    metadataImportId?: string | null
+  } | {
+    type?: string | null,
+    chatId?: string | null
+  } | {
+    type?: string | null,
+    bulkRunId?: string | null
+  } | null,
+  amendments?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listIds
+
+`records.listIds`
+
+Returns only the identifiers of the records you can access, without record bodies or properties. Use this to determine which records are visible to your credentials without paying the cost of a full record listing. Filtering, sorting, and pagination behave the same as List All Records (https://developer.ironcladapp.com/reference/list-all-records), and the identifiers returned are the same ones that endpoint would return for the same parameters. Because each result contains only identifiers, `pageSize` may be set as high as 10000. OAuth Scope required: `public.records.readRecords`.
+
+**Risk:** `read`
+
+```ts
+await corsair.ironclad.api.records.listIds({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asUserEmail` | `string` | No | Denotes the actor of the request. When used, the API will take into account this user's permissions and access. This or `x-as-user-id` is required when the associated token was produced from the Client Credentials grant or with legacy bearer tokens on select endpoints. A token produced from the Authorization Code grant (which is already scoped to a user) may also use this header to act as a different user in the same company, provided the token carries the `identity.users.impersonate` scope and the token's own user has been granted the API User Impersonation permission. A request that sends this header without both never acts as the named user; depending on the company's configuration it either proceeds as the token's own user or is rejected with a 403. More information about [permissions](https://support.ironcladapp.com/hc/en-us/articles/23063233934999-Ironclad-Permissions-Overview). |
+| `asUserId` | `string` | No | Denotes the actor of the request. When used, the API will take into account this user's permissions and access. This or `x-as-user-email` is required when the associated token was produced from the Client Credentials grant or with legacy bearer tokens on select endpoints. A token produced from the Authorization Code grant (which is already scoped to a user) may also use this header to act as a different user in the same company, provided the token carries the `identity.users.impersonate` scope and the token's own user has been granted the API User Impersonation permission. A request that sends this header without both never acts as the named user; depending on the company's configuration it either proceeds as the token's own user or is rejected with a 403. More information about [permissions](https://support.ironcladapp.com/hc/en-us/articles/23063233934999-Ironclad-Permissions-Overview). |
+| `page` | `number` | No | The page number used when paginating through a list of results. |
+| `pageSize` | `number` | No | A limit of the number of results to return. The identifier-only endpoints return a small, fixed amount of data per result, so they support a much larger page size than the corresponding list endpoints. |
+| `types` | `string` | No | Comma separated (no spaces) record types to export. Use the [Retrieve Records Schema](https://developer.ironcladapp.com/reference/list-all-records-metadata) endpoint to retrieve a list of types. |
+| `lastUpdated` | `string` | No | Get records updated since (UTC) |
+| `filter` | `string` | No | Filter records using a formula. The record property ID should be enclosed in brackets `[ ]` and the value should be enclosed in single quotes `' '`. Record properties can be identified using the [Retrieve Records Schema](https://developer.ironcladapp.com/reference/list-all-records-metadata) endpoint. Supported formula operations include the following with documentation found [here](/reference/filter-query-param): &lt;ul&gt; &lt;li&gt;Equals / NotEqual&lt;/li&gt; &lt;li&gt;Contains&lt;/li&gt; &lt;li&gt;IsEmpty / IsNotEmpty&lt;/li&gt; &lt;li&gt;LessThan / LessThanOrEqual&lt;/li&gt; &lt;li&gt;GreaterThan / GreaterThanOrEqual&lt;/li&gt; &lt;li&gt;Date / Today / RelativeDate&lt;/li&gt; &lt;li&gt;And / Or&lt;/li&gt; &lt;/ul&gt; |
+| `search` | `string` | No | Free-text search across all record properties, matching the in-app search. Combined with `filter` and any other parameters using logical AND. Maximum 1000 characters. |
+| `sortField` | `agreementDate \| name \| lastUpdated` | No | The field to sort Records. Only one field is supported in the sort operation. |
+| `sortDirection` | `ASC \| DESC` | No | The direction the results are sorted by in correlation with the `sortField`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number \| null` | No | — |
+| `pageSize` | `number \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `list` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="list full type">
+
+```text
+{
+  id?: string | null,
+  ironcladId?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listMetadata
+
+`records.listMetadata`
+
+View the schema associated with contract records, including available record types and metadata properties. OAuth Scope required: `public.records.readSchemas`.
+
+**Risk:** `read`
+
+```ts
+await corsair.ironclad.api.records.listMetadata({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asUserEmail` | `string` | No | Denotes the actor of the request. When used, the API will take into account this user's permissions and access. This or `x-as-user-id` is required when the associated token was produced from the Client Credentials grant or with legacy bearer tokens on select endpoints. A token produced from the Authorization Code grant (which is already scoped to a user) may also use this header to act as a different user in the same company, provided the token carries the `identity.users.impersonate` scope and the token's own user has been granted the API User Impersonation permission. A request that sends this header without both never acts as the named user; depending on the company's configuration it either proceeds as the token's own user or is rejected with a 403. More information about [permissions](https://support.ironcladapp.com/hc/en-us/articles/23063233934999-Ironclad-Permissions-Overview). |
+| `asUserId` | `string` | No | Denotes the actor of the request. When used, the API will take into account this user's permissions and access. This or `x-as-user-email` is required when the associated token was produced from the Client Credentials grant or with legacy bearer tokens on select endpoints. A token produced from the Authorization Code grant (which is already scoped to a user) may also use this header to act as a different user in the same company, provided the token carries the `identity.users.impersonate` scope and the token's own user has been granted the API User Impersonation permission. A request that sends this header without both never acts as the named user; depending on the company's configuration it either proceeds as the token's own user or is rejected with a 403. More information about [permissions](https://support.ironcladapp.com/hc/en-us/articles/23063233934999-Ironclad-Permissions-Overview). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recordTypes` | `object \| null` | No | — |
+| `properties` | `object \| null` | No | — |
+| `attachments` | `object \| null` | No | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="recordTypes full type">
+
+```text
+{
+  contract?: {
+    displayName?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="properties full type">
+
+```text
+{
+  additionalNotes?: {
+    displayName?: string | null,
+    type?: string | null,
+    visible?: boolean | null
+  } | null,
+  agreementDate?: {
+    displayName?: string | null,
+    type?: string | null,
+    visible?: boolean | null
+  } | null,
+  workflowId?: {
+    displayName?: string | null,
+    type?: string | null,
+    visible?: boolean | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  signedCopy?: {
+    displayName?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replace
+
+`records.replace`
+
+Update an existing record with a new set of metadata. Records that belong to a workflow that is still in progress (active or paused) can't be updated here, because the workflow overwrites changes made to the record. These requests get a `400` with code `INVALID_STATE`. Update the workflow instead, or update the record after the workflow completes. See Workflows and Records (https://developer.ironcladapp.com/docs/workflows-and-records). OAuth Scope required: `public.records.updateRecords`.
+
+**Risk:** `write`
+
+```ts
+await corsair.ironclad.api.records.replace({
+	id: '611fbd699f4a33b41d9f8295',
+	type: 'mutualNDA',
+	name: 'Mutual NDA with Example Corp',
+	properties: {
+		counterpartyName: { type: 'string', value: 'Example Corp' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asUserEmail` | `string` | No | Denotes the actor of the request. When used, the API will take into account this user's permissions and access. This or `x-as-user-id` is required when the associated token was produced from the Client Credentials grant or with legacy bearer tokens on select endpoints. A token produced from the Authorization Code grant (which is already scoped to a user) may also use this header to act as a different user in the same company, provided the token carries the `identity.users.impersonate` scope and the token's own user has been granted the API User Impersonation permission. A request that sends this header without both never acts as the named user; depending on the company's configuration it either proceeds as the token's own user or is rejected with a 403. More information about [permissions](https://support.ironcladapp.com/hc/en-us/articles/23063233934999-Ironclad-Permissions-Overview). |
+| `asUserId` | `string` | No | Denotes the actor of the request. When used, the API will take into account this user's permissions and access. This or `x-as-user-email` is required when the associated token was produced from the Client Credentials grant or with legacy bearer tokens on select endpoints. A token produced from the Authorization Code grant (which is already scoped to a user) may also use this header to act as a different user in the same company, provided the token carries the `identity.users.impersonate` scope and the token's own user has been granted the API User Impersonation permission. A request that sends this header without both never acts as the named user; depending on the company's configuration it either proceeds as the token's own user or is rejected with a 403. More information about [permissions](https://support.ironcladapp.com/hc/en-us/articles/23063233934999-Ironclad-Permissions-Overview). |
+| `addressAsObject` | `boolean` | No | When true, returns addresses as objects instead of strings. |
+| `id` | `string` | Yes | The ID or Ironclad ID of the Record. |
+| `type` | `string` | Yes | The type of record to be created. You can view available record types by retrieving records metadata. |
+| `name` | `string` | Yes | The name of the record. |
+| `properties` | `object` | Yes | Object containing key/value pairs of metadata attached to the record. The key you specify must have a value with a supported type as outlined in the Supported Property Types section. |
+| `parent` | `object` | No | Object containing Record IDs or Ironclad IDs to be set as the parent of the current record. |
+| `propertiesToAmend` | `object` | No | Configuration specifying which properties should be amended from this amendment record to its parent. Keys are property names, values define the amendment behavior. Only valid when parentLinkType is 'amendment'. |
+| `children` | `object[]` | No | List of objects containing the Record IDs or Ironclad IDs of the records to be set as child records of the current record. |
+
+<AccordionGroup>
+<Accordion title="properties full type">
+
+```text
+{
+  agreementDate?: {
+    type?: string,
+    value?: string
+  },
+  counterpartyName?: {
+    type?: string,
+    value?: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="parent full type">
+
+```text
+{
+  recordId: string,
+  parentLinkType?: amendment | obligation
+}
+```
+</Accordion>
+
+<Accordion title="propertiesToAmend full type">
+
+```text
+Record<string, {
+  amendmentType: replace
+}>
+```
+</Accordion>
+
+<Accordion title="children full type">
+
+```text
+{
+  recordId: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  ironcladId?: string | null,
+  type?: string | null,
+  typeDisplayName?: string | null,
+  name?: string | null,
+  lastUpdated?: string | null,
+  properties?: Record<string, any | any | any | any | any | any | any | any | any | any | any | any> | null,
+  attachments?: Record<string, {
+    filename?: string | null,
+    contentType?: string | null,
+    href?: string | null,
+    fileHash?: string | null,
+    hashAlgorithm?: string | null
+  }> | null,
+  links?: {
+    recordId?: string | null
+  }[] | null,
+  parentId?: string | null,
+  parentLinkType?: string | null,
+  childIds?: string[] | null,
+  contractStatus?: {
+    status?: string | null,
+    enhancedStatus?: string | null,
+    remainingDuration?: string | null,
+    eventDate?: string | null,
+    message?: string | null
+  } | null,
+  source?: {
+    type?: string | null,
+    workflowId?: string | null
+  } | {
+    type?: string | null,
+    importId?: string | null
+  } | {
+    type?: string | null
+  } | {
+    type?: string | null,
+    clickwrapId?: string | null
+  } | {
+    type?: string | null,
+    connectorId?: string | null
+  } | {
+    type?: string | null,
+    integrationName?: string | null
+  } | {
+    type?: string | null,
+    contractId?: string | null
+  } | {
+    type?: string | null,
+    metadataImportId?: string | null
+  } | {
+    type?: string | null,
+    chatId?: string | null
+  } | {
+    type?: string | null,
+    bulkRunId?: string | null
+  } | null,
+  amendments?: string[] | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`records.update`
+
+Update specific fields on a record. Records that belong to a workflow that is still in progress (active or paused) can't be updated here, because the workflow overwrites changes made to the record. These requests get a `400` with code `INVALID_STATE`. Update the workflow instead, or update the record after the workflow completes. See Workflows and Records (https://developer.ironcladapp.com/docs/workflows-and-records). OAuth Scope required: `public.records.updateRecords`.
+
+**Risk:** `write`
+
+```ts
+await corsair.ironclad.api.records.update({
+	id: '611fbd699f4a33b41d9f8295',
+	type: 'consultingAgreement',
+	name: 'Consulting Agreement with Jane Doe',
+	addProperties: {
+		agreementDate: { type: 'date', value: '2018-05-08T00:00:00-07:00' },
+		counterpartyName: { type: 'string', value: 'Jane Doe' },
+	},
+	removeProperties: ['counterpartySigner'],
+	setParent: { recordId: '17009e0d-z2e9-425d-a85b-1cf152773efg' },
+	addLinks: [{ recordId: 'df1c2805-f5a3-4a14-9386-c28d950dff49' }],
+	removeLinks: [{ recordId: 'df1c2805-f5a3-4a14-9386-c28d950dff49' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asUserEmail` | `string` | No | Denotes the actor of the request. When used, the API will take into account this user's permissions and access. This or `x-as-user-id` is required when the associated token was produced from the Client Credentials grant or with legacy bearer tokens on select endpoints. A token produced from the Authorization Code grant (which is already scoped to a user) may also use this header to act as a different user in the same company, provided the token carries the `identity.users.impersonate` scope and the token's own user has been granted the API User Impersonation permission. A request that sends this header without both never acts as the named user; depending on the company's configuration it either proceeds as the token's own user or is rejected with a 403. More information about [permissions](https://support.ironcladapp.com/hc/en-us/articles/23063233934999-Ironclad-Permissions-Overview). |
+| `asUserId` | `string` | No | Denotes the actor of the request. When used, the API will take into account this user's permissions and access. This or `x-as-user-email` is required when the associated token was produced from the Client Credentials grant or with legacy bearer tokens on select endpoints. A token produced from the Authorization Code grant (which is already scoped to a user) may also use this header to act as a different user in the same company, provided the token carries the `identity.users.impersonate` scope and the token's own user has been granted the API User Impersonation permission. A request that sends this header without both never acts as the named user; depending on the company's configuration it either proceeds as the token's own user or is rejected with a 403. More information about [permissions](https://support.ironcladapp.com/hc/en-us/articles/23063233934999-Ironclad-Permissions-Overview). |
+| `addressAsObject` | `boolean` | No | When true, returns addresses as objects instead of strings. |
+| `id` | `string` | Yes | The ID or Ironclad ID of the Record. |
+| `type` | `string` | No | The type of Record. |
+| `name` | `string` | No | The name of the Record. |
+| `addProperties` | `object` | No | A key:value map of properties to add. The two below are examples. |
+| `removeProperties` | `string[]` | No | List of record property ids to be removed (e.g., ['counterpartyAddress', 'agreementExpirationDate']) |
+| `addLinks` | `object[]` | No | List of objects containing the Record IDs or Ironclad IDs of the records to link. For an explanation of Record IDs or Ironclad IDs and how to find them, see [Getting Started](https://developer.ironcladapp.com/reference/getting-started-api). |
+| `removeLinks` | `object[]` | No | List of objects containing the Record IDs or Ironclad IDs of the record links to remove. For an explanation of Record IDs or Ironclad IDs and how to find them, see [Getting Started](https://developer.ironcladapp.com/reference/getting-started-api). |
+| `setParent` | `object` | No | Object containing Record IDs or Ironclad IDs to be set as the parent of the current record. |
+| `addChildren` | `object[]` | No | List of objects containing the Record IDs or Ironclad IDs of the records to be set as child records of the current record. |
+| `removeParent` | `boolean` | No | Boolean flag to indicate if the parent id should be removed for the current record. |
+| `removeChildren` | `object[]` | No | List of objects containing the Record IDs or Ironclad IDs of the child records to be removed from the current record. |
+| `addPropertiesToAmend` | `object` | No | Configuration specifying which properties should be amended from this amendment record to its parent. Keys are property names, values define the amendment behavior. Only valid when parentLinkType is 'amendment'. |
+| `removePropertiesToAmend` | `string[]` | No | List of property IDs to stop deriving from this amendment record to the parent record. Removes existing derived property relationships, allowing the parent record to revert to its non-amended value for those fields. |
+
+<AccordionGroup>
+<Accordion title="addProperties full type">
+
+```text
+{
+  counterpartyName?: {
+    type: string,
+    value: string
+  },
+  agreementDate?: {
+    type: string,
+    value: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="addLinks full type">
+
+```text
+{
+  recordId: string
+}[]
+```
+</Accordion>
+
+<Accordion title="removeLinks full type">
+
+```text
+{
+  recordId: string
+}[]
+```
+</Accordion>
+
+<Accordion title="setParent full type">
+
+```text
+{
+  recordId: string,
+  parentLinkType?: amendment | obligation
+}
+```
+</Accordion>
+
+<Accordion title="addChildren full type">
+
+```text
+{
+  recordId: string
+}[]
+```
+</Accordion>
+
+<Accordion title="removeChildren full type">
+
+```text
+{
+  recordId: string
+}[]
+```
+</Accordion>
+
+<Accordion title="addPropertiesToAmend full type">
+
+```text
+Record<string, {
+  amendmentType: replace
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  ironcladId?: string | null,
+  type?: string | null,
+  typeDisplayName?: string | null,
+  name?: string | null,
+  lastUpdated?: string | null,
+  properties?: Record<string, any | any | any | any | any | any | any | any | any | any | any | any> | null,
+  attachments?: Record<string, {
+    filename?: string | null,
+    contentType?: string | null,
+    href?: string | null,
+    fileHash?: string | null,
+    hashAlgorithm?: string | null
+  }> | null,
+  links?: {
+    recordId?: string | null
+  }[] | null,
+  parentId?: string | null,
+  parentLinkType?: string | null,
+  childIds?: string[] | null,
+  contractStatus?: {
+    status?: string | null,
+    enhancedStatus?: string | null,
+    remainingDuration?: string | null,
+    eventDate?: string | null,
+    message?: string | null
+  } | null,
+  source?: {
+    type?: string | null,
+    workflowId?: string | null
+  } | {
+    type?: string | null,
+    importId?: string | null
+  } | {
+    type?: string | null
+  } | {
+    type?: string | null,
+    clickwrapId?: string | null
+  } | {
+    type?: string | null,
+    connectorId?: string | null
+  } | {
+    type?: string | null,
+    integrationName?: string | null
+  } | {
+    type?: string | null,
+    contractId?: string | null
+  } | {
+    type?: string | null,
+    metadataImportId?: string | null
+  } | {
+    type?: string | null,
+    chatId?: string | null
+  } | {
+    type?: string | null,
+    bulkRunId?: string | null
+  } | null,
+  amendments?: string[] | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

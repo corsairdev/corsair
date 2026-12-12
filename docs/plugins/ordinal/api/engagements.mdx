@@ -1,0 +1,273 @@
+---
+title: "Ordinal API: Engagements"
+sidebarTitle: "Engagements"
+description: "Ordinal API reference for Engagements: 4 `ordinal.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Ordinal API reference](/plugins/ordinal/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`engagements.create`
+
+Add engagements (likes, comments, reposts) to a post. Engagements will be executed automatically when the post is published.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ordinal.api.engagements.create({
+	postId: '497f6eca-6276-4993-bfeb-53cbbbba6f08',
+	body: {
+		channel: 'LinkedIn',
+		engagements: [{ type: 'Like', profileId: '550e8400-e29b-41d4-a716-446655440001', reactionType: 'Celebrate' }, {
+			type: 'Comment',
+			profileId: '550e8400-e29b-41d4-a716-446655440002',
+			copy: 'Great insights! Check out our guide for more details.',
+			delaySeconds: 300,
+		}, { type: 'Repost', profileId: '550e8400-e29b-41d4-a716-446655440003', delaySeconds: 3600 }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `postId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  channel: LinkedIn | Twitter,
+  engagements: {
+    type: Like | Comment | Repost,
+    profileId: string,
+    copy?: string,
+    delaySeconds?: number,
+    reactionType?: Like | Celebrate | Love | Insightful | Support | Funny
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  engagements?: (
+    {
+      copy?: string | null,
+      delaySeconds?: number | null,
+      id?: string | null,
+      profileId?: string | null,
+      type?: string | null
+    } | {
+      copy?: any | null,
+      delaySeconds?: number | null,
+      id?: string | null,
+      profileId?: string | null,
+      reactionType?: string | null,
+      type?: string | null
+    } | {
+      copy?: any | null,
+      delaySeconds?: number | null,
+      id?: string | null,
+      profileId?: string | null,
+      type?: string | null
+    }
+  )[] | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`engagements.delete`
+
+Remove a team engagement from a post
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ordinal.api.engagements.delete({ id: '497f6eca-6276-4993-bfeb-53cbbbba6f08' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success?: boolean | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`engagements.list`
+
+List all engagements (likes, comments, reposts) configured for a specific post
+
+**Risk:** `read`
+
+```ts
+await corsair.ordinal.api.engagements.list({ postId: '497f6eca-6276-4993-bfeb-53cbbbba6f08' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `postId` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  engagements?: (
+    {
+      channel?: string | null,
+      copy?: string | null,
+      delaySeconds?: number | null,
+      id?: string | null,
+      profileId?: string | null,
+      type?: string | null
+    } | {
+      channel?: string | null,
+      copy?: any | null,
+      delaySeconds?: number | null,
+      id?: string | null,
+      profileId?: string | null,
+      reactionType?: string | null,
+      type?: string | null
+    }
+  )[] | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`engagements.update`
+
+Update an existing engagement's copy, delay, profile, or reaction type.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ordinal.api.engagements.update({
+	id: '497f6eca-6276-4993-bfeb-53cbbbba6f08',
+	body: { copy: 'Updated comment text with great insights!', delaySeconds: 600 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  copy?: string | null,
+  delaySeconds?: number | null,
+  profileId?: string,
+  reactionType?: Like | Celebrate | Love | Insightful | Support | Funny
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  engagement?: {
+    id?: string | null,
+    type?: string | null,
+    profileId?: string | null,
+    copy?: string | null,
+    delaySeconds?: number | null
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

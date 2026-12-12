@@ -1,0 +1,485 @@
+---
+title: "Frame.io API: Groups"
+sidebarTitle: "Groups"
+description: "Frame.io API reference for Groups: 8 `frameio.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Frame.io API reference](/plugins/frameio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addAdobeGroupToAccount
+
+`groups.addAdobeGroupToAccount`
+
+Add an Adobe User Group to the account as an account user group. Rate Limits: 10 calls per 1.00 minute(s) per account_user.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.frameio.api.groups.addAdobeGroupToAccount({
+	data: { adobe_group_id: '699210784' },
+	account_id: '3e5776fb-9405-4ffe-a97c-b1fa2b284dee',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | A Frame.io or Adobe entity identifier. Typically a Frame.io UUID. But for accounts, projects, folders, files, and version stacks that reside in Adobe cloud storage, which is the case for Workfront-connected accounts and projects, an Adobe-assigned id may also be used interchangeably. These ids must be prefixed with `adobe:` (e.g. `adobe:<adobe_org_id>` for an account, `adobe:<adobe_asset_id>` for a project or folder, `adobe:`adobe:&lt;adobe_asset_id&gt;\|&lt;version&gt;` for a file asset). |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  adobe_group_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `message` | `string \| null` | No | Present when the group is already associated with the account instead of newly created. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  created_at?: string | null,
+  creator_id?: string | null | null,
+  emoji?: string | null,
+  id?: string | null,
+  member_count?: number | null,
+  name?: string | null,
+  source?: string | null,
+  updated_at?: string | null,
+  sync_status?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## addUsers
+
+`groups.addUsers`
+
+Add one or more account users to a Frame-managed access group. Adding a user who is already a member is idempotent. If any user is invalid, the request is rejected. Rate Limits: 10 calls per 1.00 minute(s) per account_user.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.frameio.api.groups.addUsers({
+	data: {
+		user_ids: ['94f35f8b-39c5-4994-a018-771e3c3527a6', '5305e3e9-cfa7-427f-af41-5f9f2c32db07'],
+	},
+	account_id: '3c70efc9-2cef-4ef1-b887-896d3df87fd5',
+	group_id: 'e3c16e43-46a0-4d2f-8088-d610a5953418',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | A Frame.io or Adobe entity identifier. Typically a Frame.io UUID. But for accounts, projects, folders, files, and version stacks that reside in Adobe cloud storage, which is the case for Workfront-connected accounts and projects, an Adobe-assigned id may also be used interchangeably. These ids must be prefixed with `adobe:` (e.g. `adobe:<adobe_org_id>` for an account, `adobe:<adobe_asset_id>` for a project or folder, `adobe:`adobe:&lt;adobe_asset_id&gt;\|&lt;version&gt;` for a file asset). |
+| `group_id` | `string` | Yes | A UUID string that uniquely identifies a Frame.io entity. |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  user_ids: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Frameio accepted the call; it answered with no body. |
+
+
+
+---
+
+## create
+
+`groups.create`
+
+Create group for the current account. Rate Limits: 10 calls per 1.00 minute(s) per account_user.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.frameio.api.groups.create({
+	data: { emoji: 'smile', name: 'group-1' },
+	account_id: '73432217-6cd7-43ae-a145-b0cfae79259a',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | A Frame.io or Adobe entity identifier. Typically a Frame.io UUID. But for accounts, projects, folders, files, and version stacks that reside in Adobe cloud storage, which is the case for Workfront-connected accounts and projects, an Adobe-assigned id may also be used interchangeably. These ids must be prefixed with `adobe:` (e.g. `adobe:<adobe_org_id>` for an account, `adobe:<adobe_asset_id>` for a project or folder, `adobe:`adobe:&lt;adobe_asset_id&gt;\|&lt;version&gt;` for a file asset). |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  emoji: string,
+  name: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  created_at?: string | null,
+  creator_id?: string | null | null,
+  emoji?: string | null,
+  id?: string | null,
+  member_count?: number | null,
+  name?: string | null,
+  source?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`groups.delete`
+
+Delete a group. Rate Limits: 60 calls per 1.00 minute(s) per account_user.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.frameio.api.groups.delete({ account_id: '49fca0a6-c7d1-4c65-9c04-4e3f68604ffe', group_id: '3fb5a4fc-df2f-4753-823d-6bde94dfa33a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | A Frame.io or Adobe entity identifier. Typically a Frame.io UUID. But for accounts, projects, folders, files, and version stacks that reside in Adobe cloud storage, which is the case for Workfront-connected accounts and projects, an Adobe-assigned id may also be used interchangeably. These ids must be prefixed with `adobe:` (e.g. `adobe:<adobe_org_id>` for an account, `adobe:<adobe_asset_id>` for a project or folder, `adobe:`adobe:&lt;adobe_asset_id&gt;\|&lt;version&gt;` for a file asset). |
+| `group_id` | `string` | Yes | A UUID string that uniquely identifies a Frame.io entity. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Frameio accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`groups.get`
+
+Show group details. &lt;br&gt;Rate Limits: 100 calls per 1.00 minute(s) per account_user.
+
+**Risk:** `read`
+
+```ts
+await corsair.frameio.api.groups.get({ account_id: '3cbb95e7-dcaf-4613-b6d1-264bac3f3dc7', group_id: 'eccca21e-0c1c-4c4b-98bc-a7a49efa5c8d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | A Frame.io or Adobe entity identifier. Typically a Frame.io UUID. But for accounts, projects, folders, files, and version stacks that reside in Adobe cloud storage, which is the case for Workfront-connected accounts and projects, an Adobe-assigned id may also be used interchangeably. These ids must be prefixed with `adobe:` (e.g. `adobe:<adobe_org_id>` for an account, `adobe:<adobe_asset_id>` for a project or folder, `adobe:`adobe:&lt;adobe_asset_id&gt;\|&lt;version&gt;` for a file asset). |
+| `group_id` | `string` | Yes | A UUID string that uniquely identifies a Frame.io entity. |
+| `include` | `creator` | No | Include query parameter for groups |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  created_at?: string | null,
+  creator_id?: string | null | null,
+  emoji?: string | null,
+  id?: string | null,
+  member_count?: number | null,
+  name?: string | null,
+  source?: string | null,
+  updated_at?: string | null,
+  creator?: {
+    active?: boolean | null | null,
+    adobe_user_id?: string | null | null,
+    avatar_url?: string | null | null,
+    email?: string | null,
+    id?: string | null | null,
+    name?: string | null | null
+  } | null | null
+} | {
+  created_at?: string | null,
+  creator_id?: string | null | null,
+  emoji?: string | null,
+  id?: string | null,
+  member_count?: number | null,
+  name?: string | null,
+  source?: string | null,
+  updated_at?: string | null,
+  creator?: {
+    active?: boolean | null | null,
+    adobe_user_id?: string | null | null,
+    avatar_url?: string | null | null,
+    email?: string | null,
+    id?: string | null | null,
+    name?: string | null | null
+  } | null | null,
+  sync_status?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`groups.list`
+
+List groups in account. Rate Limits: 100 calls per 1.00 minute(s) per account_user.
+
+**Risk:** `read`
+
+```ts
+await corsair.frameio.api.groups.list({ account_id: '949284a9-e3a7-43b7-97e0-cff8d9bec5d1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | A Frame.io or Adobe entity identifier. Typically a Frame.io UUID. But for accounts, projects, folders, files, and version stacks that reside in Adobe cloud storage, which is the case for Workfront-connected accounts and projects, an Adobe-assigned id may also be used interchangeably. These ids must be prefixed with `adobe:` (e.g. `adobe:<adobe_org_id>` for an account, `adobe:<adobe_asset_id>` for a project or folder, `adobe:`adobe:&lt;adobe_asset_id&gt;\|&lt;version&gt;` for a file asset). |
+| `include` | `creator` | No | Include query parameter for groups |
+| `sort` | `creator_asc \| creator_desc \| name_asc \| name_desc \| created_at_asc \| created_at_desc` | No | Sort groups by query params |
+| `after` | `string \| null` | No | Opaque Cursor query param for requests returning paginated results. &lt;br/&gt; NOTE: this value is auto-generated and included as part of links from a previous response. It is not intended to be human readable. |
+| `page_size` | `number` | No | Page size query param for requests |
+| `include_total_count` | `boolean` | No | Page query param to include the count of all entities |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Groups |
+| `links` | `object \| null` | No | Links to paginated data |
+| `total_count` | `number \| null \| null` | No | Total count |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    created_at?: string | null,
+    creator_id?: string | null | null,
+    emoji?: string | null,
+    id?: string | null,
+    member_count?: number | null,
+    name?: string | null,
+    source?: string | null,
+    updated_at?: string | null,
+    creator?: {
+      active?: boolean | null | null,
+      adobe_user_id?: string | null | null,
+      avatar_url?: string | null | null,
+      email?: string | null,
+      id?: string | null | null,
+      name?: string | null | null
+    } | null | null
+  } | {
+    created_at?: string | null,
+    creator_id?: string | null | null,
+    emoji?: string | null,
+    id?: string | null,
+    member_count?: number | null,
+    name?: string | null,
+    source?: string | null,
+    updated_at?: string | null,
+    creator?: {
+      active?: boolean | null | null,
+      adobe_user_id?: string | null | null,
+      avatar_url?: string | null | null,
+      email?: string | null,
+      id?: string | null | null,
+      name?: string | null | null
+    } | null | null,
+    sync_status?: string | null
+  }
+)[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  next?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeMember
+
+`groups.removeMember`
+
+Remove a user from a group. Rate Limits: 200 calls per 1.00 minute(s) per account_user.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.frameio.api.groups.removeMember({ account_id: '74354771-4c57-4f7a-a7d7-5a9ff15e5a07', group_id: '8408df84-2753-4e17-89d9-34d8ea5f981a', user_id: '3feb928f-4fc0-44c0-b12a-74735d8e68eb' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | A Frame.io or Adobe entity identifier. Typically a Frame.io UUID. But for accounts, projects, folders, files, and version stacks that reside in Adobe cloud storage, which is the case for Workfront-connected accounts and projects, an Adobe-assigned id may also be used interchangeably. These ids must be prefixed with `adobe:` (e.g. `adobe:<adobe_org_id>` for an account, `adobe:<adobe_asset_id>` for a project or folder, `adobe:`adobe:&lt;adobe_asset_id&gt;\|&lt;version&gt;` for a file asset). |
+| `group_id` | `string` | Yes | A UUID string that uniquely identifies a Frame.io entity. |
+| `user_id` | `string` | Yes | A UUID string that uniquely identifies a Frame.io entity. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Frameio accepted the call; it answered with no body. |
+
+
+
+---
+
+## update
+
+`groups.update`
+
+Update group details. Rate Limits: 10 calls per 1.00 minute(s) per account_user.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.frameio.api.groups.update({
+	data: { emoji: 'smile', name: 'group-1' },
+	account_id: '0b607835-2d81-46fa-98d3-d348dd4c8040',
+	group_id: 'abc00aae-fdf7-4fd9-a167-a091939130fb',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | A Frame.io or Adobe entity identifier. Typically a Frame.io UUID. But for accounts, projects, folders, files, and version stacks that reside in Adobe cloud storage, which is the case for Workfront-connected accounts and projects, an Adobe-assigned id may also be used interchangeably. These ids must be prefixed with `adobe:` (e.g. `adobe:<adobe_org_id>` for an account, `adobe:<adobe_asset_id>` for a project or folder, `adobe:`adobe:&lt;adobe_asset_id&gt;\|&lt;version&gt;` for a file asset). |
+| `group_id` | `string` | Yes | A UUID string that uniquely identifies a Frame.io entity. |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  emoji?: string,
+  name?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  created_at?: string | null,
+  creator_id?: string | null | null,
+  emoji?: string | null,
+  id?: string | null,
+  member_count?: number | null,
+  name?: string | null,
+  source?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,57 @@
+---
+title: "Vincere API: Visa Settings"
+sidebarTitle: "Visa Settings"
+description: "Vincere API reference for Visa Settings: 1 `vincere.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Vincere API reference](/plugins/vincere/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## filter.list
+
+`visaSettings.filter.list`
+
+Returns the visa restriction templates configured for the environment, filtered by name and ordered by name (A-Z) then code. Requires the `CANDIDATE_VISA_RESTRICTION` feature to be enabled for the environment; when it is disabled the endpoint responds with `400` and error code `FEATURE_NOT_ENABLED`.
+
+**Risk:** `read`
+
+```ts
+await corsair.vincere.api.visaSettings.filter.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `string` | No | Search text matched against the visa restriction template name. Omit or leave blank to return all templates. |
+| `page` | `number` | No | The page number, starts at 1 |
+| `page_size` | `number` | No | The number of templates per page |
+| `sort` | `string` | No | Comma separated ordered list of `field:direction` pairs applied server side. Supported fields are `name` and `code`; supported directions are `asc` and `desc`. |
+| `total` | `boolean` | No | When true the response includes the `total` count of matching templates. Omitted by default to avoid the extra count query. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `templates` | `object[] \| null` | No | Visa restriction templates matching the search, ordered by name then code |
+| `next_page` | `boolean \| null` | No | Indicates whether more pages are available |
+| `total` | `number \| null` | No | Total number of matching templates. Only returned when the request sets `total=true`. |
+
+<AccordionGroup>
+<Accordion title="templates full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

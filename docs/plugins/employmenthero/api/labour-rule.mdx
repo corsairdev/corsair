@@ -1,0 +1,337 @@
+---
+title: "Employment Hero API: Labour Rule"
+sidebarTitle: "Labour Rule"
+description: "Employment Hero API reference for Labour Rule: 6 `employmenthero.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Employment Hero API reference](/plugins/employmenthero/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`labourRule.create`
+
+Labour Rules.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.employmenthero.api.labourRule.create({
+	organisation_id: 'ba967883-a3db-44a0-b807-bfac746599f7',
+	work_site_id: 'b2c3d4e5-f6a7-8901-bcde-f12345678901',
+	name: 'Weekend Lunch Rush',
+	coverage_type: 'linear',
+	metric_type: 'gross_sales',
+	metric_forecasted: false,
+	coverage_definition: { minimum_headcount: 2, step_headcount: 1, per_dollar_step_size: 500 },
+	hr_position_ids: ['ba967883-a3db-44a0-b807-bfac746599f7'],
+	run_time_type: 'within_operating_hours',
+	start_buffer_amount: 0.5,
+	start_buffer_direction: 'before',
+	end_buffer_amount: 0.5,
+	end_buffer_direction: 'after',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organisation_id` | `string` | Yes | The ID of the organisation. |
+| `work_site_id` | `string` | Yes | ID of the work site this labour rule belongs to. |
+| `name` | `string` | Yes | Name of the labour rule. Must be unique within the organisation. |
+| `coverage_type` | `linear \| range` | Yes | How headcount coverage is determined. "linear" adds headcount in steps as the metric value grows; "range" picks headcount from a step table. |
+| `metric_type` | `gross_sales \| net_sales \| category \| order_type \| transaction_count` | Yes | The sales metric used to calculate required headcount. |
+| `metric_reporting_type_id` | `string` | No | ID of the reporting type. Required when metric_type is "category" or "order_type". |
+| `metric_forecasted` | `boolean` | Yes | Whether to use forecasted metric data rather than actual data. |
+| `coverage_definition` | `any` | Yes | Coverage requirements definition. Shape depends on coverage_type: **linear** — requires: `minimum_headcount` (positive number), `step_headcount` (positive number), `per_dollar_step_size` (positive number). Optional: `maximum_headcount` (positive number ≥ minimum_headcount). Headcount = `minimum_headcount` + `step_headcount` × floor(metric value ÷ `per_dollar_step_size`), capped at `maximum_headcount` when set. **range** — requires: `steps` array with at least 2 objects, each with `headcount` (&gt; 0), `from` (≥ 0), and `to` (&gt; from, or null on the last step). |
+| `hr_position_ids` | `string[]` | No | IDs of positions to assign to the new rule. Defaults to none when omitted. |
+| `run_time_type` | `any_time \| within_operating_hours` | No | When the labour rule is active. "any_time" applies at any time; "within_operating_hours" applies only within the work site's configured operating hours. |
+| `start_buffer_amount` | `number` | No | Buffer duration in hours (0.5-hour increments) before or after operating hours start. Only valid when run_time_type is "within_operating_hours". |
+| `start_buffer_direction` | `before \| after` | No | Direction of the start buffer relative to operating hours start. Only valid when run_time_type is "within_operating_hours". |
+| `end_buffer_amount` | `number` | No | Buffer duration in hours (0.5-hour increments) before or after operating hours end. Only valid when run_time_type is "within_operating_hours". |
+| `end_buffer_direction` | `before \| after` | No | Direction of the end buffer relative to operating hours end. Only valid when run_time_type is "within_operating_hours". |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`labourRule.delete`
+
+Delete labour rule.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.employmenthero.api.labourRule.delete({ organisation_id: 'ba967883-a3db-44a0-b807-bfac746599f7', id: 'ba967883-a3db-44a0-b807-bfac746599f7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organisation_id` | `string` | Yes | The ID of the organisation. |
+| `id` | `string` | Yes | The ID of the labour rule to delete. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`labourRule.get`
+
+Get labour rule.
+
+**Risk:** `read`
+
+```ts
+await corsair.employmenthero.api.labourRule.get({ organisation_id: 'ba967883-a3db-44a0-b807-bfac746599f7', id: 'ba967883-a3db-44a0-b807-bfac746599f7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organisation_id` | `string` | Yes | The ID of the organisation. |
+| `id` | `string` | Yes | The ID of the labour rule. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`labourRule.list`
+
+Labour Rules. Use page_index and item_per_page to page through the results.
+
+**Risk:** `read`
+
+```ts
+await corsair.employmenthero.api.labourRule.list({ organisation_id: 'ba967883-a3db-44a0-b807-bfac746599f7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organisation_id` | `string` | Yes | The ID of the organisation. |
+| `work_site_id` | `string` | No | Filter labour rules to a specific work site. When omitted, returns rules for all work sites the caller can see. |
+| `page_index` | `number` | No | Page number (1-based). Defaults to 1. |
+| `item_per_page` | `number` | No | Number of results per page. Defaults to 20. Maximum 100. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+    items?: {
+      id?: string | null,
+      name?: string | null,
+      coverage_type?: string | null,
+      metric_type?: string | null,
+      metric_reporting_type_id?: string | null | null,
+      metric_forecasted?: boolean | null,
+      coverage_definition?: any | null,
+      run_time_type?: string | null,
+      start_buffer_amount?: number | null | null,
+      start_buffer_direction?: string | null | null,
+      end_buffer_amount?: number | null | null,
+      end_buffer_direction?: string | null | null,
+      work_site?: {
+        id?: string | null,
+        name?: string | null
+      } | null,
+      hr_positions?: {
+        id?: string | null,
+        name?: string | null
+      }[] | null,
+      disabled?: boolean | null,
+      disabled_reason?: string | null | null
+    }[] | null,
+    item_per_page?: number | null,
+    page_index?: number | null,
+    total_items?: number | null,
+    total_pages?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listByMetrics
+
+`labourRule.listByMetrics`
+
+Metrics.
+
+**Risk:** `read`
+
+```ts
+await corsair.employmenthero.api.labourRule.listByMetrics({ organisation_id: 'ba967883-a3db-44a0-b807-bfac746599f7', work_site_id: 'ba967883-a3db-44a0-b807-bfac746599f7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organisation_id` | `string` | Yes | The ID of the organisation. |
+| `work_site_id` | `string` | Yes | The ID of the work site to retrieve available metrics for. Required. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+    type?: string | null,
+    reporting_type_id?: string | null | null,
+    forecasted?: boolean | null,
+    label?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`labourRule.update`
+
+Update labour rule.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.employmenthero.api.labourRule.update({
+	organisation_id: 'ba967883-a3db-44a0-b807-bfac746599f7',
+	id: 'ba967883-a3db-44a0-b807-bfac746599f7',
+	name: 'Weekend Lunch Rush — Updated',
+	coverage_definition: { minimum_headcount: 3, step_headcount: 1, per_dollar_step_size: 400 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organisation_id` | `string` | Yes | The ID of the organisation. |
+| `id` | `string` | Yes | The ID of the labour rule to update. |
+| `work_site_id` | `string` | No | ID of the work site to move the rule to. Omit to keep the current work site. |
+| `name` | `string` | No | Updated name. Must be unique within the organisation. |
+| `coverage_type` | `linear \| range` | No | How headcount coverage is determined. |
+| `metric_type` | `gross_sales \| net_sales \| category \| order_type \| transaction_count` | No | The sales metric used to calculate required headcount. |
+| `metric_reporting_type_id` | `string` | No | ID of the reporting type. Required when metric_type is "category" or "order_type". |
+| `metric_forecasted` | `boolean` | No | Whether to use forecasted metric data. |
+| `coverage_definition` | `any` | No | Full replacement of the coverage definition. Shape depends on coverage_type — see create docs for details. |
+| `hr_position_ids` | `string[]` | No | Omit to leave current assignments untouched; pass `[]` to clear them; pass a list of IDs to replace the assignments with exactly that list. |
+| `run_time_type` | `any_time \| within_operating_hours` | No | When the labour rule is active. |
+| `start_buffer_amount` | `number` | No | Buffer duration in hours (0.5-hour increments) at the start of operating hours. Only valid when run_time_type is "within_operating_hours". |
+| `start_buffer_direction` | `before \| after` | No | Direction of the start buffer. |
+| `end_buffer_amount` | `number` | No | Buffer duration in hours (0.5-hour increments) at the end of operating hours. |
+| `end_buffer_direction` | `before \| after` | No | Direction of the end buffer. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

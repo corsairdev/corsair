@@ -1,0 +1,380 @@
+---
+title: "MeisterTask API: Tasks"
+sidebarTitle: "Tasks"
+description: "MeisterTask API reference for Tasks: 6 `meistertask.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [MeisterTask API reference](/plugins/meistertask/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`tasks.create`
+
+Create a task. The status can trash a task, and assigning a person can notify them.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.meistertask.api.tasks.create({
+	section_id: 1,
+	name: 'Task Name',
+	notes: 'Here are some task notes',
+	checklists: [{
+		name: 'The Checklist',
+		items: ['New Checklist Item'],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `section_id` | `number` | Yes | The ID of the parent section. |
+| `name` | `string` | Yes | The name of the task. |
+| `assigned_to_id` | `string` | No | The ID of the person to whom the task is assigned. |
+| `due` | `string` | No | The due date and time of the task. |
+| `notes` | `string` | No | The description of the task. |
+| `status` | `1 \| 2 \| 8 \| 18` | No | The status of the task. Any of: `1` (open), `2` (completed), `8` (trashed), `18` (completed_archived) |
+| `label_ids` | `number[]` | No | The labels to assign to this task. These must exist in the project. |
+| `custom_fields` | `object[]` | No | The custom fields to assign to this task. Child objects require a `custom_field_id`, which references a custom field type in the project and a `custom_field_value`. |
+| `checklists` | `object[]` | No | The checklists to create on the task. Objects require a `name`, and an array of strings with checklist items `items`. |
+
+<AccordionGroup>
+<Accordion title="custom_fields full type">
+
+```text
+{
+  custom_field_id: number,
+  custom_field_value: string | number | null
+}[]
+```
+</Accordion>
+
+<Accordion title="checklists full type">
+
+```text
+{
+  name: string,
+  items: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `notes` | `string \| null` | No | — |
+| `status` | `number \| null` | No | — |
+| `status_updated_at` | `string \| null` | No | — |
+| `section_id` | `number \| null` | No | — |
+| `section_name` | `string \| null` | No | — |
+| `project_id` | `number \| null` | No | — |
+| `sequence` | `number \| null` | No | — |
+| `assigned_to_id` | `number \| null` | No | — |
+| `tracked_time` | `number \| null` | No | — |
+| `due` | `any \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`tasks.get`
+
+Get a task. Supply the record identifier to retrieve its current details.
+
+**Risk:** `read`
+
+```ts
+await corsair.meistertask.api.tasks.get({ id: 15 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The id of the task. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `notes` | `string \| null` | No | — |
+| `status` | `number \| null` | No | — |
+| `status_updated_at` | `string \| null` | No | — |
+| `section_id` | `number \| null` | No | — |
+| `section_name` | `string \| null` | No | — |
+| `project_id` | `number \| null` | No | — |
+| `sequence` | `number \| null` | No | — |
+| `assigned_to_id` | `number \| null` | No | — |
+| `tracked_time` | `number \| null` | No | — |
+| `due` | `any \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`tasks.list`
+
+Get all available tasks. The response includes page metadata and the next page number when present.
+
+**Risk:** `read`
+
+```ts
+await corsair.meistertask.api.tasks.list({
+	page: 1,
+	items: 2,
+	status: 'open',
+	labels: '1,2,3',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assigned_to_me` | `0 \| 1 \| true \| yes \| false \| no` | No | If set to `true`, `1` or `yes`, returns only tasks that are assigned to the current person. Setting `false`, `0` or `no` does not exclude tasks assigned to the current person. |
+| `focused_by_me` | `0 \| 1 \| true \| yes \| false \| no` | No | If set to `true`, `1` or `yes`, returns only tasks that are focused by the current person. Setting `false`, `0` or `no` does not exclude tasks focused by the current person. |
+| `status` | `open \| completed \| completed_archived \| trashed` | No | Filters the tasks based on their status. Any of: `open`, `completed`, `completed_archived`, `trashed`. |
+| `labels` | `string` | No | Filters the tasks based on their labels. Specify the label IDs seperated by commas, e.g. 1,2,3 |
+| `items` | `number` | No | Controls how many items should be shown on each page. See [Pagination](ref:pagination) for more information. |
+| `page` | `number` | No | Controls which page to view. See [Pagination](ref:pagination) for more information. |
+| `sort` | `string` | No | Controls how to sort results. See [Sorting](ref:sorting) for more information. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `currentPage` | `number \| null` | No | — |
+| `pageItems` | `number \| null` | No | — |
+| `nextPage` | `number \| null` | No | — |
+| `link` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  notes?: string | null,
+  status?: number | null,
+  status_updated_at?: string | null,
+  section_id?: number | null,
+  section_name?: string | null,
+  project_id?: number | null,
+  sequence?: number | null,
+  assigned_to_id?: number | null,
+  tracked_time?: number | null,
+  due?: any | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listByProject
+
+`tasks.listByProject`
+
+Get all tasks of a project. The response includes page metadata and the next page number when present.
+
+**Risk:** `read`
+
+```ts
+await corsair.meistertask.api.tasks.listByProject({ project_id: '15', page: 1, items: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The ID of the parent project. |
+| `assigned_to_me` | `0 \| 1 \| true \| yes \| false \| no` | No | If set to `true`, `1` or `yes`, returns only tasks that are assigned to the current person. |
+| `focused_by_me` | `0 \| 1 \| true \| yes \| false \| no` | No | If set to `true`, `1` or `yes`, returns only tasks that are focused by the current person. |
+| `status` | `open \| completed \| completed_archived \| trashed` | No | Filters the tasks based on their status. Any of: `open`, `completed`, `completed_archived`, `trashed`. |
+| `items` | `number` | No | Controls how many items should be shown on each page. See [Pagination](doc:pagination) for more information. |
+| `page` | `number` | No | Controls which page to view. See [Pagination](doc:pagination) for more information. |
+| `sort` | `string` | No | Controls how to sort results. See [Sorting](doc:sorting) for more information. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `currentPage` | `number \| null` | No | — |
+| `pageItems` | `number \| null` | No | — |
+| `nextPage` | `number \| null` | No | — |
+| `link` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  notes?: string | null,
+  status?: number | null,
+  status_updated_at?: string | null,
+  section_id?: number | null,
+  section_name?: string | null,
+  project_id?: number | null,
+  sequence?: number | null,
+  assigned_to_id?: number | null,
+  tracked_time?: number | null,
+  due?: any | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listBySection
+
+`tasks.listBySection`
+
+Get all tasks of a section. The response includes page metadata and the next page number when present.
+
+**Risk:** `read`
+
+```ts
+await corsair.meistertask.api.tasks.listBySection({ section_id: 1, page: 1, items: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `section_id` | `number` | Yes | The ID of the parent section. |
+| `assigned_to_me` | `0 \| 1 \| true \| yes \| false \| no` | No | If set to `true`, `1` or `yes`, returns only tasks that are assigned to the current person. |
+| `focused_by_me` | `0 \| 1 \| true \| yes \| false \| no` | No | If set to `true`, `1` or `yes`, returns only tasks that are focused by the current person. |
+| `status` | `open \| completed \| completed_archived \| trashed` | No | Filters the tasks based on their status. Any of: `open`, `completed`, `completed_archived`, `trashed`. |
+| `items` | `number` | No | Controls how many items should be shown on each page. See [Pagination](doc:pagination) for more information. |
+| `page` | `number` | No | Controls which page to view. See [Pagination](doc:pagination) for more information. |
+| `sort` | `string` | No | Controls how to sort results. See [Sorting](doc:sorting) for more information. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `currentPage` | `number \| null` | No | — |
+| `pageItems` | `number \| null` | No | — |
+| `nextPage` | `number \| null` | No | — |
+| `link` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  notes?: string | null,
+  status?: number | null,
+  status_updated_at?: string | null,
+  section_id?: number | null,
+  section_name?: string | null,
+  project_id?: number | null,
+  sequence?: number | null,
+  assigned_to_id?: number | null,
+  tracked_time?: number | null,
+  due?: any | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`tasks.update`
+
+Update a task. The status can trash a task, and assigning a person can notify them.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.meistertask.api.tasks.update({ id: 15, name: 'Task Name', status: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The ID of the task. |
+| `assigned_to_id` | `number` | No | The ID of the person to whom the task is assigned. |
+| `due` | `string` | No | The due date and time of the task. |
+| `name` | `string` | No | The name of the task. |
+| `notes` | `string` | No | The description of the task. |
+| `section_id` | `number` | No | The ID of the parent section. |
+| `status` | `1 \| 2 \| 8 \| 18` | No | The status of the task. Any of: `1` (open), `2` (completed), `8` (trashed), `18` (completed_archived) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `notes` | `string \| null` | No | — |
+| `status` | `number \| null` | No | — |
+| `status_updated_at` | `string \| null` | No | — |
+| `section_id` | `number \| null` | No | — |
+| `section_name` | `string \| null` | No | — |
+| `project_id` | `number \| null` | No | — |
+| `sequence` | `number \| null` | No | — |
+| `assigned_to_id` | `number \| null` | No | — |
+| `tracked_time` | `number \| null` | No | — |
+| `due` | `any \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+
+
+---
+

@@ -1,0 +1,666 @@
+---
+title: "Revolut Business API: Card Invitations"
+sidebarTitle: "Card Invitations"
+description: "Revolut Business API reference for Card Invitations: 5 `revolutbusiness.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Revolut Business API reference](/plugins/revolutbusiness/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`cardInvitations.cancel`
+
+Cancel a specific card invitation, based on its ID. To increase your account's card limits, please contact [Revolut API Support](mailto:api-requests@revolut.com). You can cancel successfully created invitations that have not been claimed yet (`state=created`). Once the card invitation is cancelled, it cannot be claimed or reactivated. A successful response does not get any content in return. For more information, see the guides: Manage card invitations (https://developer.revolut.com/docs/guides/manage-accounts/cards/manage-card-invitations).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.revolutbusiness.api.cardInvitations.cancel({ card_invitation_id: '4016b891-bb50-4bd2-8a1b-adb74f4aacdd' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `card_invitation_id` | `string` | Yes | The ID of the card invitation to cancel. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | RevolutBusiness accepted the call; it answered with no body. |
+
+
+
+---
+
+## create
+
+`cardInvitations.create`
+
+Create an invitation for a virtual team member card (https://developer.revolut.com/docs/guides/manage-accounts/cards/manage-cards#different-types-of-cards) for a new, not-yet-onboarded team member. When the team member completes onboarding before the invitation's expiry date, the invitation will automatically be claimed, and the card will then be issued for the team member immediately. To increase your account's card limits, please contact [Revolut API Support](mailto:api-requests@revolut.com). For more information, see the guides: Manage card invitations (https://developer.revolut.com/docs/guides/manage-accounts/cards/manage-card-invitations).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.revolutbusiness.api.cardInvitations.create({ request_id: '4016b891-bb50-4bd2-8a1b-adb74f4aacdd', holder_id: '3791712d-e5b5-4d5f-b1f1-79a93d57e08b', virtual: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string` | Yes | A unique ID of the request that you provide. There is no strict requirement on the format of this ID, but we suggest using v4 UUIDs. :::warning This ID is used to prevent duplicate card creation requests in case of a lost connection or client error, so make sure you use the same `request_id` for requests related to the same card invitation. The deduplication is limited to 24 hours counting from the first request using a given ID. ::: For more information, see the guides: [Manage card invitations - Idempotency](https://developer.revolut.com/docs/guides/manage-accounts/cards/manage-card-invitations#idempotency). |
+| `expiry_period` | `string` | No | The period after which the card invitation expires if it hasn't been claimed or cancelled. Must be specified in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) duration format. The duration is counted from the card invitation creation. - **Minimum duration:** 1 day (`P1D`) - **Maximum duration:** 90 days (`P90D`) - **Default duration:** 90 days (`P90D`) |
+| `holder_id` | `string` | Yes | The ID of the team member who will be assigned as the holder of the card after the invitation is claimed. :::tip To retrieve a team member's ID, use the [`GET /team-members` operation](https://developer.revolut.com/docs/api/business#get-team-members). ::: |
+| `virtual` | `true` | Yes | Specifies the type of the card. Must be set to `true`, as with the API, you can create only virtual cards. :::tip To create physical cards, use the [Revolut Business app](https://business.revolut.com). ::: |
+| `label` | `string` | No | The label for the card to be issued, displayed in the UI to help distinguish between cards. If not specified, the default label will be set according to the card's type. For card invitations created via API, it's always `Virtual`. |
+| `spending_limits` | `object` | No | — |
+| `spending_period` | `object` | No | — |
+| `categories` | `(health \| general \| services \| airlines \| transport \| accommodation \| utilities \| shopping \| financial \| furniture \| hardware \| groceries \| fuel \| entertainment \| software \| restaurants \| advertising \| cash \| education \| government)[]` | No | The list of merchant categories to be available for card spending. If not specified, all categories will be allowed. |
+| `merchant_controls` | `object` | No | The merchant-level controls for card spending. |
+| `mcc_controls` | `object` | No | The MCC controls for card spending. They restrict card spending to merchants with the specified [ISO 18245](https://en.wikipedia.org/wiki/ISO_18245) merchant category codes (MCCs). :::tip MCCs are 4-digit codes used by payment card networks to classify businesses by the type of goods or services they provide — for example, `5411` for grocery stores or `7011` for hotels. ::: |
+| `countries` | `string[]` | No | Restricts card use to specified countries, provided as 2-letter [ISO 3166](https://en.wikipedia.org/wiki/List_of_ISO_3166_country_codes) codes. |
+| `accounts` | `string[]` | No | The list of accounts to link to the card. If not specified, all accounts will be linked. To retrieve account IDs, use the [`GET /accounts` operation](https://developer.revolut.com/docs/api/business#get-accounts). |
+
+<AccordionGroup>
+<Accordion title="spending_limits full type">
+
+```text
+{
+  single?: {
+    amount: number,
+    currency: string
+  },
+  day?: {
+    amount: number,
+    currency: string
+  },
+  week?: {
+    amount: number,
+    currency: string
+  },
+  month?: {
+    amount: number,
+    currency: string
+  },
+  quarter?: {
+    amount: number,
+    currency: string
+  },
+  year?: {
+    amount: number,
+    currency: string
+  },
+  all_time?: {
+    amount: number,
+    currency: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="spending_period full type">
+
+```text
+{
+  start_date?: string,
+  end_date?: string,
+  end_date_action?: lock | terminate
+}
+```
+</Accordion>
+
+<Accordion title="merchant_controls full type">
+
+```text
+{
+  control_type: block | allow,
+  merchant_ids: string[]
+}
+```
+</Accordion>
+
+<Accordion title="mcc_controls full type">
+
+```text
+{
+  control_type: allow,
+  mccs: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The ID of the card invitation. |
+| `state` | `string \| null` | No | The current state of the card invitation: \| Value \| Description \| \| --- \| --- \| \| **`created`** \| Invitation has been created but not yet claimed. \| \| **`expired`** \| Invitation has expired due to expiry date being reached or manual cancellation. \| \| **`failed`** \| Invitation claim attempt failed. \| \| **`redeemed`** \| Invitation has been successfully claimed. \| To learn more about card invitation lifecycle, see the guide: [Manage card invitations → Card invitation state](https://developer.revolut.com/docs/guides/manage-accounts/cards/manage-card-invitations#card-invitation-state). |
+| `created_at` | `string \| null` | No | The date and time the card invitation was created in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. |
+| `updated_at` | `string \| null` | No | The date and time the card invitation was last updated in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. |
+| `expiry_date` | `string \| null` | No | The date and time after which this card invitation expires if not claimed or cancelled before then. Specified in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. :::note Only returned for invitations in state `created`. :::tip For other states, to find out when a card invitation transitioned to its [final state](https://developer.revolut.com/docs/guides/manage-accounts/cards/manage-card-invitations#card-invitation-state), check the `updated_at` value. ::: |
+| `holder_id` | `string \| null` | No | The ID of the team member to be assigned as the holder of the card after the invitation is claimed. |
+| `virtual` | `boolean \| null` | No | Specifies whether the issued card will be a virtual (`true`) or physical (`false`) one. |
+| `label` | `string \| null` | No | The label of the card. |
+| `spending_limits` | `object \| null` | No | — |
+| `spending_period` | `object \| null` | No | — |
+| `categories` | `string[] \| null` | No | The list of merchant categories that will be available for card spending. If this parameter is not specified, categories are not restricted. |
+| `merchant_controls` | `object \| null` | No | The merchant-level controls for card spending. |
+| `mcc_controls` | `object \| null` | No | The MCC controls for card spending. They restrict card spending to merchants with the specified [ISO 18245](https://en.wikipedia.org/wiki/ISO_18245) merchant category codes (MCCs). :::tip MCCs are 4-digit codes used by payment card networks to classify businesses by the type of goods or services they provide — for example, `5411` for grocery stores or `7011` for hotels. ::: |
+| `countries` | `string[] \| null` | No | The list of countries where the team member will be able to use the card. Specified as 2-letter [ISO 3166](https://en.wikipedia.org/wiki/List_of_ISO_3166_country_codes) codes. |
+| `accounts` | `string[] \| null` | No | The list of accounts that will be linked to the card. |
+
+<AccordionGroup>
+<Accordion title="spending_limits full type">
+
+```text
+{
+  single?: {
+    amount?: number | null,
+    currency?: string | null
+  } | null,
+  day?: {
+    amount?: number | null,
+    currency?: string | null
+  } | null,
+  week?: {
+    amount?: number | null,
+    currency?: string | null
+  } | null,
+  month?: {
+    amount?: number | null,
+    currency?: string | null
+  } | null,
+  quarter?: {
+    amount?: number | null,
+    currency?: string | null
+  } | null,
+  year?: {
+    amount?: number | null,
+    currency?: string | null
+  } | null,
+  all_time?: {
+    amount?: number | null,
+    currency?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="spending_period full type">
+
+```text
+{
+  start_date?: string | null,
+  end_date?: string | null,
+  end_date_action?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="merchant_controls full type">
+
+```text
+{
+  control_type?: string | null,
+  merchant_ids?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="mcc_controls full type">
+
+```text
+{
+  control_type?: string | null,
+  mccs?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`cardInvitations.get`
+
+Get the details of a specific card invitation, based on its ID. To increase your account's card limits, please contact [Revolut API Support](mailto:api-requests@revolut.com). For more information, see the guides: Manage card invitations (https://developer.revolut.com/docs/guides/manage-accounts/cards/manage-card-invitations).
+
+**Risk:** `read`
+
+```ts
+await corsair.revolutbusiness.api.cardInvitations.get({ card_invitation_id: '4016b891-bb50-4bd2-8a1b-adb74f4aacdd' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `card_invitation_id` | `string` | Yes | The ID of the card invitation. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The ID of the card invitation. |
+| `state` | `string \| null` | No | The current state of the card invitation: \| Value \| Description \| \| --- \| --- \| \| **`created`** \| Invitation has been created but not yet claimed. \| \| **`expired`** \| Invitation has expired due to expiry date being reached or manual cancellation. \| \| **`failed`** \| Invitation claim attempt failed. \| \| **`redeemed`** \| Invitation has been successfully claimed. \| To learn more about card invitation lifecycle, see the guide: [Manage card invitations → Card invitation state](https://developer.revolut.com/docs/guides/manage-accounts/cards/manage-card-invitations#card-invitation-state). |
+| `created_at` | `string \| null` | No | The date and time the card invitation was created in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. |
+| `updated_at` | `string \| null` | No | The date and time the card invitation was last updated in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. |
+| `expiry_date` | `string \| null` | No | The date and time after which this card invitation expires if not claimed or cancelled before then. Specified in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. :::note Only returned for invitations in state `created`. :::tip For other states, to find out when a card invitation transitioned to its [final state](https://developer.revolut.com/docs/guides/manage-accounts/cards/manage-card-invitations#card-invitation-state), check the `updated_at` value. ::: |
+| `card_id` | `string \| null` | No | The ID of the card issued after this invitation was claimed. :::note Only returned for invitations in state `redeemed`. ::: |
+| `holder_id` | `string \| null` | No | The ID of the team member to be assigned as the holder of the card after the invitation is claimed. :::note If the team member has been deleted since the invitation was created, the `holder_id` is not returned. ::: |
+| `virtual` | `boolean \| null` | No | Specifies whether the issued card will be a virtual (`true`) or physical (`false`) one. |
+| `label` | `string \| null` | No | The label of the card. |
+| `spend_program` | `object \| null` | No | The [spend program](https://help.revolut.com/business/help/making-paymentsbusiness/spend-controls/setting-card-presets-for-my-team-members/) assigned to the card. :::note To use this property, please contact [Revolut API Support](mailto:api-requests@revolut.com). ::: |
+| `spending_limits` | `object \| null` | No | — |
+| `spending_period` | `object \| null` | No | — |
+| `categories` | `string[] \| null` | No | The list of merchant categories that will be available for card spending. If this parameter is not specified, categories are not restricted. |
+| `merchant_controls` | `object \| null` | No | The merchant-level controls for card spending. |
+| `mcc_controls` | `object \| null` | No | The MCC controls for card spending. They restrict card spending to merchants with the specified [ISO 18245](https://en.wikipedia.org/wiki/ISO_18245) merchant category codes (MCCs). :::tip MCCs are 4-digit codes used by payment card networks to classify businesses by the type of goods or services they provide — for example, `5411` for grocery stores or `7011` for hotels. ::: |
+| `countries` | `string[] \| null` | No | The list of countries where the team member will be able to use the card. Specified as 2-letter [ISO 3166](https://en.wikipedia.org/wiki/List_of_ISO_3166_country_codes) codes. |
+| `accounts` | `string[] \| null` | No | The list of accounts that will be linked to the card. |
+
+<AccordionGroup>
+<Accordion title="spend_program full type">
+
+```text
+{
+  label?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="spending_limits full type">
+
+```text
+{
+  single?: {
+    amount?: number | null,
+    currency?: string | null
+  } | null,
+  day?: {
+    amount?: number | null,
+    currency?: string | null
+  } | null,
+  week?: {
+    amount?: number | null,
+    currency?: string | null
+  } | null,
+  month?: {
+    amount?: number | null,
+    currency?: string | null
+  } | null,
+  quarter?: {
+    amount?: number | null,
+    currency?: string | null
+  } | null,
+  year?: {
+    amount?: number | null,
+    currency?: string | null
+  } | null,
+  all_time?: {
+    amount?: number | null,
+    currency?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="spending_period full type">
+
+```text
+{
+  start_date?: string | null,
+  end_date?: string | null,
+  end_date_action?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="merchant_controls full type">
+
+```text
+{
+  control_type?: string | null,
+  merchant_ids?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="mcc_controls full type">
+
+```text
+{
+  control_type?: string | null,
+  mccs?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`cardInvitations.list`
+
+Get the list of all card invitations in your organisation. The results are paginated and sorted by the `created_at` date in reverse chronological order. To increase your account's card limits, please contact [Revolut API Support](mailto:api-requests@revolut.com). For more information, see the guides: Manage card invitations (https://developer.revolut.com/docs/guides/manage-accounts/cards/manage-card-invitations).
+
+**Risk:** `read`
+
+```ts
+await corsair.revolutbusiness.api.cardInvitations.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_before` | `string` | No | Retrieves only card invitations created before this timestamp (`created_at` &lt; `created_before`). Used for pagination. The default value is the current date and time at which you are calling the endpoint. Provided in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. |
+| `limit` | `number` | No | The maximum number of card invitations to return per page. To get to the next page, make a new request and use the `created_at` date of the last card invitation returned in the previous response as the value for `created_before`. |
+| `state` | `(created \| expired \| failed \| redeemed)[]` | No | Retrieves card invitations filtered by the specified state(s). To specify multiple values, follow this pattern: `state={VALUE1}&state={VALUE2}`. If not provided, all states are returned. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  state?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  expiry_date?: string | null,
+  card_id?: string | null,
+  holder_id?: string | null,
+  virtual?: boolean | null,
+  label?: string | null,
+  spend_program?: {
+    label?: string | null
+  } | null,
+  spending_limits?: {
+    single?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null,
+    day?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null,
+    week?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null,
+    month?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null,
+    quarter?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null,
+    year?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null,
+    all_time?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null
+  } | null,
+  spending_period?: {
+    start_date?: string | null,
+    end_date?: string | null,
+    end_date_action?: string | null
+  } | null,
+  categories?: string[] | null,
+  merchant_controls?: {
+    control_type?: string | null,
+    merchant_ids?: string[] | null
+  } | null,
+  mcc_controls?: {
+    control_type?: string | null,
+    mccs?: string[] | null
+  } | null,
+  countries?: string[] | null,
+  accounts?: string[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`cardInvitations.update`
+
+Update settings for a specific card invitation, based on its ID. You can update successfully created invitations that have not been claimed yet (`state=created`). To increase your account's card limits, please contact [Revolut API Support](mailto:api-requests@revolut.com). For more information, see the guides: Manage card invitations (https://developer.revolut.com/docs/guides/manage-accounts/cards/manage-card-invitations).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.revolutbusiness.api.cardInvitations.update({
+	card_invitation_id: '4016b891-bb50-4bd2-8a1b-adb74f4aacdd',
+	label: 'New card label',
+	spending_limits: {
+		single: { amount: 100, currency: 'GBP' },
+		month: { amount: 300, currency: 'GBP' },
+	},
+	spending_period: { start_date: '2025-12-20', end_date: '2027-12-20', end_date_action: 'lock' },
+	categories: ['services', 'shopping', 'furniture'],
+	merchant_controls: {
+		control_type: 'block',
+		merchant_ids: ['46df0a1b-3678-4ded-9cf5-9f4da1b5019d', 'e8a87432-f71e-4deb-be84-969a02792929', '3f09819f-63d1-473a-966c-54d8b9f43a93'],
+	},
+	countries: ['GB', 'SG', 'ES'],
+	accounts: ['f52c6c84-26b9-4e95-bbcf-99ed6523fb51', '9ae4345a-5ee5-496b-b776-241fcc5a5ba4'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `card_invitation_id` | `string` | Yes | The ID of the card invitation. |
+| `label` | `string \| null` | No | The label of the card. Cards without labels are not allowed. If set to `null`, the default label will be set according to the card's type. :::tip[Default labels] For virtual cards, the default label is `Virtual`. For physical cards, depending on the type, it can be, for example, `Standard` or `Metal`. As these values depend on available card types, they are subject to change over time. ::: |
+| `spending_limits` | `object \| null` | No | — |
+| `spending_period` | `object \| null` | No | — |
+| `categories` | `(health \| general \| services \| airlines \| transport \| accommodation \| utilities \| shopping \| financial \| furniture \| hardware \| groceries \| fuel \| entertainment \| software \| restaurants \| advertising \| cash \| education \| government)[] \| null` | No | The list of merchant categories to be available for card spending. Use `null` to erase the value and reset to empty (all categories will be allowed). |
+| `merchant_controls` | `object` | No | The merchant-level controls for card spending. |
+| `mcc_controls` | `object \| null` | No | The MCC controls for card spending. Set to `null` to remove MCC controls. They restrict card spending to merchants with the specified [ISO 18245](https://en.wikipedia.org/wiki/ISO_18245) merchant category codes (MCCs). :::tip MCCs are 4-digit codes used by payment card networks to classify businesses by the type of goods or services they provide — for example, `5411` for grocery stores or `7011` for hotels. ::: |
+| `countries` | `string[]` | No | The list of countries where the card can be used, provided as 2-letter [ISO 3166](https://en.wikipedia.org/wiki/List_of_ISO_3166_country_codes) codes. |
+| `accounts` | `string[]` | No | The list of accounts to link to the card. If not specified, all accounts will be linked. To retrieve account IDs, use the [`GET /accounts` operation](https://developer.revolut.com/docs/api/business#get-accounts). |
+
+<AccordionGroup>
+<Accordion title="spending_limits full type">
+
+```text
+{
+  single?: {
+    amount: number,
+    currency: string
+  } | null,
+  day?: {
+    amount: number,
+    currency: string
+  } | null,
+  week?: {
+    amount: number,
+    currency: string
+  } | null,
+  month?: {
+    amount: number,
+    currency: string
+  } | null,
+  quarter?: {
+    amount: number,
+    currency: string
+  } | null,
+  year?: {
+    amount: number,
+    currency: string
+  } | null,
+  all_time?: {
+    amount: number,
+    currency: string
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="spending_period full type">
+
+```text
+{
+  start_date?: string | null,
+  end_date?: string | null,
+  end_date_action?: lock | terminate | null
+} | null
+```
+</Accordion>
+
+<Accordion title="merchant_controls full type">
+
+```text
+{
+  control_type: block | allow,
+  merchant_ids: string[]
+}
+```
+</Accordion>
+
+<Accordion title="mcc_controls full type">
+
+```text
+{
+  control_type: allow,
+  mccs: string[]
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The ID of the card invitation. |
+| `state` | `string \| null` | No | The current state of the card invitation: \| Value \| Description \| \| --- \| --- \| \| **`created`** \| Invitation has been created but not yet claimed. \| \| **`expired`** \| Invitation has expired due to expiry date being reached or manual cancellation. \| \| **`failed`** \| Invitation claim attempt failed. \| \| **`redeemed`** \| Invitation has been successfully claimed. \| To learn more about card invitation lifecycle, see the guide: [Manage card invitations → Card invitation state](https://developer.revolut.com/docs/guides/manage-accounts/cards/manage-card-invitations#card-invitation-state). |
+| `created_at` | `string \| null` | No | The date and time the card invitation was created in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. |
+| `updated_at` | `string \| null` | No | The date and time the card invitation was last updated in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. |
+| `expiry_date` | `string \| null` | No | The date and time after which this card invitation expires if not claimed or cancelled before then. Specified in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. :::note Only returned for invitations in state `created`. :::tip For other states, to find out when a card invitation transitioned to its [final state](https://developer.revolut.com/docs/guides/manage-accounts/cards/manage-card-invitations#card-invitation-state), check the `updated_at` value. ::: |
+| `holder_id` | `string \| null` | No | The ID of the team member to be assigned as the holder of the card after the invitation is claimed. |
+| `virtual` | `boolean \| null` | No | Specifies whether the issued card will be a virtual (`true`) or physical (`false`) one. |
+| `label` | `string \| null` | No | The label of the card. |
+| `spend_program` | `object \| null` | No | The [spend program](https://help.revolut.com/business/help/making-paymentsbusiness/spend-controls/setting-card-presets-for-my-team-members/) assigned to the card. :::note To use this property, please contact [Revolut API Support](mailto:api-requests@revolut.com). ::: |
+| `spending_limits` | `object \| null` | No | — |
+| `spending_period` | `object \| null` | No | — |
+| `categories` | `string[] \| null` | No | The list of merchant categories that will be available for card spending. If this parameter is not specified, categories are not restricted. |
+| `merchant_controls` | `object \| null` | No | The merchant-level controls for card spending. |
+| `mcc_controls` | `object \| null` | No | The MCC controls for card spending. They restrict card spending to merchants with the specified [ISO 18245](https://en.wikipedia.org/wiki/ISO_18245) merchant category codes (MCCs). :::tip MCCs are 4-digit codes used by payment card networks to classify businesses by the type of goods or services they provide — for example, `5411` for grocery stores or `7011` for hotels. ::: |
+| `countries` | `string[] \| null` | No | The list of countries where the team member will be able to use the card. Specified as 2-letter [ISO 3166](https://en.wikipedia.org/wiki/List_of_ISO_3166_country_codes) codes. |
+| `accounts` | `string[] \| null` | No | The list of accounts that will be linked to the card. |
+
+<AccordionGroup>
+<Accordion title="spend_program full type">
+
+```text
+{
+  label?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="spending_limits full type">
+
+```text
+{
+  single?: {
+    amount?: number | null,
+    currency?: string | null
+  } | null,
+  day?: {
+    amount?: number | null,
+    currency?: string | null
+  } | null,
+  week?: {
+    amount?: number | null,
+    currency?: string | null
+  } | null,
+  month?: {
+    amount?: number | null,
+    currency?: string | null
+  } | null,
+  quarter?: {
+    amount?: number | null,
+    currency?: string | null
+  } | null,
+  year?: {
+    amount?: number | null,
+    currency?: string | null
+  } | null,
+  all_time?: {
+    amount?: number | null,
+    currency?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="spending_period full type">
+
+```text
+{
+  start_date?: string | null,
+  end_date?: string | null,
+  end_date_action?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="merchant_controls full type">
+
+```text
+{
+  control_type?: string | null,
+  merchant_ids?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="mcc_controls full type">
+
+```text
+{
+  control_type?: string | null,
+  mccs?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

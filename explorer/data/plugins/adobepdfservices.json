@@ -1,0 +1,1164 @@
+{
+  "id": "adobepdfservices",
+  "displayName": "Adobe PDF Services",
+  "description": "Upload PDF assets, submit Adobe PDF Services jobs, and retrieve results.",
+  "npmPackageName": "@corsair-dev/adobepdfservices",
+  "authTypes": ["api_key"],
+  "defaultAuthType": "api_key",
+  "counts": {
+    "api": 49,
+    "webhooks": 2,
+    "db": 0
+  },
+  "category": "files",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature", "client_id", "region"]
+    }
+  ],
+  "api": [
+    {
+      "path": "adobepdfservices.api.accessibilityChecker.getStatus",
+      "shortPath": "accessibilityChecker.getStatus",
+      "description": "Read the PDF accessibility checker job status and result.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "jobID",
+            "optional": false,
+            "type": "string",
+            "description": "Job ID of the request"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ status?: string | null } | { status?: string | null, asset?: { metadata?: { size?: number | null, type?: string | null } | null, assetID?: string | null } | null, report?: { metadata?: { size?: number | null, type?: string | null } | null, assetID?: string | null } | null } | { status?: string | null, asset?: { metadata?: { size?: number | null, type?: string | null } | null, assetID?: string | null } | null } | { status?: string | null } | { status?: string | null, error?: { status?: number | null, code?: string | null, message?: string | null } | null }"
+      }
+    },
+    {
+      "path": "adobepdfservices.api.accessibilityChecker.submit",
+      "shortPath": "accessibilityChecker.submit",
+      "description": "PDF Accessibility Checker Operation. Submitting consumes Adobe Document Transactions.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "job",
+            "optional": false,
+            "type": "{ assetID: string, pageStart?: number, pageEnd?: number, notifiers?: { type: CALLBACK, data: { url: string, headers?: Record<string, string> } }[] } | { input: { uri: string, storage?: S3 | SHAREPOINT | DROPBOX | BLOB }, output?: { uri?: string, storage?: S3 | SHAREPOINT | DROPBOX | BLOB }, params?: { pageStart?: number, pageEnd?: number }, notifiers?: { type: CALLBACK, data: { url: string, headers?: Record<string, string> } }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ jobID: string, status: number } | { status: number, responseUnrecognized: true }"
+      }
+    },
+    {
+      "path": "adobepdfservices.api.addWatermark.getStatus",
+      "shortPath": "addWatermark.getStatus",
+      "description": "Read the add watermark job status and result.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "jobID",
+            "optional": false,
+            "type": "string",
+            "description": "Job ID of the request"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ status?: string | null } | { status?: string | null, asset?: { metadata?: { size?: number | null, type?: string | null } | null, assetID?: string | null } | null } | { status?: string | null, asset?: { metadata?: { size?: number | null, type?: string | null } | null, assetID?: string | null } | null } | { status?: string | null } | { status?: string | null, error?: { status?: number | null, code?: string | null, message?: string | null } | null }"
+      }
+    },
+    {
+      "path": "adobepdfservices.api.addWatermark.submit",
+      "shortPath": "addWatermark.submit",
+      "description": "Add Watermark in PDF Document. Submitting consumes Adobe Document Transactions.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "job",
+            "optional": false,
+            "type": "{ inputDocumentAssetID: string, watermarkDocumentAssetID: string, pageRanges?: { start?: number, end?: number }[], appearance?: { appearOnForeground?: boolean, opacity?: number }, notifiers?: { type: CALLBACK, data: { url: string, headers?: Record<string, string> } }[] } | { inputs: { document: { uri: string, storage?: S3 | SHAREPOINT | DROPBOX | BLOB }, watermarkDocument: { uri: string, storage?: S3 | SHAREPOINT | DROPBOX | BLOB } }, output?: { uri?: string, storage?: S3 | SHAREPOINT | DROPBOX | BLOB }, params?: { pageRanges?: { start?: number, end?: number }[], appearance?: { appearOnForeground?: boolean, opacity?: number } }, notifiers?: { type: CALLBACK, data: { url: string, headers?: Record<string, string> } }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ jobID: string, status: number } | { status: number, responseUnrecognized: true }"
+      }
+    },
+    {
+      "path": "adobepdfservices.api.assets.delete",
+      "shortPath": "assets.delete",
+      "description": "Delete the stored asset from the cloud provider.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "assetId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "AdobePdfServices accepted the call; it answered with no body."
+          }
+        ]
+      }
+    },
+    {
+      "path": "adobepdfservices.api.assets.download",
+      "shortPath": "assets.download",
+      "description": "Download up to 25 MiB from Adobe-managed storage by asset ID. The client follows the signed URL internally.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "assetId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text."
+          }
+        ]
+      }
+    },
+    {
+      "path": "adobepdfservices.api.assets.get",
+      "shortPath": "assets.get",
+      "description": "Get the size and media type of an asset. Use assets.download for file content.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "assetId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number | null",
+            "description": "The size of the Resource in bytes. This value helps in making range requests."
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null",
+            "description": "The media type of the Resource."
+          }
+        ]
+      }
+    },
+    {
+      "path": "adobepdfservices.api.assets.getMetadata",
+      "shortPath": "assets.getMetadata",
+      "description": "Get the metadata of the stored temporary asset.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "assetId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "entity",
+            "optional": true,
+            "type": "string | null",
+            "description": "Technical Account ID or User ID with access to blob."
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number | null",
+            "description": "The size of the Resource in bytes. This value helps in making range requests."
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null",
+            "description": "The content type of the file. For e.g: application/pdf."
+          }
+        ]
+      }
+    },
+    {
+      "path": "adobepdfservices.api.assets.upload",
+      "shortPath": "assets.upload",
+      "description": "Create a short-lived Adobe asset and transfer up to 25 MiB using its internal upload URL.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "mediaType",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "file",
+            "optional": false,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string } | custom",
+            "description": "The file to upload."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "assetID",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "adobepdfservices.api.autoTag.getStatus",
+      "shortPath": "autoTag.getStatus",
+      "description": "Read the accessibility auto-tag job status and result.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "jobID",
+            "optional": false,
+            "type": "string",
+            "description": "Job ID of the request"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ status?: string | null } | { status?: string | null, tagged-pdf?: { metadata?: { size?: number | null, type?: string | null } | null, assetID?: string | null } | null, report?: { metadata?: { size?: number | null, type?: string | null } | null, assetID?: string | null } | null } | { status?: string | null, resource?: { metadata?: { size?: number | null, type?: string | null } | null, assetID?: string | null } | null } | { status?: string | null } | { status?: string | null, error?: { status?: number | null, code?: string | null, message?: string | null } | null }"
+      }
+    },
+    {
+      "path": "adobepdfservices.api.autoTag.submit",
+      "shortPath": "autoTag.submit",
+      "description": "PDF Accessibility Auto-Tag Operation. Submitting consumes Adobe Document Transactions.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "job",
+            "optional": false,
+            "type": "{ assetID: string, shiftHeadings?: boolean, generateReport?: boolean, notifiers?: { type: CALLBACK, data: { url: string, headers?: Record<string, string> } }[] } | { input: { uri: string, storage?: S3 | SHAREPOINT | DROPBOX | BLOB }, output?: { uri?: string, storage?: S3 | SHAREPOINT | DROPBOX | BLOB }, params?: { shiftHeadings?: boolean, generateReport?: boolean }, notifiers?: { type: CALLBACK, data: { url: string, headers?: Record<string, string> } }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ jobID: string, status: number } | { status: number, responseUnrecognized: true }"
+      }
+    },
+    {
+      "path": "adobepdfservices.api.combinePdf.getStatus",
+      "shortPath": "combinePdf.getStatus",
+      "description": "Read the combine pdf job status and result.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "jobID",
+            "optional": false,
+            "type": "string",
+            "description": "Job ID of the request"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ status?: string | null } | { status?: string | null, asset?: { metadata?: { size?: number | null, type?: string | null } | null, assetID?: string | null } | null } | { status?: string | null, asset?: { metadata?: { size?: number | null, type?: string | null } | null, assetID?: string | null } | null } | { status?: string | null } | { status?: string | null, error?: { status?: number | null, code?: string | null, message?: string | null } | null }"
+      }
+    },
+    {
+      "path": "adobepdfservices.api.combinePdf.submit",
+      "shortPath": "combinePdf.submit",
+      "description": "Combine multiple PDF Files into a single PDF File. Submitting consumes Adobe Document Transactions.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "job",
+            "optional": false,
+            "type": "{ assets: { assetID: string, pageRanges?: { start: number, end: number }[] }[], notifiers?: { type: CALLBACK, data: { url: string, headers?: Record<string, string> } }[] } | { inputs: { input: { uri: string, storage?: S3 | SHAREPOINT }, pageRanges?: { start: number, end: number }[] }[], output?: { uri?: string, storage?: S3 | SHAREPOINT | DROPBOX | BLOB }, notifiers?: { type: CALLBACK, data: { url: string, headers?: Record<string, string> } }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ jobID: string, status: number } | { status: number, responseUnrecognized: true }"
+      }
+    },
+    {
+      "path": "adobepdfservices.api.compressPdf.getStatus",
+      "shortPath": "compressPdf.getStatus",
+      "description": "Read the compress PDF job status and result.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "jobID",
+            "optional": false,
+            "type": "string",
+            "description": "Job ID of the request"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ status?: string | null } | { status?: string | null, asset?: { metadata?: { size?: number | null, type?: string | null } | null, assetID?: string | null } | null } | { status?: string | null, asset?: { metadata?: { size?: number | null, type?: string | null } | null, assetID?: string | null } | null } | { status?: string | null } | { status?: string | null, error?: { status?: number | null, code?: string | null, message?: string | null } | null }"
+      }
+    },
+    {
+      "path": "adobepdfservices.api.compressPdf.submit",
+      "shortPath": "compressPdf.submit",
+      "description": "Compress a PDF File. Submitting consumes Adobe Document Transactions.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "job",
+            "optional": false,
+            "type": "{ assetID: string, compressionLevel?: LOW | MEDIUM | HIGH, notifiers?: { type: CALLBACK, data: { url: string, headers?: Record<string, string> } }[] } | { input: { uri: string, storage?: S3 | SHAREPOINT | DROPBOX | BLOB }, output?: { uri?: string, storage?: S3 | SHAREPOINT | DROPBOX | BLOB }, params?: { compressionLevel?: LOW | MEDIUM | HIGH }, notifiers?: { type: CALLBACK, data: { url: string, headers?: Record<string, string> } }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ jobID: string, status: number } | { status: number, responseUnrecognized: true }"
+      }
+    },
+    {
+      "path": "adobepdfservices.api.createPdf.getStatus",
+      "shortPath": "createPdf.getStatus",
+      "description": "Read the create PDF job status and result.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "jobID",
+            "optional": false,
+            "type": "string",
+            "description": "Job ID of the request"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ status?: string | null } | { status?: string | null, asset?: { metadata?: { size?: number | null, type?: string | null } | null, assetID?: string | null } | null } | { status?: string | null, asset?: { metadata?: { size?: number | null, type?: string | null } | null, assetID?: string | null } | null } | { status?: string | null } | { status?: string | null, error?: { status?: number | null, code?: string | null, message?: string | null } | null }"
+      }
+    },
+    {
+      "path": "adobepdfservices.api.createPdf.submit",
+      "shortPath": "createPdf.submit",
+      "description": "Create PDF document from non PDF document. Submitting consumes Adobe Document Transactions.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "job",
+            "optional": false,
+            "type": "{ assetID: string, documentLanguage?: ca-ES | cs-CZ | da-DK | de-DE | en-AE | en-GB | en-IL | en-US | es-ES | es-MX | eu-ES | fi-FI | fr-CA | fr-FR | fr-MA | hr-HR | ht-HU | it-IT | ja-JP | ko-KR | nb-NO | nl-NL | pl-PL | pt-BR | pt-PT | ro-RO | ru-RU | sk-SK | sl-SI | sv-SE | tr-TR | uk-UA | zh-CN | zh-TW | lt-LT | el-GR | zh-HK | hu-HU | et-EE | lv-LV | bg-BG | mt-MT | sr-SR | ca-CA | mk-MK | de-CH | no-NO | iw-IL, isActiveSheetConversion?: boolean, pageRange?: { start?: number, end?: number }, notifiers?: { type: CALLBACK, data: { url: string, headers?: Record<string, string> } }[] } | { input: { uri: string, storage?: S3 | SHAREPOINT | DROPBOX | BLOB }, output?: { uri?: string, storage?: S3 | SHAREPOINT | DROPBOX | BLOB }, params?: { documentLanguage?: ca-ES | cs-CZ | da-DK | de-DE | en-AE | en-GB | en-IL | en-US | es-ES | es-MX | eu-ES | fi-FI | fr-CA | fr-FR | fr-MA | hr-HR | ht-HU | it-IT | ja-JP | ko-KR | nb-NO | nl-NL | pl-PL | pt-BR | pt-PT | ro-RO | ru-RU | sk-SK | sl-SI | sv-SE | tr-TR | uk-UA | zh-CN | zh-TW | lt-LT | el-GR | zh-HK | hu-HU | et-EE | lv-LV | bg-BG | mt-MT | sr-SR | ca-CA | mk-MK | de-CH | no-NO | iw-IL }, notifiers?: { type: CALLBACK, data: { url: string, headers?: Record<string, string> } }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ jobID: string, status: number } | { status: number, responseUnrecognized: true }"
+      }
+    },
+    {
+      "path": "adobepdfservices.api.documentGeneration.getStatus",
+      "shortPath": "documentGeneration.getStatus",
+      "description": "Read the document generation job status and result.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "jobID",
+            "optional": false,
+            "type": "string",
+            "description": "Job ID of the request"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ status?: string | null } | { status?: string | null, asset?: { metadata?: { size?: number | null, type?: string | null } | null, assetID?: string | null } | null } | { status?: string | null, asset?: { metadata?: { size?: number | null, type?: string | null } | null, assetID?: string | null } | null } | { status?: string | null } | { status?: string | null, error?: { status?: number | null, code?: string | null, message?: string | null } | null }"
+      }
+    },
+    {
+      "path": "adobepdfservices.api.documentGeneration.submit",
+      "shortPath": "documentGeneration.submit",
+      "description": "Merge Word based templates with input JSON data to create Word and PDF documents. Submitting consumes Adobe Document Transactions.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "job",
+            "optional": false,
+            "type": "{ assetID: string, outputFormat?: docx | pdf, jsonDataForMerge: {}, fragments?: {} | {}[], notifiers?: { type: CALLBACK, data: { url: string, headers?: Record<string, string> } }[] } | { input: { uri: string, storage?: S3 | SHAREPOINT | DROPBOX | BLOB }, output?: { uri?: string, storage?: S3 | SHAREPOINT | DROPBOX | BLOB }, params: { outputFormat?: docx | pdf, jsonDataForMerge: {}, fragments?: {} | {}[] }, notifiers?: { type: CALLBACK, data: { url: string, headers?: Record<string, string> } }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ jobID: string, status: number } | { status: number, responseUnrecognized: true }"
+      }
+    },
+    {
+      "path": "adobepdfservices.api.electronicSeal.getStatus",
+      "shortPath": "electronicSeal.getStatus",
+      "description": "Read the electronic seal job status and result.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "jobID",
+            "optional": false,
+            "type": "string",
+            "description": "Job ID of the request"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ status?: string | null } | { status?: string | null, asset?: { metadata?: { size?: number | null, type?: string | null } | null, assetID?: string | null } | null } | { status?: string | null, asset?: { metadata?: { size?: number | null, type?: string | null } | null, assetID?: string | null } | null } | { status?: string | null } | { status?: string | null, error?: { status?: number | null, code?: string | null, message?: string | null } | null }"
+      }
+    },
+    {
+      "path": "adobepdfservices.api.electronicSeal.submit",
+      "shortPath": "electronicSeal.submit",
+      "description": "PDF Electronic Seal Operation. Submitting consumes Adobe Document Transactions.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "job",
+            "optional": false,
+            "type": "{ inputDocumentAssetID: string, sealImageAssetID?: string, sealOptions: { signatureFormat?: PADES | PKCS7, documentLevelPermission?: NO_CHANGES_ALLOWED | FORM_FILLING | FORM_FILLING_AND_ANNOTATIONS, cscCredentialOptions: { providerName: string, credentialId: string, authorizationContext: { tokenType?: string, accessToken: string }, credentialAuthParameters: { pin: string } }, tsaOptions?: { url: string, credentialAuthParameters?: { username: string, password: string } }, sealFieldOptions: { visible?: boolean, location?: { top: number, left: number, right: number, bottom: number }, fieldName: string, pageNumber?: number }, sealAppearanceOptions?: { displayOptions?: string[] } }, notifiers?: { type: CALLBACK, data: { url: string, headers?: Record<string, string> } }[] } | { inputs: { document: { uri: string, storage?: S3 | SHAREPOINT | DROPBOX | BLOB }, sealImage?: { uri: string, storage?: S3 | SHAREPOINT | DROPBOX | BLOB } }, output?: { uri?: string, storage?: S3 | SHAREPOINT | DROPBOX | BLOB }, params: { sealOptions: { signatureFormat?: PADES | PKCS7, documentLevelPermission?: NO_CHANGES_ALLOWED | FORM_FILLING | FORM_FILLING_AND_ANNOTATIONS, cscCredentialOptions: { providerName: string, credentialId: string, authorizationContext: { tokenType?: string, accessToken: string }, credentialAuthParameters: { pin: string } }, tsaOptions?: { url: string, credentialAuthParameters?: { username: string, password: string } }, sealFieldOptions: { visible?: boolean, location?: { top: number, left: number, right: number, bottom: number }, fieldName: string, pageNumber?: number }, sealAppearanceOptions?: { displayOptions?: string[] } } }, notifiers?: { type: CALLBACK, data: { url: string, headers?: Record<string, string> } }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ jobID: string, status: number } | { status: number, responseUnrecognized: true }"
+      }
+    },
+    {
+      "path": "adobepdfservices.api.exportFormData.getStatus",
+      "shortPath": "exportFormData.getStatus",
+      "description": "Read the Export PDF Form Data job status and result.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "jobID",
+            "optional": false,
+            "type": "string",
+            "description": "Job ID of the request"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ status?: string | null } | { status?: string | null, asset?: { metadata?: { size?: number | null, type?: string | null } | null, assetID?: string | null } | null } | { status?: string | null, asset?: { metadata?: { size?: number | null, type?: string | null } | null, assetID?: string | null } | null } | { status?: string | null } | { status?: string | null, error?: { status?: number | null, code?: string | null, message?: string | null } | null }"
+      }
+    },
+    {
+      "path": "adobepdfservices.api.exportFormData.submit",
+      "shortPath": "exportFormData.submit",
+      "description": "Export PDF Form Data Operation. Submitting consumes Adobe Document Transactions.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "job",
+            "optional": false,
+            "type": "{ assetID: string, notifiers?: { type: CALLBACK, data: { url: string, headers?: Record<string, string> } }[] } | { input: { uri: string, storage?: S3 | SHAREPOINT | DROPBOX | BLOB }, output?: { uri?: string, storage?: S3 | SHAREPOINT | DROPBOX | BLOB }, notifiers?: { type: CALLBACK, data: { url: string, headers?: Record<string, string> } }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ jobID: string, status: number } | { status: number, responseUnrecognized: true }"
+      }
+    },
+    {
+      "path": "adobepdfservices.api.exportPdf.getStatus",
+      "shortPath": "exportPdf.getStatus",
+      "description": "Read the export PDF job status and result.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "jobID",
+            "optional": false,
+            "type": "string",
+            "description": "Job ID of the request"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ status?: string | null } | { status?: string | null, asset?: { metadata?: { size?: number | null, type?: string | null } | null, assetID?: string | null } | null } | { status?: string | null, asset?: { metadata?: { size?: number | null, type?: string | null } | null, assetID?: string | null } | null } | { status?: string | null } | { status?: string | null, error?: { status?: number | null, code?: string | null, message?: string | null } | null }"
+      }
+    },
+    {
+      "path": "adobepdfservices.api.exportPdf.submit",
+      "shortPath": "exportPdf.submit",
+      "description": "Export a PDF file into a number of supported formats. Submitting consumes Adobe Document Transactions.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "job",
+            "optional": false,
+            "type": "{ assetID: string, targetFormat: doc | docx | pptx | xlsx | rtf, ocrLang?: en-GB | en-US | nl-NL | fr-FR | de-DE | it-IT | es-ES | sv-SE | da-DK | fi-FI | nb-NO | pt-BR | pt-PT | ca-CA | nn-NO | de-CH | ja-JP | bg-BG | hr-HR | cs-CZ | et-EE | el-GR | hu-HU | lv-LV | lt-LT | pl-PL | ro-RO | ru-RU | zh-CN | sl-SI | zh-Hant | tr-TR | ko-KR | sk-SK | eu-ES | gl-ES | mk-MK | mt-MT | sr-SR | uk-UA | iw-IL, notifiers?: { type: CALLBACK, data: { url: string, headers?: Record<string, string> } }[] } | { input: { uri: string, storage?: S3 | SHAREPOINT | DROPBOX | BLOB }, output?: { uri?: string, storage?: S3 | SHAREPOINT | DROPBOX | BLOB }, params: { targetFormat: doc | docx | pptx | xlsx | rtf, ocrLang?: en-GB | en-US | nl-NL | fr-FR | de-DE | it-IT | es-ES | sv-SE | da-DK | fi-FI | nb-NO | pt-BR | pt-PT | ca-CA | nn-NO | de-CH | ja-JP | bg-BG | hr-HR | cs-CZ | et-EE | el-GR | hu-HU | lv-LV | lt-LT | pl-PL | ro-RO | ru-RU | zh-CN | sl-SI | zh-Hant | tr-TR | ko-KR | sk-SK | eu-ES | gl-ES | mk-MK | mt-MT | sr-SR | uk-UA | iw-IL }, notifiers?: { type: CALLBACK, data: { url: string, headers?: Record<string, string> } }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ jobID: string, status: number } | { status: number, responseUnrecognized: true }"
+      }
+    },
+    {
+      "path": "adobepdfservices.api.extractPdf.getStatus",
+      "shortPath": "extractPdf.getStatus",
+      "description": "Read the extract pdf job status and result.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "jobID",
+            "optional": false,
+            "type": "string",
+            "description": "Job ID of the request"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ status?: string | null } | { status?: string | null, content?: { metadata?: { size?: number | null, type?: string | null } | null, assetID?: string | null } | null, resource?: { metadata?: { size?: number | null, type?: string | null } | null, assetID?: string | null } | null } | { status?: string | null, resource?: { metadata?: { size?: number | null, type?: string | null } | null, assetID?: string | null } | null } | { status?: string | null } | { status?: string | null, error?: { status?: number | null, code?: string | null, message?: string | null } | null }"
+      }
+    },
+    {
+      "path": "adobepdfservices.api.extractPdf.submit",
+      "shortPath": "extractPdf.submit",
+      "description": "Extract content from PDF documents and output it in a structured JSON format, along with tables and figures. Submitting consumes Adobe Document Transactions.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "job",
+            "optional": false,
+            "type": "{ assetID: string, getCharBounds?: boolean, includeStyling?: boolean, elementsToExtract?: (text | tables)[], tableOutputFormat?: string, renditionsToExtract?: (tables | figures)[], includeHeaderFooter?: boolean, tagEncapsulatedText?: Figure[], notifiers?: { type: CALLBACK, data: { url: string, headers?: Record<string, string> } }[] } | { input: { uri: string, storage?: S3 | SHAREPOINT | DROPBOX | BLOB }, output?: { uri?: string, storage?: S3 | SHAREPOINT | DROPBOX | BLOB }, params?: { getCharBounds?: boolean, includeStyling?: boolean, elementsToExtract?: (text | tables)[], tableOutputFormat?: string, renditionsToExtract?: (tables | figures)[], includeHeaderFooter?: boolean, tagEncapsulatedText?: Figure[] }, notifiers?: { type: CALLBACK, data: { url: string, headers?: Record<string, string> } }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ jobID: string, status: number } | { status: number, responseUnrecognized: true }"
+      }
+    },
+    {
+      "path": "adobepdfservices.api.htmlToPdf.getStatus",
+      "shortPath": "htmlToPdf.getStatus",
+      "description": "Read the Html to PDF job status and result.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "jobID",
+            "optional": false,
+            "type": "string",
+            "description": "Job ID of the request"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ status?: string | null } | { status?: string | null, asset?: { metadata?: { size?: number | null, type?: string | null } | null, assetID?: string | null } | null } | { status?: string | null, asset?: { metadata?: { size?: number | null, type?: string | null } | null, assetID?: string | null } | null } | { status?: string | null } | { status?: string | null, error?: { status?: number | null, code?: string | null, message?: string | null } | null }"
+      }
+    },
+    {
+      "path": "adobepdfservices.api.htmlToPdf.submit",
+      "shortPath": "htmlToPdf.submit",
+      "description": "Convert HTML Resources to a PDF File. Submitting consumes Adobe Document Transactions.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "job",
+            "optional": false,
+            "type": "{ assetID?: string, inputUrl?: string, json?: string, includeHeaderFooter?: boolean, pageLayout?: { pageWidth?: number, pageHeight?: number }, waitTimeToLoad?: number, includeRenderedHtml?: boolean, createTaggedPDF?: boolean, notifiers?: { type: CALLBACK, data: { url: string, headers?: Record<string, string> } }[] } | { input: { uri: string, storage?: S3 | SHAREPOINT | DROPBOX | BLOB }, output?: { uri?: string, storage?: S3 | SHAREPOINT | DROPBOX | BLOB }, params?: { json?: string, includeHeaderFooter?: boolean, pageLayout?: { pageWidth?: number, pageHeight?: number }, waitTimeToLoad?: number, includeRenderedHtml?: boolean, createTaggedPDF?: boolean }, notifiers?: { type: CALLBACK, data: { url: string, headers?: Record<string, string> } }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ jobID: string, status: number } | { status: number, responseUnrecognized: true }"
+      }
+    },
+    {
+      "path": "adobepdfservices.api.importFormData.getStatus",
+      "shortPath": "importFormData.getStatus",
+      "description": "Read the Import PDF Form Data job status and result.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "jobID",
+            "optional": false,
+            "type": "string",
+            "description": "Job ID of the request"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ status?: string | null } | { status?: string | null, asset?: { metadata?: { size?: number | null, type?: string | null } | null, assetID?: string | null } | null } | { status?: string | null, asset?: { metadata?: { size?: number | null, type?: string | null } | null, assetID?: string | null } | null } | { status?: string | null } | { status?: string | null, error?: { status?: number | null, code?: string | null, message?: string | null } | null }"
+      }
+    },
+    {
+      "path": "adobepdfservices.api.importFormData.submit",
+      "shortPath": "importFormData.submit",
+      "description": "Import PDF Form Data Operation. Submitting consumes Adobe Document Transactions.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "job",
+            "optional": false,
+            "type": "{ assetID: string, jsonFormFieldsData: {}, notifiers?: { type: CALLBACK, data: { url: string, headers?: Record<string, string> } }[] } | { input: { uri: string, storage?: S3 | SHAREPOINT | DROPBOX | BLOB }, output?: { uri?: string, storage?: S3 | SHAREPOINT | DROPBOX | BLOB }, params: { jsonFormFieldsData: {} }, notifiers?: { type: CALLBACK, data: { url: string, headers?: Record<string, string> } }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ jobID: string, status: number } | { status: number, responseUnrecognized: true }"
+      }
+    },
+    {
+      "path": "adobepdfservices.api.linearizePdf.getStatus",
+      "shortPath": "linearizePdf.getStatus",
+      "description": "Read the linearize pdf job status and result.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "jobID",
+            "optional": false,
+            "type": "string",
+            "description": "Job ID of the request"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ status?: string | null } | { status?: string | null, asset?: { metadata?: { size?: number | null, type?: string | null } | null, assetID?: string | null } | null } | { status?: string | null, asset?: { metadata?: { size?: number | null, type?: string | null } | null, assetID?: string | null } | null } | { status?: string | null } | { status?: string | null, error?: { status?: number | null, code?: string | null, message?: string | null } | null }"
+      }
+    },
+    {
+      "path": "adobepdfservices.api.linearizePdf.submit",
+      "shortPath": "linearizePdf.submit",
+      "description": "Convert a PDF File to a Linearized or Web Optimized PDF File. Submitting consumes Adobe Document Transactions.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "job",
+            "optional": false,
+            "type": "{ assetID: string, notifiers?: { type: CALLBACK, data: { url: string, headers?: Record<string, string> } }[] } | { input: { uri: string, storage?: S3 | SHAREPOINT | DROPBOX | BLOB }, output?: { uri?: string, storage?: S3 | SHAREPOINT | DROPBOX | BLOB }, notifiers?: { type: CALLBACK, data: { url: string, headers?: Record<string, string> } }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ jobID: string, status: number } | { status: number, responseUnrecognized: true }"
+      }
+    },
+    {
+      "path": "adobepdfservices.api.ocr.getStatus",
+      "shortPath": "ocr.getStatus",
+      "description": "Read the ocr job status and result.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "jobID",
+            "optional": false,
+            "type": "string",
+            "description": "Job ID of the request"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ status?: string | null } | { status?: string | null, asset?: { metadata?: { size?: number | null, type?: string | null } | null, assetID?: string | null } | null } | { status?: string | null, asset?: { metadata?: { size?: number | null, type?: string | null } | null, assetID?: string | null } | null } | { status?: string | null } | { status?: string | null, error?: { status?: number | null, code?: string | null, message?: string | null } | null }"
+      }
+    },
+    {
+      "path": "adobepdfservices.api.ocr.submit",
+      "shortPath": "ocr.submit",
+      "description": "Perform OCR on a PDF File. Submitting consumes Adobe Document Transactions.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "job",
+            "optional": false,
+            "type": "{ assetID: string, ocrLang?: da-DK | lt-LT | sl-SI | el-GR | ru-RU | en-US | zh-HK | hu-HU | et-EE | pt-BR | uk-UA | nb-NO | pl-PL | lv-LV | fi-FI | ja-JP | es-ES | bg-BG | en-GB | cs-CZ | mt-MT | de-DE | hr-HR | sk-SK | sr-SR | ca-CA | mk-MK | ko-KR | de-CH | nl-NL | zh-CN | sv-SE | it-IT | no-NO | tr-TR | fr-FR | ro-RO | iw-IL, ocrType?: searchable_image | searchable_image_exact, notifiers?: { type: CALLBACK, data: { url: string, headers?: Record<string, string> } }[] } | { input: { uri: string, storage?: S3 | SHAREPOINT | DROPBOX | BLOB }, output?: { uri?: string, storage?: S3 | SHAREPOINT | DROPBOX | BLOB }, params?: { ocrLang?: da-DK | lt-LT | sl-SI | el-GR | ru-RU | en-US | zh-HK | hu-HU | et-EE | pt-BR | uk-UA | nb-NO | pl-PL | lv-LV | fi-FI | ja-JP | es-ES | bg-BG | en-GB | cs-CZ | mt-MT | de-DE | hr-HR | sk-SK | sr-SR | ca-CA | mk-MK | ko-KR | de-CH | nl-NL | zh-CN | sv-SE | it-IT | no-NO | tr-TR | fr-FR | ro-RO | iw-IL, ocrType?: searchable_image | searchable_image_exact }, notifiers?: { type: CALLBACK, data: { url: string, headers?: Record<string, string> } }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ jobID: string, status: number } | { status: number, responseUnrecognized: true }"
+      }
+    },
+    {
+      "path": "adobepdfservices.api.pageManipulation.getStatus",
+      "shortPath": "pageManipulation.getStatus",
+      "description": "Read the page manipulation job status and result.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "jobID",
+            "optional": false,
+            "type": "string",
+            "description": "Job ID of the request"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ status?: string | null } | { status?: string | null, asset?: { metadata?: { size?: number | null, type?: string | null } | null, assetID?: string | null } | null } | { status?: string | null, asset?: { metadata?: { size?: number | null, type?: string | null } | null, assetID?: string | null } | null } | { status?: string | null } | { status?: string | null, error?: { status?: number | null, code?: string | null, message?: string | null } | null }"
+      }
+    },
+    {
+      "path": "adobepdfservices.api.pageManipulation.submit",
+      "shortPath": "pageManipulation.submit",
+      "description": "Rotate and delete pages of a PDF File. Submitting consumes Adobe Document Transactions.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "job",
+            "optional": false,
+            "type": "{ assetID: string, pageActions: ({ delete: { pageRanges: { start: number, end: number }[] } } | { rotate: { angle: 90 | 180 | 270, pageRanges: { start: number, end: number }[] } })[], notifiers?: { type: CALLBACK, data: { url: string, headers?: Record<string, string> } }[] } | { input: { uri: string, storage?: S3 | SHAREPOINT | DROPBOX | BLOB }, output?: { uri?: string, storage?: S3 | SHAREPOINT | DROPBOX | BLOB }, params: { pageActions: ({ delete: { pageRanges: { start: number, end: number }[] } } | { rotate: { angle: 90 | 180 | 270, pageRanges: { start: number, end: number }[] } })[] }, notifiers?: { type: CALLBACK, data: { url: string, headers?: Record<string, string> } }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ jobID: string, status: number } | { status: number, responseUnrecognized: true }"
+      }
+    },
+    {
+      "path": "adobepdfservices.api.pdfProperties.getStatus",
+      "shortPath": "pdfProperties.getStatus",
+      "description": "Read the PDF properties job status and result.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "jobID",
+            "optional": false,
+            "type": "string",
+            "description": "Job ID of the request"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ status?: string | null } | { status?: string | null, metadata?: { document?: { is_XFA?: boolean | null, has_acroform?: boolean | null, file_size?: string | null, has_embedded_files?: boolean | null, incremental_save_count?: number | null, is_certified?: boolean | null, is_signed?: boolean | null, is_encrypted?: boolean | null, is_linearized?: boolean | null, is_portfolio?: boolean | null, is_tagged?: boolean | null, is_FTPDF?: boolean | null, page_count?: number | null, pdf_version?: string | null, pdfa_compliance_level?: string | null, pdfe_compliance_level?: string | null, pdfua_compliance_level?: string | null, pdfvt_compliance_level?: string | null, pdfx_compliance_level?: string | null, fonts?: { font_type?: string | null, family_name?: string | null, name?: string | null }[] | null, XMP?: string | null, info_dict?: { CreationDate?: string | null, Creator?: string | null, ModDate?: string | null, Producer?: string | null, Author?: string | null, Title?: string | null } | null } | null, security_info?: { encryption?: { algorithm?: string | null, bit_length?: number | null, encrypt_attachments_only?: boolean | null, encrypt_metadata?: boolean | null, has_owner_password?: boolean | null, has_user_password?: boolean | null } | null, permissions?: { assistive_technology?: boolean | null, form_filling?: boolean | null, copying?: boolean | null, page_extraction?: boolean | null, document_assembly?: boolean | null, commenting?: boolean | null, printing?: string | null, editing?: boolean | null } | null } | null, pages?: { page_number?: number | null, is_scanned?: boolean | null, has_structure?: boolean | null, height?: number | null, width?: number | null, content?: { is_empty?: boolean | null, has_images?: boolean | null, number_of_images?: number | null, only_images?: boolean | null, has_text?: boolean | null } | null }[] | null } | null } | { status?: string | null, error?: { status?: number | null, code?: string | null, message?: string | null } | null }"
+      }
+    },
+    {
+      "path": "adobepdfservices.api.pdfProperties.submit",
+      "shortPath": "pdfProperties.submit",
+      "description": "Extract basic information about a PDF document. Submitting consumes Adobe Document Transactions.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "job",
+            "optional": false,
+            "type": "{ assetID: string, pageLevel?: boolean, notifiers?: { type: CALLBACK, data: { url: string, headers?: Record<string, string> } }[] } | { input: { uri: string, storage?: S3 | SHAREPOINT | DROPBOX | BLOB }, params?: { pageLevel?: boolean }, notifiers?: { type: CALLBACK, data: { url: string, headers?: Record<string, string> } }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ jobID: string, status: number } | { status: number, responseUnrecognized: true }"
+      }
+    },
+    {
+      "path": "adobepdfservices.api.pdfToImages.getStatus",
+      "shortPath": "pdfToImages.getStatus",
+      "description": "Read the pdf to image job status and result.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "jobID",
+            "optional": false,
+            "type": "string",
+            "description": "Job ID of the request"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ status?: string | null } | { status?: string | null, assetList?: { metadata?: { size?: number | null, type?: string | null } | null, assetID?: string | null }[] | null } | { status?: string | null, assetList?: { metadata?: { size?: number | null, type?: string | null } | null, assetID?: string | null } | null } | { status?: string | null } | { status?: string | null, error?: { status?: number | null, code?: string | null, message?: string | null } | null }"
+      }
+    },
+    {
+      "path": "adobepdfservices.api.pdfToImages.submit",
+      "shortPath": "pdfToImages.submit",
+      "description": "Convert a PDF file into supported image formats. Submitting consumes Adobe Document Transactions.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "job",
+            "optional": false,
+            "type": "{ assetID: string, targetFormat: jpeg | png | tiff, outputType: listOfPageImages | zipOfPageImages, notifiers?: { type: CALLBACK, data: { url: string, headers?: Record<string, string> } }[] } | { input: { uri: string, storage?: S3 | SHAREPOINT | DROPBOX | BLOB }, output?: { uri?: string, storage?: S3 | SHAREPOINT | DROPBOX | BLOB }, params: { targetFormat: jpeg | png | tiff }, notifiers?: { type: CALLBACK, data: { url: string, headers?: Record<string, string> } }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ jobID: string, status: number } | { status: number, responseUnrecognized: true }"
+      }
+    },
+    {
+      "path": "adobepdfservices.api.pdfToMarkdown.getStatus",
+      "shortPath": "pdfToMarkdown.getStatus",
+      "description": "Read the PDF to markdown job status and result.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "jobID",
+            "optional": false,
+            "type": "string",
+            "description": "Job ID of the request"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ status?: string | null } | { status?: string | null, asset?: { metadata?: { size?: number | null, type?: string | null } | null, assetID?: string | null } | null } | { status?: string | null, asset?: { metadata?: { size?: number | null, type?: string | null } | null, assetID?: string | null } | null } | { status?: string | null } | { status?: string | null, error?: { status?: number | null, code?: string | null, message?: string | null } | null }"
+      }
+    },
+    {
+      "path": "adobepdfservices.api.pdfToMarkdown.submit",
+      "shortPath": "pdfToMarkdown.submit",
+      "description": "Extract content from PDF documents and output it in a markdown format, along with tables and figures. Submitting consumes Adobe Document Transactions.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "job",
+            "optional": false,
+            "type": "{ assetID: string, getFigures?: boolean, notifiers?: { type: CALLBACK, data: { url: string, headers?: Record<string, string> } }[] } | { input: { uri: string, storage?: S3 | SHAREPOINT | DROPBOX | BLOB }, output?: { uri?: string, storage?: S3 | SHAREPOINT | DROPBOX | BLOB }, params?: { getFigures?: boolean }, notifiers?: { type: CALLBACK, data: { url: string, headers?: Record<string, string> } }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ jobID: string, status: number } | { status: number, responseUnrecognized: true }"
+      }
+    },
+    {
+      "path": "adobepdfservices.api.protectPdf.getStatus",
+      "shortPath": "protectPdf.getStatus",
+      "description": "Read the protect pdf job status and result.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "jobID",
+            "optional": false,
+            "type": "string",
+            "description": "Job ID of the request"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ status?: string | null } | { status?: string | null, asset?: { metadata?: { size?: number | null, type?: string | null } | null, assetID?: string | null } | null } | { status?: string | null, asset?: { metadata?: { size?: number | null, type?: string | null } | null, assetID?: string | null } | null } | { status?: string | null } | { status?: string | null, error?: { status?: number | null, code?: string | null, message?: string | null } | null }"
+      }
+    },
+    {
+      "path": "adobepdfservices.api.protectPdf.submit",
+      "shortPath": "protectPdf.submit",
+      "description": "Add encryption and/or restrict permissions on a PDF File. Submitting consumes Adobe Document Transactions.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "job",
+            "optional": false,
+            "type": "{ assetID: string, passwordProtection: { userPassword: string, ownerPassword?: string } | { userPassword?: string, ownerPassword: string }, encryptionAlgorithm: AES_128 | AES_256, contentToEncrypt?: ALL_CONTENT | ALL_CONTENT_EXCEPT_METADATA | ONLY_EMBEDDED_FILES, permissions?: (PRINT_LOW_QUALITY | PRINT_HIGH_QUALITY | EDIT_CONTENT | EDIT_FILL_AND_SIGN_FORM_FIELDS | EDIT_ANNOTATIONS | EDIT_DOCUMENT_ASSEMBLY | COPY_CONTENT)[], notifiers?: { type: CALLBACK, data: { url: string, headers?: Record<string, string> } }[] } | { input: { uri: string, storage?: S3 | SHAREPOINT | DROPBOX | BLOB }, output?: { uri?: string, storage?: S3 | SHAREPOINT | DROPBOX | BLOB }, params: { passwordProtection: { userPassword: string, ownerPassword?: string } | { userPassword?: string, ownerPassword: string }, encryptionAlgorithm: AES_128 | AES_256, contentToEncrypt?: ALL_CONTENT | ALL_CONTENT_EXCEPT_METADATA | ONLY_EMBEDDED_FILES, permissions?: (PRINT_LOW_QUALITY | PRINT_HIGH_QUALITY | EDIT_CONTENT | EDIT_FILL_AND_SIGN_FORM_FIELDS | EDIT_ANNOTATIONS | EDIT_DOCUMENT_ASSEMBLY | COPY_CONTENT)[] }, notifiers?: { type: CALLBACK, data: { url: string, headers?: Record<string, string> } }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ jobID: string, status: number } | { status: number, responseUnrecognized: true }"
+      }
+    },
+    {
+      "path": "adobepdfservices.api.removeProtection.getStatus",
+      "shortPath": "removeProtection.getStatus",
+      "description": "Read the remove protection job status and result.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "jobID",
+            "optional": false,
+            "type": "string",
+            "description": "Job ID of the request"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ status?: string | null } | { status?: string | null, asset?: { metadata?: { size?: number | null, type?: string | null } | null, assetID?: string | null } | null } | { status?: string | null, asset?: { metadata?: { size?: number | null, type?: string | null } | null, assetID?: string | null } | null } | { status?: string | null } | { status?: string | null, error?: { status?: number | null, code?: string | null, message?: string | null } | null }"
+      }
+    },
+    {
+      "path": "adobepdfservices.api.removeProtection.submit",
+      "shortPath": "removeProtection.submit",
+      "description": "Remove password protection from a PDF File. Submitting consumes Adobe Document Transactions.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "job",
+            "optional": false,
+            "type": "{ assetID: string, password: string, notifiers?: { type: CALLBACK, data: { url: string, headers?: Record<string, string> } }[] } | { input: { uri: string, storage?: S3 | SHAREPOINT | DROPBOX | BLOB }, output?: { uri?: string, storage?: S3 | SHAREPOINT | DROPBOX | BLOB }, params: { password: string }, notifiers?: { type: CALLBACK, data: { url: string, headers?: Record<string, string> } }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ jobID: string, status: number } | { status: number, responseUnrecognized: true }"
+      }
+    },
+    {
+      "path": "adobepdfservices.api.splitPdf.getStatus",
+      "shortPath": "splitPdf.getStatus",
+      "description": "Read the split pdf job status and result.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "jobID",
+            "optional": false,
+            "type": "string",
+            "description": "Job ID of the request"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ status?: string | null } | { status?: string | null, assetList?: { metadata?: { size?: number | null, type?: string | null } | null, assetID?: string | null }[] | null } | { status?: string | null, asset?: { metadata?: { size?: number | null, type?: string | null } | null, assetID?: string | null } | null } | { status?: string | null } | { status?: string | null, error?: { status?: number | null, code?: string | null, message?: string | null } | null }"
+      }
+    },
+    {
+      "path": "adobepdfservices.api.splitPdf.submit",
+      "shortPath": "splitPdf.submit",
+      "description": "Split a PDF File into multiple PDF Files. Submitting consumes Adobe Document Transactions.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "job",
+            "optional": false,
+            "type": "{ assetID: string, splitoption: { fileCount: number } | { pageCount: number } | { pageRanges: { start: number, end: number }[] }, notifiers?: { type: CALLBACK, data: { url: string, headers?: Record<string, string> } }[] } | { input: { uri: string, storage?: S3 | SHAREPOINT | DROPBOX | BLOB }, output?: { uri?: string, storage?: S3 | SHAREPOINT | DROPBOX | BLOB }, params: { splitoption: { fileCount: number } | { pageCount: number } | { pageRanges: { start: number, end: number }[] } }, notifiers?: { type: CALLBACK, data: { url: string, headers?: Record<string, string> } }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ jobID: string, status: number } | { status: number, responseUnrecognized: true }"
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "adobepdfservices.webhooks.events.jobDone",
+      "shortPath": "events.jobDone",
+      "description": "A PDF job completed.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "jobID",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "statusResponse",
+            "optional": false,
+            "type": "{ status: done }"
+          }
+        ]
+      },
+      "usageExample": "adobepdfservices({\n    webhookHooks: {\n        events: {\n            jobDone: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "adobepdfservices.webhooks.events.jobFailed",
+      "shortPath": "events.jobFailed",
+      "description": "A PDF job failed.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "jobID",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "statusResponse",
+            "optional": false,
+            "type": "{ status: failed }"
+          }
+        ]
+      },
+      "usageExample": "adobepdfservices({\n    webhookHooks: {\n        events: {\n            jobFailed: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": []
+}

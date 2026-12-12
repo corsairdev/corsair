@@ -1,0 +1,492 @@
+---
+title: "NationBuilder API: Suggestion Boxes"
+sidebarTitle: "Suggestion Boxes"
+description: "NationBuilder API reference for Suggestion Boxes: 5 `nationbuilder.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [NationBuilder API reference](/plugins/nationbuilder/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`suggestionBoxes.create`
+
+Creates a SuggestionBox page from given data. Required attributes: - `site_id` - ID of the site to create the page on - `name` - Display name for the page - `status` - Publication status ('published', 'draft', 'unlisted') Optional attributes: - `slug` - URL-friendly identifier -- `https://yoursite.com/slug` (auto-generated from name if not provided) - `content` - Description/instructions for the page - `tag_list` - Comma-separated list of tags to be used for categorizing Suggestions - `require_image` - Whether suggestions must include images (default: false) - `send_auto_responses` - Enable automatic thank you emails when suggestions are submitted (boolean, default: true) - `auto_response_broadcaster` - Broadcaster ID for automatic thank you responses (integer, defaults to site broadcaster) - `send_response_notifications` - Enable automatic emails when community members respond to suggestions (boolean, default: true) - `response_notification_broadcaster` - Broadcaster ID for community response notifications (integer, defaults to site broadcaster) - `send_official_response_notifications` - Enable automatic email notifications when officials provide answers to suggestions (boolean, default: true) - `official_response_notification_broadcaster` - Broadcaster ID for official response notifications (integer, defaults to site broadcaster) - `point_person_id` - Signup ID of the Point Person assigned to manage Suggestions in this SuggestionBox.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nationbuilder.api.suggestionBoxes.create({
+	data: {
+		type: 'suggestion_boxes',
+		attributes: { content: 'Share your ideas for improving our community', name: 'Community Ideas', status: 'published' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `include` | `(page \| point_person \| suggestions)[]` | No | Comma-delimited list of sideloaded resources to include as part of the suggestion box index response. See guidance [here](https://support.nationbuilder.com/en/articles/9899245-api-v2-walkthrough#h_2d5333adab) about sideloading large numbers of resources and pagination. |
+| `fields[suggestion_boxes]` | `(allow_image \| auto_response_broadcaster \| content \| created_at \| external_id \| headline \| name \| official_response_notification_broadcaster \| page_id \| point_person_id \| require_image \| response_notification_broadcaster \| send_auto_responses \| send_official_response_notifications \| send_response_notifications \| site_id \| slug \| status \| tag_list \| title \| updated_at)[]` | No | Comma-delimited list of suggestion box attributes to only return in the response |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  type: suggestion_boxes,
+  attributes?: {
+    allow_image?: boolean,
+    auto_response_broadcaster?: string | null,
+    content?: string | null,
+    external_id?: string | null,
+    headline?: string | null,
+    name?: string,
+    official_response_notification_broadcaster?: string | null,
+    point_person_id?: string | null,
+    require_image?: boolean,
+    response_notification_broadcaster?: string | null,
+    send_auto_responses?: boolean,
+    send_official_response_notifications?: boolean,
+    send_response_notifications?: boolean,
+    site_id?: string,
+    slug?: string,
+    status?: archived | deleted | expired | hidden | published | rule_violated | unlisted,
+    tag_list?: string | null,
+    title?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | A JSON:API resource identifier object, the type/id pair that uniquely identifies a single resource. |
+| `included` | `object[] \| null` | No | Sideloaded resources requested via the include query parameter. Each entry is a full resource object whose shape is documented under its own resource type. |
+| `meta` | `object \| null` | No | Non-standard information about the document. Empty unless the endpoint has metadata to convey. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  attributes?: {
+    allow_image?: boolean | null,
+    auto_response_broadcaster?: string | null | null,
+    content?: string | null | null,
+    external_id?: string | null | null,
+    headline?: string | null | null,
+    name?: string | null,
+    official_response_notification_broadcaster?: string | null | null,
+    point_person_id?: string | null | null,
+    require_image?: boolean | null,
+    response_notification_broadcaster?: string | null | null,
+    send_auto_responses?: boolean | null,
+    send_official_response_notifications?: boolean | null,
+    send_response_notifications?: boolean | null,
+    site_id?: string | null,
+    slug?: string | null,
+    status?: string | null,
+    tag_list?: string | null | null,
+    title?: string | null,
+    created_at?: string | null,
+    page_id?: string | null,
+    updated_at?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  attributes?: {
+  } | null,
+  relationships?: {
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`suggestionBoxes.delete`
+
+Permanently deletes a SuggestionBox and its associated page. Warning: This action cannot be undone. The SuggestionBox and all its data will be permanently removed from the system.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nationbuilder.api.suggestionBoxes.delete({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | NationBuilder accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`suggestionBoxes.get`
+
+Retrieves a specific SuggestionBox by its ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.nationbuilder.api.suggestionBoxes.get({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | id |
+| `include` | `(page \| point_person \| suggestions)[]` | No | Comma-delimited list of sideloaded resources to include as part of the suggestion box response. See guidance [here](https://support.nationbuilder.com/en/articles/9899245-api-v2-walkthrough#h_2d5333adab) about sideloading large numbers of resources and pagination. |
+| `fields[suggestion_boxes]` | `(allow_image \| auto_response_broadcaster \| content \| created_at \| external_id \| headline \| name \| official_response_notification_broadcaster \| page_id \| point_person_id \| require_image \| response_notification_broadcaster \| send_auto_responses \| send_official_response_notifications \| send_response_notifications \| site_id \| slug \| status \| tag_list \| title \| updated_at)[]` | No | Comma-delimited list of suggestion box attributes to only return in the response |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | A JSON:API resource identifier object, the type/id pair that uniquely identifies a single resource. |
+| `included` | `object[] \| null` | No | Sideloaded resources requested via the include query parameter. Each entry is a full resource object whose shape is documented under its own resource type. |
+| `meta` | `object \| null` | No | Non-standard information about the document. Empty unless the endpoint has metadata to convey. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  attributes?: {
+    allow_image?: boolean | null,
+    auto_response_broadcaster?: string | null | null,
+    content?: string | null | null,
+    external_id?: string | null | null,
+    headline?: string | null | null,
+    name?: string | null,
+    official_response_notification_broadcaster?: string | null | null,
+    point_person_id?: string | null | null,
+    require_image?: boolean | null,
+    response_notification_broadcaster?: string | null | null,
+    send_auto_responses?: boolean | null,
+    send_official_response_notifications?: boolean | null,
+    send_response_notifications?: boolean | null,
+    site_id?: string | null,
+    slug?: string | null,
+    status?: string | null,
+    tag_list?: string | null | null,
+    title?: string | null,
+    created_at?: string | null,
+    page_id?: string | null,
+    updated_at?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  attributes?: {
+  } | null,
+  relationships?: {
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`suggestionBoxes.list`
+
+Returns a paginated list of all SuggestionBoxes across all sites.
+
+**Risk:** `read`
+
+```ts
+await corsair.nationbuilder.api.suggestionBoxes.list({ 'page[number]': '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `include` | `(page \| point_person \| suggestions)[]` | No | Comma-delimited list of sideloaded resources to include as part of the suggestion box index response. See guidance [here](https://support.nationbuilder.com/en/articles/9899245-api-v2-walkthrough#h_2d5333adab) about sideloading large numbers of resources and pagination. |
+| `fields[suggestion_boxes]` | `(allow_image \| auto_response_broadcaster \| content \| created_at \| external_id \| headline \| name \| official_response_notification_broadcaster \| page_id \| point_person_id \| require_image \| response_notification_broadcaster \| send_auto_responses \| send_official_response_notifications \| send_response_notifications \| site_id \| slug \| status \| tag_list \| title \| updated_at)[]` | No | Comma-delimited list of suggestion box attributes to only return in the response |
+| `page[number]` | `string` | No | Page number to list (starting at 1) |
+| `page[size]` | `string` | No | Number of results to display per page (default: 20, max: 100, min: 1) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | The page of resource objects for this collection; each resource binds its concrete item schema here via allOf composition. |
+| `links` | `object \| null` | No | JSON:API pagination links for the pages of a collection. A key whose page is unavailable, or that the server's pagination strategy does not provide, is omitted or null. |
+| `included` | `object[] \| null` | No | Sideloaded resources requested via the include query parameter. Each entry is a full resource object whose shape is documented under its own resource type. |
+| `meta` | `object \| null` | No | Non-standard information about the document, such as requested statistics. Empty unless the endpoint has metadata to convey. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  attributes?: {
+    allow_image?: boolean | null,
+    auto_response_broadcaster?: string | null | null,
+    content?: string | null | null,
+    external_id?: string | null | null,
+    headline?: string | null | null,
+    name?: string | null,
+    official_response_notification_broadcaster?: string | null | null,
+    point_person_id?: string | null | null,
+    require_image?: boolean | null,
+    response_notification_broadcaster?: string | null | null,
+    send_auto_responses?: boolean | null,
+    send_official_response_notifications?: boolean | null,
+    send_response_notifications?: boolean | null,
+    site_id?: string | null,
+    slug?: string | null,
+    status?: string | null,
+    tag_list?: string | null | null,
+    title?: string | null,
+    created_at?: string | null,
+    page_id?: string | null,
+    updated_at?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  self?: string | null,
+  first?: string | null | null,
+  last?: string | null | null,
+  prev?: string | null | null,
+  next?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  attributes?: {
+  } | null,
+  relationships?: {
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`suggestionBoxes.update`
+
+Make updates to a SuggestionBox. Attributes: - `site_id` - ID of the site to place the SuggestionBox page on - `name` - Display name for the SuggestionBox page - `status` - Publication status ('published', 'draft', 'unlisted') - `slug` - URL-friendly identifier (auto-generated from name if not provided) - `content` - Description/instructions for the SuggestionBox page - `tag_list` - Comma-separated list of tags to accept for related suggestions - `require_image` - Whether suggestions must include images - `send_auto_responses` - Enable automatic thank you emails when suggestions are submitted (boolean, default: true) - `auto_response_broadcaster` - Broadcaster ID for automatic thank you responses (integer, defaults to site broadcaster) - `send_response_notifications` - Enable automatic emails when community members respond to suggestions (boolean, default: true) - `response_notification_broadcaster` - Broadcaster ID for community response notifications (integer, defaults to site broadcaster) - `send_official_response_notifications` - Enable automatic email notifications when officials provide answers to suggestions (boolean, default: true) - `official_response_notification_broadcaster` - Broadcaster ID for official response notifications (integer, defaults to site broadcaster) - `point_person_id` - Signup ID of the Point Person assigned to manage Suggestions in this SuggestionBox.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nationbuilder.api.suggestionBoxes.update({
+	id: '1',
+	data: {
+		id: '1',
+		type: 'suggestion_boxes',
+		attributes: { content: 'Share your ideas for improving our community', name: 'Community Ideas', status: 'published' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | id |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  type: suggestion_boxes,
+  attributes?: {
+    allow_image?: boolean,
+    auto_response_broadcaster?: string | null,
+    content?: string | null,
+    external_id?: string | null,
+    headline?: string | null,
+    name?: string,
+    official_response_notification_broadcaster?: string | null,
+    point_person_id?: string | null,
+    require_image?: boolean,
+    response_notification_broadcaster?: string | null,
+    send_auto_responses?: boolean,
+    send_official_response_notifications?: boolean,
+    send_response_notifications?: boolean,
+    site_id?: string,
+    slug?: string,
+    status?: archived | deleted | expired | hidden | published | rule_violated | unlisted,
+    tag_list?: string | null,
+    title?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | A JSON:API resource identifier object, the type/id pair that uniquely identifies a single resource. |
+| `included` | `object[] \| null` | No | Sideloaded resources requested via the include query parameter. Each entry is a full resource object whose shape is documented under its own resource type. |
+| `meta` | `object \| null` | No | Non-standard information about the document. Empty unless the endpoint has metadata to convey. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  attributes?: {
+    allow_image?: boolean | null,
+    auto_response_broadcaster?: string | null | null,
+    content?: string | null | null,
+    external_id?: string | null | null,
+    headline?: string | null | null,
+    name?: string | null,
+    official_response_notification_broadcaster?: string | null | null,
+    point_person_id?: string | null | null,
+    require_image?: boolean | null,
+    response_notification_broadcaster?: string | null | null,
+    send_auto_responses?: boolean | null,
+    send_official_response_notifications?: boolean | null,
+    send_response_notifications?: boolean | null,
+    site_id?: string | null,
+    slug?: string | null,
+    status?: string | null,
+    tag_list?: string | null | null,
+    title?: string | null,
+    created_at?: string | null,
+    page_id?: string | null,
+    updated_at?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  attributes?: {
+  } | null,
+  relationships?: {
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

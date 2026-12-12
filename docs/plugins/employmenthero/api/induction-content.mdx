@@ -1,0 +1,337 @@
+---
+title: "Employment Hero API: Induction Content"
+sidebarTitle: "Induction Content"
+description: "Employment Hero API reference for Induction Content: 6 `employmenthero.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Employment Hero API reference](/plugins/employmenthero/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`inductionContent.create`
+
+Induction Contents.
+
+**Risk:** `write`
+
+```ts
+await corsair.employmenthero.api.inductionContent.create({
+	organisation_id: 'ba967883-a3db-44a0-b807-bfac746599f7',
+	type: 'FileInductionContent',
+	name: 'Employee Handbook',
+	required: true,
+	renewal_type: 'yearly',
+	file_id: 'fil_abc123def456ghi789',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organisation_id` | `string` | Yes | The ID of the organisation. |
+| `type` | `FileInductionContent \| VideoInductionContent \| LinkInductionContent` | Yes | The type of induction content to create. |
+| `name` | `string` | Yes | The name of the induction content item. |
+| `required` | `boolean` | No | Whether employee acknowledgement is required. Defaults to false. |
+| `renewal_type` | `one_off \| yearly` | No | The renewal cadence. Required when `required` is `true`. Must be omitted or null when `required` is `false`. |
+| `file_id` | `string` | No | The file handle returned by POST `.../file_uploads`. Required for `FileInductionContent` items. Obtain this by uploading a file first. |
+| `content` | `string` | No | The YouTube URL for `VideoInductionContent`, or the `http://`/`https://` URL for `LinkInductionContent`. Not used for `FileInductionContent`. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`inductionContent.delete`
+
+Delete induction content.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.employmenthero.api.inductionContent.delete({ organisation_id: 'ba967883-a3db-44a0-b807-bfac746599f7', induction_content_id: 'ba967883-a3db-44a0-b807-bfac746599f7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organisation_id` | `string` | Yes | The ID of the organisation. |
+| `induction_content_id` | `string` | Yes | The ID of the induction content item to delete. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`inductionContent.get`
+
+Get induction content.
+
+**Risk:** `read`
+
+```ts
+await corsair.employmenthero.api.inductionContent.get({ organisation_id: 'ba967883-a3db-44a0-b807-bfac746599f7', induction_content_id: 'ba967883-a3db-44a0-b807-bfac746599f7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organisation_id` | `string` | Yes | The ID of the organisation. |
+| `induction_content_id` | `string` | Yes | The ID of the induction content item. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`inductionContent.list`
+
+Induction Contents. Use page_index and item_per_page to page through the results.
+
+**Risk:** `read`
+
+```ts
+await corsair.employmenthero.api.inductionContent.list({ organisation_id: 'ba967883-a3db-44a0-b807-bfac746599f7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organisation_id` | `string` | Yes | The ID of the organisation. |
+| `page_index` | `number` | No | Current page index |
+| `item_per_page` | `number` | No | Number of items per page |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+    items?: {
+      id?: string | null,
+      name?: string | null,
+      type?: string | null,
+      required?: boolean | null,
+      renewal_type?: string | null | null,
+      shared_all?: boolean | null,
+      shared_to_text?: string | null,
+      shared_induction_contents?: {
+        resource_type?: string | null,
+        resource_id?: string | null
+      }[] | null,
+      editable?: boolean | null,
+      deletable?: boolean | null,
+      shareable?: boolean | null,
+      metadata?: {
+        is_ceis_document?: boolean | null
+      } | null,
+      content?: {
+        url?: string | null,
+        file_name?: string | null
+      } | null | null
+    }[] | null,
+    page_index?: any | null,
+    item_per_page?: any | null,
+    total_items?: number | null,
+    total_pages?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## share
+
+`inductionContent.share`
+
+Share.
+
+**Risk:** `write`
+
+```ts
+await corsair.employmenthero.api.inductionContent.share({
+	organisation_id: 'ba967883-a3db-44a0-b807-bfac746599f7',
+	induction_content_id: 'ba967883-a3db-44a0-b807-bfac746599f7',
+	shared_all: false,
+	group_ids: ['ba967883-a3db-44a0-b807-bfac746599f7'],
+	location_ids: [],
+	employing_entity_ids: [],
+	member_ids: [],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organisation_id` | `string` | Yes | The ID of the organisation. |
+| `induction_content_id` | `string` | Yes | The ID of the induction content item to share. |
+| `shared_all` | `boolean` | Yes | When `true`, shares the item with every active member of the organisation. When `false`, shares only with the members resolved from the targeting arrays. |
+| `group_ids` | `string[]` | No | Array of group (team) UUIDs to share the item with. Ignored when `shared_all` is `true`. |
+| `location_ids` | `string[]` | No | Array of work location UUIDs to share the item with. Ignored when `shared_all` is `true`. |
+| `employing_entity_ids` | `string[]` | No | Array of employing entity UUIDs to share the item with. Ignored when `shared_all` is `true`. |
+| `member_ids` | `string[]` | No | Array of member UUIDs to share the item with. Ignored when `shared_all` is `true`. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`inductionContent.update`
+
+Update induction content.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.employmenthero.api.inductionContent.update({
+	organisation_id: 'ba967883-a3db-44a0-b807-bfac746599f7',
+	induction_content_id: 'ba967883-a3db-44a0-b807-bfac746599f7',
+	name: 'Employee Handbook v2',
+	file_id: 'fil_xyz789abc123def456',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organisation_id` | `string` | Yes | The ID of the organisation. |
+| `induction_content_id` | `string` | Yes | The ID of the induction content item to update. |
+| `type` | `FileInductionContent \| VideoInductionContent \| LinkInductionContent` | No | The type of induction content. |
+| `name` | `string` | No | The name of the induction content item. |
+| `required` | `boolean` | No | Whether employee acknowledgement is required. |
+| `renewal_type` | `one_off \| yearly` | No | The renewal cadence. Required when `required` is `true`. Must be omitted or null when `required` is `false`. |
+| `file_id` | `string` | No | A new file handle from POST `.../file_uploads`. Providing a new `file_id` replaces the existing file and clears all employee acknowledgements — see `acknowledgements_cleared` in the response. |
+| `content` | `string` | No | The YouTube URL for `VideoInductionContent`, or the `http://`/`https://` URL for `LinkInductionContent`. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+    id?: any | null,
+    name?: any | null,
+    type?: any | null,
+    required?: any | null,
+    renewal_type?: any | null,
+    shared_all?: any | null,
+    shared_to_text?: any | null,
+    shared_induction_contents?: any | null,
+    editable?: any | null,
+    deletable?: any | null,
+    shareable?: any | null,
+    metadata?: any | null,
+    content?: any | null,
+    acknowledgements_cleared?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

@@ -1,0 +1,595 @@
+---
+title: "NationBuilder API: Donations"
+sidebarTitle: "Donations"
+description: "NationBuilder API reference for Donations: 5 `nationbuilder.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [NationBuilder API reference](/plugins/nationbuilder/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`donations.create`
+
+Creates a donation from given data.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nationbuilder.api.donations.create({
+	data: {
+		type: 'donations',
+		attributes: { amount_in_cents: 500, email: 'donor@gmail.com', first_name: 'Lucy' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `include` | `(author \| donation_tracking_code \| import \| mailing \| membership \| page \| payment_type \| pledge \| recruiter \| recurring_donation \| signup)[]` | No | Comma-delimited list of sideloaded resources to include as part of the donation index response. See guidance [here](https://support.nationbuilder.com/en/articles/9899245-api-v2-walkthrough#h_2d5333adab) about sideloading large numbers of resources and pagination. |
+| `fields[donations]` | `(actblue_order_number \| amount \| amount_in_cents \| canceled_at \| check_number \| created_at \| custom_values \| donation_tracking_code_id \| email \| employer \| external_id \| failed_at \| first_name \| import_id \| is_corporate_contribution \| is_private \| last_name \| mailing_id \| membership_id \| middle_name \| note \| occupation \| page_id \| payment_type_id \| payment_type_name \| payout_id \| pending_at \| pledge_id \| recurring_donation_id \| signup_id \| status \| succeeded_at \| updated_at)[]` | No | Comma-delimited list of donation attributes to only return in the response |
+| `extra_fields[donations]` | `(billing_address \| work_address)[]` | No | Comma-delimited list of extra donation attributes, which are only returned in the response if requested. |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  type: donations,
+  attributes?: {
+    actblue_order_number?: string | null,
+    amount_in_cents?: number | null,
+    canceled_at?: string | null,
+    check_number?: string | null,
+    custom_values?: {
+    } | null,
+    donation_tracking_code_id?: string | null,
+    email?: string | null,
+    employer?: string | null,
+    external_id?: string | null,
+    failed_at?: string | null,
+    first_name?: string | null,
+    is_corporate_contribution?: boolean | null,
+    is_private?: boolean | null,
+    last_name?: string | null,
+    mailing_id?: string | null,
+    membership_id?: string | null,
+    middle_name?: string | null,
+    note?: string | null,
+    occupation?: string | null,
+    page_id?: string | null,
+    payment_type_id?: string | null,
+    payment_type_name?: string | null,
+    pending_at?: string | null,
+    pledge_id?: string | null,
+    recurring_donation_id?: string | null,
+    signup_id?: string | null,
+    succeeded_at?: string | null,
+    billing_address_attributes?: {
+    } | null,
+    send_admin_notifications?: boolean | null,
+    send_donor_receipt?: boolean | null,
+    work_address_attributes?: {
+    } | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | A JSON:API resource identifier object, the type/id pair that uniquely identifies a single resource. |
+| `included` | `object[] \| null` | No | Sideloaded resources requested via the include query parameter. Each entry is a full resource object whose shape is documented under its own resource type. |
+| `meta` | `object \| null` | No | Non-standard information about the document. Empty unless the endpoint has metadata to convey. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  attributes?: {
+    actblue_order_number?: string | null | null,
+    amount_in_cents?: number | null | null,
+    canceled_at?: string | null | null,
+    check_number?: string | null | null,
+    custom_values?: {
+    } | null | null,
+    donation_tracking_code_id?: string | null | null,
+    email?: string | null | null,
+    employer?: string | null | null,
+    external_id?: string | null | null,
+    failed_at?: string | null | null,
+    first_name?: string | null | null,
+    is_corporate_contribution?: boolean | null | null,
+    is_private?: boolean | null | null,
+    last_name?: string | null | null,
+    mailing_id?: string | null | null,
+    membership_id?: string | null | null,
+    middle_name?: string | null | null,
+    note?: string | null | null,
+    occupation?: string | null | null,
+    page_id?: string | null | null,
+    payment_type_id?: string | null | null,
+    payment_type_name?: string | null | null,
+    pending_at?: string | null | null,
+    pledge_id?: string | null | null,
+    recurring_donation_id?: string | null | null,
+    signup_id?: string | null | null,
+    succeeded_at?: string | null | null,
+    amount?: string | null | null,
+    created_at?: string | null | null,
+    import_id?: string | null | null,
+    payout_id?: string | null | null,
+    status?: string | null | null,
+    updated_at?: string | null | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  attributes?: {
+  } | null,
+  relationships?: {
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`donations.delete`
+
+Permanently removes the donation that matches the given ID.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nationbuilder.api.donations.delete({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | id |
+| `include` | `(author \| donation_tracking_code \| import \| mailing \| membership \| page \| payment_type \| pledge \| recruiter \| recurring_donation \| signup)[]` | No | Comma-delimited list of sideloaded resources to include as part of the donation response. See guidance [here](https://support.nationbuilder.com/en/articles/9899245-api-v2-walkthrough#h_2d5333adab) about sideloading large numbers of resources and pagination. |
+| `fields[donations]` | `(actblue_order_number \| amount \| amount_in_cents \| canceled_at \| check_number \| created_at \| custom_values \| donation_tracking_code_id \| email \| employer \| external_id \| failed_at \| first_name \| import_id \| is_corporate_contribution \| is_private \| last_name \| mailing_id \| membership_id \| middle_name \| note \| occupation \| page_id \| payment_type_id \| payment_type_name \| payout_id \| pending_at \| pledge_id \| recurring_donation_id \| signup_id \| status \| succeeded_at \| updated_at)[]` | No | Comma-delimited list of donation attributes to only return in the response |
+| `extra_fields[donations]` | `(billing_address \| work_address)[]` | No | Comma-delimited list of extra donation attributes, which are only returned in the response if requested. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`donations.get`
+
+Returns the donation that matches the given ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.nationbuilder.api.donations.get({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | id |
+| `include` | `(author \| donation_tracking_code \| import \| mailing \| membership \| page \| payment_type \| pledge \| recruiter \| recurring_donation \| signup)[]` | No | Comma-delimited list of sideloaded resources to include as part of the donation response. See guidance [here](https://support.nationbuilder.com/en/articles/9899245-api-v2-walkthrough#h_2d5333adab) about sideloading large numbers of resources and pagination. |
+| `fields[donations]` | `(actblue_order_number \| amount \| amount_in_cents \| canceled_at \| check_number \| created_at \| custom_values \| donation_tracking_code_id \| email \| employer \| external_id \| failed_at \| first_name \| import_id \| is_corporate_contribution \| is_private \| last_name \| mailing_id \| membership_id \| middle_name \| note \| occupation \| page_id \| payment_type_id \| payment_type_name \| payout_id \| pending_at \| pledge_id \| recurring_donation_id \| signup_id \| status \| succeeded_at \| updated_at)[]` | No | Comma-delimited list of donation attributes to only return in the response |
+| `extra_fields[donations]` | `(billing_address \| work_address)[]` | No | Comma-delimited list of extra donation attributes, which are only returned in the response if requested. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | A JSON:API resource identifier object, the type/id pair that uniquely identifies a single resource. |
+| `included` | `object[] \| null` | No | Sideloaded resources requested via the include query parameter. Each entry is a full resource object whose shape is documented under its own resource type. |
+| `meta` | `object \| null` | No | Non-standard information about the document. Empty unless the endpoint has metadata to convey. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  attributes?: {
+    actblue_order_number?: string | null | null,
+    amount_in_cents?: number | null | null,
+    canceled_at?: string | null | null,
+    check_number?: string | null | null,
+    custom_values?: {
+    } | null | null,
+    donation_tracking_code_id?: string | null | null,
+    email?: string | null | null,
+    employer?: string | null | null,
+    external_id?: string | null | null,
+    failed_at?: string | null | null,
+    first_name?: string | null | null,
+    is_corporate_contribution?: boolean | null | null,
+    is_private?: boolean | null | null,
+    last_name?: string | null | null,
+    mailing_id?: string | null | null,
+    membership_id?: string | null | null,
+    middle_name?: string | null | null,
+    note?: string | null | null,
+    occupation?: string | null | null,
+    page_id?: string | null | null,
+    payment_type_id?: string | null | null,
+    payment_type_name?: string | null | null,
+    pending_at?: string | null | null,
+    pledge_id?: string | null | null,
+    recurring_donation_id?: string | null | null,
+    signup_id?: string | null | null,
+    succeeded_at?: string | null | null,
+    amount?: string | null | null,
+    created_at?: string | null | null,
+    import_id?: string | null | null,
+    payout_id?: string | null | null,
+    status?: string | null | null,
+    updated_at?: string | null | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  attributes?: {
+  } | null,
+  relationships?: {
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`donations.list`
+
+List donations in the connected NationBuilder nation.
+
+**Risk:** `read`
+
+```ts
+await corsair.nationbuilder.api.donations.list({ 'page[number]': '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `include` | `(author \| donation_tracking_code \| import \| mailing \| membership \| page \| payment_type \| pledge \| recruiter \| recurring_donation \| signup)[]` | No | Comma-delimited list of sideloaded resources to include as part of the donation index response. See guidance [here](https://support.nationbuilder.com/en/articles/9899245-api-v2-walkthrough#h_2d5333adab) about sideloading large numbers of resources and pagination. |
+| `fields[donations]` | `(actblue_order_number \| amount \| amount_in_cents \| canceled_at \| check_number \| created_at \| custom_values \| donation_tracking_code_id \| email \| employer \| external_id \| failed_at \| first_name \| import_id \| is_corporate_contribution \| is_private \| last_name \| mailing_id \| membership_id \| middle_name \| note \| occupation \| page_id \| payment_type_id \| payment_type_name \| payout_id \| pending_at \| pledge_id \| recurring_donation_id \| signup_id \| status \| succeeded_at \| updated_at)[]` | No | Comma-delimited list of donation attributes to only return in the response |
+| `extra_fields[donations]` | `(billing_address \| work_address)[]` | No | Comma-delimited list of extra donation attributes, which are only returned in the response if requested. |
+| `page[number]` | `string` | No | Page number to list (starting at 1) |
+| `page[size]` | `string` | No | Number of results to display per page (default: 20, max: 100, min: 1) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | The page of resource objects for this collection; each resource binds its concrete item schema here via allOf composition. |
+| `links` | `object \| null` | No | JSON:API pagination links for the pages of a collection. A key whose page is unavailable, or that the server's pagination strategy does not provide, is omitted or null. |
+| `included` | `object[] \| null` | No | Sideloaded resources requested via the include query parameter. Each entry is a full resource object whose shape is documented under its own resource type. |
+| `meta` | `object \| null` | No | Non-standard information about the document, such as requested statistics. Empty unless the endpoint has metadata to convey. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  attributes?: {
+    actblue_order_number?: string | null | null,
+    amount_in_cents?: number | null | null,
+    canceled_at?: string | null | null,
+    check_number?: string | null | null,
+    custom_values?: {
+    } | null | null,
+    donation_tracking_code_id?: string | null | null,
+    email?: string | null | null,
+    employer?: string | null | null,
+    external_id?: string | null | null,
+    failed_at?: string | null | null,
+    first_name?: string | null | null,
+    is_corporate_contribution?: boolean | null | null,
+    is_private?: boolean | null | null,
+    last_name?: string | null | null,
+    mailing_id?: string | null | null,
+    membership_id?: string | null | null,
+    middle_name?: string | null | null,
+    note?: string | null | null,
+    occupation?: string | null | null,
+    page_id?: string | null | null,
+    payment_type_id?: string | null | null,
+    payment_type_name?: string | null | null,
+    pending_at?: string | null | null,
+    pledge_id?: string | null | null,
+    recurring_donation_id?: string | null | null,
+    signup_id?: string | null | null,
+    succeeded_at?: string | null | null,
+    amount?: string | null | null,
+    created_at?: string | null | null,
+    import_id?: string | null | null,
+    payout_id?: string | null | null,
+    status?: string | null | null,
+    updated_at?: string | null | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  self?: string | null,
+  first?: string | null | null,
+  last?: string | null | null,
+  prev?: string | null | null,
+  next?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  attributes?: {
+  } | null,
+  relationships?: {
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`donations.update`
+
+Updates an existing donation.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nationbuilder.api.donations.update({
+	id: '1',
+	data: {
+		id: '1',
+		type: 'donations',
+		attributes: { amount_in_cents: 500, email: 'donor@gmail.com', first_name: 'Lucy' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | id |
+| `include` | `(author \| donation_tracking_code \| import \| mailing \| membership \| page \| payment_type \| pledge \| recruiter \| recurring_donation \| signup)[]` | No | Comma-delimited list of sideloaded resources to include as part of the donation response. See guidance [here](https://support.nationbuilder.com/en/articles/9899245-api-v2-walkthrough#h_2d5333adab) about sideloading large numbers of resources and pagination. |
+| `fields[donations]` | `(actblue_order_number \| amount \| amount_in_cents \| canceled_at \| check_number \| created_at \| custom_values \| donation_tracking_code_id \| email \| employer \| external_id \| failed_at \| first_name \| import_id \| is_corporate_contribution \| is_private \| last_name \| mailing_id \| membership_id \| middle_name \| note \| occupation \| page_id \| payment_type_id \| payment_type_name \| payout_id \| pending_at \| pledge_id \| recurring_donation_id \| signup_id \| status \| succeeded_at \| updated_at)[]` | No | Comma-delimited list of donation attributes to only return in the response |
+| `extra_fields[donations]` | `(billing_address \| work_address)[]` | No | Comma-delimited list of extra donation attributes, which are only returned in the response if requested. |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  type: donations,
+  attributes?: {
+    actblue_order_number?: string | null,
+    amount_in_cents?: number | null,
+    canceled_at?: string | null,
+    check_number?: string | null,
+    custom_values?: {
+    } | null,
+    donation_tracking_code_id?: string | null,
+    email?: string | null,
+    employer?: string | null,
+    external_id?: string | null,
+    failed_at?: string | null,
+    first_name?: string | null,
+    is_corporate_contribution?: boolean | null,
+    is_private?: boolean | null,
+    last_name?: string | null,
+    mailing_id?: string | null,
+    membership_id?: string | null,
+    middle_name?: string | null,
+    note?: string | null,
+    occupation?: string | null,
+    page_id?: string | null,
+    payment_type_id?: string | null,
+    payment_type_name?: string | null,
+    pending_at?: string | null,
+    pledge_id?: string | null,
+    recurring_donation_id?: string | null,
+    signup_id?: string | null,
+    succeeded_at?: string | null,
+    billing_address_attributes?: {
+    } | null,
+    send_admin_notifications?: boolean | null,
+    send_donor_receipt?: boolean | null,
+    work_address_attributes?: {
+    } | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | A JSON:API resource identifier object, the type/id pair that uniquely identifies a single resource. |
+| `included` | `object[] \| null` | No | Sideloaded resources requested via the include query parameter. Each entry is a full resource object whose shape is documented under its own resource type. |
+| `meta` | `object \| null` | No | Non-standard information about the document. Empty unless the endpoint has metadata to convey. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  attributes?: {
+    actblue_order_number?: string | null | null,
+    amount_in_cents?: number | null | null,
+    canceled_at?: string | null | null,
+    check_number?: string | null | null,
+    custom_values?: {
+    } | null | null,
+    donation_tracking_code_id?: string | null | null,
+    email?: string | null | null,
+    employer?: string | null | null,
+    external_id?: string | null | null,
+    failed_at?: string | null | null,
+    first_name?: string | null | null,
+    is_corporate_contribution?: boolean | null | null,
+    is_private?: boolean | null | null,
+    last_name?: string | null | null,
+    mailing_id?: string | null | null,
+    membership_id?: string | null | null,
+    middle_name?: string | null | null,
+    note?: string | null | null,
+    occupation?: string | null | null,
+    page_id?: string | null | null,
+    payment_type_id?: string | null | null,
+    payment_type_name?: string | null | null,
+    pending_at?: string | null | null,
+    pledge_id?: string | null | null,
+    recurring_donation_id?: string | null | null,
+    signup_id?: string | null | null,
+    succeeded_at?: string | null | null,
+    amount?: string | null | null,
+    created_at?: string | null | null,
+    import_id?: string | null | null,
+    payout_id?: string | null | null,
+    status?: string | null | null,
+    updated_at?: string | null | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  attributes?: {
+  } | null,
+  relationships?: {
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

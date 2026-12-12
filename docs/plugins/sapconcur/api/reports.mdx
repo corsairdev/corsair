@@ -1,0 +1,376 @@
+---
+title: "SAP Concur API: Reports"
+sidebarTitle: "Reports"
+description: "SAP Concur API reference for Reports: 6 `sapconcur.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [SAP Concur API reference](/plugins/sapconcur/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`reports.create`
+
+Create a New Report. Use the identifier assigned by SAP Concur in the documented access context.
+
+**Risk:** `write`
+
+```ts
+await corsair.sapconcur.api.reports.create({ userID: '32C2FCC3-B2E8-4907-9672-5B3F49B1C643', contextType: 'TRAVELER', name: 'Conference expenses' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userID` | `string` | Yes | — |
+| `contextType` | `TRAVELER \| PROXY` | Yes | — |
+| `businessPurpose` | `string` | No | The text input for the business purpose by the user. |
+| `comment` | `string` | No | The expense report comment added by the user. |
+| `countryCode` | `string` | No | The location country ISO 3166-1 code. |
+| `countrySubDivisionCode` | `string` | No | The location country sub division ISO 3166-2 code. |
+| `customData` | `object[]` | No | The details from the customData fields. These fields may not have data, depending on the configuration. |
+| `endDate` | `string` | No | The end date of the report as used for trip-based reporting. |
+| `name` | `string` | No | The expense report name input by the user. |
+| `policyId` | `string` | No | The unique identifier of the policy that applies to this report. |
+| `reportDate` | `string` | No | The date assigned to the report by the user. |
+| `startDate` | `string` | No | The start date of the report as used for trip-based reporting. |
+
+<AccordionGroup>
+<Accordion title="customData full type">
+
+```text
+{
+  id?: string,
+  value?: string,
+  code?: string,
+  listItemId?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  reportId?: string | null,
+  uri?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any,
+  location?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`reports.delete`
+
+Deletes a report specified by the unique report id.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sapconcur.api.reports.delete({ reportId: '764428DD6A664AF0BFCB' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reportId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | SapConcur accepted the call; it answered with no body. |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+| `location` | `string` | No | — |
+
+
+
+---
+
+## get
+
+`reports.get`
+
+Retrieves the details of the specific report header.
+
+**Risk:** `read`
+
+```ts
+await corsair.sapconcur.api.reports.get({ userID: '32C2FCC3-B2E8-4907-9672-5B3F49B1C643', contextType: 'TRAVELER', reportId: '764428DD6A664AF0BFCB' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userID` | `string` | Yes | — |
+| `contextType` | `TRAVELER \| MANAGER \| PROCESSOR \| PROXY` | Yes | — |
+| `reportId` | `string` | Yes | — |
+| `acceptLanguage` | `string` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  reportId?: string | null,
+  name?: string | null,
+  userId?: string | null,
+  reportNumber?: string | null,
+  approvalStatus?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any,
+  location?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getFormFields
+
+`reports.getFormFields`
+
+Returns the configured form fields for the specified report. Use this endpoint to retrieve the metadata for each field defined on the report form (labels, control types, data types, access and required flags, etc.).
+
+**Risk:** `read`
+
+```ts
+await corsair.sapconcur.api.reports.getFormFields({ reportId: '764428DD6A664AF0BFCB' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reportId` | `string` | Yes | — |
+| `policyId` | `string` | No | — |
+| `acceptLanguage` | `string` | No | — |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  parentFieldId?: string | null,
+  controlType?: string | null,
+  dataType?: string | null,
+  fieldAccess?: string | null,
+  fieldId?: string | null,
+  formFieldId?: string | null,
+  fieldName?: string | null,
+  fieldSequence?: number | null,
+  hasLineSeparator?: boolean | null,
+  isCopyDownSource?: boolean | null,
+  listId?: string | null,
+  listLevel?: number | null,
+  isExternalList?: boolean | null,
+  maximumLength?: number | null,
+  isRequired?: boolean | null,
+  tooltip?: string | null,
+  validationExpression?: string | null,
+  validationMessage?: string | null,
+  itemizationCopyDownAction?: string | null,
+  requiredForAutoSave?: boolean | null,
+  referenceLink?: string | null,
+  defaultValue?: {
+  } | null,
+  targetFieldSettings?: {
+  }[] | null
+}[] | {
+  formFields?: {
+    parentFieldId?: string | null,
+    controlType?: string | null,
+    dataType?: string | null,
+    fieldAccess?: string | null,
+    fieldId?: string | null,
+    formFieldId?: string | null,
+    fieldName?: string | null,
+    fieldSequence?: number | null,
+    hasLineSeparator?: boolean | null,
+    isCopyDownSource?: boolean | null,
+    listId?: string | null,
+    listLevel?: number | null,
+    isExternalList?: boolean | null,
+    maximumLength?: number | null,
+    isRequired?: boolean | null,
+    tooltip?: string | null,
+    validationExpression?: string | null,
+    validationMessage?: string | null,
+    itemizationCopyDownAction?: string | null,
+    requiredForAutoSave?: boolean | null,
+    referenceLink?: string | null,
+    defaultValue?: {
+    } | null,
+    targetFieldSettings?: {
+    }[] | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  body?: any,
+  location?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`reports.update`
+
+Updates the attributes of a specific report.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sapconcur.api.reports.update({
+	userID: '32C2FCC3-B2E8-4907-9672-5B3F49B1C643',
+	contextType: 'TRAVELER',
+	reportId: '764428DD6A664AF0BFCB',
+	reportSource: 'example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userID` | `string` | Yes | — |
+| `contextType` | `TRAVELER \| PROXY` | Yes | — |
+| `reportId` | `string` | Yes | — |
+| `businessPurpose` | `string \| null` | No | The text input for the business purpose by the user. |
+| `comment` | `string \| null` | No | The expense report comment added by the user. |
+| `country` | `string \| null` | No | The country name associated with the report (localized as per accept-language header). |
+| `countryCode` | `string \| null` | No | The location country ISO 3166-1 code. |
+| `countrySubDivisionCode` | `string \| null` | No | The location country sub division ISO 3166-2 code. |
+| `customData` | `object[] \| null` | No | The details from the customData fields. These fields may not have data, depending on the configuration. |
+| `endDate` | `string \| null` | No | The end date of the report as used for trip-based reporting. |
+| `isCopyDownInherited` | `boolean \| null` | No | If true, any change in the report header fields will be copied down to expenses, itemizations and allocations, as per the configuration. Usage of this flag should be deliberate as data corruption could result. |
+| `isPaperReceiptsReceived` | `boolean \| null` | No | Whether paper receipts have been received for the report. |
+| `name` | `string \| null` | No | The expense report name input by the user. |
+| `policy` | `string \| null` | No | The policy name to which the report adheres to. |
+| `policyId` | `string \| null` | No | The unique identifier of the policy that applies to this report. |
+| `redirectFund` | `any` | No | Funds redirected to IBCP card. |
+| `reportDate` | `string \| null` | No | The date assigned to the report by the user. |
+| `reportSource` | `string \| null` | Yes | The source of the report. Supported values: EA - Expense Assistant, MOB - Mobile, OTHER - Unknown, SE - Smart Expense, TR - Travel Request, UI - Web UI |
+| `startDate` | `string \| null` | No | The start date of the report as used for trip-based reporting. |
+
+<AccordionGroup>
+<Accordion title="customData full type">
+
+```text
+{
+  id?: string,
+  value?: string,
+  code?: string,
+  listItemId?: string
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | SapConcur accepted the call; it answered with no body. |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+| `location` | `string` | No | — |
+
+
+
+---
+
+## updateSubmitted
+
+`reports.updateSubmitted`
+
+Updates the report header in a submitted expense report. When calling this endpoint only Company JWT authentication is allowed. Since this endpoint supports updating submitted reports and does not require a user and context, only a limited set of fields can be updated through it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sapconcur.api.reports.updateSubmitted({
+	reportId: '764428DD6A664AF0BFCB',
+	customData: [{ id: 'custom09', value: 'Operations' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reportId` | `string` | Yes | — |
+| `businessPurpose` | `string \| null` | No | The text input for the business purpose by the user. Maximum length: 64 characters. |
+| `comment` | `string \| null` | No | The expense report comment added by the user. |
+| `customData` | `object[] \| null` | No | The details from the customData fields. These fields may not have data, depending on the configuration. |
+| `name` | `string \| null` | No | The expense report name input by the user. |
+| `isPaperReceiptsReceived` | `boolean \| null` | No | Whether paper receipts have been received for the report. |
+
+<AccordionGroup>
+<Accordion title="customData full type">
+
+```text
+{
+  id: string,
+  value?: string,
+  isValid?: boolean
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | SapConcur accepted the call; it answered with no body. |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+| `location` | `string` | No | — |
+
+
+
+---

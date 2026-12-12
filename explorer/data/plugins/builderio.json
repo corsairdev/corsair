@@ -1,0 +1,579 @@
+{
+  "id": "builderio",
+  "displayName": "Builder.io",
+  "description": "Read Builder Content entries, manage content publication, and upload or delete assets.",
+  "npmPackageName": "@corsair-dev/builderio",
+  "authTypes": ["api_key"],
+  "defaultAuthType": "api_key",
+  "counts": {
+    "api": 7,
+    "webhooks": 6,
+    "db": 0
+  },
+  "category": "web",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": [
+        "api_key",
+        "webhook_signature",
+        "public_key",
+        "webhook_space",
+        "webhook_secret"
+      ]
+    }
+  ],
+  "api": [
+    {
+      "path": "builderio.api.assets.deleteByUrl",
+      "shortPath": "assets.deleteByUrl",
+      "description": "Delete an asset by its original Builder CDN URL. The plugin URL-encodes the asset URL when submitting it.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "url",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: JsonValue } | { url?: string | null, id?: string | null, name?: string | null, message?: string | null, success?: boolean | null }"
+      }
+    },
+    {
+      "path": "builderio.api.assets.upload",
+      "shortPath": "assets.upload",
+      "description": "Upload file bytes or import a file at a public HTTPS URL. The result can be published to the Asset Library.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "altText",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "folder",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "file",
+            "optional": true,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string } | custom",
+            "description": "The file to upload."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: JsonValue } | { url?: string | null, id?: string | null, name?: string | null, message?: string | null, success?: boolean | null }"
+      }
+    },
+    {
+      "path": "builderio.api.entries.create",
+      "shortPath": "entries.create",
+      "description": "Create an entry in a Builder model. Published entries become available through Content API and changes can trigger webhooks.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "model",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "triggerWebhooks",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "published",
+            "optional": true,
+            "type": "draft | published | archived"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "Record<string, any>"
+          },
+          {
+            "key": "query",
+            "optional": true,
+            "type": "{ property: string, operator: string, value: any }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: JsonValue } | { id?: string | null, name?: string | null, published?: string | null, modelId?: string | null, data?: Record<string, any> | null, query?: Record<string, any>[] | null }"
+      }
+    },
+    {
+      "path": "builderio.api.entries.delete",
+      "shortPath": "entries.delete",
+      "description": "Delete an entry from the specified Builder model. Webhooks fire by default when the entry changes.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "model",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "entryId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "triggerWebhooks",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: JsonValue } | { message?: string | null }"
+      }
+    },
+    {
+      "path": "builderio.api.entries.list",
+      "shortPath": "entries.list",
+      "description": "Read content from one Builder model. Use limit and offset for paging. With noTargeting, entries are returned independently of the visitor targeting attributes.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "model",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "query",
+            "optional": true,
+            "type": "Record<string, any>"
+          },
+          {
+            "key": "userAttributes",
+            "optional": true,
+            "type": "Record<string, any>"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "Record<string, -1 | 1>"
+          },
+          {
+            "key": "enrich",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "includeMediaTypes",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "omitHiddenLayers",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "noTargeting",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "includeRefs",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "excludeExpired",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "excludeScheduled",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "includeUnpublished",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "cachebust",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "noTraverse",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "cacheSeconds",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "staleCacheSeconds",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "omit",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "locale",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: JsonValue } | { results?: { id?: string | null, name?: string | null, published?: string | null, modelId?: string | null, data?: Record<string, any> | null, query?: Record<string, any>[] | null }[] | null }"
+      }
+    },
+    {
+      "path": "builderio.api.entries.replace",
+      "shortPath": "entries.replace",
+      "description": "Replace a Builder entry in full or create it at the supplied ID. Properties omitted from the representation are deleted.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "model",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "entryId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "triggerWebhooks",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "published",
+            "optional": true,
+            "type": "draft | published | archived"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "Record<string, any>"
+          },
+          {
+            "key": "query",
+            "optional": true,
+            "type": "{ property: string, operator: string, value: any }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: JsonValue } | { id?: string | null, name?: string | null, published?: string | null, modelId?: string | null, data?: Record<string, any> | null, query?: Record<string, any>[] | null }"
+      }
+    },
+    {
+      "path": "builderio.api.entries.update",
+      "shortPath": "entries.update",
+      "description": "Patch selected properties of a Builder entry. This can change publication state or trigger webhooks unless triggerWebhooks is false.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "model",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "entryId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "triggerWebhooks",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "published",
+            "optional": true,
+            "type": "draft | published | archived"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "Record<string, any>"
+          },
+          {
+            "key": "query",
+            "optional": true,
+            "type": "{ property: string, operator: string, value: any }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: JsonValue } | { id?: string | null, name?: string | null, published?: string | null, modelId?: string | null, data?: Record<string, any> | null, query?: Record<string, any>[] | null }"
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "builderio.webhooks.entries.archived",
+      "shortPath": "entries.archived",
+      "description": "A Builder content entry was archived.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "operation",
+            "optional": false,
+            "type": "publish | archive | delete | unpublish | scheduledStart | scheduledEnd"
+          },
+          {
+            "key": "modelName",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "newValue",
+            "optional": false,
+            "type": "{ id?: string, published?: string, name?: string } | null"
+          },
+          {
+            "key": "previousValue",
+            "optional": false,
+            "type": "{ id?: string, published?: string, name?: string } | null"
+          }
+        ]
+      },
+      "usageExample": "builderio({\n    webhookHooks: {\n        entries: {\n            archived: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "builderio.webhooks.entries.deleted",
+      "shortPath": "entries.deleted",
+      "description": "A Builder content entry was deleted.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "operation",
+            "optional": false,
+            "type": "publish | archive | delete | unpublish | scheduledStart | scheduledEnd"
+          },
+          {
+            "key": "modelName",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "newValue",
+            "optional": false,
+            "type": "{ id?: string, published?: string, name?: string } | null"
+          },
+          {
+            "key": "previousValue",
+            "optional": false,
+            "type": "{ id?: string, published?: string, name?: string } | null"
+          }
+        ]
+      },
+      "usageExample": "builderio({\n    webhookHooks: {\n        entries: {\n            deleted: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "builderio.webhooks.entries.published",
+      "shortPath": "entries.published",
+      "description": "A Builder content entry was published.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "operation",
+            "optional": false,
+            "type": "publish | archive | delete | unpublish | scheduledStart | scheduledEnd"
+          },
+          {
+            "key": "modelName",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "newValue",
+            "optional": false,
+            "type": "{ id?: string, published?: string, name?: string } | null"
+          },
+          {
+            "key": "previousValue",
+            "optional": false,
+            "type": "{ id?: string, published?: string, name?: string } | null"
+          }
+        ]
+      },
+      "usageExample": "builderio({\n    webhookHooks: {\n        entries: {\n            published: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "builderio.webhooks.entries.scheduleEnded",
+      "shortPath": "entries.scheduleEnded",
+      "description": "A scheduled content entry stopped being active.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "operation",
+            "optional": false,
+            "type": "publish | archive | delete | unpublish | scheduledStart | scheduledEnd"
+          },
+          {
+            "key": "modelName",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "newValue",
+            "optional": false,
+            "type": "{ id?: string, published?: string, name?: string } | null"
+          },
+          {
+            "key": "previousValue",
+            "optional": false,
+            "type": "{ id?: string, published?: string, name?: string } | null"
+          }
+        ]
+      },
+      "usageExample": "builderio({\n    webhookHooks: {\n        entries: {\n            scheduleEnded: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "builderio.webhooks.entries.scheduleStarted",
+      "shortPath": "entries.scheduleStarted",
+      "description": "A scheduled content entry became active.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "operation",
+            "optional": false,
+            "type": "publish | archive | delete | unpublish | scheduledStart | scheduledEnd"
+          },
+          {
+            "key": "modelName",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "newValue",
+            "optional": false,
+            "type": "{ id?: string, published?: string, name?: string } | null"
+          },
+          {
+            "key": "previousValue",
+            "optional": false,
+            "type": "{ id?: string, published?: string, name?: string } | null"
+          }
+        ]
+      },
+      "usageExample": "builderio({\n    webhookHooks: {\n        entries: {\n            scheduleStarted: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "builderio.webhooks.entries.unpublished",
+      "shortPath": "entries.unpublished",
+      "description": "A Builder content entry was unpublished.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "operation",
+            "optional": false,
+            "type": "publish | archive | delete | unpublish | scheduledStart | scheduledEnd"
+          },
+          {
+            "key": "modelName",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "newValue",
+            "optional": false,
+            "type": "{ id?: string, published?: string, name?: string } | null"
+          },
+          {
+            "key": "previousValue",
+            "optional": false,
+            "type": "{ id?: string, published?: string, name?: string } | null"
+          }
+        ]
+      },
+      "usageExample": "builderio({\n    webhookHooks: {\n        entries: {\n            unpublished: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": []
+}

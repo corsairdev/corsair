@@ -1,0 +1,1295 @@
+---
+title: "HubRise webhooks"
+sidebarTitle: "Webhooks"
+description: "HubRise incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+---
+
+The HubRise plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/hubrise/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `catalogs`
+  - `created` (`catalogs.created`)
+  - `deleted` (`catalogs.deleted`)
+  - `updated` (`catalogs.updated`)
+- `customerLists`
+  - `created` (`customerLists.created`)
+  - `deleted` (`customerLists.deleted`)
+  - `updated` (`customerLists.updated`)
+- `customers`
+  - `created` (`customers.created`)
+  - `updated` (`customers.updated`)
+- `deliveries`
+  - `created` (`deliveries.created`)
+  - `updated` (`deliveries.updated`)
+- `inventory`
+  - `patched` (`inventory.patched`)
+  - `updated` (`inventory.updated`)
+- `locations`
+  - `updated` (`locations.updated`)
+- `orders`
+  - `created` (`orders.created`)
+  - `updated` (`orders.updated`)
+- `ownDeliveries`
+  - `created` (`ownDeliveries.created`)
+  - `updated` (`ownDeliveries.updated`)
+- `ownOrders`
+  - `updated` (`ownOrders.updated`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // A refusal (bad signature) carries no status and answers 400; a handler
+    // that threw comes back with 500, so the sender retries it.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Catalogs
+
+### Created
+
+`catalogs.created`
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `resource_type` | `catalog` | Yes | — |
+| `event_type` | `create` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `account_id` | `string \| null` | No | — |
+| `location_id` | `string \| null` | No | — |
+| `catalog_id` | `string \| null` | No | — |
+| `customer_list_id` | `string \| null` | No | — |
+| `customer_id` | `string \| null` | No | — |
+| `order_id` | `string \| null` | No | — |
+| `delivery_id` | `string \| null` | No | — |
+| `inventory_id` | `string \| null` | No | — |
+| `new_state` | `object \| null` | No | — |
+| `previous_state` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="new_state full type">
+
+```text
+{
+  id?: string | null,
+  status: new | received | accepted | in_preparation | awaiting_collection | in_delivery | completed | rejected | cancelled | delivery_failed | pending | pickup_enroute | pickup_approaching | pickup_waiting | dropoff_enroute | dropoff_approaching | dropoff_waiting | delivered | cancelled
+} | null
+```
+</Accordion>
+
+<Accordion title="previous_state full type">
+
+```text
+{
+  id?: string | null,
+  status: new | received | accepted | in_preparation | awaiting_collection | in_delivery | completed | rejected | cancelled | delivery_failed | pending | pickup_enroute | pickup_approaching | pickup_waiting | dropoff_enroute | dropoff_approaching | dropoff_waiting | delivered | cancelled
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+hubrise({
+    webhookHooks: {
+        catalogs: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Deleted
+
+`catalogs.deleted`
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `resource_type` | `catalog` | Yes | — |
+| `event_type` | `delete` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `account_id` | `string \| null` | No | — |
+| `location_id` | `string \| null` | No | — |
+| `catalog_id` | `string \| null` | No | — |
+| `customer_list_id` | `string \| null` | No | — |
+| `customer_id` | `string \| null` | No | — |
+| `order_id` | `string \| null` | No | — |
+| `delivery_id` | `string \| null` | No | — |
+| `inventory_id` | `string \| null` | No | — |
+| `new_state` | `object \| null` | No | — |
+| `previous_state` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="new_state full type">
+
+```text
+{
+  id?: string | null,
+  status: new | received | accepted | in_preparation | awaiting_collection | in_delivery | completed | rejected | cancelled | delivery_failed | pending | pickup_enroute | pickup_approaching | pickup_waiting | dropoff_enroute | dropoff_approaching | dropoff_waiting | delivered | cancelled
+} | null
+```
+</Accordion>
+
+<Accordion title="previous_state full type">
+
+```text
+{
+  id?: string | null,
+  status: new | received | accepted | in_preparation | awaiting_collection | in_delivery | completed | rejected | cancelled | delivery_failed | pending | pickup_enroute | pickup_approaching | pickup_waiting | dropoff_enroute | dropoff_approaching | dropoff_waiting | delivered | cancelled
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+hubrise({
+    webhookHooks: {
+        catalogs: {
+            deleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Updated
+
+`catalogs.updated`
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `resource_type` | `catalog` | Yes | — |
+| `event_type` | `update` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `account_id` | `string \| null` | No | — |
+| `location_id` | `string \| null` | No | — |
+| `catalog_id` | `string \| null` | No | — |
+| `customer_list_id` | `string \| null` | No | — |
+| `customer_id` | `string \| null` | No | — |
+| `order_id` | `string \| null` | No | — |
+| `delivery_id` | `string \| null` | No | — |
+| `inventory_id` | `string \| null` | No | — |
+| `new_state` | `object \| null` | No | — |
+| `previous_state` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="new_state full type">
+
+```text
+{
+  id?: string | null,
+  status: new | received | accepted | in_preparation | awaiting_collection | in_delivery | completed | rejected | cancelled | delivery_failed | pending | pickup_enroute | pickup_approaching | pickup_waiting | dropoff_enroute | dropoff_approaching | dropoff_waiting | delivered | cancelled
+} | null
+```
+</Accordion>
+
+<Accordion title="previous_state full type">
+
+```text
+{
+  id?: string | null,
+  status: new | received | accepted | in_preparation | awaiting_collection | in_delivery | completed | rejected | cancelled | delivery_failed | pending | pickup_enroute | pickup_approaching | pickup_waiting | dropoff_enroute | dropoff_approaching | dropoff_waiting | delivered | cancelled
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+hubrise({
+    webhookHooks: {
+        catalogs: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Customer Lists
+
+### Created
+
+`customerLists.created`
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `resource_type` | `customer_list` | Yes | — |
+| `event_type` | `create` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `account_id` | `string \| null` | No | — |
+| `location_id` | `string \| null` | No | — |
+| `catalog_id` | `string \| null` | No | — |
+| `customer_list_id` | `string \| null` | No | — |
+| `customer_id` | `string \| null` | No | — |
+| `order_id` | `string \| null` | No | — |
+| `delivery_id` | `string \| null` | No | — |
+| `inventory_id` | `string \| null` | No | — |
+| `new_state` | `object \| null` | No | — |
+| `previous_state` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="new_state full type">
+
+```text
+{
+  id?: string | null,
+  status: new | received | accepted | in_preparation | awaiting_collection | in_delivery | completed | rejected | cancelled | delivery_failed | pending | pickup_enroute | pickup_approaching | pickup_waiting | dropoff_enroute | dropoff_approaching | dropoff_waiting | delivered | cancelled
+} | null
+```
+</Accordion>
+
+<Accordion title="previous_state full type">
+
+```text
+{
+  id?: string | null,
+  status: new | received | accepted | in_preparation | awaiting_collection | in_delivery | completed | rejected | cancelled | delivery_failed | pending | pickup_enroute | pickup_approaching | pickup_waiting | dropoff_enroute | dropoff_approaching | dropoff_waiting | delivered | cancelled
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+hubrise({
+    webhookHooks: {
+        customerLists: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Deleted
+
+`customerLists.deleted`
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `resource_type` | `customer_list` | Yes | — |
+| `event_type` | `delete` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `account_id` | `string \| null` | No | — |
+| `location_id` | `string \| null` | No | — |
+| `catalog_id` | `string \| null` | No | — |
+| `customer_list_id` | `string \| null` | No | — |
+| `customer_id` | `string \| null` | No | — |
+| `order_id` | `string \| null` | No | — |
+| `delivery_id` | `string \| null` | No | — |
+| `inventory_id` | `string \| null` | No | — |
+| `new_state` | `object \| null` | No | — |
+| `previous_state` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="new_state full type">
+
+```text
+{
+  id?: string | null,
+  status: new | received | accepted | in_preparation | awaiting_collection | in_delivery | completed | rejected | cancelled | delivery_failed | pending | pickup_enroute | pickup_approaching | pickup_waiting | dropoff_enroute | dropoff_approaching | dropoff_waiting | delivered | cancelled
+} | null
+```
+</Accordion>
+
+<Accordion title="previous_state full type">
+
+```text
+{
+  id?: string | null,
+  status: new | received | accepted | in_preparation | awaiting_collection | in_delivery | completed | rejected | cancelled | delivery_failed | pending | pickup_enroute | pickup_approaching | pickup_waiting | dropoff_enroute | dropoff_approaching | dropoff_waiting | delivered | cancelled
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+hubrise({
+    webhookHooks: {
+        customerLists: {
+            deleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Updated
+
+`customerLists.updated`
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `resource_type` | `customer_list` | Yes | — |
+| `event_type` | `update` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `account_id` | `string \| null` | No | — |
+| `location_id` | `string \| null` | No | — |
+| `catalog_id` | `string \| null` | No | — |
+| `customer_list_id` | `string \| null` | No | — |
+| `customer_id` | `string \| null` | No | — |
+| `order_id` | `string \| null` | No | — |
+| `delivery_id` | `string \| null` | No | — |
+| `inventory_id` | `string \| null` | No | — |
+| `new_state` | `object \| null` | No | — |
+| `previous_state` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="new_state full type">
+
+```text
+{
+  id?: string | null,
+  status: new | received | accepted | in_preparation | awaiting_collection | in_delivery | completed | rejected | cancelled | delivery_failed | pending | pickup_enroute | pickup_approaching | pickup_waiting | dropoff_enroute | dropoff_approaching | dropoff_waiting | delivered | cancelled
+} | null
+```
+</Accordion>
+
+<Accordion title="previous_state full type">
+
+```text
+{
+  id?: string | null,
+  status: new | received | accepted | in_preparation | awaiting_collection | in_delivery | completed | rejected | cancelled | delivery_failed | pending | pickup_enroute | pickup_approaching | pickup_waiting | dropoff_enroute | dropoff_approaching | dropoff_waiting | delivered | cancelled
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+hubrise({
+    webhookHooks: {
+        customerLists: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Customers
+
+### Created
+
+`customers.created`
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `resource_type` | `customer` | Yes | — |
+| `event_type` | `create` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `account_id` | `string \| null` | No | — |
+| `location_id` | `string \| null` | No | — |
+| `catalog_id` | `string \| null` | No | — |
+| `customer_list_id` | `string \| null` | No | — |
+| `customer_id` | `string \| null` | No | — |
+| `order_id` | `string \| null` | No | — |
+| `delivery_id` | `string \| null` | No | — |
+| `inventory_id` | `string \| null` | No | — |
+| `new_state` | `object \| null` | No | — |
+| `previous_state` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="new_state full type">
+
+```text
+{
+  id?: string | null,
+  status: new | received | accepted | in_preparation | awaiting_collection | in_delivery | completed | rejected | cancelled | delivery_failed | pending | pickup_enroute | pickup_approaching | pickup_waiting | dropoff_enroute | dropoff_approaching | dropoff_waiting | delivered | cancelled
+} | null
+```
+</Accordion>
+
+<Accordion title="previous_state full type">
+
+```text
+{
+  id?: string | null,
+  status: new | received | accepted | in_preparation | awaiting_collection | in_delivery | completed | rejected | cancelled | delivery_failed | pending | pickup_enroute | pickup_approaching | pickup_waiting | dropoff_enroute | dropoff_approaching | dropoff_waiting | delivered | cancelled
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+hubrise({
+    webhookHooks: {
+        customers: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Updated
+
+`customers.updated`
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `resource_type` | `customer` | Yes | — |
+| `event_type` | `update` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `account_id` | `string \| null` | No | — |
+| `location_id` | `string \| null` | No | — |
+| `catalog_id` | `string \| null` | No | — |
+| `customer_list_id` | `string \| null` | No | — |
+| `customer_id` | `string \| null` | No | — |
+| `order_id` | `string \| null` | No | — |
+| `delivery_id` | `string \| null` | No | — |
+| `inventory_id` | `string \| null` | No | — |
+| `new_state` | `object \| null` | No | — |
+| `previous_state` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="new_state full type">
+
+```text
+{
+  id?: string | null,
+  status: new | received | accepted | in_preparation | awaiting_collection | in_delivery | completed | rejected | cancelled | delivery_failed | pending | pickup_enroute | pickup_approaching | pickup_waiting | dropoff_enroute | dropoff_approaching | dropoff_waiting | delivered | cancelled
+} | null
+```
+</Accordion>
+
+<Accordion title="previous_state full type">
+
+```text
+{
+  id?: string | null,
+  status: new | received | accepted | in_preparation | awaiting_collection | in_delivery | completed | rejected | cancelled | delivery_failed | pending | pickup_enroute | pickup_approaching | pickup_waiting | dropoff_enroute | dropoff_approaching | dropoff_waiting | delivered | cancelled
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+hubrise({
+    webhookHooks: {
+        customers: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Deliveries
+
+### Created
+
+`deliveries.created`
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `resource_type` | `delivery` | Yes | — |
+| `event_type` | `create` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `account_id` | `string \| null` | No | — |
+| `location_id` | `string \| null` | No | — |
+| `catalog_id` | `string \| null` | No | — |
+| `customer_list_id` | `string \| null` | No | — |
+| `customer_id` | `string \| null` | No | — |
+| `order_id` | `string \| null` | No | — |
+| `delivery_id` | `string \| null` | No | — |
+| `inventory_id` | `string \| null` | No | — |
+| `new_state` | `object \| null` | No | — |
+| `previous_state` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="new_state full type">
+
+```text
+{
+  id?: string | null,
+  status: new | received | accepted | in_preparation | awaiting_collection | in_delivery | completed | rejected | cancelled | delivery_failed | pending | pickup_enroute | pickup_approaching | pickup_waiting | dropoff_enroute | dropoff_approaching | dropoff_waiting | delivered | cancelled
+} | null
+```
+</Accordion>
+
+<Accordion title="previous_state full type">
+
+```text
+{
+  id?: string | null,
+  status: new | received | accepted | in_preparation | awaiting_collection | in_delivery | completed | rejected | cancelled | delivery_failed | pending | pickup_enroute | pickup_approaching | pickup_waiting | dropoff_enroute | dropoff_approaching | dropoff_waiting | delivered | cancelled
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+hubrise({
+    webhookHooks: {
+        deliveries: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Updated
+
+`deliveries.updated`
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `resource_type` | `delivery` | Yes | — |
+| `event_type` | `update` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `account_id` | `string \| null` | No | — |
+| `location_id` | `string \| null` | No | — |
+| `catalog_id` | `string \| null` | No | — |
+| `customer_list_id` | `string \| null` | No | — |
+| `customer_id` | `string \| null` | No | — |
+| `order_id` | `string \| null` | No | — |
+| `delivery_id` | `string \| null` | No | — |
+| `inventory_id` | `string \| null` | No | — |
+| `new_state` | `object \| null` | No | — |
+| `previous_state` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="new_state full type">
+
+```text
+{
+  id?: string | null,
+  status: new | received | accepted | in_preparation | awaiting_collection | in_delivery | completed | rejected | cancelled | delivery_failed | pending | pickup_enroute | pickup_approaching | pickup_waiting | dropoff_enroute | dropoff_approaching | dropoff_waiting | delivered | cancelled
+} | null
+```
+</Accordion>
+
+<Accordion title="previous_state full type">
+
+```text
+{
+  id?: string | null,
+  status: new | received | accepted | in_preparation | awaiting_collection | in_delivery | completed | rejected | cancelled | delivery_failed | pending | pickup_enroute | pickup_approaching | pickup_waiting | dropoff_enroute | dropoff_approaching | dropoff_waiting | delivered | cancelled
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+hubrise({
+    webhookHooks: {
+        deliveries: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Inventory
+
+### Patched
+
+`inventory.patched`
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `resource_type` | `inventory` | Yes | — |
+| `event_type` | `patch` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `account_id` | `string \| null` | No | — |
+| `location_id` | `string \| null` | No | — |
+| `catalog_id` | `string \| null` | No | — |
+| `customer_list_id` | `string \| null` | No | — |
+| `customer_id` | `string \| null` | No | — |
+| `order_id` | `string \| null` | No | — |
+| `delivery_id` | `string \| null` | No | — |
+| `inventory_id` | `string \| null` | No | — |
+| `new_state` | `object \| null` | No | — |
+| `previous_state` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="new_state full type">
+
+```text
+{
+  id?: string | null,
+  status: new | received | accepted | in_preparation | awaiting_collection | in_delivery | completed | rejected | cancelled | delivery_failed | pending | pickup_enroute | pickup_approaching | pickup_waiting | dropoff_enroute | dropoff_approaching | dropoff_waiting | delivered | cancelled
+} | null
+```
+</Accordion>
+
+<Accordion title="previous_state full type">
+
+```text
+{
+  id?: string | null,
+  status: new | received | accepted | in_preparation | awaiting_collection | in_delivery | completed | rejected | cancelled | delivery_failed | pending | pickup_enroute | pickup_approaching | pickup_waiting | dropoff_enroute | dropoff_approaching | dropoff_waiting | delivered | cancelled
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+hubrise({
+    webhookHooks: {
+        inventory: {
+            patched: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Updated
+
+`inventory.updated`
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `resource_type` | `inventory` | Yes | — |
+| `event_type` | `update` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `account_id` | `string \| null` | No | — |
+| `location_id` | `string \| null` | No | — |
+| `catalog_id` | `string \| null` | No | — |
+| `customer_list_id` | `string \| null` | No | — |
+| `customer_id` | `string \| null` | No | — |
+| `order_id` | `string \| null` | No | — |
+| `delivery_id` | `string \| null` | No | — |
+| `inventory_id` | `string \| null` | No | — |
+| `new_state` | `object \| null` | No | — |
+| `previous_state` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="new_state full type">
+
+```text
+{
+  id?: string | null,
+  status: new | received | accepted | in_preparation | awaiting_collection | in_delivery | completed | rejected | cancelled | delivery_failed | pending | pickup_enroute | pickup_approaching | pickup_waiting | dropoff_enroute | dropoff_approaching | dropoff_waiting | delivered | cancelled
+} | null
+```
+</Accordion>
+
+<Accordion title="previous_state full type">
+
+```text
+{
+  id?: string | null,
+  status: new | received | accepted | in_preparation | awaiting_collection | in_delivery | completed | rejected | cancelled | delivery_failed | pending | pickup_enroute | pickup_approaching | pickup_waiting | dropoff_enroute | dropoff_approaching | dropoff_waiting | delivered | cancelled
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+hubrise({
+    webhookHooks: {
+        inventory: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Locations
+
+### Updated
+
+`locations.updated`
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `resource_type` | `location` | Yes | — |
+| `event_type` | `update` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `account_id` | `string \| null` | No | — |
+| `location_id` | `string \| null` | No | — |
+| `catalog_id` | `string \| null` | No | — |
+| `customer_list_id` | `string \| null` | No | — |
+| `customer_id` | `string \| null` | No | — |
+| `order_id` | `string \| null` | No | — |
+| `delivery_id` | `string \| null` | No | — |
+| `inventory_id` | `string \| null` | No | — |
+| `new_state` | `object \| null` | No | — |
+| `previous_state` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="new_state full type">
+
+```text
+{
+  id?: string | null,
+  status: new | received | accepted | in_preparation | awaiting_collection | in_delivery | completed | rejected | cancelled | delivery_failed | pending | pickup_enroute | pickup_approaching | pickup_waiting | dropoff_enroute | dropoff_approaching | dropoff_waiting | delivered | cancelled
+} | null
+```
+</Accordion>
+
+<Accordion title="previous_state full type">
+
+```text
+{
+  id?: string | null,
+  status: new | received | accepted | in_preparation | awaiting_collection | in_delivery | completed | rejected | cancelled | delivery_failed | pending | pickup_enroute | pickup_approaching | pickup_waiting | dropoff_enroute | dropoff_approaching | dropoff_waiting | delivered | cancelled
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+hubrise({
+    webhookHooks: {
+        locations: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Orders
+
+### Created
+
+`orders.created`
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `resource_type` | `order` | Yes | — |
+| `event_type` | `create` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `account_id` | `string \| null` | No | — |
+| `location_id` | `string \| null` | No | — |
+| `catalog_id` | `string \| null` | No | — |
+| `customer_list_id` | `string \| null` | No | — |
+| `customer_id` | `string \| null` | No | — |
+| `order_id` | `string \| null` | No | — |
+| `delivery_id` | `string \| null` | No | — |
+| `inventory_id` | `string \| null` | No | — |
+| `new_state` | `object \| null` | No | — |
+| `previous_state` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="new_state full type">
+
+```text
+{
+  id?: string | null,
+  status: new | received | accepted | in_preparation | awaiting_collection | in_delivery | completed | rejected | cancelled | delivery_failed | pending | pickup_enroute | pickup_approaching | pickup_waiting | dropoff_enroute | dropoff_approaching | dropoff_waiting | delivered | cancelled
+} | null
+```
+</Accordion>
+
+<Accordion title="previous_state full type">
+
+```text
+{
+  id?: string | null,
+  status: new | received | accepted | in_preparation | awaiting_collection | in_delivery | completed | rejected | cancelled | delivery_failed | pending | pickup_enroute | pickup_approaching | pickup_waiting | dropoff_enroute | dropoff_approaching | dropoff_waiting | delivered | cancelled
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+hubrise({
+    webhookHooks: {
+        orders: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Updated
+
+`orders.updated`
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `resource_type` | `order` | Yes | — |
+| `event_type` | `update` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `account_id` | `string \| null` | No | — |
+| `location_id` | `string \| null` | No | — |
+| `catalog_id` | `string \| null` | No | — |
+| `customer_list_id` | `string \| null` | No | — |
+| `customer_id` | `string \| null` | No | — |
+| `order_id` | `string \| null` | No | — |
+| `delivery_id` | `string \| null` | No | — |
+| `inventory_id` | `string \| null` | No | — |
+| `new_state` | `object \| null` | No | — |
+| `previous_state` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="new_state full type">
+
+```text
+{
+  id?: string | null,
+  status: new | received | accepted | in_preparation | awaiting_collection | in_delivery | completed | rejected | cancelled | delivery_failed | pending | pickup_enroute | pickup_approaching | pickup_waiting | dropoff_enroute | dropoff_approaching | dropoff_waiting | delivered | cancelled
+} | null
+```
+</Accordion>
+
+<Accordion title="previous_state full type">
+
+```text
+{
+  id?: string | null,
+  status: new | received | accepted | in_preparation | awaiting_collection | in_delivery | completed | rejected | cancelled | delivery_failed | pending | pickup_enroute | pickup_approaching | pickup_waiting | dropoff_enroute | dropoff_approaching | dropoff_waiting | delivered | cancelled
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+hubrise({
+    webhookHooks: {
+        orders: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Own Deliveries
+
+### Created
+
+`ownDeliveries.created`
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `resource_type` | `own_order_delivery` | Yes | — |
+| `event_type` | `create` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `account_id` | `string \| null` | No | — |
+| `location_id` | `string \| null` | No | — |
+| `catalog_id` | `string \| null` | No | — |
+| `customer_list_id` | `string \| null` | No | — |
+| `customer_id` | `string \| null` | No | — |
+| `order_id` | `string \| null` | No | — |
+| `delivery_id` | `string \| null` | No | — |
+| `inventory_id` | `string \| null` | No | — |
+| `new_state` | `object \| null` | No | — |
+| `previous_state` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="new_state full type">
+
+```text
+{
+  id?: string | null,
+  status: new | received | accepted | in_preparation | awaiting_collection | in_delivery | completed | rejected | cancelled | delivery_failed | pending | pickup_enroute | pickup_approaching | pickup_waiting | dropoff_enroute | dropoff_approaching | dropoff_waiting | delivered | cancelled
+} | null
+```
+</Accordion>
+
+<Accordion title="previous_state full type">
+
+```text
+{
+  id?: string | null,
+  status: new | received | accepted | in_preparation | awaiting_collection | in_delivery | completed | rejected | cancelled | delivery_failed | pending | pickup_enroute | pickup_approaching | pickup_waiting | dropoff_enroute | dropoff_approaching | dropoff_waiting | delivered | cancelled
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+hubrise({
+    webhookHooks: {
+        ownDeliveries: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Updated
+
+`ownDeliveries.updated`
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `resource_type` | `own_order_delivery` | Yes | — |
+| `event_type` | `update` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `account_id` | `string \| null` | No | — |
+| `location_id` | `string \| null` | No | — |
+| `catalog_id` | `string \| null` | No | — |
+| `customer_list_id` | `string \| null` | No | — |
+| `customer_id` | `string \| null` | No | — |
+| `order_id` | `string \| null` | No | — |
+| `delivery_id` | `string \| null` | No | — |
+| `inventory_id` | `string \| null` | No | — |
+| `new_state` | `object \| null` | No | — |
+| `previous_state` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="new_state full type">
+
+```text
+{
+  id?: string | null,
+  status: new | received | accepted | in_preparation | awaiting_collection | in_delivery | completed | rejected | cancelled | delivery_failed | pending | pickup_enroute | pickup_approaching | pickup_waiting | dropoff_enroute | dropoff_approaching | dropoff_waiting | delivered | cancelled
+} | null
+```
+</Accordion>
+
+<Accordion title="previous_state full type">
+
+```text
+{
+  id?: string | null,
+  status: new | received | accepted | in_preparation | awaiting_collection | in_delivery | completed | rejected | cancelled | delivery_failed | pending | pickup_enroute | pickup_approaching | pickup_waiting | dropoff_enroute | dropoff_approaching | dropoff_waiting | delivered | cancelled
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+hubrise({
+    webhookHooks: {
+        ownDeliveries: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Own Orders
+
+### Updated
+
+`ownOrders.updated`
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `resource_type` | `own_order` | Yes | — |
+| `event_type` | `update` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `account_id` | `string \| null` | No | — |
+| `location_id` | `string \| null` | No | — |
+| `catalog_id` | `string \| null` | No | — |
+| `customer_list_id` | `string \| null` | No | — |
+| `customer_id` | `string \| null` | No | — |
+| `order_id` | `string \| null` | No | — |
+| `delivery_id` | `string \| null` | No | — |
+| `inventory_id` | `string \| null` | No | — |
+| `new_state` | `object \| null` | No | — |
+| `previous_state` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="new_state full type">
+
+```text
+{
+  id?: string | null,
+  status: new | received | accepted | in_preparation | awaiting_collection | in_delivery | completed | rejected | cancelled | delivery_failed | pending | pickup_enroute | pickup_approaching | pickup_waiting | dropoff_enroute | dropoff_approaching | dropoff_waiting | delivered | cancelled
+} | null
+```
+</Accordion>
+
+<Accordion title="previous_state full type">
+
+```text
+{
+  id?: string | null,
+  status: new | received | accepted | in_preparation | awaiting_collection | in_delivery | completed | rejected | cancelled | delivery_failed | pending | pickup_enroute | pickup_approaching | pickup_waiting | dropoff_enroute | dropoff_approaching | dropoff_waiting | delivered | cancelled
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+hubrise({
+    webhookHooks: {
+        ownOrders: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
