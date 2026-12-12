@@ -12,7 +12,7 @@ pnpm add @corsair-dev/bluebeam
 
 | Operation | Operation ID | Risk | Description |
 |-----------|--------------|------|-------------|
-| `folderPermissions.get` | `bluebeam.api.folderPermissions.get` | `read` | Change the display name of the authenticated Studio user. |
+| `folderPermissions.get` | `bluebeam.api.folderPermissions.get` | `read` | Read permissions for the specified Studio project folder. |
 | `folderPermissions.update` | `bluebeam.api.folderPermissions.update` | `destructive` | Update project folder permissions. Permission types: Hidden, Read, ReadWrite, ReadWriteDelete. Set Permission to null to inherit permission from parent folder.. Select the relevant Studio region on the connection before sending this request. |
 | `jobs.cancel` | `bluebeam.api.jobs.cancel` | `destructive` | Requests cancellation of a job. Cancellation is cooperative and asynchronous: a 202 records the request, it does not stop the job. Poll GET /publicapi/v2/jobs/{jobId}/status to observe the terminal state. The call is idempotent, and a job that has already finished cannot be cancelled. |
 | `jobs.checkin` | `bluebeam.api.jobs.checkin` | `destructive` | Starts a job that checks the session file in to the project file projectItemId as a new revision. The job has no result file; poll GET /publicapi/v2/jobs/{jobId} for completion. Field names are case-sensitive; fields other than those documented, including jobType, sessionId, fileId, callback and parameters, are rejected. This starts an asynchronous job. Call jobs.getStatus with the returned job ID to check progress. |

@@ -1095,7 +1095,7 @@ export type BluebeamOperationInputs = {
 	};
 	'projectMembers.invite': {
 		projectId: string;
-		Email?: string;
+		Email: string;
 	};
 	'projectMembers.list': {
 		projectId: string;
@@ -1219,7 +1219,7 @@ export type BluebeamOperationInputs = {
 	};
 	'sessionMembers.invite': {
 		sessionId: string;
-		Email?: string;
+		Email: string;
 	};
 	'sessionMembers.list': {
 		sessionId: string;
@@ -1262,7 +1262,7 @@ export type BluebeamOperationInputs = {
 		ownedOrAttending?: string;
 	};
 	'sessions.update': {
-		id: string | { success: true };
+		id: string;
 		Name?: string;
 		Notification?: boolean;
 		OwnerEmailOrId?: string;

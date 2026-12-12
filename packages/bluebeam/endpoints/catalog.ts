@@ -263,7 +263,7 @@ export const bluebeamEndpointSchemas = {
 export const bluebeamEndpointMeta = {
 	'folderPermissions.get': {
 		riskLevel: 'read',
-		description: 'Change the display name of the authenticated Studio user.',
+		description: 'Read permissions for the specified Studio project folder.',
 	},
 	'folderPermissions.update': {
 		riskLevel: 'destructive',
