@@ -1,0 +1,465 @@
+---
+title: "Mattermost API: Emoji"
+sidebarTitle: "Emoji"
+description: "Mattermost API reference for Emoji: 9 `mattermost.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Mattermost API reference](/plugins/mattermost/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## autocompleteEmoji
+
+`emoji.autocompleteEmoji`
+
+Get a list of custom emoji with names starting with or matching the provided name. Returns a maximum of 100 results.
+
+**Risk:** `read`
+
+```ts
+await corsair.mattermost.api.emoji.autocompleteEmoji({ name: 'Autocomplete custom emoji' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The emoji name to search. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  creator_id?: string | null,
+  name?: string | null,
+  create_at?: number | null,
+  update_at?: number | null,
+  delete_at?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## create
+
+`emoji.create`
+
+Create a custom emoji for the team.
+
+**Risk:** `write`
+
+```ts
+await corsair.mattermost.api.emoji.create({
+	image: { base64: 'bmFtZSxlbWFpbAp0ZXN0LHRlc3RAZXhhbXBsZS5jb20K', filename: 'contacts.csv', contentType: 'text/csv' },
+	emoji: 'volunteer',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `image` | `string \| object` | Yes | A file to be uploaded |
+| `emoji` | `string` | Yes | A JSON object containing a `name` field with the name of the emoji and a `creator_id` field with the id of the authenticated user. |
+
+<AccordionGroup>
+<Accordion title="image full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  creator_id?: string | null,
+  name?: string | null,
+  create_at?: number | null,
+  update_at?: number | null,
+  delete_at?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`emoji.delete`
+
+Delete a custom emoji.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mattermost.api.emoji.delete({ emoji_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `emoji_id` | `string` | Yes | Emoji GUID |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  creator_id?: string | null,
+  name?: string | null,
+  create_at?: number | null,
+  update_at?: number | null,
+  delete_at?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## downloadImage
+
+`emoji.downloadImage`
+
+Get the image for a custom emoji.
+
+**Risk:** `read`
+
+```ts
+await corsair.mattermost.api.emoji.downloadImage({ emoji_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `emoji_id` | `string` | Yes | Emoji GUID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## get
+
+`emoji.get`
+
+Get some metadata for a custom emoji.
+
+**Risk:** `read`
+
+```ts
+await corsair.mattermost.api.emoji.get({ emoji_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `emoji_id` | `string` | Yes | Emoji GUID |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  creator_id?: string | null,
+  name?: string | null,
+  create_at?: number | null,
+  update_at?: number | null,
+  delete_at?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getByName
+
+`emoji.getByName`
+
+Get some metadata for a custom emoji using its name.
+
+**Risk:** `read`
+
+```ts
+await corsair.mattermost.api.emoji.getByName({ emoji_name: 'volunteer' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `emoji_name` | `string` | Yes | Emoji name |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  creator_id?: string | null,
+  name?: string | null,
+  create_at?: number | null,
+  update_at?: number | null,
+  delete_at?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getEmojisByNames
+
+`emoji.getEmojisByNames`
+
+Get a list of custom emoji based on a provided list of emoji names. A maximum of 200 results are returned.
+
+**Risk:** `write`
+
+```ts
+await corsair.mattermost.api.emoji.getEmojisByNames({
+	data: ['Get custom emojis by name'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `string[]` | Yes | — |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  create_at?: number | null,
+  update_at?: number | null,
+  delete_at?: number | null,
+  username?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  nickname?: string | null,
+  email?: string | null,
+  email_verified?: boolean | null,
+  auth_service?: string | null,
+  roles?: string | null,
+  locale?: string | null,
+  notify_props?: {
+    email?: string | null,
+    push?: string | null,
+    desktop?: string | null,
+    desktop_sound?: string | null,
+    mention_keys?: string | null,
+    channel?: string | null,
+    first_name?: string | null,
+    auto_responder_message?: string | null,
+    push_threads?: string | null,
+    comments?: string | null,
+    desktop_threads?: string | null,
+    email_threads?: string | null
+  } | null,
+  props?: {
+  } | null,
+  last_password_update?: number | null,
+  last_picture_update?: number | null,
+  failed_attempts?: number | null,
+  mfa_active?: boolean | null,
+  timezone?: {
+    useAutomaticTimezone?: string | null,
+    manualTimezone?: string | null,
+    automaticTimezone?: string | null
+  } | null,
+  terms_of_service_id?: string | null,
+  terms_of_service_create_at?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`emoji.list`
+
+Get a page of metadata for custom emoji on the system. Since server version 4.7, sort using the sort query parameter.
+
+**Risk:** `read`
+
+```ts
+await corsair.mattermost.api.emoji.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | The page to select. |
+| `per_page` | `number` | No | — |
+| `sort` | `string` | No | Either blank for no sorting or "name" to sort by emoji names. Minimum server version for sorting is 4.7. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  creator_id?: string | null,
+  name?: string | null,
+  create_at?: number | null,
+  update_at?: number | null,
+  delete_at?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## searchEmoji
+
+`emoji.searchEmoji`
+
+Search for custom emoji by name based on search criteria provided in the request body. A maximum of 200 results are returned.
+
+**Risk:** `write`
+
+```ts
+await corsair.mattermost.api.emoji.searchEmoji({ term: 'volunteer' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `term` | `string` | Yes | The term to match against the emoji name. |
+| `prefix_only` | `string` | No | Set to only search for names starting with the search term. |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  creator_id?: string | null,
+  name?: string | null,
+  create_at?: number | null,
+  update_at?: number | null,
+  delete_at?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

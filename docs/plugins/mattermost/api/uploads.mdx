@@ -1,0 +1,163 @@
+---
+title: "Mattermost API: Uploads"
+sidebarTitle: "Uploads"
+description: "Mattermost API reference for Uploads: 3 `mattermost.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Mattermost API reference](/plugins/mattermost/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`uploads.create`
+
+Creates a new upload session. __Minimum server version__: 5.28.
+
+**Risk:** `write`
+
+```ts
+await corsair.mattermost.api.uploads.create({ channel_id: 'hawos4dqtby53pd64o4a4cmeoo', filename: 'volunteer', file_size: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel_id` | `string` | Yes | The ID of the channel to upload to. |
+| `filename` | `string` | Yes | The name of the file to upload. |
+| `file_size` | `number` | Yes | The size of the file to upload in bytes. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  type?: string | null,
+  create_at?: number | null,
+  user_id?: string | null,
+  channel_id?: string | null,
+  filename?: string | null,
+  file_size?: number | null,
+  file_offset?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`uploads.get`
+
+Gets an upload session that has been previously created.
+
+**Risk:** `read`
+
+```ts
+await corsair.mattermost.api.uploads.get({ upload_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `upload_id` | `string` | Yes | The ID of the upload session to get. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## uploadBytes
+
+`uploads.uploadBytes`
+
+Starts or resumes a file upload. To resume an existing (incomplete) upload, data should be sent starting from the offset specified in the upload session object. The request body can be in one of two formats: - Binary file content streamed in request's body - multipart/form-data.
+
+**Risk:** `write`
+
+```ts
+await corsair.mattermost.api.uploads.uploadBytes({
+	file: { base64: 'bWVldGluZyBub3Rlcwo=', filename: 'meeting.txt', contentType: 'text/plain' },
+	upload_id: 'hawos4dqtby53pd64o4a4cmeoo',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `upload_id` | `string` | Yes | The ID of the upload session the data belongs to. |
+| `file` | `string \| object` | Yes | The file to upload. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  user_id?: string | null,
+  post_id?: string | null,
+  create_at?: number | null,
+  update_at?: number | null,
+  delete_at?: number | null,
+  name?: string | null,
+  extension?: string | null,
+  size?: number | null,
+  mime_type?: string | null,
+  width?: number | null,
+  height?: number | null,
+  has_preview_image?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

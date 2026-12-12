@@ -1,0 +1,3224 @@
+---
+title: "Mattermost API: Channels"
+sidebarTitle: "Channels"
+description: "Mattermost API reference for Channels: 61 `mattermost.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Mattermost API reference](/plugins/mattermost/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addMember
+
+`channels.addMember`
+
+Add a user(s) to a channel by creating a channel member object(s).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mattermost.api.channels.addMember({ post_root_id: 'hawos4dqtby53pd64o4a4cmeoo', channel_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel_id` | `string` | Yes | The channel ID |
+| `user_id` | `string` | No | The ID of user to add into the channel, for backwards compatibility. |
+| `user_ids` | `string[]` | No | The IDs of users to add into the channel, required if 'user_id' doess not exist. |
+| `post_root_id` | `string` | No | The ID of root post where link to add channel member originates |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  channel_id?: string | null,
+  user_id?: string | null,
+  roles?: string | null,
+  last_viewed_at?: number | null | null,
+  msg_count?: number | null,
+  mention_count?: number | null,
+  notify_props?: {
+    email?: string | null,
+    push?: string | null,
+    desktop?: string | null,
+    mark_unread?: string | null
+  } | null,
+  last_update_at?: number | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## autocompleteChannelsForTeam
+
+`channels.autocompleteChannelsForTeam`
+
+Autocomplete public channels on a team based on the search term provided in the request URL. __Minimum server version__: 4.7.
+
+**Risk:** `read`
+
+```ts
+await corsair.mattermost.api.channels.autocompleteChannelsForTeam({ team_id: 'hawos4dqtby53pd64o4a4cmeoo', name: 'Autocomplete channels' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | Team GUID |
+| `name` | `string` | Yes | Name or display name |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  create_at?: number | null,
+  update_at?: number | null,
+  delete_at?: number | null,
+  team_id?: string | null,
+  type?: string | null,
+  display_name?: string | null,
+  name?: string | null,
+  header?: string | null,
+  purpose?: string | null,
+  last_post_at?: number | null,
+  total_msg_count?: number | null,
+  extra_update_at?: number | null,
+  creator_id?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## autocompleteChannelsForTeamForSearch
+
+`channels.autocompleteChannelsForTeamForSearch`
+
+Autocomplete your channels on a team based on the search term provided in the request URL. __Minimum server version__: 5.4.
+
+**Risk:** `read`
+
+```ts
+await corsair.mattermost.api.channels.autocompleteChannelsForTeamForSearch({ team_id: 'hawos4dqtby53pd64o4a4cmeoo', name: 'Autocomplete channels for search' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | Team GUID |
+| `name` | `string` | Yes | Name or display name |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  create_at?: number | null,
+  update_at?: number | null,
+  delete_at?: number | null,
+  team_id?: string | null,
+  type?: string | null,
+  display_name?: string | null,
+  name?: string | null,
+  header?: string | null,
+  purpose?: string | null,
+  last_post_at?: number | null,
+  total_msg_count?: number | null,
+  extra_update_at?: number | null,
+  creator_id?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## channelMembersMinusGroupMembers
+
+`channels.channelMembersMinusGroupMembers`
+
+Get the set of users who are members of the channel minus the set of users who are members of the given groups. Each user object contains an array of group objects representing the group memberships for that user. Each user object contains the boolean fields scheme_guest, scheme_user, and scheme_admin representing the roles that user has for the given channel.
+
+**Risk:** `read`
+
+```ts
+await corsair.mattermost.api.channels.channelMembersMinusGroupMembers({ channel_id: 'hawos4dqtby53pd64o4a4cmeoo', group_ids: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel_id` | `string` | Yes | Channel GUID |
+| `group_ids` | `string` | Yes | A comma-separated list of group ids. |
+| `page` | `number` | No | The page to select. |
+| `per_page` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## convertGroupMessageToChannel
+
+`channels.convertGroupMessageToChannel`
+
+Converts a group message channel into a private channel in the specified team.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mattermost.api.channels.convertGroupMessageToChannel({ channel_id: 'hawos4dqtby53pd64o4a4cmeoo', team_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel_id` | `string` | Yes | Group message channel ID |
+| `team_id` | `string` | Yes | — |
+| `name` | `string` | No | The unique handle for the converted channel |
+| `display_name` | `string` | No | The display name of the converted channel |
+| `property_values` | `object[]` | No | Channel attribute values to set with the converted channel (minimum server version 12.2). Each `field_id` must be a channel attribute: a field in the `access_control` property group with `object_type` `channel` and `target_type` `system`. A required attribute the caller can set needs a value, either already on the channel or supplied here. Returns 400 for an unknown or repeated `field_id`, an attribute that isn't enabled or licensed on the server, or a required attribute left without a value, and 403 for a field the caller isn't allowed to set. |
+
+<AccordionGroup>
+<Accordion title="property_values full type">
+
+```text
+{
+  field_id: string,
+  value: any
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  create_at?: number | null,
+  update_at?: number | null,
+  delete_at?: number | null,
+  team_id?: string | null,
+  type?: string | null,
+  display_name?: string | null,
+  name?: string | null,
+  header?: string | null,
+  purpose?: string | null,
+  last_post_at?: number | null,
+  total_msg_count?: number | null,
+  extra_update_at?: number | null,
+  creator_id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## create
+
+`channels.create`
+
+Create a new channel.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mattermost.api.channels.create({
+	name: 'Create a channel',
+	display_name: 'volunteer',
+	type: 'volunteer',
+	team_id: 'hawos4dqtby53pd64o4a4cmeoo',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | The team ID of the team to create the channel on |
+| `name` | `string` | Yes | The unique handle for the channel, will be present in the channel URL |
+| `display_name` | `string` | Yes | The non-unique UI name for the channel |
+| `purpose` | `string` | No | A short description of the purpose of the channel |
+| `header` | `string` | No | Markdown-formatted text to display in the header of the channel |
+| `type` | `string` | Yes | 'O' for a public channel, 'P' for a private channel |
+| `managed_category_name` | `string` | No | The name of the managed category to assign this channel to. Requires an Enterprise license and the `ManagedChannelCategories` feature flag to be enabled. |
+| `default_category_name` | `string` | No | Default sidebar category name for members when joining this channel. Requires `EnableChannelCategorySorting` to be enabled on the server. |
+| `property_values` | `object[]` | No | Channel attribute values to set when the channel is created (minimum server version 12.0). Each `field_id` must be a channel attribute: a field in the `access_control` property group with `object_type` `channel` and `target_type` `system`. Returns 400 for an unknown or repeated `field_id` or an attribute that isn't enabled or licensed on the server, and 403 for a field the caller isn't allowed to set. |
+
+<AccordionGroup>
+<Accordion title="property_values full type">
+
+```text
+{
+  field_id: string,
+  value: any
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  create_at?: number | null,
+  update_at?: number | null,
+  delete_at?: number | null,
+  team_id?: string | null,
+  type?: string | null,
+  display_name?: string | null,
+  name?: string | null,
+  header?: string | null,
+  purpose?: string | null,
+  last_post_at?: number | null,
+  total_msg_count?: number | null,
+  extra_update_at?: number | null,
+  creator_id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createDirectChannel
+
+`channels.createDirectChannel`
+
+Create a new direct message channel between two users.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mattermost.api.channels.createDirectChannel({
+	data: ['Create a direct message channel', 'Create a direct message channel'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `string[]` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  create_at?: number | null,
+  update_at?: number | null,
+  delete_at?: number | null,
+  team_id?: string | null,
+  type?: string | null,
+  display_name?: string | null,
+  name?: string | null,
+  header?: string | null,
+  purpose?: string | null,
+  last_post_at?: number | null,
+  total_msg_count?: number | null,
+  extra_update_at?: number | null,
+  creator_id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createGroupChannel
+
+`channels.createGroupChannel`
+
+Create a new group message channel to group of users. If the logged in user's id is not included in the list, it will be appended to the end.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mattermost.api.channels.createGroupChannel({
+	data: ['Create a group message channel', 'Create a group message channel', 'Create a group message channel'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `string[]` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  create_at?: number | null,
+  update_at?: number | null,
+  delete_at?: number | null,
+  team_id?: string | null,
+  type?: string | null,
+  display_name?: string | null,
+  name?: string | null,
+  header?: string | null,
+  purpose?: string | null,
+  last_post_at?: number | null,
+  total_msg_count?: number | null,
+  extra_update_at?: number | null,
+  creator_id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createSidebarCategoryForTeamForUser
+
+`channels.createSidebarCategoryForTeamForUser`
+
+Create a custom sidebar category for the user on the given team. __Minimum server version__: 5.26.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mattermost.api.channels.createSidebarCategoryForTeamForUser({ display_name: 'volunteer', team_id: 'hawos4dqtby53pd64o4a4cmeoo', user_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | Team GUID |
+| `user_id` | `string` | Yes | User GUID |
+| `id` | `string` | No | — |
+| `display_name` | `string` | No | — |
+| `type` | `channels \| custom \| direct_messages \| favorites` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  user_id?: string | null,
+  team_id?: string | null,
+  display_name?: string | null,
+  type?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`channels.delete`
+
+Archives a channel. This will set the deleteAt to the current timestamp in the database. Soft deleted channels may not be accessible in the user interface. They can be viewed and unarchived in the **System Console &gt; User Management &gt; Channels** based on your license. Direct and group message channels cannot be deleted. As of server version 5.28, optionally use the permanent=true query parameter to permanently delete the channel for compliance reasons. To use this feature ServiceSettings.EnableAPIChannelDeletion must be set to true in the server's configuration. If you permanently delete a channel this action is not recoverable outside of a database backup. Before permanently deleting a large number of channels (on the order of 100,000 channel memberships), set ElasticsearchSettings.EnableIndexing to false so live indexing does not reindex every channel member. Leave the Elasticsearch or OpenSearch cluster running. After the deletes finish, set ElasticsearchSettings.EnableIndexing back to true and run a bulk index. See the Enable Elasticsearch indexing documentation.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mattermost.api.channels.delete({ channel_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel_id` | `string` | Yes | Channel GUID |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  status?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`channels.get`
+
+Get channel from the provided channel id string.
+
+**Risk:** `read`
+
+```ts
+await corsair.mattermost.api.channels.get({ channel_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel_id` | `string` | Yes | Channel GUID |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  create_at?: number | null,
+  update_at?: number | null,
+  delete_at?: number | null,
+  team_id?: string | null,
+  type?: string | null,
+  display_name?: string | null,
+  name?: string | null,
+  header?: string | null,
+  purpose?: string | null,
+  last_post_at?: number | null,
+  total_msg_count?: number | null,
+  extra_update_at?: number | null,
+  creator_id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getByName
+
+`channels.getByName`
+
+Gets channel from the provided team id and channel name strings.
+
+**Risk:** `read`
+
+```ts
+await corsair.mattermost.api.channels.getByName({ team_id: 'hawos4dqtby53pd64o4a4cmeoo', channel_name: 'volunteer' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | Team GUID |
+| `channel_name` | `string` | Yes | Channel Name |
+| `include_deleted` | `boolean` | No | Defines if deleted channels should be returned or not (Mattermost Server 5.26.0+) |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  create_at?: number | null,
+  update_at?: number | null,
+  delete_at?: number | null,
+  team_id?: string | null,
+  type?: string | null,
+  display_name?: string | null,
+  name?: string | null,
+  header?: string | null,
+  purpose?: string | null,
+  last_post_at?: number | null,
+  total_msg_count?: number | null,
+  extra_update_at?: number | null,
+  creator_id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getByNameForTeamName
+
+`channels.getByNameForTeamName`
+
+Gets a channel from the provided team name and channel name strings.
+
+**Risk:** `read`
+
+```ts
+await corsair.mattermost.api.channels.getByNameForTeamName({ team_name: 'volunteer', channel_name: 'volunteer' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_name` | `string` | Yes | Team Name |
+| `channel_name` | `string` | Yes | Channel Name |
+| `include_deleted` | `boolean` | No | Defines if deleted channels should be returned or not (Mattermost Server 5.26.0+) |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  create_at?: number | null,
+  update_at?: number | null,
+  delete_at?: number | null,
+  team_id?: string | null,
+  type?: string | null,
+  display_name?: string | null,
+  name?: string | null,
+  header?: string | null,
+  purpose?: string | null,
+  last_post_at?: number | null,
+  total_msg_count?: number | null,
+  extra_update_at?: number | null,
+  creator_id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getForUser
+
+`channels.getForUser`
+
+Get all channels from all teams that a user is a member of. __Minimum server version__: 6.1.
+
+**Risk:** `read`
+
+```ts
+await corsair.mattermost.api.channels.getForUser({ user_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | The ID of the user. This can also be "me" which will point to the current user. |
+| `last_delete_at` | `number` | No | Filters the deleted channels by this time in epoch format. Does not have any effect if include_deleted is set to false. |
+| `include_deleted` | `boolean` | No | Defines if deleted channels should be returned or not |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  create_at?: number | null,
+  update_at?: number | null,
+  delete_at?: number | null,
+  team_id?: string | null,
+  type?: string | null,
+  display_name?: string | null,
+  name?: string | null,
+  header?: string | null,
+  purpose?: string | null,
+  last_post_at?: number | null,
+  total_msg_count?: number | null,
+  extra_update_at?: number | null,
+  creator_id?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getGroupMessageMembersCommonTeams
+
+`channels.getGroupMessageMembersCommonTeams`
+
+Gets all the common teams for all active members of a Group Message channel. Returns empty list of no common teams are found. __Minimum server version__: 9.1.
+
+**Risk:** `read`
+
+```ts
+await corsair.mattermost.api.channels.getGroupMessageMembersCommonTeams({ channel_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel_id` | `string` | Yes | Channel GUID |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  create_at?: number | null,
+  update_at?: number | null,
+  delete_at?: number | null,
+  display_name?: string | null,
+  name?: string | null,
+  description?: string | null,
+  email?: string | null,
+  type?: string | null,
+  allowed_domains?: string | null,
+  invite_id?: string | null,
+  allow_open_invite?: boolean | null,
+  policy_id?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getManagedCategories
+
+`channels.getManagedCategories`
+
+Returns a map of channel ID to managed category name for all channels the requesting user is a member of in the given team that have a managed category assigned. Requires an Enterprise license and the ManagedChannelCategories feature flag to be enabled.
+
+**Risk:** `read`
+
+```ts
+await corsair.mattermost.api.channels.getManagedCategories({ team_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | Team ID |
+
+
+
+**Output:** `object \| Record<string, string>`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | Record<string, string>
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getMember
+
+`channels.getMember`
+
+Get a channel member.
+
+**Risk:** `read`
+
+```ts
+await corsair.mattermost.api.channels.getMember({ channel_id: 'hawos4dqtby53pd64o4a4cmeoo', user_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel_id` | `string` | Yes | Channel GUID |
+| `user_id` | `string` | Yes | User GUID |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  channel_id?: string | null,
+  user_id?: string | null,
+  roles?: string | null,
+  last_viewed_at?: number | null | null,
+  msg_count?: number | null,
+  mention_count?: number | null,
+  notify_props?: {
+    email?: string | null,
+    push?: string | null,
+    desktop?: string | null,
+    mark_unread?: string | null
+  } | null,
+  last_update_at?: number | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getMemberCount
+
+`channels.getMemberCount`
+
+Get channel member counts for a list of channel IDs.
+
+**Risk:** `write`
+
+```ts
+await corsair.mattermost.api.channels.getMemberCount({
+	data: ['Get member counts for multiple channels'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `string[]` | Yes | — |
+
+
+
+**Output:** `object \| Record<string, number>`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | Record<string, number>
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getMemberCountsByGroup
+
+`channels.getMemberCountsByGroup`
+
+Returns a set of ChannelMemberCountByGroup objects which contain a group_id, channel_member_count and a channel_member_timezones_count.
+
+**Risk:** `read`
+
+```ts
+await corsair.mattermost.api.channels.getMemberCountsByGroup({ channel_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel_id` | `string` | Yes | Channel GUID |
+| `include_timezones` | `boolean` | No | Defines if member timezone counts should be returned or not |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## getMembersByIds
+
+`channels.getMembersByIds`
+
+Get a list of channel members based on the provided user ids.
+
+**Risk:** `write`
+
+```ts
+await corsair.mattermost.api.channels.getMembersByIds({
+	data: ['Get channel members by ids'],
+	channel_id: 'hawos4dqtby53pd64o4a4cmeoo',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel_id` | `string` | Yes | Channel GUID |
+| `data` | `string[]` | Yes | — |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  channel_id?: string | null,
+  user_id?: string | null,
+  roles?: string | null,
+  last_viewed_at?: number | null | null,
+  msg_count?: number | null,
+  mention_count?: number | null,
+  notify_props?: {
+    email?: string | null,
+    push?: string | null,
+    desktop?: string | null,
+    mark_unread?: string | null
+  } | null,
+  last_update_at?: number | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getMembersForUser
+
+`channels.getMembersForUser`
+
+Get all channel memberships and associated membership roles (i.e. channel_user, channel_admin) for a user on a specific team.
+
+**Risk:** `read`
+
+```ts
+await corsair.mattermost.api.channels.getMembersForUser({ user_id: 'hawos4dqtby53pd64o4a4cmeoo', team_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | User GUID |
+| `team_id` | `string` | Yes | Team GUID |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  channel_id?: string | null,
+  user_id?: string | null,
+  roles?: string | null,
+  last_viewed_at?: number | null | null,
+  msg_count?: number | null,
+  mention_count?: number | null,
+  notify_props?: {
+    email?: string | null,
+    push?: string | null,
+    desktop?: string | null,
+    mark_unread?: string | null
+  } | null,
+  last_update_at?: number | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getMembersTimezones
+
+`channels.getMembersTimezones`
+
+Get a list of timezones for the users who are in this channel. __Minimum server version__: 5.6.
+
+**Risk:** `read`
+
+```ts
+await corsair.mattermost.api.channels.getMembersTimezones({ channel_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel_id` | `string` | Yes | Channel GUID |
+
+
+
+**Output:** `object \| string[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | string[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getModerations
+
+`channels.getModerations`
+
+##### Permissions Must have manage_system permission. __Minimum server version__: 5.22.
+
+**Risk:** `read`
+
+```ts
+await corsair.mattermost.api.channels.getModerations({ channel_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel_id` | `string` | Yes | Channel GUID |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  name?: string | null,
+  roles?: {
+    guests?: {
+      value?: boolean | null,
+      enabled?: boolean | null
+    } | null,
+    members?: {
+      value?: boolean | null,
+      enabled?: boolean | null
+    } | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getPinnedPosts
+
+`channels.getPinnedPosts`
+
+Get a list of pinned posts for channel.
+
+**Risk:** `read`
+
+```ts
+await corsair.mattermost.api.channels.getPinnedPosts({ channel_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel_id` | `string` | Yes | Channel GUID |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  order?: string[] | null,
+  posts?: Record<string, {
+    id?: string | null,
+    create_at?: number | null,
+    update_at?: number | null,
+    delete_at?: number | null,
+    edit_at?: number | null,
+    user_id?: string | null,
+    channel_id?: string | null,
+    root_id?: string | null,
+    original_id?: string | null,
+    message?: string | null,
+    type?: string | null,
+    props?: {
+    } | null,
+    hashtag?: string | null,
+    file_ids?: string[] | null,
+    pending_post_id?: string | null,
+    metadata?: {
+      embeds?: {
+        type?: string | null,
+        url?: string | null,
+        data?: {
+        } | null
+      }[] | null,
+      emojis?: {
+        id?: string | null,
+        creator_id?: string | null,
+        name?: string | null,
+        create_at?: number | null,
+        update_at?: number | null,
+        delete_at?: number | null
+      }[] | null,
+      files?: {
+        id?: string | null,
+        user_id?: string | null,
+        post_id?: string | null,
+        create_at?: number | null,
+        update_at?: number | null,
+        delete_at?: number | null,
+        name?: string | null,
+        extension?: string | null,
+        size?: number | null,
+        mime_type?: string | null,
+        width?: number | null,
+        height?: number | null,
+        has_preview_image?: boolean | null
+      }[] | null,
+      images?: {
+      } | null,
+      reactions?: {
+        user_id?: string | null,
+        post_id?: string | null,
+        emoji_name?: string | null,
+        create_at?: number | null
+      }[] | null,
+      priority?: {
+        priority?: string | null,
+        requested_ack?: boolean | null,
+        persistent_notifications?: boolean | null
+      } | null,
+      acknowledgements?: {
+        user_id?: string | null,
+        post_id?: string | null,
+        acknowledged_at?: number | null
+      }[] | null,
+      property_values?: {
+        id?: string | null,
+        target_id?: string | null,
+        target_type?: string | null,
+        group_id?: string | null,
+        field_id?: string | null,
+        value?: any | null,
+        create_at?: number | null,
+        update_at?: number | null,
+        delete_at?: number | null,
+        created_by?: string | null,
+        updated_by?: string | null
+      }[] | null,
+      property_values_unavailable?: boolean | null
+    } | null
+  }> | null,
+  next_post_id?: string | null,
+  prev_post_id?: string | null,
+  has_next?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getRecommendedChannelsForTeam
+
+`channels.getRecommendedChannelsForTeam`
+
+Return the public channels on a team that have a membership policy assigned, where the requesting user's attributes match to the policy. Membership policies on public channels are advisory: anyone can still join these channels. This endpoint surfaces them as "Recommended channels" for the requester. Returns an empty list if the Enterprise Advanced license is not active, if AccessControlSettings.EnableAttributeBasedAccessControl is false, or if the user's attributes do not match any active public-channel policy in the team. __Minimum server version__: 11.8.
+
+**Risk:** `read`
+
+```ts
+await corsair.mattermost.api.channels.getRecommendedChannelsForTeam({ team_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | Team GUID |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  create_at?: number | null,
+  update_at?: number | null,
+  delete_at?: number | null,
+  team_id?: string | null,
+  type?: string | null,
+  display_name?: string | null,
+  name?: string | null,
+  header?: string | null,
+  purpose?: string | null,
+  last_post_at?: number | null,
+  total_msg_count?: number | null,
+  extra_update_at?: number | null,
+  creator_id?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getSidebarCategoriesForTeamForUser
+
+`channels.getSidebarCategoriesForTeamForUser`
+
+Get a list of sidebar categories that will appear in the user's sidebar on the given team, including a list of channel IDs in each category. __Minimum server version__: 5.26.
+
+**Risk:** `read`
+
+```ts
+await corsair.mattermost.api.channels.getSidebarCategoriesForTeamForUser({ team_id: 'hawos4dqtby53pd64o4a4cmeoo', user_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | Team GUID |
+| `user_id` | `string` | Yes | User GUID |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  order?: string[] | null,
+  categories?: {
+    id?: string | null,
+    user_id?: string | null,
+    team_id?: string | null,
+    display_name?: string | null,
+    type?: string | null,
+    channel_ids?: string[] | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getSidebarCategoryForTeamForUser
+
+`channels.getSidebarCategoryForTeamForUser`
+
+Returns a single sidebar category for the user on the given team. __Minimum server version__: 5.26.
+
+**Risk:** `read`
+
+```ts
+await corsair.mattermost.api.channels.getSidebarCategoryForTeamForUser({ team_id: 'hawos4dqtby53pd64o4a4cmeoo', user_id: 'hawos4dqtby53pd64o4a4cmeoo', category_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | Team GUID |
+| `user_id` | `string` | Yes | User GUID |
+| `category_id` | `string` | Yes | Category GUID |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  user_id?: string | null,
+  team_id?: string | null,
+  display_name?: string | null,
+  type?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getSidebarCategoryOrderForTeamForUser
+
+`channels.getSidebarCategoryOrderForTeamForUser`
+
+Returns the order of the sidebar categories for a user on the given team as an array of IDs. __Minimum server version__: 5.26.
+
+**Risk:** `read`
+
+```ts
+await corsair.mattermost.api.channels.getSidebarCategoryOrderForTeamForUser({ team_id: 'hawos4dqtby53pd64o4a4cmeoo', user_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | Team GUID |
+| `user_id` | `string` | Yes | User GUID |
+
+
+
+**Output:** `object \| string[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | string[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getStats
+
+`channels.getStats`
+
+Get statistics for a channel.
+
+**Risk:** `read`
+
+```ts
+await corsair.mattermost.api.channels.getStats({ channel_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel_id` | `string` | Yes | Channel GUID |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  channel_id?: string | null,
+  member_count?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getUnread
+
+`channels.getUnread`
+
+Get the total unread messages and mentions for a channel for a user.
+
+**Risk:** `read`
+
+```ts
+await corsair.mattermost.api.channels.getUnread({ user_id: 'hawos4dqtby53pd64o4a4cmeoo', channel_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | User GUID |
+| `channel_id` | `string` | Yes | Channel GUID |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  team_id?: string | null,
+  channel_id?: string | null,
+  msg_count?: number | null,
+  mention_count?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`channels.list`
+
+##### Permissions manage_system.
+
+**Risk:** `read`
+
+```ts
+await corsair.mattermost.api.channels.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `not_associated_to_group` | `string` | No | A group id to exclude channels that are associated with that group via GroupChannel records. This can also be left blank with `not_associated_to_group=`. |
+| `page` | `number` | No | The page to select. |
+| `per_page` | `number` | No | — |
+| `exclude_default_channels` | `boolean` | No | Whether to exclude default channels (ex Town Square, Off-Topic) from the results. |
+| `include_deleted` | `boolean` | No | Include channels that have been archived. This correlates to the `DeleteAt` flag being set in the database. |
+| `include_total_count` | `boolean` | No | Appends a total count of returned channels inside the response object - ex: `{ "channels": [], "total_count" : 0 }`. |
+| `exclude_policy_constrained` | `boolean` | No | If set to true, channels which are part of a data retention policy will be excluded. The `sysconsole_read_compliance` permission is required to use this parameter. __Minimum server version__: 5.35 |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  create_at?: number | null,
+  update_at?: number | null,
+  delete_at?: number | null,
+  team_id?: string | null,
+  type?: string | null,
+  display_name?: string | null,
+  name?: string | null,
+  header?: string | null,
+  purpose?: string | null,
+  last_post_at?: number | null,
+  total_msg_count?: number | null,
+  extra_update_at?: number | null,
+  creator_id?: string | null,
+  team_display_name?: string | null,
+  team_name?: string | null,
+  team_update_at?: number | null,
+  policy_id?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listDeletedChannelsForTeam
+
+`channels.listDeletedChannelsForTeam`
+
+Get a page of deleted channels on a team based on query string parameters - team_id, page and per_page. __Minimum server version__: 3.10.
+
+**Risk:** `read`
+
+```ts
+await corsair.mattermost.api.channels.listDeletedChannelsForTeam({ team_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | Team GUID |
+| `page` | `number` | No | The page to select. |
+| `per_page` | `number` | No | — |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  create_at?: number | null,
+  update_at?: number | null,
+  delete_at?: number | null,
+  team_id?: string | null,
+  type?: string | null,
+  display_name?: string | null,
+  name?: string | null,
+  header?: string | null,
+  purpose?: string | null,
+  last_post_at?: number | null,
+  total_msg_count?: number | null,
+  extra_update_at?: number | null,
+  creator_id?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listForUser
+
+`channels.listForUser`
+
+Get all the channels on a team for a user.
+
+**Risk:** `read`
+
+```ts
+await corsair.mattermost.api.channels.listForUser({ user_id: 'hawos4dqtby53pd64o4a4cmeoo', team_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | User GUID |
+| `team_id` | `string` | Yes | Team GUID |
+| `include_deleted` | `boolean` | No | Defines if deleted channels should be returned or not |
+| `last_delete_at` | `number` | No | Filters the deleted channels by this time in epoch format. Does not have any effect if include_deleted is set to false. |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  create_at?: number | null,
+  update_at?: number | null,
+  delete_at?: number | null,
+  team_id?: string | null,
+  type?: string | null,
+  display_name?: string | null,
+  name?: string | null,
+  header?: string | null,
+  purpose?: string | null,
+  last_post_at?: number | null,
+  total_msg_count?: number | null,
+  extra_update_at?: number | null,
+  creator_id?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listMembers
+
+`channels.listMembers`
+
+Get a page of members for a channel.
+
+**Risk:** `read`
+
+```ts
+await corsair.mattermost.api.channels.listMembers({ channel_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel_id` | `string` | Yes | Channel GUID |
+| `page` | `number` | No | The page to select. |
+| `per_page` | `number` | No | — |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  channel_id?: string | null,
+  user_id?: string | null,
+  roles?: string | null,
+  last_viewed_at?: number | null | null,
+  msg_count?: number | null,
+  mention_count?: number | null,
+  notify_props?: {
+    email?: string | null,
+    push?: string | null,
+    desktop?: string | null,
+    mark_unread?: string | null
+  } | null,
+  last_update_at?: number | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listPrivateChannelsForTeam
+
+`channels.listPrivateChannelsForTeam`
+
+Get a page of private channels on a team based on query string parameters - team_id, page and per_page. __Minimum server version__: 5.26.
+
+**Risk:** `read`
+
+```ts
+await corsair.mattermost.api.channels.listPrivateChannelsForTeam({ team_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | Team GUID |
+| `page` | `number` | No | The page to select. |
+| `per_page` | `number` | No | — |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  create_at?: number | null,
+  update_at?: number | null,
+  delete_at?: number | null,
+  team_id?: string | null,
+  type?: string | null,
+  display_name?: string | null,
+  name?: string | null,
+  header?: string | null,
+  purpose?: string | null,
+  last_post_at?: number | null,
+  total_msg_count?: number | null,
+  extra_update_at?: number | null,
+  creator_id?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listPublic
+
+`channels.listPublic`
+
+Get a page of public channels on a team based on query string parameters - page and per_page.
+
+**Risk:** `read`
+
+```ts
+await corsair.mattermost.api.channels.listPublic({ team_id: 'kwoknj9nwpypzgzy78wkw516qe', page: 0, per_page: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | Team GUID |
+| `page` | `number` | No | The page to select. |
+| `per_page` | `number` | No | — |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  create_at?: number | null,
+  update_at?: number | null,
+  delete_at?: number | null,
+  team_id?: string | null,
+  type?: string | null,
+  display_name?: string | null,
+  name?: string | null,
+  header?: string | null,
+  purpose?: string | null,
+  last_post_at?: number | null,
+  total_msg_count?: number | null,
+  extra_update_at?: number | null,
+  creator_id?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listPublicChannelsByIdsForTeam
+
+`channels.listPublicChannelsByIdsForTeam`
+
+Get a list of public channels on a team by id.
+
+**Risk:** `write`
+
+```ts
+await corsair.mattermost.api.channels.listPublicChannelsByIdsForTeam({
+	data: ['Get a list of channels by ids'],
+	team_id: 'hawos4dqtby53pd64o4a4cmeoo',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | Team GUID |
+| `data` | `string[]` | Yes | — |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  create_at?: number | null,
+  update_at?: number | null,
+  delete_at?: number | null,
+  team_id?: string | null,
+  type?: string | null,
+  display_name?: string | null,
+  name?: string | null,
+  header?: string | null,
+  purpose?: string | null,
+  last_post_at?: number | null,
+  total_msg_count?: number | null,
+  extra_update_at?: number | null,
+  creator_id?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## markAllDirectMessagesRead
+
+`channels.markAllDirectMessagesRead`
+
+Mark all direct and group messages as read for a user.
+
+**Risk:** `write`
+
+```ts
+await corsair.mattermost.api.channels.markAllDirectMessagesRead({ user_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | User ID to mark messages as read for |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  status?: string | null,
+  last_viewed_at_times?: Record<string, number> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## markAllTeamChannelsRead
+
+`channels.markAllTeamChannelsRead`
+
+Mark all channels and threads in a team as read for a user.
+
+**Risk:** `write`
+
+```ts
+await corsair.mattermost.api.channels.markAllTeamChannelsRead({ user_id: 'hawos4dqtby53pd64o4a4cmeoo', team_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | User ID to mark channels as read for |
+| `team_id` | `string` | Yes | Team ID to mark all channels as read in |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  status?: string | null,
+  last_viewed_at_times?: Record<string, number> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## markChannelsReadForUser
+
+`channels.markChannelsReadForUser`
+
+Mark multiple channels as viewed for the given user.
+
+**Risk:** `write`
+
+```ts
+await corsair.mattermost.api.channels.markChannelsReadForUser({
+	data: ['Mark multiple channels as read'],
+	user_id: 'hawos4dqtby53pd64o4a4cmeoo',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | User ID to mark channels read for |
+| `data` | `string[]` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  status?: string | null,
+  last_viewed_at_times?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## moveChannel
+
+`channels.moveChannel`
+
+Move a channel to another team. __Minimum server version__: 5.26.
+
+**Risk:** `write`
+
+```ts
+await corsair.mattermost.api.channels.moveChannel({ team_id: 'hawos4dqtby53pd64o4a4cmeoo', channel_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel_id` | `string` | Yes | Channel GUID |
+| `team_id` | `string` | Yes | — |
+| `force` | `boolean` | No | Remove members those are not member of target team before moving the channel. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  create_at?: number | null,
+  update_at?: number | null,
+  delete_at?: number | null,
+  team_id?: string | null,
+  type?: string | null,
+  display_name?: string | null,
+  name?: string | null,
+  header?: string | null,
+  purpose?: string | null,
+  last_post_at?: number | null,
+  total_msg_count?: number | null,
+  extra_update_at?: number | null,
+  creator_id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## patch
+
+`channels.patch`
+
+Partially update a channel by providing only the fields you want to update. Omitted fields will not be updated. At least one of the allowed fields must be provided. **Public and private channels:** Can update name, display_name, purpose, header, group_constrained, autotranslation, and banner_info (subject to permissions and channel type). **Direct and group message channels:** Only header and (when not restricted by config) autotranslation can be updated; the caller must be a channel member. Updating name, display_name, or purpose is not allowed. The default channel (e.g. Town Square) cannot have its name changed.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mattermost.api.channels.patch({ name: 'Patch a channel', channel_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel_id` | `string` | Yes | Channel ID |
+| `name` | `string` | No | The unique handle for the channel, will be present in the channel URL. Cannot be updated for direct or group message channels. Cannot be changed for the default channel (e.g. Town Square). |
+| `display_name` | `string` | No | The non-unique UI name for the channel. Cannot be updated for direct or group message channels. |
+| `purpose` | `string` | No | A short description of the purpose of the channel. Cannot be updated for direct or group message channels. |
+| `header` | `string` | No | Markdown-formatted text to display in the header of the channel |
+| `group_constrained` | `boolean` | No | When true, only members of the linked LDAP groups can join the channel. Only applicable to public and private channels. Changing it requires `manage_channel_roles`, and it can only be set to true when at least one group is linked to the channel. |
+| `autotranslation` | `boolean` | No | Enable or disable automatic message translation in the channel. Requires the auto-translation feature and appropriate channel permission. May be restricted for direct and group message channels by server configuration. |
+| `banner_info` | `object` | No | — |
+| `managed_category_name` | `string` | No | The name of the managed category to assign this channel to. Set to an empty string to clear. Requires an Enterprise license and the `ManagedChannelCategories` feature flag to be enabled. |
+| `default_category_name` | `string` | No | Default sidebar category name for members when joining this channel. Set to an empty string to clear. Requires `EnableChannelCategorySorting` to be enabled on the server. |
+
+<AccordionGroup>
+<Accordion title="banner_info full type">
+
+```text
+{
+  enabled?: boolean,
+  text?: string,
+  background_color?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  create_at?: number | null,
+  update_at?: number | null,
+  delete_at?: number | null,
+  team_id?: string | null,
+  type?: string | null,
+  display_name?: string | null,
+  name?: string | null,
+  header?: string | null,
+  purpose?: string | null,
+  last_post_at?: number | null,
+  total_msg_count?: number | null,
+  extra_update_at?: number | null,
+  creator_id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## patchModerations
+
+`channels.patchModerations`
+
+##### Permissions Must have manage_system permission. __Minimum server version__: 5.22.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mattermost.api.channels.patchModerations({ name: 'Update a channel\'s moderation settings', channel_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel_id` | `string` | Yes | Channel GUID |
+| `name` | `string` | No | — |
+| `roles` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="roles full type">
+
+```text
+{
+  guests?: boolean,
+  members?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  name?: string | null,
+  roles?: {
+    guests?: {
+      value?: boolean | null,
+      enabled?: boolean | null
+    } | null,
+    members?: {
+      value?: boolean | null,
+      enabled?: boolean | null
+    } | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## removeSidebarCategoryForTeamForUser
+
+`channels.removeSidebarCategoryForTeamForUser`
+
+Deletes a single sidebar category for the user on the given team. Only custom categories can be deleted. __Minimum server version__: 5.26.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mattermost.api.channels.removeSidebarCategoryForTeamForUser({ team_id: 'hawos4dqtby53pd64o4a4cmeoo', user_id: 'hawos4dqtby53pd64o4a4cmeoo', category_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | Team GUID |
+| `user_id` | `string` | Yes | User GUID |
+| `category_id` | `string` | Yes | Category GUID |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  user_id?: string | null,
+  team_id?: string | null,
+  display_name?: string | null,
+  type?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## removeUserFromChannel
+
+`channels.removeUserFromChannel`
+
+Delete a channel member, effectively removing them from a channel. In server version 5.3 and later, channel members can only be deleted from public or private channels.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mattermost.api.channels.removeUserFromChannel({ channel_id: 'hawos4dqtby53pd64o4a4cmeoo', user_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel_id` | `string` | Yes | Channel GUID |
+| `user_id` | `string` | Yes | User GUID |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  status?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## restoreChannel
+
+`channels.restoreChannel`
+
+Restore channel from the provided channel id string. __Minimum server version__: 3.10.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mattermost.api.channels.restoreChannel({
+	property_values: [{ field_id: 'hawos4dqtby53pd64o4a4cmeoo', value: 'volunteer' }],
+	channel_id: 'hawos4dqtby53pd64o4a4cmeoo',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel_id` | `string` | Yes | Channel GUID |
+| `property_values` | `object[]` | No | Channel attribute values to set with the restored channel (minimum server version 12.2). Each `field_id` must be a channel attribute: a field in the `access_control` property group with `object_type` `channel` and `target_type` `system`. A required attribute the caller can set needs a value, either already on the channel or supplied here. Returns 400 for an unknown or repeated `field_id`, an attribute that isn't enabled or licensed on the server, or a required attribute left without a value, and 403 for a field the caller isn't allowed to set. |
+
+<AccordionGroup>
+<Accordion title="property_values full type">
+
+```text
+{
+  field_id: string,
+  value: any
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  create_at?: number | null,
+  update_at?: number | null,
+  delete_at?: number | null,
+  team_id?: string | null,
+  type?: string | null,
+  display_name?: string | null,
+  name?: string | null,
+  header?: string | null,
+  purpose?: string | null,
+  last_post_at?: number | null,
+  total_msg_count?: number | null,
+  extra_update_at?: number | null,
+  creator_id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## searchAllChannels
+
+`channels.searchAllChannels`
+
+Returns all private and open type channels where 'term' matches on the name, display name, or purpose of the channel. Configured 'default' channels (ex Town Square and Off-Topic) can be excluded from the results with the exclude_default_channels boolean parameter. Channels that are associated (via GroupChannel records) to a given group can be excluded from the results with the not_associated_to_group parameter and a group id string.
+
+**Risk:** `write`
+
+```ts
+await corsair.mattermost.api.channels.searchAllChannels({ term: 'volunteer' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `system_console` | `boolean` | No | Is the request from system_console. If this is set to true, it filters channels by the logged in user. |
+| `term` | `string` | Yes | The string to search in the channel name, display name, and purpose. |
+| `not_associated_to_group` | `string` | No | A group id to exclude channels that are associated to that group via GroupChannel records. |
+| `exclude_default_channels` | `boolean` | No | Exclude default channels from the results by setting this parameter to true. |
+| `team_ids` | `string[]` | No | Filters results to channels belonging to the given team ids __Minimum server version__: 5.26 |
+| `group_constrained` | `boolean` | No | Filters results to only return channels constrained to a group __Minimum server version__: 5.26 |
+| `exclude_group_constrained` | `boolean` | No | Filters results to exclude channels constrained to a group __Minimum server version__: 5.26 |
+| `public` | `boolean` | No | Filters results to only return Public / Open channels, can be used in conjunction with `private` to return both `public` and `private` channels __Minimum server version__: 5.26 |
+| `private` | `boolean` | No | Filters results to only return Private channels, can be used in conjunction with `public` to return both `private` and `public` channels __Minimum server version__: 5.26 |
+| `deleted` | `boolean` | No | Filters results to only return deleted / archived channels __Minimum server version__: 5.26 |
+| `page` | `string` | No | The page number to return, if paginated. If this parameter is not present with the `per_page` parameter then the results will be returned un-paged. |
+| `per_page` | `string` | No | The number of entries to return per page, if paginated. If this parameter is not present with the `page` parameter then the results will be returned un-paged. |
+| `exclude_policy_constrained` | `boolean` | No | If set to true, only channels which do not have a granular retention policy assigned to them will be returned. The `sysconsole_read_compliance_data_retention` permission is required to use this parameter. __Minimum server version__: 5.35 |
+| `include_search_by_id` | `boolean` | No | If set to true, returns channels where given search 'term' matches channel ID. __Minimum server version__: 5.35 |
+| `exclude_remote` | `boolean` | No | If set to true, only returns channels that are local to this server. __Minimum server version__: 10.2 |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  channels?: {
+    id?: string | null,
+    create_at?: number | null,
+    update_at?: number | null,
+    delete_at?: number | null,
+    team_id?: string | null,
+    type?: string | null,
+    display_name?: string | null,
+    name?: string | null,
+    header?: string | null,
+    purpose?: string | null,
+    last_post_at?: number | null,
+    total_msg_count?: number | null,
+    extra_update_at?: number | null,
+    creator_id?: string | null
+  }[] | null,
+  total_count?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## searchChannels
+
+`channels.searchChannels`
+
+Search public channels on a team based on the search term provided in the request body.
+
+**Risk:** `write`
+
+```ts
+await corsair.mattermost.api.channels.searchChannels({ term: 'volunteer', team_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | Team GUID |
+| `term` | `string` | Yes | The search term to match against the name or display name of channels |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  create_at?: number | null,
+  update_at?: number | null,
+  delete_at?: number | null,
+  team_id?: string | null,
+  type?: string | null,
+  display_name?: string | null,
+  name?: string | null,
+  header?: string | null,
+  purpose?: string | null,
+  last_post_at?: number | null,
+  total_msg_count?: number | null,
+  extra_update_at?: number | null,
+  creator_id?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## searchGroupChannels
+
+`channels.searchGroupChannels`
+
+Get a list of group channels for a user which members' usernames match the search term. __Minimum server version__: 5.14.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mattermost.api.channels.searchGroupChannels({ term: 'volunteer' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `term` | `string` | Yes | The search term to match against the members' usernames of the group channels |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  create_at?: number | null,
+  update_at?: number | null,
+  delete_at?: number | null,
+  team_id?: string | null,
+  type?: string | null,
+  display_name?: string | null,
+  name?: string | null,
+  header?: string | null,
+  purpose?: string | null,
+  last_post_at?: number | null,
+  total_msg_count?: number | null,
+  extra_update_at?: number | null,
+  creator_id?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## setChannelMembers
+
+`channels.setChannelMembers`
+
+Set the complete membership list for a channel, with optional channel admin designation. The server compares the provided list against the current membership and adds or removes users as needed. Users already in the channel are left untouched (no-op). When channel_admins is provided, a role reconciliation phase runs after membership changes: listed users are promoted to channel admin, all other members are demoted. When channel_admins is omitted (null), existing admin roles are preserved. Results are streamed back as NDJSON (application/x-ndjson), one line per batch. Each line is a JSON object with added, removed, promoted, demoted, and errors arrays for that batch. Removals are processed before additions, then role changes. Private channels cannot be emptied entirely. DM/GM and group-constrained channels are rejected. #### Example: membership only Request (using batch_size=2 and batch_delay_ms=200): bash curl -X PUT \ 'https://mattermost.example.com/api/v4/channels/channel123/members?batch_size=2&batch_delay_ms=200' \ -H 'Authorization: Bearer &lt;token&gt;' \ -H 'Content-Type: application/json' \ -d '&#123;"members": ["user_id_1", "user_id_2", "user_id_3", "user_id_4"]&#125;' Streamed NDJSON response (one JSON object per line, one line per batch): text &#123;"added":[],"removed":["user_id_5","user_id_6"],"errors":[]&#125; &#123;"added":["user_id_3","user_id_4"],"removed":[],"errors":[]&#125; &#123;"added":[],"removed":[],"errors":[&#123;"user_id":"user_id_7","id":"api.channel.add_members.user_denied","error":"user is not a member of the team"&#125;]&#125; In this example, user_id_1 and user_id_2 were already members (no-op), user_id_5 and user_id_6 were removed, user_id_3 and user_id_4 were added, and user_id_7 could not be added because the user is not on the team. #### Example: membership with admin roles bash curl -X PUT \ 'https://mattermost.example.com/api/v4/channels/channel123/members' \ -H 'Authorization: Bearer &lt;token&gt;' \ -H 'Content-Type: application/json' \ -d '&#123;"members": ["user_id_1", "user_id_2", "user_id_3"], "channel_admins": ["user_id_1"]&#125;' Response: text &#123;"added":["user_id_3"],"removed":["user_id_4"]&#125; &#123;"promoted":["user_id_1"],"demoted":["user_id_2"]&#125; In this example, user_id_1 was promoted to channel admin and user_id_2 was demoted. When channel_admins is omitted, existing admin roles are preserved. __Minimum server version__: 11.7.
+
+**Risk:** `write`
+
+```ts
+await corsair.mattermost.api.channels.setChannelMembers({
+	members: ['volunteer'],
+	channel_id: 'hawos4dqtby53pd64o4a4cmeoo',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel_id` | `string` | Yes | Channel GUID |
+| `batch_size` | `number` | No | Number of add/remove operations per batch. |
+| `batch_delay_ms` | `number` | No | Milliseconds to pause between batches, giving the server time to process websocket events and plugin hooks. |
+| `members` | `string[]` | Yes | User IDs for the desired channel membership. The final membership is the union of `members` and `channel_admins`. |
+| `channel_admins` | `string[] \| null` | No | User IDs that should have the channel admin role. Users listed here are automatically included in the desired membership (they do not need to also appear in `members`). When null or omitted, existing admin roles are preserved for members who remain in the channel. When present (including empty array), admin roles are set declaratively. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## update
+
+`channels.update`
+
+Update a channel. The fields that can be updated are listed as parameters. Omitted fields will be treated as blanks.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mattermost.api.channels.update({ id: 'hawos4dqtby53pd64o4a4cmeoo', channel_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel_id` | `string` | Yes | Channel GUID |
+| `id` | `string` | Yes | The channel's id, not updatable |
+| `name` | `string` | No | The unique handle for the channel, will be present in the channel URL |
+| `display_name` | `string` | No | The non-unique UI name for the channel |
+| `purpose` | `string` | No | A short description of the purpose of the channel |
+| `header` | `string` | No | Markdown-formatted text to display in the header of the channel |
+| `group_constrained` | `boolean` | No | When true, only members of the linked groups can join the channel. Changing it requires `manage_channel_roles`, and it can only be set to true when at least one group is linked to the channel. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  create_at?: number | null,
+  update_at?: number | null,
+  delete_at?: number | null,
+  team_id?: string | null,
+  type?: string | null,
+  display_name?: string | null,
+  name?: string | null,
+  header?: string | null,
+  purpose?: string | null,
+  last_post_at?: number | null,
+  total_msg_count?: number | null,
+  extra_update_at?: number | null,
+  creator_id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateMemberAutotranslation
+
+`channels.updateMemberAutotranslation`
+
+Update a user's autotranslation setting for a channel. This controls whether messages in the channel should not be automatically translated for the user. By default, autotranslations are enabled for all users if the channel is enabled for autotranslation.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mattermost.api.channels.updateMemberAutotranslation({ autotranslation_disabled: false, channel_id: 'hawos4dqtby53pd64o4a4cmeoo', user_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel_id` | `string` | Yes | Channel GUID |
+| `user_id` | `string` | Yes | User GUID |
+| `autotranslation_disabled` | `boolean` | Yes | Whether to disable autotranslation for the user in this channel |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  status?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateMemberSchemeRoles
+
+`channels.updateMemberSchemeRoles`
+
+Update a channel member's scheme_admin/scheme_user properties. Typically this should either be scheme_admin=false, scheme_user=true for ordinary channel member, or scheme_admin=true, scheme_user=true for a channel admin. __Minimum server version__: 5.0.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mattermost.api.channels.updateMemberSchemeRoles({
+	scheme_admin: false,
+	scheme_user: false,
+	channel_id: 'hawos4dqtby53pd64o4a4cmeoo',
+	user_id: 'hawos4dqtby53pd64o4a4cmeoo',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel_id` | `string` | Yes | Channel GUID |
+| `user_id` | `string` | Yes | User GUID |
+| `scheme_admin` | `boolean` | Yes | — |
+| `scheme_user` | `boolean` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  status?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateNotifyProps
+
+`channels.updateNotifyProps`
+
+Update a user's notification properties for a channel. Only the provided fields are updated.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mattermost.api.channels.updateNotifyProps({ desktop: 'volunteer', channel_id: 'hawos4dqtby53pd64o4a4cmeoo', user_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel_id` | `string` | Yes | Channel GUID |
+| `user_id` | `string` | Yes | User GUID |
+| `email` | `string` | No | Set to "true" to enable email notifications, "false" to disable, or "default" to use the global user notification setting. |
+| `push` | `string` | No | Set to "all" to receive push notifications for all activity, "mention" for mentions and direct messages only, "none" to disable, or "default" to use the global user notification setting. |
+| `desktop` | `string` | No | Set to "all" to receive desktop notifications for all activity, "mention" for mentions and direct messages only, "none" to disable, or "default" to use the global user notification setting. |
+| `mark_unread` | `string` | No | Set to "all" to mark the channel unread for any new message, "mention" to mark unread for new mentions only. Defaults to "all". |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  status?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updatePrivacy
+
+`channels.updatePrivacy`
+
+Updates channel's privacy allowing changing a channel from Public to Private and back. __Minimum server version__: 5.16.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mattermost.api.channels.updatePrivacy({ privacy: 'volunteer', channel_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel_id` | `string` | Yes | Channel GUID |
+| `privacy` | `string` | Yes | Channel privacy setting: 'O' for a public channel, 'P' for a private channel |
+| `property_values` | `object[]` | No | Channel attribute values to set with the new privacy (minimum server version 12.2). Each `field_id` must be a channel attribute: a field in the `access_control` property group with `object_type` `channel` and `target_type` `system`. A required attribute the caller can set needs a value, either already on the channel or supplied here. Returns 400 for an unknown or repeated `field_id`, an attribute that isn't enabled or licensed on the server, or a required attribute left without a value, and 403 for a field the caller isn't allowed to set. |
+
+<AccordionGroup>
+<Accordion title="property_values full type">
+
+```text
+{
+  field_id: string,
+  value: any
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  create_at?: number | null,
+  update_at?: number | null,
+  delete_at?: number | null,
+  team_id?: string | null,
+  type?: string | null,
+  display_name?: string | null,
+  name?: string | null,
+  header?: string | null,
+  purpose?: string | null,
+  last_post_at?: number | null,
+  total_msg_count?: number | null,
+  extra_update_at?: number | null,
+  creator_id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateRoles
+
+`channels.updateRoles`
+
+Update a user's roles for a channel.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mattermost.api.channels.updateRoles({ roles: 'volunteer', channel_id: 'hawos4dqtby53pd64o4a4cmeoo', user_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel_id` | `string` | Yes | Channel GUID |
+| `user_id` | `string` | Yes | User GUID |
+| `roles` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  status?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateScheme
+
+`channels.updateScheme`
+
+Set a channel's scheme, more specifically sets the scheme_id value of a channel record.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mattermost.api.channels.updateScheme({ scheme_id: 'hawos4dqtby53pd64o4a4cmeoo', channel_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel_id` | `string` | Yes | Channel GUID |
+| `scheme_id` | `string` | Yes | The ID of the scheme. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  status?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateSidebarCategoriesForTeamForUser
+
+`channels.updateSidebarCategoriesForTeamForUser`
+
+Update any number of sidebar categories for the user on the given team. This can be used to reorder the channels in these categories. __Minimum server version__: 5.26.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mattermost.api.channels.updateSidebarCategoriesForTeamForUser({
+	data: [{ display_name: 'volunteer' }],
+	team_id: 'hawos4dqtby53pd64o4a4cmeoo',
+	user_id: 'hawos4dqtby53pd64o4a4cmeoo',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | Team GUID |
+| `user_id` | `string` | Yes | User GUID |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string,
+  user_id?: string,
+  team_id?: string,
+  display_name?: string,
+  type?: channels | custom | direct_messages | favorites
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  user_id?: string | null,
+  team_id?: string | null,
+  display_name?: string | null,
+  type?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateSidebarCategoryForTeamForUser
+
+`channels.updateSidebarCategoryForTeamForUser`
+
+Updates a single sidebar category for the user on the given team. __Minimum server version__: 5.26.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mattermost.api.channels.updateSidebarCategoryForTeamForUser({
+	display_name: 'volunteer',
+	team_id: 'hawos4dqtby53pd64o4a4cmeoo',
+	user_id: 'hawos4dqtby53pd64o4a4cmeoo',
+	category_id: 'hawos4dqtby53pd64o4a4cmeoo',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | Team GUID |
+| `user_id` | `string` | Yes | User GUID |
+| `category_id` | `string` | Yes | Category GUID |
+| `id` | `string` | No | — |
+| `display_name` | `string` | No | — |
+| `type` | `channels \| custom \| direct_messages \| favorites` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  user_id?: string | null,
+  team_id?: string | null,
+  display_name?: string | null,
+  type?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateSidebarCategoryOrderForTeamForUser
+
+`channels.updateSidebarCategoryOrderForTeamForUser`
+
+Updates the order of the sidebar categories for a user on the given team. The provided array must include the IDs of all categories on the team. __Minimum server version__: 5.26.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mattermost.api.channels.updateSidebarCategoryOrderForTeamForUser({
+	data: ['Update user\'s sidebar category order'],
+	team_id: 'hawos4dqtby53pd64o4a4cmeoo',
+	user_id: 'hawos4dqtby53pd64o4a4cmeoo',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | Team GUID |
+| `user_id` | `string` | Yes | User GUID |
+| `data` | `string[]` | Yes | — |
+
+
+
+**Output:** `object \| string[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | string[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## viewChannel
+
+`channels.viewChannel`
+
+Perform all the actions involved in viewing a channel. This includes marking channels as read, clearing push notifications, and updating the active channel.
+
+**Risk:** `write`
+
+```ts
+await corsair.mattermost.api.channels.viewChannel({ channel_id: 'hawos4dqtby53pd64o4a4cmeoo', user_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | User ID to perform the view action for |
+| `channel_id` | `string` | Yes | The channel ID that is being viewed. Use a blank string to indicate that all channels have lost focus. |
+| `prev_channel_id` | `string` | No | The channel ID of the previous channel, used when switching channels. Providing this ID will cause push notifications to clear on the channel being switched to. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  status?: string | null,
+  last_viewed_at_times?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

@@ -1,0 +1,143 @@
+---
+title: "Mattermost plugin"
+sidebarTitle: "Overview"
+description: "Work with Mattermost teams, channels, posts, users and webhook events."
+---
+
+Use **Mattermost** through Corsair: one client, typed API calls, and incoming webhooks.
+
+Connect a Mattermost personal or bot access token and that account's server URL. Store api_key and server_url or set key and serverUrl for the default tenant. Use the full server URL including its installation path, if any. HTTPS is required outside loopback development.
+
+The server must enable personal access tokens. Server permissions, product edition and installed features still apply. List operations accept Mattermost's zero-based page and per_page filters where documented.
+
+To receive an outgoing webhook, create it in Mattermost and choose application/json. For form-encoded delivery, parse its fields into an object before calling processWebhook. Store webhook_team_id and webhook_signature (one token, or a JSON array of tokens scoped to the same team). Standalone default connections can use webhookTeamId and webhookSecret. processWebhook verifies the configured token and emits IDs and event metadata with message text and sender display data omitted. Hub delivery needs Hub support.
+
+**What you get:**
+
+- 317 typed API operations
+- 1 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/mattermost better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/mattermost better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/mattermost better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/mattermost better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { mattermost } from '@corsair-dev/mattermost';
+
+export const corsair = createCorsair({
+	plugins: [
+		mattermost(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Store the Mattermost API key before the first call: `pnpm corsair setup --plugin=mattermost --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+```ts
+mattermost()
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'mattermost',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Get the current user**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.mattermost.api.users.get({ user_id: 'me' });
+```
+
+
+**Post a message in a channel**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.mattermost.api.posts.create({ channel_id: 'hawos4dqtby53pd64o4a4cmeoo', message: 'The meeting starts at 10 a.m.' });
+```
+
+
+See the full list on the [API](/plugins/mattermost/api) page.
+
+## Webhooks
+
+This plugin registers **1** webhook event type. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/mattermost/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/mattermost/api">
+    Every `mattermost.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/mattermost/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

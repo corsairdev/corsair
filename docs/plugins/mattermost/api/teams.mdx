@@ -1,0 +1,1840 @@
+---
+title: "Mattermost API: Teams"
+sidebarTitle: "Teams"
+description: "Mattermost API reference for Teams: 37 `mattermost.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Mattermost API reference](/plugins/mattermost/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addMember
+
+`teams.addMember`
+
+Add user to the team by user_id.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mattermost.api.teams.addMember({ team_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | Team GUID |
+| `user_id` | `string` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  team_id?: string | null,
+  user_id?: string | null,
+  roles?: string | null,
+  delete_at?: number | null,
+  scheme_user?: boolean | null,
+  scheme_admin?: boolean | null,
+  explicit_roles?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## addTeamMemberFromInvite
+
+`teams.addTeamMemberFromInvite`
+
+Using either an invite id or hash/data pair from an email invite link, add a user to a team.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mattermost.api.teams.addTeamMemberFromInvite({ token: 'volunteer' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `token` | `string` | Yes | Token id from the invitation |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  team_id?: string | null,
+  user_id?: string | null,
+  roles?: string | null,
+  delete_at?: number | null,
+  scheme_user?: boolean | null,
+  scheme_admin?: boolean | null,
+  explicit_roles?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## addTeamMembers
+
+`teams.addTeamMembers`
+
+Add a number of users to the team by user_id.
+
+**Risk:** `write`
+
+```ts
+await corsair.mattermost.api.teams.addTeamMembers({
+	data: [{ delete_at: 1 }],
+	team_id: 'hawos4dqtby53pd64o4a4cmeoo',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | Team GUID |
+| `graceful` | `boolean` | No | Instead of aborting the operation if a user cannot be added, return an arrray that will contain both the success and added members and the ones with error, in form of `[{"member": {...}, "user_id", "...", "error": {...}}]` |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  team_id?: string,
+  user_id?: string,
+  roles?: string,
+  delete_at?: number,
+  scheme_user?: boolean,
+  scheme_admin?: boolean,
+  explicit_roles?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  team_id?: string | null,
+  user_id?: string | null,
+  roles?: string | null,
+  delete_at?: number | null,
+  scheme_user?: boolean | null,
+  scheme_admin?: boolean | null,
+  explicit_roles?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## create
+
+`teams.create`
+
+Create a new team on the system.
+
+**Risk:** `write`
+
+```ts
+await corsair.mattermost.api.teams.create({ name: 'Create a team', display_name: 'volunteer', type: 'volunteer' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Unique handler for a team, will be present in the team URL |
+| `display_name` | `string` | Yes | Non-unique UI name for the team |
+| `type` | `string` | Yes | `'O'` for open, `'I'` for invite only |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  create_at?: number | null,
+  update_at?: number | null,
+  delete_at?: number | null,
+  display_name?: string | null,
+  name?: string | null,
+  description?: string | null,
+  email?: string | null,
+  type?: string | null,
+  allowed_domains?: string | null,
+  invite_id?: string | null,
+  allow_open_invite?: boolean | null,
+  policy_id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteMember
+
+`teams.deleteMember`
+
+Delete the team member object for a user, effectively removing them from a team.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mattermost.api.teams.deleteMember({ team_id: 'hawos4dqtby53pd64o4a4cmeoo', user_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | Team GUID |
+| `user_id` | `string` | Yes | User GUID |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  status?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## downloadIcon
+
+`teams.downloadIcon`
+
+Get the team icon of the team. __Minimum server version__: 4.9.
+
+**Risk:** `read`
+
+```ts
+await corsair.mattermost.api.teams.downloadIcon({ team_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | Team GUID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## get
+
+`teams.get`
+
+Get a team on the system.
+
+**Risk:** `read`
+
+```ts
+await corsair.mattermost.api.teams.get({ team_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | Team GUID |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  create_at?: number | null,
+  update_at?: number | null,
+  delete_at?: number | null,
+  display_name?: string | null,
+  name?: string | null,
+  description?: string | null,
+  email?: string | null,
+  type?: string | null,
+  allowed_domains?: string | null,
+  invite_id?: string | null,
+  allow_open_invite?: boolean | null,
+  policy_id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getAccessControlAttributes
+
+`teams.getAccessControlAttributes`
+
+Get the attributes used by the team's membership access control policy, as a map of attribute name to the values that satisfy the rule. This lets membership surfaces explain the requirement to join the team. Values that are source-only or shared-only are stripped, so no sensitive value is disclosed. The map is empty when no membership policy governs the team. __Minimum server version__: 11.10.
+
+**Risk:** `read`
+
+```ts
+await corsair.mattermost.api.teams.getAccessControlAttributes({ team_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | Team GUID |
+
+
+
+**Output:** `object \| Record<string, string[]>`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | Record<string, string[]>
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getAccessControlPolicy
+
+`teams.getAccessControlPolicy`
+
+Get the attribute-based access control policy assigned to a team, along with whether the team currently enforces a membership policy. policy is null when no policy is assigned or attribute-based access control is not available on the server. __Minimum server version__: 11.9.
+
+**Risk:** `read`
+
+```ts
+await corsair.mattermost.api.teams.getAccessControlPolicy({ team_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | Team GUID |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  policy?: {
+    id?: string | null,
+    name?: string | null,
+    type?: string | null,
+    active?: boolean | null,
+    create_at?: number | null,
+    revision?: number | null,
+    version?: string | null,
+    roles?: string[] | null,
+    imports?: string[] | null,
+    rules?: {
+      name?: string | null,
+      role?: string | null,
+      actions?: string[] | null,
+      expression?: string | null,
+      metadata?: {
+        auto_add?: string | null
+      } | null
+    }[] | null,
+    scope?: string | null,
+    scope_id?: string | null,
+    props?: {
+    } | null
+  } | null | null,
+  enforced?: boolean | null,
+  parent_policies?: {
+    id?: string | null,
+    name?: string | null,
+    type?: string | null,
+    active?: boolean | null,
+    create_at?: number | null,
+    revision?: number | null,
+    version?: string | null,
+    roles?: string[] | null,
+    imports?: string[] | null,
+    rules?: {
+      name?: string | null,
+      role?: string | null,
+      actions?: string[] | null,
+      expression?: string | null,
+      metadata?: {
+        auto_add?: string | null
+      } | null
+    }[] | null,
+    scope?: string | null,
+    scope_id?: string | null,
+    props?: {
+    } | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getByName
+
+`teams.getByName`
+
+Get a team based on provided name string.
+
+**Risk:** `read`
+
+```ts
+await corsair.mattermost.api.teams.getByName({ team_name: 'volunteer' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_name` | `string` | Yes | Team Name |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  create_at?: number | null,
+  update_at?: number | null,
+  delete_at?: number | null,
+  display_name?: string | null,
+  name?: string | null,
+  description?: string | null,
+  email?: string | null,
+  type?: string | null,
+  allowed_domains?: string | null,
+  invite_id?: string | null,
+  allow_open_invite?: boolean | null,
+  policy_id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getInviteInfo
+
+`teams.getInviteInfo`
+
+Get the name, display_name, description and id for a team from the invite id. __Minimum server version__: 4.0.
+
+**Risk:** `read`
+
+```ts
+await corsair.mattermost.api.teams.getInviteInfo({ invite_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invite_id` | `string` | Yes | Invite id for a team |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  name?: string | null,
+  display_name?: string | null,
+  description?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getMember
+
+`teams.getMember`
+
+Get a team member on the system.
+
+**Risk:** `read`
+
+```ts
+await corsair.mattermost.api.teams.getMember({ team_id: 'hawos4dqtby53pd64o4a4cmeoo', user_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | Team GUID |
+| `user_id` | `string` | Yes | User GUID |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  team_id?: string | null,
+  user_id?: string | null,
+  roles?: string | null,
+  delete_at?: number | null,
+  scheme_user?: boolean | null,
+  scheme_admin?: boolean | null,
+  explicit_roles?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getMembersByIds
+
+`teams.getMembersByIds`
+
+Get a list of team members based on a provided array of user ids.
+
+**Risk:** `write`
+
+```ts
+await corsair.mattermost.api.teams.getMembersByIds({
+	data: ['Get team members by ids'],
+	team_id: 'hawos4dqtby53pd64o4a4cmeoo',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | Team GUID |
+| `data` | `string[]` | Yes | — |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  team_id?: string | null,
+  user_id?: string | null,
+  roles?: string | null,
+  delete_at?: number | null,
+  scheme_user?: boolean | null,
+  scheme_admin?: boolean | null,
+  explicit_roles?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getMembersForUser
+
+`teams.getMembersForUser`
+
+Get a list of team members for a user. Useful for getting the ids of teams the user is on and the roles they have in those teams.
+
+**Risk:** `read`
+
+```ts
+await corsair.mattermost.api.teams.getMembersForUser({ user_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | User GUID |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  team_id?: string | null,
+  user_id?: string | null,
+  roles?: string | null,
+  delete_at?: number | null,
+  scheme_user?: boolean | null,
+  scheme_admin?: boolean | null,
+  explicit_roles?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getStats
+
+`teams.getStats`
+
+Get a team stats on the system.
+
+**Risk:** `read`
+
+```ts
+await corsair.mattermost.api.teams.getStats({ team_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | Team GUID |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  team_id?: string | null,
+  total_member_count?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getUnread
+
+`teams.getUnread`
+
+Get the unread mention and message counts for a team for the specified user.
+
+**Risk:** `read`
+
+```ts
+await corsair.mattermost.api.teams.getUnread({ user_id: 'hawos4dqtby53pd64o4a4cmeoo', team_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | User GUID |
+| `team_id` | `string` | Yes | Team GUID |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  team_id?: string | null,
+  msg_count?: number | null,
+  mention_count?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getUnreadForUser
+
+`teams.getUnreadForUser`
+
+Get the count for unread messages and mentions in the teams the user is a member of.
+
+**Risk:** `read`
+
+```ts
+await corsair.mattermost.api.teams.getUnreadForUser({ user_id: 'hawos4dqtby53pd64o4a4cmeoo', exclude_team: 'volunteer' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | User GUID |
+| `exclude_team` | `string` | Yes | Optional team id to be excluded from the results |
+| `include_collapsed_threads` | `boolean` | No | Boolean to determine whether the collapsed threads should be included or not |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  team_id?: string | null,
+  msg_count?: number | null,
+  mention_count?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## invalidateEmailInvites
+
+`teams.invalidateEmailInvites`
+
+Invalidate active email invitations that have not been accepted by the user.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mattermost.api.teams.invalidateEmailInvites({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  status?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## inviteGuestsToTeam
+
+`teams.inviteGuestsToTeam`
+
+Invite guests to existing team channels usign the user's email. The number of emails that can be sent is rate limited to 20 per hour with a burst of 20 emails. If the rate limit exceeds, the error message contains details on when to retry and when the timer will be reset. __Minimum server version__: 5.16.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mattermost.api.teams.inviteGuestsToTeam({
+	emails: ['staff@example.com'],
+	channels: ['volunteer'],
+	team_id: 'hawos4dqtby53pd64o4a4cmeoo',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | Team GUID |
+| `graceful` | `boolean` | No | If true, returns an array with both successful invites and errors instead of aborting on first error. |
+| `guest_magic_link` | `boolean` | No | If true, invites guests with magic link (passwordless) authentication. Requires guest magic link feature to be enabled. |
+| `emails` | `string[]` | Yes | List of emails |
+| `channels` | `string[]` | Yes | List of channel ids |
+| `message` | `string` | No | Message to include in the invite |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  status?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## inviteUsersToTeam
+
+`teams.inviteUsersToTeam`
+
+Invite users to the existing team using the user's email. The number of emails that can be sent is rate limited to 20 per hour with a burst of 20 emails. If the rate limit exceeds, the error message contains details on when to retry and when the timer will be reset.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mattermost.api.teams.inviteUsersToTeam({
+	data: ['Invite users to the team by email'],
+	team_id: 'hawos4dqtby53pd64o4a4cmeoo',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | Team GUID |
+| `graceful` | `boolean` | No | When provided with a non-empty value, returns an array with both successful invites and errors instead of aborting on the first error. Required when using `profiles`. |
+| `data` | `string[] \| object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+string[] | {
+  emails: string[],
+  channelIds?: string[],
+  message?: string,
+  profiles?: {
+    email: string,
+    username: string,
+    first_name?: string,
+    last_name?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  status?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`teams.list`
+
+For regular users only returns open teams. Users with the "manage_system" permission will return teams regardless of type. The result is based on query string parameters - page and per_page.
+
+**Risk:** `read`
+
+```ts
+await corsair.mattermost.api.teams.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | The page to select. |
+| `per_page` | `number` | No | — |
+| `include_total_count` | `boolean` | No | Appends a total count of returned teams inside the response object - ex: `{ "teams": [], "total_count" : 0 }`. |
+| `exclude_policy_constrained` | `boolean` | No | If set to true, teams which are part of a data retention policy will be excluded. The `sysconsole_read_compliance` permission is required to use this parameter. __Minimum server version__: 5.35 |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  create_at?: number | null,
+  update_at?: number | null,
+  delete_at?: number | null,
+  display_name?: string | null,
+  name?: string | null,
+  description?: string | null,
+  email?: string | null,
+  type?: string | null,
+  allowed_domains?: string | null,
+  invite_id?: string | null,
+  allow_open_invite?: boolean | null,
+  policy_id?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listForUser
+
+`teams.listForUser`
+
+Get a list of teams that a user is on.
+
+**Risk:** `read`
+
+```ts
+await corsair.mattermost.api.teams.listForUser({ user_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | User GUID |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  create_at?: number | null,
+  update_at?: number | null,
+  delete_at?: number | null,
+  display_name?: string | null,
+  name?: string | null,
+  description?: string | null,
+  email?: string | null,
+  type?: string | null,
+  allowed_domains?: string | null,
+  invite_id?: string | null,
+  allow_open_invite?: boolean | null,
+  policy_id?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listMembers
+
+`teams.listMembers`
+
+Get a page team members list based on query string parameters - team id, page and per page.
+
+**Risk:** `read`
+
+```ts
+await corsair.mattermost.api.teams.listMembers({ team_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | Team GUID |
+| `page` | `number` | No | The page to select. |
+| `per_page` | `number` | No | — |
+| `sort` | `string` | No | To sort by Username, set to 'Username', otherwise sort is by 'UserID' |
+| `exclude_deleted_users` | `boolean` | No | Excludes deleted users from the results |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  team_id?: string | null,
+  user_id?: string | null,
+  roles?: string | null,
+  delete_at?: number | null,
+  scheme_user?: boolean | null,
+  scheme_admin?: boolean | null,
+  explicit_roles?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## patch
+
+`teams.patch`
+
+Partially update a team by providing only the fields you want to update. Omitted fields will not be updated. The fields that can be updated are defined in the request body, all other provided fields will be ignored.
+
+**Risk:** `write`
+
+```ts
+await corsair.mattermost.api.teams.patch({ description: 'Patch a team', team_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | Team GUID |
+| `display_name` | `string` | No | — |
+| `description` | `string` | No | — |
+| `company_name` | `string` | No | — |
+| `invite_id` | `string` | No | — |
+| `allow_open_invite` | `boolean` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  create_at?: number | null,
+  update_at?: number | null,
+  delete_at?: number | null,
+  display_name?: string | null,
+  name?: string | null,
+  description?: string | null,
+  email?: string | null,
+  type?: string | null,
+  allowed_domains?: string | null,
+  invite_id?: string | null,
+  allow_open_invite?: boolean | null,
+  policy_id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## regenerateTeamInviteId
+
+`teams.regenerateTeamInviteId`
+
+Regenerates the invite ID used in invite links of a team.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mattermost.api.teams.regenerateTeamInviteId({ team_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | Team GUID |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  create_at?: number | null,
+  update_at?: number | null,
+  delete_at?: number | null,
+  display_name?: string | null,
+  name?: string | null,
+  description?: string | null,
+  email?: string | null,
+  type?: string | null,
+  allowed_domains?: string | null,
+  invite_id?: string | null,
+  allow_open_invite?: boolean | null,
+  policy_id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## removeTeamIcon
+
+`teams.removeTeamIcon`
+
+Remove the team icon for the team. __Minimum server version__: 4.10.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mattermost.api.teams.removeTeamIcon({ team_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | Team GUID |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  status?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## restoreTeam
+
+`teams.restoreTeam`
+
+Restore a team that was previously soft deleted. __Minimum server version__: 5.24.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mattermost.api.teams.restoreTeam({ team_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | Team GUID |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  create_at?: number | null,
+  update_at?: number | null,
+  delete_at?: number | null,
+  display_name?: string | null,
+  name?: string | null,
+  description?: string | null,
+  email?: string | null,
+  type?: string | null,
+  allowed_domains?: string | null,
+  invite_id?: string | null,
+  allow_open_invite?: boolean | null,
+  policy_id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## searchTeams
+
+`teams.searchTeams`
+
+Search teams based on search term and options provided in the request body.
+
+**Risk:** `write`
+
+```ts
+await corsair.mattermost.api.teams.searchTeams({ allow_open_invite: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `term` | `string` | No | The search term to match against the name or display name of teams |
+| `page` | `string` | No | The page number to return, if paginated. If this parameter is not present with the `per_page` parameter then the results will be returned un-paged. |
+| `per_page` | `string` | No | The number of entries to return per page, if paginated. If this parameter is not present with the `page` parameter then the results will be returned un-paged. |
+| `allow_open_invite` | `boolean` | No | Filters results to teams where `allow_open_invite` is set to true or false, excludes group constrained channels if this filter option is passed. If this filter option is not passed then the query will remain unchanged. __Minimum server version__: 5.28 |
+| `group_constrained` | `boolean` | No | Filters results to teams where `group_constrained` is set to true or false, returns the union of results when used with `allow_open_invite` If the filter option is not passed then the query will remain unchanged. __Minimum server version__: 5.28 |
+| `exclude_policy_constrained` | `boolean` | No | If set to true, only teams which do not have a granular retention policy assigned to them will be returned. The `sysconsole_read_compliance_data_retention` permission is required to use this parameter. __Minimum server version__: 5.35 |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  teams?: {
+    id?: string | null,
+    create_at?: number | null,
+    update_at?: number | null,
+    delete_at?: number | null,
+    display_name?: string | null,
+    name?: string | null,
+    description?: string | null,
+    email?: string | null,
+    type?: string | null,
+    allowed_domains?: string | null,
+    invite_id?: string | null,
+    allow_open_invite?: boolean | null,
+    policy_id?: string | null
+  }[] | null,
+  total_count?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## setTeamIcon
+
+`teams.setTeamIcon`
+
+Sets the team icon for the team. __Minimum server version__: 4.9.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mattermost.api.teams.setTeamIcon({
+	image: { base64: 'bmFtZSxlbWFpbAp0ZXN0LHRlc3RAZXhhbXBsZS5jb20K', filename: 'contacts.csv', contentType: 'text/csv' },
+	team_id: 'hawos4dqtby53pd64o4a4cmeoo',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | Team GUID |
+| `image` | `string \| object` | Yes | The image to be uploaded |
+
+<AccordionGroup>
+<Accordion title="image full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  status?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## softDeleteTeam
+
+`teams.softDeleteTeam`
+
+Soft deletes a team, by marking the team as deleted in the database. Soft deleted teams will not be accessible in the user interface. Optionally use the permanent query parameter to hard delete the team for compliance reasons. As of server version 5.0, to use this feature ServiceSettings.EnableAPITeamDeletion must be set to true in the server's configuration.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mattermost.api.teams.softDeleteTeam({ team_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | Team GUID |
+| `permanent` | `boolean` | No | Permanently delete the team, to be used for compliance reasons only. As of server version 5.0, `ServiceSettings.EnableAPITeamDeletion` must be set to `true` in the server's configuration. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  status?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## teamExists
+
+`teams.teamExists`
+
+Check if the team exists based on a team name.
+
+**Risk:** `read`
+
+```ts
+await corsair.mattermost.api.teams.teamExists({ team_name: 'volunteer' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_name` | `string` | Yes | Team Name |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  exists?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## teamMembersMinusGroupMembers
+
+`teams.teamMembersMinusGroupMembers`
+
+Get the set of users who are members of the team minus the set of users who are members of the given groups. Each user object contains an array of group objects representing the group memberships for that user. Each user object contains the boolean fields scheme_guest, scheme_user, and scheme_admin representing the roles that user has for the given team.
+
+**Risk:** `read`
+
+```ts
+await corsair.mattermost.api.teams.teamMembersMinusGroupMembers({ team_id: 'hawos4dqtby53pd64o4a4cmeoo', group_ids: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | Team GUID |
+| `group_ids` | `string` | Yes | A comma-separated list of group ids. |
+| `page` | `number` | No | The page to select. |
+| `per_page` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## update
+
+`teams.update`
+
+Update a team by providing the team object. The fields that can be updated are defined in the request body, all other provided fields will be ignored.
+
+**Risk:** `write`
+
+```ts
+await corsair.mattermost.api.teams.update({
+	id: 'hawos4dqtby53pd64o4a4cmeoo',
+	display_name: 'volunteer',
+	description: 'Update a team',
+	company_name: 'volunteer',
+	allowed_domains: 'volunteer',
+	invite_id: 'hawos4dqtby53pd64o4a4cmeoo',
+	allow_open_invite: 'volunteer',
+	team_id: 'hawos4dqtby53pd64o4a4cmeoo',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | Team GUID |
+| `id` | `string` | Yes | — |
+| `display_name` | `string` | Yes | — |
+| `description` | `string` | Yes | — |
+| `company_name` | `string` | Yes | — |
+| `allowed_domains` | `string` | Yes | — |
+| `invite_id` | `string` | Yes | — |
+| `allow_open_invite` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  create_at?: number | null,
+  update_at?: number | null,
+  delete_at?: number | null,
+  display_name?: string | null,
+  name?: string | null,
+  description?: string | null,
+  email?: string | null,
+  type?: string | null,
+  allowed_domains?: string | null,
+  invite_id?: string | null,
+  allow_open_invite?: boolean | null,
+  policy_id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateMemberRoles
+
+`teams.updateMemberRoles`
+
+Update a team member roles. Valid team roles are "team_user", "team_admin" or both of them. Overwrites any previously assigned team roles.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mattermost.api.teams.updateMemberRoles({ roles: 'volunteer', team_id: 'hawos4dqtby53pd64o4a4cmeoo', user_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | Team GUID |
+| `user_id` | `string` | Yes | User GUID |
+| `roles` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  status?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateMemberSchemeRoles
+
+`teams.updateMemberSchemeRoles`
+
+Update a team member's scheme_admin/scheme_user properties. Typically this should either be scheme_admin=false, scheme_user=true for ordinary team member, or scheme_admin=true, scheme_user=true for a team admin. __Minimum server version__: 5.0.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mattermost.api.teams.updateMemberSchemeRoles({
+	scheme_admin: false,
+	scheme_user: false,
+	team_id: 'hawos4dqtby53pd64o4a4cmeoo',
+	user_id: 'hawos4dqtby53pd64o4a4cmeoo',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | Team GUID |
+| `user_id` | `string` | Yes | User GUID |
+| `scheme_admin` | `boolean` | Yes | — |
+| `scheme_user` | `boolean` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  status?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updatePrivacy
+
+`teams.updatePrivacy`
+
+Updates team's privacy allowing changing a team from Public (open) to Private (invitation only) and back. __Minimum server version__: 5.24.
+
+**Risk:** `write`
+
+```ts
+await corsair.mattermost.api.teams.updatePrivacy({ privacy: 'volunteer', team_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | Team GUID |
+| `privacy` | `string` | Yes | Team privacy setting: 'O' for a public (open) team, 'I' for a private (invitation only) team |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  create_at?: number | null,
+  update_at?: number | null,
+  delete_at?: number | null,
+  display_name?: string | null,
+  name?: string | null,
+  description?: string | null,
+  email?: string | null,
+  type?: string | null,
+  allowed_domains?: string | null,
+  invite_id?: string | null,
+  allow_open_invite?: boolean | null,
+  policy_id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateScheme
+
+`teams.updateScheme`
+
+Set a team's scheme, more specifically sets the scheme_id value of a team record.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mattermost.api.teams.updateScheme({ scheme_id: 'hawos4dqtby53pd64o4a4cmeoo', team_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | Team GUID |
+| `scheme_id` | `string` | Yes | The ID of the scheme. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  status?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
