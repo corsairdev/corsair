@@ -343,6 +343,7 @@ export const BaseProviders = [
 	'dify',
 	'digicert',
 	'digitalocean',
+	'digits',
 	'discord',
 	'discourse',
 	'dnsfilter',
@@ -1653,6 +1654,7 @@ export const ProviderDisplayNames = {
 	dify: 'Dify',
 	digicert: 'DigiCert',
 	digitalocean: 'DigitalOcean',
+	digits: 'Digits',
 	discord: 'Discord',
 	discourse: 'Discourse',
 	dnsfilter: 'DNSFilter',
@@ -2970,6 +2972,7 @@ export type AllProviders =
 	| 'dify'
 	| 'digicert'
 	| 'digitalocean'
+	| 'digits'
 	| 'discord'
 	| 'discourse'
 	| 'dnsfilter'

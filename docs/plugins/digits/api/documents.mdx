@@ -1,0 +1,324 @@
+---
+title: "Digits API: Documents"
+sidebarTitle: "Documents"
+description: "Digits API reference for Documents: 5 `digits.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Digits API reference](/plugins/digits/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## associate
+
+`documents.associate`
+
+Attach a document to a Digits object. `object.id` must be a lowercase UUIDv4. Digits does not verify that the object exists; an unknown ID is stored as given. Requires scope: `documents:write`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.digits.api.documents.associate({
+	id: 'doc_8f2k1x9q',
+	object: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Document's Digits-assigned ID. |
+| `object` | `object` | Yes | The object to attach the document to. |
+| `entity` | `object` | No | entity to scope the request to. Optional unless using an organization-level token. |
+
+<AccordionGroup>
+<Accordion title="object full type">
+
+```text
+{
+  kind?: UnknownKind | Transaction | Report | Bill | Invoice | Party | Category,
+  id?: string
+}
+```
+</Accordion>
+
+<Accordion title="entity full type">
+
+```text
+{
+  id?: string,
+  externalId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Document's Digits-assigned ID. |
+| `externalId` | `string \| null` | No | Document's caller-assigned ID. |
+| `fileName` | `string \| null` | No | — |
+| `mimeType` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `associations` | `object[] \| null` | No | The objects the document is attached to. |
+| `downloadUrl` | `string \| null` | No | Signed link to download the file. Populated on single-document reads only. |
+
+<AccordionGroup>
+<Accordion title="associations full type">
+
+```text
+{
+  object?: {
+    kind?: string | null,
+    id?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## dissociate
+
+`documents.dissociate`
+
+Detach a document from a Digits object. Pass the `object.kind` and `object.id` the document was attached with; an attachment of the same ID under another kind is left in place. While the document stays visible, detaching is idempotent: if the document is not attached to the object, the document is returned unchanged. A document attached only to comments, threads, portals or agent sessions is not visible through the API. Detaching the last other object from such a document hides it. Get, Attach and Detach then return 404 for it, including a retried Detach, and List omits it. Requires scope: `documents:write`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.digits.api.documents.dissociate({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Document's Digits-assigned ID. |
+| `objectKind` | `UnknownKind \| Transaction \| Report \| Bill \| Invoice \| Party \| Category` | No | The kind of object. |
+| `objectId` | `string` | No | Object's Digits-assigned ID. |
+| `entityId` | `string` | No | Entity's Digits-assigned ID, obtained from entity discovery. Required unless external_id is supplied or the token already identifies the entity. |
+| `entityExternalId` | `string` | No | Entity's caller-assigned ID in the authorizing organization's namespace. Alternative to id for organization-level tokens; not a source or transaction ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Document's Digits-assigned ID. |
+| `externalId` | `string \| null` | No | Document's caller-assigned ID. |
+| `fileName` | `string \| null` | No | — |
+| `mimeType` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `associations` | `object[] \| null` | No | The objects the document is attached to. |
+| `downloadUrl` | `string \| null` | No | Signed link to download the file. Populated on single-document reads only. |
+
+<AccordionGroup>
+<Accordion title="associations full type">
+
+```text
+{
+  object?: {
+    kind?: string | null,
+    id?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## download
+
+`documents.download`
+
+Download the document by ID. The plugin fetches the signed file URL and returns the original file. Requires scope: `documents:read`.
+
+**Risk:** `read`
+
+```ts
+await corsair.digits.api.documents.download({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Document's Digits-assigned ID. |
+| `entityId` | `string` | No | Entity's Digits-assigned ID, obtained from entity discovery. Required unless external_id is supplied or the token already identifies the entity. |
+| `entityExternalId` | `string` | No | Entity's caller-assigned ID in the authorizing organization's namespace. Alternative to id for organization-level tokens; not a source or transaction ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## list
+
+`documents.list`
+
+List documents. Requires scope: `documents:read`.
+
+**Risk:** `read`
+
+```ts
+await corsair.digits.api.documents.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | The number of items to return per request. Default and max size is 100. |
+| `cursor` | `string` | No | Cursor for pagination. |
+| `externalId` | `string` | No | Filter to documents with this caller-assigned ID. |
+| `objectKind` | `UnknownKind \| Transaction \| Report \| Bill \| Invoice \| Party \| Category` | No | The kind of object. |
+| `objectId` | `string` | No | Object's Digits-assigned ID. |
+| `entityId` | `string` | No | Entity's Digits-assigned ID, obtained from entity discovery. Required unless external_id is supplied or the token already identifies the entity. |
+| `entityExternalId` | `string` | No | Entity's caller-assigned ID in the authorizing organization's namespace. Alternative to id for organization-level tokens; not a source or transaction ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `documents` | `object[] \| null` | No | — |
+| `next` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="documents full type">
+
+```text
+{
+  id?: string | null,
+  externalId?: string | null,
+  fileName?: string | null,
+  mimeType?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  associations?: {
+    object?: {
+      kind?: string | null,
+      id?: string | null
+    } | null
+  }[] | null,
+  downloadUrl?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="next full type">
+
+```text
+{
+  cursor?: string | null,
+  more?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## upload
+
+`documents.upload`
+
+Upload a file to an entity's documents. Send a `multipart/form-data` body with exactly one part named `file` that has a filename in its `Content-Disposition`. The file may be at most 50 MiB (52,428,800 bytes), and the whole request at most 51 MiB. The file part must not set `Content-Encoding`. Markup and script types (`text/html`, `text/xml`, `application/xml`, `text/xsl`, any `+xml` type such as SVG, and JavaScript) are rejected with 415, whether declared or detected. To skip uploading a file Digits already has, send its hex SHA-256 hash in `If-None-Match`. If the entity already has a document with that content, the existing document is returned with 200 (or 412 without the `documents:read` scope) and the body is not read. A new upload returns 201. Requires scope: `documents:write`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.digits.api.documents.upload({
+	file: { base64: 'SGVsbG8gZnJvbSBDb3JzYWly', filename: 'notes.txt', contentType: 'text/plain' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `externalId` | `string` | No | Your ID for the document, returned as `externalId`. |
+| `entityId` | `string` | No | Entity's Digits-assigned ID, obtained from entity discovery. Required unless external_id is supplied or the token already identifies the entity. |
+| `entityExternalId` | `string` | No | Entity's caller-assigned ID in the authorizing organization's namespace. Alternative to id for organization-level tokens; not a source or transaction ID. |
+| `ifNoneMatch` | `string` | No | The file's hex SHA-256 hash, quoted or not. If the entity already has a document with this content, it is returned instead of uploading again. |
+| `file` | `string \| object \| custom` | Yes | The file, with a filename. At most 50 MiB. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Document's Digits-assigned ID. |
+| `externalId` | `string \| null` | No | Document's caller-assigned ID. |
+| `fileName` | `string \| null` | No | — |
+| `mimeType` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `associations` | `object[] \| null` | No | The objects the document is attached to. |
+| `downloadUrl` | `string \| null` | No | Signed link to download the file. Populated on single-document reads only. |
+
+<AccordionGroup>
+<Accordion title="associations full type">
+
+```text
+{
+  object?: {
+    kind?: string | null,
+    id?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
