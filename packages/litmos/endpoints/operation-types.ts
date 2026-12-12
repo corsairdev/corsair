@@ -121,17 +121,22 @@ export type LitmosOperationInputs = {
 	'results.list': {
 		since: string;
 		to: string;
+		start?: number;
+		limit?: number;
 	};
 	'sessionUsers.listAttendance': {
 		courseId: string;
 		moduleId: string;
 		sessionId: string;
+		showInactive?: boolean;
 	};
 	'sessionUsers.register': {
 		courseId: string;
 		moduleId: string;
 		sessionId: string;
 		userId: string;
+		/** Allow registration beyond the session capacity. */
+		allowOverBooking?: boolean;
 	};
 	'sessionUsers.unregister': {
 		courseId: string;
@@ -212,13 +217,14 @@ export type LitmosOperationInputs = {
 		Description?: string;
 		ParentTeamId?: string;
 		TeamCodeForBulkImport?: string;
+		RemoveFromParent?: boolean;
 	};
 	'users.create': {
 		UserName: string;
 		FirstName: string;
 		LastName: string;
 		FullName?: string;
-		Email: string;
+		Email?: string;
 		AccessLevel: string;
 		DisableMessages?: boolean;
 		Active?: boolean;

@@ -3,9 +3,8 @@ import { ApiError } from 'corsair/http';
 import { litmosEndpointMeta } from './endpoints/catalog';
 import { litmosOperations } from './endpoints/manifest';
 
-// Litmos returns HTTP 429 when a rate limit is exceeded.
-// The status is the signal; the message text is a fallback for an error that
-// lost it.
+// The API documents HTTP 503 for rolling-window limits. A 429 with a
+// bounded Retry-After is handled by the client.
 function text(error: Error): string {
 	return error.message.toLowerCase();
 }
@@ -40,9 +39,7 @@ export const errorHandlers = {
 			const msg = text(error);
 			return msg.includes('too many requests') || msg.includes('rate limit');
 		},
-		// The client has already retried this 429 (three times, waiting out a
-		// Retry-After of a minute or less) before it reaches a handler. Retrying the endpoint again
-		// would multiply the attempts.
+		// The client handles eligible 429s within one bounded retry window.
 		handler: async () => ({ maxRetries: 0 }),
 	},
 	AUTH_ERROR: {

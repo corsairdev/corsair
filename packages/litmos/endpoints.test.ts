@@ -332,3 +332,76 @@ it('rejects an empty 200 read without echoing an 80k error body', async () => {
 	);
 	expect(performance.now() - start).toBeLessThan(100);
 });
+
+it('sends documented paging, attendance, and registration parameters', async () => {
+	const session = {
+		courseId: 'sample-course',
+		moduleId: 'sample-module',
+		sessionId: 'sample-session',
+	};
+	reply(200, []);
+	reply(200, []);
+	reply(200, undefined);
+	await litmosEndpointsNested.results.list(ctx(), {
+		since: '2026-12-01',
+		to: '2026-12-02',
+		start: 100,
+		limit: 50,
+	});
+	await litmosEndpointsNested.sessionUsers.listAttendance(ctx(), {
+		...session,
+		showInactive: true,
+	});
+	await litmosEndpointsNested.sessionUsers.register(ctx(), {
+		...session,
+		userId: 'sample-user',
+		allowOverBooking: true,
+	});
+	expect(new URL(calls[0]!.url).searchParams.get('start')).toBe('100');
+	expect(new URL(calls[0]!.url).searchParams.get('limit')).toBe('50');
+	expect(new URL(calls[1]!.url).searchParams.get('ShowInactive')).toBe('true');
+	expect(new URL(calls[2]!.url).searchParams.get('allowOverBooking')).toBe(
+		'true',
+	);
+});
+
+it('sends minimal user creation and team detachment', async () => {
+	reply(200, { Id: 'sample-user' });
+	reply(200, undefined);
+	const user = {
+		UserName: 'sample@example.test',
+		FirstName: 'Sample',
+		LastName: 'User',
+		AccessLevel: 'Learner',
+	};
+	await litmosEndpointsNested.users.create(ctx(), user);
+	await litmosEndpointsNested.teams.update(ctx(), {
+		teamId: 'sample-team',
+		Name: 'Sample',
+		RemoveFromParent: true,
+	});
+	expect(JSON.parse(String(calls[0]?.body))).toEqual(user);
+	expect(JSON.parse(String(calls[1]?.body))).toEqual({
+		Id: 'sample-team',
+		Name: 'Sample',
+		RemoveFromParent: true,
+	});
+});
+
+it('honors a bounded 429 retry window without retrying a quota reset', async () => {
+	const fetch = jest.spyOn(globalThis, 'fetch');
+	fetch.mockResolvedValueOnce(
+		new Response(null, { status: 429, headers: { 'Retry-After': '0' } }),
+	);
+	reply(200, []);
+	await expect(litmosEndpointsNested.users.list(ctx(), {})).resolves.toEqual(
+		[],
+	);
+	fetch.mockResolvedValueOnce(
+		new Response(null, { status: 429, headers: { 'Retry-After': '86400' } }),
+	);
+	await expect(
+		litmosEndpointsNested.users.list(ctx(), {}),
+	).rejects.toMatchObject({ status: 429 });
+	expect(fetch).toHaveBeenCalledTimes(3);
+});

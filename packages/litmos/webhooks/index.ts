@@ -36,6 +36,9 @@ const event = z.object({
 		achievementId: z.number().nullish(),
 		achievementDate: z.string().nullish(),
 		result: z.string().nullish(),
+		status: z.string().nullish(),
+		userRegistrationStatus: z.string().nullish(),
+		data: z.object({ userID: z.string().nullish() }).nullish(),
 		type: z.string().nullish(),
 	}),
 });
@@ -85,6 +88,10 @@ export function litmosTenantMatcher(request: RawWebhookRequest) {
 		: null;
 }
 
+// Litmos retries for up to 7h36m. Allow those deliveries plus clock skew.
+const MAX_SIGNATURE_AGE_SECONDS = 8 * 60 * 60;
+const MAX_SIGNATURE_FUTURE_SECONDS = 5 * 60;
+
 export async function authorizeLitmosWebhook(
 	ctx: LitmosContext,
 	request: WebhookRequest,
@@ -92,6 +99,9 @@ export async function authorizeLitmosWebhook(
 	if (request.hubVerified) return true;
 	const signed = signature(request.headers);
 	if (!signed || typeof request.rawBody !== 'string') return false;
+	const age = Math.floor(Date.now() / 1000) - Number(signed.timestamp);
+	if (age > MAX_SIGNATURE_AGE_SECONDS || age < -MAX_SIGNATURE_FUTURE_SECONDS)
+		return false;
 	const local = ctx.tenantId === 'default';
 	const [storedSecret, storedId] = await Promise.all([
 		tryGetStoredKey(() => ctx.keys?.get_webhook_secret?.()),

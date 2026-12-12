@@ -38,10 +38,14 @@ function segment(value: string) {
 	return encodeURIComponent(value);
 }
 
-function retrySeconds(value: string | null) {
-	const milliseconds =
-		value && /^\d+$/.test(value) ? Number(value) * 1000 : NaN;
-	return Number.isFinite(milliseconds) ? milliseconds : undefined;
+const MAX_THROTTLE_WAIT_MS = 60_000;
+
+function retryAfterMs(value: string | null) {
+	if (!value) return undefined;
+	const delay = /^\d+$/.test(value)
+		? Number(value) * 1000
+		: Math.max(0, Date.parse(value) - Date.now());
+	return Number.isFinite(delay) ? delay : undefined;
 }
 
 export async function makeLitmosRequest(
@@ -82,13 +86,32 @@ export async function makeLitmosRequest(
 		},
 		body,
 		redirect: 'error',
-		signal: AbortSignal.timeout(request.timeoutMs ?? 30_000),
 	};
 	let response: Response;
-	try {
-		response = await fetch(url, input);
-	} catch {
-		throw new Error('Could not reach Litmos.');
+	let retryAfter: number | undefined;
+	let waited = 0;
+	for (let attempt = 0; ; attempt++) {
+		try {
+			response = await fetch(url, {
+				...input,
+				signal: AbortSignal.timeout(request.timeoutMs ?? 30_000),
+			});
+		} catch {
+			throw new Error('Could not reach Litmos.');
+		}
+		retryAfter = retryAfterMs(response.headers.get('Retry-After'));
+		// A short explicit retry window identifies a transient 429. Surface
+		// limits with no retry window or a longer quota reset to the caller.
+		if (
+			response.status !== 429 ||
+			retryAfter === undefined ||
+			attempt >= 3 ||
+			waited + retryAfter > MAX_THROTTLE_WAIT_MS
+		)
+			break;
+		await response.body?.cancel().catch(() => undefined);
+		waited += retryAfter;
+		await new Promise((resolve) => setTimeout(resolve, retryAfter));
 	}
 	if (!response.ok) {
 		throw new ApiError(
@@ -101,7 +124,7 @@ export async function makeLitmosRequest(
 				body: undefined,
 			},
 			`Litmos request failed (HTTP ${response.status}).`,
-			{ retryAfter: retrySeconds(response.headers.get('Retry-After')) },
+			{ retryAfter },
 		);
 	}
 	const text = await response.text().catch(() => undefined);
