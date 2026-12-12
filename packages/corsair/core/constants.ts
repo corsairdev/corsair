@@ -655,6 +655,7 @@ export const BaseProviders = [
 	'iplocate',
 	'ironclad',
 	'jamf',
+	'jazzhr',
 	'jibble',
 	'jigsawstack',
 	'jina',
@@ -2018,6 +2019,7 @@ export const ProviderDisplayNames = {
 	iplocate: 'IPLocate',
 	ironclad: 'Ironclad',
 	jamf: 'Jamf Pro',
+	jazzhr: 'JazzHR',
 	jibble: 'Jibble',
 	jigsawstack: 'JigsawStack',
 	jina: 'Jina',
@@ -3388,6 +3390,7 @@ export type AllProviders =
 	| 'iplocate'
 	| 'ironclad'
 	| 'jamf'
+	| 'jazzhr'
 	| 'jibble'
 	| 'jigsawstack'
 	| 'jina'
