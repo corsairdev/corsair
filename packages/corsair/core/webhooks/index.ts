@@ -105,6 +105,53 @@ export type CorsairOAuthWebhookTenantLinkResolver = (
 ) => WebhookTenantMatch | null | Promise<WebhookTenantMatch | null>;
 
 /**
+ * A delivery as a plugin's webhook contract sees it. Headers are lower-case.
+ * `url` is the address the vendor posted to, as the vendor saw it.
+ */
+export type WebhookContractRequest = {
+	headers: Record<string, string | undefined>;
+	rawBody: string;
+	query: Record<string, string | string[] | undefined>;
+	url: string;
+};
+
+/** What a vendor's first request (a handshake) is answered with. */
+export type WebhookHandshakeResponse = {
+	status: number;
+	body?: string | Record<string, unknown>;
+	headers?: Record<string, string>;
+};
+
+/**
+ * What a plugin tells Hub about its webhooks, so Hub runs the plugin's own
+ * checks instead of keeping a copy of them per app. `secret` is the
+ * per-connection value Hub generated for this subscription; the plugin
+ * decides what it means (an HMAC key, a token in the URL).
+ */
+export type PluginWebhookContract = {
+	/** True only when the delivery really came from the vendor. */
+	verify(
+		request: WebhookContractRequest,
+		secret: string,
+	): boolean | Promise<boolean>;
+	/**
+	 * Answers the vendor's one-off check of a new subscription (a challenge),
+	 * or returns null when the request is not one. A handshake that cannot
+	 * prove it belongs to this subscription must answer a refusal itself.
+	 */
+	handshake?(
+		request: WebhookContractRequest,
+		secret: string,
+	): WebhookHandshakeResponse | null;
+	/**
+	 * The event's name as the plugin's webhook tree spells it (`contact.add`),
+	 * the same path `processWebhook` reports as `action`; null when the request
+	 * is not an event the plugin knows.
+	 */
+	eventName(request: WebhookContractRequest): string | null;
+};
+
+/**
  * Bivariance hack for webhook function types to ensure proper type inference.
  * @template Args - The function arguments
  * @template R - The function return type
