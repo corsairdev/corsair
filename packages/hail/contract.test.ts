@@ -6,7 +6,7 @@ import { getHailOutputSchema } from './endpoints/openapi-schema';
 import type { HailContext, HailOperationId } from './index';
 import { createHailOperation, hail } from './index';
 import type { Echo } from './privacy';
-import { collectEcho, scrubText } from './privacy';
+import { collectEcho, maskOutput, scrubText } from './privacy';
 import fixtures from './wire-fixtures.json';
 
 const key = 'mock-hail-connection';
@@ -228,5 +228,40 @@ it('uses the stored key first and falls back to the default option with a databa
 		).toEqual([`Bearer ${key}`, 'Bearer stored-hail-connection']);
 	} finally {
 		await db.cleanup();
+	}
+});
+
+it('masks numeric and punctuation-only credentials while retaining unrelated values', () => {
+	const echoes: Echo[] = [];
+	collectEcho(862451, {}, 'PIN', echoes);
+	collectEcho('--..', {}, 'password', echoes);
+	expect(
+		scrubText('Invalid PIN 862451 and --.. with 130000 remaining', echoes),
+	).toBe('Invalid PIN [REDACTED] and [REDACTED] with 130000 remaining');
+	expect(maskOutput({ diagnostic: 862451, count: 130000 }, '862451')).toEqual({
+		diagnostic: '[REDACTED]',
+		count: 130000,
+	});
+	expect(scrubText('x'.repeat(80_000) + ' private@example.com', echoes)).toBe(
+		'[REDACTED]',
+	);
+});
+
+it('allows the SIP verification call to finish while keeping the standard timeout elsewhere', async () => {
+	const deadline = jest.spyOn(AbortSignal, 'timeout');
+	try {
+		mockFetch()
+			.mockResolvedValueOnce(mockResponse({ state: 'active' }))
+			.mockResolvedValueOnce(mockResponse({ items: [], next_cursor: null }));
+		await expect(
+			createHailOperation('sipConnections.verifyNumber')(ctx, {
+				connection_id: '31559560-5f99-404d-86c3-e66399e5d83f',
+				number_id: '31559560-5f99-404d-86c3-e66399e5d83f',
+			}),
+		).resolves.toEqual({ state: 'active' });
+		await createHailOperation('events.list')(ctx, {});
+		expect(deadline.mock.calls).toEqual([[150_000], [20_000]]);
+	} finally {
+		deadline.mockRestore();
 	}
 });

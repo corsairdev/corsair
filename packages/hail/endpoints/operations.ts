@@ -110,6 +110,7 @@ export function createHailOperation<Id extends HailOperationId>(
 				redirect: operation.response === 'file' ? 'manual' : 'error',
 			},
 			operation.method === 'GET',
+			id === 'sipConnections.verifyNumber' ? 150_000 : undefined,
 		);
 
 		if (operation.response === 'file') {

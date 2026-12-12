@@ -40,6 +40,7 @@ export function maskOutput(
 	token: string,
 	event = false,
 ): unknown {
+	if (typeof value === 'number' && token === String(value)) return REDACTED;
 	if (Array.isArray(value))
 		return value.map((item) => maskOutput(item, token, event));
 	if (typeof value === 'string') {
@@ -132,6 +133,7 @@ function escapeRegex(text: string) {
 }
 
 export function scrubText(message: string, echoes: readonly Echo[]) {
+	if (message.length > 16_384) return REDACTED;
 	const protectedSpans = Array.from(
 		message.matchAll(VENDOR),
 		(match) => [match.index, match.index + match[0].length] as const,

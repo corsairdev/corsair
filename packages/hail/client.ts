@@ -15,14 +15,19 @@ function retryAfter(response: Response) {
 	return Number.isFinite(delay) ? Math.max(0, delay) : undefined;
 }
 
-export async function send(url: URL, init: RequestInit, retrySafe: boolean) {
+export async function send(
+	url: URL,
+	init: RequestInit,
+	retrySafe: boolean,
+	timeoutMs = 20_000,
+) {
 	for (let attempt = 0; ; attempt++) {
 		let response: Response;
 		try {
 			response = await fetch(url.toString(), {
 				...init,
 				redirect: init.redirect ?? 'error',
-				signal: AbortSignal.timeout(20_000),
+				signal: AbortSignal.timeout(timeoutMs),
 			});
 		} catch {
 			if (!retrySafe || attempt >= 2) throw new Error('Could not reach Hail');
