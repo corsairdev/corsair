@@ -3,7 +3,6 @@ import { logEventFromContext } from 'corsair/core';
 import type { SurecontactRequest } from '../client';
 import { makeSurecontactRequest } from '../client';
 import type { SurecontactContext } from '../index';
-import { surecontactEndpointMeta } from './catalog';
 import {
 	getSurecontactInputSchema,
 	getSurecontactOutputSchema,
@@ -137,16 +136,18 @@ export function createSurecontactOperation<Id extends SurecontactOperationId>(
 			ok: true as const,
 			status: result.status,
 		};
-		const acceptedWrite = surecontactEndpointMeta[id].riskLevel !== 'read';
 		if (
-			!acceptedWrite &&
 			operation.response === 'json' &&
-			result.output == null
+			result.output === undefined &&
+			result.status !== 204
 		)
 			throw new Error(`SureContact ${id} returned no documented JSON response`);
-		const candidate = result.output ?? ack;
+		const candidate =
+			result.output === undefined && result.status === 204
+				? ack
+				: result.output;
 		const parsedOutput = getSurecontactOutputSchema(id).safeParse(candidate);
-		if (!parsedOutput.success && !acceptedWrite) {
+		if (!parsedOutput.success) {
 			throw new Error(
 				`Surecontact ${id} response did not match its documented schema: ${describeIssues(id, parsedOutput.error.issues, 'output', 3)}`,
 			);
@@ -161,10 +162,6 @@ export function createSurecontactOperation<Id extends SurecontactOperationId>(
 				'completed',
 			);
 		}
-		// A successful write can land before the server finishes serializing its body.
-		const output: unknown = parsedOutput.success
-			? parsedOutput.data
-			: { ...ack, response: result.output };
-		return output as SurecontactOperationOutputs[Id];
+		return parsedOutput.data as SurecontactOperationOutputs[Id];
 	};
 }

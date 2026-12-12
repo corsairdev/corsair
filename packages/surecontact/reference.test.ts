@@ -390,3 +390,16 @@ it('rejects a failed or empty read response body', async () => {
 		'returned no documented JSON response',
 	);
 });
+
+it('rejects malformed email responses without retrying the send', async () => {
+	const transport = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(json({ success: true, data: 'unexpected' }, 202));
+	await expect(
+		client.surecontact.api.emails.send({
+			contact_uuid: contactId,
+			template_uuid: 'b1d4e9f2-1234-4abc-8def-9876543210ab',
+		}),
+	).rejects.toThrow('response did not match its documented schema');
+	expect(transport).toHaveBeenCalledTimes(1);
+});
