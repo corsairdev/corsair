@@ -1,0 +1,370 @@
+---
+title: "7shifts API: Events"
+sidebarTitle: "Events"
+description: "7shifts API reference for Events: 5 `sevenshifts.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [7shifts API reference](/plugins/sevenshifts/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`events.create`
+
+Create Event for the specified company. Minimum plan: The Works.
+
+**Risk:** `write`
+
+```ts
+await corsair.sevenshifts.api.events.create({
+	company_id: 1,
+	location_ids: [1],
+	start_date: '2025-06-01',
+	start_time: '09:00:00',
+	end_time: '17:00:00',
+	end_date: '2025-06-01',
+	title: 'Private dinner',
+	is_multi_day: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | Yes | Company ID |
+| `location_ids` | `number[]` | Yes | The list of locations where this event occurs |
+| `start_date` | `string` | Yes | Start date |
+| `start_time` | `string` | Yes | Start time |
+| `end_date` | `string` | Yes | End date for multi-day events |
+| `end_time` | `string` | Yes | End time |
+| `title` | `string` | Yes | The name of the event |
+| `description` | `string \| null` | No | Description for event |
+| `color` | `string \| null` | No | A hex number representing the color |
+| `is_multi_day` | `boolean` | Yes | If true, the event is a multi-day event |
+| `recurrence` | `string \| null` | No | Recurrence rules as defined by the RFC 5545 spec |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `event_type` | `string \| null` | No | — |
+| `location_ids` | `number[] \| null` | No | The list of locations where this event occurs |
+| `start` | `object[] \| null` | No | The events start date-time for each locations timezone |
+| `start_date` | `string \| null` | No | Start date |
+| `start_time` | `string \| null` | No | Start time |
+| `end` | `object[] \| null` | No | The events end date-time for each locations timezone |
+| `end_date` | `string \| null` | No | End date for multi-day events |
+| `end_time` | `string \| null` | No | End time |
+| `title` | `string \| null` | No | The name of the event |
+| `description` | `string \| null \| null` | No | Description for event |
+| `color` | `string \| null \| null` | No | A hex number representing the color |
+| `is_multi_day` | `boolean \| null` | No | If true, the event is a multi-day event |
+| `recurrence` | `string \| null \| null` | No | Recurrence rules as defined by the RFC 5545 spec |
+| `all_day` | `boolean \| null` | No | If true, the event is an all day event |
+
+<AccordionGroup>
+<Accordion title="start full type">
+
+```text
+{
+  location_id?: number | null,
+  date_time?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="end full type">
+
+```text
+{
+  location_id?: number | null,
+  date_time?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`events.delete`
+
+Delete Event for the specified company. Minimum plan: The Works.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sevenshifts.api.events.delete({ company_id: 1, event_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | Yes | Company ID |
+| `event_id` | `number` | Yes | Event ID |
+| `recurrence_target` | `string` | No | Recurrence Target |
+| `start_date` | `string` | No | Start of the targeted range for recurrence. Format YYYY-MM-DD HH:MM:SS |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  event_type?: string | null,
+  location_ids?: number[] | null,
+  start?: {
+    location_id?: number | null,
+    date_time?: string | null
+  }[] | null,
+  start_date?: string | null,
+  start_time?: string | null,
+  end?: {
+    location_id?: number | null,
+    date_time?: string | null
+  }[] | null,
+  end_date?: string | null,
+  end_time?: string | null,
+  title?: string | null,
+  description?: string | null | null,
+  color?: string | null | null,
+  is_multi_day?: boolean | null,
+  recurrence?: string | null | null,
+  all_day?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`events.get`
+
+Retrieve Event for the specified company. Minimum plan: The Works.
+
+**Risk:** `read`
+
+```ts
+await corsair.sevenshifts.api.events.get({ company_id: 1, event_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | Yes | Company ID |
+| `event_id` | `number` | Yes | Event ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  event_type?: string | null,
+  location_ids?: number[] | null,
+  start?: {
+    location_id?: number | null,
+    date_time?: string | null
+  }[] | null,
+  start_date?: string | null,
+  start_time?: string | null,
+  end?: {
+    location_id?: number | null,
+    date_time?: string | null
+  }[] | null,
+  end_date?: string | null,
+  end_time?: string | null,
+  title?: string | null,
+  description?: string | null | null,
+  color?: string | null | null,
+  is_multi_day?: boolean | null,
+  recurrence?: string | null | null,
+  all_day?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`events.list`
+
+List Events for the specified company. Minimum plan: The Works.
+
+**Risk:** `read`
+
+```ts
+await corsair.sevenshifts.api.events.list({ company_id: 1, start_date: '2025-06-01', end_date: '2025-06-01' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | Yes | Company ID |
+| `location_id` | `number` | No | Location ID |
+| `start_date` | `string` | Yes | A date string to request only events within a range. Format YYYY-MM-DD |
+| `end_date` | `string` | Yes | A date string to request only events within a range. Format YYYY-MM-DD |
+| `limit` | `number` | No | The limit to the response size |
+| `type` | `(birthday \| work_anniversary \| general)[]` | No | which event types to retrieve |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  event_type?: string | null,
+  location_ids?: number[] | null,
+  start?: {
+    location_id?: number | null,
+    date_time?: string | null
+  }[] | null,
+  start_date?: string | null,
+  start_time?: string | null,
+  end?: {
+    location_id?: number | null,
+    date_time?: string | null
+  }[] | null,
+  end_date?: string | null,
+  end_time?: string | null,
+  title?: string | null,
+  description?: string | null | null,
+  color?: string | null | null,
+  is_multi_day?: boolean | null,
+  recurrence?: string | null | null,
+  all_day?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`events.update`
+
+Update Event for the specified company. Minimum plan: The Works.
+
+**Risk:** `write`
+
+```ts
+await corsair.sevenshifts.api.events.update({
+	company_id: 1,
+	event_id: 1,
+	location_ids: [1],
+	start_date: '2025-06-01',
+	start_time: '09:00:00',
+	end_time: '17:00:00',
+	end_date: '2025-06-01',
+	title: 'Private dinner updated',
+	is_multi_day: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | Yes | Company ID |
+| `event_id` | `number` | Yes | Event ID |
+| `location_ids` | `number[]` | Yes | The list of locations where this event occurs |
+| `start_date` | `string` | Yes | Start date |
+| `start_time` | `string` | Yes | Start time |
+| `end_date` | `string` | Yes | End date for multi-day events |
+| `end_time` | `string` | Yes | End time |
+| `title` | `string` | Yes | The name of the event |
+| `description` | `string \| null` | No | Description for event |
+| `color` | `string \| null` | No | A hex number representing the color |
+| `is_multi_day` | `boolean` | Yes | If true, the event is a multi-day event |
+| `recurrence` | `string \| null` | No | Recurrence rules as defined by the RFC 5545 spec |
+| `recurrence_target` | `THIS \| THIS_AND_FUTURE \| null` | No | describes which recurring events will be updated |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  event_type?: string | null,
+  location_ids?: number[] | null,
+  start?: {
+    location_id?: number | null,
+    date_time?: string | null
+  }[] | null,
+  start_date?: string | null,
+  start_time?: string | null,
+  end?: {
+    location_id?: number | null,
+    date_time?: string | null
+  }[] | null,
+  end_date?: string | null,
+  end_time?: string | null,
+  title?: string | null,
+  description?: string | null | null,
+  color?: string | null | null,
+  is_multi_day?: boolean | null,
+  recurrence?: string | null | null,
+  all_day?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
