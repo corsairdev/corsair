@@ -58,7 +58,7 @@ describe('leewou plugin', () => {
 		).resolves.toBe('stored');
 	});
 
-	it('uses the selected workspace key and does not fall back to another key', async () => {
+	it('prefers the stored key and falls back to options.key only for the default tenant', async () => {
 		const lookup = keyBuilderOf(leewou({ key: 'configured-workspace' }));
 		await expect(
 			lookup(
@@ -74,7 +74,23 @@ describe('leewou plugin', () => {
 				{ tenantId: 'default', keys: { get_api_key: async () => null } },
 				'endpoint',
 			),
+		).resolves.toBe('configured-workspace');
+		await expect(
+			lookup(
+				{ tenantId: 'acme', keys: { get_api_key: async () => null } },
+				'endpoint',
+			),
 		).rejects.toBeInstanceOf(AuthMissingError);
+	});
+
+	it('falls back to options.key when a database is set up but nothing is stored', async () => {
+		const plugin = leewou({ key: 'from-options' });
+		await expect(
+			keyBuilderOf(plugin)(
+				{ keys: { get_api_key: () => Promise.resolve(null) } },
+				'endpoint',
+			),
+		).resolves.toBe('from-options');
 	});
 
 	it('asks for a connection when no key is stored', async () => {

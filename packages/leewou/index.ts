@@ -132,7 +132,10 @@ export function leewou<const T extends LeewouPluginOptions>(
 					await tryGetStoredKey(() => ctx.keys.get_api_key())
 				)?.trim();
 				if (storedKey) return storedKey;
-			} else if (ctx.tenantId === 'default' && options.key?.trim()) {
+			}
+			// Core always creates ctx.keys when a database is configured, so the
+			// option key is the fallback for the default tenant either way (G3).
+			if ((ctx.tenantId ?? 'default') === 'default' && options.key?.trim()) {
 				return options.key.trim();
 			}
 			throw new AuthMissingError('leewou', 'api_key');
