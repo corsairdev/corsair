@@ -137,6 +137,11 @@ export const onEventChanged: GoogleCalendarWebhooks['onEventChanged'] = {
 			return { success: false, error: 'Invalid push notification format' };
 		}
 
+		// Google sends `sync` once when a channel opens; nothing changed.
+		if (notification.resourceState === 'sync') {
+			return { success: true };
+		}
+
 		const { calendarId, eventId } = parseResourceUri(notification.resourceUri);
 
 		if (!calendarId) {
