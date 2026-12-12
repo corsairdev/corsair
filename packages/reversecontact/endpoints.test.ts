@@ -416,3 +416,14 @@ it('keeps the diagnostic when an optional opaque query field is empty', async ()
 		message: expect.stringContaining('Choose a valid page.'),
 	});
 });
+
+it('rejects invalid API key header characters before constructing request headers', async () => {
+	const operation = reversecontactOperations[0]!;
+	await expect(
+		endpointFor(operation.id)(
+			{ ...ctx(), key: 'bad\nkey' },
+			docs.apiExamples[operation.id]?.args ?? {},
+		),
+	).rejects.toThrow(/^API key contains invalid header characters$/);
+	expect(calls).toHaveLength(0);
+});
