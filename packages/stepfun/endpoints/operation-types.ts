@@ -59,12 +59,16 @@ export type StepfunOperationInputs = {
 		voice: string;
 		language?: 'zh' | 'en' | 'ja' | 'ko' | 'fr' | 'es';
 		instruction?: string;
-		pronunciation_map?: Array<
-			| string
+		pronunciation_map?:
 			| {
-					tone: string;
+					tone: Array<string>;
 			  }
-		>;
+			| Array<
+					| string
+					| {
+							tone: string;
+					  }
+			  >;
 		markdown_filter?: boolean;
 		response_format?: 'wav' | 'mp3' | 'flac' | 'opus' | 'pcm';
 		speed?: number;
@@ -224,6 +228,7 @@ export type StepfunOperationInputs = {
 		input:
 			| string
 			| Array<{
+					id?: string;
 					type?: string;
 					role?: string;
 					content?: string | Array<Record<string, StepfunJsonValue>>;

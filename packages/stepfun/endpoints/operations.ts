@@ -2,7 +2,7 @@ import type { CorsairEndpoint } from 'corsair/core';
 import { API_ORIGIN, providerError, readBody, send } from '../client';
 import type { StepfunContext } from '../index';
 import type { Echo } from '../privacy';
-import { asRecord, collectEcho, maskOutput } from '../privacy';
+import { asRecord, collectEcho, maskOutput, scrubText } from '../privacy';
 import {
 	getStepfunInputSchema,
 	getStepfunOutputSchema,
@@ -74,10 +74,12 @@ export function createStepfunOperation<Id extends StepfunOperationId>(
 		}
 		const url = new URL(path, base);
 		url.search = query.toString();
-		const headers = new Headers({
-			Accept: 'application/json',
-			Authorization: `Bearer ${token}`,
-		});
+		const headers = new Headers({ Accept: 'application/json' });
+		try {
+			headers.set('Authorization', `Bearer ${token}`);
+		} catch {
+			throw new Error('Invalid StepFun API key format');
+		}
 		let payload: string | undefined;
 		if (operation.request === 'json') {
 			headers.set('Content-Type', 'application/json');
@@ -96,13 +98,16 @@ export function createStepfunOperation<Id extends StepfunOperationId>(
 			operation.timeoutMs,
 		);
 
-		const raw = response.ok
-			? await readBody(response).catch(() => {
-					throw new Error(
-						`Could not read StepFun ${id} response (HTTP ${response.status})`,
-					);
-				})
-			: await readBody(response).catch(() => undefined);
+		const read =
+			operation.method === 'GET' || id === 'tokens.count' || id === 'music.get';
+		let unreadable = false;
+		const raw =
+			response.ok && read
+				? await readBody(response)
+				: await readBody(response).catch(() => {
+						unreadable = true;
+						return undefined;
+					});
 		if (!response.ok)
 			throw providerError(
 				operation.method,
@@ -126,14 +131,29 @@ export function createStepfunOperation<Id extends StepfunOperationId>(
 				echoes,
 			);
 		}
-		if (raw === undefined)
-			throw new Error(`StepFun ${id} returned an empty response body`);
-		const result = getStepfunOutputSchema(id).safeParse(maskOutput(raw));
-		if (!result.success)
-			throw new Error(
-				`StepFun ${id} response did not match its documented schema`,
-			);
-		return result.data as StepfunOperationOutputs[Id];
+		const done = { ok: true as const, status: response.status };
+		if (raw === undefined) {
+			if (read)
+				throw new Error(`StepFun ${id} returned an empty response body`);
+			return (
+				unreadable ? { ...done, body: { responseReadFailed: true } } : done
+			) as StepfunOperationOutputs[Id];
+		}
+		const masked =
+			typeof raw === 'string' ? scrubText(raw, echoes) : maskOutput(raw, id);
+		const result = getStepfunOutputSchema(id).safeParse(masked);
+		const usable =
+			id === 'music.submit'
+				? typeof rawResult.task_id === 'string' && Boolean(rawResult.task_id)
+				: id === 'audio.synthesize' || id === 'audio.generate'
+					? typeof asRecord(rawResult.data).url === 'string'
+					: true;
+		if (result.success && usable)
+			return result.data as StepfunOperationOutputs[Id];
+		if (!read) return { ...done, body: masked } as StepfunOperationOutputs[Id];
+		throw new Error(
+			`StepFun ${id} response did not match its documented schema`,
+		);
 	};
 }
 

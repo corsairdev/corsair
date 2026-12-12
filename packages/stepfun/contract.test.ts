@@ -162,3 +162,107 @@ it('preserves numeric balance and bounds long error messages', async () => {
 	expect(scrubText('A'.repeat(80_000), [])).toBe('[REDACTED]');
 	expect(performance.now() - start).toBeLessThan(100);
 });
+
+it('keeps a provider 2xx receipt separate when there is no usable task id', async () => {
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json({}));
+	await expect(
+		createStepfunOperation('music.submit')(ctx, {
+			task: 'text_to_music',
+			model_id: 'stepaudio-3-music-preview',
+			caption: 'Quiet piano',
+		}),
+	).resolves.toEqual({ ok: true, status: 200, body: {} });
+	expect(fetch).toHaveBeenCalledTimes(1);
+});
+
+it('passes the documented pronunciation object and keeps the music quota type', async () => {
+	const quota = new Response(
+		JSON.stringify({
+			error: {
+				type: 'project_credit_limit_exceeded',
+				message: 'Limit exhausted',
+			},
+		}),
+		{ status: 429, headers: { 'Retry-After': '30' } },
+	);
+	const audio = {
+		created: 1780000000,
+		data: { url: 'https://example.com/voice.mp3' },
+	};
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json(audio))
+		.mockResolvedValueOnce(quota);
+	const pronunciation_map = { tone: ['LOL/laugh out loudly'] };
+	await expect(
+		createStepfunOperation('audio.synthesize')(ctx, {
+			model: 'stepaudio-3-tts',
+			voice: 'lively-girl',
+			input: 'Read LOL',
+			pronunciation_map,
+		}),
+	).resolves.toEqual(audio);
+	expect(
+		JSON.parse(String(fetch.mock.calls[0]?.[1]?.body)).pronunciation_map,
+	).toEqual(pronunciation_map);
+	await expect(
+		createStepfunOperation('music.submit')(ctx, {
+			task: 'text_to_music',
+			model_id: 'stepaudio-3-music-preview',
+			caption: 'Quiet piano',
+		}),
+	).rejects.toMatchObject({
+		status: 429,
+		retryAfter: 30_000,
+		body: { error: { type: 'project_credit_limit_exceeded' } },
+	});
+	expect(fetch).toHaveBeenCalledTimes(2);
+});
+
+it('preserves tool inputs and thinking signatures in Messages results', async () => {
+	const result = {
+		id: 'mock-step-msg',
+		type: 'message',
+		role: 'assistant',
+		model: 'step-3.7-flash',
+		content: [
+			{ type: 'thinking', thinking: 'Think', signature: 'mock-signature' },
+			{
+				type: 'tool_use',
+				name: 'test',
+				id: 'mock-call',
+				input: { token: 'input-value' },
+			},
+		],
+	};
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json({ ...result, api_key: 'secret' }));
+	await expect(
+		createStepfunOperation('messages.create')(ctx, {
+			model: 'step-3.7-flash',
+			messages: [{ role: 'user', content: 'Use a mock tool' }],
+			max_tokens: 100,
+		}),
+	).resolves.toEqual(result);
+});
+
+it('masks a short message echoed into an error diagnostic', async () => {
+	const error = {
+		type: 'request_params_invalid',
+		message: 'Invalid content Li',
+	};
+	const response = Response.json({ error }, { status: 400 });
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(response);
+	await expect(
+		createStepfunOperation('chat.complete')(ctx, {
+			model: 'step-3.7-flash',
+			messages: [{ role: 'user', content: 'Li' }],
+		}),
+	).rejects.toMatchObject({
+		status: 400,
+		message: expect.stringContaining('Invalid content [REDACTED]'),
+	});
+});

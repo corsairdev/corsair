@@ -27,15 +27,27 @@ export function asRecord(value: unknown): Record<string, unknown> {
 		: {};
 }
 
-/** Remove credential fields and keyed links without changing scalar data values. */
-export function maskOutput(value: unknown): unknown {
-	if (Array.isArray(value)) return value.map(maskOutput);
-
+/** Preserve documented model tool payloads while filtering credential fields elsewhere. */
+export function maskOutput(
+	value: unknown,
+	operation: string,
+	path: readonly string[] = [],
+): unknown {
+	if (Array.isArray(value))
+		return value.map((item) => maskOutput(item, operation, [...path, '[]']));
 	if (value === null || typeof value !== 'object') return value;
+	const block = asRecord(value);
+	const anthropicContent =
+		operation === 'messages.create' && path.join('.') === 'content.[]';
+	const preserveSignature = anthropicContent && block.type === 'thinking';
+	const preserveToolInput = anthropicContent && block.type === 'tool_use';
 	return Object.fromEntries(
-		Object.entries(value)
-			.filter(([key]) => !isCredentialField(key))
-			.map(([key, child]) => [key, maskOutput(child)]),
+		Object.entries(block).flatMap(([key, child]) => {
+			if (key === 'input' && preserveToolInput) return [[key, child]];
+			if (isCredentialField(key) && !(key === 'signature' && preserveSignature))
+				return [];
+			return [[key, maskOutput(child, operation, [...path, key])]];
+		}),
 	);
 }
 
@@ -98,6 +110,9 @@ export function collectEcho(
 		if (
 			secret ||
 			text.length >= 3 ||
+			/^(?:content|input|prompt|text|instruction|instructions|lyrics|caption)$/i.test(
+				name,
+			) ||
 			PERSON_NAME.test(normalized(name)) ||
 			(name === 'search' && text.length >= 2) ||
 			/ids?$/i.test(name)
@@ -136,6 +151,7 @@ export function scrubText(message: string, echoes: readonly Echo[]) {
 		if (!text || (exact && !HAS_TEXT.test(text))) continue;
 		const spellings = new Set([
 			text,
+			encodeURIComponent(text.toWellFormed()),
 			new URLSearchParams({ v: text })
 				.toString()
 				.slice(2)
@@ -160,6 +176,7 @@ export function scrubText(message: string, echoes: readonly Echo[]) {
 		if (exact || !text) continue;
 		for (const spelling of new Set([
 			text,
+			encodeURIComponent(text.toWellFormed()),
 			new URLSearchParams({ v: text })
 				.toString()
 				.slice(2)

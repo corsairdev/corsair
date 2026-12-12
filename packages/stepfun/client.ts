@@ -1,4 +1,3 @@
-import { setTimeout as wait } from 'node:timers/promises';
 import type { ApiRequestOptions } from 'corsair/http';
 import { ApiError } from 'corsair/http';
 import type { Echo } from './privacy';
@@ -16,27 +15,14 @@ function retryAfter(response: Response) {
 }
 
 export async function send(url: URL, init: RequestInit, timeoutMs = 25_000) {
-	for (let attempt = 0; ; attempt++) {
-		let response: Response;
-		try {
-			response = await fetch(url.toString(), {
-				...init,
-				redirect: 'error',
-				signal: AbortSignal.timeout(timeoutMs),
-			});
-		} catch {
-			throw new Error('Could not reach StepFun');
-		}
-		const delay = retryAfter(response) ?? 250 * 2 ** attempt;
-		if (
-			init.method !== 'GET' ||
-			response.status !== 429 ||
-			attempt >= 2 ||
-			delay > 15_000
-		)
-			return response;
-		await response.body?.cancel().catch(() => undefined);
-		await wait(delay);
+	try {
+		return await fetch(url.toString(), {
+			...init,
+			redirect: 'error',
+			signal: AbortSignal.timeout(timeoutMs),
+		});
+	} catch {
+		throw new Error('Could not reach StepFun');
 	}
 }
 
@@ -116,6 +102,18 @@ function diagnostics(
 	];
 }
 
+const documentedErrorTypes = new Set([
+	'request_params_invalid',
+	'not_allowed',
+	'insufficient_credit',
+	'model_invalid',
+	'rate_limited',
+	'project_credit_limit_exceeded',
+	'member_project_credit_limit_exceeded',
+	'service_unavailable',
+	'task_not_found',
+]);
+
 export function providerError(
 	method: ApiRequestOptions['method'],
 	route: string,
@@ -123,7 +121,17 @@ export function providerError(
 	body: unknown,
 	echoes: readonly Echo[],
 ) {
-	const reasons = diagnostics(body, echoes);
+	const rawType = asRecord(asRecord(body).error).type;
+	const type =
+		typeof rawType === 'string' && documentedErrorTypes.has(rawType)
+			? rawType
+			: undefined;
+	let reasons: string[] = [];
+	try {
+		reasons = diagnostics(body, echoes);
+	} catch {
+		// Retry metadata and the documented error type remain available.
+	}
 	const detail = reasons.join(' | ').slice(0, 600);
 	return new ApiError(
 		{ method, url: route },
@@ -132,7 +140,13 @@ export function providerError(
 			ok: false,
 			status: response.status,
 			statusText: '',
-			body: reasons.length ? { reasons } : undefined,
+			body:
+				type || reasons.length
+					? {
+							...(type && { error: { type } }),
+							...(reasons.length && { reasons }),
+						}
+					: undefined,
 		},
 		`StepFun HTTP ${response.status}${detail ? `: ${detail}` : ''}`,
 		{ retryAfter: retryAfter(response) },
