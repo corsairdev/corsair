@@ -1,0 +1,627 @@
+{
+  "id": "dattormm",
+  "displayName": "Datto RMM",
+  "description": "Inspect Datto RMM account, site, device, audit, patch and alert inventory. Record a device warranty date.",
+  "npmPackageName": "@corsair-dev/dattormm",
+  "authTypes": ["api_key"],
+  "defaultAuthType": "api_key",
+  "counts": {
+    "api": 22,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "security",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": [
+        "api_key",
+        "webhook_signature",
+        "api_access_key",
+        "api_secret_key",
+        "platform"
+      ]
+    }
+  ],
+  "api": [
+    {
+      "path": "dattormm.api.account.get",
+      "shortPath": "account.get",
+      "description": "Read account details and totals for managed, online, and offline devices.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { id?: number | null, name?: string | null, uid?: string | null, currency?: string | null, devicesStatus?: { numberOfDevices?: number | null, numberOfOnlineDevices?: number | null, numberOfOfflineDevices?: number | null, numberOfOnDemandDevices?: number | null, numberOfManagedDevices?: number | null } | null }"
+      }
+    },
+    {
+      "path": "dattormm.api.alerts.get",
+      "shortPath": "alerts.get",
+      "description": "Read a single alert classification and source metadata.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "alertUid",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { alertUid?: string | null, priority?: string | null, resolved?: boolean | null, resolvedOn?: string | null, muted?: boolean | null, ticketNumber?: string | null, timestamp?: string | null, alertSourceInfo?: { deviceUid?: string | null, deviceName?: string | null, siteUid?: string | null, siteName?: string | null } | null, autoresolveMins?: number | null }"
+      }
+    },
+    {
+      "path": "dattormm.api.alerts.listOpenForAccount",
+      "shortPath": "alerts.listOpenForAccount",
+      "description": "List open alerts for the account, with source identifiers and timestamps.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "max",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "muted",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { pageDetails?: { count?: number | null, totalCount?: number | null } | null, alerts?: { alertUid?: string | null, priority?: string | null, resolved?: boolean | null, resolvedOn?: string | null, muted?: boolean | null, ticketNumber?: string | null, timestamp?: string | null, alertSourceInfo?: { deviceUid?: string | null, deviceName?: string | null, siteUid?: string | null, siteName?: string | null } | null, autoresolveMins?: number | null }[] | null }"
+      }
+    },
+    {
+      "path": "dattormm.api.alerts.listOpenForDevice",
+      "shortPath": "alerts.listOpenForDevice",
+      "description": "List open alerts for the device, with source identifiers and timestamps.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deviceUid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "max",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "muted",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { pageDetails?: { count?: number | null, totalCount?: number | null } | null, alerts?: { alertUid?: string | null, priority?: string | null, resolved?: boolean | null, resolvedOn?: string | null, muted?: boolean | null, ticketNumber?: string | null, timestamp?: string | null, alertSourceInfo?: { deviceUid?: string | null, deviceName?: string | null, siteUid?: string | null, siteName?: string | null } | null, autoresolveMins?: number | null }[] | null }"
+      }
+    },
+    {
+      "path": "dattormm.api.alerts.listOpenForSite",
+      "shortPath": "alerts.listOpenForSite",
+      "description": "List open alerts for the site, with source identifiers and timestamps.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "siteUid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "max",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "muted",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { pageDetails?: { count?: number | null, totalCount?: number | null } | null, alerts?: { alertUid?: string | null, priority?: string | null, resolved?: boolean | null, resolvedOn?: string | null, muted?: boolean | null, ticketNumber?: string | null, timestamp?: string | null, alertSourceInfo?: { deviceUid?: string | null, deviceName?: string | null, siteUid?: string | null, siteName?: string | null } | null, autoresolveMins?: number | null }[] | null }"
+      }
+    },
+    {
+      "path": "dattormm.api.alerts.listResolvedForAccount",
+      "shortPath": "alerts.listResolvedForAccount",
+      "description": "List resolved alerts for the account, with source identifiers and timestamps.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "max",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "muted",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { pageDetails?: { count?: number | null, totalCount?: number | null } | null, alerts?: { alertUid?: string | null, priority?: string | null, resolved?: boolean | null, resolvedOn?: string | null, muted?: boolean | null, ticketNumber?: string | null, timestamp?: string | null, alertSourceInfo?: { deviceUid?: string | null, deviceName?: string | null, siteUid?: string | null, siteName?: string | null } | null, autoresolveMins?: number | null }[] | null }"
+      }
+    },
+    {
+      "path": "dattormm.api.alerts.listResolvedForDevice",
+      "shortPath": "alerts.listResolvedForDevice",
+      "description": "List resolved alerts for the device, with source identifiers and timestamps.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deviceUid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "max",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "muted",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { pageDetails?: { count?: number | null, totalCount?: number | null } | null, alerts?: { alertUid?: string | null, priority?: string | null, resolved?: boolean | null, resolvedOn?: string | null, muted?: boolean | null, ticketNumber?: string | null, timestamp?: string | null, alertSourceInfo?: { deviceUid?: string | null, deviceName?: string | null, siteUid?: string | null, siteName?: string | null } | null, autoresolveMins?: number | null }[] | null }"
+      }
+    },
+    {
+      "path": "dattormm.api.alerts.listResolvedForSite",
+      "shortPath": "alerts.listResolvedForSite",
+      "description": "List resolved alerts for the site, with source identifiers and timestamps.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "siteUid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "max",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "muted",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { pageDetails?: { count?: number | null, totalCount?: number | null } | null, alerts?: { alertUid?: string | null, priority?: string | null, resolved?: boolean | null, resolvedOn?: string | null, muted?: boolean | null, ticketNumber?: string | null, timestamp?: string | null, alertSourceInfo?: { deviceUid?: string | null, deviceName?: string | null, siteUid?: string | null, siteName?: string | null } | null, autoresolveMins?: number | null }[] | null }"
+      }
+    },
+    {
+      "path": "dattormm.api.audits.getHardware",
+      "shortPath": "audits.getHardware",
+      "description": "Read hardware, storage and operating system audit summaries for a device.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deviceUid",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { systemInfo?: { manufacturer?: string | null, model?: string | null, totalPhysicalMemory?: number | null, dotNetVersion?: string | null, totalCpuCores?: number | null } | null, bios?: { releaseDate?: string | null, smBiosVersion?: string | null } | null, baseBoard?: { manufacturer?: string | null, product?: string | null } | null, logicalDisks?: { description?: string | null, freespace?: number | null, size?: number | null }[] | null, processors?: { name?: string | null }[] | null, physicalMemory?: { module?: string | null, size?: number | null, type?: string | null, speed?: string | null }[] | null, osInfo?: { osName?: string | null, osVersion?: string | null, osArchitecture?: string | null, osDisplayVersion?: string | null, osInstallationType?: string | null } | null }"
+      }
+    },
+    {
+      "path": "dattormm.api.audits.getPrinter",
+      "shortPath": "audits.getPrinter",
+      "description": "Read printer hardware, counters and supply levels from its audit.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deviceUid",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { printerMarkerSupplies?: { description?: string | null, maxCapacity?: string | null, suppliesLevel?: string | null }[] | null, printer?: { printedPageCount?: number | null } | null, systemInfo?: { manufacturer?: string | null, model?: string | null } | null }"
+      }
+    },
+    {
+      "path": "dattormm.api.audits.listSoftware",
+      "shortPath": "audits.listSoftware",
+      "description": "List software titles and versions from a device audit.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deviceUid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "max",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { pageDetails?: { count?: number | null, totalCount?: number | null } | null, software?: { name?: string | null, version?: string | null }[] | null }"
+      }
+    },
+    {
+      "path": "dattormm.api.devices.get",
+      "shortPath": "devices.get",
+      "description": "Read a device record with OS, connection and patch health.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deviceUid",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { id?: number | null, uid?: string | null, siteId?: number | null, siteUid?: string | null, siteName?: string | null, deviceType?: { category?: string | null, type?: string | null } | null, hostname?: string | null, operatingSystem?: string | null, cagVersion?: string | null, displayVersion?: string | null, rebootRequired?: boolean | null, online?: boolean | null, suspended?: boolean | null, deleted?: boolean | null, lastSeen?: string | null, lastReboot?: string | null, lastAuditDate?: string | null, creationDate?: string | null, snmpEnabled?: boolean | null, deviceClass?: string | null, warrantyDate?: string | null, antivirus?: { antivirusProduct?: string | null, antivirusStatus?: string | null } | null, patchManagement?: { patchStatus?: string | null, patchesApprovedPending?: number | null, patchesNotApproved?: number | null, patchesInstalled?: number | null } | null, softwareStatus?: string | null, onboardedViaNetworkMonitor?: boolean | null }"
+      }
+    },
+    {
+      "path": "dattormm.api.devices.list",
+      "shortPath": "devices.list",
+      "description": "List managed devices across the account, with numbered pagination.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "max",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "deviceType",
+            "optional": true,
+            "type": "string",
+            "description": "Optional. Filters results based on the provided value using the LIKE operator. Partial matches are allowed."
+          },
+          {
+            "key": "operatingSystem",
+            "optional": true,
+            "type": "string",
+            "description": "Optional. Filters results based on the provided value using the LIKE operator. Partial matches are allowed."
+          },
+          {
+            "key": "siteName",
+            "optional": true,
+            "type": "string",
+            "description": "Optional. Filters results based on the provided value using the LIKE operator. Partial matches are allowed."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { pageDetails?: { count?: number | null, totalCount?: number | null } | null, devices?: { id?: number | null, uid?: string | null, siteId?: number | null, siteUid?: string | null, siteName?: string | null, deviceType?: { category?: string | null, type?: string | null } | null, hostname?: string | null, operatingSystem?: string | null, cagVersion?: string | null, displayVersion?: string | null, rebootRequired?: boolean | null, online?: boolean | null, suspended?: boolean | null, deleted?: boolean | null, lastSeen?: string | null, lastReboot?: string | null, lastAuditDate?: string | null, creationDate?: string | null, snmpEnabled?: boolean | null, deviceClass?: string | null, warrantyDate?: string | null, antivirus?: { antivirusProduct?: string | null, antivirusStatus?: string | null } | null, patchManagement?: { patchStatus?: string | null, patchesApprovedPending?: number | null, patchesNotApproved?: number | null, patchesInstalled?: number | null } | null, softwareStatus?: string | null, onboardedViaNetworkMonitor?: boolean | null }[] | null }"
+      }
+    },
+    {
+      "path": "dattormm.api.devices.listForSite",
+      "shortPath": "devices.listForSite",
+      "description": "List managed device metadata for a site with numbered pagination.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "siteUid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "max",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { pageDetails?: { count?: number | null, totalCount?: number | null } | null, devices?: { id?: number | null, uid?: string | null, siteId?: number | null, siteUid?: string | null, siteName?: string | null, deviceType?: { category?: string | null, type?: string | null } | null, hostname?: string | null, operatingSystem?: string | null, cagVersion?: string | null, displayVersion?: string | null, rebootRequired?: boolean | null, online?: boolean | null, suspended?: boolean | null, deleted?: boolean | null, lastSeen?: string | null, lastReboot?: string | null, lastAuditDate?: string | null, creationDate?: string | null, snmpEnabled?: boolean | null, deviceClass?: string | null, warrantyDate?: string | null, antivirus?: { antivirusProduct?: string | null, antivirusStatus?: string | null } | null, patchManagement?: { patchStatus?: string | null, patchesApprovedPending?: number | null, patchesNotApproved?: number | null, patchesInstalled?: number | null } | null, softwareStatus?: string | null, onboardedViaNetworkMonitor?: boolean | null }[] | null }"
+      }
+    },
+    {
+      "path": "dattormm.api.devices.setWarranty",
+      "shortPath": "devices.setWarranty",
+      "description": "Set a device warranty date in yyyy-mm-dd format or clear the date with null. Clearing removes the previous value.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deviceUid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "warrantyDate",
+            "optional": false,
+            "type": "string | null"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ok",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dattormm.api.patches.listForDevice",
+      "shortPath": "patches.listForDevice",
+      "description": "List patch IDs and installation states for one device.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deviceUid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "max",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "installStatus",
+            "optional": true,
+            "type": "INSTALLED | APPROVED_PENDING | NOT_APPROVED"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { pageDetails?: { count?: number | null, totalCount?: number | null } | null, patches?: { patchId?: string | null, category?: string[] | null, type?: string | null, title?: string | null, releaseDate?: string | null, severity?: string | null, maxSize?: number | null, rebootRequired?: boolean | null, requireUserInput?: boolean | null, kbArticleId?: string | null, installStatus?: string | null }[] | null }"
+      }
+    },
+    {
+      "path": "dattormm.api.patches.listForSite",
+      "shortPath": "patches.listForSite",
+      "description": "List patch statuses and affected device counts for a site.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "siteUid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "max",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "installStatus",
+            "optional": true,
+            "type": "INSTALLED | APPROVED_PENDING | NOT_APPROVED"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { pageDetails?: { count?: number | null, totalCount?: number | null } | null, patches?: { patchId?: string | null, category?: string[] | null, type?: string | null, title?: string | null, releaseDate?: string | null, severity?: string | null, maxSize?: number | null, rebootRequired?: boolean | null, requireUserInput?: boolean | null, kbArticleId?: string | null, installStatus?: string | null, totalDevices?: number | null }[] | null }"
+      }
+    },
+    {
+      "path": "dattormm.api.sites.get",
+      "shortPath": "sites.get",
+      "description": "Read site metadata and aggregate device counts by site UUID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "siteUid",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { id?: number | null, uid?: string | null, accountUid?: string | null, name?: string | null, description?: string | null, onDemand?: boolean | null, devicesStatus?: { numberOfDevices?: number | null, numberOfOnlineDevices?: number | null, numberOfOfflineDevices?: number | null } | null }"
+      }
+    },
+    {
+      "path": "dattormm.api.sites.list",
+      "shortPath": "sites.list",
+      "description": "List site metadata and device totals using page and max.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "max",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "siteName",
+            "optional": true,
+            "type": "string",
+            "description": "Optional. Filters results based on the provided value using the LIKE operator. Partial matches are allowed."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { pageDetails?: { count?: number | null, totalCount?: number | null } | null, sites?: { id?: number | null, uid?: string | null, accountUid?: string | null, name?: string | null, description?: string | null, onDemand?: boolean | null, devicesStatus?: { numberOfDevices?: number | null, numberOfOnlineDevices?: number | null, numberOfOfflineDevices?: number | null } | null }[] | null }"
+      }
+    },
+    {
+      "path": "dattormm.api.system.getPagination",
+      "shortPath": "system.getPagination",
+      "description": "Read the platform maximum page size for paginated APIs.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { max?: number | null }"
+      }
+    },
+    {
+      "path": "dattormm.api.system.getRequestRate",
+      "shortPath": "system.getRequestRate",
+      "description": "Read current request usage, limits and window information.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { slidingTimeWindowSizeSeconds?: number | null, accountCount?: number | null, accountRateLimit?: number | null, accountCutOffRatio?: number | null, accountWriteRateLimit?: number | null, accountWriteCount?: number | null, operationWriteStatus?: {} | null }"
+      }
+    },
+    {
+      "path": "dattormm.api.system.getStatus",
+      "shortPath": "system.getStatus",
+      "description": "Read the Datto platform version and status.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { version?: string | null, status?: string | null, started?: string | null }"
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

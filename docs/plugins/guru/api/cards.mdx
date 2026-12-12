@@ -1,0 +1,3818 @@
+---
+title: "Guru API: Cards"
+sidebarTitle: "Cards"
+description: "Guru API reference for Cards: 8 `guru.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Guru API reference](/plugins/guru/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`cards.create`
+
+Content and title are required. Card share status should be set to TEAM to make a card team shared. Omitting the share status value or setting it to PRIVATE will result in a card that is only accessible by the card owner. This endpoint allows the verifier to be set upon card creation, rather than requiring a separate call. A card with TEAM share status is shared with the workspace.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.guru.api.cards.create({ content: 'Here\'s some **awesome content**', preferredPhrase: 'My New Card' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `folderIds` | `string[]` | No | One or more folder IDs to which the new card should be added on creation |
+| `permissions` | `(AGENT_DELETE \| AGENT_MANAGE_ALL_AUTOMATIONS \| AGENT_MANAGE_OWN_AUTOMATIONS \| AGENT_MANAGE_PERMISSIONS \| AGENT_MANAGE_QUESTIONS \| AGENT_MANAGE_SETTINGS \| AGENT_VIEW \| AGENT_VIEW_ANALYTICS \| AGENT_VERIFY_SOURCES \| COLLECTION_VIEW \| COLLECTION_CARD_VERIFY \| COLLECTION_CREATE_DRAFTS \| COLLECTION_PUBLISH \| COLLECTION_CARD_COMMENT \| COLLECTION_CARD_UNVERIFY \| COLLECTION_MANAGE_CARD_SETTINGS \| COLLECTION_MANAGE_CARD_PERMISSIONS \| COLLECTION_ANNOUNCEMENT \| COLLECTION_CARD_ARCHIVE \| COLLECTION_CARD_DELETE \| COLLECTION_CREATE_DRAFT_EXISTING \| COLLECTION_CREATE_FOLDERS \| COLLECTION_MANAGE_FOLDERS \| COLLECTION_MANAGE_FOLDER_PERMISSIONS \| COLLECTION_FOLDER_DELETE \| COLLECTION_DELETE \| COLLECTION_MANAGE_CARDS \| COLLECTION_MANAGE_SETTINGS \| COLLECTION_MANAGE_PERMISSIONS \| COLLECTION_VIEW_USER_ANALYTICS \| COLLECTION_VIEW_CARD_ANALYTICS \| COLLECTION_VIEW_AUTHOR_ANALYTICS \| COLLECTION_MANAGE_TAGS \| COLLECTION_MANAGE_TEMPLATES \| GROUP_DELETE \| GROUP_MANAGE \| KT_DELETE \| KT_EDIT \| KT_MANAGE_PERMISSIONS \| KT_VIEW \| PAGE_DELETE \| PAGE_EDIT \| PAGE_MANAGE_PERMISSIONS \| PAGE_VIEW \| SOURCE_DELETE \| SOURCE_MANAGE \| SOURCE_VIEW \| WS_CREATE_AGENTS \| WS_CREATE_COLLECTIONS \| WS_CREATE_GROUPS \| WS_CREATE_KTS \| WS_CREATE_PAGES \| WS_CREATE_SOURCES \| WS_CREATE_WORKSPACES \| WS_MANAGE_ALL_AGENTS \| WS_MANAGE_ALL_COLLECTIONS \| WS_MANAGE_ALL_GROUPS \| WS_MANAGE_ALL_KTS \| WS_MANAGE_ALL_PAGES \| WS_MANAGE_ALL_SOURCES \| WS_MANAGE_APPS_INTS \| WS_MANAGE_ASSIST \| WS_MANAGE_BILLING \| WS_MANAGE_HRIS \| WS_MANAGE_SSO \| WS_MANAGE_ROLES \| WS_MANAGE_USERS \| WS_MANAGE_SETTINGS \| WS_VIEW_ANALYTICS)[]` | No | — |
+| `id` | `string` | No | ID of the Card |
+| `content` | `string` | Yes | The Card's HTML or Markdown content |
+| `owner` | `object` | No | — |
+| `verificationState` | `TRUSTED \| STALE \| NEEDS_VERIFICATION \| SYNCED_NO_VERIFICATION \| NONE` | No | Whether the card is TRUSTED, STALE, or NEEDS_VERIFICATION |
+| `lastVerifiedBy` | `object` | No | — |
+| `tags` | `object[]` | No | Returns Tag objects associated with this card |
+| `collection` | `object` | No | — |
+| `lastVerified` | `string` | No | Date the Card was last verified |
+| `preferredPhrase` | `string` | Yes | The title of the Card |
+| `boards` | `object[]` | No | Returns Board objects that this card appears on |
+| `shareStatus` | `PRIVATE \| TEAM \| PUBLIC` | No | The share status of the Card. TEAM for team shared cards and PRIVATE for privately shared cards |
+| `suppressVerification` | `boolean` | No | Flag for enabling card verification on save |
+| `verificationInterval` | `number` | No | Time interval (in days), indicating the frequency that this card needs re-verification. Passing in null will default to 30 days. |
+| `verifiers` | `object[]` | No | Users/Groups that are responsible for verifying this card |
+| `verificationType` | `ABSOLUTE \| RELATIVE \| MANUAL` | No | Whether the card's verification date is ABSOLUTE or RELATIVE |
+| `collaborators` | `object[]` | No | Users/Groups that this card is explicitly shared to. Collaborators of a card are the only ones who have access if the Card's shareStatus is PRIVATE. |
+| `lastVerificationModifiedByType` | `AUTOMATION \| USER` | No | — |
+| `lastVerificationNotes` | `string` | No | — |
+| `lastVerificationActionDate` | `string` | No | — |
+| `lastVerificationConfidenceScore` | `number` | No | — |
+| `publicLinkAllowed` | `boolean` | No | — |
+| `nextVerificationDate` | `string` | No | Next date that this Card needs verification dependent on verification interval |
+| `originalOwner` | `object` | No | — |
+| `attachments` | `object[]` | No | Attachments to the card |
+| `verificationReasons` | `(UPDATE \| NEW_VERIFIER \| QUESTION \| REQUESTED \| EXPIRED \| AUTOMATION)[]` | No | — |
+| `verificationInitiator` | `object` | No | — |
+| `cardInfo` | `object` | No | — |
+| `syncInfo` | `object` | No | — |
+| `verificationInitiationDate` | `string` | No | Date corresponding to the action that unverified the card |
+| `answerId` | `string` | No | — |
+| `settingsUpdate` | `boolean` | No | A flag to indicate if the changes are only updating the settings of the card |
+| `qualityCheckAllowed` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="owner full type">
+
+```text
+{
+  id?: string,
+  firstName: string,
+  lastName: string,
+  status?: ACTIVE | PENDING,
+  email: string,
+  userProfile?: {
+    roleLevel?: string,
+    useCaseList?: {
+      description?: string
+    }[],
+    role?: string
+  },
+  profilePicUrl?: string,
+  joinedDate?: string,
+  extendedInfo?: {
+    type: knowledge-agent & knowledge-agent,
+    agent?: any
+  },
+  userType?: USER | KNOWLEDGE_AGENT
+}
+```
+</Accordion>
+
+<Accordion title="lastVerifiedBy full type">
+
+```text
+{
+  id?: string,
+  firstName: string,
+  lastName: string,
+  status?: ACTIVE | PENDING,
+  email: string,
+  userProfile?: {
+    roleLevel?: string,
+    useCaseList?: {
+      description?: string
+    }[],
+    role?: string
+  },
+  profilePicUrl?: string,
+  joinedDate?: string,
+  extendedInfo?: {
+    type: knowledge-agent & knowledge-agent,
+    agent?: any
+  },
+  userType?: USER | KNOWLEDGE_AGENT
+}
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  value?: string,
+  id?: string,
+  numberOfCards?: number,
+  categoryId?: string,
+  categoryName?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="collection full type">
+
+```text
+{
+  name?: string,
+  readOnly?: boolean,
+  permissions?: (AGENT_DELETE | AGENT_MANAGE_ALL_AUTOMATIONS | AGENT_MANAGE_OWN_AUTOMATIONS | AGENT_MANAGE_PERMISSIONS | AGENT_MANAGE_QUESTIONS | AGENT_MANAGE_SETTINGS | AGENT_VIEW | AGENT_VIEW_ANALYTICS | AGENT_VERIFY_SOURCES | COLLECTION_VIEW | COLLECTION_CARD_VERIFY | COLLECTION_CREATE_DRAFTS | COLLECTION_PUBLISH | COLLECTION_CARD_COMMENT | COLLECTION_CARD_UNVERIFY | COLLECTION_MANAGE_CARD_SETTINGS | COLLECTION_MANAGE_CARD_PERMISSIONS | COLLECTION_ANNOUNCEMENT | COLLECTION_CARD_ARCHIVE | COLLECTION_CARD_DELETE | COLLECTION_CREATE_DRAFT_EXISTING | COLLECTION_CREATE_FOLDERS | COLLECTION_MANAGE_FOLDERS | COLLECTION_MANAGE_FOLDER_PERMISSIONS | COLLECTION_FOLDER_DELETE | COLLECTION_DELETE | COLLECTION_MANAGE_CARDS | COLLECTION_MANAGE_SETTINGS | COLLECTION_MANAGE_PERMISSIONS | COLLECTION_VIEW_USER_ANALYTICS | COLLECTION_VIEW_CARD_ANALYTICS | COLLECTION_VIEW_AUTHOR_ANALYTICS | COLLECTION_MANAGE_TAGS | COLLECTION_MANAGE_TEMPLATES | GROUP_DELETE | GROUP_MANAGE | KT_DELETE | KT_EDIT | KT_MANAGE_PERMISSIONS | KT_VIEW | PAGE_DELETE | PAGE_EDIT | PAGE_MANAGE_PERMISSIONS | PAGE_VIEW | SOURCE_DELETE | SOURCE_MANAGE | SOURCE_VIEW | WS_CREATE_AGENTS | WS_CREATE_COLLECTIONS | WS_CREATE_GROUPS | WS_CREATE_KTS | WS_CREATE_PAGES | WS_CREATE_SOURCES | WS_CREATE_WORKSPACES | WS_MANAGE_ALL_AGENTS | WS_MANAGE_ALL_COLLECTIONS | WS_MANAGE_ALL_GROUPS | WS_MANAGE_ALL_KTS | WS_MANAGE_ALL_PAGES | WS_MANAGE_ALL_SOURCES | WS_MANAGE_APPS_INTS | WS_MANAGE_ASSIST | WS_MANAGE_BILLING | WS_MANAGE_HRIS | WS_MANAGE_SSO | WS_MANAGE_ROLES | WS_MANAGE_USERS | WS_MANAGE_SETTINGS | WS_VIEW_ANALYTICS)[],
+  id?: string,
+  color?: string,
+  collectionStats?: {
+    stats?: Record<string, any | any | any | any>
+  },
+  lastSyncedDate?: string,
+  topLevelSyncLocation?: string,
+  publicCards?: number,
+  madeByGuru?: boolean,
+  homeBoardSlug?: string,
+  defaultVerificationInterval?: number,
+  defaultVerificationType?: ABSOLUTE | RELATIVE | MANUAL,
+  deleted?: boolean,
+  defaultVerifier?: string,
+  publicCardsEnabled?: boolean,
+  cards?: number,
+  description?: string,
+  token?: string,
+  tags?: number,
+  team?: {
+    name?: string,
+    id?: string,
+    currentUserIsMember?: boolean,
+    billableUsers?: number,
+    totalUsers?: number,
+    teamDomains?: {
+      verified?: boolean,
+      capture?: boolean,
+      domain?: string,
+      verificationCode?: string
+    }[],
+    slackCommandState?: string,
+    clearProfilePic?: boolean,
+    defaultGroup?: {
+      name?: string,
+      id?: string,
+      members?: any[],
+      role?: ADMIN | AUTHOR | MEMBER | COLL_ADMIN,
+      team?: any,
+      dateCreated?: string,
+      expertIdRank?: number,
+      numberOfCardsAsVerifier?: number,
+      managedByScim?: boolean,
+      groupIdentifier?: string,
+      numberOfMembers?: number,
+      modifiable?: boolean,
+      userModifiable?: boolean,
+      singleUser?: boolean
+    },
+    defaultUserType?: FREE_CORE | CORE,
+    trialExpirationDate?: string,
+    fileSharingDisabled?: boolean,
+    collectionCreated?: boolean,
+    teamCreationToken?: string,
+    cardsCreated?: number,
+    topLevelOrganizationId?: string,
+    numberOfCollections?: number,
+    numberOfOrgSharedCollections?: number,
+    allMembersGroupId?: string,
+    deleted?: boolean,
+    edition?: {
+      adminOverrides?: Record<string, string>,
+      name?: string,
+      key?: string,
+      id?: string,
+      usage?: Record<string, number>,
+      features?: Record<string, string>,
+      code?: string
+    },
+    domain?: string,
+    description?: string,
+    status?: ACTIVE | DORMANT | LOCKED | EXPIRED | LOCKED_PAY,
+    organization?: {
+      name?: string,
+      id?: string,
+      workspaces?: any[]
+    },
+    dateCreated?: string,
+    profilePicUrl?: string,
+    userRole?: string,
+    useCase?: string,
+    companyName?: string
+  },
+  syncType?: ZENDESK | ZENDESK_IMPORT | CONFLUENCE | MANUAL | GOOGLE_DRIVE | ZENEFITS | BOX | KUSTOMER | DROPBOX | SALESFORCE | GURU,
+  dateCreated?: string,
+  slug?: string,
+  collectionType?: INTERNAL | EXTERNAL,
+  syncVerificationEnabled?: boolean,
+  collectionTypeDetail?: ONBOARDING | FRAMEWORK | USER | EXTERNAL | SOURCE | WELCOME | ONBOARDING_UNEDITED,
+  boards?: number,
+  verificationInterval?: number,
+  emoji?: string
+}
+```
+</Accordion>
+
+<Accordion title="boards full type">
+
+```text
+{
+  boardGroupId?: string,
+  removed?: boolean,
+  lastModifiedBy?: {
+    id?: string,
+    firstName: string,
+    lastName: string,
+    status?: ACTIVE | PENDING,
+    email: string,
+    userProfile?: {
+      roleLevel?: string,
+      useCaseList?: any[],
+      role?: string
+    },
+    profilePicUrl?: string,
+    joinedDate?: string,
+    extendedInfo?: any,
+    userType?: USER | KNOWLEDGE_AGENT
+  },
+  description?: string,
+  collection?: {
+    name?: string,
+    readOnly?: boolean,
+    permissions?: (AGENT_DELETE | AGENT_MANAGE_ALL_AUTOMATIONS | AGENT_MANAGE_OWN_AUTOMATIONS | AGENT_MANAGE_PERMISSIONS | AGENT_MANAGE_QUESTIONS | AGENT_MANAGE_SETTINGS | AGENT_VIEW | AGENT_VIEW_ANALYTICS | AGENT_VERIFY_SOURCES | COLLECTION_VIEW | COLLECTION_CARD_VERIFY | COLLECTION_CREATE_DRAFTS | COLLECTION_PUBLISH | COLLECTION_CARD_COMMENT | COLLECTION_CARD_UNVERIFY | COLLECTION_MANAGE_CARD_SETTINGS | COLLECTION_MANAGE_CARD_PERMISSIONS | COLLECTION_ANNOUNCEMENT | COLLECTION_CARD_ARCHIVE | COLLECTION_CARD_DELETE | COLLECTION_CREATE_DRAFT_EXISTING | COLLECTION_CREATE_FOLDERS | COLLECTION_MANAGE_FOLDERS | COLLECTION_MANAGE_FOLDER_PERMISSIONS | COLLECTION_FOLDER_DELETE | COLLECTION_DELETE | COLLECTION_MANAGE_CARDS | COLLECTION_MANAGE_SETTINGS | COLLECTION_MANAGE_PERMISSIONS | COLLECTION_VIEW_USER_ANALYTICS | COLLECTION_VIEW_CARD_ANALYTICS | COLLECTION_VIEW_AUTHOR_ANALYTICS | COLLECTION_MANAGE_TAGS | COLLECTION_MANAGE_TEMPLATES | GROUP_DELETE | GROUP_MANAGE | KT_DELETE | KT_EDIT | KT_MANAGE_PERMISSIONS | KT_VIEW | PAGE_DELETE | PAGE_EDIT | PAGE_MANAGE_PERMISSIONS | PAGE_VIEW | SOURCE_DELETE | SOURCE_MANAGE | SOURCE_VIEW | WS_CREATE_AGENTS | WS_CREATE_COLLECTIONS | WS_CREATE_GROUPS | WS_CREATE_KTS | WS_CREATE_PAGES | WS_CREATE_SOURCES | WS_CREATE_WORKSPACES | WS_MANAGE_ALL_AGENTS | WS_MANAGE_ALL_COLLECTIONS | WS_MANAGE_ALL_GROUPS | WS_MANAGE_ALL_KTS | WS_MANAGE_ALL_PAGES | WS_MANAGE_ALL_SOURCES | WS_MANAGE_APPS_INTS | WS_MANAGE_ASSIST | WS_MANAGE_BILLING | WS_MANAGE_HRIS | WS_MANAGE_SSO | WS_MANAGE_ROLES | WS_MANAGE_USERS | WS_MANAGE_SETTINGS | WS_VIEW_ANALYTICS)[],
+    id?: string,
+    color?: string,
+    collectionStats?: {
+      stats?: Record<string, any>
+    },
+    lastSyncedDate?: string,
+    topLevelSyncLocation?: string,
+    publicCards?: number,
+    madeByGuru?: boolean,
+    homeBoardSlug?: string,
+    defaultVerificationInterval?: number,
+    defaultVerificationType?: ABSOLUTE | RELATIVE | MANUAL,
+    deleted?: boolean,
+    defaultVerifier?: string,
+    publicCardsEnabled?: boolean,
+    cards?: number,
+    description?: string,
+    token?: string,
+    tags?: number,
+    team?: {
+      name?: string,
+      id?: string,
+      currentUserIsMember?: boolean,
+      billableUsers?: number,
+      totalUsers?: number,
+      teamDomains?: any[],
+      slackCommandState?: string,
+      clearProfilePic?: boolean,
+      defaultGroup?: any,
+      defaultUserType?: FREE_CORE | CORE,
+      trialExpirationDate?: string,
+      fileSharingDisabled?: boolean,
+      collectionCreated?: boolean,
+      teamCreationToken?: string,
+      cardsCreated?: number,
+      topLevelOrganizationId?: string,
+      numberOfCollections?: number,
+      numberOfOrgSharedCollections?: number,
+      allMembersGroupId?: string,
+      deleted?: boolean,
+      edition?: any,
+      domain?: string,
+      description?: string,
+      status?: ACTIVE | DORMANT | LOCKED | EXPIRED | LOCKED_PAY,
+      organization?: any,
+      dateCreated?: string,
+      profilePicUrl?: string,
+      userRole?: string,
+      useCase?: string,
+      companyName?: string
+    },
+    syncType?: ZENDESK | ZENDESK_IMPORT | CONFLUENCE | MANUAL | GOOGLE_DRIVE | ZENEFITS | BOX | KUSTOMER | DROPBOX | SALESFORCE | GURU,
+    dateCreated?: string,
+    slug?: string,
+    collectionType?: INTERNAL | EXTERNAL,
+    syncVerificationEnabled?: boolean,
+    collectionTypeDetail?: ONBOARDING | FRAMEWORK | USER | EXTERNAL | SOURCE | WELCOME | ONBOARDING_UNEDITED,
+    boards?: number,
+    verificationInterval?: number,
+    emoji?: string
+  },
+  title?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="verifiers full type">
+
+```text
+(
+  {
+    id?: string,
+    dateCreated?: string,
+    type: (user | user-group)& user-group,
+    userGroup?: {
+      name?: string,
+      id?: string,
+      members?: any[],
+      role?: ADMIN | AUTHOR | MEMBER | COLL_ADMIN,
+      team?: any,
+      dateCreated?: string,
+      expertIdRank?: number,
+      numberOfCardsAsVerifier?: number,
+      managedByScim?: boolean,
+      groupIdentifier?: string,
+      numberOfMembers?: number,
+      modifiable?: boolean,
+      userModifiable?: boolean,
+      singleUser?: boolean
+    }
+  } | {
+    id?: string,
+    dateCreated?: string,
+    type: (user | user-group)& user,
+    user: {
+      id?: string,
+      firstName: string,
+      lastName: string,
+      status?: ACTIVE | PENDING,
+      email: string,
+      userProfile?: any,
+      profilePicUrl?: string,
+      joinedDate?: string,
+      extendedInfo?: any,
+      userType?: USER | KNOWLEDGE_AGENT
+    }
+  }
+)[]
+```
+</Accordion>
+
+<Accordion title="collaborators full type">
+
+```text
+(
+  {
+    id?: string,
+    dateCreated?: string,
+    removed?: boolean,
+    type: (user | user-group)& user,
+    user: {
+      id?: string,
+      firstName: string,
+      lastName: string,
+      status?: ACTIVE | PENDING,
+      email: string,
+      userProfile?: any,
+      profilePicUrl?: string,
+      joinedDate?: string,
+      extendedInfo?: any,
+      userType?: USER | KNOWLEDGE_AGENT
+    }
+  } | {
+    id?: string,
+    dateCreated?: string,
+    removed?: boolean,
+    type: (user | user-group)& user-group,
+    userGroup?: {
+      name?: string,
+      id?: string,
+      members?: any[],
+      role?: ADMIN | AUTHOR | MEMBER | COLL_ADMIN,
+      team?: any,
+      dateCreated?: string,
+      expertIdRank?: number,
+      numberOfCardsAsVerifier?: number,
+      managedByScim?: boolean,
+      groupIdentifier?: string,
+      numberOfMembers?: number,
+      modifiable?: boolean,
+      userModifiable?: boolean,
+      singleUser?: boolean
+    }
+  }
+)[]
+```
+</Accordion>
+
+<Accordion title="originalOwner full type">
+
+```text
+{
+  id?: string,
+  firstName: string,
+  lastName: string,
+  status?: ACTIVE | PENDING,
+  email: string,
+  userProfile?: {
+    roleLevel?: string,
+    useCaseList?: {
+      description?: string
+    }[],
+    role?: string
+  },
+  profilePicUrl?: string,
+  joinedDate?: string,
+  extendedInfo?: {
+    type: knowledge-agent & knowledge-agent,
+    agent?: any
+  },
+  userType?: USER | KNOWLEDGE_AGENT
+}
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  id?: string,
+  size?: number,
+  extension?: string,
+  mimetype?: string,
+  filename?: string,
+  document?: {
+    id?: string,
+    content?: string,
+    lastModified?: string,
+    version?: number,
+    deleted?: boolean,
+    verificationState?: TRUSTED | STALE | NEEDS_VERIFICATION | SYNCED_NO_VERIFICATION | NONE,
+    lastVerifiedBy?: any,
+    url?: string,
+    title?: string,
+    dateCreated?: string,
+    lastVerified?: string,
+    inaccessibleToAsker?: boolean,
+    inaccessible?: boolean,
+    latestVersion?: number,
+    includedInPrompt?: boolean,
+    lastVerificationModifiedByType?: AUTOMATION | USER,
+    lastVerificationNotes?: string,
+    lastVerificationActionDate?: string,
+    lastVerificationConfidenceScore?: number,
+    documentType: (GURU | SOURCE | GURU_ATTACHMENT | WEB | MCP)& GURU_ATTACHMENT,
+    size?: number,
+    extension?: string,
+    mimetype?: string,
+    previewable?: boolean
+  } | {
+    id?: string & string,
+    content: string & string,
+    lastModified?: string & string,
+    version?: number & number,
+    deleted?: boolean,
+    verificationState?: (TRUSTED | STALE | NEEDS_VERIFICATION | SYNCED_NO_VERIFICATION | NONE)& (TRUSTED | STALE | NEEDS_VERIFICATION | SYNCED_NO_VERIFICATION | NONE),
+    lastVerifiedBy?: {
+      id?: string & string,
+      firstName: string & string,
+      lastName: string & string,
+      status?: (ACTIVE | PENDING)& (ACTIVE | PENDING),
+      email: string & string,
+      userProfile?: {
+        roleLevel?: string & string,
+        useCaseList?: any[]& any[],
+        role?: string & string
+      },
+      profilePicUrl?: string & string,
+      joinedDate?: string & string,
+      extendedInfo?: any & any,
+      userType?: (USER | KNOWLEDGE_AGENT)& (USER | KNOWLEDGE_AGENT)
+    },
+    url?: string,
+    title?: string,
+    dateCreated?: string & string,
+    lastVerified?: string & string,
+    inaccessibleToAsker?: boolean,
+    inaccessible?: boolean,
+    latestVersion?: number,
+    includedInPrompt?: boolean,
+    lastVerificationModifiedByType?: AUTOMATION | USER,
+    lastVerificationNotes?: string,
+    lastVerificationActionDate?: string,
+    lastVerificationConfidenceScore?: number,
+    documentType: (GURU | SOURCE | GURU_ATTACHMENT | WEB | MCP)& GURU,
+    userAllowedToVerify?: boolean,
+    permissions?: (AGENT_DELETE | AGENT_MANAGE_ALL_AUTOMATIONS | AGENT_MANAGE_OWN_AUTOMATIONS | AGENT_MANAGE_PERMISSIONS | AGENT_MANAGE_QUESTIONS | AGENT_MANAGE_SETTINGS | AGENT_VIEW | AGENT_VIEW_ANALYTICS | AGENT_VERIFY_SOURCES | COLLECTION_VIEW | COLLECTION_CARD_VERIFY | COLLECTION_CREATE_DRAFTS | COLLECTION_PUBLISH | COLLECTION_CARD_COMMENT | COLLECTION_CARD_UNVERIFY | COLLECTION_MANAGE_CARD_SETTINGS | COLLECTION_MANAGE_CARD_PERMISSIONS | COLLECTION_ANNOUNCEMENT | COLLECTION_CARD_ARCHIVE | COLLECTION_CARD_DELETE | COLLECTION_CREATE_DRAFT_EXISTING | COLLECTION_CREATE_FOLDERS | COLLECTION_MANAGE_FOLDERS | COLLECTION_MANAGE_FOLDER_PERMISSIONS | COLLECTION_FOLDER_DELETE | COLLECTION_DELETE | COLLECTION_MANAGE_CARDS | COLLECTION_MANAGE_SETTINGS | COLLECTION_MANAGE_PERMISSIONS | COLLECTION_VIEW_USER_ANALYTICS | COLLECTION_VIEW_CARD_ANALYTICS | COLLECTION_VIEW_AUTHOR_ANALYTICS | COLLECTION_MANAGE_TAGS | COLLECTION_MANAGE_TEMPLATES | GROUP_DELETE | GROUP_MANAGE | KT_DELETE | KT_EDIT | KT_MANAGE_PERMISSIONS | KT_VIEW | PAGE_DELETE | PAGE_EDIT | PAGE_MANAGE_PERMISSIONS | PAGE_VIEW | SOURCE_DELETE | SOURCE_MANAGE | SOURCE_VIEW | WS_CREATE_AGENTS | WS_CREATE_COLLECTIONS | WS_CREATE_GROUPS | WS_CREATE_KTS | WS_CREATE_PAGES | WS_CREATE_SOURCES | WS_CREATE_WORKSPACES | WS_MANAGE_ALL_AGENTS | WS_MANAGE_ALL_COLLECTIONS | WS_MANAGE_ALL_GROUPS | WS_MANAGE_ALL_KTS | WS_MANAGE_ALL_PAGES | WS_MANAGE_ALL_SOURCES | WS_MANAGE_APPS_INTS | WS_MANAGE_ASSIST | WS_MANAGE_BILLING | WS_MANAGE_HRIS | WS_MANAGE_SSO | WS_MANAGE_ROLES | WS_MANAGE_USERS | WS_MANAGE_SETTINGS | WS_VIEW_ANALYTICS)[],
+    owner?: any,
+    lastModifiedBy?: any,
+    tags?: any[],
+    collection?: any,
+    boards?: any[],
+    shareStatus?: PRIVATE | TEAM | PUBLIC,
+    suppressVerification?: boolean,
+    verificationInterval?: number,
+    verifiers?: any[],
+    verificationType?: ABSOLUTE | RELATIVE | MANUAL,
+    collaborators?: any[],
+    publicLinkAllowed?: boolean,
+    nextVerificationDate?: string,
+    originalOwner?: any,
+    attachments?: any[],
+    verificationReasons?: (UPDATE | NEW_VERIFIER | QUESTION | REQUESTED | EXPIRED | AUTOMATION)[],
+    verificationInitiator?: any,
+    cardInfo?: any,
+    syncInfo?: any,
+    verificationInitiationDate?: string,
+    answerId?: string,
+    settingsUpdate?: boolean,
+    qualityCheckAllowed?: boolean
+  } | {
+    id?: string,
+    content?: string,
+    lastModified?: string,
+    version?: number,
+    deleted?: boolean,
+    verificationState?: TRUSTED | STALE | NEEDS_VERIFICATION | SYNCED_NO_VERIFICATION | NONE,
+    lastVerifiedBy?: any,
+    url?: string,
+    title?: string,
+    dateCreated?: string,
+    lastVerified?: string,
+    inaccessibleToAsker?: boolean,
+    inaccessible?: boolean,
+    latestVersion?: number,
+    includedInPrompt?: boolean,
+    lastVerificationModifiedByType?: AUTOMATION | USER,
+    lastVerificationNotes?: string,
+    lastVerificationActionDate?: string,
+    lastVerificationConfidenceScore?: number,
+    documentType: (GURU | SOURCE | GURU_ATTACHMENT | WEB | MCP)& MCP,
+    toolName?: string,
+    toolCallId?: string,
+    mcpDisplayName?: string,
+    mcpIconUrl?: string
+  } | {
+    id?: string,
+    content?: string,
+    lastModified?: string,
+    version?: number,
+    deleted?: boolean,
+    verificationState?: TRUSTED | STALE | NEEDS_VERIFICATION | SYNCED_NO_VERIFICATION | NONE,
+    lastVerifiedBy?: any,
+    url?: string,
+    title?: string,
+    dateCreated?: string,
+    lastVerified?: string,
+    inaccessibleToAsker?: boolean,
+    inaccessible?: boolean,
+    latestVersion?: number,
+    includedInPrompt?: boolean,
+    lastVerificationModifiedByType?: AUTOMATION | USER,
+    lastVerificationNotes?: string,
+    lastVerificationActionDate?: string,
+    lastVerificationConfidenceScore?: number,
+    documentType: (GURU | SOURCE | GURU_ATTACHMENT | WEB | MCP)& SOURCE,
+    source?: any,
+    userAllowedToVerify?: boolean
+  } | {
+    id?: string,
+    content?: string,
+    lastModified?: string,
+    version?: number,
+    deleted?: boolean,
+    verificationState?: TRUSTED | STALE | NEEDS_VERIFICATION | SYNCED_NO_VERIFICATION | NONE,
+    lastVerifiedBy?: any,
+    url?: string,
+    title?: string,
+    dateCreated?: string,
+    lastVerified?: string,
+    inaccessibleToAsker?: boolean,
+    inaccessible?: boolean,
+    latestVersion?: number,
+    includedInPrompt?: boolean,
+    lastVerificationModifiedByType?: AUTOMATION | USER,
+    lastVerificationNotes?: string,
+    lastVerificationActionDate?: string,
+    lastVerificationConfidenceScore?: number,
+    documentType: (GURU | SOURCE | GURU_ATTACHMENT | WEB | MCP)& WEB,
+    webSearchIconUrl?: string
+  },
+  link?: string,
+  thumbnailLink?: string,
+  previewable?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="verificationInitiator full type">
+
+```text
+{
+  id?: string,
+  firstName: string,
+  lastName: string,
+  status?: ACTIVE | PENDING,
+  email: string,
+  userProfile?: {
+    roleLevel?: string,
+    useCaseList?: {
+      description?: string
+    }[],
+    role?: string
+  },
+  profilePicUrl?: string,
+  joinedDate?: string,
+  extendedInfo?: {
+    type: knowledge-agent & knowledge-agent,
+    agent?: any
+  },
+  userType?: USER | KNOWLEDGE_AGENT
+}
+```
+</Accordion>
+
+<Accordion title="cardInfo full type">
+
+```text
+{
+  boards?: {
+    boardGroupId?: string,
+    removed?: boolean,
+    lastModifiedBy?: {
+      id?: string,
+      firstName: string,
+      lastName: string,
+      status?: ACTIVE | PENDING,
+      email: string,
+      userProfile?: any,
+      profilePicUrl?: string,
+      joinedDate?: string,
+      extendedInfo?: any,
+      userType?: USER | KNOWLEDGE_AGENT
+    },
+    description?: string,
+    collection?: {
+      name?: string,
+      readOnly?: boolean,
+      permissions?: (AGENT_DELETE | AGENT_MANAGE_ALL_AUTOMATIONS | AGENT_MANAGE_OWN_AUTOMATIONS | AGENT_MANAGE_PERMISSIONS | AGENT_MANAGE_QUESTIONS | AGENT_MANAGE_SETTINGS | AGENT_VIEW | AGENT_VIEW_ANALYTICS | AGENT_VERIFY_SOURCES | COLLECTION_VIEW | COLLECTION_CARD_VERIFY | COLLECTION_CREATE_DRAFTS | COLLECTION_PUBLISH | COLLECTION_CARD_COMMENT | COLLECTION_CARD_UNVERIFY | COLLECTION_MANAGE_CARD_SETTINGS | COLLECTION_MANAGE_CARD_PERMISSIONS | COLLECTION_ANNOUNCEMENT | COLLECTION_CARD_ARCHIVE | COLLECTION_CARD_DELETE | COLLECTION_CREATE_DRAFT_EXISTING | COLLECTION_CREATE_FOLDERS | COLLECTION_MANAGE_FOLDERS | COLLECTION_MANAGE_FOLDER_PERMISSIONS | COLLECTION_FOLDER_DELETE | COLLECTION_DELETE | COLLECTION_MANAGE_CARDS | COLLECTION_MANAGE_SETTINGS | COLLECTION_MANAGE_PERMISSIONS | COLLECTION_VIEW_USER_ANALYTICS | COLLECTION_VIEW_CARD_ANALYTICS | COLLECTION_VIEW_AUTHOR_ANALYTICS | COLLECTION_MANAGE_TAGS | COLLECTION_MANAGE_TEMPLATES | GROUP_DELETE | GROUP_MANAGE | KT_DELETE | KT_EDIT | KT_MANAGE_PERMISSIONS | KT_VIEW | PAGE_DELETE | PAGE_EDIT | PAGE_MANAGE_PERMISSIONS | PAGE_VIEW | SOURCE_DELETE | SOURCE_MANAGE | SOURCE_VIEW | WS_CREATE_AGENTS | WS_CREATE_COLLECTIONS | WS_CREATE_GROUPS | WS_CREATE_KTS | WS_CREATE_PAGES | WS_CREATE_SOURCES | WS_CREATE_WORKSPACES | WS_MANAGE_ALL_AGENTS | WS_MANAGE_ALL_COLLECTIONS | WS_MANAGE_ALL_GROUPS | WS_MANAGE_ALL_KTS | WS_MANAGE_ALL_PAGES | WS_MANAGE_ALL_SOURCES | WS_MANAGE_APPS_INTS | WS_MANAGE_ASSIST | WS_MANAGE_BILLING | WS_MANAGE_HRIS | WS_MANAGE_SSO | WS_MANAGE_ROLES | WS_MANAGE_USERS | WS_MANAGE_SETTINGS | WS_VIEW_ANALYTICS)[],
+      id?: string,
+      color?: string,
+      collectionStats?: any,
+      lastSyncedDate?: string,
+      topLevelSyncLocation?: string,
+      publicCards?: number,
+      madeByGuru?: boolean,
+      homeBoardSlug?: string,
+      defaultVerificationInterval?: number,
+      defaultVerificationType?: ABSOLUTE | RELATIVE | MANUAL,
+      deleted?: boolean,
+      defaultVerifier?: string,
+      publicCardsEnabled?: boolean,
+      cards?: number,
+      description?: string,
+      token?: string,
+      tags?: number,
+      team?: any,
+      syncType?: ZENDESK | ZENDESK_IMPORT | CONFLUENCE | MANUAL | GOOGLE_DRIVE | ZENEFITS | BOX | KUSTOMER | DROPBOX | SALESFORCE | GURU,
+      dateCreated?: string,
+      slug?: string,
+      collectionType?: INTERNAL | EXTERNAL,
+      syncVerificationEnabled?: boolean,
+      collectionTypeDetail?: ONBOARDING | FRAMEWORK | USER | EXTERNAL | SOURCE | WELCOME | ONBOARDING_UNEDITED,
+      boards?: number,
+      verificationInterval?: number,
+      emoji?: string
+    },
+    title?: string
+  }[],
+  analytics?: Record<string, number>,
+  membersWithCardView?: number,
+  membersWithoutCardView?: number
+}
+```
+</Accordion>
+
+<Accordion title="syncInfo full type">
+
+```text
+{
+  contentSyncType?: ZENDESK | ZENDESK_IMPORT | CONFLUENCE | MANUAL | GOOGLE_DRIVE | ZENEFITS | BOX | KUSTOMER | DROPBOX | SALESFORCE | GURU,
+  lastSyncDate?: string,
+  externalUrl?: string,
+  lastUpdateDate?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `permissions` | `string[] \| null` | No | — |
+| `id` | `string \| null` | No | ID of the Card |
+| `content` | `string \| null` | No | The Card's HTML or Markdown content |
+| `owner` | `object \| null` | No | — |
+| `lastModified` | `string \| null` | No | Date the Card was last modified |
+| `version` | `number \| null` | No | Current version of the Card. As the card gets updated and revised, the version number will increase. |
+| `verificationState` | `string \| null` | No | Whether the card is TRUSTED, STALE, or NEEDS_VERIFICATION |
+| `verificationReason` | `string \| null` | No | Reason this card needs verification. UPDATE if this card was updated by a user that is not the verifier. NEW_VERIFIER if this card was assigned to a new verifier but has not yet been verified. This value will only be present if the verification state is NEEDS_VERIFICATION |
+| `lastModifiedBy` | `object \| null` | No | — |
+| `lastVerifiedBy` | `object \| null` | No | — |
+| `tags` | `object[] \| null` | No | Returns Tag objects associated with this card |
+| `collection` | `object \| null` | No | — |
+| `dateCreated` | `string \| null` | No | Date the Card was created |
+| `lastVerified` | `string \| null` | No | Date the Card was last verified |
+| `preferredPhrase` | `string \| null` | No | The title of the Card |
+| `slug` | `string \| null` | No | The slug is the URL address to the card |
+| `boards` | `object[] \| null` | No | Returns Board objects that this card appears on |
+| `shareStatus` | `string \| null` | No | The share status of the Card. TEAM for team shared cards and PRIVATE for privately shared cards |
+| `suppressVerification` | `boolean \| null` | No | Flag for enabling card verification on save |
+| `verificationInterval` | `number \| null` | No | Time interval (in days), indicating the frequency that this card needs re-verification. Passing in null will default to 30 days. |
+| `verifiers` | `object[] \| null` | No | Users/Groups that are responsible for verifying this card |
+| `verificationType` | `string \| null` | No | Whether the card's verification date is ABSOLUTE or RELATIVE |
+| `collaborators` | `object[] \| null` | No | Users/Groups that this card is explicitly shared to. Collaborators of a card are the only ones who have access if the Card's shareStatus is PRIVATE. |
+| `favoritedDate` | `string \| null` | No | Date when this card has been favorited by the current user |
+| `lastVerificationModifiedByType` | `string \| null` | No | — |
+| `lastVerificationNotes` | `string \| null` | No | — |
+| `lastVerificationActionDate` | `string \| null` | No | — |
+| `lastVerificationConfidenceScore` | `number \| null` | No | — |
+| `publicLinkAllowed` | `boolean \| null` | No | — |
+| `archived` | `boolean \| null` | No | Indicates if the Card has been archived |
+| `nextVerificationDate` | `string \| null` | No | Next date that this Card needs verification dependent on verification interval |
+| `originalOwner` | `object \| null` | No | — |
+| `lastViewed` | `string \| null` | No | Last time the card was viewed |
+| `favorited` | `boolean \| null` | No | Whether this card has been favorited by the current user |
+| `attachments` | `object[] \| null` | No | Attachments to the card |
+| `verificationReasons` | `string[] \| null` | No | — |
+| `verificationInitiator` | `object \| null` | No | — |
+| `commentCount` | `number \| null` | No | Number of comments on the card |
+| `cardInfo` | `object \| null` | No | — |
+| `syncInfo` | `object \| null` | No | — |
+| `verificationInitiationDate` | `string \| null` | No | Date corresponding to the action that unverified the card |
+| `cardTemplateId` | `string \| null` | No | ID of the template from which this card was created if applicable |
+| `folderCount` | `number \| null` | No | The number of folders this card is in |
+| `answerId` | `string \| null` | No | — |
+| `commentsEnabled` | `boolean \| null` | No | A flag to indicate if comments are allowed on this Card |
+| `pendingAutoArchive` | `boolean \| null` | No | A flag to indicate if this unverified card is currently in an auto archive queue |
+| `settingsUpdate` | `boolean \| null` | No | A flag to indicate if the changes are only updating the settings of the card |
+| `qualityCheckAllowed` | `boolean \| null` | No | — |
+| `cardType` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="owner full type">
+
+```text
+{
+  id?: string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  status?: string | null,
+  email?: string | null,
+  userProfile?: {
+    roleLevel?: string | null,
+    useCaseList?: any[] | null,
+    role?: string | null
+  } | null,
+  profilePicUrl?: string | null,
+  joinedDate?: string | null,
+  extendedInfo?: any | null,
+  userType?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="lastModifiedBy full type">
+
+```text
+{
+  id?: string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  status?: string | null,
+  email?: string | null,
+  userProfile?: {
+    roleLevel?: string | null,
+    useCaseList?: any[] | null,
+    role?: string | null
+  } | null,
+  profilePicUrl?: string | null,
+  joinedDate?: string | null,
+  extendedInfo?: any | null,
+  userType?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="lastVerifiedBy full type">
+
+```text
+{
+  id?: string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  status?: string | null,
+  email?: string | null,
+  userProfile?: {
+    roleLevel?: string | null,
+    useCaseList?: any[] | null,
+    role?: string | null
+  } | null,
+  profilePicUrl?: string | null,
+  joinedDate?: string | null,
+  extendedInfo?: any | null,
+  userType?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  value?: string | null,
+  id?: string | null,
+  numberOfCards?: number | null,
+  categoryId?: string | null,
+  categoryName?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="collection full type">
+
+```text
+{
+  name?: string | null,
+  readOnly?: boolean | null,
+  permissions?: string[] | null,
+  id?: string | null,
+  color?: string | null,
+  collectionStats?: {
+    stats?: Record<string, any> | null
+  } | null,
+  lastSyncedDate?: string | null,
+  topLevelSyncLocation?: string | null,
+  publicCards?: number | null,
+  madeByGuru?: boolean | null,
+  homeBoardSlug?: string | null,
+  defaultVerificationInterval?: number | null,
+  defaultVerificationType?: string | null,
+  deleted?: boolean | null,
+  defaultVerifier?: string | null,
+  publicCardsEnabled?: boolean | null,
+  cards?: number | null,
+  description?: string | null,
+  token?: string | null,
+  tags?: number | null,
+  team?: {
+    name?: string | null,
+    id?: string | null,
+    currentUserIsMember?: boolean | null,
+    billableUsers?: number | null,
+    totalUsers?: number | null,
+    teamDomains?: any[] | null,
+    slackCommandState?: string | null,
+    clearProfilePic?: boolean | null,
+    defaultGroup?: any | null,
+    defaultUserType?: string | null,
+    trialExpirationDate?: string | null,
+    fileSharingDisabled?: boolean | null,
+    collectionCreated?: boolean | null,
+    teamCreationToken?: string | null,
+    cardsCreated?: number | null,
+    topLevelOrganizationId?: string | null,
+    numberOfCollections?: number | null,
+    numberOfOrgSharedCollections?: number | null,
+    allMembersGroupId?: string | null,
+    deleted?: boolean | null,
+    edition?: any | null,
+    domain?: string | null,
+    description?: string | null,
+    status?: string | null,
+    organization?: any | null,
+    dateCreated?: string | null,
+    profilePicUrl?: string | null,
+    userRole?: string | null,
+    useCase?: string | null,
+    companyName?: string | null
+  } | null,
+  syncType?: string | null,
+  dateCreated?: string | null,
+  slug?: string | null,
+  collectionType?: string | null,
+  syncVerificationEnabled?: boolean | null,
+  collectionTypeDetail?: string | null,
+  boards?: number | null,
+  verificationInterval?: number | null,
+  emoji?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="boards full type">
+
+```text
+{
+  boardGroupId?: string | null,
+  removed?: boolean | null,
+  id?: string | null,
+  lastModified?: string | null,
+  lastModifiedBy?: {
+    id?: string | null,
+    firstName?: string | null,
+    lastName?: string | null,
+    status?: string | null,
+    email?: string | null,
+    userProfile?: any | null,
+    profilePicUrl?: string | null,
+    joinedDate?: string | null,
+    extendedInfo?: any | null,
+    userType?: string | null
+  } | null,
+  description?: string | null,
+  collection?: {
+    name?: string | null,
+    readOnly?: boolean | null,
+    permissions?: string[] | null,
+    id?: string | null,
+    color?: string | null,
+    collectionStats?: any | null,
+    lastSyncedDate?: string | null,
+    topLevelSyncLocation?: string | null,
+    publicCards?: number | null,
+    madeByGuru?: boolean | null,
+    homeBoardSlug?: string | null,
+    defaultVerificationInterval?: number | null,
+    defaultVerificationType?: string | null,
+    deleted?: boolean | null,
+    defaultVerifier?: string | null,
+    publicCardsEnabled?: boolean | null,
+    cards?: number | null,
+    description?: string | null,
+    token?: string | null,
+    tags?: number | null,
+    team?: any | null,
+    syncType?: string | null,
+    dateCreated?: string | null,
+    slug?: string | null,
+    collectionType?: string | null,
+    syncVerificationEnabled?: boolean | null,
+    collectionTypeDetail?: string | null,
+    boards?: number | null,
+    verificationInterval?: number | null,
+    emoji?: string | null
+  } | null,
+  title?: string | null,
+  slug?: string | null,
+  favoritedDate?: string | null,
+  groupsSharedWith?: string[] | null,
+  favorited?: boolean | null,
+  numberOfFacts?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="verifiers full type">
+
+```text
+(
+  {
+    id?: string | null,
+    dateCreated?: string | null,
+    type?: string & string | null,
+    userGroup?: any | null
+  } | {
+    id?: string | null,
+    dateCreated?: string | null,
+    type?: string & string | null,
+    user?: any | null
+  }
+)[] | null
+```
+</Accordion>
+
+<Accordion title="collaborators full type">
+
+```text
+(
+  {
+    id?: string | null,
+    dateCreated?: string | null,
+    removed?: boolean | null,
+    type?: string & string | null,
+    user?: any | null
+  } | {
+    id?: string | null,
+    dateCreated?: string | null,
+    removed?: boolean | null,
+    type?: string & string | null,
+    userGroup?: any | null
+  }
+)[] | null
+```
+</Accordion>
+
+<Accordion title="originalOwner full type">
+
+```text
+{
+  id?: string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  status?: string | null,
+  email?: string | null,
+  userProfile?: {
+    roleLevel?: string | null,
+    useCaseList?: any[] | null,
+    role?: string | null
+  } | null,
+  profilePicUrl?: string | null,
+  joinedDate?: string | null,
+  extendedInfo?: any | null,
+  userType?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  id?: string | null,
+  size?: number | null,
+  extension?: string | null,
+  mimetype?: string | null,
+  filename?: string | null,
+  document?: any | any | any | any | any | null,
+  link?: string | null,
+  thumbnailLink?: string | null,
+  previewable?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="verificationInitiator full type">
+
+```text
+{
+  id?: string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  status?: string | null,
+  email?: string | null,
+  userProfile?: {
+    roleLevel?: string | null,
+    useCaseList?: any[] | null,
+    role?: string | null
+  } | null,
+  profilePicUrl?: string | null,
+  joinedDate?: string | null,
+  extendedInfo?: any | null,
+  userType?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="cardInfo full type">
+
+```text
+{
+  boards?: {
+    boardGroupId?: string | null,
+    removed?: boolean | null,
+    id?: string | null,
+    lastModified?: string | null,
+    lastModifiedBy?: any | null,
+    description?: string | null,
+    collection?: any | null,
+    title?: string | null,
+    slug?: string | null,
+    favoritedDate?: string | null,
+    groupsSharedWith?: string[] | null,
+    favorited?: boolean | null,
+    numberOfFacts?: number | null
+  }[] | null,
+  analytics?: Record<string, number> | null,
+  membersWithCardView?: number | null,
+  membersWithoutCardView?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="syncInfo full type">
+
+```text
+{
+  contentSyncType?: string | null,
+  lastSyncDate?: string | null,
+  externalUrl?: string | null,
+  lastUpdateDate?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`cards.delete`
+
+Delete card in the authenticated Guru workspace.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.guru.api.cards.delete({ cardId: '64753163-9817-4500-9651-96177c32e3d1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cardId` | `string` | Yes | The ID of the card |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Guru accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`cards.get`
+
+Load the card and the card teams and collaborators. If there are more than 25 teams or collaborators, a Link header will be provided for the next page of results. Pass nextPageToken as token to continue listing.
+
+**Risk:** `read`
+
+```ts
+await corsair.guru.api.cards.get({ cardId: '64753163-9817-4500-9651-96177c32e3d1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cardId` | `string` | Yes | The ID of the card |
+| `activitySubType` | `string` | No | — |
+| `application` | `string` | No | — |
+| `activityId` | `string` | No | — |
+| `token` | `string` | No | Continuation token from the previous response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The Card is the basic unit of knowledge in Guru |
+| `nextPageToken` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  permissions?: string[] | null,
+  id?: string | null,
+  content?: string | null,
+  owner?: {
+    id?: string | null,
+    firstName?: string | null,
+    lastName?: string | null,
+    status?: string | null,
+    email?: string | null,
+    userProfile?: {
+      roleLevel?: string | null,
+      useCaseList?: any[] | null,
+      role?: string | null
+    } | null,
+    profilePicUrl?: string | null,
+    joinedDate?: string | null,
+    extendedInfo?: any | null,
+    userType?: string | null
+  } | null,
+  lastModified?: string | null,
+  version?: number | null,
+  verificationState?: string | null,
+  verificationReason?: string | null,
+  lastModifiedBy?: {
+    id?: string | null,
+    firstName?: string | null,
+    lastName?: string | null,
+    status?: string | null,
+    email?: string | null,
+    userProfile?: {
+      roleLevel?: string | null,
+      useCaseList?: any[] | null,
+      role?: string | null
+    } | null,
+    profilePicUrl?: string | null,
+    joinedDate?: string | null,
+    extendedInfo?: any | null,
+    userType?: string | null
+  } | null,
+  lastVerifiedBy?: {
+    id?: string | null,
+    firstName?: string | null,
+    lastName?: string | null,
+    status?: string | null,
+    email?: string | null,
+    userProfile?: {
+      roleLevel?: string | null,
+      useCaseList?: any[] | null,
+      role?: string | null
+    } | null,
+    profilePicUrl?: string | null,
+    joinedDate?: string | null,
+    extendedInfo?: any | null,
+    userType?: string | null
+  } | null,
+  tags?: {
+    value?: string | null,
+    id?: string | null,
+    numberOfCards?: number | null,
+    categoryId?: string | null,
+    categoryName?: string | null
+  }[] | null,
+  collection?: {
+    name?: string | null,
+    readOnly?: boolean | null,
+    permissions?: string[] | null,
+    id?: string | null,
+    color?: string | null,
+    collectionStats?: {
+      stats?: Record<string, any> | null
+    } | null,
+    lastSyncedDate?: string | null,
+    topLevelSyncLocation?: string | null,
+    publicCards?: number | null,
+    madeByGuru?: boolean | null,
+    homeBoardSlug?: string | null,
+    defaultVerificationInterval?: number | null,
+    defaultVerificationType?: string | null,
+    deleted?: boolean | null,
+    defaultVerifier?: string | null,
+    publicCardsEnabled?: boolean | null,
+    cards?: number | null,
+    description?: string | null,
+    token?: string | null,
+    tags?: number | null,
+    team?: {
+      name?: string | null,
+      id?: string | null,
+      currentUserIsMember?: boolean | null,
+      billableUsers?: number | null,
+      totalUsers?: number | null,
+      teamDomains?: any[] | null,
+      slackCommandState?: string | null,
+      clearProfilePic?: boolean | null,
+      defaultGroup?: any | null,
+      defaultUserType?: string | null,
+      trialExpirationDate?: string | null,
+      fileSharingDisabled?: boolean | null,
+      collectionCreated?: boolean | null,
+      teamCreationToken?: string | null,
+      cardsCreated?: number | null,
+      topLevelOrganizationId?: string | null,
+      numberOfCollections?: number | null,
+      numberOfOrgSharedCollections?: number | null,
+      allMembersGroupId?: string | null,
+      deleted?: boolean | null,
+      edition?: any | null,
+      domain?: string | null,
+      description?: string | null,
+      status?: string | null,
+      organization?: any | null,
+      dateCreated?: string | null,
+      profilePicUrl?: string | null,
+      userRole?: string | null,
+      useCase?: string | null,
+      companyName?: string | null
+    } | null,
+    syncType?: string | null,
+    dateCreated?: string | null,
+    slug?: string | null,
+    collectionType?: string | null,
+    syncVerificationEnabled?: boolean | null,
+    collectionTypeDetail?: string | null,
+    boards?: number | null,
+    verificationInterval?: number | null,
+    emoji?: string | null
+  } | null,
+  dateCreated?: string | null,
+  lastVerified?: string | null,
+  preferredPhrase?: string | null,
+  slug?: string | null,
+  boards?: {
+    boardGroupId?: string | null,
+    removed?: boolean | null,
+    id?: string | null,
+    lastModified?: string | null,
+    lastModifiedBy?: {
+      id?: string | null,
+      firstName?: string | null,
+      lastName?: string | null,
+      status?: string | null,
+      email?: string | null,
+      userProfile?: any | null,
+      profilePicUrl?: string | null,
+      joinedDate?: string | null,
+      extendedInfo?: any | null,
+      userType?: string | null
+    } | null,
+    description?: string | null,
+    collection?: {
+      name?: string | null,
+      readOnly?: boolean | null,
+      permissions?: string[] | null,
+      id?: string | null,
+      color?: string | null,
+      collectionStats?: any | null,
+      lastSyncedDate?: string | null,
+      topLevelSyncLocation?: string | null,
+      publicCards?: number | null,
+      madeByGuru?: boolean | null,
+      homeBoardSlug?: string | null,
+      defaultVerificationInterval?: number | null,
+      defaultVerificationType?: string | null,
+      deleted?: boolean | null,
+      defaultVerifier?: string | null,
+      publicCardsEnabled?: boolean | null,
+      cards?: number | null,
+      description?: string | null,
+      token?: string | null,
+      tags?: number | null,
+      team?: any | null,
+      syncType?: string | null,
+      dateCreated?: string | null,
+      slug?: string | null,
+      collectionType?: string | null,
+      syncVerificationEnabled?: boolean | null,
+      collectionTypeDetail?: string | null,
+      boards?: number | null,
+      verificationInterval?: number | null,
+      emoji?: string | null
+    } | null,
+    title?: string | null,
+    slug?: string | null,
+    favoritedDate?: string | null,
+    groupsSharedWith?: string[] | null,
+    favorited?: boolean | null,
+    numberOfFacts?: number | null
+  }[] | null,
+  shareStatus?: string | null,
+  suppressVerification?: boolean | null,
+  verificationInterval?: number | null,
+  verifiers?: (
+    {
+      id?: string | null,
+      dateCreated?: string | null,
+      type?: string & string | null,
+      userGroup?: any | null
+    } | {
+      id?: string | null,
+      dateCreated?: string | null,
+      type?: string & string | null,
+      user?: any | null
+    }
+  )[] | null,
+  verificationType?: string | null,
+  collaborators?: (
+    {
+      id?: string | null,
+      dateCreated?: string | null,
+      removed?: boolean | null,
+      type?: string & string | null,
+      user?: any | null
+    } | {
+      id?: string | null,
+      dateCreated?: string | null,
+      removed?: boolean | null,
+      type?: string & string | null,
+      userGroup?: any | null
+    }
+  )[] | null,
+  favoritedDate?: string | null,
+  lastVerificationModifiedByType?: string | null,
+  lastVerificationNotes?: string | null,
+  lastVerificationActionDate?: string | null,
+  lastVerificationConfidenceScore?: number | null,
+  publicLinkAllowed?: boolean | null,
+  archived?: boolean | null,
+  nextVerificationDate?: string | null,
+  originalOwner?: {
+    id?: string | null,
+    firstName?: string | null,
+    lastName?: string | null,
+    status?: string | null,
+    email?: string | null,
+    userProfile?: {
+      roleLevel?: string | null,
+      useCaseList?: any[] | null,
+      role?: string | null
+    } | null,
+    profilePicUrl?: string | null,
+    joinedDate?: string | null,
+    extendedInfo?: any | null,
+    userType?: string | null
+  } | null,
+  lastViewed?: string | null,
+  favorited?: boolean | null,
+  attachments?: {
+    id?: string | null,
+    size?: number | null,
+    extension?: string | null,
+    mimetype?: string | null,
+    filename?: string | null,
+    document?: any | any | any | any | any | null,
+    link?: string | null,
+    thumbnailLink?: string | null,
+    previewable?: boolean | null
+  }[] | null,
+  verificationReasons?: string[] | null,
+  verificationInitiator?: {
+    id?: string | null,
+    firstName?: string | null,
+    lastName?: string | null,
+    status?: string | null,
+    email?: string | null,
+    userProfile?: {
+      roleLevel?: string | null,
+      useCaseList?: any[] | null,
+      role?: string | null
+    } | null,
+    profilePicUrl?: string | null,
+    joinedDate?: string | null,
+    extendedInfo?: any | null,
+    userType?: string | null
+  } | null,
+  commentCount?: number | null,
+  cardInfo?: {
+    boards?: {
+      boardGroupId?: string | null,
+      removed?: boolean | null,
+      id?: string | null,
+      lastModified?: string | null,
+      lastModifiedBy?: any | null,
+      description?: string | null,
+      collection?: any | null,
+      title?: string | null,
+      slug?: string | null,
+      favoritedDate?: string | null,
+      groupsSharedWith?: string[] | null,
+      favorited?: boolean | null,
+      numberOfFacts?: number | null
+    }[] | null,
+    analytics?: Record<string, number> | null,
+    membersWithCardView?: number | null,
+    membersWithoutCardView?: number | null
+  } | null,
+  syncInfo?: {
+    contentSyncType?: string | null,
+    lastSyncDate?: string | null,
+    externalUrl?: string | null,
+    lastUpdateDate?: string | null
+  } | null,
+  verificationInitiationDate?: string | null,
+  cardTemplateId?: string | null,
+  folderCount?: number | null,
+  answerId?: string | null,
+  commentsEnabled?: boolean | null,
+  pendingAutoArchive?: boolean | null,
+  settingsUpdate?: boolean | null,
+  qualityCheckAllowed?: boolean | null,
+  cardType?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listUnverified
+
+`cards.listUnverified`
+
+Returns all unverified cards accessible by the authenticated user. A maximum of 50 cards will be returned. If more than 50 cards exist, a link to the next page of results will be included in the Link header Pass nextPageToken as token to continue listing.
+
+**Risk:** `read`
+
+```ts
+await corsair.guru.api.cards.listUnverified({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `maxResults` | `number` | No | Maximum results to return |
+| `sortField` | `lastModified \| lastModifiedBy \| boardCount \| verificationState \| copyCount \| viewCount \| favoriteCount \| followerCount \| dateCreated \| verificationInterval \| verifier \| owner \| originalOwner \| lastVerifiedBy \| lastVerified \| verificationReason \| popularity \| unverifiedViewsCopies \| nextVerificationDate \| collection \| title \| followedDate \| pendingAutoArchive \| relevancy` | No | Sort field |
+| `sortOrder` | `ASC \| DESC` | No | Sort order |
+| `fieldDetail` | `NONE \| BASIC \| FULL` | No | Specifies the level of detail included in cards. Default value is FULL |
+| `pendingAutoArchive` | `boolean` | No | Filter the results for cards that are or are not pending auto archive |
+| `token` | `string` | No | Continuation token from the previous response. |
+| `activitySubType` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `nextPageToken` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  permissions?: string[] | null,
+  id?: string | null,
+  content?: string | null,
+  owner?: {
+    id?: string | null,
+    firstName?: string | null,
+    lastName?: string | null,
+    status?: string | null,
+    email?: string | null,
+    userProfile?: {
+      roleLevel?: string | null,
+      useCaseList?: any[] | null,
+      role?: string | null
+    } | null,
+    profilePicUrl?: string | null,
+    joinedDate?: string | null,
+    extendedInfo?: any | null,
+    userType?: string | null
+  } | null,
+  lastModified?: string | null,
+  version?: number | null,
+  verificationState?: string | null,
+  verificationReason?: string | null,
+  lastModifiedBy?: {
+    id?: string | null,
+    firstName?: string | null,
+    lastName?: string | null,
+    status?: string | null,
+    email?: string | null,
+    userProfile?: {
+      roleLevel?: string | null,
+      useCaseList?: any[] | null,
+      role?: string | null
+    } | null,
+    profilePicUrl?: string | null,
+    joinedDate?: string | null,
+    extendedInfo?: any | null,
+    userType?: string | null
+  } | null,
+  lastVerifiedBy?: {
+    id?: string | null,
+    firstName?: string | null,
+    lastName?: string | null,
+    status?: string | null,
+    email?: string | null,
+    userProfile?: {
+      roleLevel?: string | null,
+      useCaseList?: any[] | null,
+      role?: string | null
+    } | null,
+    profilePicUrl?: string | null,
+    joinedDate?: string | null,
+    extendedInfo?: any | null,
+    userType?: string | null
+  } | null,
+  tags?: {
+    value?: string | null,
+    id?: string | null,
+    numberOfCards?: number | null,
+    categoryId?: string | null,
+    categoryName?: string | null
+  }[] | null,
+  collection?: {
+    name?: string | null,
+    readOnly?: boolean | null,
+    permissions?: string[] | null,
+    id?: string | null,
+    color?: string | null,
+    collectionStats?: {
+      stats?: Record<string, any> | null
+    } | null,
+    lastSyncedDate?: string | null,
+    topLevelSyncLocation?: string | null,
+    publicCards?: number | null,
+    madeByGuru?: boolean | null,
+    homeBoardSlug?: string | null,
+    defaultVerificationInterval?: number | null,
+    defaultVerificationType?: string | null,
+    deleted?: boolean | null,
+    defaultVerifier?: string | null,
+    publicCardsEnabled?: boolean | null,
+    cards?: number | null,
+    description?: string | null,
+    token?: string | null,
+    tags?: number | null,
+    team?: {
+      name?: string | null,
+      id?: string | null,
+      currentUserIsMember?: boolean | null,
+      billableUsers?: number | null,
+      totalUsers?: number | null,
+      teamDomains?: any[] | null,
+      slackCommandState?: string | null,
+      clearProfilePic?: boolean | null,
+      defaultGroup?: any | null,
+      defaultUserType?: string | null,
+      trialExpirationDate?: string | null,
+      fileSharingDisabled?: boolean | null,
+      collectionCreated?: boolean | null,
+      teamCreationToken?: string | null,
+      cardsCreated?: number | null,
+      topLevelOrganizationId?: string | null,
+      numberOfCollections?: number | null,
+      numberOfOrgSharedCollections?: number | null,
+      allMembersGroupId?: string | null,
+      deleted?: boolean | null,
+      edition?: any | null,
+      domain?: string | null,
+      description?: string | null,
+      status?: string | null,
+      organization?: any | null,
+      dateCreated?: string | null,
+      profilePicUrl?: string | null,
+      userRole?: string | null,
+      useCase?: string | null,
+      companyName?: string | null
+    } | null,
+    syncType?: string | null,
+    dateCreated?: string | null,
+    slug?: string | null,
+    collectionType?: string | null,
+    syncVerificationEnabled?: boolean | null,
+    collectionTypeDetail?: string | null,
+    boards?: number | null,
+    verificationInterval?: number | null,
+    emoji?: string | null
+  } | null,
+  dateCreated?: string | null,
+  lastVerified?: string | null,
+  preferredPhrase?: string | null,
+  slug?: string | null,
+  boards?: {
+    boardGroupId?: string | null,
+    removed?: boolean | null,
+    id?: string | null,
+    lastModified?: string | null,
+    lastModifiedBy?: {
+      id?: string | null,
+      firstName?: string | null,
+      lastName?: string | null,
+      status?: string | null,
+      email?: string | null,
+      userProfile?: any | null,
+      profilePicUrl?: string | null,
+      joinedDate?: string | null,
+      extendedInfo?: any | null,
+      userType?: string | null
+    } | null,
+    description?: string | null,
+    collection?: {
+      name?: string | null,
+      readOnly?: boolean | null,
+      permissions?: string[] | null,
+      id?: string | null,
+      color?: string | null,
+      collectionStats?: any | null,
+      lastSyncedDate?: string | null,
+      topLevelSyncLocation?: string | null,
+      publicCards?: number | null,
+      madeByGuru?: boolean | null,
+      homeBoardSlug?: string | null,
+      defaultVerificationInterval?: number | null,
+      defaultVerificationType?: string | null,
+      deleted?: boolean | null,
+      defaultVerifier?: string | null,
+      publicCardsEnabled?: boolean | null,
+      cards?: number | null,
+      description?: string | null,
+      token?: string | null,
+      tags?: number | null,
+      team?: any | null,
+      syncType?: string | null,
+      dateCreated?: string | null,
+      slug?: string | null,
+      collectionType?: string | null,
+      syncVerificationEnabled?: boolean | null,
+      collectionTypeDetail?: string | null,
+      boards?: number | null,
+      verificationInterval?: number | null,
+      emoji?: string | null
+    } | null,
+    title?: string | null,
+    slug?: string | null,
+    favoritedDate?: string | null,
+    groupsSharedWith?: string[] | null,
+    favorited?: boolean | null,
+    numberOfFacts?: number | null
+  }[] | null,
+  shareStatus?: string | null,
+  suppressVerification?: boolean | null,
+  verificationInterval?: number | null,
+  verifiers?: (
+    {
+      id?: string | null,
+      dateCreated?: string | null,
+      type?: string & string | null,
+      userGroup?: any | null
+    } | {
+      id?: string | null,
+      dateCreated?: string | null,
+      type?: string & string | null,
+      user?: any | null
+    }
+  )[] | null,
+  verificationType?: string | null,
+  collaborators?: (
+    {
+      id?: string | null,
+      dateCreated?: string | null,
+      removed?: boolean | null,
+      type?: string & string | null,
+      user?: any | null
+    } | {
+      id?: string | null,
+      dateCreated?: string | null,
+      removed?: boolean | null,
+      type?: string & string | null,
+      userGroup?: any | null
+    }
+  )[] | null,
+  favoritedDate?: string | null,
+  lastVerificationModifiedByType?: string | null,
+  lastVerificationNotes?: string | null,
+  lastVerificationActionDate?: string | null,
+  lastVerificationConfidenceScore?: number | null,
+  publicLinkAllowed?: boolean | null,
+  archived?: boolean | null,
+  nextVerificationDate?: string | null,
+  originalOwner?: {
+    id?: string | null,
+    firstName?: string | null,
+    lastName?: string | null,
+    status?: string | null,
+    email?: string | null,
+    userProfile?: {
+      roleLevel?: string | null,
+      useCaseList?: any[] | null,
+      role?: string | null
+    } | null,
+    profilePicUrl?: string | null,
+    joinedDate?: string | null,
+    extendedInfo?: any | null,
+    userType?: string | null
+  } | null,
+  lastViewed?: string | null,
+  favorited?: boolean | null,
+  attachments?: {
+    id?: string | null,
+    size?: number | null,
+    extension?: string | null,
+    mimetype?: string | null,
+    filename?: string | null,
+    document?: any | any | any | any | any | null,
+    link?: string | null,
+    thumbnailLink?: string | null,
+    previewable?: boolean | null
+  }[] | null,
+  verificationReasons?: string[] | null,
+  verificationInitiator?: {
+    id?: string | null,
+    firstName?: string | null,
+    lastName?: string | null,
+    status?: string | null,
+    email?: string | null,
+    userProfile?: {
+      roleLevel?: string | null,
+      useCaseList?: any[] | null,
+      role?: string | null
+    } | null,
+    profilePicUrl?: string | null,
+    joinedDate?: string | null,
+    extendedInfo?: any | null,
+    userType?: string | null
+  } | null,
+  commentCount?: number | null,
+  cardInfo?: {
+    boards?: {
+      boardGroupId?: string | null,
+      removed?: boolean | null,
+      id?: string | null,
+      lastModified?: string | null,
+      lastModifiedBy?: any | null,
+      description?: string | null,
+      collection?: any | null,
+      title?: string | null,
+      slug?: string | null,
+      favoritedDate?: string | null,
+      groupsSharedWith?: string[] | null,
+      favorited?: boolean | null,
+      numberOfFacts?: number | null
+    }[] | null,
+    analytics?: Record<string, number> | null,
+    membersWithCardView?: number | null,
+    membersWithoutCardView?: number | null
+  } | null,
+  syncInfo?: {
+    contentSyncType?: string | null,
+    lastSyncDate?: string | null,
+    externalUrl?: string | null,
+    lastUpdateDate?: string | null
+  } | null,
+  verificationInitiationDate?: string | null,
+  cardTemplateId?: string | null,
+  folderCount?: number | null,
+  answerId?: string | null,
+  commentsEnabled?: boolean | null,
+  pendingAutoArchive?: boolean | null,
+  settingsUpdate?: boolean | null,
+  qualityCheckAllowed?: boolean | null,
+  cardType?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`cards.search`
+
+A maximum of 50 cards will be returned. If more than 50 cards exist, a link to the next page of results will be included in the Link header Pass nextPageToken as token to continue listing.
+
+**Risk:** `read`
+
+```ts
+await corsair.guru.api.cards.search({ searchTerms: 'onboarding' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `string` | No | Query String |
+| `searchTerms` | `string` | No | Search terms |
+| `queryType` | `cards \| questions \| archived \| draft \| legacy \| search_cards` | No | Query Type field |
+| `showArchived` | `boolean` | No | Include archived cards |
+| `maxResults` | `number` | No | Maximum results |
+| `sortField` | `lastModified \| lastModifiedBy \| boardCount \| verificationState \| copyCount \| viewCount \| favoriteCount \| followerCount \| dateCreated \| verificationInterval \| verifier \| owner \| originalOwner \| lastVerifiedBy \| lastVerified \| verificationReason \| popularity \| unverifiedViewsCopies \| nextVerificationDate \| collection \| title \| followedDate \| pendingAutoArchive \| relevancy` | No | Sort field |
+| `sortOrder` | `ASC \| DESC` | No | Sort order |
+| `includeCardAttributes` | `boolean` | No | Include card attributes |
+| `token` | `string` | No | Continuation token from the previous response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `nextPageToken` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  permissions?: string[] | null,
+  id?: string | null,
+  content?: string | null,
+  owner?: {
+    id?: string | null,
+    firstName?: string | null,
+    lastName?: string | null,
+    status?: string | null,
+    email?: string | null,
+    userProfile?: {
+      roleLevel?: string | null,
+      useCaseList?: any[] | null,
+      role?: string | null
+    } | null,
+    profilePicUrl?: string | null,
+    joinedDate?: string | null,
+    extendedInfo?: any | null,
+    userType?: string | null
+  } | null,
+  lastModified?: string | null,
+  version?: number | null,
+  verificationState?: string | null,
+  verificationReason?: string | null,
+  lastModifiedBy?: {
+    id?: string | null,
+    firstName?: string | null,
+    lastName?: string | null,
+    status?: string | null,
+    email?: string | null,
+    userProfile?: {
+      roleLevel?: string | null,
+      useCaseList?: any[] | null,
+      role?: string | null
+    } | null,
+    profilePicUrl?: string | null,
+    joinedDate?: string | null,
+    extendedInfo?: any | null,
+    userType?: string | null
+  } | null,
+  lastVerifiedBy?: {
+    id?: string | null,
+    firstName?: string | null,
+    lastName?: string | null,
+    status?: string | null,
+    email?: string | null,
+    userProfile?: {
+      roleLevel?: string | null,
+      useCaseList?: any[] | null,
+      role?: string | null
+    } | null,
+    profilePicUrl?: string | null,
+    joinedDate?: string | null,
+    extendedInfo?: any | null,
+    userType?: string | null
+  } | null,
+  tags?: {
+    value?: string | null,
+    id?: string | null,
+    numberOfCards?: number | null,
+    categoryId?: string | null,
+    categoryName?: string | null
+  }[] | null,
+  collection?: {
+    name?: string | null,
+    readOnly?: boolean | null,
+    permissions?: string[] | null,
+    id?: string | null,
+    color?: string | null,
+    collectionStats?: {
+      stats?: Record<string, any> | null
+    } | null,
+    lastSyncedDate?: string | null,
+    topLevelSyncLocation?: string | null,
+    publicCards?: number | null,
+    madeByGuru?: boolean | null,
+    homeBoardSlug?: string | null,
+    defaultVerificationInterval?: number | null,
+    defaultVerificationType?: string | null,
+    deleted?: boolean | null,
+    defaultVerifier?: string | null,
+    publicCardsEnabled?: boolean | null,
+    cards?: number | null,
+    description?: string | null,
+    token?: string | null,
+    tags?: number | null,
+    team?: {
+      name?: string | null,
+      id?: string | null,
+      currentUserIsMember?: boolean | null,
+      billableUsers?: number | null,
+      totalUsers?: number | null,
+      teamDomains?: any[] | null,
+      slackCommandState?: string | null,
+      clearProfilePic?: boolean | null,
+      defaultGroup?: any | null,
+      defaultUserType?: string | null,
+      trialExpirationDate?: string | null,
+      fileSharingDisabled?: boolean | null,
+      collectionCreated?: boolean | null,
+      teamCreationToken?: string | null,
+      cardsCreated?: number | null,
+      topLevelOrganizationId?: string | null,
+      numberOfCollections?: number | null,
+      numberOfOrgSharedCollections?: number | null,
+      allMembersGroupId?: string | null,
+      deleted?: boolean | null,
+      edition?: any | null,
+      domain?: string | null,
+      description?: string | null,
+      status?: string | null,
+      organization?: any | null,
+      dateCreated?: string | null,
+      profilePicUrl?: string | null,
+      userRole?: string | null,
+      useCase?: string | null,
+      companyName?: string | null
+    } | null,
+    syncType?: string | null,
+    dateCreated?: string | null,
+    slug?: string | null,
+    collectionType?: string | null,
+    syncVerificationEnabled?: boolean | null,
+    collectionTypeDetail?: string | null,
+    boards?: number | null,
+    verificationInterval?: number | null,
+    emoji?: string | null
+  } | null,
+  dateCreated?: string | null,
+  lastVerified?: string | null,
+  preferredPhrase?: string | null,
+  slug?: string | null,
+  boards?: {
+    boardGroupId?: string | null,
+    removed?: boolean | null,
+    id?: string | null,
+    lastModified?: string | null,
+    lastModifiedBy?: {
+      id?: string | null,
+      firstName?: string | null,
+      lastName?: string | null,
+      status?: string | null,
+      email?: string | null,
+      userProfile?: any | null,
+      profilePicUrl?: string | null,
+      joinedDate?: string | null,
+      extendedInfo?: any | null,
+      userType?: string | null
+    } | null,
+    description?: string | null,
+    collection?: {
+      name?: string | null,
+      readOnly?: boolean | null,
+      permissions?: string[] | null,
+      id?: string | null,
+      color?: string | null,
+      collectionStats?: any | null,
+      lastSyncedDate?: string | null,
+      topLevelSyncLocation?: string | null,
+      publicCards?: number | null,
+      madeByGuru?: boolean | null,
+      homeBoardSlug?: string | null,
+      defaultVerificationInterval?: number | null,
+      defaultVerificationType?: string | null,
+      deleted?: boolean | null,
+      defaultVerifier?: string | null,
+      publicCardsEnabled?: boolean | null,
+      cards?: number | null,
+      description?: string | null,
+      token?: string | null,
+      tags?: number | null,
+      team?: any | null,
+      syncType?: string | null,
+      dateCreated?: string | null,
+      slug?: string | null,
+      collectionType?: string | null,
+      syncVerificationEnabled?: boolean | null,
+      collectionTypeDetail?: string | null,
+      boards?: number | null,
+      verificationInterval?: number | null,
+      emoji?: string | null
+    } | null,
+    title?: string | null,
+    slug?: string | null,
+    favoritedDate?: string | null,
+    groupsSharedWith?: string[] | null,
+    favorited?: boolean | null,
+    numberOfFacts?: number | null
+  }[] | null,
+  shareStatus?: string | null,
+  suppressVerification?: boolean | null,
+  verificationInterval?: number | null,
+  verifiers?: (
+    {
+      id?: string | null,
+      dateCreated?: string | null,
+      type?: string & string | null,
+      userGroup?: any | null
+    } | {
+      id?: string | null,
+      dateCreated?: string | null,
+      type?: string & string | null,
+      user?: any | null
+    }
+  )[] | null,
+  verificationType?: string | null,
+  collaborators?: (
+    {
+      id?: string | null,
+      dateCreated?: string | null,
+      removed?: boolean | null,
+      type?: string & string | null,
+      user?: any | null
+    } | {
+      id?: string | null,
+      dateCreated?: string | null,
+      removed?: boolean | null,
+      type?: string & string | null,
+      userGroup?: any | null
+    }
+  )[] | null,
+  favoritedDate?: string | null,
+  lastVerificationModifiedByType?: string | null,
+  lastVerificationNotes?: string | null,
+  lastVerificationActionDate?: string | null,
+  lastVerificationConfidenceScore?: number | null,
+  publicLinkAllowed?: boolean | null,
+  archived?: boolean | null,
+  nextVerificationDate?: string | null,
+  originalOwner?: {
+    id?: string | null,
+    firstName?: string | null,
+    lastName?: string | null,
+    status?: string | null,
+    email?: string | null,
+    userProfile?: {
+      roleLevel?: string | null,
+      useCaseList?: any[] | null,
+      role?: string | null
+    } | null,
+    profilePicUrl?: string | null,
+    joinedDate?: string | null,
+    extendedInfo?: any | null,
+    userType?: string | null
+  } | null,
+  lastViewed?: string | null,
+  favorited?: boolean | null,
+  attachments?: {
+    id?: string | null,
+    size?: number | null,
+    extension?: string | null,
+    mimetype?: string | null,
+    filename?: string | null,
+    document?: any | any | any | any | any | null,
+    link?: string | null,
+    thumbnailLink?: string | null,
+    previewable?: boolean | null
+  }[] | null,
+  verificationReasons?: string[] | null,
+  verificationInitiator?: {
+    id?: string | null,
+    firstName?: string | null,
+    lastName?: string | null,
+    status?: string | null,
+    email?: string | null,
+    userProfile?: {
+      roleLevel?: string | null,
+      useCaseList?: any[] | null,
+      role?: string | null
+    } | null,
+    profilePicUrl?: string | null,
+    joinedDate?: string | null,
+    extendedInfo?: any | null,
+    userType?: string | null
+  } | null,
+  commentCount?: number | null,
+  cardInfo?: {
+    boards?: {
+      boardGroupId?: string | null,
+      removed?: boolean | null,
+      id?: string | null,
+      lastModified?: string | null,
+      lastModifiedBy?: any | null,
+      description?: string | null,
+      collection?: any | null,
+      title?: string | null,
+      slug?: string | null,
+      favoritedDate?: string | null,
+      groupsSharedWith?: string[] | null,
+      favorited?: boolean | null,
+      numberOfFacts?: number | null
+    }[] | null,
+    analytics?: Record<string, number> | null,
+    membersWithCardView?: number | null,
+    membersWithoutCardView?: number | null
+  } | null,
+  syncInfo?: {
+    contentSyncType?: string | null,
+    lastSyncDate?: string | null,
+    externalUrl?: string | null,
+    lastUpdateDate?: string | null
+  } | null,
+  verificationInitiationDate?: string | null,
+  cardTemplateId?: string | null,
+  folderCount?: number | null,
+  answerId?: string | null,
+  commentsEnabled?: boolean | null,
+  pendingAutoArchive?: boolean | null,
+  settingsUpdate?: boolean | null,
+  qualityCheckAllowed?: boolean | null,
+  cardType?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## unverify
+
+`cards.unverify`
+
+Mark the card with the given cardId as unverified.
+
+**Risk:** `write`
+
+```ts
+await corsair.guru.api.cards.unverify({ cardId: '64753163-9817-4500-9651-96177c32e3d1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cardId` | `string` | Yes | The ID of the card |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `permissions` | `string[] \| null` | No | — |
+| `id` | `string \| null` | No | ID of the Card |
+| `content` | `string \| null` | No | The Card's HTML or Markdown content |
+| `owner` | `object \| null` | No | — |
+| `lastModified` | `string \| null` | No | Date the Card was last modified |
+| `version` | `number \| null` | No | Current version of the Card. As the card gets updated and revised, the version number will increase. |
+| `verificationState` | `string \| null` | No | Whether the card is TRUSTED, STALE, or NEEDS_VERIFICATION |
+| `verificationReason` | `string \| null` | No | Reason this card needs verification. UPDATE if this card was updated by a user that is not the verifier. NEW_VERIFIER if this card was assigned to a new verifier but has not yet been verified. This value will only be present if the verification state is NEEDS_VERIFICATION |
+| `lastModifiedBy` | `object \| null` | No | — |
+| `lastVerifiedBy` | `object \| null` | No | — |
+| `tags` | `object[] \| null` | No | Returns Tag objects associated with this card |
+| `collection` | `object \| null` | No | — |
+| `dateCreated` | `string \| null` | No | Date the Card was created |
+| `lastVerified` | `string \| null` | No | Date the Card was last verified |
+| `preferredPhrase` | `string \| null` | No | The title of the Card |
+| `slug` | `string \| null` | No | The slug is the URL address to the card |
+| `boards` | `object[] \| null` | No | Returns Board objects that this card appears on |
+| `shareStatus` | `string \| null` | No | The share status of the Card. TEAM for team shared cards and PRIVATE for privately shared cards |
+| `suppressVerification` | `boolean \| null` | No | Flag for enabling card verification on save |
+| `verificationInterval` | `number \| null` | No | Time interval (in days), indicating the frequency that this card needs re-verification. Passing in null will default to 30 days. |
+| `verifiers` | `object[] \| null` | No | Users/Groups that are responsible for verifying this card |
+| `verificationType` | `string \| null` | No | Whether the card's verification date is ABSOLUTE or RELATIVE |
+| `collaborators` | `object[] \| null` | No | Users/Groups that this card is explicitly shared to. Collaborators of a card are the only ones who have access if the Card's shareStatus is PRIVATE. |
+| `favoritedDate` | `string \| null` | No | Date when this card has been favorited by the current user |
+| `lastVerificationModifiedByType` | `string \| null` | No | — |
+| `lastVerificationNotes` | `string \| null` | No | — |
+| `lastVerificationActionDate` | `string \| null` | No | — |
+| `lastVerificationConfidenceScore` | `number \| null` | No | — |
+| `publicLinkAllowed` | `boolean \| null` | No | — |
+| `archived` | `boolean \| null` | No | Indicates if the Card has been archived |
+| `nextVerificationDate` | `string \| null` | No | Next date that this Card needs verification dependent on verification interval |
+| `originalOwner` | `object \| null` | No | — |
+| `lastViewed` | `string \| null` | No | Last time the card was viewed |
+| `favorited` | `boolean \| null` | No | Whether this card has been favorited by the current user |
+| `attachments` | `object[] \| null` | No | Attachments to the card |
+| `verificationReasons` | `string[] \| null` | No | — |
+| `verificationInitiator` | `object \| null` | No | — |
+| `commentCount` | `number \| null` | No | Number of comments on the card |
+| `cardInfo` | `object \| null` | No | — |
+| `syncInfo` | `object \| null` | No | — |
+| `verificationInitiationDate` | `string \| null` | No | Date corresponding to the action that unverified the card |
+| `cardTemplateId` | `string \| null` | No | ID of the template from which this card was created if applicable |
+| `folderCount` | `number \| null` | No | The number of folders this card is in |
+| `answerId` | `string \| null` | No | — |
+| `commentsEnabled` | `boolean \| null` | No | A flag to indicate if comments are allowed on this Card |
+| `pendingAutoArchive` | `boolean \| null` | No | A flag to indicate if this unverified card is currently in an auto archive queue |
+| `settingsUpdate` | `boolean \| null` | No | A flag to indicate if the changes are only updating the settings of the card |
+| `qualityCheckAllowed` | `boolean \| null` | No | — |
+| `cardType` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="owner full type">
+
+```text
+{
+  id?: string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  status?: string | null,
+  email?: string | null,
+  userProfile?: {
+    roleLevel?: string | null,
+    useCaseList?: any[] | null,
+    role?: string | null
+  } | null,
+  profilePicUrl?: string | null,
+  joinedDate?: string | null,
+  extendedInfo?: any | null,
+  userType?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="lastModifiedBy full type">
+
+```text
+{
+  id?: string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  status?: string | null,
+  email?: string | null,
+  userProfile?: {
+    roleLevel?: string | null,
+    useCaseList?: any[] | null,
+    role?: string | null
+  } | null,
+  profilePicUrl?: string | null,
+  joinedDate?: string | null,
+  extendedInfo?: any | null,
+  userType?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="lastVerifiedBy full type">
+
+```text
+{
+  id?: string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  status?: string | null,
+  email?: string | null,
+  userProfile?: {
+    roleLevel?: string | null,
+    useCaseList?: any[] | null,
+    role?: string | null
+  } | null,
+  profilePicUrl?: string | null,
+  joinedDate?: string | null,
+  extendedInfo?: any | null,
+  userType?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  value?: string | null,
+  id?: string | null,
+  numberOfCards?: number | null,
+  categoryId?: string | null,
+  categoryName?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="collection full type">
+
+```text
+{
+  name?: string | null,
+  readOnly?: boolean | null,
+  permissions?: string[] | null,
+  id?: string | null,
+  color?: string | null,
+  collectionStats?: {
+    stats?: Record<string, any> | null
+  } | null,
+  lastSyncedDate?: string | null,
+  topLevelSyncLocation?: string | null,
+  publicCards?: number | null,
+  madeByGuru?: boolean | null,
+  homeBoardSlug?: string | null,
+  defaultVerificationInterval?: number | null,
+  defaultVerificationType?: string | null,
+  deleted?: boolean | null,
+  defaultVerifier?: string | null,
+  publicCardsEnabled?: boolean | null,
+  cards?: number | null,
+  description?: string | null,
+  token?: string | null,
+  tags?: number | null,
+  team?: {
+    name?: string | null,
+    id?: string | null,
+    currentUserIsMember?: boolean | null,
+    billableUsers?: number | null,
+    totalUsers?: number | null,
+    teamDomains?: any[] | null,
+    slackCommandState?: string | null,
+    clearProfilePic?: boolean | null,
+    defaultGroup?: any | null,
+    defaultUserType?: string | null,
+    trialExpirationDate?: string | null,
+    fileSharingDisabled?: boolean | null,
+    collectionCreated?: boolean | null,
+    teamCreationToken?: string | null,
+    cardsCreated?: number | null,
+    topLevelOrganizationId?: string | null,
+    numberOfCollections?: number | null,
+    numberOfOrgSharedCollections?: number | null,
+    allMembersGroupId?: string | null,
+    deleted?: boolean | null,
+    edition?: any | null,
+    domain?: string | null,
+    description?: string | null,
+    status?: string | null,
+    organization?: any | null,
+    dateCreated?: string | null,
+    profilePicUrl?: string | null,
+    userRole?: string | null,
+    useCase?: string | null,
+    companyName?: string | null
+  } | null,
+  syncType?: string | null,
+  dateCreated?: string | null,
+  slug?: string | null,
+  collectionType?: string | null,
+  syncVerificationEnabled?: boolean | null,
+  collectionTypeDetail?: string | null,
+  boards?: number | null,
+  verificationInterval?: number | null,
+  emoji?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="boards full type">
+
+```text
+{
+  boardGroupId?: string | null,
+  removed?: boolean | null,
+  id?: string | null,
+  lastModified?: string | null,
+  lastModifiedBy?: {
+    id?: string | null,
+    firstName?: string | null,
+    lastName?: string | null,
+    status?: string | null,
+    email?: string | null,
+    userProfile?: any | null,
+    profilePicUrl?: string | null,
+    joinedDate?: string | null,
+    extendedInfo?: any | null,
+    userType?: string | null
+  } | null,
+  description?: string | null,
+  collection?: {
+    name?: string | null,
+    readOnly?: boolean | null,
+    permissions?: string[] | null,
+    id?: string | null,
+    color?: string | null,
+    collectionStats?: any | null,
+    lastSyncedDate?: string | null,
+    topLevelSyncLocation?: string | null,
+    publicCards?: number | null,
+    madeByGuru?: boolean | null,
+    homeBoardSlug?: string | null,
+    defaultVerificationInterval?: number | null,
+    defaultVerificationType?: string | null,
+    deleted?: boolean | null,
+    defaultVerifier?: string | null,
+    publicCardsEnabled?: boolean | null,
+    cards?: number | null,
+    description?: string | null,
+    token?: string | null,
+    tags?: number | null,
+    team?: any | null,
+    syncType?: string | null,
+    dateCreated?: string | null,
+    slug?: string | null,
+    collectionType?: string | null,
+    syncVerificationEnabled?: boolean | null,
+    collectionTypeDetail?: string | null,
+    boards?: number | null,
+    verificationInterval?: number | null,
+    emoji?: string | null
+  } | null,
+  title?: string | null,
+  slug?: string | null,
+  favoritedDate?: string | null,
+  groupsSharedWith?: string[] | null,
+  favorited?: boolean | null,
+  numberOfFacts?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="verifiers full type">
+
+```text
+(
+  {
+    id?: string | null,
+    dateCreated?: string | null,
+    type?: string & string | null,
+    userGroup?: any | null
+  } | {
+    id?: string | null,
+    dateCreated?: string | null,
+    type?: string & string | null,
+    user?: any | null
+  }
+)[] | null
+```
+</Accordion>
+
+<Accordion title="collaborators full type">
+
+```text
+(
+  {
+    id?: string | null,
+    dateCreated?: string | null,
+    removed?: boolean | null,
+    type?: string & string | null,
+    user?: any | null
+  } | {
+    id?: string | null,
+    dateCreated?: string | null,
+    removed?: boolean | null,
+    type?: string & string | null,
+    userGroup?: any | null
+  }
+)[] | null
+```
+</Accordion>
+
+<Accordion title="originalOwner full type">
+
+```text
+{
+  id?: string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  status?: string | null,
+  email?: string | null,
+  userProfile?: {
+    roleLevel?: string | null,
+    useCaseList?: any[] | null,
+    role?: string | null
+  } | null,
+  profilePicUrl?: string | null,
+  joinedDate?: string | null,
+  extendedInfo?: any | null,
+  userType?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  id?: string | null,
+  size?: number | null,
+  extension?: string | null,
+  mimetype?: string | null,
+  filename?: string | null,
+  document?: any | any | any | any | any | null,
+  link?: string | null,
+  thumbnailLink?: string | null,
+  previewable?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="verificationInitiator full type">
+
+```text
+{
+  id?: string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  status?: string | null,
+  email?: string | null,
+  userProfile?: {
+    roleLevel?: string | null,
+    useCaseList?: any[] | null,
+    role?: string | null
+  } | null,
+  profilePicUrl?: string | null,
+  joinedDate?: string | null,
+  extendedInfo?: any | null,
+  userType?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="cardInfo full type">
+
+```text
+{
+  boards?: {
+    boardGroupId?: string | null,
+    removed?: boolean | null,
+    id?: string | null,
+    lastModified?: string | null,
+    lastModifiedBy?: any | null,
+    description?: string | null,
+    collection?: any | null,
+    title?: string | null,
+    slug?: string | null,
+    favoritedDate?: string | null,
+    groupsSharedWith?: string[] | null,
+    favorited?: boolean | null,
+    numberOfFacts?: number | null
+  }[] | null,
+  analytics?: Record<string, number> | null,
+  membersWithCardView?: number | null,
+  membersWithoutCardView?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="syncInfo full type">
+
+```text
+{
+  contentSyncType?: string | null,
+  lastSyncDate?: string | null,
+  externalUrl?: string | null,
+  lastUpdateDate?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`cards.update`
+
+This endpoint allows the verifier to be set upon card creation, rather than requiring a separate call. Content and title are required. Card share status should be set to TEAM to make a card team shared. Omitting the share status value or setting it to PRIVATE will result in a card that is only accessible by the card owner. If tags are omitted or an empty list, then all existing tags will be removed from the card. A card with TEAM share status is shared with the workspace.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.guru.api.cards.update({ cardId: '64753163-9817-4500-9651-96177c32e3d1', preferredPhrase: 'Laptop setup', content: '<p>Install the tools and verify your account access.</p>' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cardId` | `string` | Yes | The ID of the card |
+| `notify` | `boolean` | No | Notify card content followers |
+| `permissions` | `(AGENT_DELETE \| AGENT_MANAGE_ALL_AUTOMATIONS \| AGENT_MANAGE_OWN_AUTOMATIONS \| AGENT_MANAGE_PERMISSIONS \| AGENT_MANAGE_QUESTIONS \| AGENT_MANAGE_SETTINGS \| AGENT_VIEW \| AGENT_VIEW_ANALYTICS \| AGENT_VERIFY_SOURCES \| COLLECTION_VIEW \| COLLECTION_CARD_VERIFY \| COLLECTION_CREATE_DRAFTS \| COLLECTION_PUBLISH \| COLLECTION_CARD_COMMENT \| COLLECTION_CARD_UNVERIFY \| COLLECTION_MANAGE_CARD_SETTINGS \| COLLECTION_MANAGE_CARD_PERMISSIONS \| COLLECTION_ANNOUNCEMENT \| COLLECTION_CARD_ARCHIVE \| COLLECTION_CARD_DELETE \| COLLECTION_CREATE_DRAFT_EXISTING \| COLLECTION_CREATE_FOLDERS \| COLLECTION_MANAGE_FOLDERS \| COLLECTION_MANAGE_FOLDER_PERMISSIONS \| COLLECTION_FOLDER_DELETE \| COLLECTION_DELETE \| COLLECTION_MANAGE_CARDS \| COLLECTION_MANAGE_SETTINGS \| COLLECTION_MANAGE_PERMISSIONS \| COLLECTION_VIEW_USER_ANALYTICS \| COLLECTION_VIEW_CARD_ANALYTICS \| COLLECTION_VIEW_AUTHOR_ANALYTICS \| COLLECTION_MANAGE_TAGS \| COLLECTION_MANAGE_TEMPLATES \| GROUP_DELETE \| GROUP_MANAGE \| KT_DELETE \| KT_EDIT \| KT_MANAGE_PERMISSIONS \| KT_VIEW \| PAGE_DELETE \| PAGE_EDIT \| PAGE_MANAGE_PERMISSIONS \| PAGE_VIEW \| SOURCE_DELETE \| SOURCE_MANAGE \| SOURCE_VIEW \| WS_CREATE_AGENTS \| WS_CREATE_COLLECTIONS \| WS_CREATE_GROUPS \| WS_CREATE_KTS \| WS_CREATE_PAGES \| WS_CREATE_SOURCES \| WS_CREATE_WORKSPACES \| WS_MANAGE_ALL_AGENTS \| WS_MANAGE_ALL_COLLECTIONS \| WS_MANAGE_ALL_GROUPS \| WS_MANAGE_ALL_KTS \| WS_MANAGE_ALL_PAGES \| WS_MANAGE_ALL_SOURCES \| WS_MANAGE_APPS_INTS \| WS_MANAGE_ASSIST \| WS_MANAGE_BILLING \| WS_MANAGE_HRIS \| WS_MANAGE_SSO \| WS_MANAGE_ROLES \| WS_MANAGE_USERS \| WS_MANAGE_SETTINGS \| WS_VIEW_ANALYTICS)[]` | No | — |
+| `id` | `string` | No | ID of the Card |
+| `content` | `string` | Yes | The Card's HTML or Markdown content |
+| `owner` | `object` | No | — |
+| `verificationState` | `TRUSTED \| STALE \| NEEDS_VERIFICATION \| SYNCED_NO_VERIFICATION \| NONE` | No | Whether the card is TRUSTED, STALE, or NEEDS_VERIFICATION |
+| `lastVerifiedBy` | `object` | No | — |
+| `tags` | `object[]` | No | Returns Tag objects associated with this card |
+| `collection` | `object` | No | — |
+| `lastVerified` | `string` | No | Date the Card was last verified |
+| `preferredPhrase` | `string` | Yes | The title of the Card |
+| `boards` | `object[]` | No | Returns Board objects that this card appears on |
+| `shareStatus` | `PRIVATE \| TEAM \| PUBLIC` | No | The share status of the Card. TEAM for team shared cards and PRIVATE for privately shared cards |
+| `suppressVerification` | `boolean` | No | Flag for enabling card verification on save |
+| `verificationInterval` | `number` | No | Time interval (in days), indicating the frequency that this card needs re-verification. Passing in null will default to 30 days. |
+| `verifiers` | `object[]` | No | Users/Groups that are responsible for verifying this card |
+| `verificationType` | `ABSOLUTE \| RELATIVE \| MANUAL` | No | Whether the card's verification date is ABSOLUTE or RELATIVE |
+| `collaborators` | `object[]` | No | Users/Groups that this card is explicitly shared to. Collaborators of a card are the only ones who have access if the Card's shareStatus is PRIVATE. |
+| `lastVerificationModifiedByType` | `AUTOMATION \| USER` | No | — |
+| `lastVerificationNotes` | `string` | No | — |
+| `lastVerificationActionDate` | `string` | No | — |
+| `lastVerificationConfidenceScore` | `number` | No | — |
+| `publicLinkAllowed` | `boolean` | No | — |
+| `nextVerificationDate` | `string` | No | Next date that this Card needs verification dependent on verification interval |
+| `originalOwner` | `object` | No | — |
+| `attachments` | `object[]` | No | Attachments to the card |
+| `verificationReasons` | `(UPDATE \| NEW_VERIFIER \| QUESTION \| REQUESTED \| EXPIRED \| AUTOMATION)[]` | No | — |
+| `verificationInitiator` | `object` | No | — |
+| `cardInfo` | `object` | No | — |
+| `syncInfo` | `object` | No | — |
+| `verificationInitiationDate` | `string` | No | Date corresponding to the action that unverified the card |
+| `answerId` | `string` | No | — |
+| `settingsUpdate` | `boolean` | No | A flag to indicate if the changes are only updating the settings of the card |
+| `qualityCheckAllowed` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="owner full type">
+
+```text
+{
+  id?: string,
+  firstName: string,
+  lastName: string,
+  status?: ACTIVE | PENDING,
+  email: string,
+  userProfile?: {
+    roleLevel?: string,
+    useCaseList?: {
+      description?: string
+    }[],
+    role?: string
+  },
+  profilePicUrl?: string,
+  joinedDate?: string,
+  extendedInfo?: {
+    type: knowledge-agent & knowledge-agent,
+    agent?: any
+  },
+  userType?: USER | KNOWLEDGE_AGENT
+}
+```
+</Accordion>
+
+<Accordion title="lastVerifiedBy full type">
+
+```text
+{
+  id?: string,
+  firstName: string,
+  lastName: string,
+  status?: ACTIVE | PENDING,
+  email: string,
+  userProfile?: {
+    roleLevel?: string,
+    useCaseList?: {
+      description?: string
+    }[],
+    role?: string
+  },
+  profilePicUrl?: string,
+  joinedDate?: string,
+  extendedInfo?: {
+    type: knowledge-agent & knowledge-agent,
+    agent?: any
+  },
+  userType?: USER | KNOWLEDGE_AGENT
+}
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  value?: string,
+  id?: string,
+  numberOfCards?: number,
+  categoryId?: string,
+  categoryName?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="collection full type">
+
+```text
+{
+  name?: string,
+  readOnly?: boolean,
+  permissions?: (AGENT_DELETE | AGENT_MANAGE_ALL_AUTOMATIONS | AGENT_MANAGE_OWN_AUTOMATIONS | AGENT_MANAGE_PERMISSIONS | AGENT_MANAGE_QUESTIONS | AGENT_MANAGE_SETTINGS | AGENT_VIEW | AGENT_VIEW_ANALYTICS | AGENT_VERIFY_SOURCES | COLLECTION_VIEW | COLLECTION_CARD_VERIFY | COLLECTION_CREATE_DRAFTS | COLLECTION_PUBLISH | COLLECTION_CARD_COMMENT | COLLECTION_CARD_UNVERIFY | COLLECTION_MANAGE_CARD_SETTINGS | COLLECTION_MANAGE_CARD_PERMISSIONS | COLLECTION_ANNOUNCEMENT | COLLECTION_CARD_ARCHIVE | COLLECTION_CARD_DELETE | COLLECTION_CREATE_DRAFT_EXISTING | COLLECTION_CREATE_FOLDERS | COLLECTION_MANAGE_FOLDERS | COLLECTION_MANAGE_FOLDER_PERMISSIONS | COLLECTION_FOLDER_DELETE | COLLECTION_DELETE | COLLECTION_MANAGE_CARDS | COLLECTION_MANAGE_SETTINGS | COLLECTION_MANAGE_PERMISSIONS | COLLECTION_VIEW_USER_ANALYTICS | COLLECTION_VIEW_CARD_ANALYTICS | COLLECTION_VIEW_AUTHOR_ANALYTICS | COLLECTION_MANAGE_TAGS | COLLECTION_MANAGE_TEMPLATES | GROUP_DELETE | GROUP_MANAGE | KT_DELETE | KT_EDIT | KT_MANAGE_PERMISSIONS | KT_VIEW | PAGE_DELETE | PAGE_EDIT | PAGE_MANAGE_PERMISSIONS | PAGE_VIEW | SOURCE_DELETE | SOURCE_MANAGE | SOURCE_VIEW | WS_CREATE_AGENTS | WS_CREATE_COLLECTIONS | WS_CREATE_GROUPS | WS_CREATE_KTS | WS_CREATE_PAGES | WS_CREATE_SOURCES | WS_CREATE_WORKSPACES | WS_MANAGE_ALL_AGENTS | WS_MANAGE_ALL_COLLECTIONS | WS_MANAGE_ALL_GROUPS | WS_MANAGE_ALL_KTS | WS_MANAGE_ALL_PAGES | WS_MANAGE_ALL_SOURCES | WS_MANAGE_APPS_INTS | WS_MANAGE_ASSIST | WS_MANAGE_BILLING | WS_MANAGE_HRIS | WS_MANAGE_SSO | WS_MANAGE_ROLES | WS_MANAGE_USERS | WS_MANAGE_SETTINGS | WS_VIEW_ANALYTICS)[],
+  id?: string,
+  color?: string,
+  collectionStats?: {
+    stats?: Record<string, any | any | any | any>
+  },
+  lastSyncedDate?: string,
+  topLevelSyncLocation?: string,
+  publicCards?: number,
+  madeByGuru?: boolean,
+  homeBoardSlug?: string,
+  defaultVerificationInterval?: number,
+  defaultVerificationType?: ABSOLUTE | RELATIVE | MANUAL,
+  deleted?: boolean,
+  defaultVerifier?: string,
+  publicCardsEnabled?: boolean,
+  cards?: number,
+  description?: string,
+  token?: string,
+  tags?: number,
+  team?: {
+    name?: string,
+    id?: string,
+    currentUserIsMember?: boolean,
+    billableUsers?: number,
+    totalUsers?: number,
+    teamDomains?: {
+      verified?: boolean,
+      capture?: boolean,
+      domain?: string,
+      verificationCode?: string
+    }[],
+    slackCommandState?: string,
+    clearProfilePic?: boolean,
+    defaultGroup?: {
+      name?: string,
+      id?: string,
+      members?: any[],
+      role?: ADMIN | AUTHOR | MEMBER | COLL_ADMIN,
+      team?: any,
+      dateCreated?: string,
+      expertIdRank?: number,
+      numberOfCardsAsVerifier?: number,
+      managedByScim?: boolean,
+      groupIdentifier?: string,
+      numberOfMembers?: number,
+      modifiable?: boolean,
+      userModifiable?: boolean,
+      singleUser?: boolean
+    },
+    defaultUserType?: FREE_CORE | CORE,
+    trialExpirationDate?: string,
+    fileSharingDisabled?: boolean,
+    collectionCreated?: boolean,
+    teamCreationToken?: string,
+    cardsCreated?: number,
+    topLevelOrganizationId?: string,
+    numberOfCollections?: number,
+    numberOfOrgSharedCollections?: number,
+    allMembersGroupId?: string,
+    deleted?: boolean,
+    edition?: {
+      adminOverrides?: Record<string, string>,
+      name?: string,
+      key?: string,
+      id?: string,
+      usage?: Record<string, number>,
+      features?: Record<string, string>,
+      code?: string
+    },
+    domain?: string,
+    description?: string,
+    status?: ACTIVE | DORMANT | LOCKED | EXPIRED | LOCKED_PAY,
+    organization?: {
+      name?: string,
+      id?: string,
+      workspaces?: any[]
+    },
+    dateCreated?: string,
+    profilePicUrl?: string,
+    userRole?: string,
+    useCase?: string,
+    companyName?: string
+  },
+  syncType?: ZENDESK | ZENDESK_IMPORT | CONFLUENCE | MANUAL | GOOGLE_DRIVE | ZENEFITS | BOX | KUSTOMER | DROPBOX | SALESFORCE | GURU,
+  dateCreated?: string,
+  slug?: string,
+  collectionType?: INTERNAL | EXTERNAL,
+  syncVerificationEnabled?: boolean,
+  collectionTypeDetail?: ONBOARDING | FRAMEWORK | USER | EXTERNAL | SOURCE | WELCOME | ONBOARDING_UNEDITED,
+  boards?: number,
+  verificationInterval?: number,
+  emoji?: string
+}
+```
+</Accordion>
+
+<Accordion title="boards full type">
+
+```text
+{
+  boardGroupId?: string,
+  removed?: boolean,
+  lastModifiedBy?: {
+    id?: string,
+    firstName: string,
+    lastName: string,
+    status?: ACTIVE | PENDING,
+    email: string,
+    userProfile?: {
+      roleLevel?: string,
+      useCaseList?: any[],
+      role?: string
+    },
+    profilePicUrl?: string,
+    joinedDate?: string,
+    extendedInfo?: any,
+    userType?: USER | KNOWLEDGE_AGENT
+  },
+  description?: string,
+  collection?: {
+    name?: string,
+    readOnly?: boolean,
+    permissions?: (AGENT_DELETE | AGENT_MANAGE_ALL_AUTOMATIONS | AGENT_MANAGE_OWN_AUTOMATIONS | AGENT_MANAGE_PERMISSIONS | AGENT_MANAGE_QUESTIONS | AGENT_MANAGE_SETTINGS | AGENT_VIEW | AGENT_VIEW_ANALYTICS | AGENT_VERIFY_SOURCES | COLLECTION_VIEW | COLLECTION_CARD_VERIFY | COLLECTION_CREATE_DRAFTS | COLLECTION_PUBLISH | COLLECTION_CARD_COMMENT | COLLECTION_CARD_UNVERIFY | COLLECTION_MANAGE_CARD_SETTINGS | COLLECTION_MANAGE_CARD_PERMISSIONS | COLLECTION_ANNOUNCEMENT | COLLECTION_CARD_ARCHIVE | COLLECTION_CARD_DELETE | COLLECTION_CREATE_DRAFT_EXISTING | COLLECTION_CREATE_FOLDERS | COLLECTION_MANAGE_FOLDERS | COLLECTION_MANAGE_FOLDER_PERMISSIONS | COLLECTION_FOLDER_DELETE | COLLECTION_DELETE | COLLECTION_MANAGE_CARDS | COLLECTION_MANAGE_SETTINGS | COLLECTION_MANAGE_PERMISSIONS | COLLECTION_VIEW_USER_ANALYTICS | COLLECTION_VIEW_CARD_ANALYTICS | COLLECTION_VIEW_AUTHOR_ANALYTICS | COLLECTION_MANAGE_TAGS | COLLECTION_MANAGE_TEMPLATES | GROUP_DELETE | GROUP_MANAGE | KT_DELETE | KT_EDIT | KT_MANAGE_PERMISSIONS | KT_VIEW | PAGE_DELETE | PAGE_EDIT | PAGE_MANAGE_PERMISSIONS | PAGE_VIEW | SOURCE_DELETE | SOURCE_MANAGE | SOURCE_VIEW | WS_CREATE_AGENTS | WS_CREATE_COLLECTIONS | WS_CREATE_GROUPS | WS_CREATE_KTS | WS_CREATE_PAGES | WS_CREATE_SOURCES | WS_CREATE_WORKSPACES | WS_MANAGE_ALL_AGENTS | WS_MANAGE_ALL_COLLECTIONS | WS_MANAGE_ALL_GROUPS | WS_MANAGE_ALL_KTS | WS_MANAGE_ALL_PAGES | WS_MANAGE_ALL_SOURCES | WS_MANAGE_APPS_INTS | WS_MANAGE_ASSIST | WS_MANAGE_BILLING | WS_MANAGE_HRIS | WS_MANAGE_SSO | WS_MANAGE_ROLES | WS_MANAGE_USERS | WS_MANAGE_SETTINGS | WS_VIEW_ANALYTICS)[],
+    id?: string,
+    color?: string,
+    collectionStats?: {
+      stats?: Record<string, any>
+    },
+    lastSyncedDate?: string,
+    topLevelSyncLocation?: string,
+    publicCards?: number,
+    madeByGuru?: boolean,
+    homeBoardSlug?: string,
+    defaultVerificationInterval?: number,
+    defaultVerificationType?: ABSOLUTE | RELATIVE | MANUAL,
+    deleted?: boolean,
+    defaultVerifier?: string,
+    publicCardsEnabled?: boolean,
+    cards?: number,
+    description?: string,
+    token?: string,
+    tags?: number,
+    team?: {
+      name?: string,
+      id?: string,
+      currentUserIsMember?: boolean,
+      billableUsers?: number,
+      totalUsers?: number,
+      teamDomains?: any[],
+      slackCommandState?: string,
+      clearProfilePic?: boolean,
+      defaultGroup?: any,
+      defaultUserType?: FREE_CORE | CORE,
+      trialExpirationDate?: string,
+      fileSharingDisabled?: boolean,
+      collectionCreated?: boolean,
+      teamCreationToken?: string,
+      cardsCreated?: number,
+      topLevelOrganizationId?: string,
+      numberOfCollections?: number,
+      numberOfOrgSharedCollections?: number,
+      allMembersGroupId?: string,
+      deleted?: boolean,
+      edition?: any,
+      domain?: string,
+      description?: string,
+      status?: ACTIVE | DORMANT | LOCKED | EXPIRED | LOCKED_PAY,
+      organization?: any,
+      dateCreated?: string,
+      profilePicUrl?: string,
+      userRole?: string,
+      useCase?: string,
+      companyName?: string
+    },
+    syncType?: ZENDESK | ZENDESK_IMPORT | CONFLUENCE | MANUAL | GOOGLE_DRIVE | ZENEFITS | BOX | KUSTOMER | DROPBOX | SALESFORCE | GURU,
+    dateCreated?: string,
+    slug?: string,
+    collectionType?: INTERNAL | EXTERNAL,
+    syncVerificationEnabled?: boolean,
+    collectionTypeDetail?: ONBOARDING | FRAMEWORK | USER | EXTERNAL | SOURCE | WELCOME | ONBOARDING_UNEDITED,
+    boards?: number,
+    verificationInterval?: number,
+    emoji?: string
+  },
+  title?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="verifiers full type">
+
+```text
+(
+  {
+    id?: string,
+    dateCreated?: string,
+    type: (user | user-group)& user-group,
+    userGroup?: {
+      name?: string,
+      id?: string,
+      members?: any[],
+      role?: ADMIN | AUTHOR | MEMBER | COLL_ADMIN,
+      team?: any,
+      dateCreated?: string,
+      expertIdRank?: number,
+      numberOfCardsAsVerifier?: number,
+      managedByScim?: boolean,
+      groupIdentifier?: string,
+      numberOfMembers?: number,
+      modifiable?: boolean,
+      userModifiable?: boolean,
+      singleUser?: boolean
+    }
+  } | {
+    id?: string,
+    dateCreated?: string,
+    type: (user | user-group)& user,
+    user: {
+      id?: string,
+      firstName: string,
+      lastName: string,
+      status?: ACTIVE | PENDING,
+      email: string,
+      userProfile?: any,
+      profilePicUrl?: string,
+      joinedDate?: string,
+      extendedInfo?: any,
+      userType?: USER | KNOWLEDGE_AGENT
+    }
+  }
+)[]
+```
+</Accordion>
+
+<Accordion title="collaborators full type">
+
+```text
+(
+  {
+    id?: string,
+    dateCreated?: string,
+    removed?: boolean,
+    type: (user | user-group)& user,
+    user: {
+      id?: string,
+      firstName: string,
+      lastName: string,
+      status?: ACTIVE | PENDING,
+      email: string,
+      userProfile?: any,
+      profilePicUrl?: string,
+      joinedDate?: string,
+      extendedInfo?: any,
+      userType?: USER | KNOWLEDGE_AGENT
+    }
+  } | {
+    id?: string,
+    dateCreated?: string,
+    removed?: boolean,
+    type: (user | user-group)& user-group,
+    userGroup?: {
+      name?: string,
+      id?: string,
+      members?: any[],
+      role?: ADMIN | AUTHOR | MEMBER | COLL_ADMIN,
+      team?: any,
+      dateCreated?: string,
+      expertIdRank?: number,
+      numberOfCardsAsVerifier?: number,
+      managedByScim?: boolean,
+      groupIdentifier?: string,
+      numberOfMembers?: number,
+      modifiable?: boolean,
+      userModifiable?: boolean,
+      singleUser?: boolean
+    }
+  }
+)[]
+```
+</Accordion>
+
+<Accordion title="originalOwner full type">
+
+```text
+{
+  id?: string,
+  firstName: string,
+  lastName: string,
+  status?: ACTIVE | PENDING,
+  email: string,
+  userProfile?: {
+    roleLevel?: string,
+    useCaseList?: {
+      description?: string
+    }[],
+    role?: string
+  },
+  profilePicUrl?: string,
+  joinedDate?: string,
+  extendedInfo?: {
+    type: knowledge-agent & knowledge-agent,
+    agent?: any
+  },
+  userType?: USER | KNOWLEDGE_AGENT
+}
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  id?: string,
+  size?: number,
+  extension?: string,
+  mimetype?: string,
+  filename?: string,
+  document?: {
+    id?: string,
+    content?: string,
+    lastModified?: string,
+    version?: number,
+    deleted?: boolean,
+    verificationState?: TRUSTED | STALE | NEEDS_VERIFICATION | SYNCED_NO_VERIFICATION | NONE,
+    lastVerifiedBy?: any,
+    url?: string,
+    title?: string,
+    dateCreated?: string,
+    lastVerified?: string,
+    inaccessibleToAsker?: boolean,
+    inaccessible?: boolean,
+    latestVersion?: number,
+    includedInPrompt?: boolean,
+    lastVerificationModifiedByType?: AUTOMATION | USER,
+    lastVerificationNotes?: string,
+    lastVerificationActionDate?: string,
+    lastVerificationConfidenceScore?: number,
+    documentType: (GURU | SOURCE | GURU_ATTACHMENT | WEB | MCP)& GURU_ATTACHMENT,
+    size?: number,
+    extension?: string,
+    mimetype?: string,
+    previewable?: boolean
+  } | {
+    id?: string & string,
+    content: string & string,
+    lastModified?: string & string,
+    version?: number & number,
+    deleted?: boolean,
+    verificationState?: (TRUSTED | STALE | NEEDS_VERIFICATION | SYNCED_NO_VERIFICATION | NONE)& (TRUSTED | STALE | NEEDS_VERIFICATION | SYNCED_NO_VERIFICATION | NONE),
+    lastVerifiedBy?: {
+      id?: string & string,
+      firstName: string & string,
+      lastName: string & string,
+      status?: (ACTIVE | PENDING)& (ACTIVE | PENDING),
+      email: string & string,
+      userProfile?: {
+        roleLevel?: string & string,
+        useCaseList?: any[]& any[],
+        role?: string & string
+      },
+      profilePicUrl?: string & string,
+      joinedDate?: string & string,
+      extendedInfo?: any & any,
+      userType?: (USER | KNOWLEDGE_AGENT)& (USER | KNOWLEDGE_AGENT)
+    },
+    url?: string,
+    title?: string,
+    dateCreated?: string & string,
+    lastVerified?: string & string,
+    inaccessibleToAsker?: boolean,
+    inaccessible?: boolean,
+    latestVersion?: number,
+    includedInPrompt?: boolean,
+    lastVerificationModifiedByType?: AUTOMATION | USER,
+    lastVerificationNotes?: string,
+    lastVerificationActionDate?: string,
+    lastVerificationConfidenceScore?: number,
+    documentType: (GURU | SOURCE | GURU_ATTACHMENT | WEB | MCP)& GURU,
+    userAllowedToVerify?: boolean,
+    permissions?: (AGENT_DELETE | AGENT_MANAGE_ALL_AUTOMATIONS | AGENT_MANAGE_OWN_AUTOMATIONS | AGENT_MANAGE_PERMISSIONS | AGENT_MANAGE_QUESTIONS | AGENT_MANAGE_SETTINGS | AGENT_VIEW | AGENT_VIEW_ANALYTICS | AGENT_VERIFY_SOURCES | COLLECTION_VIEW | COLLECTION_CARD_VERIFY | COLLECTION_CREATE_DRAFTS | COLLECTION_PUBLISH | COLLECTION_CARD_COMMENT | COLLECTION_CARD_UNVERIFY | COLLECTION_MANAGE_CARD_SETTINGS | COLLECTION_MANAGE_CARD_PERMISSIONS | COLLECTION_ANNOUNCEMENT | COLLECTION_CARD_ARCHIVE | COLLECTION_CARD_DELETE | COLLECTION_CREATE_DRAFT_EXISTING | COLLECTION_CREATE_FOLDERS | COLLECTION_MANAGE_FOLDERS | COLLECTION_MANAGE_FOLDER_PERMISSIONS | COLLECTION_FOLDER_DELETE | COLLECTION_DELETE | COLLECTION_MANAGE_CARDS | COLLECTION_MANAGE_SETTINGS | COLLECTION_MANAGE_PERMISSIONS | COLLECTION_VIEW_USER_ANALYTICS | COLLECTION_VIEW_CARD_ANALYTICS | COLLECTION_VIEW_AUTHOR_ANALYTICS | COLLECTION_MANAGE_TAGS | COLLECTION_MANAGE_TEMPLATES | GROUP_DELETE | GROUP_MANAGE | KT_DELETE | KT_EDIT | KT_MANAGE_PERMISSIONS | KT_VIEW | PAGE_DELETE | PAGE_EDIT | PAGE_MANAGE_PERMISSIONS | PAGE_VIEW | SOURCE_DELETE | SOURCE_MANAGE | SOURCE_VIEW | WS_CREATE_AGENTS | WS_CREATE_COLLECTIONS | WS_CREATE_GROUPS | WS_CREATE_KTS | WS_CREATE_PAGES | WS_CREATE_SOURCES | WS_CREATE_WORKSPACES | WS_MANAGE_ALL_AGENTS | WS_MANAGE_ALL_COLLECTIONS | WS_MANAGE_ALL_GROUPS | WS_MANAGE_ALL_KTS | WS_MANAGE_ALL_PAGES | WS_MANAGE_ALL_SOURCES | WS_MANAGE_APPS_INTS | WS_MANAGE_ASSIST | WS_MANAGE_BILLING | WS_MANAGE_HRIS | WS_MANAGE_SSO | WS_MANAGE_ROLES | WS_MANAGE_USERS | WS_MANAGE_SETTINGS | WS_VIEW_ANALYTICS)[],
+    owner?: any,
+    lastModifiedBy?: any,
+    tags?: any[],
+    collection?: any,
+    boards?: any[],
+    shareStatus?: PRIVATE | TEAM | PUBLIC,
+    suppressVerification?: boolean,
+    verificationInterval?: number,
+    verifiers?: any[],
+    verificationType?: ABSOLUTE | RELATIVE | MANUAL,
+    collaborators?: any[],
+    publicLinkAllowed?: boolean,
+    nextVerificationDate?: string,
+    originalOwner?: any,
+    attachments?: any[],
+    verificationReasons?: (UPDATE | NEW_VERIFIER | QUESTION | REQUESTED | EXPIRED | AUTOMATION)[],
+    verificationInitiator?: any,
+    cardInfo?: any,
+    syncInfo?: any,
+    verificationInitiationDate?: string,
+    answerId?: string,
+    settingsUpdate?: boolean,
+    qualityCheckAllowed?: boolean
+  } | {
+    id?: string,
+    content?: string,
+    lastModified?: string,
+    version?: number,
+    deleted?: boolean,
+    verificationState?: TRUSTED | STALE | NEEDS_VERIFICATION | SYNCED_NO_VERIFICATION | NONE,
+    lastVerifiedBy?: any,
+    url?: string,
+    title?: string,
+    dateCreated?: string,
+    lastVerified?: string,
+    inaccessibleToAsker?: boolean,
+    inaccessible?: boolean,
+    latestVersion?: number,
+    includedInPrompt?: boolean,
+    lastVerificationModifiedByType?: AUTOMATION | USER,
+    lastVerificationNotes?: string,
+    lastVerificationActionDate?: string,
+    lastVerificationConfidenceScore?: number,
+    documentType: (GURU | SOURCE | GURU_ATTACHMENT | WEB | MCP)& MCP,
+    toolName?: string,
+    toolCallId?: string,
+    mcpDisplayName?: string,
+    mcpIconUrl?: string
+  } | {
+    id?: string,
+    content?: string,
+    lastModified?: string,
+    version?: number,
+    deleted?: boolean,
+    verificationState?: TRUSTED | STALE | NEEDS_VERIFICATION | SYNCED_NO_VERIFICATION | NONE,
+    lastVerifiedBy?: any,
+    url?: string,
+    title?: string,
+    dateCreated?: string,
+    lastVerified?: string,
+    inaccessibleToAsker?: boolean,
+    inaccessible?: boolean,
+    latestVersion?: number,
+    includedInPrompt?: boolean,
+    lastVerificationModifiedByType?: AUTOMATION | USER,
+    lastVerificationNotes?: string,
+    lastVerificationActionDate?: string,
+    lastVerificationConfidenceScore?: number,
+    documentType: (GURU | SOURCE | GURU_ATTACHMENT | WEB | MCP)& SOURCE,
+    source?: any,
+    userAllowedToVerify?: boolean
+  } | {
+    id?: string,
+    content?: string,
+    lastModified?: string,
+    version?: number,
+    deleted?: boolean,
+    verificationState?: TRUSTED | STALE | NEEDS_VERIFICATION | SYNCED_NO_VERIFICATION | NONE,
+    lastVerifiedBy?: any,
+    url?: string,
+    title?: string,
+    dateCreated?: string,
+    lastVerified?: string,
+    inaccessibleToAsker?: boolean,
+    inaccessible?: boolean,
+    latestVersion?: number,
+    includedInPrompt?: boolean,
+    lastVerificationModifiedByType?: AUTOMATION | USER,
+    lastVerificationNotes?: string,
+    lastVerificationActionDate?: string,
+    lastVerificationConfidenceScore?: number,
+    documentType: (GURU | SOURCE | GURU_ATTACHMENT | WEB | MCP)& WEB,
+    webSearchIconUrl?: string
+  },
+  link?: string,
+  thumbnailLink?: string,
+  previewable?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="verificationInitiator full type">
+
+```text
+{
+  id?: string,
+  firstName: string,
+  lastName: string,
+  status?: ACTIVE | PENDING,
+  email: string,
+  userProfile?: {
+    roleLevel?: string,
+    useCaseList?: {
+      description?: string
+    }[],
+    role?: string
+  },
+  profilePicUrl?: string,
+  joinedDate?: string,
+  extendedInfo?: {
+    type: knowledge-agent & knowledge-agent,
+    agent?: any
+  },
+  userType?: USER | KNOWLEDGE_AGENT
+}
+```
+</Accordion>
+
+<Accordion title="cardInfo full type">
+
+```text
+{
+  boards?: {
+    boardGroupId?: string,
+    removed?: boolean,
+    lastModifiedBy?: {
+      id?: string,
+      firstName: string,
+      lastName: string,
+      status?: ACTIVE | PENDING,
+      email: string,
+      userProfile?: any,
+      profilePicUrl?: string,
+      joinedDate?: string,
+      extendedInfo?: any,
+      userType?: USER | KNOWLEDGE_AGENT
+    },
+    description?: string,
+    collection?: {
+      name?: string,
+      readOnly?: boolean,
+      permissions?: (AGENT_DELETE | AGENT_MANAGE_ALL_AUTOMATIONS | AGENT_MANAGE_OWN_AUTOMATIONS | AGENT_MANAGE_PERMISSIONS | AGENT_MANAGE_QUESTIONS | AGENT_MANAGE_SETTINGS | AGENT_VIEW | AGENT_VIEW_ANALYTICS | AGENT_VERIFY_SOURCES | COLLECTION_VIEW | COLLECTION_CARD_VERIFY | COLLECTION_CREATE_DRAFTS | COLLECTION_PUBLISH | COLLECTION_CARD_COMMENT | COLLECTION_CARD_UNVERIFY | COLLECTION_MANAGE_CARD_SETTINGS | COLLECTION_MANAGE_CARD_PERMISSIONS | COLLECTION_ANNOUNCEMENT | COLLECTION_CARD_ARCHIVE | COLLECTION_CARD_DELETE | COLLECTION_CREATE_DRAFT_EXISTING | COLLECTION_CREATE_FOLDERS | COLLECTION_MANAGE_FOLDERS | COLLECTION_MANAGE_FOLDER_PERMISSIONS | COLLECTION_FOLDER_DELETE | COLLECTION_DELETE | COLLECTION_MANAGE_CARDS | COLLECTION_MANAGE_SETTINGS | COLLECTION_MANAGE_PERMISSIONS | COLLECTION_VIEW_USER_ANALYTICS | COLLECTION_VIEW_CARD_ANALYTICS | COLLECTION_VIEW_AUTHOR_ANALYTICS | COLLECTION_MANAGE_TAGS | COLLECTION_MANAGE_TEMPLATES | GROUP_DELETE | GROUP_MANAGE | KT_DELETE | KT_EDIT | KT_MANAGE_PERMISSIONS | KT_VIEW | PAGE_DELETE | PAGE_EDIT | PAGE_MANAGE_PERMISSIONS | PAGE_VIEW | SOURCE_DELETE | SOURCE_MANAGE | SOURCE_VIEW | WS_CREATE_AGENTS | WS_CREATE_COLLECTIONS | WS_CREATE_GROUPS | WS_CREATE_KTS | WS_CREATE_PAGES | WS_CREATE_SOURCES | WS_CREATE_WORKSPACES | WS_MANAGE_ALL_AGENTS | WS_MANAGE_ALL_COLLECTIONS | WS_MANAGE_ALL_GROUPS | WS_MANAGE_ALL_KTS | WS_MANAGE_ALL_PAGES | WS_MANAGE_ALL_SOURCES | WS_MANAGE_APPS_INTS | WS_MANAGE_ASSIST | WS_MANAGE_BILLING | WS_MANAGE_HRIS | WS_MANAGE_SSO | WS_MANAGE_ROLES | WS_MANAGE_USERS | WS_MANAGE_SETTINGS | WS_VIEW_ANALYTICS)[],
+      id?: string,
+      color?: string,
+      collectionStats?: any,
+      lastSyncedDate?: string,
+      topLevelSyncLocation?: string,
+      publicCards?: number,
+      madeByGuru?: boolean,
+      homeBoardSlug?: string,
+      defaultVerificationInterval?: number,
+      defaultVerificationType?: ABSOLUTE | RELATIVE | MANUAL,
+      deleted?: boolean,
+      defaultVerifier?: string,
+      publicCardsEnabled?: boolean,
+      cards?: number,
+      description?: string,
+      token?: string,
+      tags?: number,
+      team?: any,
+      syncType?: ZENDESK | ZENDESK_IMPORT | CONFLUENCE | MANUAL | GOOGLE_DRIVE | ZENEFITS | BOX | KUSTOMER | DROPBOX | SALESFORCE | GURU,
+      dateCreated?: string,
+      slug?: string,
+      collectionType?: INTERNAL | EXTERNAL,
+      syncVerificationEnabled?: boolean,
+      collectionTypeDetail?: ONBOARDING | FRAMEWORK | USER | EXTERNAL | SOURCE | WELCOME | ONBOARDING_UNEDITED,
+      boards?: number,
+      verificationInterval?: number,
+      emoji?: string
+    },
+    title?: string
+  }[],
+  analytics?: Record<string, number>,
+  membersWithCardView?: number,
+  membersWithoutCardView?: number
+}
+```
+</Accordion>
+
+<Accordion title="syncInfo full type">
+
+```text
+{
+  contentSyncType?: ZENDESK | ZENDESK_IMPORT | CONFLUENCE | MANUAL | GOOGLE_DRIVE | ZENEFITS | BOX | KUSTOMER | DROPBOX | SALESFORCE | GURU,
+  lastSyncDate?: string,
+  externalUrl?: string,
+  lastUpdateDate?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `permissions` | `string[] \| null` | No | — |
+| `id` | `string \| null` | No | ID of the Card |
+| `content` | `string \| null` | No | The Card's HTML or Markdown content |
+| `owner` | `object \| null` | No | — |
+| `lastModified` | `string \| null` | No | Date the Card was last modified |
+| `version` | `number \| null` | No | Current version of the Card. As the card gets updated and revised, the version number will increase. |
+| `verificationState` | `string \| null` | No | Whether the card is TRUSTED, STALE, or NEEDS_VERIFICATION |
+| `verificationReason` | `string \| null` | No | Reason this card needs verification. UPDATE if this card was updated by a user that is not the verifier. NEW_VERIFIER if this card was assigned to a new verifier but has not yet been verified. This value will only be present if the verification state is NEEDS_VERIFICATION |
+| `lastModifiedBy` | `object \| null` | No | — |
+| `lastVerifiedBy` | `object \| null` | No | — |
+| `tags` | `object[] \| null` | No | Returns Tag objects associated with this card |
+| `collection` | `object \| null` | No | — |
+| `dateCreated` | `string \| null` | No | Date the Card was created |
+| `lastVerified` | `string \| null` | No | Date the Card was last verified |
+| `preferredPhrase` | `string \| null` | No | The title of the Card |
+| `slug` | `string \| null` | No | The slug is the URL address to the card |
+| `boards` | `object[] \| null` | No | Returns Board objects that this card appears on |
+| `shareStatus` | `string \| null` | No | The share status of the Card. TEAM for team shared cards and PRIVATE for privately shared cards |
+| `suppressVerification` | `boolean \| null` | No | Flag for enabling card verification on save |
+| `verificationInterval` | `number \| null` | No | Time interval (in days), indicating the frequency that this card needs re-verification. Passing in null will default to 30 days. |
+| `verifiers` | `object[] \| null` | No | Users/Groups that are responsible for verifying this card |
+| `verificationType` | `string \| null` | No | Whether the card's verification date is ABSOLUTE or RELATIVE |
+| `collaborators` | `object[] \| null` | No | Users/Groups that this card is explicitly shared to. Collaborators of a card are the only ones who have access if the Card's shareStatus is PRIVATE. |
+| `favoritedDate` | `string \| null` | No | Date when this card has been favorited by the current user |
+| `lastVerificationModifiedByType` | `string \| null` | No | — |
+| `lastVerificationNotes` | `string \| null` | No | — |
+| `lastVerificationActionDate` | `string \| null` | No | — |
+| `lastVerificationConfidenceScore` | `number \| null` | No | — |
+| `publicLinkAllowed` | `boolean \| null` | No | — |
+| `archived` | `boolean \| null` | No | Indicates if the Card has been archived |
+| `nextVerificationDate` | `string \| null` | No | Next date that this Card needs verification dependent on verification interval |
+| `originalOwner` | `object \| null` | No | — |
+| `lastViewed` | `string \| null` | No | Last time the card was viewed |
+| `favorited` | `boolean \| null` | No | Whether this card has been favorited by the current user |
+| `attachments` | `object[] \| null` | No | Attachments to the card |
+| `verificationReasons` | `string[] \| null` | No | — |
+| `verificationInitiator` | `object \| null` | No | — |
+| `commentCount` | `number \| null` | No | Number of comments on the card |
+| `cardInfo` | `object \| null` | No | — |
+| `syncInfo` | `object \| null` | No | — |
+| `verificationInitiationDate` | `string \| null` | No | Date corresponding to the action that unverified the card |
+| `cardTemplateId` | `string \| null` | No | ID of the template from which this card was created if applicable |
+| `folderCount` | `number \| null` | No | The number of folders this card is in |
+| `answerId` | `string \| null` | No | — |
+| `commentsEnabled` | `boolean \| null` | No | A flag to indicate if comments are allowed on this Card |
+| `pendingAutoArchive` | `boolean \| null` | No | A flag to indicate if this unverified card is currently in an auto archive queue |
+| `settingsUpdate` | `boolean \| null` | No | A flag to indicate if the changes are only updating the settings of the card |
+| `qualityCheckAllowed` | `boolean \| null` | No | — |
+| `cardType` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="owner full type">
+
+```text
+{
+  id?: string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  status?: string | null,
+  email?: string | null,
+  userProfile?: {
+    roleLevel?: string | null,
+    useCaseList?: any[] | null,
+    role?: string | null
+  } | null,
+  profilePicUrl?: string | null,
+  joinedDate?: string | null,
+  extendedInfo?: any | null,
+  userType?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="lastModifiedBy full type">
+
+```text
+{
+  id?: string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  status?: string | null,
+  email?: string | null,
+  userProfile?: {
+    roleLevel?: string | null,
+    useCaseList?: any[] | null,
+    role?: string | null
+  } | null,
+  profilePicUrl?: string | null,
+  joinedDate?: string | null,
+  extendedInfo?: any | null,
+  userType?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="lastVerifiedBy full type">
+
+```text
+{
+  id?: string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  status?: string | null,
+  email?: string | null,
+  userProfile?: {
+    roleLevel?: string | null,
+    useCaseList?: any[] | null,
+    role?: string | null
+  } | null,
+  profilePicUrl?: string | null,
+  joinedDate?: string | null,
+  extendedInfo?: any | null,
+  userType?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  value?: string | null,
+  id?: string | null,
+  numberOfCards?: number | null,
+  categoryId?: string | null,
+  categoryName?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="collection full type">
+
+```text
+{
+  name?: string | null,
+  readOnly?: boolean | null,
+  permissions?: string[] | null,
+  id?: string | null,
+  color?: string | null,
+  collectionStats?: {
+    stats?: Record<string, any> | null
+  } | null,
+  lastSyncedDate?: string | null,
+  topLevelSyncLocation?: string | null,
+  publicCards?: number | null,
+  madeByGuru?: boolean | null,
+  homeBoardSlug?: string | null,
+  defaultVerificationInterval?: number | null,
+  defaultVerificationType?: string | null,
+  deleted?: boolean | null,
+  defaultVerifier?: string | null,
+  publicCardsEnabled?: boolean | null,
+  cards?: number | null,
+  description?: string | null,
+  token?: string | null,
+  tags?: number | null,
+  team?: {
+    name?: string | null,
+    id?: string | null,
+    currentUserIsMember?: boolean | null,
+    billableUsers?: number | null,
+    totalUsers?: number | null,
+    teamDomains?: any[] | null,
+    slackCommandState?: string | null,
+    clearProfilePic?: boolean | null,
+    defaultGroup?: any | null,
+    defaultUserType?: string | null,
+    trialExpirationDate?: string | null,
+    fileSharingDisabled?: boolean | null,
+    collectionCreated?: boolean | null,
+    teamCreationToken?: string | null,
+    cardsCreated?: number | null,
+    topLevelOrganizationId?: string | null,
+    numberOfCollections?: number | null,
+    numberOfOrgSharedCollections?: number | null,
+    allMembersGroupId?: string | null,
+    deleted?: boolean | null,
+    edition?: any | null,
+    domain?: string | null,
+    description?: string | null,
+    status?: string | null,
+    organization?: any | null,
+    dateCreated?: string | null,
+    profilePicUrl?: string | null,
+    userRole?: string | null,
+    useCase?: string | null,
+    companyName?: string | null
+  } | null,
+  syncType?: string | null,
+  dateCreated?: string | null,
+  slug?: string | null,
+  collectionType?: string | null,
+  syncVerificationEnabled?: boolean | null,
+  collectionTypeDetail?: string | null,
+  boards?: number | null,
+  verificationInterval?: number | null,
+  emoji?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="boards full type">
+
+```text
+{
+  boardGroupId?: string | null,
+  removed?: boolean | null,
+  id?: string | null,
+  lastModified?: string | null,
+  lastModifiedBy?: {
+    id?: string | null,
+    firstName?: string | null,
+    lastName?: string | null,
+    status?: string | null,
+    email?: string | null,
+    userProfile?: any | null,
+    profilePicUrl?: string | null,
+    joinedDate?: string | null,
+    extendedInfo?: any | null,
+    userType?: string | null
+  } | null,
+  description?: string | null,
+  collection?: {
+    name?: string | null,
+    readOnly?: boolean | null,
+    permissions?: string[] | null,
+    id?: string | null,
+    color?: string | null,
+    collectionStats?: any | null,
+    lastSyncedDate?: string | null,
+    topLevelSyncLocation?: string | null,
+    publicCards?: number | null,
+    madeByGuru?: boolean | null,
+    homeBoardSlug?: string | null,
+    defaultVerificationInterval?: number | null,
+    defaultVerificationType?: string | null,
+    deleted?: boolean | null,
+    defaultVerifier?: string | null,
+    publicCardsEnabled?: boolean | null,
+    cards?: number | null,
+    description?: string | null,
+    token?: string | null,
+    tags?: number | null,
+    team?: any | null,
+    syncType?: string | null,
+    dateCreated?: string | null,
+    slug?: string | null,
+    collectionType?: string | null,
+    syncVerificationEnabled?: boolean | null,
+    collectionTypeDetail?: string | null,
+    boards?: number | null,
+    verificationInterval?: number | null,
+    emoji?: string | null
+  } | null,
+  title?: string | null,
+  slug?: string | null,
+  favoritedDate?: string | null,
+  groupsSharedWith?: string[] | null,
+  favorited?: boolean | null,
+  numberOfFacts?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="verifiers full type">
+
+```text
+(
+  {
+    id?: string | null,
+    dateCreated?: string | null,
+    type?: string & string | null,
+    userGroup?: any | null
+  } | {
+    id?: string | null,
+    dateCreated?: string | null,
+    type?: string & string | null,
+    user?: any | null
+  }
+)[] | null
+```
+</Accordion>
+
+<Accordion title="collaborators full type">
+
+```text
+(
+  {
+    id?: string | null,
+    dateCreated?: string | null,
+    removed?: boolean | null,
+    type?: string & string | null,
+    user?: any | null
+  } | {
+    id?: string | null,
+    dateCreated?: string | null,
+    removed?: boolean | null,
+    type?: string & string | null,
+    userGroup?: any | null
+  }
+)[] | null
+```
+</Accordion>
+
+<Accordion title="originalOwner full type">
+
+```text
+{
+  id?: string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  status?: string | null,
+  email?: string | null,
+  userProfile?: {
+    roleLevel?: string | null,
+    useCaseList?: any[] | null,
+    role?: string | null
+  } | null,
+  profilePicUrl?: string | null,
+  joinedDate?: string | null,
+  extendedInfo?: any | null,
+  userType?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  id?: string | null,
+  size?: number | null,
+  extension?: string | null,
+  mimetype?: string | null,
+  filename?: string | null,
+  document?: any | any | any | any | any | null,
+  link?: string | null,
+  thumbnailLink?: string | null,
+  previewable?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="verificationInitiator full type">
+
+```text
+{
+  id?: string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  status?: string | null,
+  email?: string | null,
+  userProfile?: {
+    roleLevel?: string | null,
+    useCaseList?: any[] | null,
+    role?: string | null
+  } | null,
+  profilePicUrl?: string | null,
+  joinedDate?: string | null,
+  extendedInfo?: any | null,
+  userType?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="cardInfo full type">
+
+```text
+{
+  boards?: {
+    boardGroupId?: string | null,
+    removed?: boolean | null,
+    id?: string | null,
+    lastModified?: string | null,
+    lastModifiedBy?: any | null,
+    description?: string | null,
+    collection?: any | null,
+    title?: string | null,
+    slug?: string | null,
+    favoritedDate?: string | null,
+    groupsSharedWith?: string[] | null,
+    favorited?: boolean | null,
+    numberOfFacts?: number | null
+  }[] | null,
+  analytics?: Record<string, number> | null,
+  membersWithCardView?: number | null,
+  membersWithoutCardView?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="syncInfo full type">
+
+```text
+{
+  contentSyncType?: string | null,
+  lastSyncDate?: string | null,
+  externalUrl?: string | null,
+  lastUpdateDate?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## verify
+
+`cards.verify`
+
+Verify card in the authenticated Guru workspace.
+
+**Risk:** `write`
+
+```ts
+await corsair.guru.api.cards.verify({ cardId: '64753163-9817-4500-9651-96177c32e3d1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cardId` | `string` | Yes | The ID of the card |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Guru accepted the call; it answered with no body. |
+
+
+
+---
+

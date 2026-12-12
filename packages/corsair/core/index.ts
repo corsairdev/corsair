@@ -443,6 +443,7 @@ export type {
 	EnforcePermissionOptions,
 	EnforcePermissionResult,
 	ModeScope,
+	PluginModes,
 } from './permissions';
 export {
 	activeMode,

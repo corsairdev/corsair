@@ -1,0 +1,346 @@
+---
+title: "SAP Concur API: Financial Transactions"
+sidebarTitle: "Financial Transactions"
+description: "SAP Concur API reference for Financial Transactions: 4 `sapconcur.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [SAP Concur API reference](/plugins/sapconcur/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## acknowledge
+
+`financialTransactions.acknowledge`
+
+This API allows a financial system to acknowledge/confirm that it has successfully retrieved one or more financial transactions and will begin to process those transactions. These transactions are then taken out of the ready queue.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sapconcur.api.financialTransactions.acknowledge({
+	docType: 'expense',
+	ids: ['32C2FCC3-B2E8-4907-9672-5B3F49B1C643'],
+	systemId: 'example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `concurRoute` | `string` | No | Concur Route |
+| `docType` | `expense \| invoice \| cashadvance \| payroll \| obligation \| requestobligation \| reportobligation` | Yes | Document type |
+| `systemId` | `string` | Yes | The ERP Id that acknowledged the document. |
+| `ids` | `string[]` | Yes | The list of document ID's that to be acknowledged. |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  code?: number | null,
+  docId?: string | null,
+  systemId?: string | null,
+  acknowledgeResult?: string | null,
+  errorMessage?: string | null
+}[] | {
+  message?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any,
+  location?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getTransactionDocs
+
+`financialTransactions.getTransactionDocs`
+
+If docId is not present, the results are paged, page size is 100 by default if limit is not specified. Only one type of transaction can be retrieved at a time - specified by the docType. If paging is occurring, each response contains a URI to retrieve the next page of transactions (if more exist). If systemId is specified, the returned list of queued documents is filtered by systemId. Paging applies. If docId is specified, a single document which matches docId is returned. Paging does not apply. If docId and systemId are specified, a single document whose docId AND systemId match the values is returned. Paging does not apply. If docId is specified and ignoreDocumentStatus is no, a document which has not been retrieved by an ERP system is returned only, i.e document status is READY. If ignoreDocumentStatus is yes, a document is returned regardless of status.
+
+**Risk:** `read`
+
+```ts
+await corsair.sapconcur.api.financialTransactions.getTransactionDocs({ docType: 'expense' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `concurRoute` | `string` | No | Concur Route |
+| `docType` | `expense \| invoice \| cashadvance \| payroll \| obligation \| requestobligation \| reportobligation` | Yes | Doc Type |
+| `documentformatas` | `text \| json` | No | Document Format |
+| `page` | `string` | No | Page |
+| `limit` | `string` | No | limit |
+| `docId` | `string` | No | Doc Id |
+| `ignoreDocumentStatus` | `string` | No | ignoreDocumentStatus |
+| `systemId` | `string` | No | ERP System Id |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  links?: {
+    rel?: string | null,
+    href?: string | null,
+    hreflang?: string | null,
+    media?: string | null,
+    title?: string | null,
+    type?: string | null,
+    deprecation?: string | null,
+    profile?: string | null,
+    name?: string | null
+  }[] | null,
+  content?: {
+    id?: string | null,
+    docType?: string | null,
+    companyId?: string | null,
+    entityId?: string | null,
+    companyUuid?: string | null,
+    erpSystemId?: string | null,
+    document?: {
+    } | string | null,
+    documentBlob?: {
+      employee?: {
+        id?: string | null,
+        firstName?: string | null,
+        lastName?: string | null
+      } | null,
+      report?: {
+        id?: string | null,
+        name?: string | null,
+        submitDate?: string | null,
+        totalApprovedAmount?: number | null,
+        employeeCurrencyAlphaCode?: string | null
+      } | null
+    } | null,
+    docStatus?: string | null,
+    links?: {
+      rel?: string | null,
+      href?: string | null,
+      hreflang?: string | null,
+      media?: string | null,
+      title?: string | null,
+      type?: string | null,
+      deprecation?: string | null,
+      profile?: string | null,
+      name?: string | null
+    }[] | null
+  }[] | null,
+  page?: {
+    size?: number | null,
+    totalElements?: number | null,
+    totalPages?: number | null,
+    number?: number | null
+  } | null
+} | {
+  message?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any,
+  location?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## postErpPaymentConfirmations
+
+`financialTransactions.postErpPaymentConfirmations`
+
+This API allows financial posting results to be sent to Concur.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sapconcur.api.financialTransactions.postErpPaymentConfirmations({
+	docType: 'expense',
+	systemId: 'test-erp',
+	processingConfirmation: [{ docId: 'example-document', processingStatusCode: 'CP' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `concurRoute` | `string` | No | Concur Route |
+| `docType` | `expense \| invoice \| cashadvance \| payroll \| obligation \| requestobligation \| reportobligation` | Yes | Doc Type |
+| `systemId` | `string` | Yes | — |
+| `processingConfirmation` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="processingConfirmation full type">
+
+```text
+{
+  docId: string,
+  processingStatusCode: string,
+  additionalMessage?: string,
+  clearingDetails?: {
+    clearingDate?: string,
+    clearingCurrency?: string,
+    clearingAmount?: number,
+    receiver?: {
+      receiverId?: string,
+      receiverName?: string,
+      receiverType?: string
+    } | {
+      receiverId?: string,
+      receiverName?: string,
+      receiverType?: string
+    }[],
+    clearingReference?: {
+      companyCode?: string,
+      financialDocumentId?: string,
+      fiscalYear?: string,
+      paymentRef?: string,
+      paymentMethod?: string
+    } | {
+      companyCode?: string,
+      financialDocumentId?: string,
+      fiscalYear?: string,
+      paymentRef?: string,
+      paymentMethod?: string
+    }[]
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  code?: number | null,
+  docId?: string | null,
+  systemId?: string | null,
+  paymentConfirmationResult?: string | null,
+  errorMessage?: string | null,
+  paymentRef?: string | null,
+  detailMessage?: string | null
+}[] | {
+  message?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any,
+  location?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## postErpPostingConfirmations
+
+`financialTransactions.postErpPostingConfirmations`
+
+This API allows financial posting results to be sent to Concur.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sapconcur.api.financialTransactions.postErpPostingConfirmations({
+	docType: 'expense',
+	systemId: 'test-erp',
+	postingConfirmations: [{
+		docId: 'example-document',
+		overallPostingStatusCode: 'success',
+		systemMessages: [],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `concurRoute` | `string` | No | Concur Route |
+| `docType` | `expense \| invoice \| cashadvance \| payroll \| obligation \| requestobligation \| reportobligation` | Yes | Doc Type |
+| `systemId` | `string` | Yes | — |
+| `postingConfirmations` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="postingConfirmations full type">
+
+```text
+{
+  docId: string,
+  overallPostingStatusCode: error | success,
+  postingDocs?: {
+    companyId: string,
+    documentNumber?: string,
+    postingDate?: string,
+    fiscalYear?: number | string,
+    paymentRelevantLineItems?: any[]
+  }[],
+  systemMessages: {
+    concurTransactionLineItemId?: string,
+    messageId?: string,
+    messageLanguage?: string,
+    messageShortText?: string,
+    messageLongText?: string | string[]
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  code?: number | null,
+  docId?: string | null,
+  systemId?: string | null,
+  postingConfirmationResult?: string | null,
+  errorMessage?: string | null,
+  detailMessage?: string | null
+}[] | {
+  message?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any,
+  location?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

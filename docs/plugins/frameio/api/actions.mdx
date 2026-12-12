@@ -1,0 +1,265 @@
+---
+title: "Frame.io API: Actions"
+sidebarTitle: "Actions"
+description: "Frame.io API reference for Actions: 4 `frameio.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Frame.io API reference](/plugins/frameio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`actions.delete`
+
+Delete a custom action. Rate Limits: 60 calls per 1.00 minute(s) per account_user.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.frameio.api.actions.delete({ account_id: '0ec82f6a-25f2-41ea-b47d-4ae66c602893', action_id: '950f99bf-f5fb-487b-8d55-2816fb2e2dd0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | A Frame.io or Adobe entity identifier. Typically a Frame.io UUID. But for accounts, projects, folders, files, and version stacks that reside in Adobe cloud storage, which is the case for Workfront-connected accounts and projects, an Adobe-assigned id may also be used interchangeably. These ids must be prefixed with `adobe:` (e.g. `adobe:<adobe_org_id>` for an account, `adobe:<adobe_asset_id>` for a project or folder, `adobe:`adobe:&lt;adobe_asset_id&gt;\|&lt;version&gt;` for a file asset). |
+| `action_id` | `string` | Yes | A UUID string that uniquely identifies a Frame.io entity. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Frameio accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`actions.get`
+
+Show custom action details. Rate Limits: 100 calls per 1.00 minute(s) per account_user.
+
+**Risk:** `read`
+
+```ts
+await corsair.frameio.api.actions.get({ account_id: '3f10071f-1ded-4b0c-8c19-263df5fcdbf4', action_id: '8d041bb1-9e22-46ca-8fa5-6552c16cec04' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | A Frame.io or Adobe entity identifier. Typically a Frame.io UUID. But for accounts, projects, folders, files, and version stacks that reside in Adobe cloud storage, which is the case for Workfront-connected accounts and projects, an Adobe-assigned id may also be used interchangeably. These ids must be prefixed with `adobe:` (e.g. `adobe:<adobe_org_id>` for an account, `adobe:<adobe_asset_id>` for a project or folder, `adobe:`adobe:&lt;adobe_asset_id&gt;\|&lt;version&gt;` for a file asset). |
+| `action_id` | `string` | Yes | A UUID string that uniquely identifies a Frame.io entity. |
+| `include` | `creator` | No | Include query parameter for custom actions |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  active?: boolean | null,
+  created_at?: string | null,
+  creator_id?: string | null,
+  deleted_at?: string | null | null,
+  description?: string | null,
+  event?: string | null,
+  id?: string | null,
+  multi_asset?: boolean | null,
+  name?: string | null,
+  timeout?: number | null,
+  updated_at?: string | null,
+  url?: string | null,
+  workspace_id?: string | null,
+  creator?: {
+    active?: boolean | null | null,
+    adobe_user_id?: string | null | null,
+    avatar_url?: string | null | null,
+    email?: string | null,
+    id?: string | null | null,
+    name?: string | null | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`actions.list`
+
+List actions in a given workspace. Rate Limits: 100 calls per 1.00 minute(s) per account_user.
+
+**Risk:** `read`
+
+```ts
+await corsair.frameio.api.actions.list({ account_id: '51cfc6fe-2354-4e04-b1c6-d1370e11988a', workspace_id: '6099039f-954d-4cb4-b64e-46b0f456a460' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | A Frame.io or Adobe entity identifier. Typically a Frame.io UUID. But for accounts, projects, folders, files, and version stacks that reside in Adobe cloud storage, which is the case for Workfront-connected accounts and projects, an Adobe-assigned id may also be used interchangeably. These ids must be prefixed with `adobe:` (e.g. `adobe:<adobe_org_id>` for an account, `adobe:<adobe_asset_id>` for a project or folder, `adobe:`adobe:&lt;adobe_asset_id&gt;\|&lt;version&gt;` for a file asset). |
+| `workspace_id` | `string` | Yes | A UUID string that uniquely identifies a Frame.io entity. |
+| `include` | `creator` | No | Include query parameter for custom actions |
+| `after` | `string \| null` | No | Opaque Cursor query param for requests returning paginated results. &lt;br/&gt; NOTE: this value is auto-generated and included as part of links from a previous response. It is not intended to be human readable. |
+| `page_size` | `number` | No | Page size query param for requests |
+| `include_total_count` | `boolean` | No | Page query param to include the count of all entities |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Actions |
+| `links` | `object \| null` | No | Links to paginated data |
+| `total_count` | `number \| null \| null` | No | Total count |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  active?: boolean | null,
+  created_at?: string | null,
+  creator_id?: string | null,
+  deleted_at?: string | null | null,
+  description?: string | null,
+  event?: string | null,
+  id?: string | null,
+  multi_asset?: boolean | null,
+  name?: string | null,
+  timeout?: number | null,
+  updated_at?: string | null,
+  url?: string | null,
+  workspace_id?: string | null,
+  creator?: {
+    active?: boolean | null | null,
+    adobe_user_id?: string | null | null,
+    avatar_url?: string | null | null,
+    email?: string | null,
+    id?: string | null | null,
+    name?: string | null | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  next?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`actions.update`
+
+Update custom action details. Rate Limits: 10 calls per 1.00 minute(s) per account_user Changes the registered action and its delivery destination.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.frameio.api.actions.update({
+	data: {
+		active: true,
+		description: 'customizing our workflow',
+		event: 'my.event',
+		multi_asset: true,
+		name: 'First Custom Action',
+		timeout: 7,
+		url: 'https://example.com/custom-action',
+	},
+	account_id: '0373c692-3bcc-4eab-aed6-3fae772294f8',
+	action_id: 'efb8d787-50d9-40b1-a41d-4d94d5909fd8',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | A Frame.io or Adobe entity identifier. Typically a Frame.io UUID. But for accounts, projects, folders, files, and version stacks that reside in Adobe cloud storage, which is the case for Workfront-connected accounts and projects, an Adobe-assigned id may also be used interchangeably. These ids must be prefixed with `adobe:` (e.g. `adobe:<adobe_org_id>` for an account, `adobe:<adobe_asset_id>` for a project or folder, `adobe:`adobe:&lt;adobe_asset_id&gt;\|&lt;version&gt;` for a file asset). |
+| `action_id` | `string` | Yes | A UUID string that uniquely identifies a Frame.io entity. |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  active?: boolean,
+  description?: string,
+  event?: string,
+  multi_asset?: boolean,
+  name?: string,
+  timeout?: number,
+  url?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  active?: boolean | null,
+  created_at?: string | null,
+  creator_id?: string | null,
+  deleted_at?: string | null | null,
+  description?: string | null,
+  event?: string | null,
+  id?: string | null,
+  multi_asset?: boolean | null,
+  name?: string | null,
+  timeout?: number | null,
+  updated_at?: string | null,
+  url?: string | null,
+  workspace_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

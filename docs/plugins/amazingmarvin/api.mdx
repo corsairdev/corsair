@@ -1,0 +1,1886 @@
+---
+title: "Amazing Marvin API reference"
+sidebarTitle: "API"
+description: "API reference for Amazing Marvin: every `amazingmarvin.api.*` operation with input and output types."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Account
+
+### get
+
+`account.get`
+
+Retrieve information about your account.
+
+**Risk:** `read`
+
+```ts
+await corsair.amazingmarvin.api.account.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `parentEmail` | `string \| null` | No | — |
+| `emailConfirmed` | `boolean \| null` | No | — |
+| `billingPeriod` | `string \| null` | No | — |
+| `paidThrough` | `string \| null` | No | — |
+| `iosSub` | `boolean \| null` | No | — |
+| `marvinPoints` | `number \| null` | No | — |
+| `nextMultiplier` | `number \| null` | No | — |
+| `rewardPointsEarned` | `number \| null` | No | — |
+| `rewardPointsSpent` | `number \| null` | No | — |
+| `rewardPointsEarnedToday` | `number \| null` | No | — |
+| `rewardPointsSpentToday` | `number \| null` | No | — |
+| `rewardPointsLastDate` | `string \| null` | No | — |
+| `tomatoes` | `number \| null` | No | — |
+| `tomatoesToday` | `number \| null` | No | — |
+| `tomatoTime` | `number \| null` | No | — |
+| `tomatoTimeToday` | `number \| null` | No | — |
+| `tomatoDate` | `string \| null` | No | — |
+| `defaultSnooze` | `number \| null` | No | — |
+| `defaultAutoSnooze` | `boolean \| null` | No | — |
+| `defaultOffset` | `number \| null` | No | — |
+| `tracking` | `string \| null` | No | — |
+| `trackingSince` | `number \| null` | No | — |
+| `currentVersion` | `string \| null` | No | — |
+| `signupAppVersion` | `string \| null` | No | — |
+
+
+
+---
+
+### testKey
+
+`account.testKey`
+
+Test whether your credentials are correct (stable).
+
+**Risk:** `read`
+
+```ts
+await corsair.amazingmarvin.api.account.testKey({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `text` | `string` | Yes | The response body as text. |
+| `contentType` | `string \| null` | Yes | The content type AmazingMarvin answered with. |
+
+
+
+---
+
+## Attachments
+
+### getDownloadLink
+
+`attachments.getDownloadLink`
+
+Get an expiring direct download URL for a task or project attachment.
+
+**Risk:** `read`
+
+```ts
+await corsair.amazingmarvin.api.attachments.getDownloadLink({ itemId: 'task-example', uid: 'attachment-example', fileName: 'agenda.txt' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `itemId` | `string` | Yes | — |
+| `uid` | `string` | Yes | — |
+| `fileName` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `text` | `string` | Yes | The response body as text. |
+| `contentType` | `string \| null` | Yes | The content type AmazingMarvin answered with. |
+
+
+
+---
+
+## Categories
+
+### list
+
+`categories.list`
+
+Get a list of all categories (stable).
+
+**Risk:** `read`
+
+```ts
+await corsair.amazingmarvin.api.categories.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  _id?: string | null,
+  _rev?: string | null,
+  db?: string | null,
+  type?: string & string | null,
+  title?: string | null,
+  updatedAt?: number | null,
+  workedOnAt?: number | null,
+  parentId?: string | null,
+  rank?: number | null,
+  dayRank?: number | null,
+  day?: string | null | null,
+  firstScheduled?: string | null,
+  dueDate?: string | null | null,
+  labelIds?: string[] | null,
+  timeEstimate?: number | null,
+  startDate?: string | null,
+  endDate?: string | null,
+  plannedWeek?: string | null,
+  plannedMonth?: string | null,
+  sprintId?: string | null,
+  done?: boolean | null,
+  doneDate?: string | null,
+  priority?: string | null,
+  color?: string | null,
+  icon?: string | null,
+  note?: string | null,
+  recurring?: boolean | null,
+  recurringTaskId?: string | null,
+  echo?: boolean | null,
+  isFrogged?: number | null,
+  reviewDate?: string | null,
+  marvinPoints?: number | null,
+  mpNotes?: string[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Documents
+
+### create
+
+`documents.create`
+
+Create any document (experimental). Be careful with this API!.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.amazingmarvin.api.documents.create({
+	document: { _id: 'task-example', db: 'Tasks', title: 'Planning' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `document` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="document full type">
+
+```text
+{
+  _id?: string,
+  db: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### delete
+
+`documents.delete`
+
+Delete any document (experimental). Be careful - Marvin's Trash functionality is client-side only!.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.amazingmarvin.api.documents.delete({ itemId: 'task-example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `itemId` | `string` | Yes | Document ID to delete |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | AmazingMarvin accepted the call; it answered with no body. |
+
+
+
+---
+
+### get
+
+`documents.get`
+
+Get any individual document in the couchdb database by ID (stable).
+
+**Risk:** `read`
+
+```ts
+await corsair.amazingmarvin.api.documents.get({ id: 'task-example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Document ID to retrieve |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### update
+
+`documents.update`
+
+Update any document (experimental). Be careful with this API!.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.amazingmarvin.api.documents.update({
+	itemId: 'task-example',
+	setters: [{ key: 'title', val: 'Planning' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `itemId` | `string` | Yes | Document ID to update |
+| `setters` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="setters full type">
+
+```text
+{
+  key: string,
+  val: string | number | boolean | null | JsonValue[] | Record<string, JsonValue>
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## Events
+
+### create
+
+`events.create`
+
+Create a Marvin item. The response can contain the new item ID.
+
+**Risk:** `write`
+
+```ts
+await corsair.amazingmarvin.api.events.create({ title: 'Planning', start: '2026-12-11T12:00:00Z', length: 900000 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string` | Yes | Event title |
+| `note` | `string` | No | Event note (markdown) |
+| `length` | `number` | Yes | Event length in milliseconds |
+| `start` | `string` | Yes | ISO formatted start time |
+
+
+
+**Output:** `object \| string`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status: number,
+  responseUnrecognized: true
+} | string | {
+  _id?: string | null,
+  _rev?: string | null,
+  id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Goals
+
+### list
+
+`goals.list`
+
+Get a list of all goals (stable).
+
+**Risk:** `read`
+
+```ts
+await corsair.amazingmarvin.api.goals.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  _id?: string | null,
+  title?: string | null,
+  note?: string | null,
+  hideInDayView?: boolean | null,
+  parentId?: string | null,
+  isStarred?: number | null,
+  labelIds?: string[] | null,
+  importance?: number | null,
+  difficulty?: number | null,
+  motivations?: string[] | null,
+  committed?: boolean | null,
+  expectedTasks?: number | null,
+  expectedDuration?: number | null,
+  expectedHabits?: string | null,
+  checkIn?: boolean | null,
+  checkIns?: number[] | null,
+  lastCheckIn?: string | null,
+  checkInWeeks?: number | null,
+  checkInStart?: string | null,
+  status?: string | null,
+  startedAt?: number | null,
+  color?: string | null,
+  dueDate?: string | null | null,
+  hasEnd?: boolean | null,
+  sections?: {
+    _id?: string | null,
+    title?: string | null,
+    note?: string | null
+  }[] | null,
+  taskProgress?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Habits
+
+### get
+
+`habits.get`
+
+Retrieve a Habit including its full history (experimental).
+
+**Risk:** `read`
+
+```ts
+await corsair.amazingmarvin.api.habits.get({ id: 'habit-example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Habit ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `habitId` | `string \| null` | No | — |
+| `history` | `number[] \| null` | No | — |
+
+
+
+---
+
+### list
+
+`habits.list`
+
+List recorded habit history. Set raw to 1 to list full habit documents with the full-access token.
+
+**Risk:** `read`
+
+```ts
+await corsair.amazingmarvin.api.habits.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `raw` | `0 \| 1` | No | Set to 1 to return full habit objects (requires full access token) |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+(
+  {
+    habitId?: string | null,
+    history?: number[] | null
+  } | {
+    _id?: string | null,
+    db?: string | null,
+    title?: string | null,
+    note?: string | null,
+    color?: string | null,
+    parentId?: string | null,
+    labelIds?: string[] | null,
+    isStarred?: number | null,
+    isFrogged?: number | null,
+    timeEstimate?: number | null,
+    startDate?: string | null | null,
+    endDate?: string | null | null,
+    units?: string | null,
+    period?: string | null,
+    target?: number | null,
+    isPositive?: boolean | null,
+    recordType?: string | null,
+    showInDayView?: boolean | null,
+    showInCalendar?: boolean | null,
+    askOn?: number[] | null,
+    startTime?: string | null,
+    endTime?: string | null,
+    time?: string | null,
+    showAfterSuccess?: boolean | null,
+    showAfterRecord?: boolean | null,
+    done?: boolean | null,
+    history?: number[] | null,
+    dismissed?: string | null
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### update
+
+`habits.update`
+
+Record a habit, undo the last recording, or replace its history. Choose one of time and value, undo, or history.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.amazingmarvin.api.habits.update({ habitId: 'habit-example', time: 1797004800000, value: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `habitId` | `string` | Yes | — |
+| `time` | `number` | No | Timestamp for recording |
+| `value` | `number` | No | Value to record |
+| `undo` | `boolean` | No | Set to true to undo last recording |
+| `history` | `number[]` | No | Array to rewrite habit history |
+| `updateDB` | `boolean` | No | Set to true to update the Habit in cloudant |
+
+
+
+**Output:** `object \| number \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  habitId?: string | null,
+  history?: number[] | null
+} | {
+  _id?: string | null,
+  db?: string | null,
+  title?: string | null,
+  note?: string | null,
+  color?: string | null,
+  parentId?: string | null,
+  labelIds?: string[] | null,
+  isStarred?: number | null,
+  isFrogged?: number | null,
+  timeEstimate?: number | null,
+  startDate?: string | null | null,
+  endDate?: string | null | null,
+  units?: string | null,
+  period?: string | null,
+  target?: number | null,
+  isPositive?: boolean | null,
+  recordType?: string | null,
+  showInDayView?: boolean | null,
+  showInCalendar?: boolean | null,
+  askOn?: number[] | null,
+  startTime?: string | null,
+  endTime?: string | null,
+  time?: string | null,
+  showAfterSuccess?: boolean | null,
+  showAfterRecord?: boolean | null,
+  done?: boolean | null,
+  history?: number[] | null,
+  dismissed?: string | null
+} | number | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Items
+
+### listChildren
+
+`items.listChildren`
+
+Get all items that have parentId equal to the ID you provide (experimental).
+
+**Risk:** `read`
+
+```ts
+await corsair.amazingmarvin.api.items.listChildren({ parentId: 'unassigned' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `parentId` | `string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+(
+  {
+    _id?: string | null,
+    _rev?: string | null,
+    db?: string | null,
+    createdAt?: number | null,
+    updatedAt?: number | null,
+    workedOnAt?: number | null,
+    title?: string | null,
+    parentId?: string | null,
+    dueDate?: string | null | null,
+    startDate?: string | null | null,
+    endDate?: string | null | null,
+    day?: string | null,
+    firstScheduled?: string | null,
+    plannedWeek?: string | null,
+    plannedMonth?: string | null,
+    sprintId?: string | null | null,
+    rank?: number | null,
+    masterRank?: number | null,
+    done?: boolean | null,
+    completedAt?: number | null | null,
+    duration?: number | null,
+    times?: number[] | null,
+    firstTracked?: number | null,
+    doneAt?: number | null,
+    isReward?: boolean | null,
+    isStarred?: number | null,
+    isFrogged?: number | null,
+    isPinned?: boolean | null,
+    pinId?: string | null,
+    recurring?: boolean | null,
+    recurringTaskId?: string | null,
+    echo?: boolean | null,
+    echoId?: string | null,
+    link?: string | null,
+    subtasks?: Record<string, {
+      _id?: string | null,
+      title?: string | null,
+      done?: boolean | null,
+      rank?: number | null,
+      timeEstimate?: number | null
+    }> | null,
+    labelIds?: string[] | null,
+    timeEstimate?: number | null,
+    note?: string | null,
+    email?: string | null,
+    dailySection?: string | null,
+    bonusSection?: string | null,
+    customSection?: string | null,
+    timeBlockSection?: string | null,
+    dependsOn?: Record<string, boolean> | null,
+    backburner?: boolean | null,
+    reviewDate?: string | null,
+    itemSnoozeTime?: number | null,
+    permaSnoozeTime?: string | null,
+    marvinPoints?: number | null,
+    mpNotes?: string[] | null,
+    rewardPoints?: number | null,
+    rewardId?: string | null
+  } | {
+    _id?: string | null,
+    _rev?: string | null,
+    db?: string | null,
+    type?: string | null,
+    title?: string | null,
+    updatedAt?: number | null,
+    workedOnAt?: number | null,
+    parentId?: string | null,
+    rank?: number | null,
+    dayRank?: number | null,
+    day?: string | null | null,
+    firstScheduled?: string | null,
+    dueDate?: string | null | null,
+    labelIds?: string[] | null,
+    timeEstimate?: number | null,
+    startDate?: string | null,
+    endDate?: string | null,
+    plannedWeek?: string | null,
+    plannedMonth?: string | null,
+    sprintId?: string | null,
+    done?: boolean | null,
+    doneDate?: string | null,
+    priority?: string | null,
+    color?: string | null,
+    icon?: string | null,
+    note?: string | null,
+    recurring?: boolean | null,
+    recurringTaskId?: string | null,
+    echo?: boolean | null,
+    isFrogged?: number | null,
+    reviewDate?: string | null,
+    marvinPoints?: number | null,
+    mpNotes?: string[] | null
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listCompleted
+
+`items.listCompleted`
+
+List completed tasks and projects by scheduled day.
+
+**Risk:** `read`
+
+```ts
+await corsair.amazingmarvin.api.items.listCompleted({ date: '2026-12-11' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `date` | `string` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listDue
+
+`items.listDue`
+
+Get open Tasks and Projects that are due today or earlier (stable).
+
+**Risk:** `read`
+
+```ts
+await corsair.amazingmarvin.api.items.listDue({ by: '2026-12-11' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `by` | `string` | No | Date in YYYY-MM-DD format (default is today) |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+(
+  {
+    _id?: string | null,
+    _rev?: string | null,
+    db?: string | null,
+    createdAt?: number | null,
+    updatedAt?: number | null,
+    workedOnAt?: number | null,
+    title?: string | null,
+    parentId?: string | null,
+    dueDate?: string | null | null,
+    startDate?: string | null | null,
+    endDate?: string | null | null,
+    day?: string | null,
+    firstScheduled?: string | null,
+    plannedWeek?: string | null,
+    plannedMonth?: string | null,
+    sprintId?: string | null | null,
+    rank?: number | null,
+    masterRank?: number | null,
+    done?: boolean | null,
+    completedAt?: number | null | null,
+    duration?: number | null,
+    times?: number[] | null,
+    firstTracked?: number | null,
+    doneAt?: number | null,
+    isReward?: boolean | null,
+    isStarred?: number | null,
+    isFrogged?: number | null,
+    isPinned?: boolean | null,
+    pinId?: string | null,
+    recurring?: boolean | null,
+    recurringTaskId?: string | null,
+    echo?: boolean | null,
+    echoId?: string | null,
+    link?: string | null,
+    subtasks?: Record<string, {
+      _id?: string | null,
+      title?: string | null,
+      done?: boolean | null,
+      rank?: number | null,
+      timeEstimate?: number | null
+    }> | null,
+    labelIds?: string[] | null,
+    timeEstimate?: number | null,
+    note?: string | null,
+    email?: string | null,
+    dailySection?: string | null,
+    bonusSection?: string | null,
+    customSection?: string | null,
+    timeBlockSection?: string | null,
+    dependsOn?: Record<string, boolean> | null,
+    backburner?: boolean | null,
+    reviewDate?: string | null,
+    itemSnoozeTime?: number | null,
+    permaSnoozeTime?: string | null,
+    marvinPoints?: number | null,
+    mpNotes?: string[] | null,
+    rewardPoints?: number | null,
+    rewardId?: string | null
+  } | {
+    _id?: string | null,
+    _rev?: string | null,
+    db?: string | null,
+    type?: string | null,
+    title?: string | null,
+    updatedAt?: number | null,
+    workedOnAt?: number | null,
+    parentId?: string | null,
+    rank?: number | null,
+    dayRank?: number | null,
+    day?: string | null | null,
+    firstScheduled?: string | null,
+    dueDate?: string | null | null,
+    labelIds?: string[] | null,
+    timeEstimate?: number | null,
+    startDate?: string | null,
+    endDate?: string | null,
+    plannedWeek?: string | null,
+    plannedMonth?: string | null,
+    sprintId?: string | null,
+    done?: boolean | null,
+    doneDate?: string | null,
+    priority?: string | null,
+    color?: string | null,
+    icon?: string | null,
+    note?: string | null,
+    recurring?: boolean | null,
+    recurringTaskId?: string | null,
+    echo?: boolean | null,
+    isFrogged?: number | null,
+    reviewDate?: string | null,
+    marvinPoints?: number | null,
+    mpNotes?: string[] | null
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listScheduled
+
+`items.listScheduled`
+
+Get tasks and projects scheduled today, including rollover/auto-schedule due items if enabled (stable).
+
+**Risk:** `read`
+
+```ts
+await corsair.amazingmarvin.api.items.listScheduled({ date: '2026-12-11' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `date` | `string` | No | Date in YYYY-MM-DD format |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+(
+  {
+    _id?: string | null,
+    _rev?: string | null,
+    db?: string | null,
+    createdAt?: number | null,
+    updatedAt?: number | null,
+    workedOnAt?: number | null,
+    title?: string | null,
+    parentId?: string | null,
+    dueDate?: string | null | null,
+    startDate?: string | null | null,
+    endDate?: string | null | null,
+    day?: string | null,
+    firstScheduled?: string | null,
+    plannedWeek?: string | null,
+    plannedMonth?: string | null,
+    sprintId?: string | null | null,
+    rank?: number | null,
+    masterRank?: number | null,
+    done?: boolean | null,
+    completedAt?: number | null | null,
+    duration?: number | null,
+    times?: number[] | null,
+    firstTracked?: number | null,
+    doneAt?: number | null,
+    isReward?: boolean | null,
+    isStarred?: number | null,
+    isFrogged?: number | null,
+    isPinned?: boolean | null,
+    pinId?: string | null,
+    recurring?: boolean | null,
+    recurringTaskId?: string | null,
+    echo?: boolean | null,
+    echoId?: string | null,
+    link?: string | null,
+    subtasks?: Record<string, {
+      _id?: string | null,
+      title?: string | null,
+      done?: boolean | null,
+      rank?: number | null,
+      timeEstimate?: number | null
+    }> | null,
+    labelIds?: string[] | null,
+    timeEstimate?: number | null,
+    note?: string | null,
+    email?: string | null,
+    dailySection?: string | null,
+    bonusSection?: string | null,
+    customSection?: string | null,
+    timeBlockSection?: string | null,
+    dependsOn?: Record<string, boolean> | null,
+    backburner?: boolean | null,
+    reviewDate?: string | null,
+    itemSnoozeTime?: number | null,
+    permaSnoozeTime?: string | null,
+    marvinPoints?: number | null,
+    mpNotes?: string[] | null,
+    rewardPoints?: number | null,
+    rewardId?: string | null
+  } | {
+    _id?: string | null,
+    _rev?: string | null,
+    db?: string | null,
+    type?: string | null,
+    title?: string | null,
+    updatedAt?: number | null,
+    workedOnAt?: number | null,
+    parentId?: string | null,
+    rank?: number | null,
+    dayRank?: number | null,
+    day?: string | null | null,
+    firstScheduled?: string | null,
+    dueDate?: string | null | null,
+    labelIds?: string[] | null,
+    timeEstimate?: number | null,
+    startDate?: string | null,
+    endDate?: string | null,
+    plannedWeek?: string | null,
+    plannedMonth?: string | null,
+    sprintId?: string | null,
+    done?: boolean | null,
+    doneDate?: string | null,
+    priority?: string | null,
+    color?: string | null,
+    icon?: string | null,
+    note?: string | null,
+    recurring?: boolean | null,
+    recurringTaskId?: string | null,
+    echo?: boolean | null,
+    isFrogged?: number | null,
+    reviewDate?: string | null,
+    marvinPoints?: number | null,
+    mpNotes?: string[] | null
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Labels
+
+### list
+
+`labels.list`
+
+Get a list of all labels in their sort order (stable).
+
+**Risk:** `read`
+
+```ts
+await corsair.amazingmarvin.api.labels.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  _id?: string | null,
+  title?: string | null,
+  groupId?: string | null,
+  createdAt?: number | null,
+  color?: string | null,
+  icon?: string | null,
+  showAs?: string | null,
+  isAction?: boolean | null,
+  isHidden?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Notebooks
+
+### get
+
+`notebooks.get`
+
+Read a notebook and its pages by notebook ID or parent ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.amazingmarvin.api.notebooks.get({ id: 'notebook-example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | — |
+| `parentId` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `notebook` | `object \| null` | No | — |
+| `pages` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="notebook full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="pages full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`notebooks.list`
+
+List notebook metadata and page titles.
+
+**Risk:** `read`
+
+```ts
+await corsair.amazingmarvin.api.notebooks.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Projects
+
+### create
+
+`projects.create`
+
+Create a Marvin item. The response can contain the new item ID.
+
+**Risk:** `write`
+
+```ts
+await corsair.amazingmarvin.api.projects.create({ title: 'Launch checklist', day: null });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string` | No | Project title |
+| `done` | `boolean` | No | — |
+| `day` | `string \| null` | No | Schedule date or null |
+| `parentId` | `string` | No | — |
+| `labelIds` | `string[]` | No | — |
+| `firstScheduled` | `string` | No | — |
+| `rank` | `number` | No | — |
+| `dailySection` | `string` | No | — |
+| `bonusSection` | `string` | No | — |
+| `customSection` | `string` | No | — |
+| `timeBlockSection` | `string` | No | — |
+| `note` | `string` | No | — |
+| `dueDate` | `string` | No | — |
+| `timeEstimate` | `number` | No | — |
+| `isReward` | `boolean` | No | — |
+| `priority` | `low \| mid \| high` | No | — |
+| `isFrogged` | `number` | No | — |
+| `plannedWeek` | `string` | No | — |
+| `plannedMonth` | `string` | No | — |
+| `rewardPoints` | `number` | No | — |
+| `rewardId` | `string` | No | — |
+| `backburner` | `boolean` | No | — |
+| `reviewDate` | `string` | No | — |
+| `itemSnoozeTime` | `number` | No | — |
+| `permaSnoozeTime` | `string` | No | — |
+| `timeZoneOffset` | `number` | No | — |
+
+
+
+**Output:** `object \| string`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status: number,
+  responseUnrecognized: true
+} | string | {
+  _id?: string | null,
+  _rev?: string | null,
+  id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Reminders
+
+### delete
+
+`reminders.delete`
+
+Delete reminders by their IDs.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.amazingmarvin.api.reminders.delete({
+	reminderIds: ['reminder-example'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reminderIds` | `string[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `text` | `string` | Yes | The response body as text. |
+| `contentType` | `string \| null` | Yes | The content type AmazingMarvin answered with. |
+
+
+
+---
+
+### deleteAll
+
+`reminders.deleteAll`
+
+Delete all reminders.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.amazingmarvin.api.reminders.deleteAll({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `text` | `string` | Yes | The response body as text. |
+| `contentType` | `string \| null` | Yes | The content type AmazingMarvin answered with. |
+
+
+
+---
+
+### list
+
+`reminders.list`
+
+Get an array of all reminders that are currently scheduled.
+
+**Risk:** `read`
+
+```ts
+await corsair.amazingmarvin.api.reminders.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  time?: number | null,
+  offset?: number | null,
+  reminderId?: string | null,
+  type?: string | null,
+  title?: string | null,
+  snooze?: number | null,
+  autoSnooze?: boolean | null,
+  canTrack?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### set
+
+`reminders.set`
+
+Set one or more reminders (currently only pushed to mobile phones).
+
+**Risk:** `write`
+
+```ts
+await corsair.amazingmarvin.api.reminders.set({
+	reminders: [{
+		reminderId: 'reminder-example',
+		title: 'Planning',
+		time: 1797004800000,
+		offset: 5,
+		type: 'M',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reminders` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="reminders full type">
+
+```text
+{
+  time?: number,
+  offset?: number,
+  reminderId?: string,
+  type?: T | M | DT | DP | t,
+  title?: string,
+  snooze?: number,
+  autoSnooze?: boolean,
+  canTrack?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `text` | `string` | Yes | The response body as text. |
+| `contentType` | `string \| null` | Yes | The content type AmazingMarvin answered with. |
+
+
+
+---
+
+## Rewards
+
+### claim
+
+`rewards.claim`
+
+Claim reward points for completing a task or celebrating.
+
+**Risk:** `write`
+
+```ts
+await corsair.amazingmarvin.api.rewards.claim({
+	itemId: 'task-example',
+	date: '2026-12-11',
+	points: 1.5,
+	op: 'CLAIM',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `points` | `number` | Yes | Number of reward points |
+| `itemId` | `string` | Yes | Task ID or "MANUAL" for manual point reward |
+| `date` | `string` | Yes | Date in YYYY-MM-DD format |
+| `op` | `CLAIM` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `parentEmail` | `string \| null` | No | — |
+| `emailConfirmed` | `boolean \| null` | No | — |
+| `billingPeriod` | `string \| null` | No | — |
+| `paidThrough` | `string \| null` | No | — |
+| `iosSub` | `boolean \| null` | No | — |
+| `marvinPoints` | `number \| null` | No | — |
+| `nextMultiplier` | `number \| null` | No | — |
+| `rewardPointsEarned` | `number \| null` | No | — |
+| `rewardPointsSpent` | `number \| null` | No | — |
+| `rewardPointsEarnedToday` | `number \| null` | No | — |
+| `rewardPointsSpentToday` | `number \| null` | No | — |
+| `rewardPointsLastDate` | `string \| null` | No | — |
+| `tomatoes` | `number \| null` | No | — |
+| `tomatoesToday` | `number \| null` | No | — |
+| `tomatoTime` | `number \| null` | No | — |
+| `tomatoTimeToday` | `number \| null` | No | — |
+| `tomatoDate` | `string \| null` | No | — |
+| `defaultSnooze` | `number \| null` | No | — |
+| `defaultAutoSnooze` | `boolean \| null` | No | — |
+| `defaultOffset` | `number \| null` | No | — |
+| `tracking` | `string \| null` | No | — |
+| `trackingSince` | `number \| null` | No | — |
+| `currentVersion` | `string \| null` | No | — |
+| `signupAppVersion` | `string \| null` | No | — |
+
+
+
+---
+
+### getKudos
+
+`rewards.getKudos`
+
+Get kudos, level, and remaining kudos information.
+
+**Risk:** `read`
+
+```ts
+await corsair.amazingmarvin.api.rewards.getKudos({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kudos` | `number \| null` | No | — |
+| `level` | `number \| null` | No | — |
+| `kudosRemaining` | `number \| null` | No | — |
+
+
+
+---
+
+### reset
+
+`rewards.reset`
+
+Permanently deletes earn/spend history and resets reward points to 0.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.amazingmarvin.api.rewards.reset({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  userId?: string | null,
+  email?: string | null,
+  parentEmail?: string | null,
+  emailConfirmed?: boolean | null,
+  billingPeriod?: string | null,
+  paidThrough?: string | null,
+  iosSub?: boolean | null,
+  marvinPoints?: number | null,
+  nextMultiplier?: number | null,
+  rewardPointsEarned?: number | null,
+  rewardPointsSpent?: number | null,
+  rewardPointsEarnedToday?: number | null,
+  rewardPointsSpentToday?: number | null,
+  rewardPointsLastDate?: string | null,
+  tomatoes?: number | null,
+  tomatoesToday?: number | null,
+  tomatoTime?: number | null,
+  tomatoTimeToday?: number | null,
+  tomatoDate?: string | null,
+  defaultSnooze?: number | null,
+  defaultAutoSnooze?: boolean | null,
+  defaultOffset?: number | null,
+  tracking?: string | null,
+  trackingSince?: number | null,
+  currentVersion?: string | null,
+  signupAppVersion?: string | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### spend
+
+`rewards.spend`
+
+Spend reward points.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.amazingmarvin.api.rewards.spend({ date: '2026-12-11', points: 1.5, op: 'SPEND' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `points` | `number` | Yes | — |
+| `date` | `string` | Yes | — |
+| `op` | `SPEND` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `parentEmail` | `string \| null` | No | — |
+| `emailConfirmed` | `boolean \| null` | No | — |
+| `billingPeriod` | `string \| null` | No | — |
+| `paidThrough` | `string \| null` | No | — |
+| `iosSub` | `boolean \| null` | No | — |
+| `marvinPoints` | `number \| null` | No | — |
+| `nextMultiplier` | `number \| null` | No | — |
+| `rewardPointsEarned` | `number \| null` | No | — |
+| `rewardPointsSpent` | `number \| null` | No | — |
+| `rewardPointsEarnedToday` | `number \| null` | No | — |
+| `rewardPointsSpentToday` | `number \| null` | No | — |
+| `rewardPointsLastDate` | `string \| null` | No | — |
+| `tomatoes` | `number \| null` | No | — |
+| `tomatoesToday` | `number \| null` | No | — |
+| `tomatoTime` | `number \| null` | No | — |
+| `tomatoTimeToday` | `number \| null` | No | — |
+| `tomatoDate` | `string \| null` | No | — |
+| `defaultSnooze` | `number \| null` | No | — |
+| `defaultAutoSnooze` | `boolean \| null` | No | — |
+| `defaultOffset` | `number \| null` | No | — |
+| `tracking` | `string \| null` | No | — |
+| `trackingSince` | `number \| null` | No | — |
+| `currentVersion` | `string \| null` | No | — |
+| `signupAppVersion` | `string \| null` | No | — |
+
+
+
+---
+
+### unclaim
+
+`rewards.unclaim`
+
+Unclaim reward points for user error or task marked incomplete.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.amazingmarvin.api.rewards.unclaim({ itemId: 'task-example', date: '2026-12-11', op: 'UNCLAIM' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `itemId` | `string` | Yes | Which itemId to undo |
+| `date` | `string` | Yes | — |
+| `op` | `UNCLAIM` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `parentEmail` | `string \| null` | No | — |
+| `emailConfirmed` | `boolean \| null` | No | — |
+| `billingPeriod` | `string \| null` | No | — |
+| `paidThrough` | `string \| null` | No | — |
+| `iosSub` | `boolean \| null` | No | — |
+| `marvinPoints` | `number \| null` | No | — |
+| `nextMultiplier` | `number \| null` | No | — |
+| `rewardPointsEarned` | `number \| null` | No | — |
+| `rewardPointsSpent` | `number \| null` | No | — |
+| `rewardPointsEarnedToday` | `number \| null` | No | — |
+| `rewardPointsSpentToday` | `number \| null` | No | — |
+| `rewardPointsLastDate` | `string \| null` | No | — |
+| `tomatoes` | `number \| null` | No | — |
+| `tomatoesToday` | `number \| null` | No | — |
+| `tomatoTime` | `number \| null` | No | — |
+| `tomatoTimeToday` | `number \| null` | No | — |
+| `tomatoDate` | `string \| null` | No | — |
+| `defaultSnooze` | `number \| null` | No | — |
+| `defaultAutoSnooze` | `boolean \| null` | No | — |
+| `defaultOffset` | `number \| null` | No | — |
+| `tracking` | `string \| null` | No | — |
+| `trackingSince` | `number \| null` | No | — |
+| `currentVersion` | `string \| null` | No | — |
+| `signupAppVersion` | `string \| null` | No | — |
+
+
+
+---
+
+## Tasks
+
+### complete
+
+`tasks.complete`
+
+Mark a task done by POSTing its ID (experimental).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.amazingmarvin.api.tasks.complete({ itemId: 'task-example', timeZoneOffset: 0 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `itemId` | `string` | Yes | ID of the task to mark done |
+| `timeZoneOffset` | `number` | Yes | Timezone offset in minutes |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | AmazingMarvin accepted the call; it answered with no body. |
+
+
+
+---
+
+### create
+
+`tasks.create`
+
+Create a Marvin item. The response can contain the new item ID.
+
+**Risk:** `write`
+
+```ts
+await corsair.amazingmarvin.api.tasks.create({ title: 'Plan the week', autoComplete: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `autoComplete` | `boolean` | No | Set to false to disable autocompletion |
+| `title` | `string` | No | Task title (supports autocompletion like +today, |
+| `done` | `boolean` | No | — |
+| `day` | `string \| null` | No | Schedule date in YYYY-MM-DD format |
+| `parentId` | `string` | No | ID of parent category/project |
+| `labelIds` | `string[]` | No | Array of label IDs |
+| `firstScheduled` | `string` | No | — |
+| `rank` | `number` | No | — |
+| `dailySection` | `Morning \| Afternoon \| Evening` | No | — |
+| `bonusSection` | `Essential \| Bonus` | No | — |
+| `customSection` | `string` | No | ID of custom section |
+| `timeBlockSection` | `string` | No | ID of time block |
+| `note` | `string` | No | — |
+| `dueDate` | `string` | No | — |
+| `timeEstimate` | `number` | No | Duration estimate in milliseconds |
+| `isReward` | `boolean` | No | — |
+| `isStarred` | `number` | No | Priority level (3=red, 2=orange, 1=yellow) |
+| `isFrogged` | `number` | No | Frog status (1=normal, 2=baby, 3=monster) |
+| `plannedWeek` | `string` | No | Monday of the week (YYYY-MM-DD) |
+| `plannedMonth` | `string` | No | Month in YYYY-MM format |
+| `rewardPoints` | `number` | No | — |
+| `backburner` | `boolean` | No | — |
+| `reviewDate` | `string` | No | — |
+| `permaSnoozeTime` | `string` | No | Time in HH:mm format |
+| `timeZoneOffset` | `number` | No | Time offset in minutes |
+| `startDate` | `string` | No | — |
+| `endDate` | `string` | No | — |
+| `noAutoOrbit` | `boolean` | No | — |
+
+
+
+**Output:** `object \| string`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status: number,
+  responseUnrecognized: true
+} | string | {
+  _id?: string | null,
+  _rev?: string | null,
+  id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Time Blocks
+
+### list
+
+`timeBlocks.list`
+
+Get a list of today's time blocks (experimental).
+
+**Risk:** `read`
+
+```ts
+await corsair.amazingmarvin.api.timeBlocks.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `date` | `string` | No | Date in YYYY-MM-DD format |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  _id?: string | null,
+  db?: string | null,
+  title?: string | null,
+  date?: string | null,
+  time?: string | null,
+  duration?: number | null,
+  isSection?: boolean | null,
+  note?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Tracking
+
+### getCurrent
+
+`tracking.getCurrent`
+
+Get the currently tracked task (stable, but will be extended to include how long tracked).
+
+**Risk:** `read`
+
+```ts
+await corsair.amazingmarvin.api.tracking.getCurrent({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** _empty object_
+
+
+---
+
+### list
+
+`tracking.list`
+
+Read time tracking by up to 100 task IDs or by date and timezone offset in minutes. A date query returns at most 100 tasks.
+
+**Risk:** `read`
+
+```ts
+await corsair.amazingmarvin.api.tracking.list({
+	taskIds: ['task-example'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taskIds` | `string[]` | No | — |
+| `date` | `string` | No | — |
+| `timeZone` | `number` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  taskId?: string | null,
+  times?: number[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### set
+
+`tracking.set`
+
+Start or stop time tracking a task by its ID.
+
+**Risk:** `write`
+
+```ts
+await corsair.amazingmarvin.api.tracking.set({ taskId: 'task-example', action: 'START' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taskId` | `string` | Yes | Task ID to track |
+| `action` | `START \| STOP` | Yes | Action to perform |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `startId` | `string \| null` | No | — |
+| `startTimes` | `number[] \| null` | No | — |
+| `stopId` | `string \| null \| null` | No | — |
+| `stopTimes` | `number[] \| null` | No | — |
+| `issues` | `string[] \| null` | No | — |
+
+
+
+---

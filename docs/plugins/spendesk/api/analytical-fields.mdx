@@ -1,0 +1,366 @@
+---
+title: "Spendesk API: Analytical Fields"
+sidebarTitle: "Analytical Fields"
+description: "Spendesk API reference for Analytical Fields: 7 `spendesk.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Spendesk API reference](/plugins/spendesk/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`analyticalFields.create`
+
+Allowed Scopes: `experimental:analytical-field-v2:write` Creates an analytical field for the company. Returns 409 if the company has reached the maximum number of analytical fields.
+
+**Risk:** `write`
+
+```ts
+await corsair.spendesk.api.analyticalFields.create({ name: 'Marketing' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `targetCompanyId` | `string` | No | ID of the company the request acts on. Required with an organisation-level token; not needed with a company-level token. |
+| `isRequired` | `boolean` | No | Whether the field is mandatory. Defaults to false. |
+| `isSplittable` | `boolean` | No | Whether the field is splittable. Defaults to false. |
+| `name` | `string` | Yes | The analytical field name. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    archivedAt?: string | null | null,
+    createdAt?: string | null | null,
+    id?: string | null,
+    isRequired?: boolean | null,
+    isSplittable?: boolean | null | null,
+    name?: string | null,
+    type?: string | null,
+    updatedAt?: string | null | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`analyticalFields.delete`
+
+Allowed Scopes: `experimental:analytical-field-v2:write` Archives an analytical field by ID: it stays listed with archivedAt set, its values are not archived with it, and later writes or deletes on it return 404. Returns 404 if the field does not exist or if the ID belongs to the expense categories field.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.spendesk.api.analyticalFields.delete({ fieldId: 'bc9cef35-401d-4ea4-b384-ed725e6685cf' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fieldId` | `string` | Yes | Analytical field ID. |
+| `targetCompanyId` | `string` | No | ID of the company the request acts on. Required with an organisation-level token; not needed with a company-level token. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Spendesk accepted the call. |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## get
+
+`analyticalFields.get`
+
+Allowed Scopes: `experimental:analytical-field-v2:read` Returns a single analytical field by ID. Returns 404 if the field does not exist or if the ID belongs to the expense categories field. Analytical field data is cached for up to 24 hours. Changes made through the API are returned by subsequent reads; changes made in Spendesk can take up to 24 hours to appear.
+
+**Risk:** `read`
+
+```ts
+await corsair.spendesk.api.analyticalFields.get({ fieldId: 'bc9cef35-401d-4ea4-b384-ed725e6685cf' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fieldId` | `string` | Yes | Analytical field ID. |
+| `targetCompanyId` | `string` | No | ID of the company the request acts on. Required with an organisation-level token; not needed with a company-level token. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    archivedAt?: string | null | null,
+    createdAt?: string | null | null,
+    id?: string | null,
+    isRequired?: boolean | null,
+    isSplittable?: boolean | null | null,
+    name?: string | null,
+    type?: string | null,
+    updatedAt?: string | null | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`analyticalFields.list`
+
+Allowed Scopes: `experimental:analytical-field-v2:read` Returns analytical fields for the company, excluding the expense categories field. Analytical fields data are cached for up to 24 hours. Changes made through the API are returned by subsequent reads; changes made in Spendesk can take up to 24 hours to appear.
+
+**Risk:** `read`
+
+```ts
+await corsair.spendesk.api.analyticalFields.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number |
+| `pageSize` | `number` | No | Page size |
+| `ids` | `string[]` | No | Field IDs to filter by. |
+| `targetCompanyId` | `string` | No | ID of the company the request acts on. Required with an organisation-level token; not needed with a company-level token. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    archivedAt?: string | null | null,
+    createdAt?: string | null | null,
+    id?: string | null,
+    isRequired?: boolean | null,
+    isSplittable?: boolean | null | null,
+    name?: string | null,
+    type?: string | null,
+    updatedAt?: string | null | null
+  }[] | null,
+  meta?: {
+    pagination?: {
+      page?: number | null,
+      pageSize?: number | null,
+      total?: number | null
+    } | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listStandard
+
+`analyticalFields.listStandard`
+
+Allowed Scopes: `analytical-field:read` Returns analytical fields existing (or archived) in the Spendesk entity (company). Analytical fields data are cached for up to 24 hours. Changes, including those made through the API, can take up to 24 hours to appear.
+
+**Risk:** `read`
+
+```ts
+await corsair.spendesk.api.analyticalFields.listStandard({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number |
+| `pageSize` | `number` | No | Page size |
+| `includeArchived` | `boolean` | No | Include deleted fields |
+| `ids` | `string[]` | No | Field IDs, exploded `(ids=1&ids=2)` |
+| `targetCompanyId` | `string` | No | ID of the company the request acts on. Required with an organisation-level token; not needed with a company-level token. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    isArchived?: boolean | null,
+    name?: string | null
+  }[] | null,
+  meta?: {
+    pagination?: {
+      page?: number | null,
+      pageSize?: number | null,
+      total?: number | null
+    } | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listStandardValues
+
+`analyticalFields.listStandardValues`
+
+Allowed Scopes: `analytical-field:read` Returns values of the specified analytical field. Analytical field values data are cached for up to 24 hours. Changes, including those made through the API, can take up to 24 hours to appear.
+
+**Risk:** `read`
+
+```ts
+await corsair.spendesk.api.analyticalFields.listStandardValues({ fieldId: 'bc9cef35-401d-4ea4-b384-ed725e6685cf' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number |
+| `pageSize` | `number` | No | Page size |
+| `includeArchived` | `boolean` | No | Include archived values (retained for historical payables, not deleted) |
+| `fieldId` | `string` | Yes | Analytical field ID |
+| `targetCompanyId` | `string` | No | ID of the company the request acts on. Required with an organisation-level token; not needed with a company-level token. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    isArchived?: boolean | null,
+    value?: string | null
+  }[] | null,
+  meta?: {
+    pagination?: {
+      page?: number | null,
+      pageSize?: number | null,
+      total?: number | null
+    } | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`analyticalFields.update`
+
+Allowed Scopes: `experimental:analytical-field-v2:write` Partially updates an analytical field. Returns 404 if the field does not exist or if the ID belongs to the expense categories field.
+
+**Risk:** `write`
+
+```ts
+await corsair.spendesk.api.analyticalFields.update({ fieldId: 'bc9cef35-401d-4ea4-b384-ed725e6685cf' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fieldId` | `string` | Yes | Analytical field ID. |
+| `targetCompanyId` | `string` | No | ID of the company the request acts on. Required with an organisation-level token; not needed with a company-level token. |
+| `isRequired` | `boolean` | No | Whether the field is mandatory. |
+| `isSplittable` | `boolean` | No | Whether the field is splittable. |
+| `name` | `string` | No | The analytical field name. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    archivedAt?: string | null | null,
+    createdAt?: string | null | null,
+    id?: string | null,
+    isRequired?: boolean | null,
+    isSplittable?: boolean | null | null,
+    name?: string | null,
+    type?: string | null,
+    updatedAt?: string | null | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

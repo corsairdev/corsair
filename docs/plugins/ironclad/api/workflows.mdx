@@ -1,0 +1,1014 @@
+---
+title: "Ironclad API: Workflows"
+sidebarTitle: "Workflows"
+description: "Ironclad API reference for Workflows: 10 `ironclad.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Ironclad API reference](/plugins/ironclad/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`workflows.cancel`
+
+Cancel a workflow. OAuth Scope required: `public.workflows.cancel`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ironclad.api.workflows.cancel({
+	id: '611fbd699f4a33b41d9f8295',
+	comment: { message: 'Cancel this draft workflow.' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asUserEmail` | `string` | No | Denotes the actor of the request. When used, the API will take into account this user's permissions and access. This or `x-as-user-id` is required when the associated token was produced from the Client Credentials grant or with legacy bearer tokens on select endpoints. A token produced from the Authorization Code grant (which is already scoped to a user) may also use this header to act as a different user in the same company, provided the token carries the `identity.users.impersonate` scope and the token's own user has been granted the API User Impersonation permission. A request that sends this header without both never acts as the named user; depending on the company's configuration it either proceeds as the token's own user or is rejected with a 403. More information about [permissions](https://support.ironcladapp.com/hc/en-us/articles/23063233934999-Ironclad-Permissions-Overview). |
+| `asUserId` | `string` | No | Denotes the actor of the request. When used, the API will take into account this user's permissions and access. This or `x-as-user-email` is required when the associated token was produced from the Client Credentials grant or with legacy bearer tokens on select endpoints. A token produced from the Authorization Code grant (which is already scoped to a user) may also use this header to act as a different user in the same company, provided the token carries the `identity.users.impersonate` scope and the token's own user has been granted the API User Impersonation permission. A request that sends this header without both never acts as the named user; depending on the company's configuration it either proceeds as the token's own user or is rejected with a 403. More information about [permissions](https://support.ironcladapp.com/hc/en-us/articles/23063233934999-Ironclad-Permissions-Overview). |
+| `id` | `string` | Yes | The unique identifier of a workflow |
+| `comment` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="comment full type">
+
+```text
+{
+  message: string,
+  addUsersToWorkflow?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## create
+
+`workflows.create`
+
+Launch a new Workflow synchronously. OAuth Scope required: `public.workflows.createWorkflows` This launches a workflow and may notify its configured participants.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ironclad.api.workflows.create({
+	attributes: { counterpartyName: 'Example Company' },
+	template: '600b296c3e15a234ab88f884',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asUserEmail` | `string` | No | Denotes the actor of the request. When used, the API will take into account this user's permissions and access. This or `x-as-user-id` is required when the associated token was produced from the Client Credentials grant or with legacy bearer tokens on select endpoints. A token produced from the Authorization Code grant (which is already scoped to a user) may also use this header to act as a different user in the same company, provided the token carries the `identity.users.impersonate` scope and the token's own user has been granted the API User Impersonation permission. A request that sends this header without both never acts as the named user; depending on the company's configuration it either proceeds as the token's own user or is rejected with a 403. More information about [permissions](https://support.ironcladapp.com/hc/en-us/articles/23063233934999-Ironclad-Permissions-Overview). |
+| `asUserId` | `string` | No | Denotes the actor of the request. When used, the API will take into account this user's permissions and access. This or `x-as-user-email` is required when the associated token was produced from the Client Credentials grant or with legacy bearer tokens on select endpoints. A token produced from the Authorization Code grant (which is already scoped to a user) may also use this header to act as a different user in the same company, provided the token carries the `identity.users.impersonate` scope and the token's own user has been granted the API User Impersonation permission. A request that sends this header without both never acts as the named user; depending on the company's configuration it either proceeds as the token's own user or is rejected with a 403. More information about [permissions](https://support.ironcladapp.com/hc/en-us/articles/23063233934999-Ironclad-Permissions-Overview). |
+| `useDefaultValues` | `boolean` | No | If values are not specified for a given field, use the default values specified in the launch form configuration. |
+| `template` | `string` | Yes | The identifier of the workflow template |
+| `attributes` | `object` | Yes | The data that will be used to populate the workflow's fields. Learn more about the various attributes and their associated types by viewing the [Launch a Workflow](https://developer.ironcladapp.com/docs/launch-a-workflow) guide. Your attributes will differ and include more than this simple example. |
+| `staticExternalLinks` | `object[]` | No | Partner applications only. Read-only links back to the originating record in the partner's own system (for example, the request in a procurement tool), shown on the workflow page. Each link is set once at launch and cannot be updated or removed. Only published partner applications can send this field; any other caller receives a 403. |
+
+<AccordionGroup>
+<Accordion title="attributes full type">
+
+```text
+{
+  counterpartyName: string,
+  draft?: (
+    {
+      url: string
+    } | {
+      file: string
+    }
+  )[],
+  paperSource?: Counterparty paper | Our paper,
+  localLinkedRecord?: string,
+  localParentRecord?: string,
+  localChildRecord?: string
+}
+```
+</Accordion>
+
+<Accordion title="staticExternalLinks full type">
+
+```text
+{
+  url: string,
+  label: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  ironcladId?: string | null,
+  title?: string | null,
+  template?: string | null,
+  step?: string | null,
+  attributes?: {
+  } | null,
+  schema?: {
+    counterpartyName?: string | null,
+    draft?: (
+      {
+        url?: string | null
+      } | {
+        file?: string | null
+      }
+    )[] | null,
+    paperSource?: string | null,
+    localLinkedRecord?: string | null,
+    localParentRecord?: string | null,
+    localChildRecord?: string | null
+  } | null,
+  isCancelled?: boolean | null,
+  isComplete?: boolean | null,
+  status?: string | null,
+  creator?: {
+    id?: string | null,
+    email?: string | null,
+    displayName?: string | null
+  } | null,
+  created?: string | null,
+  lastUpdated?: string | null,
+  roles?: {
+    id?: string | null,
+    displayName?: string | null,
+    assignees?: {
+      userName?: string | null,
+      userId?: string | null,
+      email?: string | null
+    }[] | null
+  }[] | null,
+  approvals?: {
+    state?: string | null
+  } | null,
+  signatures?: {
+    state?: string | null,
+    url?: string | null
+  } | null,
+  recordIds?: string[] | null,
+  isRevertibleToReview?: boolean | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`workflows.get`
+
+View the data associated with a specific workflow. OAuth Scope required: `public.workflows.readWorkflows`.
+
+**Risk:** `read`
+
+```ts
+await corsair.ironclad.api.workflows.get({ id: '611fbd699f4a33b41d9f8295' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asUserEmail` | `string` | No | Denotes the actor of the request. When used, the API will take into account this user's permissions and access. This or `x-as-user-id` is required when the associated token was produced from the Client Credentials grant or with legacy bearer tokens on select endpoints. A token produced from the Authorization Code grant (which is already scoped to a user) may also use this header to act as a different user in the same company, provided the token carries the `identity.users.impersonate` scope and the token's own user has been granted the API User Impersonation permission. A request that sends this header without both never acts as the named user; depending on the company's configuration it either proceeds as the token's own user or is rejected with a 403. More information about [permissions](https://support.ironcladapp.com/hc/en-us/articles/23063233934999-Ironclad-Permissions-Overview). |
+| `asUserId` | `string` | No | Denotes the actor of the request. When used, the API will take into account this user's permissions and access. This or `x-as-user-email` is required when the associated token was produced from the Client Credentials grant or with legacy bearer tokens on select endpoints. A token produced from the Authorization Code grant (which is already scoped to a user) may also use this header to act as a different user in the same company, provided the token carries the `identity.users.impersonate` scope and the token's own user has been granted the API User Impersonation permission. A request that sends this header without both never acts as the named user; depending on the company's configuration it either proceeds as the token's own user or is rejected with a 403. More information about [permissions](https://support.ironcladapp.com/hc/en-us/articles/23063233934999-Ironclad-Permissions-Overview). |
+| `hydrateEntities` | `boolean` | No | Indicates whether to fully hydrate related entities (true) or return minimal information (false). |
+| `id` | `string` | Yes | The unique identifier or Ironclad ID of a workflow. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `ironcladId` | `string \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `template` | `string \| null` | No | — |
+| `step` | `string \| null` | No | — |
+| `schema` | `object \| null` | No | — |
+| `attributes` | `object \| null` | No | — |
+| `isCancelled` | `boolean \| null` | No | — |
+| `isComplete` | `boolean \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `creator` | `object \| null` | No | — |
+| `created` | `string \| null` | No | — |
+| `lastUpdated` | `string \| null` | No | — |
+| `roles` | `object[] \| null` | No | — |
+| `approvals` | `object \| null` | No | — |
+| `signatures` | `object \| null` | No | — |
+| `recordIds` | `string[] \| null` | No | IDs of the records this workflow created. Set once the workflow reaches its Archive step, so it may be missing before then. See [Workflows and Records](https://developer.ironcladapp.com/docs/workflows-and-records). |
+| `recordType` | `string \| null` | No | The record type id this workflow resolves to. The same id is returned as `type` by the Records API, so workflows and records can be matched on record type. Should be present for all workflows launched via Workflow Designer. |
+| `recordTypeDisplayName` | `string \| null` | No | The human-readable display label for the resolved record type (`recordType`). Optional; omitted when `recordType` is omitted. |
+| `isRevertibleToReview` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="schema full type">
+
+```text
+{
+  counterpartyName?: {
+    type?: string | null,
+    displayName?: string | null,
+    propertyKey?: string | null,
+    readOnly?: boolean | null
+  } | null,
+  amount?: {
+    type?: string | null,
+    displayName?: string | null,
+    propertyKey?: string | null,
+    readOnly?: boolean | null
+  } | null,
+  fee?: {
+    type?: string | null,
+    displayName?: string | null,
+    propertyKey?: string | null,
+    readOnly?: boolean | null
+  } | null,
+  draft?: {
+    type?: string | null,
+    elementType?: {
+      type?: string | null,
+      displayName?: string | null
+    } | null
+  } | null,
+  lineItems?: {
+    type?: string | null,
+    elementType?: {
+      type?: string | null,
+      displayName?: string | null,
+      schema?: {
+        childAttribute?: {
+          type?: string | null,
+          displayName?: string | null
+        } | null,
+        anotherChildAttribute?: {
+          type?: string | null,
+          displayName?: string | null
+        } | null,
+        numberAttribute?: {
+          type?: string | null,
+          number?: number | null
+        } | null
+      } | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="attributes full type">
+
+```text
+{
+  counterpartyName?: string | null,
+  amount?: number | null,
+  fee?: {
+    currency?: string | null,
+    amount?: number | null
+  } | null,
+  draft?: {
+    version?: string | null,
+    versionNumber?: number | null,
+    filename?: string | null,
+    key?: string | null,
+    download?: string | null,
+    lastModified?: {
+      timestamp?: string | null,
+      author?: any | any | any | any | null
+    } | null,
+    fileHash?: string | null,
+    hashAlgorithm?: string | null
+  }[] | null,
+  localLinkedRecord?: {
+    recordId?: string | null,
+    readableId?: string | null
+  } | null,
+  localParentRecord?: {
+    recordId?: string | null,
+    readableId?: string | null
+  } | null,
+  localChildRecord?: {
+    recordId?: string | null,
+    readableId?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="creator full type">
+
+```text
+{
+  id?: string | null,
+  displayName?: string | null,
+  email?: string | null,
+  title?: string | null,
+  username?: string | null,
+  metadata?: {
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="roles full type">
+
+```text
+{
+  id?: string | null,
+  displayName?: string | null,
+  assignees?: {
+    userName?: string | null,
+    userId?: string | null,
+    email?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="approvals full type">
+
+```text
+{
+  state?: string | null
+} | {
+  state?: string | null
+} | {
+  state?: string | null,
+  url?: string | null
+} | {
+  state?: string | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="signatures full type">
+
+```text
+{
+  state?: string | null
+} | {
+  state?: string | null
+} | {
+  state?: string | null,
+  url?: string | null
+} | {
+  state?: string | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTurnHistory
+
+`workflows.getTurnHistory`
+
+An array of objects for each turn on a workflow. OAuth Scope required: `public.workflows.readTurnHistory`.
+
+**Risk:** `read`
+
+```ts
+await corsair.ironclad.api.workflows.getTurnHistory({ id: '611fbd699f4a33b41d9f8295' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asUserEmail` | `string` | No | Denotes the actor of the request. When used, the API will take into account this user's permissions and access. This or `x-as-user-id` is required when the associated token was produced from the Client Credentials grant or with legacy bearer tokens on select endpoints. A token produced from the Authorization Code grant (which is already scoped to a user) may also use this header to act as a different user in the same company, provided the token carries the `identity.users.impersonate` scope and the token's own user has been granted the API User Impersonation permission. A request that sends this header without both never acts as the named user; depending on the company's configuration it either proceeds as the token's own user or is rejected with a 403. More information about [permissions](https://support.ironcladapp.com/hc/en-us/articles/23063233934999-Ironclad-Permissions-Overview). |
+| `asUserId` | `string` | No | Denotes the actor of the request. When used, the API will take into account this user's permissions and access. This or `x-as-user-email` is required when the associated token was produced from the Client Credentials grant or with legacy bearer tokens on select endpoints. A token produced from the Authorization Code grant (which is already scoped to a user) may also use this header to act as a different user in the same company, provided the token carries the `identity.users.impersonate` scope and the token's own user has been granted the API User Impersonation permission. A request that sends this header without both never acts as the named user; depending on the company's configuration it either proceeds as the token's own user or is rejected with a 403. More information about [permissions](https://support.ironcladapp.com/hc/en-us/articles/23063233934999-Ironclad-Permissions-Overview). |
+| `id` | `string` | Yes | The unique identifier or Ironclad ID of a workflow. |
+| `page` | `number` | No | The page number used when paginating through a list of results. |
+| `pageSize` | `number` | No | A limit of the number of results to return. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number \| null` | No | — |
+| `pageSize` | `number \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `list` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="list full type">
+
+```text
+{
+  turnParty?: string | null,
+  turnStartTime?: string | null,
+  turnLocation?: string | null,
+  turnUserId?: string | null,
+  turnEndTime?: string | null,
+  turnNumber?: number | null,
+  turnUserEmail?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`workflows.list`
+
+List all workflows in your Ironclad account. OAuth Scope required: `public.workflows.readWorkflows`.
+
+**Risk:** `read`
+
+```ts
+await corsair.ironclad.api.workflows.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asUserEmail` | `string` | No | Denotes the actor of the request. When used, the API will take into account this user's permissions and access. This or `x-as-user-id` is required when the associated token was produced from the Client Credentials grant or with legacy bearer tokens on select endpoints. A token produced from the Authorization Code grant (which is already scoped to a user) may also use this header to act as a different user in the same company, provided the token carries the `identity.users.impersonate` scope and the token's own user has been granted the API User Impersonation permission. A request that sends this header without both never acts as the named user; depending on the company's configuration it either proceeds as the token's own user or is rejected with a 403. More information about [permissions](https://support.ironcladapp.com/hc/en-us/articles/23063233934999-Ironclad-Permissions-Overview). |
+| `asUserId` | `string` | No | Denotes the actor of the request. When used, the API will take into account this user's permissions and access. This or `x-as-user-email` is required when the associated token was produced from the Client Credentials grant or with legacy bearer tokens on select endpoints. A token produced from the Authorization Code grant (which is already scoped to a user) may also use this header to act as a different user in the same company, provided the token carries the `identity.users.impersonate` scope and the token's own user has been granted the API User Impersonation permission. A request that sends this header without both never acts as the named user; depending on the company's configuration it either proceeds as the token's own user or is rejected with a 403. More information about [permissions](https://support.ironcladapp.com/hc/en-us/articles/23063233934999-Ironclad-Permissions-Overview). |
+| `page` | `number` | No | The page number used when paginating through a list of results. |
+| `pageSize` | `number` | No | A limit of the number of results to return. |
+| `hydrateEntities` | `boolean` | No | Indicates whether to fully hydrate related entities (true) or return minimal information (false). |
+| `status` | `string \| (active \| paused \| completed \| cancelled)[]` | No | Filter the workflows that are listed based on their status. If this parameter is omitted, `active` workflows will be returned. Active workflows include workflows in the Create, Review, Sign, and Archive stages. To get workflows in more than one status, pass a comma-separated list (`status=active,completed`) or repeat the parameter (`status=active&status=completed`). Supported statuses: `active`, `paused`, `completed`, `cancelled`. |
+| `template` | `string` | No | Filter workflows to a specific Template ID. |
+| `lastUpdated` | `string` | No | Retrieve workflows that have been updated since a UTC date. |
+| `filter` | `string` | No | Filter workflows using a formula. The workflow attribute ID should be enclosed in brackets `[ ]` and the value should be enclosed in single quotes `' '`. Workflow attributes for a specific workflow design can be identified using the [List All Workflow Schemas](https://developer.ironcladapp.com/reference/list-all-workflow-schemas) endpoint. Supported formula operations include the following with documentation found [here](/reference/filter-query-param): &lt;ul&gt; &lt;li&gt;Equals / NotEqual&lt;/li&gt; &lt;li&gt;Contains&lt;/li&gt; &lt;li&gt;IsEmpty / IsNotEmpty&lt;/li&gt; &lt;li&gt;LessThan / LessThanOrEqual&lt;/li&gt; &lt;li&gt;GreaterThan / GreaterThanOrEqual&lt;/li&gt; &lt;li&gt;Date / Today / RelativeDate&lt;/li&gt; &lt;li&gt;And / Or&lt;/li&gt; &lt;/ul&gt; |
+| `search` | `string` | No | Free-text search across all workflow properties, matching the in-app search. Combined with `filter` and any other parameters using logical AND. Maximum 1000 characters. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number \| null` | No | — |
+| `pageSize` | `number \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `list` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="list full type">
+
+```text
+{
+  id?: string | null,
+  ironcladId?: string | null,
+  title?: string | null,
+  template?: string | null,
+  step?: string | null,
+  schema?: {
+    counterpartyName?: {
+      type?: string | null,
+      displayName?: string | null,
+      propertyKey?: string | null,
+      readOnly?: boolean | null
+    } | null,
+    amount?: {
+      type?: string | null,
+      displayName?: string | null,
+      propertyKey?: string | null,
+      readOnly?: boolean | null
+    } | null,
+    fee?: {
+      type?: string | null,
+      displayName?: string | null,
+      propertyKey?: string | null,
+      readOnly?: boolean | null
+    } | null,
+    draft?: {
+      type?: string | null,
+      elementType?: {
+        type?: string | null,
+        displayName?: string | null
+      } | null
+    } | null,
+    lineItems?: {
+      type?: string | null,
+      elementType?: {
+        type?: string | null,
+        displayName?: string | null,
+        schema?: {
+          childAttribute?: {
+            type?: string | null,
+            displayName?: string | null
+          } | null,
+          anotherChildAttribute?: {
+            type?: string | null,
+            displayName?: string | null
+          } | null,
+          numberAttribute?: {
+            type?: string | null,
+            number?: number | null
+          } | null
+        } | null
+      } | null
+    } | null
+  } | null,
+  attributes?: {
+    counterpartyName?: string | null,
+    amount?: number | null,
+    fee?: {
+      currency?: string | null,
+      amount?: number | null
+    } | null,
+    draft?: {
+      version?: string | null,
+      versionNumber?: number | null,
+      filename?: string | null,
+      key?: string | null,
+      download?: string | null,
+      lastModified?: {
+        timestamp?: string | null,
+        author?: any | any | any | any | null
+      } | null,
+      fileHash?: string | null,
+      hashAlgorithm?: string | null
+    }[] | null,
+    localLinkedRecord?: {
+      recordId?: string | null,
+      readableId?: string | null
+    } | null,
+    localParentRecord?: {
+      recordId?: string | null,
+      readableId?: string | null
+    } | null,
+    localChildRecord?: {
+      recordId?: string | null,
+      readableId?: string | null
+    } | null
+  } | null,
+  isCancelled?: boolean | null,
+  isComplete?: boolean | null,
+  status?: string | null,
+  creator?: {
+    id?: string | null,
+    displayName?: string | null,
+    email?: string | null,
+    title?: string | null,
+    username?: string | null,
+    metadata?: {
+    } | null
+  } | null,
+  created?: string | null,
+  lastUpdated?: string | null,
+  roles?: {
+    id?: string | null,
+    displayName?: string | null,
+    assignees?: {
+      userName?: string | null,
+      userId?: string | null,
+      email?: string | null
+    }[] | null
+  }[] | null,
+  approvals?: {
+    state?: string | null
+  } | {
+    state?: string | null
+  } | {
+    state?: string | null,
+    url?: string | null
+  } | {
+    state?: string | null,
+    message?: string | null
+  } | null,
+  signatures?: {
+    state?: string | null
+  } | {
+    state?: string | null
+  } | {
+    state?: string | null,
+    url?: string | null
+  } | {
+    state?: string | null,
+    message?: string | null
+  } | null,
+  recordIds?: string[] | null,
+  recordType?: string | null,
+  recordTypeDisplayName?: string | null,
+  isRevertibleToReview?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listIds
+
+`workflows.listIds`
+
+Returns only the identifiers of the workflows you can access, without workflow bodies, schemas, or attributes. Use this to determine which workflows are visible to your credentials without paying the cost of a full workflow listing. Filtering and pagination behave the same as List All Workflows (https://developer.ironcladapp.com/reference/list-all-workflows). Because each result contains only identifiers, `pageSize` may be set as high as 10000. Results are always ordered by when the workflow was last updated; `sortDirection` controls only the direction. This endpoint reflects indexed workflow visibility and does not load each workflow individually, so in rare cases it may list a workflow whose full representation is temporarily unavailable from List All Workflows (https://developer.ironcladapp.com/reference/list-all-workflows). OAuth Scope required: `public.workflows.readWorkflows`.
+
+**Risk:** `read`
+
+```ts
+await corsair.ironclad.api.workflows.listIds({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asUserEmail` | `string` | No | Denotes the actor of the request. When used, the API will take into account this user's permissions and access. This or `x-as-user-id` is required when the associated token was produced from the Client Credentials grant or with legacy bearer tokens on select endpoints. A token produced from the Authorization Code grant (which is already scoped to a user) may also use this header to act as a different user in the same company, provided the token carries the `identity.users.impersonate` scope and the token's own user has been granted the API User Impersonation permission. A request that sends this header without both never acts as the named user; depending on the company's configuration it either proceeds as the token's own user or is rejected with a 403. More information about [permissions](https://support.ironcladapp.com/hc/en-us/articles/23063233934999-Ironclad-Permissions-Overview). |
+| `asUserId` | `string` | No | Denotes the actor of the request. When used, the API will take into account this user's permissions and access. This or `x-as-user-email` is required when the associated token was produced from the Client Credentials grant or with legacy bearer tokens on select endpoints. A token produced from the Authorization Code grant (which is already scoped to a user) may also use this header to act as a different user in the same company, provided the token carries the `identity.users.impersonate` scope and the token's own user has been granted the API User Impersonation permission. A request that sends this header without both never acts as the named user; depending on the company's configuration it either proceeds as the token's own user or is rejected with a 403. More information about [permissions](https://support.ironcladapp.com/hc/en-us/articles/23063233934999-Ironclad-Permissions-Overview). |
+| `page` | `number` | No | The page number used when paginating through a list of results. |
+| `pageSize` | `number` | No | A limit of the number of results to return. The identifier-only endpoints return a small, fixed amount of data per result, so they support a much larger page size than the corresponding list endpoints. |
+| `status` | `string \| (active \| paused \| completed \| cancelled)[]` | No | Filter the workflows that are listed based on their status. If this parameter is omitted, `active` workflows will be returned. Active workflows include workflows in the Create, Review, Sign, and Archive stages. To get workflows in more than one status, pass a comma-separated list (`status=active,completed`) or repeat the parameter (`status=active&status=completed`). Supported statuses: `active`, `paused`, `completed`, `cancelled`. |
+| `template` | `string` | No | Filter workflows to a specific Template ID. |
+| `sortDirection` | `ASC \| DESC` | No | The direction to sort by. Default is 'DESC'. |
+| `lastUpdated` | `string` | No | Retrieve workflows that have been updated since a UTC date. |
+| `filter` | `string` | No | Filter workflows using a formula. The workflow attribute ID should be enclosed in brackets `[ ]` and the value should be enclosed in single quotes `' '`. Workflow attributes for a specific workflow design can be identified using the [List All Workflow Schemas](https://developer.ironcladapp.com/reference/list-all-workflow-schemas) endpoint. Supported formula operations include the following with documentation found [here](/reference/filter-query-param): &lt;ul&gt; &lt;li&gt;Equals / NotEqual&lt;/li&gt; &lt;li&gt;Contains&lt;/li&gt; &lt;li&gt;IsEmpty / IsNotEmpty&lt;/li&gt; &lt;li&gt;LessThan / LessThanOrEqual&lt;/li&gt; &lt;li&gt;GreaterThan / GreaterThanOrEqual&lt;/li&gt; &lt;li&gt;Date / Today / RelativeDate&lt;/li&gt; &lt;li&gt;And / Or&lt;/li&gt; &lt;/ul&gt; |
+| `search` | `string` | No | Free-text search across all workflow properties, matching the in-app search. Combined with `filter` and any other parameters using logical AND. Maximum 1000 characters. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number \| null` | No | — |
+| `pageSize` | `number \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `list` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="list full type">
+
+```text
+{
+  id?: string | null,
+  ironcladId?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## pause
+
+`workflows.pause`
+
+Pause an active workflow. OAuth Scope required: `public.workflows.pauseAndResume`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ironclad.api.workflows.pause({
+	id: '611fbd699f4a33b41d9f8295',
+	comment: { message: 'Pause until the review completes.' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asUserEmail` | `string` | No | Denotes the actor of the request. When used, the API will take into account this user's permissions and access. This or `x-as-user-id` is required when the associated token was produced from the Client Credentials grant or with legacy bearer tokens on select endpoints. A token produced from the Authorization Code grant (which is already scoped to a user) may also use this header to act as a different user in the same company, provided the token carries the `identity.users.impersonate` scope and the token's own user has been granted the API User Impersonation permission. A request that sends this header without both never acts as the named user; depending on the company's configuration it either proceeds as the token's own user or is rejected with a 403. More information about [permissions](https://support.ironcladapp.com/hc/en-us/articles/23063233934999-Ironclad-Permissions-Overview). |
+| `asUserId` | `string` | No | Denotes the actor of the request. When used, the API will take into account this user's permissions and access. This or `x-as-user-email` is required when the associated token was produced from the Client Credentials grant or with legacy bearer tokens on select endpoints. A token produced from the Authorization Code grant (which is already scoped to a user) may also use this header to act as a different user in the same company, provided the token carries the `identity.users.impersonate` scope and the token's own user has been granted the API User Impersonation permission. A request that sends this header without both never acts as the named user; depending on the company's configuration it either proceeds as the token's own user or is rejected with a 403. More information about [permissions](https://support.ironcladapp.com/hc/en-us/articles/23063233934999-Ironclad-Permissions-Overview). |
+| `id` | `string` | Yes | The unique identifier of a workflow |
+| `comment` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="comment full type">
+
+```text
+{
+  message: string,
+  addUsersToWorkflow?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## resume
+
+`workflows.resume`
+
+Resume a paused Workflow. OAuth Scope required: `public.workflows.pauseAndResume`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ironclad.api.workflows.resume({
+	id: '611fbd699f4a33b41d9f8295',
+	comment: { message: 'Resume after review.' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asUserEmail` | `string` | No | Denotes the actor of the request. When used, the API will take into account this user's permissions and access. This or `x-as-user-id` is required when the associated token was produced from the Client Credentials grant or with legacy bearer tokens on select endpoints. A token produced from the Authorization Code grant (which is already scoped to a user) may also use this header to act as a different user in the same company, provided the token carries the `identity.users.impersonate` scope and the token's own user has been granted the API User Impersonation permission. A request that sends this header without both never acts as the named user; depending on the company's configuration it either proceeds as the token's own user or is rejected with a 403. More information about [permissions](https://support.ironcladapp.com/hc/en-us/articles/23063233934999-Ironclad-Permissions-Overview). |
+| `asUserId` | `string` | No | Denotes the actor of the request. When used, the API will take into account this user's permissions and access. This or `x-as-user-email` is required when the associated token was produced from the Client Credentials grant or with legacy bearer tokens on select endpoints. A token produced from the Authorization Code grant (which is already scoped to a user) may also use this header to act as a different user in the same company, provided the token carries the `identity.users.impersonate` scope and the token's own user has been granted the API User Impersonation permission. A request that sends this header without both never acts as the named user; depending on the company's configuration it either proceeds as the token's own user or is rejected with a 403. More information about [permissions](https://support.ironcladapp.com/hc/en-us/articles/23063233934999-Ironclad-Permissions-Overview). |
+| `id` | `string` | Yes | The unique identifier of a workflow |
+| `comment` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="comment full type">
+
+```text
+{
+  message: string,
+  addUsersToWorkflow?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## revertToReview
+
+`workflows.revertToReview`
+
+Reverts a workflow to the Review step. Only workflows sourced from Workflow Designer and in the Sign step can be reverted. OAuth Scope required: `public.workflows.revertToReview`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ironclad.api.workflows.revertToReview({
+	id: '611fbd699f4a33b41d9f8295',
+	user: { type: 'email', email: 'reviewer@example.com' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asUserEmail` | `string` | No | Denotes the actor of the request. When used, the API will take into account this user's permissions and access. This or `x-as-user-id` is required when the associated token was produced from the Client Credentials grant or with legacy bearer tokens on select endpoints. A token produced from the Authorization Code grant (which is already scoped to a user) may also use this header to act as a different user in the same company, provided the token carries the `identity.users.impersonate` scope and the token's own user has been granted the API User Impersonation permission. A request that sends this header without both never acts as the named user; depending on the company's configuration it either proceeds as the token's own user or is rejected with a 403. More information about [permissions](https://support.ironcladapp.com/hc/en-us/articles/23063233934999-Ironclad-Permissions-Overview). |
+| `asUserId` | `string` | No | Denotes the actor of the request. When used, the API will take into account this user's permissions and access. This or `x-as-user-email` is required when the associated token was produced from the Client Credentials grant or with legacy bearer tokens on select endpoints. A token produced from the Authorization Code grant (which is already scoped to a user) may also use this header to act as a different user in the same company, provided the token carries the `identity.users.impersonate` scope and the token's own user has been granted the API User Impersonation permission. A request that sends this header without both never acts as the named user; depending on the company's configuration it either proceeds as the token's own user or is rejected with a 403. More information about [permissions](https://support.ironcladapp.com/hc/en-us/articles/23063233934999-Ironclad-Permissions-Overview). |
+| `id` | `string` | Yes | The unique identifier or Ironclad ID of a workflow. |
+| `user` | `object` | No | The Ironclad user reverting the workflow to the Review step. The user must have access to the workflow. |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  email?: string,
+  type?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Ironclad accepted the call. |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## updateAttributes
+
+`workflows.updateAttributes`
+
+The workflow must be in the Review step in order for its data to be updated. Use the `remove` action to clear field values and the `set` action to add or modify values. Form validation is enforced; required fields cannot be removed and any required fields triggered by conditions must be populated. Note: This endpoint does not support updating document/file type attributes. To manage documents, use the Create a Document on a Workflow (https://developer.ironcladapp.com/reference/create-a-workflow-document) and Update Signature Packet on a Workflow (https://developer.ironcladapp.com/reference/update-workflow-signature-packet) endpoints. OAuth Scope required: `public.workflows.updateWorkflows`.
+
+**Risk:** `write`
+
+```ts
+await corsair.ironclad.api.workflows.updateAttributes({
+	id: '611fbd699f4a33b41d9f8295',
+	updates: [{ action: 'set', path: 'counterpartyName' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asUserEmail` | `string` | No | Denotes the actor of the request. When used, the API will take into account this user's permissions and access. This or `x-as-user-id` is required when the associated token was produced from the Client Credentials grant or with legacy bearer tokens on select endpoints. A token produced from the Authorization Code grant (which is already scoped to a user) may also use this header to act as a different user in the same company, provided the token carries the `identity.users.impersonate` scope and the token's own user has been granted the API User Impersonation permission. A request that sends this header without both never acts as the named user; depending on the company's configuration it either proceeds as the token's own user or is rejected with a 403. More information about [permissions](https://support.ironcladapp.com/hc/en-us/articles/23063233934999-Ironclad-Permissions-Overview). |
+| `asUserId` | `string` | No | Denotes the actor of the request. When used, the API will take into account this user's permissions and access. This or `x-as-user-email` is required when the associated token was produced from the Client Credentials grant or with legacy bearer tokens on select endpoints. A token produced from the Authorization Code grant (which is already scoped to a user) may also use this header to act as a different user in the same company, provided the token carries the `identity.users.impersonate` scope and the token's own user has been granted the API User Impersonation permission. A request that sends this header without both never acts as the named user; depending on the company's configuration it either proceeds as the token's own user or is rejected with a 403. More information about [permissions](https://support.ironcladapp.com/hc/en-us/articles/23063233934999-Ironclad-Permissions-Overview). |
+| `id` | `string` | Yes | The unique identifier or Ironclad ID of a workflow. |
+| `updates` | `object[]` | Yes | — |
+| `comment` | `string` | No | A comment that explains the updates you are making to the workflow. |
+
+<AccordionGroup>
+<Accordion title="updates full type">
+
+```text
+{
+  action: set | remove,
+  path: string,
+  value?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  ironcladId?: string | null,
+  title?: string | null,
+  template?: string | null,
+  step?: string | null,
+  schema?: {
+    counterpartyName?: {
+      type?: string | null,
+      displayName?: string | null,
+      propertyKey?: string | null,
+      readOnly?: boolean | null
+    } | null,
+    amount?: {
+      type?: string | null,
+      displayName?: string | null,
+      propertyKey?: string | null,
+      readOnly?: boolean | null
+    } | null,
+    fee?: {
+      type?: string | null,
+      displayName?: string | null,
+      propertyKey?: string | null,
+      readOnly?: boolean | null
+    } | null,
+    draft?: {
+      type?: string | null,
+      elementType?: {
+        type?: string | null,
+        displayName?: string | null
+      } | null
+    } | null,
+    lineItems?: {
+      type?: string | null,
+      elementType?: {
+        type?: string | null,
+        displayName?: string | null,
+        schema?: {
+          childAttribute?: {
+            type?: string | null,
+            displayName?: string | null
+          } | null,
+          anotherChildAttribute?: {
+            type?: string | null,
+            displayName?: string | null
+          } | null
+        } | null
+      } | null
+    } | null
+  } | null,
+  attributes?: {
+    counterpartyName?: string | null,
+    amount?: number | null,
+    fee?: {
+      currency?: string | null,
+      amount?: number | null
+    } | null,
+    draft?: {
+      version?: string | null,
+      filename?: string | null,
+      download?: string | null
+    }[] | null
+  } | null,
+  isCancelled?: boolean | null,
+  isComplete?: boolean | null,
+  status?: string | null,
+  creator?: {
+    displayName?: string | null,
+    email?: string | null,
+    id?: string | null
+  } | null,
+  created?: string | null,
+  lastUpdated?: string | null,
+  roles?: {
+    id?: string | null,
+    displayName?: string | null,
+    assignees?: {
+      userName?: string | null,
+      userId?: string | null,
+      email?: string | null
+    }[] | null
+  }[] | null,
+  approvals?: {
+    state?: string | null,
+    url?: string | null
+  } | null,
+  signatures?: {
+    state?: string | null,
+    url?: string | null
+  } | null,
+  recordIds?: string[] | null,
+  isRevertibleToReview?: boolean | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

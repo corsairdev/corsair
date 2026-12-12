@@ -1,0 +1,299 @@
+---
+title: "CompanyCam API: Project Photos"
+sidebarTitle: "Project Photos"
+description: "CompanyCam API reference for Project Photos: 3 `companycam.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [CompanyCam API reference](/plugins/companycam/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`projectPhotos.create`
+
+Create project photos in the connected CompanyCam account.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.companycam.api.projectPhotos.create({
+	project_id: 123,
+	photo: { uri: 'https://example.com/site.png', description: 'North elevation before repairs' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `actingUserEmail` | `string` | No | Optional. Email of an active user in the token's company to attribute the photo to instead of the token owner. Only tokens owned by an admin may send it (403 otherwise); an unknown, deactivated, or other-company email returns 422. |
+| `project_id` | `number` | Yes | — |
+| `photo` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="photo full type">
+
+```text
+{
+  uri?: string,
+  captured_at?: string,
+  coordinates?: {
+    lat: string,
+    lon: string
+  },
+  tags?: string[],
+  description?: string,
+  upload_id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    company_id?: string | null,
+    creator_id?: string | null,
+    creator_type?: string | null,
+    creator_name?: string | null,
+    project_id?: string | null,
+    coordinates?: {
+      lat?: number | null,
+      lon?: number | null
+    } | null,
+    status?: string | null,
+    uris?: {
+      type?: string | null,
+      uri?: string | null,
+      url?: string | null
+    }[] | null,
+    hash?: any | null | null,
+    internal?: boolean | null,
+    origin?: string | null,
+    photo_url?: string | null,
+    comment_count?: number | null,
+    has_comments?: boolean | null,
+    captured_at?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    processing_status?: string | null,
+    description?: {
+      id?: string | null,
+      html_content?: string | null,
+      plain_text_content?: string | null
+    } | null | null,
+    heading?: number | null | null
+  } | null,
+  errors?: any[] | null,
+  meta?: {
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`projectPhotos.list`
+
+List project photos available to the connected CompanyCam account.
+
+**Risk:** `read`
+
+```ts
+await corsair.companycam.api.projectPhotos.list({ limit: 2, project_id: 123 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after` | `string` | No | — |
+| `before` | `string` | No | — |
+| `end_date` | `string` | No | — |
+| `group_ids` | `string[]` | No | — |
+| `include_total` | `string` | No | — |
+| `limit` | `number` | No | Maximum number of records per page. Defaults to 50; values above 100 are clamped to 100. |
+| `project_id` | `number` | Yes | — |
+| `start_date` | `string \| number` | No | — |
+| `tag_ids` | `string[]` | No | — |
+| `user_ids` | `string[]` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    company_id?: string | null,
+    creator_id?: string | null,
+    creator_type?: string | null,
+    creator_name?: string | null,
+    project_id?: string | null,
+    coordinates?: {
+      lat?: number | null,
+      lon?: number | null
+    } | null,
+    status?: string | null,
+    uris?: {
+      type?: string | null,
+      uri?: string | null,
+      url?: string | null
+    }[] | null,
+    hash?: any | null | null,
+    internal?: boolean | null,
+    origin?: string | null,
+    photo_url?: string | null,
+    comment_count?: number | null,
+    has_comments?: boolean | null,
+    captured_at?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    processing_status?: string | null,
+    description?: {
+      id?: string | null,
+      html_content?: string | null,
+      plain_text_content?: string | null
+    } | null | null,
+    heading?: number | null | null
+  }[] | null,
+  errors?: any[] | null,
+  meta?: {
+    next_cursor?: string | null | null,
+    prev_cursor?: string | null | null,
+    has_next?: boolean | null,
+    has_prev?: boolean | null,
+    total?: number | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## upload
+
+`projectPhotos.upload`
+
+Upload a photo file directly to a project. Pass the capture timestamp when it differs from upload time.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.companycam.api.projectPhotos.upload({
+	project_id: 123,
+	photo_data: { base64: 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGMwTpv5HwAENAIyWy0K4AAAAABJRU5ErkJggg==', filename: 'site.png', contentType: 'image/png' },
+	captured_at: '2026-12-10T18:00:00Z',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `actingUserEmail` | `string` | No | Optional. Email of an active user in the token's company to attribute the photo to instead of the token owner. Only tokens owned by an admin may send it (403 otherwise); an unknown, deactivated, or other-company email returns 422. |
+| `project_id` | `number` | Yes | — |
+| `photo_data` | `string \| object \| custom` | Yes | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+| `captured_at` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="photo_data full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    company_id?: string | null,
+    creator_id?: string | null,
+    creator_type?: string | null,
+    creator_name?: string | null,
+    project_id?: string | null,
+    coordinates?: {
+      lat?: number | null,
+      lon?: number | null
+    } | null,
+    status?: string | null,
+    uris?: {
+      type?: string | null,
+      uri?: string | null,
+      url?: string | null
+    }[] | null,
+    hash?: any | null | null,
+    internal?: boolean | null,
+    origin?: string | null,
+    photo_url?: string | null,
+    comment_count?: number | null,
+    has_comments?: boolean | null,
+    captured_at?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    processing_status?: string | null,
+    description?: {
+      id?: string | null,
+      html_content?: string | null,
+      plain_text_content?: string | null
+    } | null | null,
+    heading?: number | null | null
+  } | null,
+  errors?: any[] | null,
+  meta?: {
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

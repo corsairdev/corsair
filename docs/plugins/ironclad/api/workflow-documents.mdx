@@ -1,0 +1,345 @@
+---
+title: "Ironclad API: Workflow Documents"
+sidebarTitle: "Workflow Documents"
+description: "Ironclad API reference for Workflow Documents: 4 `ironclad.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Ironclad API reference](/plugins/ironclad/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`workflowDocuments.create`
+
+Create a document in the specified workflow attribute. If a document key to an existing draft document is provided, the new file will be uploaded as a new version of the existing document. For all other non-draft documents and when document key is absent, this operation will only append the new document to the document attribute array. Please note that to upload a signed document, reference the Create a Signed Document on a Workflow (https://developer.ironcladapp.com/reference/workflow-upload-signed-document) endpoint. OAuth Scope required: `public.workflows.createDocuments`.
+
+**Risk:** `write`
+
+```ts
+await corsair.ironclad.api.workflowDocuments.create({
+	id: '611fbd699f4a33b41d9f8295',
+	attributeId: '611fbd699f4a33b41d9f8295',
+	metadata: {
+		comment: { message: 'Added the revised agreement.' },
+	},
+	attachment: { base64: 'JVBERi0xLjQKJSVFT0YK', filename: 'agreement.pdf', contentType: 'application/pdf' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asUserEmail` | `string` | No | Denotes the actor of the request. When used, the API will take into account this user's permissions and access. This or `x-as-user-id` is required when the associated token was produced from the Client Credentials grant or with legacy bearer tokens on select endpoints. A token produced from the Authorization Code grant (which is already scoped to a user) may also use this header to act as a different user in the same company, provided the token carries the `identity.users.impersonate` scope and the token's own user has been granted the API User Impersonation permission. A request that sends this header without both never acts as the named user; depending on the company's configuration it either proceeds as the token's own user or is rejected with a 403. More information about [permissions](https://support.ironcladapp.com/hc/en-us/articles/23063233934999-Ironclad-Permissions-Overview). |
+| `asUserId` | `string` | No | Denotes the actor of the request. When used, the API will take into account this user's permissions and access. This or `x-as-user-email` is required when the associated token was produced from the Client Credentials grant or with legacy bearer tokens on select endpoints. A token produced from the Authorization Code grant (which is already scoped to a user) may also use this header to act as a different user in the same company, provided the token carries the `identity.users.impersonate` scope and the token's own user has been granted the API User Impersonation permission. A request that sends this header without both never acts as the named user; depending on the company's configuration it either proceeds as the token's own user or is rejected with a 403. More information about [permissions](https://support.ironcladapp.com/hc/en-us/articles/23063233934999-Ironclad-Permissions-Overview). |
+| `id` | `string` | Yes | The unique identifier of a workflow |
+| `attributeId` | `string` | Yes | The file attribute (e.g. "draft", "myFileField") - "document" type attributes can be found in the schema portion of the [Retrieve a Workflow](https://developer.ironcladapp.com/reference/retrieve-a-workflow) response. |
+| `attachment` | `string \| object \| custom` | Yes | Must be a binary. Base64 is not accepted at this time. |
+| `metadata` | `object` | Yes | A JSON string that contains all the metadata for the Document. |
+
+<AccordionGroup>
+<Accordion title="attachment full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  comment: {
+    message: string,
+    addUsersToWorkflow?: boolean
+  },
+  key?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Ironclad accepted the call. |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## download
+
+`workflowDocuments.download`
+
+Download a document associated with a specific workflow via a reference to its document key. OAuth Scope required: `public.workflows.readDocuments`.
+
+**Risk:** `read`
+
+```ts
+await corsair.ironclad.api.workflowDocuments.download({ id: '611fbd699f4a33b41d9f8295', key: 'agreement' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asUserEmail` | `string` | No | Denotes the actor of the request. When used, the API will take into account this user's permissions and access. This or `x-as-user-id` is required when the associated token was produced from the Client Credentials grant or with legacy bearer tokens on select endpoints. A token produced from the Authorization Code grant (which is already scoped to a user) may also use this header to act as a different user in the same company, provided the token carries the `identity.users.impersonate` scope and the token's own user has been granted the API User Impersonation permission. A request that sends this header without both never acts as the named user; depending on the company's configuration it either proceeds as the token's own user or is rejected with a 403. More information about [permissions](https://support.ironcladapp.com/hc/en-us/articles/23063233934999-Ironclad-Permissions-Overview). |
+| `asUserId` | `string` | No | Denotes the actor of the request. When used, the API will take into account this user's permissions and access. This or `x-as-user-email` is required when the associated token was produced from the Client Credentials grant or with legacy bearer tokens on select endpoints. A token produced from the Authorization Code grant (which is already scoped to a user) may also use this header to act as a different user in the same company, provided the token carries the `identity.users.impersonate` scope and the token's own user has been granted the API User Impersonation permission. A request that sends this header without both never acts as the named user; depending on the company's configuration it either proceeds as the token's own user or is rejected with a 403. More information about [permissions](https://support.ironcladapp.com/hc/en-us/articles/23063233934999-Ironclad-Permissions-Overview). |
+| `id` | `string` | Yes | The unique identifier or Ironclad ID of a workflow. |
+| `key` | `string` | Yes | The unique identifier for the attachment. This key can be located using the [Retrieve a Workflow](https://developer.ironcladapp.com/reference/retrieve-a-workflow) endpoint. In the response, locate the file attribute (e.g., `draft`) and look at its `download` parameter. The download parameter includes the key at the end of the URL `.../document/{ATTACHMENT_KEY}/download` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## list
+
+`workflowDocuments.list`
+
+Retrieve all documents from a workflow that are included and excluded from the signature packet. OAuth Scope required: `public.workflows.readDocuments`.
+
+**Risk:** `read`
+
+```ts
+await corsair.ironclad.api.workflowDocuments.list({ id: '611fbd699f4a33b41d9f8295' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asUserEmail` | `string` | No | Denotes the actor of the request. When used, the API will take into account this user's permissions and access. This or `x-as-user-id` is required when the associated token was produced from the Client Credentials grant or with legacy bearer tokens on select endpoints. A token produced from the Authorization Code grant (which is already scoped to a user) may also use this header to act as a different user in the same company, provided the token carries the `identity.users.impersonate` scope and the token's own user has been granted the API User Impersonation permission. A request that sends this header without both never acts as the named user; depending on the company's configuration it either proceeds as the token's own user or is rejected with a 403. More information about [permissions](https://support.ironcladapp.com/hc/en-us/articles/23063233934999-Ironclad-Permissions-Overview). |
+| `asUserId` | `string` | No | Denotes the actor of the request. When used, the API will take into account this user's permissions and access. This or `x-as-user-email` is required when the associated token was produced from the Client Credentials grant or with legacy bearer tokens on select endpoints. A token produced from the Authorization Code grant (which is already scoped to a user) may also use this header to act as a different user in the same company, provided the token carries the `identity.users.impersonate` scope and the token's own user has been granted the API User Impersonation permission. A request that sends this header without both never acts as the named user; depending on the company's configuration it either proceeds as the token's own user or is rejected with a 403. More information about [permissions](https://support.ironcladapp.com/hc/en-us/articles/23063233934999-Ironclad-Permissions-Overview). |
+| `id` | `string` | Yes | The unique identifier or Ironclad ID of a workflow. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `signaturePacketDocuments` | `object[] \| null` | No | The signature packet documents in the order they are displayed on the packet. |
+| `excludedFromSignaturePacketDocuments` | `object[] \| null` | No | The documents that are excluded from the signature packet. |
+
+<AccordionGroup>
+<Accordion title="signaturePacketDocuments full type">
+
+```text
+{
+  version?: string | null,
+  versionNumber?: number | null,
+  filename?: string | null,
+  key?: string | null,
+  download?: string | null,
+  lastModified?: {
+    timestamp?: string | null,
+    author?: {
+      type?: string | null,
+      companyName?: string | null,
+      displayName?: string | null,
+      email?: string | null,
+      userId?: string | null
+    } | {
+      type?: string | null,
+      companyName?: string | null,
+      displayName?: string | null,
+      email?: string | null
+    } | {
+      type?: string | null,
+      displayName?: string | null
+    } | {
+      type?: string | null,
+      displayName?: string | null
+    } | null
+  } | null,
+  fileHash?: string | null,
+  hashAlgorithm?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="excludedFromSignaturePacketDocuments full type">
+
+```text
+{
+  version?: string | null,
+  versionNumber?: number | null,
+  filename?: string | null,
+  key?: string | null,
+  download?: string | null,
+  lastModified?: {
+    timestamp?: string | null,
+    author?: {
+      type?: string | null,
+      companyName?: string | null,
+      displayName?: string | null,
+      email?: string | null,
+      userId?: string | null
+    } | {
+      type?: string | null,
+      companyName?: string | null,
+      displayName?: string | null,
+      email?: string | null
+    } | {
+      type?: string | null,
+      displayName?: string | null
+    } | {
+      type?: string | null,
+      displayName?: string | null
+    } | null
+  } | null,
+  fileHash?: string | null,
+  hashAlgorithm?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## uploadSigned
+
+`workflowDocuments.uploadSigned`
+
+Upload a fully or partially signed document to a specified workflow that is in sign step. OAuth Scope required: `public.workflows.uploadSignedDocuments`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ironclad.api.workflowDocuments.uploadSigned({
+	id: '611fbd699f4a33b41d9f8295',
+	attachment: { base64: 'JVBERi0xLjQKJSVFT0YK', filename: 'agreement.pdf', contentType: 'application/pdf' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asUserEmail` | `string` | No | Denotes the actor of the request. When used, the API will take into account this user's permissions and access. This or `x-as-user-id` is required when the associated token was produced from the Client Credentials grant or with legacy bearer tokens on select endpoints. A token produced from the Authorization Code grant (which is already scoped to a user) may also use this header to act as a different user in the same company, provided the token carries the `identity.users.impersonate` scope and the token's own user has been granted the API User Impersonation permission. A request that sends this header without both never acts as the named user; depending on the company's configuration it either proceeds as the token's own user or is rejected with a 403. More information about [permissions](https://support.ironcladapp.com/hc/en-us/articles/23063233934999-Ironclad-Permissions-Overview). |
+| `asUserId` | `string` | No | Denotes the actor of the request. When used, the API will take into account this user's permissions and access. This or `x-as-user-email` is required when the associated token was produced from the Client Credentials grant or with legacy bearer tokens on select endpoints. A token produced from the Authorization Code grant (which is already scoped to a user) may also use this header to act as a different user in the same company, provided the token carries the `identity.users.impersonate` scope and the token's own user has been granted the API User Impersonation permission. A request that sends this header without both never acts as the named user; depending on the company's configuration it either proceeds as the token's own user or is rejected with a 403. More information about [permissions](https://support.ironcladapp.com/hc/en-us/articles/23063233934999-Ironclad-Permissions-Overview). |
+| `id` | `string` | Yes | The unique identifier of a workflow |
+| `attachment` | `string \| object \| custom` | Yes | Must be a binary. Base64 is not accepted at this time. |
+| `metadata` | `object` | No | A JSON string containing metadata for the document. The `signerRoleNames` field, and the optional `muteCancellationNotifications` field, must be nested inside this object. If `metadata` is omitted entirely, the uploaded document is treated as fully signed and the workflow will complete the sign step. |
+
+<AccordionGroup>
+<Accordion title="attachment full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  signerRoleNames?: string[],
+  muteCancellationNotifications?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  workflowId?: string | null,
+  title?: string | null,
+  signed?: {
+    version?: string | null,
+    versionNumber?: number | null,
+    filename?: string | null,
+    key?: string | null,
+    download?: string | null,
+    lastModified?: {
+      timestamp?: string | null,
+      author?: any | null
+    } | null,
+    fileHash?: string | null,
+    hashAlgorithm?: string | null
+  } | null
+} | {
+  workflowId?: string | null,
+  title?: string | null,
+  signers?: {
+    name?: string | null,
+    email?: string | null,
+    roleName?: string | null,
+    signatureStatus?: {
+      status?: string | null
+    } | null,
+    delegates?: {
+      name?: string | null,
+      email?: string | null
+    }[] | null
+  }[] | null,
+  partiallySigned?: {
+    version?: string | null,
+    versionNumber?: number | null,
+    filename?: string | null,
+    key?: string | null,
+    download?: string | null,
+    lastModified?: {
+      timestamp?: string | null,
+      author?: any | null
+    } | null,
+    fileHash?: string | null,
+    hashAlgorithm?: string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

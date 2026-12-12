@@ -1,0 +1,1056 @@
+---
+title: "Guru API: Groups"
+sidebarTitle: "Groups"
+description: "Guru API reference for Groups: 5 `guru.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Guru API reference](/plugins/guru/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`groups.create`
+
+Add a user group in the authenticated Guru workspace.
+
+**Risk:** `write`
+
+```ts
+await corsair.guru.api.groups.create({ name: 'Engineering authors' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | Group Name |
+| `id` | `string` | No | ID of the group |
+| `members` | `object[]` | No | — |
+| `role` | `ADMIN \| AUTHOR \| MEMBER \| COLL_ADMIN` | No | — |
+| `team` | `object` | No | — |
+| `expertIdRank` | `number` | No | — |
+| `numberOfCardsAsVerifier` | `number` | No | — |
+| `managedByScim` | `boolean` | No | — |
+| `groupIdentifier` | `string` | No | — |
+| `numberOfMembers` | `number` | No | — |
+| `modifiable` | `boolean` | No | — |
+| `userModifiable` | `boolean` | No | — |
+| `singleUser` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="members full type">
+
+```text
+{
+  id?: string,
+  user: {
+    id?: string,
+    firstName: string,
+    lastName: string,
+    status?: ACTIVE | PENDING,
+    email: string,
+    userProfile?: {
+      roleLevel?: string,
+      useCaseList?: any[],
+      role?: string
+    },
+    profilePicUrl?: string,
+    joinedDate?: string,
+    extendedInfo?: any,
+    userType?: USER | KNOWLEDGE_AGENT
+  },
+  dateCreated?: string,
+  managedByScim?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="team full type">
+
+```text
+{
+  name?: string,
+  id?: string,
+  currentUserIsMember?: boolean,
+  billableUsers?: number,
+  totalUsers?: number,
+  teamDomains?: {
+    verified?: boolean,
+    capture?: boolean,
+    domain?: string,
+    verificationCode?: string
+  }[],
+  slackCommandState?: string,
+  clearProfilePic?: boolean,
+  defaultGroup?: {
+    name?: string,
+    id?: string,
+    members?: {
+      id?: string,
+      user: any,
+      dateCreated?: string,
+      managedByScim?: boolean
+    }[],
+    role?: ADMIN | AUTHOR | MEMBER | COLL_ADMIN,
+    team?: {
+      name?: string,
+      id?: string,
+      currentUserIsMember?: boolean,
+      billableUsers?: number,
+      totalUsers?: number,
+      teamDomains?: any[],
+      slackCommandState?: string,
+      clearProfilePic?: boolean,
+      defaultGroup?: any,
+      defaultUserType?: FREE_CORE | CORE,
+      trialExpirationDate?: string,
+      fileSharingDisabled?: boolean,
+      collectionCreated?: boolean,
+      teamCreationToken?: string,
+      cardsCreated?: number,
+      topLevelOrganizationId?: string,
+      numberOfCollections?: number,
+      numberOfOrgSharedCollections?: number,
+      allMembersGroupId?: string,
+      deleted?: boolean,
+      edition?: any,
+      domain?: string,
+      description?: string,
+      status?: ACTIVE | DORMANT | LOCKED | EXPIRED | LOCKED_PAY,
+      organization?: any,
+      dateCreated?: string,
+      profilePicUrl?: string,
+      userRole?: string,
+      useCase?: string,
+      companyName?: string
+    },
+    dateCreated?: string,
+    expertIdRank?: number,
+    numberOfCardsAsVerifier?: number,
+    managedByScim?: boolean,
+    groupIdentifier?: string,
+    numberOfMembers?: number,
+    modifiable?: boolean,
+    userModifiable?: boolean,
+    singleUser?: boolean
+  },
+  defaultUserType?: FREE_CORE | CORE,
+  trialExpirationDate?: string,
+  fileSharingDisabled?: boolean,
+  collectionCreated?: boolean,
+  teamCreationToken?: string,
+  cardsCreated?: number,
+  topLevelOrganizationId?: string,
+  numberOfCollections?: number,
+  numberOfOrgSharedCollections?: number,
+  allMembersGroupId?: string,
+  deleted?: boolean,
+  edition?: {
+    adminOverrides?: Record<string, string>,
+    name?: string,
+    key?: string,
+    id?: string,
+    usage?: Record<string, number>,
+    features?: Record<string, string>,
+    code?: string
+  },
+  domain?: string,
+  description?: string,
+  status?: ACTIVE | DORMANT | LOCKED | EXPIRED | LOCKED_PAY,
+  organization?: {
+    name?: string,
+    id?: string,
+    workspaces?: {
+      name?: string,
+      id?: string,
+      currentUserIsMember?: boolean,
+      billableUsers?: number,
+      totalUsers?: number,
+      teamDomains?: any[],
+      slackCommandState?: string,
+      clearProfilePic?: boolean,
+      defaultGroup?: any,
+      defaultUserType?: FREE_CORE | CORE,
+      trialExpirationDate?: string,
+      fileSharingDisabled?: boolean,
+      collectionCreated?: boolean,
+      teamCreationToken?: string,
+      cardsCreated?: number,
+      topLevelOrganizationId?: string,
+      numberOfCollections?: number,
+      numberOfOrgSharedCollections?: number,
+      allMembersGroupId?: string,
+      deleted?: boolean,
+      edition?: any,
+      domain?: string,
+      description?: string,
+      status?: ACTIVE | DORMANT | LOCKED | EXPIRED | LOCKED_PAY,
+      organization?: any,
+      dateCreated?: string,
+      profilePicUrl?: string,
+      userRole?: string,
+      useCase?: string,
+      companyName?: string
+    }[]
+  },
+  dateCreated?: string,
+  profilePicUrl?: string,
+  userRole?: string,
+  useCase?: string,
+  companyName?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | Group Name |
+| `id` | `string \| null` | No | ID of the group |
+| `members` | `object[] \| null` | No | — |
+| `role` | `string \| null` | No | — |
+| `team` | `object \| null` | No | — |
+| `dateCreated` | `string \| null` | No | Date the group was created. Dates are in ISO-8601 format. Example date (January 2nd 2014 12pm UTC): 2014-01-02T12:00:00.000+0000 |
+| `expertIdRank` | `number \| null` | No | — |
+| `numberOfCardsAsVerifier` | `number \| null` | No | — |
+| `managedByScim` | `boolean \| null` | No | — |
+| `groupIdentifier` | `string \| null` | No | — |
+| `numberOfMembers` | `number \| null` | No | — |
+| `modifiable` | `boolean \| null` | No | — |
+| `userModifiable` | `boolean \| null` | No | — |
+| `singleUser` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="members full type">
+
+```text
+{
+  id?: string | null,
+  user?: {
+    id?: string | null,
+    firstName?: string | null,
+    lastName?: string | null,
+    status?: string | null,
+    email?: string | null,
+    userProfile?: any | null,
+    profilePicUrl?: string | null,
+    joinedDate?: string | null,
+    extendedInfo?: any | null,
+    userType?: string | null
+  } | null,
+  dateCreated?: string | null,
+  managedByScim?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="team full type">
+
+```text
+{
+  name?: string | null,
+  id?: string | null,
+  currentUserIsMember?: boolean | null,
+  billableUsers?: number | null,
+  totalUsers?: number | null,
+  teamDomains?: {
+    verified?: boolean | null,
+    capture?: boolean | null,
+    domain?: string | null,
+    verificationCode?: string | null
+  }[] | null,
+  slackCommandState?: string | null,
+  clearProfilePic?: boolean | null,
+  defaultGroup?: {
+    name?: string | null,
+    id?: string | null,
+    members?: any[] | null,
+    role?: string | null,
+    team?: any | null,
+    dateCreated?: string | null,
+    expertIdRank?: number | null,
+    numberOfCardsAsVerifier?: number | null,
+    managedByScim?: boolean | null,
+    groupIdentifier?: string | null,
+    numberOfMembers?: number | null,
+    modifiable?: boolean | null,
+    userModifiable?: boolean | null,
+    singleUser?: boolean | null
+  } | null,
+  defaultUserType?: string | null,
+  trialExpirationDate?: string | null,
+  fileSharingDisabled?: boolean | null,
+  collectionCreated?: boolean | null,
+  teamCreationToken?: string | null,
+  cardsCreated?: number | null,
+  topLevelOrganizationId?: string | null,
+  numberOfCollections?: number | null,
+  numberOfOrgSharedCollections?: number | null,
+  allMembersGroupId?: string | null,
+  deleted?: boolean | null,
+  edition?: {
+    adminOverrides?: Record<string, string> | null,
+    name?: string | null,
+    key?: string | null,
+    id?: string | null,
+    usage?: Record<string, number> | null,
+    features?: Record<string, string> | null,
+    code?: string | null
+  } | null,
+  domain?: string | null,
+  description?: string | null,
+  status?: string | null,
+  organization?: {
+    name?: string | null,
+    id?: string | null,
+    workspaces?: any[] | null
+  } | null,
+  dateCreated?: string | null,
+  profilePicUrl?: string | null,
+  userRole?: string | null,
+  useCase?: string | null,
+  companyName?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`groups.delete`
+
+Delete a user group in the authenticated Guru workspace.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.guru.api.groups.delete({ groupId: '64753163-9817-4500-9651-96177c32e3d1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | The ID of the group |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | Group Name |
+| `id` | `string \| null` | No | ID of the group |
+| `members` | `object[] \| null` | No | — |
+| `role` | `string \| null` | No | — |
+| `team` | `object \| null` | No | — |
+| `dateCreated` | `string \| null` | No | Date the group was created. Dates are in ISO-8601 format. Example date (January 2nd 2014 12pm UTC): 2014-01-02T12:00:00.000+0000 |
+| `expertIdRank` | `number \| null` | No | — |
+| `numberOfCardsAsVerifier` | `number \| null` | No | — |
+| `managedByScim` | `boolean \| null` | No | — |
+| `groupIdentifier` | `string \| null` | No | — |
+| `numberOfMembers` | `number \| null` | No | — |
+| `modifiable` | `boolean \| null` | No | — |
+| `userModifiable` | `boolean \| null` | No | — |
+| `singleUser` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="members full type">
+
+```text
+{
+  id?: string | null,
+  user?: {
+    id?: string | null,
+    firstName?: string | null,
+    lastName?: string | null,
+    status?: string | null,
+    email?: string | null,
+    userProfile?: any | null,
+    profilePicUrl?: string | null,
+    joinedDate?: string | null,
+    extendedInfo?: any | null,
+    userType?: string | null
+  } | null,
+  dateCreated?: string | null,
+  managedByScim?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="team full type">
+
+```text
+{
+  name?: string | null,
+  id?: string | null,
+  currentUserIsMember?: boolean | null,
+  billableUsers?: number | null,
+  totalUsers?: number | null,
+  teamDomains?: {
+    verified?: boolean | null,
+    capture?: boolean | null,
+    domain?: string | null,
+    verificationCode?: string | null
+  }[] | null,
+  slackCommandState?: string | null,
+  clearProfilePic?: boolean | null,
+  defaultGroup?: {
+    name?: string | null,
+    id?: string | null,
+    members?: any[] | null,
+    role?: string | null,
+    team?: any | null,
+    dateCreated?: string | null,
+    expertIdRank?: number | null,
+    numberOfCardsAsVerifier?: number | null,
+    managedByScim?: boolean | null,
+    groupIdentifier?: string | null,
+    numberOfMembers?: number | null,
+    modifiable?: boolean | null,
+    userModifiable?: boolean | null,
+    singleUser?: boolean | null
+  } | null,
+  defaultUserType?: string | null,
+  trialExpirationDate?: string | null,
+  fileSharingDisabled?: boolean | null,
+  collectionCreated?: boolean | null,
+  teamCreationToken?: string | null,
+  cardsCreated?: number | null,
+  topLevelOrganizationId?: string | null,
+  numberOfCollections?: number | null,
+  numberOfOrgSharedCollections?: number | null,
+  allMembersGroupId?: string | null,
+  deleted?: boolean | null,
+  edition?: {
+    adminOverrides?: Record<string, string> | null,
+    name?: string | null,
+    key?: string | null,
+    id?: string | null,
+    usage?: Record<string, number> | null,
+    features?: Record<string, string> | null,
+    code?: string | null
+  } | null,
+  domain?: string | null,
+  description?: string | null,
+  status?: string | null,
+  organization?: {
+    name?: string | null,
+    id?: string | null,
+    workspaces?: any[] | null
+  } | null,
+  dateCreated?: string | null,
+  profilePicUrl?: string | null,
+  userRole?: string | null,
+  useCase?: string | null,
+  companyName?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`groups.get`
+
+Get a user group in the authenticated Guru workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.guru.api.groups.get({ groupId: '64753163-9817-4500-9651-96177c32e3d1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | The ID of the group |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | Group Name |
+| `id` | `string \| null` | No | ID of the group |
+| `members` | `object[] \| null` | No | — |
+| `role` | `string \| null` | No | — |
+| `team` | `object \| null` | No | — |
+| `dateCreated` | `string \| null` | No | Date the group was created. Dates are in ISO-8601 format. Example date (January 2nd 2014 12pm UTC): 2014-01-02T12:00:00.000+0000 |
+| `expertIdRank` | `number \| null` | No | — |
+| `numberOfCardsAsVerifier` | `number \| null` | No | — |
+| `managedByScim` | `boolean \| null` | No | — |
+| `groupIdentifier` | `string \| null` | No | — |
+| `numberOfMembers` | `number \| null` | No | — |
+| `modifiable` | `boolean \| null` | No | — |
+| `userModifiable` | `boolean \| null` | No | — |
+| `singleUser` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="members full type">
+
+```text
+{
+  id?: string | null,
+  user?: {
+    id?: string | null,
+    firstName?: string | null,
+    lastName?: string | null,
+    status?: string | null,
+    email?: string | null,
+    userProfile?: any | null,
+    profilePicUrl?: string | null,
+    joinedDate?: string | null,
+    extendedInfo?: any | null,
+    userType?: string | null
+  } | null,
+  dateCreated?: string | null,
+  managedByScim?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="team full type">
+
+```text
+{
+  name?: string | null,
+  id?: string | null,
+  currentUserIsMember?: boolean | null,
+  billableUsers?: number | null,
+  totalUsers?: number | null,
+  teamDomains?: {
+    verified?: boolean | null,
+    capture?: boolean | null,
+    domain?: string | null,
+    verificationCode?: string | null
+  }[] | null,
+  slackCommandState?: string | null,
+  clearProfilePic?: boolean | null,
+  defaultGroup?: {
+    name?: string | null,
+    id?: string | null,
+    members?: any[] | null,
+    role?: string | null,
+    team?: any | null,
+    dateCreated?: string | null,
+    expertIdRank?: number | null,
+    numberOfCardsAsVerifier?: number | null,
+    managedByScim?: boolean | null,
+    groupIdentifier?: string | null,
+    numberOfMembers?: number | null,
+    modifiable?: boolean | null,
+    userModifiable?: boolean | null,
+    singleUser?: boolean | null
+  } | null,
+  defaultUserType?: string | null,
+  trialExpirationDate?: string | null,
+  fileSharingDisabled?: boolean | null,
+  collectionCreated?: boolean | null,
+  teamCreationToken?: string | null,
+  cardsCreated?: number | null,
+  topLevelOrganizationId?: string | null,
+  numberOfCollections?: number | null,
+  numberOfOrgSharedCollections?: number | null,
+  allMembersGroupId?: string | null,
+  deleted?: boolean | null,
+  edition?: {
+    adminOverrides?: Record<string, string> | null,
+    name?: string | null,
+    key?: string | null,
+    id?: string | null,
+    usage?: Record<string, number> | null,
+    features?: Record<string, string> | null,
+    code?: string | null
+  } | null,
+  domain?: string | null,
+  description?: string | null,
+  status?: string | null,
+  organization?: {
+    name?: string | null,
+    id?: string | null,
+    workspaces?: any[] | null
+  } | null,
+  dateCreated?: string | null,
+  profilePicUrl?: string | null,
+  userRole?: string | null,
+  useCase?: string | null,
+  companyName?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`groups.list`
+
+Returns all groups on the team. Pass nextPageToken as token to continue listing.
+
+**Risk:** `read`
+
+```ts
+await corsair.guru.api.groups.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search` | `string` | No | Search term |
+| `sortField` | `string` | No | Sort field |
+| `sortDir` | `string` | No | Sort direction |
+| `token` | `string` | No | Continuation token from the previous response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `nextPageToken` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name?: string | null,
+  id?: string | null,
+  members?: {
+    id?: string | null,
+    user?: {
+      id?: string | null,
+      firstName?: string | null,
+      lastName?: string | null,
+      status?: string | null,
+      email?: string | null,
+      userProfile?: any | null,
+      profilePicUrl?: string | null,
+      joinedDate?: string | null,
+      extendedInfo?: any | null,
+      userType?: string | null
+    } | null,
+    dateCreated?: string | null,
+    managedByScim?: boolean | null
+  }[] | null,
+  role?: string | null,
+  team?: {
+    name?: string | null,
+    id?: string | null,
+    currentUserIsMember?: boolean | null,
+    billableUsers?: number | null,
+    totalUsers?: number | null,
+    teamDomains?: {
+      verified?: boolean | null,
+      capture?: boolean | null,
+      domain?: string | null,
+      verificationCode?: string | null
+    }[] | null,
+    slackCommandState?: string | null,
+    clearProfilePic?: boolean | null,
+    defaultGroup?: {
+      name?: string | null,
+      id?: string | null,
+      members?: any[] | null,
+      role?: string | null,
+      team?: any | null,
+      dateCreated?: string | null,
+      expertIdRank?: number | null,
+      numberOfCardsAsVerifier?: number | null,
+      managedByScim?: boolean | null,
+      groupIdentifier?: string | null,
+      numberOfMembers?: number | null,
+      modifiable?: boolean | null,
+      userModifiable?: boolean | null,
+      singleUser?: boolean | null
+    } | null,
+    defaultUserType?: string | null,
+    trialExpirationDate?: string | null,
+    fileSharingDisabled?: boolean | null,
+    collectionCreated?: boolean | null,
+    teamCreationToken?: string | null,
+    cardsCreated?: number | null,
+    topLevelOrganizationId?: string | null,
+    numberOfCollections?: number | null,
+    numberOfOrgSharedCollections?: number | null,
+    allMembersGroupId?: string | null,
+    deleted?: boolean | null,
+    edition?: {
+      adminOverrides?: Record<string, string> | null,
+      name?: string | null,
+      key?: string | null,
+      id?: string | null,
+      usage?: Record<string, number> | null,
+      features?: Record<string, string> | null,
+      code?: string | null
+    } | null,
+    domain?: string | null,
+    description?: string | null,
+    status?: string | null,
+    organization?: {
+      name?: string | null,
+      id?: string | null,
+      workspaces?: any[] | null
+    } | null,
+    dateCreated?: string | null,
+    profilePicUrl?: string | null,
+    userRole?: string | null,
+    useCase?: string | null,
+    companyName?: string | null
+  } | null,
+  dateCreated?: string | null,
+  expertIdRank?: number | null,
+  numberOfCardsAsVerifier?: number | null,
+  managedByScim?: boolean | null,
+  groupIdentifier?: string | null,
+  numberOfMembers?: number | null,
+  modifiable?: boolean | null,
+  userModifiable?: boolean | null,
+  singleUser?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`groups.update`
+
+Update a user group in the authenticated Guru workspace.
+
+**Risk:** `write`
+
+```ts
+await corsair.guru.api.groups.update({ groupId: '64753163-9817-4500-9651-96177c32e3d1', name: 'Engineering reviewers' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | The ID of the group |
+| `name` | `string` | No | Group Name |
+| `id` | `string` | No | ID of the group |
+| `members` | `object[]` | No | — |
+| `role` | `ADMIN \| AUTHOR \| MEMBER \| COLL_ADMIN` | No | — |
+| `team` | `object` | No | — |
+| `expertIdRank` | `number` | No | — |
+| `numberOfCardsAsVerifier` | `number` | No | — |
+| `managedByScim` | `boolean` | No | — |
+| `groupIdentifier` | `string` | No | — |
+| `numberOfMembers` | `number` | No | — |
+| `modifiable` | `boolean` | No | — |
+| `userModifiable` | `boolean` | No | — |
+| `singleUser` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="members full type">
+
+```text
+{
+  id?: string,
+  user: {
+    id?: string,
+    firstName: string,
+    lastName: string,
+    status?: ACTIVE | PENDING,
+    email: string,
+    userProfile?: {
+      roleLevel?: string,
+      useCaseList?: any[],
+      role?: string
+    },
+    profilePicUrl?: string,
+    joinedDate?: string,
+    extendedInfo?: any,
+    userType?: USER | KNOWLEDGE_AGENT
+  },
+  dateCreated?: string,
+  managedByScim?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="team full type">
+
+```text
+{
+  name?: string,
+  id?: string,
+  currentUserIsMember?: boolean,
+  billableUsers?: number,
+  totalUsers?: number,
+  teamDomains?: {
+    verified?: boolean,
+    capture?: boolean,
+    domain?: string,
+    verificationCode?: string
+  }[],
+  slackCommandState?: string,
+  clearProfilePic?: boolean,
+  defaultGroup?: {
+    name?: string,
+    id?: string,
+    members?: {
+      id?: string,
+      user: any,
+      dateCreated?: string,
+      managedByScim?: boolean
+    }[],
+    role?: ADMIN | AUTHOR | MEMBER | COLL_ADMIN,
+    team?: {
+      name?: string,
+      id?: string,
+      currentUserIsMember?: boolean,
+      billableUsers?: number,
+      totalUsers?: number,
+      teamDomains?: any[],
+      slackCommandState?: string,
+      clearProfilePic?: boolean,
+      defaultGroup?: any,
+      defaultUserType?: FREE_CORE | CORE,
+      trialExpirationDate?: string,
+      fileSharingDisabled?: boolean,
+      collectionCreated?: boolean,
+      teamCreationToken?: string,
+      cardsCreated?: number,
+      topLevelOrganizationId?: string,
+      numberOfCollections?: number,
+      numberOfOrgSharedCollections?: number,
+      allMembersGroupId?: string,
+      deleted?: boolean,
+      edition?: any,
+      domain?: string,
+      description?: string,
+      status?: ACTIVE | DORMANT | LOCKED | EXPIRED | LOCKED_PAY,
+      organization?: any,
+      dateCreated?: string,
+      profilePicUrl?: string,
+      userRole?: string,
+      useCase?: string,
+      companyName?: string
+    },
+    dateCreated?: string,
+    expertIdRank?: number,
+    numberOfCardsAsVerifier?: number,
+    managedByScim?: boolean,
+    groupIdentifier?: string,
+    numberOfMembers?: number,
+    modifiable?: boolean,
+    userModifiable?: boolean,
+    singleUser?: boolean
+  },
+  defaultUserType?: FREE_CORE | CORE,
+  trialExpirationDate?: string,
+  fileSharingDisabled?: boolean,
+  collectionCreated?: boolean,
+  teamCreationToken?: string,
+  cardsCreated?: number,
+  topLevelOrganizationId?: string,
+  numberOfCollections?: number,
+  numberOfOrgSharedCollections?: number,
+  allMembersGroupId?: string,
+  deleted?: boolean,
+  edition?: {
+    adminOverrides?: Record<string, string>,
+    name?: string,
+    key?: string,
+    id?: string,
+    usage?: Record<string, number>,
+    features?: Record<string, string>,
+    code?: string
+  },
+  domain?: string,
+  description?: string,
+  status?: ACTIVE | DORMANT | LOCKED | EXPIRED | LOCKED_PAY,
+  organization?: {
+    name?: string,
+    id?: string,
+    workspaces?: {
+      name?: string,
+      id?: string,
+      currentUserIsMember?: boolean,
+      billableUsers?: number,
+      totalUsers?: number,
+      teamDomains?: any[],
+      slackCommandState?: string,
+      clearProfilePic?: boolean,
+      defaultGroup?: any,
+      defaultUserType?: FREE_CORE | CORE,
+      trialExpirationDate?: string,
+      fileSharingDisabled?: boolean,
+      collectionCreated?: boolean,
+      teamCreationToken?: string,
+      cardsCreated?: number,
+      topLevelOrganizationId?: string,
+      numberOfCollections?: number,
+      numberOfOrgSharedCollections?: number,
+      allMembersGroupId?: string,
+      deleted?: boolean,
+      edition?: any,
+      domain?: string,
+      description?: string,
+      status?: ACTIVE | DORMANT | LOCKED | EXPIRED | LOCKED_PAY,
+      organization?: any,
+      dateCreated?: string,
+      profilePicUrl?: string,
+      userRole?: string,
+      useCase?: string,
+      companyName?: string
+    }[]
+  },
+  dateCreated?: string,
+  profilePicUrl?: string,
+  userRole?: string,
+  useCase?: string,
+  companyName?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | Group Name |
+| `id` | `string \| null` | No | ID of the group |
+| `members` | `object[] \| null` | No | — |
+| `role` | `string \| null` | No | — |
+| `team` | `object \| null` | No | — |
+| `dateCreated` | `string \| null` | No | Date the group was created. Dates are in ISO-8601 format. Example date (January 2nd 2014 12pm UTC): 2014-01-02T12:00:00.000+0000 |
+| `expertIdRank` | `number \| null` | No | — |
+| `numberOfCardsAsVerifier` | `number \| null` | No | — |
+| `managedByScim` | `boolean \| null` | No | — |
+| `groupIdentifier` | `string \| null` | No | — |
+| `numberOfMembers` | `number \| null` | No | — |
+| `modifiable` | `boolean \| null` | No | — |
+| `userModifiable` | `boolean \| null` | No | — |
+| `singleUser` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="members full type">
+
+```text
+{
+  id?: string | null,
+  user?: {
+    id?: string | null,
+    firstName?: string | null,
+    lastName?: string | null,
+    status?: string | null,
+    email?: string | null,
+    userProfile?: any | null,
+    profilePicUrl?: string | null,
+    joinedDate?: string | null,
+    extendedInfo?: any | null,
+    userType?: string | null
+  } | null,
+  dateCreated?: string | null,
+  managedByScim?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="team full type">
+
+```text
+{
+  name?: string | null,
+  id?: string | null,
+  currentUserIsMember?: boolean | null,
+  billableUsers?: number | null,
+  totalUsers?: number | null,
+  teamDomains?: {
+    verified?: boolean | null,
+    capture?: boolean | null,
+    domain?: string | null,
+    verificationCode?: string | null
+  }[] | null,
+  slackCommandState?: string | null,
+  clearProfilePic?: boolean | null,
+  defaultGroup?: {
+    name?: string | null,
+    id?: string | null,
+    members?: any[] | null,
+    role?: string | null,
+    team?: any | null,
+    dateCreated?: string | null,
+    expertIdRank?: number | null,
+    numberOfCardsAsVerifier?: number | null,
+    managedByScim?: boolean | null,
+    groupIdentifier?: string | null,
+    numberOfMembers?: number | null,
+    modifiable?: boolean | null,
+    userModifiable?: boolean | null,
+    singleUser?: boolean | null
+  } | null,
+  defaultUserType?: string | null,
+  trialExpirationDate?: string | null,
+  fileSharingDisabled?: boolean | null,
+  collectionCreated?: boolean | null,
+  teamCreationToken?: string | null,
+  cardsCreated?: number | null,
+  topLevelOrganizationId?: string | null,
+  numberOfCollections?: number | null,
+  numberOfOrgSharedCollections?: number | null,
+  allMembersGroupId?: string | null,
+  deleted?: boolean | null,
+  edition?: {
+    adminOverrides?: Record<string, string> | null,
+    name?: string | null,
+    key?: string | null,
+    id?: string | null,
+    usage?: Record<string, number> | null,
+    features?: Record<string, string> | null,
+    code?: string | null
+  } | null,
+  domain?: string | null,
+  description?: string | null,
+  status?: string | null,
+  organization?: {
+    name?: string | null,
+    id?: string | null,
+    workspaces?: any[] | null
+  } | null,
+  dateCreated?: string | null,
+  profilePicUrl?: string | null,
+  userRole?: string | null,
+  useCase?: string | null,
+  companyName?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

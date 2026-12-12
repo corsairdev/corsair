@@ -1,0 +1,215 @@
+---
+title: "QuickBooks Time API: Schedule Events"
+sidebarTitle: "Schedule Events"
+description: "QuickBooks Time API reference for Schedule Events: 3 `tsheets.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [QuickBooks Time API reference](/plugins/tsheets/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`scheduleEvents.create`
+
+Add one or more schedule events. Inspect the per-item status before retrying a batch.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tsheets.api.scheduleEvents.create({
+	data: [{
+		schedule_calendar_id: 5,
+		start: '2018-12-05T16:00:00+00:00',
+		end: '2018-12-05T18:00:00+00:00',
+		assigned_user_ids: [1],
+		title: 'unassigned event',
+		draft: true,
+		active: true,
+		all_day: true,
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  schedule_calendar_id: number,
+  start: string,
+  end: string,
+  all_day: boolean,
+  assigned_user_ids?: number[],
+  jobcode_id?: number,
+  active?: boolean,
+  draft?: boolean,
+  timezone?: string,
+  title?: string,
+  notes?: string,
+  location?: string,
+  color?: string,
+  customfields?: Record<string, any>,
+  team_events?: base | instance
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  results?: Record<string, any> | null,
+  more?: boolean | null,
+  supplemental_data?: Record<string, any> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`scheduleEvents.list`
+
+Retrieves a list of schedule events associated with your employees, with filters to narrow down the results. Increment page while more is true.
+
+**Risk:** `read`
+
+```ts
+await corsair.tsheets.api.scheduleEvents.list({
+	schedule_calendar_ids: [1],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `number[]` | No | Comma separated list of one or more schedule event ids you'd like to filter on. Only schedule events with an id set to one of these values will be returned. |
+| `users_ids` | `number[]` | No | Comma-separated list of one or more user ids to retrieve schedule events for. |
+| `schedule_calendar_ids` | `number[]` | Yes | Comma separated list of one or more schedule calendar ids you'd like to filter on. Only schedule events with a schedule calendar id set to one of these values will be returned. |
+| `jobcode_ids` | `number[]` | No | A comma-separated string of jobcode ids. Only schedule events with these jobcodes will be returned. |
+| `start` | `string` | No | Only schedule events starting on or after this date/time will be returned, in ISO 8601 format (`YYYY-MM-DDThh:mm:ss±hh:mm`). |
+| `end` | `string` | No | Only schedule events ending on or before this date/time will be returned, in ISO 8601 format (`YYYY-MM-DDThh:mm:ss±hh:mm`). |
+| `active` | `yes \| no \| both` | No | 'yes', 'no' or 'both'. Default is 'both'. Only schedule events whose active state match the requested filter will be returned. |
+| `active_users` | `number` | No | '0', '-1' or '1' . Default is '1'. Only schedule events whose users are active will be returned by default. 0 will return events for inactive users. -1 will return events for active and inactive users. |
+| `draft` | `yes \| no \| both` | No | 'yes', 'no' or 'both'. Default is 'no'. Only schedule events whose draft state match the requested filter will be returned. |
+| `team_events` | `base \| instance` | No | 'base' or 'instance'. Default is 'instance'. If 'instance' is specified, events that are assigned to multiple users will be returned as individual single events for each assigned user. If 'base' is specified, events that are assigned to multiple users will be returned as one combined event for all assignees. |
+| `modified_before` | `string` | No | Only schedule events modified before this date/time will be returned, in ISO 8601 format (`YYYY-MM-DDThh:mm:ss±hh:mm`). |
+| `modified_since` | `string` | No | Only schedule events modified since this date/time will be returned, in ISO 8601 format (`YYYY-MM-DDThh:mm:ss±hh:mm`). |
+| `supplemental_data` | `yes \| no` | No | 'yes' or 'no'. Default is 'yes'. Indicates whether supplemental data should be returned. |
+| `limit` | `number` | No | Represents how many results you'd like to retrieve per request. Default is 200. Max is 200. If present, this value must be: an integer, greater than zero, and not greater than 200. Setting `limit` less than 1 or greater than 200 will result in an error. |
+| `page` | `number` | No | Represents the page of results you'd like to retrieve. Default is 1. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  results?: Record<string, any> | null,
+  more?: boolean | null,
+  supplemental_data?: Record<string, any> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`scheduleEvents.update`
+
+Edit one or more schedule events. Inspect the per-item status before retrying a batch.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tsheets.api.scheduleEvents.update({
+	data: [{ schedule_calendar_id: 5, id: 2816375, title: 'changed title' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  schedule_calendar_id?: number,
+  start?: string,
+  end?: string,
+  all_day?: boolean,
+  assigned_user_ids?: number[],
+  jobcode_id?: number,
+  active?: boolean,
+  draft?: boolean,
+  timezone?: string,
+  title?: string,
+  notes?: string,
+  location?: string,
+  color?: string,
+  customfields?: Record<string, any>,
+  id: number,
+  team_events?: base | instance
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  results?: Record<string, any> | null,
+  more?: boolean | null,
+  supplemental_data?: Record<string, any> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

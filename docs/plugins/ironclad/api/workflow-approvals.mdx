@@ -1,0 +1,200 @@
+---
+title: "Ironclad API: Workflow Approvals"
+sidebarTitle: "Workflow Approvals"
+description: "Ironclad API reference for Workflow Approvals: 3 `ironclad.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Ironclad API reference](/plugins/ironclad/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`workflowApprovals.list`
+
+Returns a list of approvals for the workflow. The `approvalGroups` property will display only triggered approvals (i.e. conditional approvals that have not been triggered will not appear). OAuth Scope required: `public.workflows.readApprovals`.
+
+**Risk:** `read`
+
+```ts
+await corsair.ironclad.api.workflowApprovals.list({ id: '611fbd699f4a33b41d9f8295' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asUserEmail` | `string` | No | Denotes the actor of the request. When used, the API will take into account this user's permissions and access. This or `x-as-user-id` is required when the associated token was produced from the Client Credentials grant or with legacy bearer tokens on select endpoints. A token produced from the Authorization Code grant (which is already scoped to a user) may also use this header to act as a different user in the same company, provided the token carries the `identity.users.impersonate` scope and the token's own user has been granted the API User Impersonation permission. A request that sends this header without both never acts as the named user; depending on the company's configuration it either proceeds as the token's own user or is rejected with a 403. More information about [permissions](https://support.ironcladapp.com/hc/en-us/articles/23063233934999-Ironclad-Permissions-Overview). |
+| `asUserId` | `string` | No | Denotes the actor of the request. When used, the API will take into account this user's permissions and access. This or `x-as-user-email` is required when the associated token was produced from the Client Credentials grant or with legacy bearer tokens on select endpoints. A token produced from the Authorization Code grant (which is already scoped to a user) may also use this header to act as a different user in the same company, provided the token carries the `identity.users.impersonate` scope and the token's own user has been granted the API User Impersonation permission. A request that sends this header without both never acts as the named user; depending on the company's configuration it either proceeds as the token's own user or is rejected with a 403. More information about [permissions](https://support.ironcladapp.com/hc/en-us/articles/23063233934999-Ironclad-Permissions-Overview). |
+| `id` | `string` | Yes | The unique identifier or Ironclad ID of a workflow. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflowId` | `string \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `approvalGroups` | `object[] \| null` | No | — |
+| `roles` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="approvalGroups full type">
+
+```text
+{
+  reviewers?: {
+    role?: string | null,
+    displayName?: string | null,
+    reviewerType?: string | null,
+    status?: string | null
+  }[] | null,
+  status?: string | null,
+  order?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="roles full type">
+
+```text
+{
+  id?: string | null,
+  displayName?: string | null,
+  assignees?: {
+    userName?: string | null,
+    userId?: string | null,
+    email?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRequests
+
+`workflowApprovals.listRequests`
+
+Returns a list of approval requests that have taken place on the workflow. OAuth Scope required: `public.workflows.readApprovals`.
+
+**Risk:** `read`
+
+```ts
+await corsair.ironclad.api.workflowApprovals.listRequests({ id: '611fbd699f4a33b41d9f8295' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asUserEmail` | `string` | No | Denotes the actor of the request. When used, the API will take into account this user's permissions and access. This or `x-as-user-id` is required when the associated token was produced from the Client Credentials grant or with legacy bearer tokens on select endpoints. A token produced from the Authorization Code grant (which is already scoped to a user) may also use this header to act as a different user in the same company, provided the token carries the `identity.users.impersonate` scope and the token's own user has been granted the API User Impersonation permission. A request that sends this header without both never acts as the named user; depending on the company's configuration it either proceeds as the token's own user or is rejected with a 403. More information about [permissions](https://support.ironcladapp.com/hc/en-us/articles/23063233934999-Ironclad-Permissions-Overview). |
+| `asUserId` | `string` | No | Denotes the actor of the request. When used, the API will take into account this user's permissions and access. This or `x-as-user-email` is required when the associated token was produced from the Client Credentials grant or with legacy bearer tokens on select endpoints. A token produced from the Authorization Code grant (which is already scoped to a user) may also use this header to act as a different user in the same company, provided the token carries the `identity.users.impersonate` scope and the token's own user has been granted the API User Impersonation permission. A request that sends this header without both never acts as the named user; depending on the company's configuration it either proceeds as the token's own user or is rejected with a 403. More information about [permissions](https://support.ironcladapp.com/hc/en-us/articles/23063233934999-Ironclad-Permissions-Overview). |
+| `id` | `string` | Yes | The unique identifier or Ironclad ID of a workflow. |
+| `page` | `number` | No | The page number used when paginating through a list of results. |
+| `pageSize` | `number` | No | A limit of the number of results to return. |
+| `actorDetails` | `boolean` | No | An optional boolean parameter that adds additional information about the actor to each item in the response. Defaults to false. |
+| `requestType` | `role \| user` | No | An optional string parameter that specifies the type of approval requests and returns approval requests by `role` or `user`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number \| null` | No | — |
+| `pageSize` | `number \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `list` | `object[] \| null` | No | Approval requests on a workflow |
+
+<AccordionGroup>
+<Accordion title="list full type">
+
+```text
+{
+  startTime?: string | null,
+  endTime?: string | null,
+  status?: string | null,
+  actorId?: string | null,
+  actorType?: string | null,
+  actorDetails?: {
+    userName?: string | null,
+    userEmail?: string | null,
+    userDepartment?: string | null
+  } | null,
+  role?: string | null,
+  roleName?: string | null,
+  duration?: number | null,
+  durationSeconds?: number | null,
+  aggregateDuration?: number | null,
+  netRequestDurationSeconds?: number | null,
+  netRequestDurationMinusCounterpartyTimeSeconds?: number | null,
+  approvalType?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`workflowApprovals.update`
+
+Updates the status of an approval to the specified value. Approval statuses can only be updated during the Review step and when a given approval group is active (when it is that group's turn to approve). OAuth Scope required: `public.workflows.updateApprovals`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ironclad.api.workflowApprovals.update({ id: '611fbd699f4a33b41d9f8295', roleId: '611fbd699f4a33b41d9f8295', status: 'approved' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asUserEmail` | `string` | No | Denotes the actor of the request. When used, the API will take into account this user's permissions and access. This or `x-as-user-id` is required when the associated token was produced from the Client Credentials grant or with legacy bearer tokens on select endpoints. A token produced from the Authorization Code grant (which is already scoped to a user) may also use this header to act as a different user in the same company, provided the token carries the `identity.users.impersonate` scope and the token's own user has been granted the API User Impersonation permission. A request that sends this header without both never acts as the named user; depending on the company's configuration it either proceeds as the token's own user or is rejected with a 403. More information about [permissions](https://support.ironcladapp.com/hc/en-us/articles/23063233934999-Ironclad-Permissions-Overview). |
+| `asUserId` | `string` | No | Denotes the actor of the request. When used, the API will take into account this user's permissions and access. This or `x-as-user-email` is required when the associated token was produced from the Client Credentials grant or with legacy bearer tokens on select endpoints. A token produced from the Authorization Code grant (which is already scoped to a user) may also use this header to act as a different user in the same company, provided the token carries the `identity.users.impersonate` scope and the token's own user has been granted the API User Impersonation permission. A request that sends this header without both never acts as the named user; depending on the company's configuration it either proceeds as the token's own user or is rejected with a 403. More information about [permissions](https://support.ironcladapp.com/hc/en-us/articles/23063233934999-Ironclad-Permissions-Overview). |
+| `id` | `string` | Yes | The unique identifier or Ironclad ID of a workflow. |
+| `roleId` | `string` | Yes | The unique identifier of the approver role whose status should be changed. This identifier can be retrieved using the `GET /workflows/{id}/approvals` endpoint. |
+| `user` | `object` | No | The Ironclad user changing the approval. The user must be currently assigned as the approver. |
+| `status` | `approved \| pending \| rejected` | Yes | The new approval status. |
+| `rejectionReason` | `string` | No | The reason the approval was rejected. |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  email?: string,
+  type?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `boolean \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+boolean | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

@@ -1,0 +1,114 @@
+---
+title: "SHOPLINE API: Marketing Automation"
+sidebarTitle: "Marketing Automation"
+description: "SHOPLINE API reference for Marketing Automation: 1 `shopline.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [SHOPLINE API reference](/plugins/shopline/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## processStatisticsSynchronization
+
+`marketingAutomation.processStatisticsSynchronization`
+
+batch sync flow data. SHOPLINE applies this operation to the authenticated store. Required access scope * `write_marketing_event`.
+
+**Risk:** `write`
+
+```ts
+await corsair.shopline.api.marketingAutomation.processStatisticsSynchronization({
+	app_key: 'example',
+	flow_data_list: [{
+		flow_id: 'example',
+		occurred_on: 1,
+		order_amount: 1,
+		order_num: 1,
+		send_count: 1,
+		trigger_num: 1,
+	}],
+	source_type: 'example',
+	store_id: 'example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_key` | `string` | Yes | appKey |
+| `flow_data_list` | `object[]` | Yes | Data list , max 100 |
+| `source_type` | `string` | Yes | Source type |
+| `store_id` | `string` | Yes | Store id |
+
+<AccordionGroup>
+<Accordion title="flow_data_list full type">
+
+```text
+{
+  occurred_on: number,
+  order_amount: number,
+  order_num: number,
+  send_count: number,
+  trigger_num: number,
+  delete_flow_node_data_list?: {
+    order_amount: number,
+    bounce_rate?: string,
+    open_rate?: string,
+    parent_node_id?: string,
+    buyer_num: number,
+    has_send_num: number,
+    occurred_on: number,
+    has_delivery_num: number,
+    click_rate?: string,
+    fail_rate?: string,
+    node_id: string,
+    preview_image_url?: string,
+    unsubscribe_rate?: string,
+    order_num: number
+  }[],
+  flow_id: string,
+  flow_node_data_list?: {
+    fail_rate?: string,
+    parent_node_id?: string,
+    unsubscribe_rate?: string,
+    has_delivery_num: number,
+    occurred_on: number,
+    order_amount: number,
+    preview_image_url?: string,
+    buyer_num: number,
+    has_send_num: number,
+    node_id: string,
+    open_rate?: string,
+    order_num: number,
+    bounce_rate?: string,
+    click_rate?: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `any \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+any | {
+  success: true,
+  status: number,
+  pageInfo?: {
+    next?: string,
+    previous?: string
+  },
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
