@@ -29,6 +29,7 @@ import {
 	digitsWebhookSchemas,
 	digitsWebhooks,
 } from './webhooks';
+import { guardDigitsHooks } from './webhooks/guard-hooks';
 
 export type DigitsPluginOptions = {
 	authType?: PickAuth<'api_key'>;
@@ -121,7 +122,7 @@ export function digits<const T extends DigitsPluginOptions>(
 		endpoints: digitsEndpointsNested,
 		webhooks: digitsWebhooks,
 		webhookSchemas: digitsWebhookSchemas,
-		webhookHooks: options.webhookHooks,
+		webhookHooks: guardDigitsHooks(options.webhookHooks),
 		authConfig: digitsAuthConfig,
 		endpointMeta: digitsEndpointMeta,
 		endpointSchemas: digitsEndpointSchemas,

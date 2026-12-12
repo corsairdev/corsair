@@ -100,3 +100,26 @@ it('routes two entities using stored, distinct webhook secrets', async () => {
 		db.cleanup();
 	}
 });
+
+it('authorizes a signed event for the configured entity before calling a hook', async () => {
+	const before = jest.fn().mockImplementation((ctx, args) => ({ ctx, args }));
+	const corsair = createCorsair({
+		plugins: [
+			digits({
+				webhookSecret: 'mock-secret',
+				webhookEntityId: 'entity_a',
+				webhookHooks: { bills: { created: { before } } },
+			}),
+		],
+	});
+	const other = JSON.stringify(event('entity_b'));
+	await expect(
+		processWebhook(corsair, sign(other, 'mock-secret'), other),
+	).resolves.toMatchObject({ response: { statusCode: 403 } });
+	expect(before).not.toHaveBeenCalled();
+	const allowed = JSON.stringify(event('entity_a'));
+	await expect(
+		processWebhook(corsair, sign(allowed, 'mock-secret'), allowed),
+	).resolves.toMatchObject({ response: { success: true } });
+	expect(before).toHaveBeenCalledTimes(1);
+});
