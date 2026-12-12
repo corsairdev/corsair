@@ -484,14 +484,12 @@ it('reports a lost unstored file as a delivery failure without replaying generat
 			controller.error(new Error('fixture interruption'));
 		},
 	});
-	const mock = jest
-		.spyOn(globalThis, 'fetch')
-		.mockResolvedValueOnce(
-			new Response(stream, {
-				status: 201,
-				headers: { 'content-type': 'application/octet-stream' },
-			}),
-		);
+	const mock = jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		new Response(stream, {
+			status: 201,
+			headers: { 'content-type': 'application/octet-stream' },
+		}),
+	);
 	await expect(
 		endpointFor('documents.generate')(ctx(), {
 			template_id: 'template-1',
