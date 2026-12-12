@@ -49,7 +49,10 @@ export type DayforceOperationInputs = {
 	'contactInformationTypes.get': {
 		xrefCode: string;
 	};
-	'contactInformationTypes.list': Record<string, never>;
+	'contactInformationTypes.list': {
+		/** Pass the previous response’s Paging.Next with no other list filters. An empty value marks the last page. */
+		nextPage?: string;
+	};
 	'departments.create': {
 		isValidateOnly?: boolean;
 		data: {
@@ -62,7 +65,10 @@ export type DayforceOperationInputs = {
 	'departments.get': {
 		xrefCode: string;
 	};
-	'departments.list': Record<string, never>;
+	'departments.list': {
+		/** Pass the previous response’s Paging.Next with no other list filters. An empty value marks the last page. */
+		nextPage?: string;
+	};
 	'departments.update': {
 		xrefCode: string;
 		isValidateOnly?: boolean;
@@ -139,11 +145,17 @@ export type DayforceOperationInputs = {
 	'employmentStatusReasons.get': {
 		xrefCode: string;
 	};
-	'employmentStatusReasons.list': Record<string, never>;
+	'employmentStatusReasons.list': {
+		/** Pass the previous response’s Paging.Next with no other list filters. An empty value marks the last page. */
+		nextPage?: string;
+	};
 	'employmentStatuses.get': {
 		xrefCode: string;
 	};
-	'employmentStatuses.list': Record<string, never>;
+	'employmentStatuses.list': {
+		/** Pass the previous response’s Paging.Next with no other list filters. An empty value marks the last page. */
+		nextPage?: string;
+	};
 	'jobs.create': {
 		isValidateOnly?: boolean;
 		data: {
@@ -156,7 +168,10 @@ export type DayforceOperationInputs = {
 	'jobs.get': {
 		xrefCode: string;
 	};
-	'jobs.list': Record<string, never>;
+	'jobs.list': {
+		/** Pass the previous response’s Paging.Next with no other list filters. An empty value marks the last page. */
+		nextPage?: string;
+	};
 	'jobs.update': {
 		xrefCode: string;
 		isValidateOnly?: boolean;
@@ -182,7 +197,10 @@ export type DayforceOperationInputs = {
 		expand?: Array<string>;
 		includeChildOrgUnits?: boolean;
 	};
-	'orgUnits.list': Record<string, never>;
+	'orgUnits.list': {
+		/** Pass the previous response’s Paging.Next with no other list filters. An empty value marks the last page. */
+		nextPage?: string;
+	};
 	'orgUnits.update': {
 		xrefCode: string;
 		isValidateOnly?: boolean;
@@ -196,7 +214,10 @@ export type DayforceOperationInputs = {
 	'payTypes.get': {
 		xrefCode: string;
 	};
-	'payTypes.list': Record<string, never>;
+	'payTypes.list': {
+		/** Pass the previous response’s Paging.Next with no other list filters. An empty value marks the last page. */
+		nextPage?: string;
+	};
 	'positions.create': {
 		isValidateOnly?: boolean;
 		data: {
@@ -211,7 +232,10 @@ export type DayforceOperationInputs = {
 		ContextDate?: string;
 		expand?: Array<string>;
 	};
-	'positions.list': Record<string, never>;
+	'positions.list': {
+		/** Pass the previous response’s Paging.Next with no other list filters. An empty value marks the last page. */
+		nextPage?: string;
+	};
 	'positions.update': {
 		xrefCode: string;
 		isValidateOnly?: boolean;
@@ -236,8 +260,6 @@ export type DayforceOperationOutputs = {
 		} | null;
 	};
 	'contactInformationTypes.list': {
-		/** Pass the previous response’s Paging.Next with no other list filters. An empty value marks the last page. */
-		nextPage?: string;
 		Data?: Array<{
 			XRefCode?: string | null;
 		}> | null;
@@ -269,8 +291,6 @@ export type DayforceOperationOutputs = {
 		} | null;
 	};
 	'departments.list': {
-		/** Pass the previous response’s Paging.Next with no other list filters. An empty value marks the last page. */
-		nextPage?: string;
 		Data?: Array<{
 			XRefCode?: string | null;
 		}> | null;
@@ -367,8 +387,6 @@ export type DayforceOperationOutputs = {
 		} | null;
 	};
 	'employmentStatusReasons.list': {
-		/** Pass the previous response’s Paging.Next with no other list filters. An empty value marks the last page. */
-		nextPage?: string;
 		Data?: Array<{
 			XRefCode?: string | null;
 		}> | null;
@@ -387,8 +405,6 @@ export type DayforceOperationOutputs = {
 		} | null;
 	};
 	'employmentStatuses.list': {
-		/** Pass the previous response’s Paging.Next with no other list filters. An empty value marks the last page. */
-		nextPage?: string;
 		Data?: Array<{
 			XRefCode?: string | null;
 		}> | null;
@@ -420,8 +436,6 @@ export type DayforceOperationOutputs = {
 		} | null;
 	};
 	'jobs.list': {
-		/** Pass the previous response’s Paging.Next with no other list filters. An empty value marks the last page. */
-		nextPage?: string;
 		Data?: Array<{
 			XRefCode?: string | null;
 		}> | null;
@@ -466,8 +480,6 @@ export type DayforceOperationOutputs = {
 		} | null;
 	};
 	'orgUnits.list': {
-		/** Pass the previous response’s Paging.Next with no other list filters. An empty value marks the last page. */
-		nextPage?: string;
 		Data?: Array<{
 			XRefCode?: string | null;
 		}> | null;
@@ -499,8 +511,6 @@ export type DayforceOperationOutputs = {
 		} | null;
 	};
 	'payTypes.list': {
-		/** Pass the previous response’s Paging.Next with no other list filters. An empty value marks the last page. */
-		nextPage?: string;
 		Data?: Array<{
 			XRefCode?: string | null;
 		}> | null;
@@ -532,8 +542,6 @@ export type DayforceOperationOutputs = {
 		} | null;
 	};
 	'positions.list': {
-		/** Pass the previous response’s Paging.Next with no other list filters. An empty value marks the last page. */
-		nextPage?: string;
 		Data?: Array<{
 			XRefCode?: string | null;
 		}> | null;
