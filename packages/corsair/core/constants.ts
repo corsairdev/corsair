@@ -1099,6 +1099,7 @@ export const BaseProviders = [
 	'servicem8',
 	'servicenow',
 	'sevdesk',
+	'sevenshifts',
 	'sharefile',
 	'sharepoint',
 	'shipday',
@@ -2471,6 +2472,7 @@ export const ProviderDisplayNames = {
 	servicem8: 'ServiceM8',
 	servicenow: 'ServiceNow',
 	sevdesk: 'Sevdesk',
+	sevenshifts: '7shifts',
 	sharefile: 'ShareFile',
 	sharepoint: 'SharePoint',
 	shipday: 'Shipday',
@@ -3850,6 +3852,7 @@ export type AllProviders =
 	| 'servicem8'
 	| 'servicenow'
 	| 'sevdesk'
+	| 'sevenshifts'
 	| 'sharefile'
 	| 'sharepoint'
 	| 'shipday'
