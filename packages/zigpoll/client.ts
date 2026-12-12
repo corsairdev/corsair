@@ -83,7 +83,9 @@ export async function requestZigpoll(ctx: ZigpollContext, request: Request) {
 				bodyUnavailable: true,
 			};
 		}
-		throw new Error('Zigpoll response body could not be read.');
+		if (response.ok)
+			throw new Error('Zigpoll response body could not be read.');
+		raw = '';
 	}
 	let data: unknown;
 	if (raw.trim()) {

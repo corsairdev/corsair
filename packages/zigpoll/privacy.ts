@@ -41,7 +41,7 @@ export function errorRedactor(
 	for (const [name, value] of Object.entries(values)) visit(value, name);
 	const privateValues = [...sent].sort((a, b) => b.length - a.length);
 	return (source: string) => {
-		const result = maskUrlSecrets(source);
+		const result = source;
 		const protectedParts = [...result.matchAll(vendor)].map(
 			(match) => [match.index, match.index + match[0].length] as const,
 		);
@@ -95,7 +95,7 @@ export function errorRedactor(
 			else if (!redacting) output += '[REDACTED]';
 			redacting = privateCharacter;
 		}
-		return output;
+		return maskUrlSecrets(output);
 	};
 }
 
