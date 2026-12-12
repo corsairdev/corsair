@@ -1716,7 +1716,7 @@ await corsair.everyinfra.api.keys.list({});
 
 `market.estimate`
 
-Read-only estimator for one marketplace offering; it never charges, reserves inventory, or creates an order. `budget` mode accepts a custom USD budget and returns the estimated quantity. `quantity` mode accepts `units` and returns the estimated USD total. Custom estimates are anonymous. The signed-in customer console can additionally select its current balance and account-specific pricing; public API keys are not used here. Results expire after 15 minutes and do not guarantee quota, inventory, or future prices.
+Estimate data collection cost from a custom budget or quantity.
 
 **Risk:** `read`
 
@@ -1738,7 +1738,7 @@ await corsair.everyinfra.api.market.estimate({
 | `product` | `string` | Yes | — |
 | `capability` | `string` | Yes | — |
 | `mode` | `budget \| quantity` | No | — |
-| `budget_source` | `custom \| balance` | No | — |
+| `budget_source` | `custom` | No | Use the supplied custom budget for an anonymous estimate. |
 | `budget_usd` | `number \| null` | No | — |
 | `units` | `number \| null` | No | — |
 | `batch_size` | `number` | No | — |
@@ -2104,7 +2104,7 @@ await corsair.everyinfra.api.search.listTools({});
 
 Run one of the catalog search tools. Pass the tool and its parameters in request. Prices and limits depend on the tool. Some harvest requests can take several minutes.
 
-**Risk:** `destructive`
+**Risk:** `read`
 
 ```ts
 await corsair.everyinfra.api.search.run({
@@ -2133,6 +2133,11 @@ await corsair.everyinfra.api.search.run({
     instructions?: string | boolean | number | string[]
   }
 } | {
+  tool: crawl,
+  url: string,
+  num?: string | boolean | number | string[],
+  instructions?: string | boolean | number | string[]
+} | {
   tool: crosscheck,
   params: {
     q: string,
@@ -2143,12 +2148,25 @@ await corsair.everyinfra.api.search.run({
     mechanisms?: string | boolean | number | string[]
   }
 } | {
+  tool: crosscheck,
+  q: string,
+  num?: string | boolean | number | string[],
+  since?: string | boolean | number | string[],
+  read_top?: string | boolean | number | string[],
+  depth?: quick | standard | deep,
+  mechanisms?: string | boolean | number | string[]
+} | {
   tool: deep,
   params: {
     q: string,
     num?: string | boolean | number | string[],
     full?: string | boolean | number | string[]
   }
+} | {
+  tool: deep,
+  q: string,
+  num?: string | boolean | number | string[],
+  full?: string | boolean | number | string[]
 } | {
   tool: forum,
   params: {
@@ -2157,6 +2175,11 @@ await corsair.everyinfra.api.search.run({
     sites?: string | boolean | number | string[]
   }
 } | {
+  tool: forum,
+  q: string,
+  num?: string | boolean | number | string[],
+  sites?: string | boolean | number | string[]
+} | {
   tool: harvest,
   params: {
     target: string,
@@ -2164,17 +2187,30 @@ await corsair.everyinfra.api.search.run({
     num?: string | boolean | number | string[]
   }
 } | {
+  tool: harvest,
+  target: string,
+  fields?: string | boolean | number | string[],
+  num?: string | boolean | number | string[]
+} | {
   tool: lens,
   params: {
     url: string,
     num?: string | boolean | number | string[]
   }
 } | {
+  tool: lens,
+  url: string,
+  num?: string | boolean | number | string[]
+} | {
   tool: map,
   params: {
     url: string,
     num?: string | boolean | number | string[]
   }
+} | {
+  tool: map,
+  url: string,
+  num?: string | boolean | number | string[]
 } | {
   tool: media,
   params: {
@@ -2183,11 +2219,20 @@ await corsair.everyinfra.api.search.run({
     num?: string | boolean | number | string[]
   }
 } | {
+  tool: media,
+  q: string,
+  kind?: image | video,
+  num?: string | boolean | number | string[]
+} | {
   tool: news,
   params: {
     q: string,
     num?: string | boolean | number | string[]
   }
+} | {
+  tool: news,
+  q: string,
+  num?: string | boolean | number | string[]
 } | {
   tool: places,
   params: {
@@ -2196,10 +2241,18 @@ await corsair.everyinfra.api.search.run({
     num?: string | boolean | number | string[]
   }
 } | {
+  tool: places,
+  q: string,
+  location?: string | boolean | number | string[],
+  num?: string | boolean | number | string[]
+} | {
   tool: read,
   params: {
     url: string
   }
+} | {
+  tool: read,
+  url: string
 } | {
   tool: scholar,
   params: {
@@ -2208,6 +2261,11 @@ await corsair.everyinfra.api.search.run({
     kind?: papers | patents
   }
 } | {
+  tool: scholar,
+  q: string,
+  num?: string | boolean | number | string[],
+  kind?: papers | patents
+} | {
   tool: semantic,
   params: {
     q: string,
@@ -2215,11 +2273,20 @@ await corsair.everyinfra.api.search.run({
     mode?: quick | deep
   }
 } | {
+  tool: semantic,
+  q: string,
+  num?: string | boolean | number | string[],
+  mode?: quick | deep
+} | {
   tool: shopping,
   params: {
     q: string,
     num?: string | boolean | number | string[]
   }
+} | {
+  tool: shopping,
+  q: string,
+  num?: string | boolean | number | string[]
 } | {
   tool: similar,
   params: {
@@ -2227,10 +2294,17 @@ await corsair.everyinfra.api.search.run({
     num?: string | boolean | number | string[]
   }
 } | {
+  tool: similar,
+  url: string,
+  num?: string | boolean | number | string[]
+} | {
   tool: suggest,
   params: {
     q: string
   }
+} | {
+  tool: suggest,
+  q: string
 } | {
   tool: web,
   params: {
@@ -2242,6 +2316,15 @@ await corsair.everyinfra.api.search.run({
     page?: string | boolean | number | string[],
     num?: string | boolean | number | string[]
   }
+} | {
+  tool: web,
+  q: string,
+  site?: string | boolean | number | string[],
+  location?: string | boolean | number | string[],
+  after?: string | boolean | number | string[],
+  before?: string | boolean | number | string[],
+  page?: string | boolean | number | string[],
+  num?: string | boolean | number | string[]
 }
 ```
 </Accordion>

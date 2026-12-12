@@ -219,7 +219,7 @@ export const everyinfraEndpointMeta = {
 	'market.estimate': {
 		riskLevel: 'read',
 		description:
-			'Read-only estimator for one marketplace offering; it never charges, reserves inventory, or creates an order. `budget` mode accepts a custom USD budget and returns the estimated quantity. `quantity` mode accepts `units` and returns the estimated USD total. Custom estimates are anonymous. The signed-in customer console can additionally select its current balance and account-specific pricing; public API keys are not used here. Results expire after 15 minutes and do not guarantee quota, inventory, or future prices.',
+			'Estimate data collection cost from a custom budget or quantity.',
 	},
 	'market.getOffering': {
 		riskLevel: 'read',
@@ -252,7 +252,7 @@ export const everyinfraEndpointMeta = {
 			'Every tool, what it is good at, its params and price. Free, no auth. Small enough to read in full — start here rather than guessing tool names.',
 	},
 	'search.run': {
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		description:
 			'Run one of the catalog search tools. Pass the tool and its parameters in request. Prices and limits depend on the tool. Some harvest requests can take several minutes.',
 	},

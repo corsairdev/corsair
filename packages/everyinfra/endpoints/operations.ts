@@ -7,6 +7,7 @@ import { asRecord, collectEcho, maskOutput } from '../privacy';
 import {
 	everyinfraInputFields,
 	everyinfraOperationFor,
+	getEveryinfraAcceptedJobSchema,
 	getEveryinfraInputSchema,
 	getEveryinfraOutputSchema,
 } from './openapi-schema';
@@ -45,6 +46,9 @@ export function createEveryinfraOperation<Id extends EveryinfraOperationId>(
 			const message = parsed.error.issues
 				.slice(0, 5)
 				.map((issue) => {
+					const paramsIndex = issue.path.indexOf('params');
+					if (paramsIndex !== -1 && issue.path.length > paramsIndex + 1)
+						return `${issue.path.slice(0, paramsIndex + 1).join('.')}: invalid parameter value`;
 					const path = issue.path.join('.') || 'input';
 					if (issue.code === 'unrecognized_keys') {
 						const root = asRecord(operation.input.properties);
@@ -110,10 +114,14 @@ export function createEveryinfraOperation<Id extends EveryinfraOperationId>(
 			operation.timeoutMs,
 		);
 
+		let unreadable = false;
 		const raw =
 			response.ok && operation.method === 'GET'
 				? await readBody(response)
-				: await readBody(response).catch(() => undefined);
+				: await readBody(response).catch(() => {
+						unreadable = true;
+						return undefined;
+					});
 		if (!response.ok)
 			throw providerError(
 				operation.method,
@@ -134,7 +142,16 @@ export function createEveryinfraOperation<Id extends EveryinfraOperationId>(
 		if (result === undefined) {
 			if (operation.method === 'GET')
 				throw new Error(`EveryInfra ${id} returned an empty response body`);
-			return done as EveryinfraOperationOutputs[Id];
+			return (
+				unreadable ? { ...done, body: { responseReadFailed: true } } : done
+			) as EveryinfraOperationOutputs[Id];
+		}
+		if (id === 'data.collect' && response.status === 202) {
+			const view = asRecord(result);
+			const job = getEveryinfraAcceptedJobSchema().safeParse(result);
+			if (!job.success || typeof view.job_id !== 'string' || !view.job_id)
+				return { ...done, body: masked } as EveryinfraOperationOutputs[Id];
+			return job.data as EveryinfraOperationOutputs[Id];
 		}
 		const output = getEveryinfraOutputSchema(id).safeParse(result);
 		if (output.success) return output.data as EveryinfraOperationOutputs[Id];

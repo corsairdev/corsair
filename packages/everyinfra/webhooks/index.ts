@@ -101,8 +101,14 @@ function event(
 	return {
 		match: ({ body }) => parse(body)?.type === type,
 		handler: async (ctx, request) => {
-			const data = parse(request.rawBody ?? request.payload);
-			if (!data || data.type !== type)
+			const data = parse(request.payload);
+			const original = parse(request.rawBody ?? request.payload);
+			if (
+				!data ||
+				data.type !== type ||
+				original?.type !== type ||
+				original.id !== data.id
+			)
 				return {
 					success: false,
 					statusCode: 400,

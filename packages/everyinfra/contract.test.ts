@@ -229,3 +229,58 @@ it('prefers the connection key and falls back on the default tenant', async () =
 		db.cleanup();
 	}
 });
+
+it('accepts flat tool arguments and separates an unrecognized 202 from a pollable job', async () => {
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json({ results: [] }));
+	await expect(
+		createEveryinfraOperation('search.run')(ctx, {
+			request: { tool: 'web', q: 'event coverage' },
+		}),
+	).resolves.toBeDefined();
+	expect(JSON.parse(String(fetch.mock.calls[0]?.[1]?.body))).toEqual({
+		tool: 'web',
+		q: 'event coverage',
+	});
+	const body = {
+		id: 'req-mock',
+		job_id: 42,
+		status: 'running',
+		poll_url: '/api/v1/jobs/42',
+	};
+	fetch.mockResolvedValueOnce(Response.json(body, { status: 202 }));
+	await expect(
+		createEveryinfraOperation('data.collect')(ctx, {
+			platform: 'tiktok',
+			action: 'search',
+			params: { keyword: 'event coverage' },
+			mode: 'async',
+		}),
+	).resolves.toEqual({ ok: true, status: 202, body });
+});
+
+it('redacts percent-space credentials and caller-defined invalid parameter keys', async () => {
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			Response.json(
+				{ error: { message: 'Invalid key alpha%20beta' } },
+				{ status: 400 },
+			),
+		);
+	await expect(
+		createEveryinfraOperation('account.get')({ ...ctx, key: 'alpha beta' }, {}),
+	).rejects.toMatchObject({
+		status: 400,
+		message: expect.stringContaining('Invalid key [REDACTED]'),
+	});
+	await expect(
+		createEveryinfraOperation('data.collect')(ctx, {
+			platform: 'tiktok',
+			action: 'search',
+			params: { 'mock@example.test': undefined },
+		} as never),
+	).rejects.toThrow('invalid parameter value');
+	expect(fetch).toHaveBeenCalledTimes(1);
+});

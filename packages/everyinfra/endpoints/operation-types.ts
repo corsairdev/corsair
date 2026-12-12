@@ -186,7 +186,8 @@ export type EveryinfraOperationInputs = {
 		product: string;
 		capability: string;
 		mode?: 'budget' | 'quantity';
-		budget_source?: 'custom' | 'balance';
+		/** Use the supplied custom budget for an anonymous estimate. */
+		budget_source?: 'custom';
 		budget_usd?: number | null;
 		units?: number | null;
 		batch_size?: number;
@@ -225,6 +226,12 @@ export type EveryinfraOperationInputs = {
 					};
 			  }
 			| {
+					tool: 'crawl';
+					url: string;
+					num?: string | boolean | number | Array<string>;
+					instructions?: string | boolean | number | Array<string>;
+			  }
+			| {
 					tool: 'crosscheck';
 					params: {
 						q: string;
@@ -236,12 +243,27 @@ export type EveryinfraOperationInputs = {
 					};
 			  }
 			| {
+					tool: 'crosscheck';
+					q: string;
+					num?: string | boolean | number | Array<string>;
+					since?: string | boolean | number | Array<string>;
+					read_top?: string | boolean | number | Array<string>;
+					depth?: 'quick' | 'standard' | 'deep';
+					mechanisms?: string | boolean | number | Array<string>;
+			  }
+			| {
 					tool: 'deep';
 					params: {
 						q: string;
 						num?: string | boolean | number | Array<string>;
 						full?: string | boolean | number | Array<string>;
 					};
+			  }
+			| {
+					tool: 'deep';
+					q: string;
+					num?: string | boolean | number | Array<string>;
+					full?: string | boolean | number | Array<string>;
 			  }
 			| {
 					tool: 'forum';
@@ -252,12 +274,24 @@ export type EveryinfraOperationInputs = {
 					};
 			  }
 			| {
+					tool: 'forum';
+					q: string;
+					num?: string | boolean | number | Array<string>;
+					sites?: string | boolean | number | Array<string>;
+			  }
+			| {
 					tool: 'harvest';
 					params: {
 						target: string;
 						fields?: string | boolean | number | Array<string>;
 						num?: string | boolean | number | Array<string>;
 					};
+			  }
+			| {
+					tool: 'harvest';
+					target: string;
+					fields?: string | boolean | number | Array<string>;
+					num?: string | boolean | number | Array<string>;
 			  }
 			| {
 					tool: 'lens';
@@ -267,11 +301,21 @@ export type EveryinfraOperationInputs = {
 					};
 			  }
 			| {
+					tool: 'lens';
+					url: string;
+					num?: string | boolean | number | Array<string>;
+			  }
+			| {
 					tool: 'map';
 					params: {
 						url: string;
 						num?: string | boolean | number | Array<string>;
 					};
+			  }
+			| {
+					tool: 'map';
+					url: string;
+					num?: string | boolean | number | Array<string>;
 			  }
 			| {
 					tool: 'media';
@@ -282,11 +326,22 @@ export type EveryinfraOperationInputs = {
 					};
 			  }
 			| {
+					tool: 'media';
+					q: string;
+					kind?: 'image' | 'video';
+					num?: string | boolean | number | Array<string>;
+			  }
+			| {
 					tool: 'news';
 					params: {
 						q: string;
 						num?: string | boolean | number | Array<string>;
 					};
+			  }
+			| {
+					tool: 'news';
+					q: string;
+					num?: string | boolean | number | Array<string>;
 			  }
 			| {
 					tool: 'places';
@@ -297,10 +352,20 @@ export type EveryinfraOperationInputs = {
 					};
 			  }
 			| {
+					tool: 'places';
+					q: string;
+					location?: string | boolean | number | Array<string>;
+					num?: string | boolean | number | Array<string>;
+			  }
+			| {
 					tool: 'read';
 					params: {
 						url: string;
 					};
+			  }
+			| {
+					tool: 'read';
+					url: string;
 			  }
 			| {
 					tool: 'scholar';
@@ -311,12 +376,24 @@ export type EveryinfraOperationInputs = {
 					};
 			  }
 			| {
+					tool: 'scholar';
+					q: string;
+					num?: string | boolean | number | Array<string>;
+					kind?: 'papers' | 'patents';
+			  }
+			| {
 					tool: 'semantic';
 					params: {
 						q: string;
 						num?: string | boolean | number | Array<string>;
 						mode?: 'quick' | 'deep';
 					};
+			  }
+			| {
+					tool: 'semantic';
+					q: string;
+					num?: string | boolean | number | Array<string>;
+					mode?: 'quick' | 'deep';
 			  }
 			| {
 					tool: 'shopping';
@@ -326,6 +403,11 @@ export type EveryinfraOperationInputs = {
 					};
 			  }
 			| {
+					tool: 'shopping';
+					q: string;
+					num?: string | boolean | number | Array<string>;
+			  }
+			| {
 					tool: 'similar';
 					params: {
 						url: string;
@@ -333,10 +415,19 @@ export type EveryinfraOperationInputs = {
 					};
 			  }
 			| {
+					tool: 'similar';
+					url: string;
+					num?: string | boolean | number | Array<string>;
+			  }
+			| {
 					tool: 'suggest';
 					params: {
 						q: string;
 					};
+			  }
+			| {
+					tool: 'suggest';
+					q: string;
 			  }
 			| {
 					tool: 'web';
@@ -349,6 +440,16 @@ export type EveryinfraOperationInputs = {
 						page?: string | boolean | number | Array<string>;
 						num?: string | boolean | number | Array<string>;
 					};
+			  }
+			| {
+					tool: 'web';
+					q: string;
+					site?: string | boolean | number | Array<string>;
+					location?: string | boolean | number | Array<string>;
+					after?: string | boolean | number | Array<string>;
+					before?: string | boolean | number | Array<string>;
+					page?: string | boolean | number | Array<string>;
+					num?: string | boolean | number | Array<string>;
 			  };
 	};
 	'tickets.create': {

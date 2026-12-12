@@ -496,6 +496,19 @@ function buildOutputSchema(
 		: z.union([accepted, schema]);
 }
 
+export function getEveryinfraAcceptedJobSchema() {
+	const variants = everyinfraOperationFor('data.collect').output?.anyOf;
+	const asyncJob = Array.isArray(variants)
+		? variants.find(
+				(variant) =>
+					isRecord(variant) &&
+					isRecord(variant.properties) &&
+					'job_id' in variant.properties,
+			)
+		: undefined;
+	return schemaFromOpenApi(asyncJob, 'response', definitionCache);
+}
+
 export function getEveryinfraOutputSchema(id: string): z.ZodType {
 	let schema = outputSchemaCache.get(id);
 	if (!schema) {
