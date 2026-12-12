@@ -305,3 +305,21 @@ it('redacts short candidate names and filenames echoed by multipart errors', asy
 		'Invalid firstName: [REDACTED]. File [REDACTED] rejected.',
 	);
 });
+
+it('redacts a clipped candidate field echoed in a provider error', async () => {
+	const currentCompany = 'Synthetic confidential employer. '.repeat(12);
+	const fetch = reply(
+		token('fixture-clipped-echo-token'),
+		Response.json(
+			{ message: `Invalid candidate employer: ${currentCompany.slice(0, 42)}` },
+			{ status: 422 },
+		),
+	);
+	await expect(
+		api('fixture-clipped-echo-key').recruitingCandidates.update({
+			candidateId: goalId,
+			currentCompany,
+		}),
+	).rejects.toThrow('Invalid candidate employer: [REDACTED]');
+	expect(fetch).toHaveBeenCalledTimes(2);
+});
