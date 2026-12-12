@@ -1,0 +1,1088 @@
+---
+title: "Expensify API reference"
+sidebarTitle: "API"
+description: "API reference for the Expensify plugin in Corsair: every `expensify.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Cards
+
+### listDomain
+
+`cards.listDomain`
+
+List the cards assigned to a domain. The credential holder must be authorized to access that domain.
+
+**Risk:** `read`
+
+```ts
+await corsair.expensify.api.cards.listDomain({
+	inputSettings: { domain: 'example.test' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inputSettings` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="inputSettings full type">
+
+```text
+{
+  domain: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  responseCode?: number | null,
+  responseMessage?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Employees
+
+### update
+
+`employees.update`
+
+Apply an employee feed directly from the request. Use dry-run to preview updates and pass isPartialData for a subset of employees.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.expensify.api.employees.update({
+	data: [{
+		employeeEmail: 'employee@example.test',
+		managerEmail: 'manager@example.test',
+		employeeID: 'test-employee-1',
+		policyID: 'ABCD1234ABCD1234',
+		role: 'user',
+	}],
+	'dry-run': true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `dry-run` | `boolean` | Yes | — |
+| `isPartialData` | `boolean` | No | — |
+| `setEmployeePrimaryPolicy` | `none \| new_employees \| all_employees` | No | — |
+| `shouldFixApprovalChains` | `boolean` | No | — |
+| `shouldSkipNotificationEmail` | `boolean` | No | — |
+| `fixFirstLevelManagersOnly` | `boolean` | No | — |
+| `defaultAdditionalPolicyIDRole` | `user \| auditor \| admin \| cardAdmin \| paymentsAdmin \| peopleAdmin \| approveOnly \| guest` | No | — |
+| `defaultCrossPolicyApproverRole` | `user \| auditor \| admin \| cardAdmin \| paymentsAdmin \| peopleAdmin \| approveOnly \| guest` | No | — |
+| `onFinish` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  employeeEmail: string,
+  employeeID: string,
+  managerEmail: string,
+  approvesTo?: string,
+  policyID: string,
+  role?: user | auditor | admin | cardAdmin | paymentsAdmin | peopleAdmin | approveOnly | guest,
+  additionalPolicyIDs?: string[],
+  additionalPolicyIDsRole?: user | auditor | admin | cardAdmin | paymentsAdmin | peopleAdmin | approveOnly | guest,
+  crossPolicyApproversRole?: user | auditor | admin | cardAdmin | paymentsAdmin | peopleAdmin | approveOnly | guest,
+  isTerminated?: boolean,
+  firstName?: string,
+  lastName?: string,
+  customField1?: string,
+  customField2?: string,
+  workerStatus?: string,
+  domainGroupID?: string,
+  approvalLimit?: number,
+  overLimitApprover?: string,
+  limitApprover?: string,
+  shouldRemoveFromUnassignedPolicies?: boolean,
+  defaultTags?: string[]
+}[]
+```
+</Accordion>
+
+<Accordion title="onFinish full type">
+
+```text
+{
+  actionName: email | markAsExported,
+  recipients?: string,
+  label?: string,
+  message?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: any
+} | {
+  responseCode?: number | null,
+  responseMessage?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Expenses
+
+### create
+
+`expenses.create`
+
+Create expenses for the account or an approved employee. Amounts are minor currency units.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.expensify.api.expenses.create({
+	inputSettings: {
+		transactionList: [{
+			merchant: 'Example Merchant',
+			currency: 'USD',
+			amount: 1250,
+			created: '2026-01-20',
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inputSettings` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="inputSettings full type">
+
+```text
+{
+  employeeEmail?: string,
+  transactionList: {
+    merchant: string,
+    currency: string,
+    amount: number,
+    comment?: string,
+    category?: string,
+    tag?: string,
+    billable?: boolean,
+    reimbursable?: boolean,
+    tax?: {
+    },
+    reportID?: string,
+    created: string,
+    externalID?: string,
+    policyID?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: any
+} | {
+  responseCode?: number | null,
+  responseMessage?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Exports
+
+### createReconciliation
+
+`exports.createReconciliation`
+
+Create a reconciliation report for corporate card transactions in a date range. Requires access to the domain.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.expensify.api.exports.createReconciliation({
+	inputSettings: {
+		startDate: '2026-01-01',
+		endDate: '2026-01-31',
+		domain: 'example.test',
+		type: 'All',
+	},
+	template: '<#list cards as card>${card.cardID}\n</#list>',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inputSettings` | `object` | Yes | — |
+| `template` | `string` | Yes | — |
+| `outputSettings` | `object` | No | — |
+| `onFinish` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="inputSettings full type">
+
+```text
+{
+  startDate: string,
+  endDate: string,
+  domain: string,
+  type: Unreported | All,
+  feed?: string
+}
+```
+</Accordion>
+
+<Accordion title="outputSettings full type">
+
+```text
+{
+  fileExtension: csv | txt | json | xml
+}
+```
+</Accordion>
+
+<Accordion title="onFinish full type">
+
+```text
+{
+  actionName: email | markAsExported,
+  recipients?: string,
+  label?: string,
+  message?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: any
+} | {
+  responseCode?: number | null,
+  responseMessage?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### createReport
+
+`exports.createReport`
+
+Generate a report file using a FreeMarker template. Optionally mark reports as exported or email recipients after generation.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.expensify.api.exports.createReport({
+	inputSettings: {
+		filters: { reportIDList: 'R123456' },
+	},
+	template: '<#list reports as report>${report.reportID}\n</#list>',
+	outputSettings: { fileExtension: 'csv' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inputSettings` | `object` | Yes | — |
+| `template` | `string` | Yes | — |
+| `outputSettings` | `object` | Yes | — |
+| `onFinish` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="inputSettings full type">
+
+```text
+{
+  filters: {
+    reportIDList?: string,
+    startDate?: string,
+    endDate?: string,
+    markedAsExported?: string,
+    policyIDList?: string,
+    approvedAfter?: string
+  },
+  reportState?: string,
+  limit?: string
+}
+```
+</Accordion>
+
+<Accordion title="outputSettings full type">
+
+```text
+{
+  fileExtension: csv | txt | json | xml | xlsx | pdf | xls,
+  fileBasename?: string
+}
+```
+</Accordion>
+
+<Accordion title="onFinish full type">
+
+```text
+{
+  actionName: email | markAsExported,
+  recipients?: string,
+  label?: string,
+  message?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: any
+} | {
+  responseCode?: number | null,
+  responseMessage?: string | null,
+  filename?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### download
+
+`exports.download`
+
+Retrieve the exact contents of a report export by the file name returned by Expensify.
+
+**Risk:** `read`
+
+```ts
+await corsair.expensify.api.exports.download({ fileName: 'example-export.csv' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fileName` | `string` | Yes | — |
+| `fileSystem` | `reconciliation \| integrationServer` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## Policies
+
+### create
+
+`policies.create`
+
+Create a new expense policy with an optional plan.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.expensify.api.policies.create({
+	inputSettings: { policyName: 'Example Policy' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inputSettings` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="inputSettings full type">
+
+```text
+{
+  policyName: string,
+  plan?: team | corporate
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: any
+} | {
+  responseCode?: number | null,
+  responseMessage?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### get
+
+`policies.get`
+
+Retrieve specified settings for the provided policy IDs. Choose categories, report fields, tags, taxes or employees.
+
+**Risk:** `read`
+
+```ts
+await corsair.expensify.api.policies.get({
+	inputSettings: {
+		policyIDList: ['ABCD1234ABCD1234'],
+		fields: ['tax'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inputSettings` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="inputSettings full type">
+
+```text
+{
+  policyIDList: string[],
+  fields: (categories | reportFields | tags | tax | employees)[],
+  userEmail?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  responseCode?: number | null,
+  responseMessage?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`policies.list`
+
+List the policies the current credentials can read, optionally filtering by administrator role or account email.
+
+**Risk:** `read`
+
+```ts
+await corsair.expensify.api.policies.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inputSettings` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="inputSettings full type">
+
+```text
+{
+  adminOnly?: boolean,
+  userEmail?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  responseCode?: number | null,
+  responseMessage?: string | null,
+  policyList?: {
+    id?: string | null,
+    name?: string | null,
+    owner?: string | null,
+    outputCurrency?: string | null,
+    role?: string | null,
+    type?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### update
+
+`policies.update`
+
+Merge or replace categories, tags and report fields on one or more policies. Supply either policyID or policyIDList.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.expensify.api.policies.update({
+	inputSettings: { policyID: 'ABCD1234ABCD1234' },
+	categories: {
+		action: 'merge',
+		data: [{ name: 'Travel', enabled: true }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inputSettings` | `object` | No | — |
+| `categories` | `object` | No | — |
+| `tags` | `object` | No | — |
+| `reportFields` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="inputSettings full type">
+
+```text
+{
+  policyID?: string,
+  policyIDList?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="categories full type">
+
+```text
+{
+  action?: merge | replace,
+  data: {
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  action?: merge | replace,
+  data: {
+  }[],
+  source?: inline
+}
+```
+</Accordion>
+
+<Accordion title="reportFields full type">
+
+```text
+{
+  action?: merge | replace,
+  data: {
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: any
+} | {
+  responseCode?: number | null,
+  responseMessage?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### updateTagApprovers
+
+`policies.updateTagApprovers`
+
+Update approvers for named policy tags. Send an empty approver value to clear its assignment.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.expensify.api.policies.updateTagApprovers({
+	inputSettings: { policyID: 'ABCD1234ABCD1234' },
+	tagApprovers: [{ name: 'Travel', approver: 'manager@example.test' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inputSettings` | `object` | Yes | — |
+| `tagApprovers` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="inputSettings full type">
+
+```text
+{
+  policyID: string
+}
+```
+</Accordion>
+
+<Accordion title="tagApprovers full type">
+
+```text
+{
+  name: string,
+  approver: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: any
+} | {
+  responseCode?: number | null,
+  responseMessage?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Reports
+
+### create
+
+`reports.create`
+
+Create a report with itemized expenses on behalf of an authorized employee. Domain and policy permissions apply.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.expensify.api.reports.create({
+	inputSettings: {
+		employeeEmail: 'employee@example.test',
+		policyID: 'ABCD1234ABCD1234',
+		report: { title: 'Conference' },
+		expenses: [{
+			merchant: 'Example Merchant',
+			currency: 'USD',
+			amount: 1250,
+			date: '2026-01-20',
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inputSettings` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="inputSettings full type">
+
+```text
+{
+  employeeEmail: string,
+  policyID: string,
+  report: {
+    title: string,
+    fields?: {
+    }
+  },
+  expenses: {
+    merchant: string,
+    currency: string,
+    amount: number,
+    comment?: string,
+    category?: string,
+    tag?: string,
+    billable?: boolean,
+    reimbursable?: boolean,
+    tax?: {
+    },
+    reportID?: string,
+    date: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: any
+} | {
+  responseCode?: number | null,
+  responseMessage?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### markReimbursed
+
+`reports.markReimbursed`
+
+Mark the selected approved reports as reimbursed. This operation records a reimbursement status and can partially succeed.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.expensify.api.reports.markReimbursed({
+	inputSettings: {
+		filters: { reportIDList: 'R123456' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inputSettings` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="inputSettings full type">
+
+```text
+{
+  paymentSource?: string,
+  filters: {
+    reportIDList: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: any
+} | {
+  responseCode?: number | null,
+  responseMessage?: string | null,
+  reportIDs?: string[] | null,
+  skippedReports?: {
+    reportID?: string | null,
+    reason?: string | null
+  }[] | null,
+  failedReports?: {
+    reportID?: string | null,
+    reason?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Rules
+
+### create
+
+`rules.create`
+
+Create a rule for an employee on an expense policy, including its default tag or billable setting.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.expensify.api.rules.create({
+	inputSettings: {
+		policyID: 'ABCD1234ABCD1234',
+		employeeEmail: 'employee@example.test',
+		actions: { tag: 'Travel' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inputSettings` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="inputSettings full type">
+
+```text
+{
+  policyID: string,
+  employeeEmail: string,
+  actions: {
+    tag?: string,
+    defaultBillable?: boolean
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: any
+} | {
+  responseCode?: number | null,
+  responseMessage?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### update
+
+`rules.update`
+
+Update a rule for an employee on an expense policy, including its default tag or billable setting.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.expensify.api.rules.update({
+	inputSettings: {
+		policyID: 'ABCD1234ABCD1234',
+		employeeEmail: 'employee@example.test',
+		actions: { tag: 'Travel' },
+		ruleID: 0,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inputSettings` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="inputSettings full type">
+
+```text
+{
+  policyID: string,
+  employeeEmail: string,
+  actions: {
+    tag?: string,
+    defaultBillable?: boolean
+  },
+  ruleID: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: any
+} | {
+  responseCode?: number | null,
+  responseMessage?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
