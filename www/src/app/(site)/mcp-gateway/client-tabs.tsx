@@ -53,7 +53,6 @@ export function ClientTabs({ clients }: { clients: readonly ClientGuide[] }) {
 	async function copy() {
 		if (!c.code) return;
 		const id = c.id;
-		window.clearTimeout(timer.current);
 		let text = 'Copied';
 		try {
 			await navigator.clipboard.writeText(c.code);
@@ -62,6 +61,7 @@ export function ClientTabs({ clients }: { clients: readonly ClientGuide[] }) {
 		}
 		// A copy that finishes after the reader switched tabs says nothing.
 		if (activeId.current !== id) return;
+		window.clearTimeout(timer.current);
 		setStatus({ id, text });
 		timer.current = window.setTimeout(() => setStatus(null), 2000);
 	}
