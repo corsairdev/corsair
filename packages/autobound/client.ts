@@ -98,7 +98,11 @@ async function send(
 		}).catch(() => {
 			throw new Error('Autobound could not be reached');
 		});
-		const text = await response.text().catch(() => undefined);
+		const text = await response.text().catch(() => {
+			if (response.ok)
+				throw new Error('Autobound response body could not be read');
+			return undefined;
+		});
 		let result: unknown;
 		if (text?.trim()) {
 			try {
@@ -138,7 +142,10 @@ async function send(
 				body: diagnostic.fields,
 			},
 			`Autobound HTTP ${response.status}: ${diagnostic.message}`,
-			response.status === 429 ? { retryAfter: delay } : undefined,
+			response.status === 429 ||
+				(response.status === 503 && response.headers.has('retry-after'))
+				? { retryAfter: delay }
+				: undefined,
 		);
 	}
 }

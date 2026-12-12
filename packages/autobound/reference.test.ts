@@ -474,3 +474,77 @@ it('does not retry the daily preview quota', async () => {
 	).rejects.toMatchObject({ status: 429 });
 	expect(request).toHaveBeenCalledTimes(1);
 });
+
+it('accepts array and raw string forms on buyer-intent contact results', async () => {
+	const contacts = [
+		{
+			contact: {
+				skills: ['Example skill'],
+				education: [{ name: 'Example school' }],
+			},
+		},
+		{ contact: { skills: 'Example skill', education: null } },
+	];
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(reply({ contacts }));
+	await expect(
+		corsair.autobound.api.buyerIntent.searchContacts({
+			topic_ids: ['topic-example'],
+		}),
+	).resolves.toMatchObject({ contacts });
+});
+
+it('allows paging options when a search body is reused for counts', async () => {
+	const transport = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(reply({ counts: {} }))
+		.mockResolvedValueOnce(reply({ counts: {} }));
+	const args = {
+		limit: 20,
+		offset: 40,
+		cursor: 'opaque',
+		include_total: true,
+		signals_per_entity: 2,
+		view: 'classic',
+	};
+	await corsair.autobound.api.companies.countSearch(args);
+	await corsair.autobound.api.contacts.countSearch(args);
+	expect(
+		transport.mock.calls.map(([, options]) =>
+			JSON.parse(String(options?.body)),
+		),
+	).toEqual([args, args]);
+});
+
+it('keeps provider retry information and rejects a failed response stream', async () => {
+	const unreadable = reply({ contacts: [] });
+	jest
+		.spyOn(unreadable, 'text')
+		.mockRejectedValue(new Error('Synthetic read failure'));
+	const transport = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(unreadable)
+		.mockResolvedValueOnce(
+			reply({ message: 'Service unavailable' }, 503, { 'Retry-After': '20' }),
+		);
+	await expect(
+		corsair.autobound.api.buyerIntent.searchContacts({
+			topic_ids: ['topic-example'],
+		}),
+	).rejects.toThrow('response body could not be read');
+	await expect(
+		corsair.autobound.api.buyerIntent.searchContacts({
+			topic_ids: ['topic-example'],
+		}),
+	).rejects.toMatchObject({ status: 503, retryAfter: 20000 });
+	expect(transport).toHaveBeenCalledTimes(2);
+});
+
+it('masks a numeric API key echoed as a numeric result field', async () => {
+	const client = createCorsair({ plugins: [autobound({ key: '792101' })] });
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(reply({ remaining: 100, echo: 792101 }));
+	await expect(client.autobound.api.account.get({})).resolves.toMatchObject({
+		echo: '[REDACTED]',
+	});
+});

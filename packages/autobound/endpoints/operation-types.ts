@@ -640,10 +640,10 @@ export type AutoboundBuyerIntentContactsResponse = {
 			personal_email?: string | null;
 			linkedin_headline?: string | null;
 			/** Parsed JSON array of skills, or raw string */
-			skills?: string | null;
+			skills?: string | Array<AutoboundJsonValue> | null;
 			interests?: string | null;
 			/** Parsed JSON array of education entries, or raw string */
-			education?: string | null;
+			education?: string | Array<AutoboundJsonValue> | null;
 			job_start_date?: string | null;
 			country?: string | null;
 			/** Whether this contact has opted out of communications */
@@ -828,6 +828,9 @@ export type AutoboundCompanyEnrichResponse = {
 	account?: AutoboundSourceAccount | null;
 	/** Look up by account only. What the account key is: the lowercase Twitter handle, the YouTube channel ID or the Glassdoor employer ID. Absent on a company lookup. */
 	match_basis?: string | null;
+	company_id?: string | null;
+	ticker?: string | null;
+	profile_only?: boolean | null;
 	/** Each signal omits `company` when it is the top-level `company` (2.8.0); a signal about another company keeps its own. On a look up by account, each signal keeps its own `company` (`null` when the signal has no company) and has `source_account`. */
 	signals?: Array<AutoboundSignalResult> | null;
 	/** Look up by account only, when `signals` is empty. `hint` says whether the account has no stored signals or the filters excluded all of them. */
@@ -1424,6 +1427,7 @@ export type AutoboundPreviewSearchResponse = {
 		creditsActionCost?: number | null;
 		creditsCharged?: number | null;
 	} | null;
+	next_cursor?: string | null;
 };
 
 export type AutoboundRateLimitUsageResponse = {
@@ -2053,6 +2057,12 @@ export type AutoboundOperationInputs = {
 		signal_subtypes_any?: Array<string>;
 		/** As on the search with no signal_types (7, 30, 90 or 365). Used when `detected_after` is not set. */
 		signal_window_days?: number;
+		limit?: number;
+		offset?: number;
+		cursor?: string;
+		include_total?: boolean;
+		signals_per_entity?: number;
+		view?: string;
 	};
 	'companies.enrich': {
 		/** Optional trace ID returned in the response X-Request-ID header. */
@@ -2319,6 +2329,12 @@ export type AutoboundOperationInputs = {
 		signal_types_any?: Array<string>;
 		/** As on the search with no signal_types (7, 30, 90 or 365). Used when `detected_after` is not set. */
 		signal_window_days?: number;
+		limit?: number;
+		offset?: number;
+		cursor?: string;
+		include_total?: boolean;
+		signals_per_entity?: number;
+		view?: string;
 	};
 	'contacts.enrich': {
 		/** Optional trace ID returned in the response X-Request-ID header. */

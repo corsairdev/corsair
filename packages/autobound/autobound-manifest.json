@@ -1381,6 +1381,40 @@
           "signal_window_days": {
             "type": "integer",
             "description": "As on the search with no signal_types (7, 30, 90 or 365). Used when `detected_after` is not set."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 20,
+            "description": "Accepted and ignored for counts."
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000,
+            "default": 0,
+            "description": "Accepted and ignored for counts."
+          },
+          "cursor": {
+            "type": "string",
+            "maxLength": 1000,
+            "description": "Accepted and ignored for counts."
+          },
+          "include_total": {
+            "type": "boolean",
+            "description": "Accepted and ignored for counts."
+          },
+          "signals_per_entity": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 25,
+            "description": "Accepted and ignored for counts."
+          },
+          "view": {
+            "type": "string",
+            "description": "Accepted and ignored for counts."
           }
         }
       },
@@ -2237,6 +2271,40 @@
           "signal_window_days": {
             "type": "integer",
             "description": "As on the search with no signal_types (7, 30, 90 or 365). Used when `detected_after` is not set."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 20,
+            "description": "Accepted and ignored for counts."
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000,
+            "default": 0,
+            "description": "Accepted and ignored for counts."
+          },
+          "cursor": {
+            "type": "string",
+            "maxLength": 1000,
+            "description": "Accepted and ignored for counts."
+          },
+          "include_total": {
+            "type": "boolean",
+            "description": "Accepted and ignored for counts."
+          },
+          "signals_per_entity": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 25,
+            "description": "Accepted and ignored for counts."
+          },
+          "view": {
+            "type": "string",
+            "description": "Accepted and ignored for counts."
           }
         }
       },
@@ -4555,7 +4623,15 @@
                     "nullable": true
                   },
                   "skills": {
-                    "type": "string",
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "array",
+                        "items": {}
+                      }
+                    ],
                     "nullable": true,
                     "description": "Parsed JSON array of skills, or raw string"
                   },
@@ -4564,7 +4640,15 @@
                     "nullable": true
                   },
                   "education": {
-                    "type": "string",
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "array",
+                        "items": {}
+                      }
+                    ],
                     "nullable": true,
                     "description": "Parsed JSON array of education entries, or raw string"
                   },
@@ -5077,8 +5161,13 @@
         },
         "match_basis": {
           "type": "string",
-          "enum": ["twitter_handle", "youtube_channel_id", "glassdoor_id"],
-          "description": "Look up by account only. What the account key is: the lowercase Twitter handle, the YouTube channel ID or the Glassdoor employer ID. Absent on a company lookup."
+          "enum": [
+            "twitter_handle",
+            "youtube_channel_id",
+            "glassdoor_id",
+            "ticker"
+          ],
+          "description": "Lookup basis for a ticker or source account."
         },
         "signals": {
           "type": "array",
@@ -5133,6 +5222,18 @@
               "type": "integer"
             }
           }
+        },
+        "company_id": {
+          "type": "string",
+          "description": "Company identifier for a ticker lookup."
+        },
+        "ticker": {
+          "type": "string",
+          "description": "Resolved stock ticker when looking up by ticker."
+        },
+        "profile_only": {
+          "type": "boolean",
+          "description": "The response contains a company profile without signals."
         }
       }
     },
@@ -6784,6 +6885,10 @@
               "type": "integer"
             }
           }
+        },
+        "next_cursor": {
+          "type": "string",
+          "description": "Opaque cursor for the next preview page when returned."
         }
       }
     },
