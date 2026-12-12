@@ -1,0 +1,1222 @@
+---
+title: "CloudTalk API: Dialer Campaigns"
+sidebarTitle: "Dialer Campaigns"
+description: "CloudTalk API reference for Dialer Campaigns: 14 `cloudtalk.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [CloudTalk API reference](/plugins/cloudtalk/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createADialerCampaign
+
+`dialerCampaigns.createADialerCampaign`
+
+Create a dialer campaign.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cloudtalk.api.dialerCampaigns.createADialerCampaign({
+	body: {
+		name: 'Q3 renewals',
+		mode: 'sequential',
+		calling_policy: { answer_wait: 25, after_call: 10, recording: true },
+		queue_policy: { lock_size: 5, refill_amount: 3 },
+		retry_policy: {
+			retry_schedule: [{ value: 3, unit: 'hours' }, { value: 3, unit: 'hours' }, { value: 7, unit: 'days' }],
+		},
+		waterfall_order: ['favorite', 'rescheduled', 'retry', 'fresh'],
+		agent_permissions: { skip: true },
+		call_script_id: 310,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  mode: sequential | parallel,
+  kind?: human,
+  calling_policy?: {
+    answer_wait?: number,
+    after_call?: number,
+    recording?: boolean,
+    number_selection?: string,
+    outbound_number_id?: number | null,
+    number_rotation_enabled?: boolean,
+    parallel_calls?: number,
+    voicemail_drop_id?: number
+  },
+  queue_policy?: {
+    lock_size?: number,
+    pinned_callback_hold_ms?: number,
+    refill_amount?: number,
+    sizing_mode?: string,
+    min?: number,
+    max?: number,
+    multiplier?: number,
+    threshold?: number,
+    manual_refill?: boolean
+  },
+  retry_policy?: {
+    max_attempts?: number | null,
+    retry_schedule?: {
+      value: number,
+      unit: minutes | hours | days
+    }[] | null,
+    interval_hours?: number,
+    excluded_dispositions?: string[],
+    dnc_tag_ids?: number[]
+  },
+  schedule_policy?: {
+    start_date?: string,
+    start_time?: string,
+    timezone_rule_enabled?: boolean
+  },
+  ttl_policy?: {
+    mode?: string,
+    hours?: number,
+    paused_hours?: number
+  },
+  waterfall_order?: (favorite | rescheduled | retry | fresh)[],
+  agent_permissions?: {
+    skip?: boolean,
+    remove?: boolean,
+    reorder?: boolean
+  },
+  call_script_id?: number | null,
+  survey_id?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  mode?: string | null,
+  kind?: string | null,
+  status?: string | null,
+  calling_policy?: {
+    answer_wait?: number | null,
+    after_call?: number | null,
+    recording?: boolean | null,
+    number_selection?: string | null,
+    outbound_number_id?: number | null | null,
+    number_rotation_enabled?: boolean | null,
+    parallel_calls?: number | null,
+    voicemail_drop_id?: number | null
+  } | null,
+  queue_policy?: {
+    lock_size?: number | null,
+    pinned_callback_hold_ms?: number | null,
+    refill_amount?: number | null,
+    sizing_mode?: string | null,
+    min?: number | null,
+    max?: number | null,
+    multiplier?: number | null,
+    threshold?: number | null,
+    manual_refill?: boolean | null
+  } | null,
+  retry_policy?: {
+    max_attempts?: number | null | null,
+    retry_schedule?: {
+      value?: number | null,
+      unit?: string | null
+    }[] | null | null,
+    interval_hours?: number | null,
+    excluded_dispositions?: string[] | null,
+    dnc_tag_ids?: number[] | null
+  } | null,
+  schedule_policy?: {
+    start_date?: string | null,
+    start_time?: string | null,
+    timezone_rule_enabled?: boolean | null
+  } | null,
+  ttl_policy?: {
+    mode?: string | null,
+    hours?: number | null,
+    paused_hours?: number | null
+  } | null,
+  waterfall_order?: string[] | null,
+  agent_permissions?: {
+    skip?: boolean | null,
+    remove?: boolean | null,
+    reorder?: boolean | null
+  } | null,
+  call_script_id?: string | null | null,
+  survey_id?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  archived_at?: string | null | null,
+  deleted_at?: string | null | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteADialerCampaign
+
+`dialerCampaigns.deleteADialerCampaign`
+
+Delete a dialer campaign.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cloudtalk.api.dialerCampaigns.deleteADialerCampaign({ campaignId: 'Example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `string` | Yes | — |
+
+
+
+**Output:** `never \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+never | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getACampaignsAssociations
+
+`dialerCampaigns.getACampaignsAssociations`
+
+Get a campaign's associations.
+
+**Risk:** `read`
+
+```ts
+await corsair.cloudtalk.api.dialerCampaigns.getACampaignsAssociations({ campaignId: 'Example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  target_tag?: {
+    ref_id?: number | null,
+    priority?: number | null,
+    label?: string | null | null,
+    origin?: string | null
+  }[] | null,
+  queue_group?: number[] | null,
+  agent?: number[] | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getACampaignsDispositionButtons
+
+`dialerCampaigns.getACampaignsDispositionButtons`
+
+Get a campaign's disposition buttons.
+
+**Risk:** `read`
+
+```ts
+await corsair.cloudtalk.api.dialerCampaigns.getACampaignsDispositionButtons({ campaignId: 'Example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `string` | Yes | — |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  tag_id?: string | null,
+  outcome_kind?: string | null,
+  color?: string | null | null,
+  display_order?: number | null,
+  name?: string | null | null,
+  outcome?: string | null | null
+}[] | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getACampaignsStatistics
+
+`dialerCampaigns.getACampaignsStatistics`
+
+Get a campaign's statistics.
+
+**Risk:** `read`
+
+```ts
+await corsair.cloudtalk.api.dialerCampaigns.getACampaignsStatistics({ campaignId: 'Example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `string` | Yes | — |
+| `dateFrom` | `string` | No | — |
+| `dateTo` | `string` | No | — |
+| `includeDurations` | `boolean` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  campaign_id?: string | null,
+  contact_states?: {
+    pending?: number | null,
+    scheduled?: number | null,
+    completed?: number | null,
+    dnc?: number | null,
+    exhausted?: number | null,
+    excluded?: number | null
+  } | null,
+  contact_states_dialable?: {
+    pending?: number | null,
+    scheduled?: number | null,
+    completed?: number | null,
+    dnc?: number | null,
+    exhausted?: number | null,
+    excluded?: number | null
+  } | null,
+  contact_states_repeated?: {
+    pending?: number | null,
+    scheduled?: number | null,
+    completed?: number | null,
+    dnc?: number | null,
+    exhausted?: number | null,
+    excluded?: number | null
+  } | null,
+  pending_by_category?: {
+    favorite?: number | null,
+    rescheduled?: number | null,
+    retry?: number | null,
+    fresh?: number | null
+  } | null,
+  total_contacts_at_range_end?: number | null,
+  open_assignments?: number | null,
+  assigned_by_state?: {
+    pending?: number | null,
+    scheduled?: number | null
+  } | null,
+  assigned_pending_by_category?: {
+    favorite?: number | null,
+    rescheduled?: number | null,
+    retry?: number | null,
+    fresh?: number | null
+  } | null,
+  total_dialed?: number | null,
+  total_answered?: number | null,
+  answer_rate?: number | null,
+  num_rescheduled?: number | null,
+  num_dropped?: number | null,
+  num_dispositioned?: number | null,
+  num_conversions?: number | null,
+  conversion_rate?: number | null,
+  num_reached_human?: number | null,
+  num_reached_voicemail?: number | null,
+  num_reached_other_machine?: number | null,
+  attempt_no_split?: {
+    first_attempt?: number | null,
+    repeat_attempt?: number | null
+  } | null,
+  distinct_called_contacts?: number | null | null,
+  distinct_answered_contacts?: number | null,
+  call_durations?: {
+    calls?: number | null,
+    answered_calls?: number | null,
+    talk_seconds?: number | null,
+    total_seconds?: number | null,
+    ring_seconds?: number | null,
+    avg_talk_seconds?: number | null,
+    avg_ring_seconds?: number | null,
+    max_talk_seconds?: number | null
+  } | null | null,
+  disposition_breakdown?: {
+    tag_id?: string | null,
+    count?: number | null,
+    name?: string | null | null,
+    color?: string | null | null,
+    outcome?: string | null | null
+  }[] | null,
+  updated_at?: string | null | null,
+  range?: {
+    from?: string | null,
+    to?: string | null
+  } | null | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getADialerCampaign
+
+`dialerCampaigns.getADialerCampaign`
+
+Get a dialer campaign.
+
+**Risk:** `read`
+
+```ts
+await corsair.cloudtalk.api.dialerCampaigns.getADialerCampaign({ campaignId: 'Example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  mode?: string | null,
+  kind?: string | null,
+  status?: string | null,
+  calling_policy?: {
+    answer_wait?: number | null,
+    after_call?: number | null,
+    recording?: boolean | null,
+    number_selection?: string | null,
+    outbound_number_id?: number | null | null,
+    number_rotation_enabled?: boolean | null,
+    parallel_calls?: number | null,
+    voicemail_drop_id?: number | null
+  } | null,
+  queue_policy?: {
+    lock_size?: number | null,
+    pinned_callback_hold_ms?: number | null,
+    refill_amount?: number | null,
+    sizing_mode?: string | null,
+    min?: number | null,
+    max?: number | null,
+    multiplier?: number | null,
+    threshold?: number | null,
+    manual_refill?: boolean | null
+  } | null,
+  retry_policy?: {
+    max_attempts?: number | null | null,
+    retry_schedule?: {
+      value?: number | null,
+      unit?: string | null
+    }[] | null | null,
+    interval_hours?: number | null,
+    excluded_dispositions?: string[] | null,
+    dnc_tag_ids?: number[] | null
+  } | null,
+  schedule_policy?: {
+    start_date?: string | null,
+    start_time?: string | null,
+    timezone_rule_enabled?: boolean | null
+  } | null,
+  ttl_policy?: {
+    mode?: string | null,
+    hours?: number | null,
+    paused_hours?: number | null
+  } | null,
+  waterfall_order?: string[] | null,
+  agent_permissions?: {
+    skip?: boolean | null,
+    remove?: boolean | null,
+    reorder?: boolean | null
+  } | null,
+  call_script_id?: string | null | null,
+  survey_id?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  archived_at?: string | null | null,
+  deleted_at?: string | null | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getOneCampaignContact
+
+`dialerCampaigns.getOneCampaignContact`
+
+Get one campaign contact.
+
+**Risk:** `read`
+
+```ts
+await corsair.cloudtalk.api.dialerCampaigns.getOneCampaignContact({ campaignId: 'Example', campaignContactId: 'Example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `string` | Yes | — |
+| `campaignContactId` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  campaign_contact_id?: string | null,
+  contact_id?: string | null,
+  display_name?: string | null | null,
+  phone_number?: string | null | null,
+  queue_tag?: string | null,
+  attempt_count?: number | null,
+  next_eligible_at?: string | null,
+  owner_user_id?: string | null | null,
+  callback_notes?: string | null | null,
+  tags?: string[] | null | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listACampaignsContacts
+
+`dialerCampaigns.listACampaignsContacts`
+
+List a campaign's contacts.
+
+**Risk:** `read`
+
+```ts
+await corsair.cloudtalk.api.dialerCampaigns.listACampaignsContacts({ campaignId: 'Example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `string` | Yes | — |
+| `cursor` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `queueTag` | `(assigned \| scheduled \| completed \| dnc \| exhausted \| excluded \| fresh \| retry \| rescheduled \| favorite)[]` | No | — |
+| `search` | `string` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    campaign_contact_id?: string | null,
+    contact_id?: string | null,
+    display_name?: string | null | null,
+    phone_number?: string | null | null,
+    queue_tag?: string | null,
+    attempt_count?: number | null,
+    next_eligible_at?: string | null,
+    owner_user_id?: string | null | null,
+    callback_notes?: string | null | null
+  }[] | null,
+  meta?: {
+    nextCursor?: string | null | null,
+    total?: number | null
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listDialerCampaigns
+
+`dialerCampaigns.listDialerCampaigns`
+
+List dialer campaigns.
+
+**Risk:** `read`
+
+```ts
+await corsair.cloudtalk.api.dialerCampaigns.listDialerCampaigns({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `status` | `initializing \| active \| inactive \| archived \| deleted` | No | — |
+| `include_deleted` | `boolean` | No | — |
+| `mode` | `sequential \| parallel` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    name?: string | null,
+    mode?: string | null,
+    kind?: string | null,
+    status?: string | null,
+    calling_policy?: {
+      answer_wait?: number | null,
+      after_call?: number | null,
+      recording?: boolean | null,
+      number_selection?: string | null,
+      outbound_number_id?: number | null | null,
+      number_rotation_enabled?: boolean | null,
+      parallel_calls?: number | null,
+      voicemail_drop_id?: number | null
+    } | null,
+    queue_policy?: {
+      lock_size?: number | null,
+      pinned_callback_hold_ms?: number | null,
+      refill_amount?: number | null,
+      sizing_mode?: string | null,
+      min?: number | null,
+      max?: number | null,
+      multiplier?: number | null,
+      threshold?: number | null,
+      manual_refill?: boolean | null
+    } | null,
+    retry_policy?: {
+      max_attempts?: number | null | null,
+      retry_schedule?: any[] | null | null,
+      interval_hours?: number | null,
+      excluded_dispositions?: any[] | null,
+      dnc_tag_ids?: any[] | null
+    } | null,
+    schedule_policy?: {
+      start_date?: string | null,
+      start_time?: string | null,
+      timezone_rule_enabled?: boolean | null
+    } | null,
+    ttl_policy?: {
+      mode?: string | null,
+      hours?: number | null,
+      paused_hours?: number | null
+    } | null,
+    waterfall_order?: string[] | null,
+    agent_permissions?: {
+      skip?: boolean | null,
+      remove?: boolean | null,
+      reorder?: boolean | null
+    } | null,
+    call_script_id?: string | null | null,
+    survey_id?: string | null | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    archived_at?: string | null | null,
+    deleted_at?: string | null | null
+  }[] | null,
+  meta?: {
+    nextCursor?: string | null | null
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## peekAtTheNextContactsToBeDialed
+
+`dialerCampaigns.peekAtTheNextContactsToBeDialed`
+
+Peek at the next contacts to be dialed.
+
+**Risk:** `read`
+
+```ts
+await corsair.cloudtalk.api.dialerCampaigns.peekAtTheNextContactsToBeDialed({ campaignId: 'Example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `string` | Yes | — |
+| `count` | `number` | No | — |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  campaign_contact_id?: string | null,
+  contact_id?: string | null,
+  category?: string | null,
+  phone_numbers?: string[] | null,
+  display_name?: string | null | null,
+  timezone?: string | null | null,
+  callback_notes?: string | null | null
+}[] | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## replaceACampaignsAssociations
+
+`dialerCampaigns.replaceACampaignsAssociations`
+
+Replace a campaign's associations.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cloudtalk.api.dialerCampaigns.replaceACampaignsAssociations({
+	campaignId: 'Example',
+	body: {
+		target_tag: [{ ref_id: 10, priority: 10, label: 'Hot' }, 11],
+		queue_group: [20],
+		agent: [800001],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  target_tag?: (
+    {
+      ref_id: number,
+      priority?: number,
+      label?: string
+    } | number
+  )[],
+  queue_group?: (
+    {
+      ref_id: number,
+      priority?: number,
+      label?: string
+    } | number
+  )[],
+  agent?: (
+    {
+      ref_id: number,
+      priority?: number,
+      label?: string
+    } | number
+  )[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  target_tag?: {
+    ref_id?: number | null,
+    priority?: number | null,
+    label?: string | null | null,
+    origin?: string | null
+  }[] | null,
+  queue_group?: number[] | null,
+  agent?: number[] | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## replaceACampaignsDispositionButtons
+
+`dialerCampaigns.replaceACampaignsDispositionButtons`
+
+Replace a campaign's disposition buttons.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cloudtalk.api.dialerCampaigns.replaceACampaignsDispositionButtons({
+	campaignId: 'Example',
+	body: {
+		buttons: [{ tag_id: 101, outcome_kind: 'rescheduled', display_order: 0 }, { tag_id: 100, outcome_kind: 'successful_positive', display_order: 1 }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  buttons: {
+    tag_id: number,
+    outcome_kind: successful_positive | successful_negative | rescheduled | unsuccessful_call_again | unsuccessful_do_not_call,
+    display_order?: number,
+    color?: JsonValue
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  tag_id?: string | null,
+  outcome_kind?: string | null,
+  color?: string | null | null,
+  display_order?: number | null,
+  name?: string | null | null,
+  outcome?: string | null | null
+}[] | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## requestACampaignDataExport
+
+`dialerCampaigns.requestACampaignDataExport`
+
+Request a campaign data export.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cloudtalk.api.dialerCampaigns.requestACampaignDataExport({
+	campaignId: 'Example',
+	body: {
+		type: 'call_history',
+		format: 'csv',
+		filters: { dateFrom: '2026-07-01T00:00:00.000Z', dateTo: '2026-08-01T00:00:00.000Z' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  type: call_history | survey_responses,
+  format: csv | xlsx,
+  filters?: {
+    contactId?: number,
+    userId?: number,
+    dateFrom?: string,
+    dateTo?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  jobId?: string | null,
+  status?: string | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateADialerCampaign
+
+`dialerCampaigns.updateADialerCampaign`
+
+Update a dialer campaign.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cloudtalk.api.dialerCampaigns.updateADialerCampaign({
+	campaignId: 'Example',
+	body: {
+		status: 'active',
+		retry_policy: { max_attempts: 5, interval_hours: 12 },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  mode?: sequential | parallel,
+  kind?: human | voice_agent,
+  status?: initializing | active | inactive | archived | deleted,
+  calling_policy?: {
+    answer_wait?: number,
+    after_call?: number,
+    recording?: boolean,
+    number_selection?: string,
+    outbound_number_id?: number | null,
+    number_rotation_enabled?: boolean,
+    parallel_calls?: number,
+    voicemail_drop_id?: number
+  },
+  queue_policy?: {
+    lock_size?: number,
+    pinned_callback_hold_ms?: number,
+    refill_amount?: number,
+    sizing_mode?: string,
+    min?: number,
+    max?: number,
+    multiplier?: number,
+    threshold?: number,
+    manual_refill?: boolean
+  },
+  retry_policy?: {
+    max_attempts?: number | null,
+    retry_schedule?: {
+      value: number,
+      unit: minutes | hours | days
+    }[] | null,
+    interval_hours?: number,
+    excluded_dispositions?: string[],
+    dnc_tag_ids?: number[]
+  },
+  schedule_policy?: {
+    start_date?: string,
+    start_time?: string,
+    timezone_rule_enabled?: boolean
+  },
+  ttl_policy?: {
+    mode?: string,
+    hours?: number,
+    paused_hours?: number
+  },
+  waterfall_order?: (favorite | rescheduled | retry | fresh)[],
+  agent_permissions?: {
+    skip?: boolean,
+    remove?: boolean,
+    reorder?: boolean
+  },
+  call_script_id?: number | null,
+  survey_id?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  mode?: string | null,
+  kind?: string | null,
+  status?: string | null,
+  calling_policy?: {
+    answer_wait?: number | null,
+    after_call?: number | null,
+    recording?: boolean | null,
+    number_selection?: string | null,
+    outbound_number_id?: number | null | null,
+    number_rotation_enabled?: boolean | null,
+    parallel_calls?: number | null,
+    voicemail_drop_id?: number | null
+  } | null,
+  queue_policy?: {
+    lock_size?: number | null,
+    pinned_callback_hold_ms?: number | null,
+    refill_amount?: number | null,
+    sizing_mode?: string | null,
+    min?: number | null,
+    max?: number | null,
+    multiplier?: number | null,
+    threshold?: number | null,
+    manual_refill?: boolean | null
+  } | null,
+  retry_policy?: {
+    max_attempts?: number | null | null,
+    retry_schedule?: {
+      value?: number | null,
+      unit?: string | null
+    }[] | null | null,
+    interval_hours?: number | null,
+    excluded_dispositions?: string[] | null,
+    dnc_tag_ids?: number[] | null
+  } | null,
+  schedule_policy?: {
+    start_date?: string | null,
+    start_time?: string | null,
+    timezone_rule_enabled?: boolean | null
+  } | null,
+  ttl_policy?: {
+    mode?: string | null,
+    hours?: number | null,
+    paused_hours?: number | null
+  } | null,
+  waterfall_order?: string[] | null,
+  agent_permissions?: {
+    skip?: boolean | null,
+    remove?: boolean | null,
+    reorder?: boolean | null
+  } | null,
+  call_script_id?: string | null | null,
+  survey_id?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  archived_at?: string | null | null,
+  deleted_at?: string | null | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

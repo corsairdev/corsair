@@ -1,0 +1,1568 @@
+---
+title: "CloudTalk webhooks"
+sidebarTitle: "Webhooks"
+description: "CloudTalk incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+---
+
+The CloudTalk plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/cloudtalk/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `call`
+  - `answered` (`call.answered`)
+  - `assignmentChanged` (`call.assignmentChanged`)
+  - `completed` (`call.completed`)
+  - `contactAssigned` (`call.contactAssigned`)
+  - `ended` (`call.ended`)
+  - `held` (`call.held`)
+  - `monitoringCompleted` (`call.monitoringCompleted`)
+  - `noteModified` (`call.noteModified`)
+  - `raisedHand` (`call.raisedHand`)
+  - `recordAssignmentChanged` (`call.recordAssignmentChanged`)
+  - `recordingReady` (`call.recordingReady`)
+  - `resumed` (`call.resumed`)
+  - `ringing` (`call.ringing`)
+  - `started` (`call.started`)
+  - `tagsModified` (`call.tagsModified`)
+- `cidata`
+  - `ready` (`cidata.ready`)
+- `contact`
+  - `created` (`contact.created`)
+  - `deleted` (`contact.deleted`)
+  - `updated` (`contact.updated`)
+- `dialer`
+  - `dispositionCreated` (`dialer.dispositionCreated`)
+  - `surveyFilled` (`dialer.surveyFilled`)
+- `message`
+  - `deliveryUpdated` (`message.deliveryUpdated`)
+  - `received` (`message.received`)
+  - `sent` (`message.sent`)
+- `stt`
+  - `transcriptReady` (`stt.transcriptReady`)
+- `transcript`
+  - `ready` (`transcript.ready`)
+- `user`
+  - `created` (`user.created`)
+  - `deleted` (`user.deleted`)
+  - `statusChanged` (`user.statusChanged`)
+  - `updated` (`user.updated`)
+- `voiceAgent`
+  - `callEnded` (`voiceAgent.callEnded`)
+  - `callStarted` (`voiceAgent.callStarted`)
+  - `escalated` (`voiceAgent.escalated`)
+  - `extractedDataReady` (`voiceAgent.extractedDataReady`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // A refusal (bad signature) carries no status and answers 400; a handler
+    // that threw comes back with 500, so the sender retries it.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Call
+
+### Answered
+
+`call.answered`
+
+**Payload:** `unknown`
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_id: string,
+  version: string,
+  occurred_at: string,
+  company_id: string,
+  data: Record<string, JsonValue>,
+  type: call.answered
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+cloudtalk({
+    webhookHooks: {
+        call: {
+            answered: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Assignment Changed
+
+`call.assignmentChanged`
+
+**Payload:** `unknown`
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_id: string,
+  version: string,
+  occurred_at: string,
+  company_id: string,
+  data: Record<string, JsonValue>,
+  type: call.assignment_changed
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+cloudtalk({
+    webhookHooks: {
+        call: {
+            assignmentChanged: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Completed
+
+`call.completed`
+
+**Payload:** `unknown`
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_id: string,
+  version: string,
+  occurred_at: string,
+  company_id: string,
+  data: Record<string, JsonValue>,
+  type: call.completed
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+cloudtalk({
+    webhookHooks: {
+        call: {
+            completed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Contact Assigned
+
+`call.contactAssigned`
+
+**Payload:** `unknown`
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_id: string,
+  version: string,
+  occurred_at: string,
+  company_id: string,
+  data: Record<string, JsonValue>,
+  type: call.contact_assigned
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+cloudtalk({
+    webhookHooks: {
+        call: {
+            contactAssigned: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Ended
+
+`call.ended`
+
+**Payload:** `unknown`
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_id: string,
+  version: string,
+  occurred_at: string,
+  company_id: string,
+  data: Record<string, JsonValue>,
+  type: call.ended
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+cloudtalk({
+    webhookHooks: {
+        call: {
+            ended: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Held
+
+`call.held`
+
+**Payload:** `unknown`
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_id: string,
+  version: string,
+  occurred_at: string,
+  company_id: string,
+  data: Record<string, JsonValue>,
+  type: call.held
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+cloudtalk({
+    webhookHooks: {
+        call: {
+            held: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Monitoring Completed
+
+`call.monitoringCompleted`
+
+**Payload:** `unknown`
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_id: string,
+  version: string,
+  occurred_at: string,
+  company_id: string,
+  data: Record<string, JsonValue>,
+  type: call.monitoring_completed
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+cloudtalk({
+    webhookHooks: {
+        call: {
+            monitoringCompleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Note Modified
+
+`call.noteModified`
+
+**Payload:** `unknown`
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_id: string,
+  version: string,
+  occurred_at: string,
+  company_id: string,
+  data: Record<string, JsonValue>,
+  type: call.note_modified
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+cloudtalk({
+    webhookHooks: {
+        call: {
+            noteModified: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Raised Hand
+
+`call.raisedHand`
+
+**Payload:** `unknown`
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_id: string,
+  version: string,
+  occurred_at: string,
+  company_id: string,
+  data: Record<string, JsonValue>,
+  type: call.raised_hand
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+cloudtalk({
+    webhookHooks: {
+        call: {
+            raisedHand: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Record Assignment Changed
+
+`call.recordAssignmentChanged`
+
+**Payload:** `unknown`
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_id: string,
+  version: string,
+  occurred_at: string,
+  company_id: string,
+  data: Record<string, JsonValue>,
+  type: call.record_assignment_changed
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+cloudtalk({
+    webhookHooks: {
+        call: {
+            recordAssignmentChanged: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Recording Ready
+
+`call.recordingReady`
+
+**Payload:** `unknown`
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_id: string,
+  version: string,
+  occurred_at: string,
+  company_id: string,
+  data: Record<string, JsonValue>,
+  type: call.recording_ready
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+cloudtalk({
+    webhookHooks: {
+        call: {
+            recordingReady: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Resumed
+
+`call.resumed`
+
+**Payload:** `unknown`
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_id: string,
+  version: string,
+  occurred_at: string,
+  company_id: string,
+  data: Record<string, JsonValue>,
+  type: call.resumed
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+cloudtalk({
+    webhookHooks: {
+        call: {
+            resumed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Ringing
+
+`call.ringing`
+
+**Payload:** `unknown`
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_id: string,
+  version: string,
+  occurred_at: string,
+  company_id: string,
+  data: Record<string, JsonValue>,
+  type: call.ringing
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+cloudtalk({
+    webhookHooks: {
+        call: {
+            ringing: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Started
+
+`call.started`
+
+**Payload:** `unknown`
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_id: string,
+  version: string,
+  occurred_at: string,
+  company_id: string,
+  data: Record<string, JsonValue>,
+  type: call.started
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+cloudtalk({
+    webhookHooks: {
+        call: {
+            started: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Tags Modified
+
+`call.tagsModified`
+
+**Payload:** `unknown`
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_id: string,
+  version: string,
+  occurred_at: string,
+  company_id: string,
+  data: Record<string, JsonValue>,
+  type: call.tags_modified
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+cloudtalk({
+    webhookHooks: {
+        call: {
+            tagsModified: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Cidata
+
+### Ready
+
+`cidata.ready`
+
+**Payload:** `unknown`
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_id: string,
+  version: string,
+  occurred_at: string,
+  company_id: string,
+  data: Record<string, JsonValue>,
+  type: cidata.ready
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+cloudtalk({
+    webhookHooks: {
+        cidata: {
+            ready: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Contact
+
+### Created
+
+`contact.created`
+
+**Payload:** `unknown`
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_id: string,
+  version: string,
+  occurred_at: string,
+  company_id: string,
+  data: Record<string, JsonValue>,
+  type: contact.created
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+cloudtalk({
+    webhookHooks: {
+        contact: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Deleted
+
+`contact.deleted`
+
+**Payload:** `unknown`
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_id: string,
+  version: string,
+  occurred_at: string,
+  company_id: string,
+  data: Record<string, JsonValue>,
+  type: contact.deleted
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+cloudtalk({
+    webhookHooks: {
+        contact: {
+            deleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Updated
+
+`contact.updated`
+
+**Payload:** `unknown`
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_id: string,
+  version: string,
+  occurred_at: string,
+  company_id: string,
+  data: Record<string, JsonValue>,
+  type: contact.updated
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+cloudtalk({
+    webhookHooks: {
+        contact: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Dialer
+
+### Disposition Created
+
+`dialer.dispositionCreated`
+
+**Payload:** `unknown`
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_id: string,
+  version: string,
+  occurred_at: string,
+  company_id: string,
+  data: Record<string, JsonValue>,
+  type: dialer.disposition_created
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+cloudtalk({
+    webhookHooks: {
+        dialer: {
+            dispositionCreated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Survey Filled
+
+`dialer.surveyFilled`
+
+**Payload:** `unknown`
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_id: string,
+  version: string,
+  occurred_at: string,
+  company_id: string,
+  data: Record<string, JsonValue>,
+  type: dialer.survey_filled
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+cloudtalk({
+    webhookHooks: {
+        dialer: {
+            surveyFilled: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Message
+
+### Delivery Updated
+
+`message.deliveryUpdated`
+
+**Payload:** `unknown`
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_id: string,
+  version: string,
+  occurred_at: string,
+  company_id: string,
+  data: Record<string, JsonValue>,
+  type: message.delivery_updated
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+cloudtalk({
+    webhookHooks: {
+        message: {
+            deliveryUpdated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Received
+
+`message.received`
+
+**Payload:** `unknown`
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_id: string,
+  version: string,
+  occurred_at: string,
+  company_id: string,
+  data: Record<string, JsonValue>,
+  type: message.received
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+cloudtalk({
+    webhookHooks: {
+        message: {
+            received: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Sent
+
+`message.sent`
+
+**Payload:** `unknown`
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_id: string,
+  version: string,
+  occurred_at: string,
+  company_id: string,
+  data: Record<string, JsonValue>,
+  type: message.sent
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+cloudtalk({
+    webhookHooks: {
+        message: {
+            sent: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Stt
+
+### Transcript Ready
+
+`stt.transcriptReady`
+
+**Payload:** `unknown`
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_id: string,
+  version: string,
+  occurred_at: string,
+  company_id: string,
+  data: Record<string, JsonValue>,
+  type: stt.transcript_ready
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+cloudtalk({
+    webhookHooks: {
+        stt: {
+            transcriptReady: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Transcript
+
+### Ready
+
+`transcript.ready`
+
+**Payload:** `unknown`
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_id: string,
+  version: string,
+  occurred_at: string,
+  company_id: string,
+  data: Record<string, JsonValue>,
+  type: transcript.ready
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+cloudtalk({
+    webhookHooks: {
+        transcript: {
+            ready: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## User
+
+### Created
+
+`user.created`
+
+**Payload:** `unknown`
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_id: string,
+  version: string,
+  occurred_at: string,
+  company_id: string,
+  data: Record<string, JsonValue>,
+  type: user.created
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+cloudtalk({
+    webhookHooks: {
+        user: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Deleted
+
+`user.deleted`
+
+**Payload:** `unknown`
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_id: string,
+  version: string,
+  occurred_at: string,
+  company_id: string,
+  data: Record<string, JsonValue>,
+  type: user.deleted
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+cloudtalk({
+    webhookHooks: {
+        user: {
+            deleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Status Changed
+
+`user.statusChanged`
+
+**Payload:** `unknown`
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_id: string,
+  version: string,
+  occurred_at: string,
+  company_id: string,
+  data: Record<string, JsonValue>,
+  type: user.status_changed
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+cloudtalk({
+    webhookHooks: {
+        user: {
+            statusChanged: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Updated
+
+`user.updated`
+
+**Payload:** `unknown`
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_id: string,
+  version: string,
+  occurred_at: string,
+  company_id: string,
+  data: Record<string, JsonValue>,
+  type: user.updated
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+cloudtalk({
+    webhookHooks: {
+        user: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Voice Agent
+
+### Call Ended
+
+`voiceAgent.callEnded`
+
+**Payload:** `unknown`
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_id: string,
+  version: string,
+  occurred_at: string,
+  company_id: string,
+  data: Record<string, JsonValue>,
+  type: voice_agent.call_ended
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+cloudtalk({
+    webhookHooks: {
+        voiceAgent: {
+            callEnded: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Call Started
+
+`voiceAgent.callStarted`
+
+**Payload:** `unknown`
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_id: string,
+  version: string,
+  occurred_at: string,
+  company_id: string,
+  data: Record<string, JsonValue>,
+  type: voice_agent.call_started
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+cloudtalk({
+    webhookHooks: {
+        voiceAgent: {
+            callStarted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Escalated
+
+`voiceAgent.escalated`
+
+**Payload:** `unknown`
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_id: string,
+  version: string,
+  occurred_at: string,
+  company_id: string,
+  data: Record<string, JsonValue>,
+  type: voice_agent.escalated
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+cloudtalk({
+    webhookHooks: {
+        voiceAgent: {
+            escalated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Extracted Data Ready
+
+`voiceAgent.extractedDataReady`
+
+**Payload:** `unknown`
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_id: string,
+  version: string,
+  occurred_at: string,
+  company_id: string,
+  data: Record<string, JsonValue>,
+  type: voice_agent.extracted_data_ready
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+cloudtalk({
+    webhookHooks: {
+        voiceAgent: {
+            extractedDataReady: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+

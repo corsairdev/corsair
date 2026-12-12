@@ -1,0 +1,1544 @@
+---
+title: "CloudTalk API: Contacts"
+sidebarTitle: "Contacts"
+description: "CloudTalk API reference for Contacts: 22 `cloudtalk.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [CloudTalk API reference](/plugins/cloudtalk/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addActivity
+
+`contacts.addActivity`
+
+Add activity.
+
+**Risk:** `write`
+
+```ts
+await corsair.cloudtalk.api.contacts.addActivity({
+	contactId: 1,
+	body: { type: 'order', name: 'Example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  type: order | task | chat | ticket | other | invoice | proforma | estimate | cancel,
+  name: string,
+  activity_date?: string,
+  description?: string,
+  activity_author?: string,
+  external_id?: number,
+  external_url?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  responseData?: {
+    status?: number | null,
+    data?: {
+      id?: number | null
+    } | null
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## addNote
+
+`contacts.addNote`
+
+Add note.
+
+**Risk:** `write`
+
+```ts
+await corsair.cloudtalk.api.contacts.addNote({
+	contactId: 1,
+	body: { note: 'Example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  user_id?: number,
+  note: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  responseData?: {
+    status?: number | null,
+    data?: {
+      id?: number | null
+    } | null
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## addTagsToAContact
+
+`contacts.addTagsToAContact`
+
+Add tags to a contact.
+
+**Risk:** `write`
+
+```ts
+await corsair.cloudtalk.api.contacts.addTagsToAContact({
+	contactId: '44210',
+	body: {
+		tagIds: ['123', '131'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  tagIds: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  name?: string | null | null,
+  title?: string | null | null,
+  company?: string | null | null,
+  industry?: string | null | null,
+  website?: string | null | null,
+  address?: string | null | null,
+  city?: string | null | null,
+  state?: string | null | null,
+  zip?: string | null | null,
+  country?: {
+    code?: string | null,
+    name?: string | null
+  } | null | null,
+  phones?: string[] | null,
+  emails?: string[] | null,
+  tags?: {
+    id?: string | null,
+    name?: string | null,
+    readOnly?: boolean | null
+  }[] | null,
+  customFields?: Record<string, string> | null,
+  favoriteUserId?: string | null | null,
+  source?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  dashboardUrl?: string | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## bulkUpsertContacts
+
+`contacts.bulkUpsertContacts`
+
+Bulk upsert contacts.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cloudtalk.api.contacts.bulkUpsertContacts({
+	body: {
+		matchBy: 'phone',
+		contacts: [{
+			name: 'Ana Lopez',
+			phones: ['+34600000001'],
+			countryCode: 'ES',
+		}, {
+			name: 'Ben Ortiz',
+			phones: ['+34600000002'],
+			emails: ['ben@'],
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  matchBy: phone | email | emailOrPhone,
+  contacts: {
+    name: string,
+    type?: contact | lead,
+    title?: string,
+    company?: string,
+    industry?: string,
+    website?: string,
+    address?: string,
+    city?: string,
+    state?: string,
+    zip?: string,
+    countryCode?: string,
+    phones?: string[],
+    emails?: string[],
+    tagIds?: string[],
+    customFields?: Record<string, string>,
+    favoriteUserId?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    index?: number | null,
+    status?: string | null,
+    operation?: string | null,
+    contact?: {
+      id?: any | null,
+      type?: any | null,
+      name?: any | null,
+      title?: any | null,
+      company?: any | null,
+      industry?: any | null,
+      website?: any | null,
+      address?: any | null,
+      city?: any | null,
+      state?: any | null,
+      zip?: any | null,
+      country?: any | null,
+      phones?: any | null,
+      emails?: any | null,
+      tags?: any | null,
+      customFields?: any | null,
+      favoriteUserId?: any | null,
+      source?: any | null,
+      createdAt?: any | null,
+      updatedAt?: any | null,
+      dashboardUrl?: any | null
+    } | null,
+    error?: {
+      code?: any | null,
+      message?: any | null,
+      target?: any | null
+    } | null
+  }[] | null,
+  requestId?: string | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## create
+
+`contacts.create`
+
+Create a contact.
+
+**Risk:** `write`
+
+```ts
+await corsair.cloudtalk.api.contacts.create({
+	body: {
+		name: 'Sam Rivera',
+		type: 'lead',
+		company: 'Northwind',
+		countryCode: 'GB',
+		phones: ['+447700900123'],
+		emails: ['sam.rivera@example.com'],
+		tagIds: ['131'],
+		matchBy: 'emailOrPhone',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Idempotency-Key` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  type?: contact | lead,
+  title?: string,
+  company?: string,
+  industry?: string,
+  website?: string,
+  address?: string,
+  city?: string,
+  state?: string,
+  zip?: string,
+  countryCode?: string,
+  phones?: string[],
+  emails?: string[],
+  tagIds?: string[],
+  customFields?: Record<string, string>,
+  favoriteUserId?: string,
+  matchBy?: none | phone | email | emailOrPhone
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  name?: string | null | null,
+  title?: string | null | null,
+  company?: string | null | null,
+  industry?: string | null | null,
+  website?: string | null | null,
+  address?: string | null | null,
+  city?: string | null | null,
+  state?: string | null | null,
+  zip?: string | null | null,
+  country?: {
+    code?: string | null,
+    name?: string | null
+  } | null | null,
+  phones?: string[] | null,
+  emails?: string[] | null,
+  tags?: {
+    id?: string | null,
+    name?: string | null,
+    readOnly?: boolean | null
+  }[] | null,
+  customFields?: Record<string, string> | null,
+  favoriteUserId?: string | null | null,
+  source?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  dashboardUrl?: string | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createAContactTag
+
+`contacts.createAContactTag`
+
+Create a contact tag.
+
+**Risk:** `write`
+
+```ts
+await corsair.cloudtalk.api.contacts.createAContactTag({
+	body: { name: 'renewal-q1' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  type?: string | null,
+  integrationName?: string | null | null,
+  readOnly?: boolean | null,
+  createdAt?: string | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`contacts.delete`
+
+Delete a contact.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cloudtalk.api.contacts.delete({ contactId: '44210' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `string` | Yes | — |
+
+
+
+**Output:** `never \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+never | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteAContactTag
+
+`contacts.deleteAContactTag`
+
+Delete a contact tag.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cloudtalk.api.contacts.deleteAContactTag({ tagId: '152' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tagId` | `string` | Yes | — |
+
+
+
+**Output:** `never \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+never | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteActivity
+
+`contacts.deleteActivity`
+
+Delete activity.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cloudtalk.api.contacts.deleteActivity({ activityId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `activityId` | `number` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  responseData?: {
+    status?: number | null
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteNote
+
+`contacts.deleteNote`
+
+Delete note.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cloudtalk.api.contacts.deleteNote({ noteId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `noteId` | `number` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  responseData?: {
+    status?: number | null
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## editActivity
+
+`contacts.editActivity`
+
+Edit activity.
+
+**Risk:** `write`
+
+```ts
+await corsair.cloudtalk.api.contacts.editActivity({
+	activityId: 1,
+	body: { contact_id: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `activityId` | `number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  contact_id: number,
+  type?: order | task | chat | ticket | other | invoice | proforma | estimate | cancel,
+  name?: string,
+  activity_date?: string,
+  description?: string,
+  activity_author?: string,
+  external_id?: number,
+  external_url?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  responseData?: {
+    status?: number | null
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## editNote
+
+`contacts.editNote`
+
+Edit note.
+
+**Risk:** `write`
+
+```ts
+await corsair.cloudtalk.api.contacts.editNote({
+	noteId: 1,
+	body: { contact_id: 1, note: 'Example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `noteId` | `number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  contact_id: number,
+  user_id?: number,
+  note: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  responseData?: {
+    status?: number | null
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`contacts.get`
+
+Get a contact.
+
+**Risk:** `read`
+
+```ts
+await corsair.cloudtalk.api.contacts.get({ contactId: '44210' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  name?: string | null | null,
+  title?: string | null | null,
+  company?: string | null | null,
+  industry?: string | null | null,
+  website?: string | null | null,
+  address?: string | null | null,
+  city?: string | null | null,
+  state?: string | null | null,
+  zip?: string | null | null,
+  country?: {
+    code?: string | null,
+    name?: string | null
+  } | null | null,
+  phones?: string[] | null,
+  emails?: string[] | null,
+  tags?: {
+    id?: string | null,
+    name?: string | null,
+    readOnly?: boolean | null
+  }[] | null,
+  customFields?: Record<string, string> | null,
+  favoriteUserId?: string | null | null,
+  source?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  dashboardUrl?: string | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`contacts.list`
+
+List and search contacts.
+
+**Risk:** `read`
+
+```ts
+await corsair.cloudtalk.api.contacts.list({ limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `cursor` | `string` | No | — |
+| `search` | `string` | No | — |
+| `tagIds` | `string` | No | — |
+| `type` | `contact \| lead` | No | — |
+| `updatedSince` | `string` | No | — |
+| `customField` | `string` | No | — |
+| `customFieldValue` | `string` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    type?: string | null,
+    name?: string | null | null,
+    title?: string | null | null,
+    company?: string | null | null,
+    industry?: string | null | null,
+    website?: string | null | null,
+    address?: string | null | null,
+    city?: string | null | null,
+    state?: string | null | null,
+    zip?: string | null | null,
+    country?: {
+      code?: string | null,
+      name?: string | null
+    } | null | null,
+    phones?: string[] | null,
+    emails?: string[] | null,
+    tags?: {
+      id?: any | null,
+      name?: any | null,
+      readOnly?: any | null
+    }[] | null,
+    customFields?: Record<string, string> | null,
+    favoriteUserId?: string | null | null,
+    source?: string | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    dashboardUrl?: string | null
+  }[] | null,
+  pagination?: {
+    limit?: number | null,
+    next?: string | null | null
+  } | null,
+  requestId?: string | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listActivities
+
+`contacts.listActivities`
+
+List activities.
+
+**Risk:** `read`
+
+```ts
+await corsair.cloudtalk.api.contacts.listActivities({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_id` | `number` | No | — |
+| `type` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `page` | `number` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  responseData?: {
+    itemsCount?: number | null,
+    pageCount?: number | null,
+    pageNumber?: number | null,
+    limit?: number | null,
+    data?: {
+      ContactActivity?: {
+        id?: any | null,
+        contact_id?: any | null,
+        type?: any | null,
+        name?: any | null,
+        description?: any | null,
+        activity_author?: any | null,
+        external_id?: any | null,
+        external_url?: any | null,
+        activity_date?: any | null,
+        created?: any | null
+      } | null
+    }[] | null
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listContactFields
+
+`contacts.listContactFields`
+
+List contact fields.
+
+**Risk:** `read`
+
+```ts
+await corsair.cloudtalk.api.contacts.listContactFields({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `cursor` | `string` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    name?: string | null,
+    createdAt?: string | null,
+    updatedAt?: string | null
+  }[] | null,
+  pagination?: {
+    limit?: number | null,
+    next?: string | null | null
+  } | null,
+  requestId?: string | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listContactTags
+
+`contacts.listContactTags`
+
+List contact tags.
+
+**Risk:** `read`
+
+```ts
+await corsair.cloudtalk.api.contacts.listContactTags({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `cursor` | `string` | No | — |
+| `search` | `string` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    name?: string | null,
+    type?: string | null,
+    integrationName?: string | null | null,
+    readOnly?: boolean | null,
+    createdAt?: string | null
+  }[] | null,
+  pagination?: {
+    limit?: number | null,
+    next?: string | null | null
+  } | null,
+  requestId?: string | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listNotes
+
+`contacts.listNotes`
+
+List notes.
+
+**Risk:** `read`
+
+```ts
+await corsair.cloudtalk.api.contacts.listNotes({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_id` | `number` | No | — |
+| `user_id` | `number` | No | — |
+| `keyword` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `page` | `number` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  responseData?: {
+    itemsCount?: number | null,
+    pageCount?: number | null,
+    pageNumber?: number | null,
+    limit?: number | null,
+    data?: {
+      ContactNote?: {
+        id?: any | null,
+        contact_id?: any | null,
+        user_id?: any | null,
+        note?: any | null,
+        created?: any | null
+      } | null
+    }[] | null
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## lookUpContacts
+
+`contacts.lookUpContacts`
+
+Look up contacts.
+
+**Risk:** `read`
+
+```ts
+await corsair.cloudtalk.api.contacts.lookUpContacts({
+	body: {
+		phones: ['+12025550143'],
+		emails: ['jane.doe@example.com'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `cursor` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  phones?: string[],
+  emails?: string[],
+  type?: contact | lead
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    type?: string | null,
+    name?: string | null | null,
+    title?: string | null | null,
+    company?: string | null | null,
+    industry?: string | null | null,
+    website?: string | null | null,
+    address?: string | null | null,
+    city?: string | null | null,
+    state?: string | null | null,
+    zip?: string | null | null,
+    country?: {
+      code?: string | null,
+      name?: string | null
+    } | null | null,
+    phones?: string[] | null,
+    emails?: string[] | null,
+    tags?: {
+      id?: any | null,
+      name?: any | null,
+      readOnly?: any | null
+    }[] | null,
+    customFields?: Record<string, string> | null,
+    favoriteUserId?: string | null | null,
+    source?: string | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    dashboardUrl?: string | null
+  }[] | null,
+  pagination?: {
+    limit?: number | null,
+    next?: string | null | null
+  } | null,
+  requestId?: string | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## removeTagsFromAContact
+
+`contacts.removeTagsFromAContact`
+
+Remove tags from a contact.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cloudtalk.api.contacts.removeTagsFromAContact({ contactId: '44210', tagIds: '123,131' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `string` | Yes | — |
+| `tagIds` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  name?: string | null | null,
+  title?: string | null | null,
+  company?: string | null | null,
+  industry?: string | null | null,
+  website?: string | null | null,
+  address?: string | null | null,
+  city?: string | null | null,
+  state?: string | null | null,
+  zip?: string | null | null,
+  country?: {
+    code?: string | null,
+    name?: string | null
+  } | null | null,
+  phones?: string[] | null,
+  emails?: string[] | null,
+  tags?: {
+    id?: string | null,
+    name?: string | null,
+    readOnly?: boolean | null
+  }[] | null,
+  customFields?: Record<string, string> | null,
+  favoriteUserId?: string | null | null,
+  source?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  dashboardUrl?: string | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## renameAContactTag
+
+`contacts.renameAContactTag`
+
+Rename a contact tag.
+
+**Risk:** `write`
+
+```ts
+await corsair.cloudtalk.api.contacts.renameAContactTag({
+	tagId: '152',
+	body: { name: 'renewal-2027-q1' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tagId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  type?: string | null,
+  integrationName?: string | null | null,
+  readOnly?: boolean | null,
+  createdAt?: string | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`contacts.update`
+
+Update a contact.
+
+**Risk:** `write`
+
+```ts
+await corsair.cloudtalk.api.contacts.update({
+	contactId: '44210',
+	body: {
+		title: 'VP Procurement',
+		website: null,
+		customFields: { Segment: 'mid-market', 'Legacy ID': null },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  type?: contact,
+  title?: string | null,
+  company?: string | null,
+  industry?: string | null,
+  website?: string | null,
+  address?: string | null,
+  city?: string | null,
+  state?: string | null,
+  zip?: string | null,
+  countryCode?: string,
+  phones?: string[],
+  emails?: string[],
+  customFields?: Record<string, string | null>,
+  favoriteUserId?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  name?: string | null | null,
+  title?: string | null | null,
+  company?: string | null | null,
+  industry?: string | null | null,
+  website?: string | null | null,
+  address?: string | null | null,
+  city?: string | null | null,
+  state?: string | null | null,
+  zip?: string | null | null,
+  country?: {
+    code?: string | null,
+    name?: string | null
+  } | null | null,
+  phones?: string[] | null,
+  emails?: string[] | null,
+  tags?: {
+    id?: string | null,
+    name?: string | null,
+    readOnly?: boolean | null
+  }[] | null,
+  customFields?: Record<string, string> | null,
+  favoriteUserId?: string | null | null,
+  source?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  dashboardUrl?: string | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
