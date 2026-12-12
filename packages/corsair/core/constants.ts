@@ -262,6 +262,7 @@ export const BaseProviders = [
 	'cloudinary',
 	'cloudlayer',
 	'cloudsmith',
+	'cloudtalk',
 	'clover',
 	'coassemble',
 	'coda',
@@ -1609,6 +1610,7 @@ export const ProviderDisplayNames = {
 	cloudinary: 'Cloudinary',
 	cloudlayer: 'Cloudlayer',
 	cloudsmith: 'Cloudsmith',
+	cloudtalk: 'CloudTalk',
 	clover: 'Clover',
 	coassemble: 'Coassemble',
 	coda: 'Coda',
@@ -2963,6 +2965,7 @@ export type AllProviders =
 	| 'cloudinary'
 	| 'cloudlayer'
 	| 'cloudsmith'
+	| 'cloudtalk'
 	| 'clover'
 	| 'coassemble'
 	| 'coda'
