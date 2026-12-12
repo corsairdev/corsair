@@ -29,13 +29,24 @@ import {
 	surfeWebhooks,
 } from './webhooks';
 
+type SurfeEventHooks = NonNullable<
+	NonNullable<InternalSurfePlugin['webhookHooks']>['events']
+>;
+
 export type SurfePluginOptions = {
 	authType?: PickAuth<'api_key'>;
 	/** Generate an API key in Surfe’s API settings. */
 	key?: string;
 	/** Signing secret from Surfe's API settings. */
 	webhookSecret?: string;
-	webhookHooks?: InternalSurfePlugin['webhookHooks'];
+	webhookHooks?: {
+		events?: {
+			[Event in keyof SurfeEventHooks]?: Pick<
+				NonNullable<SurfeEventHooks[Event]>,
+				'after'
+			>;
+		};
+	};
 	hooks?: InternalSurfePlugin['hooks'];
 	errorHandlers?: CorsairErrorHandler;
 	permissions?: PluginPermissionsConfig<typeof surfeEndpointsNested>;
@@ -108,7 +119,16 @@ export function surfe<const T extends SurfePluginOptions>(
 		hooks: options.hooks,
 		endpoints: surfeEndpointsNested,
 		webhooks: surfeWebhooks,
-		webhookHooks: options.webhookHooks,
+		// The handler verifies the provider signature before running delivery hooks.
+		webhookHooks: options.webhookHooks
+			? {
+					events: Object.fromEntries(
+						Object.entries(options.webhookHooks.events ?? {}).map(
+							([event, hooks]) => [event, { after: hooks?.after }],
+						),
+					),
+				}
+			: undefined,
 		webhookSchemas: surfeWebhookSchemas,
 		authConfig: surfeAuthConfig,
 		endpointMeta: surfeEndpointMeta,
