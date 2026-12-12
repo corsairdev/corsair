@@ -1,0 +1,1957 @@
+---
+title: "Jinko API: Bookings"
+sidebarTitle: "Bookings"
+description: "Jinko API reference for Bookings: 12 `jinko.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Jinko API reference](/plugins/jinko/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## commitExchange
+
+`bookings.commitExchange`
+
+Commit a flight exchange.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.jinko.api.bookings.commitExchange({
+	booking_ref: 'JNK-A0AUR2',
+	last_name: 'Doe',
+	offer_id: 'exch_offer_3c1a9f',
+	quote_id: 'exch_7a1c93f0',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `booking_ref` | `string` | No | Jinko booking reference. Call get_booking first, then select its booked_item_id for servicing. |
+| `booked_item_id` | `string` | No | The booked item, from get_booking items[].booked_item_id. Preserved across exchanges. Omit only when the booking has exactly one item of the requested domain; otherwise a 409 returns items to choose from. |
+| `last_name` | `string` | No | Required for guest lookup. A credential that owns the booking may omit it; ownership is checked by the platform. |
+| `order_id` | `string` | No | Deprecated: name the booking with booking_ref and booked_item_id from get_booking. Names the booking instead of booking_ref, never beside it, and needs a credential that owns the booking. Accepted until 2027-04-30; a request that sends it is answered with `Deprecation` and `Sunset` headers. |
+| `provider` | `string` | No | Deprecated: omit it. The platform uses the supplier recorded with the booking. Accepted until 2027-04-30; a request that sends it is answered with `Deprecation` and `Sunset` headers. |
+| `intent` | `object` | No | — |
+| `offer_id` | `string` | Yes | — |
+| `quote_id` | `string` | No | The `quote_id` exchange_price returned. Not required. Optional after a refused exchange price, when committing the same offer to request manual handling. |
+
+<AccordionGroup>
+<Accordion title="intent full type">
+
+```text
+{
+  user_intent?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collector` | `string \| null` | No | — |
+| `payment_state` | `string \| null` | No | — |
+| `payment` | `object \| null` | No | — |
+| `airline_locator` | `string \| null` | No | Deprecated: read the item’s `supplier_references` on POST /v1/get_booking, which carries each airline’s record locator with the airline that issued it. Airline record locator for the current itinerary. |
+| `booking_ref` | `string \| null` | No | — |
+| `booking_reference` | `string \| null` | No | Deprecated: use `booking_ref` instead. Same value. |
+| `new_ticket_numbers` | `string[] \| null` | No | — |
+| `status` | `string \| null` | No | For Jinko collection, a commit answers `pending`: the exchange is carried out after this call, whatever the payment outcome. Follow it with exchange_status until it reads `confirmed`, `partial_failure` or `failed`. |
+| `payment_outcome` | `string \| null` | No | `ADD_COLLECT` — the customer pays the difference first: use `checkout_url` for Jinko collection or `payment.submit_url` for airline collection; the exchange runs only after that payment authorizes. `EVEN` — nothing to pay. `REFUND` — the difference goes back to the original payment method once the exchange completes. An exchange does not pay a price difference back; `REFUND` appears only on an exchange quoted before that rule applied. |
+| `checkout_url` | `string \| null` | No | Present for Jinko collection when `payment_outcome` is `ADD_COLLECT`: the page where the customer pays the difference. Nothing is exchanged until that payment authorizes. exchange_status returns the same page while the exchange waits for it. |
+| `stripe_checkout_session_url` | `string \| null` | No | Deprecated: use `checkout_url` instead. The same payment page, under a provider’s name. |
+| `warnings` | `string[] \| null` | No | Notes about the booking and its documents, each said once, in words the customer can be shown. A note the supplier sends as free text without a code is left out. |
+
+<AccordionGroup>
+<Accordion title="payment full type">
+
+```text
+{
+  type?: string | null,
+  collector?: string | null,
+  exchange_payment_ref?: string | null,
+  submit_url?: string | null,
+  expires_at?: string | null,
+  amount?: {
+    value?: number | null,
+    currency?: string | null,
+    decimal_places?: number | null,
+    display?: string | null
+  } | null,
+  card_kinds?: string[] | null,
+  requires?: {
+    headers?: string[] | null,
+    fields?: string[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## commitFlightRefund
+
+`bookings.commitFlightRefund`
+
+Refund or void a booked flight (every ticket on the item) against a quote the customer accepted.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.jinko.api.bookings.commitFlightRefund({
+	booking_ref: 'JNK-A0AUR2',
+	last_name: 'Doe',
+	quote_id: 'svq_01J7ZR3M8FKX2P9C',
+	acknowledged: { value: 25000, currency: 'USD', decimal_places: 2 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `booking_ref` | `string` | No | Jinko booking reference. Call get_booking first, then select its booked_item_id for servicing. |
+| `booked_item_id` | `string` | No | The booked item, from get_booking items[].booked_item_id. Preserved across exchanges. Omit only when the booking has exactly one item of the requested domain; otherwise a 409 returns items to choose from. |
+| `last_name` | `string` | No | Required for guest lookup. A credential that owns the booking may omit it; ownership is checked by the platform. |
+| `provider_reference` | `string` | No | Deprecated: name the booking with booking_ref and booked_item_id from get_booking. Names the booking instead of booking_ref and last_name, never beside it, and needs a credential that owns the booking. Accepted until 2027-04-30; a request that sends it is answered with `Deprecation` and `Sunset` headers. |
+| `intent` | `object` | No | — |
+| `quote_id` | `string` | Yes | The `quote_id` from a preceding POST /v1/flight_refund_preview. Binds this commit to the figures that quote reported. |
+| `acknowledged` | `object` | No | The refund the customer was shown — copy the preview's `refund.amount_money` across. Copying the whole `refund` object, as older integrations do, is still accepted. REQUIRED whenever the preview carried a `refund`, which is every quote that names a figure. It may be omitted in exactly one case: a MANUAL_REQUIRED quote that carries no `refund` at all because the penalty is unknown (`penalty.fee_known: false`), submitted with `manual_ok: true` — there is no figure to acknowledge, and inventing one would have the customer agree to a number nobody computed. Omitting it anywhere else is refused by the platform, not here. When present, all three of `value` (minor units), `currency` and `decimal_places` are required: the platform compares this against the refund as it stands, and a figure whose scale is unstated cannot be compared. `amount` is not accepted in its place. Any other key, such as `display` or `basis`, is ignored. A mismatch against a still-live quote’s refund is answered 409 `quote_drift`. `retry_quote_id` is that same quote’s handle and `current.refund` its figure. Show it to the customer, then commit again with that handle and figure. Nothing is sent to the airline. |
+| `manual_ok` | `boolean` | No | Send `true` to submit a quote whose `support_level` is MANUAL_REQUIRED. The operation is then raised for a Jinko agent and answers `state: attention_required` with `reason: manual_required` — NOTHING is sent to the airline by this call, and the agent settles or fails it. Without the flag such a commit is refused 409 `manual_required`, so a customer is never put in an agent queue unasked. On an AUTO or AUTO_VOID quote the flag changes nothing. This is also the one submission that may carry no `acknowledged` figure — when the quote itself named none, because the penalty is unknown. |
+
+<AccordionGroup>
+<Accordion title="intent full type">
+
+```text
+{
+  user_intent?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="acknowledged full type">
+
+```text
+{
+  value: number,
+  currency: string,
+  decimal_places: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `operation` | `string \| null` | No | The operation this call started ("svc_…"). Poll it with POST /v1/flight_refund_status; it is the only handle that reports how the airline call and the refund ended. |
+| `state` | `string \| null` | No | Where the cancellation has got to. `in_progress` — running; keep polling. `attention_required` — stalled on something a person at Jinko has to resolve (`reason` names it); keep polling, and do not report it to the customer as a failure, because the booking may already be cancelled at the supplier. `succeeded` and `failed` are terminal: the supplier outcome and the money are both settled and nothing further will change. |
+| `reason` | `string \| null` | No | Why the operation is parked, when `state` is `attention_required`. On a commit that is `manual_required`: you sent `manual_ok: true`, a Jinko agent now has it, and nothing has been sent to the airline. Not a failure — poll the operation. |
+
+
+
+---
+
+## commitHotelCancellation
+
+`bookings.commitHotelCancellation`
+
+Cancel a hotel booking against a quote the customer accepted.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.jinko.api.bookings.commitHotelCancellation({
+	booking_ref: 'JNK-H1ZK90',
+	last_name: 'Doe',
+	quote_id: 'svq_01J7ZR3M8FKX2P9C',
+	acknowledged: { value: 25000, currency: 'USD', decimal_places: 2 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `booking_ref` | `string` | No | Jinko booking reference. Call get_booking first, then select its booked_item_id for servicing. |
+| `booked_item_id` | `string` | No | The booked item, from get_booking items[].booked_item_id. Preserved across exchanges. Omit only when the booking has exactly one item of the requested domain; otherwise a 409 returns items to choose from. |
+| `last_name` | `string` | No | Required for guest lookup. A credential that owns the booking may omit it; ownership is checked by the platform. |
+| `provider_reference` | `string` | No | Deprecated: name the booking with booking_ref and booked_item_id from get_booking. Names the booking instead of booking_ref and last_name, never beside it, and needs a credential that owns the booking. Accepted until 2027-04-30; a request that sends it is answered with `Deprecation` and `Sunset` headers. |
+| `intent` | `object` | No | — |
+| `quote_id` | `string` | Yes | The `quote_id` from a preceding POST /v1/hotel_cancel_preview. Binds this commit to the figures that quote reported. |
+| `acknowledged` | `object` | Yes | The refund the customer was shown — copy the preview's `refund.amount_money` across. Copying the whole `refund` object, as older integrations do, is still accepted. All three of `value` (minor units), `currency` and `decimal_places` are REQUIRED: the platform compares this against the refund as it stands, and a figure whose scale is unstated cannot be compared. `amount` is not accepted in its place. Any other key, such as `display` or `basis`, is ignored. A mismatch against a still-live quote’s refund is answered 409 `quote_drift`. `retry_quote_id` is that same quote’s handle and `current.refund` its figure. Show it to the customer, then commit again with that handle and figure. Nothing is cancelled. |
+
+<AccordionGroup>
+<Accordion title="intent full type">
+
+```text
+{
+  user_intent?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="acknowledged full type">
+
+```text
+{
+  value: number,
+  currency: string,
+  decimal_places: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `operation` | `string \| null` | No | The cancellation this call started ("svc_…"). Poll it with POST /v1/hotel_cancel_status; it is the only handle that reports how the supplier call and the refund ended. |
+| `state` | `string \| null` | No | Where the cancellation has got to. `in_progress` — running; keep polling. `attention_required` — stalled on something a person at Jinko has to resolve (`reason` names it); keep polling, and do not report it to the customer as a failure, because the booking may already be cancelled at the supplier. `succeeded` and `failed` are terminal: the supplier outcome and the money are both settled and nothing further will change. |
+
+
+
+---
+
+## get
+
+`bookings.get`
+
+Retrieve booked item IDs and per-item servicing eligibility using the Jinko booking reference.
+
+**Risk:** `read`
+
+```ts
+await corsair.jinko.api.bookings.get({ booking_ref: 'JNK-A0AUR2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `booking_ref` | `string` | Yes | Jinko booking reference. Call get_booking first, then select its booked_item_id for servicing. |
+| `last_name` | `string` | No | Required for guest lookup. A credential that owns the booking may omit it; ownership is checked by the platform. |
+| `check_eligibility` | `boolean` | No | Whether to check now, with the airline or supplier, if each item can be voided, refunded or exchanged (`items[].servicing`). For a flight this asks the airline and can add several seconds. Send `false` to read the booking and its stored `fare_conditions` without asking the airline: an active flight item then leaves its eligibility fields out of `items[].servicing`, and hotel, car and ground items still state theirs. Defaults to `true`; after a 180-day notice the default becomes `false`, so send `true` explicitly before cancelling or changing. |
+| `intent` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="intent full type">
+
+```text
+{
+  user_intent?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `booking` | `object \| null` | No | The booked trip. Minimally described — the platform sends more (items, per-item confirmations, provider state) and all of it reaches you. The two `*_support_level` fields are a SNAPSHOT: a fare’s void window closes with time, so before acting on a refund or exchange read the level from a live POST /v1/refund_check or POST /v1/exchange_shop rather than from here. The flight itinerary (`items[].confirmation.details.flight.legs`) is the one booked and ticketed. It is not refreshed from the airline, and no webhook reports an airline's schedule change or cancellation. |
+
+<AccordionGroup>
+<Accordion title="booking full type">
+
+```text
+{
+  booking_ref?: string | null,
+  booking_reference?: string | null,
+  booking_state?: string | null,
+  status?: string | null,
+  failure_reason?: string | null | null,
+  type?: string | null,
+  last_name?: string | null,
+  total_paid?: {
+    value?: number | null,
+    currency?: string | null,
+    decimal_places?: number | null,
+    display?: string | null
+  }& any | null,
+  refund_status?: {
+    state?: string | null,
+    initiated_at?: string | null,
+    completed_at?: string | null,
+    refunded_amount?: {
+      amount?: number | null,
+      value?: number | null,
+      currency?: string | null,
+      decimal_places?: number | null,
+      display?: string | null
+    } | null
+  } | null,
+  servicing_summary?: {
+    currency?: string | null,
+    paid?: {
+      amount?: number | null,
+      value?: number | null,
+      currency?: string | null,
+      decimal_places?: number | null,
+      display?: string | null
+    } | null,
+    refunded?: {
+      amount?: number | null,
+      value?: number | null,
+      currency?: string | null,
+      decimal_places?: number | null,
+      display?: string | null
+    } | null,
+    net_paid?: {
+      amount?: number | null,
+      value?: number | null,
+      currency?: string | null,
+      decimal_places?: number | null,
+      display?: string | null
+    } | null,
+    attention_required?: boolean | null
+  }[] | null,
+  items?: {
+    booked_item_id?: string | null,
+    item_id?: number | null,
+    domain?: string | null,
+    summary?: string | null,
+    status?: string | null,
+    booking_ref?: string | null,
+    booking_reference?: string | null,
+    servicing?: {
+      can_refund?: boolean | null,
+      can_void?: boolean | null,
+      can_exchange?: boolean | null,
+      refund_support_level?: string | null,
+      exchange_support_level?: string | null,
+      refund_unavailable_reason?: string | null,
+      exchange_unavailable_reason?: string | null,
+      refund_reason_code?: string | null,
+      exchange_reason_code?: string | null,
+      reason_code?: string | null,
+      support_level?: string | null,
+      cancellation?: {
+        state?: string | null,
+        operation?: string | null,
+        reason?: string | null,
+        park_deadline?: string | null,
+        next_run_at?: string | null,
+        paid?: {
+          amount?: number | null,
+          value?: number | null,
+          currency?: string | null,
+          decimal_places?: number | null,
+          display?: string | null
+        } | null,
+        refund_due?: {
+          amount?: number | null,
+          value?: number | null,
+          currency?: string | null,
+          decimal_places?: number | null,
+          display?: string | null,
+          amount_money?: {
+            value?: number | null,
+            currency?: string | null,
+            decimal_places?: number | null,
+            display?: string | null
+          }& any | null,
+          penalty?: {
+            amount?: number | null,
+            value?: number | null,
+            currency?: string | null,
+            decimal_places?: number | null,
+            display?: string | null
+          } | null,
+          source?: string | null
+        } | null,
+        refunded?: {
+          amount?: number | null,
+          value?: number | null,
+          currency?: string | null,
+          decimal_places?: number | null,
+          display?: string | null,
+          amount_money?: {
+            value?: number | null,
+            currency?: string | null,
+            decimal_places?: number | null,
+            display?: string | null
+          }& any | null,
+          at?: string | null,
+          stripe_reference?: string | null
+        } | null
+      } | null,
+      exchange?: {
+        state?: string | null,
+        operation?: string | null,
+        reason?: string | null,
+        park_deadline?: string | null,
+        next_run_at?: string | null,
+        paid?: {
+          amount?: number | null,
+          value?: number | null,
+          currency?: string | null,
+          decimal_places?: number | null,
+          display?: string | null
+        } | null,
+        refund_due?: {
+          amount?: number | null,
+          value?: number | null,
+          currency?: string | null,
+          decimal_places?: number | null,
+          display?: string | null,
+          amount_money?: {
+            value?: number | null,
+            currency?: string | null,
+            decimal_places?: number | null,
+            display?: string | null
+          }& any | null,
+          penalty?: {
+            amount?: number | null,
+            value?: number | null,
+            currency?: string | null,
+            decimal_places?: number | null,
+            display?: string | null
+          } | null,
+          source?: string | null
+        } | null,
+        refunded?: {
+          amount?: number | null,
+          value?: number | null,
+          currency?: string | null,
+          decimal_places?: number | null,
+          display?: string | null,
+          amount_money?: {
+            value?: number | null,
+            currency?: string | null,
+            decimal_places?: number | null,
+            display?: string | null
+          }& any | null,
+          at?: string | null,
+          stripe_reference?: string | null
+        } | null
+      } | null
+    } | null,
+    supplier_references?: {
+      issuer?: string | null,
+      reference?: string | null
+    }[] | null,
+    failure_reason?: string | null | null,
+    booked_ancillaries?: {
+      type?: string | null,
+      ssr_code?: string | null,
+      display_label?: string | null,
+      seat_number?: string | null,
+      traveler_ref?: string | null,
+      pax_ref_id?: string | null,
+      segment_ref_ids?: string[] | null,
+      status?: string | null,
+      not_charged?: boolean | null,
+      failure_reason?: string | null | null,
+      price?: {
+        amount?: number | null,
+        value?: number | null,
+        currency?: string | null,
+        decimal_places?: number | null,
+        display?: string | null
+      } | null,
+      refund_policy?: string | null,
+      refund?: {
+        offer_id?: string | null,
+        seat_number?: string | null,
+        traveler_ref?: string | null,
+        pax_ref_id?: string | null,
+        refund_policy?: string | null,
+        status?: string | null,
+        amount?: {
+          value?: number | null,
+          currency?: string | null,
+          decimal_places?: number | null,
+          display?: string | null
+        }& any | null,
+        carrier?: string | null,
+        message?: string | null,
+        airline_refund_registered?: boolean | null
+      } | null,
+      purchase?: string | null,
+      purchase_booking_ref?: string | null
+    }[] | null,
+    service_fee_money?: {
+      value?: number | null,
+      currency?: string | null,
+      decimal_places?: number | null,
+      display?: string | null
+    }& any | null,
+    confirmation?: {
+      confirmation_number?: string | null,
+      product_summary?: string | null,
+      total_paid?: {
+        amount?: number | null,
+        value?: number | null,
+        currency?: string | null,
+        decimal_places?: number | null,
+        display?: string | null
+      } | null,
+      details?: {
+        flight?: {
+          pnr?: string | null,
+          ticket_numbers?: string[] | null,
+          airline_locators?: {
+            carrier_code?: string | null,
+            carrier_name?: string | null,
+            locator?: string | null
+          }[] | null,
+          trip_type?: string | null,
+          origin_city_code?: string | null,
+          destination_city_code?: string | null,
+          cabin_class?: string | null,
+          validating_carrier?: string | null,
+          validating_carrier_info?: {
+            code?: string | null,
+            name?: string | null,
+            logo?: string | null
+          } | null,
+          legs?: {
+            origin?: string | null,
+            origin_name?: string | null,
+            origin_airport_name?: string | null,
+            destination?: string | null,
+            destination_name?: string | null,
+            destination_airport_name?: string | null,
+            departure_datetime?: string | null,
+            arrival_datetime?: string | null,
+            duration_minutes?: number | null,
+            stops?: number | null,
+            stop_infos?: {
+              airport_code?: string | null,
+              duration_minutes?: number | null
+            }[] | null,
+            airline?: string | null,
+            airline_name?: string | null,
+            airline_logo?: string | null,
+            segments?: {
+              airline?: string | null,
+              airline_name?: string | null,
+              airline_logo?: string | null,
+              flight_number?: string | null,
+              operating_carrier?: string | null,
+              operating_carrier_info?: {
+                code?: string | null,
+                name?: string | null,
+                logo?: string | null
+              } | null,
+              aircraft?: string | null,
+              aircraft_name?: string | null,
+              departure_airport?: string | null,
+              departure_airport_name?: string | null,
+              departure_city?: string | null,
+              departure_city_name?: string | null,
+              arrival_airport?: string | null,
+              arrival_airport_name?: string | null,
+              arrival_city?: string | null,
+              arrival_city_name?: string | null,
+              departure_time?: string | null,
+              arrival_time?: string | null,
+              departure_time_local?: string | null,
+              arrival_time_local?: string | null,
+              duration_minutes?: number | null,
+              layover_minutes?: number | null
+            }[] | null
+          }[] | null,
+          outbound_flight?: {
+            origin?: string | null,
+            origin_name?: string | null,
+            origin_airport_name?: string | null,
+            destination?: string | null,
+            destination_name?: string | null,
+            destination_airport_name?: string | null,
+            departure_datetime?: string | null,
+            arrival_datetime?: string | null,
+            duration_minutes?: number | null,
+            stops?: number | null,
+            stop_infos?: {
+              airport_code?: string | null,
+              duration_minutes?: number | null
+            }[] | null,
+            airline?: string | null,
+            airline_name?: string | null,
+            airline_logo?: string | null,
+            segments?: {
+              airline?: string | null,
+              airline_name?: string | null,
+              airline_logo?: string | null,
+              flight_number?: string | null,
+              operating_carrier?: string | null,
+              operating_carrier_info?: {
+                code?: string | null,
+                name?: string | null,
+                logo?: string | null
+              } | null,
+              aircraft?: string | null,
+              aircraft_name?: string | null,
+              departure_airport?: string | null,
+              departure_airport_name?: string | null,
+              departure_city?: string | null,
+              departure_city_name?: string | null,
+              arrival_airport?: string | null,
+              arrival_airport_name?: string | null,
+              arrival_city?: string | null,
+              arrival_city_name?: string | null,
+              departure_time?: string | null,
+              arrival_time?: string | null,
+              departure_time_local?: string | null,
+              arrival_time_local?: string | null,
+              duration_minutes?: number | null,
+              layover_minutes?: number | null
+            }[] | null
+          } | null,
+          inbound_flight?: {
+            origin?: string | null,
+            origin_name?: string | null,
+            origin_airport_name?: string | null,
+            destination?: string | null,
+            destination_name?: string | null,
+            destination_airport_name?: string | null,
+            departure_datetime?: string | null,
+            arrival_datetime?: string | null,
+            duration_minutes?: number | null,
+            stops?: number | null,
+            stop_infos?: {
+              airport_code?: string | null,
+              duration_minutes?: number | null
+            }[] | null,
+            airline?: string | null,
+            airline_name?: string | null,
+            airline_logo?: string | null,
+            segments?: {
+              airline?: string | null,
+              airline_name?: string | null,
+              airline_logo?: string | null,
+              flight_number?: string | null,
+              operating_carrier?: string | null,
+              operating_carrier_info?: {
+                code?: string | null,
+                name?: string | null,
+                logo?: string | null
+              } | null,
+              aircraft?: string | null,
+              aircraft_name?: string | null,
+              departure_airport?: string | null,
+              departure_airport_name?: string | null,
+              departure_city?: string | null,
+              departure_city_name?: string | null,
+              arrival_airport?: string | null,
+              arrival_airport_name?: string | null,
+              arrival_city?: string | null,
+              arrival_city_name?: string | null,
+              departure_time?: string | null,
+              arrival_time?: string | null,
+              departure_time_local?: string | null,
+              arrival_time_local?: string | null,
+              duration_minutes?: number | null,
+              layover_minutes?: number | null
+            }[] | null
+          } | null,
+          is_refundable?: boolean | null,
+          is_changeable?: boolean | null,
+          refund_policy?: string | null,
+          change_policy?: string | null,
+          carry_on_baggage?: string | null,
+          checked_baggage?: string | null,
+          fare_conditions?: {
+            rules?: {
+              rule_type?: string | null,
+              penalty?: string | null,
+              penalty_fee?: {
+                amount?: number | null,
+                value?: number | null,
+                currency?: string | null,
+                decimal_places?: number | null,
+                display?: string | null
+              }& any | null,
+              fee_unknown?: boolean | null,
+              min_minutes_before_departure?: number | null,
+              max_minutes_before_departure?: number | null,
+              max_minutes_after_departure?: number | null,
+              channels?: string[] | null,
+              charge_model?: string[] | null,
+              direction?: string | null
+            }[] | null
+          } | null
+        } | null,
+        car?: {
+          due_at_desk?: {
+            amount?: number | null,
+            value?: number | null,
+            currency?: string | null,
+            decimal_places?: number | null,
+            display?: string | null
+          } | null,
+          deposit?: {
+            amount?: number | null,
+            value?: number | null,
+            currency?: string | null,
+            decimal_places?: number | null,
+            display?: string | null
+          } | null,
+          estimated_total?: {
+            amount?: number | null,
+            value?: number | null,
+            currency?: string | null,
+            decimal_places?: number | null,
+            display?: string | null
+          } | null,
+          ancillaries?: {
+            offer_id?: string | null,
+            label?: string | null,
+            quantity?: number | null,
+            paid_at?: string | null,
+            price?: {
+              amount?: number | null,
+              value?: number | null,
+              currency?: string | null,
+              decimal_places?: number | null,
+              display?: string | null
+            } | null
+          }[] | null,
+          cancellation_fees?: {
+            type?: string | null,
+            fee?: {
+              amount?: number | null,
+              value?: number | null,
+              currency?: string | null,
+              decimal_places?: number | null,
+              display?: string | null
+            } | null,
+            non_refundable?: boolean | null,
+            applicable_from?: string | null,
+            applicable_to?: string | null
+          }[] | null
+        } | null,
+        hotel?: {
+          hotel_id?: string | null,
+          hotel_name?: string | null,
+          address?: string | null,
+          star_rating?: number | null,
+          main_photo_url?: string | null,
+          check_in?: string | null,
+          check_out?: string | null,
+          num_nights?: number | null,
+          room_name?: string | null,
+          room_description?: string | null,
+          max_occupancy?: number | null,
+          board_type?: string | null,
+          board_name?: string | null,
+          is_refundable?: boolean | null,
+          cancellation_summary?: string | null,
+          free_cancellation_until?: string | null,
+          hotel_confirmation_number?: string | null,
+          rooms?: {
+            room_number?: number | null,
+            room_name?: string | null,
+            board_type?: string | null,
+            board_name?: string | null,
+            is_refundable?: boolean | null,
+            cancellation_summary?: string | null,
+            free_cancellation_until?: string | null
+          }[] | null
+        } | null
+      } | null
+    } | null,
+    cancellation?: {
+      state?: string | null,
+      refund_method?: string | null,
+      monetary_refund_minor?: number | null,
+      voucher_refund_minor?: number | null,
+      fee_minor?: number | null,
+      currency?: string | null,
+      monetary_refund_money?: {
+        value?: number | null,
+        currency?: string | null,
+        decimal_places?: number | null,
+        display?: string | null
+      }& any | null,
+      voucher_refund_money?: {
+        value?: number | null,
+        currency?: string | null,
+        decimal_places?: number | null,
+        display?: string | null
+      }& any | null,
+      fee_money?: {
+        value?: number | null,
+        currency?: string | null,
+        decimal_places?: number | null,
+        display?: string | null
+      }& any | null,
+      fee_known?: boolean | null
+    } | null,
+    exchange?: {
+      exchange_ref?: string | null,
+      state?: string | null,
+      delta_direction?: string | null,
+      delta_amount_minor?: number | null,
+      new_total_minor?: number | null,
+      currency?: string | null,
+      delta_amount_money?: {
+        value?: number | null,
+        currency?: string | null,
+        decimal_places?: number | null,
+        display?: string | null
+      }& any | null,
+      new_total_money?: {
+        value?: number | null,
+        currency?: string | null,
+        decimal_places?: number | null,
+        display?: string | null
+      }& any | null
+    } | null,
+    exchange_history?: {
+      sequence?: number | null,
+      exchanged_at?: string | null,
+      from_pnr?: string | null,
+      to_pnr?: string | null,
+      from_tickets?: string[] | null,
+      to_tickets?: string[] | null,
+      payment_outcome?: string | null,
+      amount?: {
+        amount?: number | null,
+        value?: number | null,
+        currency?: string | null,
+        decimal_places?: number | null,
+        display?: string | null
+      } | null,
+      exchange_status?: string | null,
+      collector?: string | null
+    }[] | null
+  }[] | null,
+  can_refund?: boolean | null,
+  can_void?: boolean | null,
+  can_exchange?: boolean | null,
+  refund_support_level?: string | null,
+  exchange_support_level?: string | null,
+  created_at?: string | null,
+  calendar?: {
+    files?: {
+      method?: string | null,
+      filename?: string | null,
+      content_type?: string | null,
+      content?: string | null
+    }[] | null
+  } | null,
+  ancillary_purchases?: {
+    trip_id?: string | null,
+    booking_ref?: string | null,
+    booking_state?: string | null,
+    checkout_url?: string | null,
+    created_at?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getExchange
+
+`bookings.getExchange`
+
+Check the status of an exchange.
+
+**Risk:** `read`
+
+```ts
+await corsair.jinko.api.bookings.getExchange({ booking_ref: 'JNK-A0AUR2', last_name: 'Doe' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `booking_ref` | `string` | No | Jinko booking reference. Call get_booking first, then select its booked_item_id for servicing. |
+| `booked_item_id` | `string` | No | The booked item, from get_booking items[].booked_item_id. Preserved across exchanges. Omit only when the booking has exactly one item of the requested domain; otherwise a 409 returns items to choose from. |
+| `last_name` | `string` | No | Required for guest lookup. A credential that owns the booking may omit it; ownership is checked by the platform. |
+| `order_id` | `string` | No | Deprecated: name the booking with booking_ref and booked_item_id from get_booking. Names the booking instead of booking_ref, never beside it, and needs a credential that owns the booking. Accepted until 2027-04-30; a request that sends it is answered with `Deprecation` and `Sunset` headers. |
+| `provider` | `string` | No | Deprecated: omit it. The platform uses the supplier recorded with the booking. Accepted until 2027-04-30; a request that sends it is answered with `Deprecation` and `Sunset` headers. |
+| `intent` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="intent full type">
+
+```text
+{
+  user_intent?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collector` | `string \| null` | No | — |
+| `payment_state` | `string \| null` | No | — |
+| `payment` | `object \| null` | No | — |
+| `airline_locator` | `string \| null` | No | Deprecated: read the item’s `supplier_references` on POST /v1/get_booking, which carries each airline’s record locator with the airline that issued it. Airline record locator for the current itinerary. |
+| `booking_ref` | `string \| null` | No | — |
+| `booking_reference` | `string \| null` | No | Deprecated: use `booking_ref` instead. Same value. |
+| `status` | `string \| null` | No | `pending` until the exchange is carried out — including while it waits for the customer’s payment, and while a Jinko agent has it (`manual_handling`). |
+| `new_ticket_numbers` | `string[] \| null` | No | — |
+| `confirmed_payment_outcome` | `string \| null` | No | — |
+| `checkout_url` | `string \| null` | No | Present for Jinko collection while the exchange waits for the customer to pay the difference: the same page exchange_commit returned. The exchange runs once that payment authorizes. |
+| `manual_handling` | `object \| null` | No | Present while the exchange is with a Jinko agent: it could not be completed automatically. `status` stays `PENDING` and polling does not move it; the agent does. Absent once the exchange is carried out or failed. |
+| `warnings` | `string[] \| null` | No | Notes about the booking and its documents, each said once, in words the customer can be shown. A note the supplier sends as free text without a code is left out. |
+
+<AccordionGroup>
+<Accordion title="payment full type">
+
+```text
+{
+  type?: string | null,
+  collector?: string | null,
+  exchange_payment_ref?: string | null,
+  submit_url?: string | null,
+  expires_at?: string | null,
+  amount?: {
+    value?: number | null,
+    currency?: string | null,
+    decimal_places?: number | null,
+    display?: string | null
+  } | null,
+  card_kinds?: string[] | null,
+  requires?: {
+    headers?: string[] | null,
+    fields?: string[] | null
+  } | null
+} | {
+  collector?: string | null,
+  charged_amount?: {
+    value?: number | null,
+    currency?: string | null,
+    decimal_places?: number | null,
+    display?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="manual_handling full type">
+
+```text
+{
+  status?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getFlightRefund
+
+`bookings.getFlightRefund`
+
+Check how a flight refund or void ended.
+
+**Risk:** `read`
+
+```ts
+await corsair.jinko.api.bookings.getFlightRefund({ booking_ref: 'JNK-A0AUR2', last_name: 'Doe', operation: 'svc_01J7ZR5Q2KME8V4T' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `booking_ref` | `string` | No | Jinko booking reference. Call get_booking first, then select its booked_item_id for servicing. |
+| `booked_item_id` | `string` | No | The booked item, from get_booking items[].booked_item_id. Preserved across exchanges. Omit only when the booking has exactly one item of the requested domain; otherwise a 409 returns items to choose from. |
+| `last_name` | `string` | No | Required for guest lookup. A credential that owns the booking may omit it; ownership is checked by the platform. |
+| `provider_reference` | `string` | No | Deprecated: name the booking with booking_ref and booked_item_id from get_booking. Names the booking instead of booking_ref and last_name, never beside it, and needs a credential that owns the booking. Accepted until 2027-04-30; a request that sends it is answered with `Deprecation` and `Sunset` headers. |
+| `intent` | `object` | No | — |
+| `operation` | `string` | Yes | The "svc_…" handle from a commit, or from POST /v1/refund_commit. |
+
+<AccordionGroup>
+<Accordion title="intent full type">
+
+```text
+{
+  user_intent?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `operation` | `string \| null` | No | — |
+| `state` | `string \| null` | No | Where the cancellation has got to. `in_progress` — running; keep polling. `attention_required` — stalled on something a person at Jinko has to resolve (`reason` names it); keep polling, and do not report it to the customer as a failure, because the booking may already be cancelled at the supplier. `succeeded` and `failed` are terminal: the supplier outcome and the money are both settled and nothing further will change. |
+| `reason` | `string \| null` | No | With `state: attention_required`, why the operation is stalled: the value names what Jinko has to resolve, and needs nothing from the caller. With `state: failed`, why it ended: `provider_refused` (the supplier refused before changing anything), `provider_did_not_apply` (the supplier’s record shows it was not applied), `not_sent` (it ended before anything was sent to the supplier), `QUOTE_EXPIRED` (the quote it was committed on no longer stood), `superseded` or `not_cancellable`. Absent on a failed operation that recorded none. |
+| `message` | `string \| null` | No | A sentence about why a failed operation ended, where there is one: what the supplier’s refusal means, or that its price changed after the quote. Present only with `state: failed`; it never states the supplier’s figures. |
+| `park_deadline` | `string \| null` | No | When a parked operation stops waiting for Jinko and is settled or failed. Present with `state: attention_required`; it is how long "keep polling" lasts. |
+| `next_run_at` | `string \| null` | No | When the platform next drives this operation by itself. Informational — polling sooner does not make it run sooner. |
+| `provider` | `object \| null` | No | The airline's record. It can show the tickets refunded while the money is still moving — that is the normal middle of a refund, not a discrepancy. |
+| `money` | `object \| null` | No | The refund and where it has got to. Read `vehicle_state` before telling a customer they have been refunded. |
+| `operation_kind` | `string & any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="provider full type">
+
+```text
+{
+  state?: string | null,
+  references?: {
+    cancellation_reference?: string | null
+  } | null,
+  documents?: {
+    number?: string | null,
+    type?: string | null,
+    state?: string | null,
+    recoverable?: boolean | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="money full type">
+
+```text
+{
+  amount?: number | null,
+  value?: number | null,
+  currency?: string | null,
+  decimal_places?: number | null,
+  display?: string | null,
+  amount_money?: {
+    value?: number | null,
+    currency?: string | null,
+    decimal_places?: number | null,
+    display?: string | null
+  }& any | null,
+  direction?: string | null,
+  vehicle_state?: string | null,
+  stripe_reference?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getHotelCancellation
+
+`bookings.getHotelCancellation`
+
+Check how a hotel cancellation ended.
+
+**Risk:** `read`
+
+```ts
+await corsair.jinko.api.bookings.getHotelCancellation({ booking_ref: 'JNK-H1ZK90', last_name: 'Doe', operation: 'svc_01J7ZR5Q2KME8V4T' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `booking_ref` | `string` | No | Jinko booking reference. Call get_booking first, then select its booked_item_id for servicing. |
+| `booked_item_id` | `string` | No | The booked item, from get_booking items[].booked_item_id. Preserved across exchanges. Omit only when the booking has exactly one item of the requested domain; otherwise a 409 returns items to choose from. |
+| `last_name` | `string` | No | Required for guest lookup. A credential that owns the booking may omit it; ownership is checked by the platform. |
+| `provider_reference` | `string` | No | Deprecated: name the booking with booking_ref and booked_item_id from get_booking. Names the booking instead of booking_ref and last_name, never beside it, and needs a credential that owns the booking. Accepted until 2027-04-30; a request that sends it is answered with `Deprecation` and `Sunset` headers. |
+| `intent` | `object` | No | — |
+| `operation` | `string` | Yes | The "svc_…" handle from a commit, or from POST /v1/hotel_cancel. |
+
+<AccordionGroup>
+<Accordion title="intent full type">
+
+```text
+{
+  user_intent?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `operation` | `string \| null` | No | — |
+| `state` | `string \| null` | No | Where the cancellation has got to. `in_progress` — running; keep polling. `attention_required` — stalled on something a person at Jinko has to resolve (`reason` names it); keep polling, and do not report it to the customer as a failure, because the booking may already be cancelled at the supplier. `succeeded` and `failed` are terminal: the supplier outcome and the money are both settled and nothing further will change. |
+| `reason` | `string \| null` | No | With `state: attention_required`, why the operation is stalled: the value names what Jinko has to resolve, and needs nothing from the caller. With `state: failed`, why it ended: `provider_refused` (the supplier refused before changing anything), `provider_did_not_apply` (the supplier’s record shows it was not applied), `not_sent` (it ended before anything was sent to the supplier), `QUOTE_EXPIRED` (the quote it was committed on no longer stood), `superseded` or `not_cancellable`. Absent on a failed operation that recorded none. |
+| `message` | `string \| null` | No | A sentence about why a failed operation ended, where there is one: what the supplier’s refusal means, or that its price changed after the quote. Present only with `state: failed`; it never states the supplier’s figures. |
+| `park_deadline` | `string \| null` | No | When a parked operation stops waiting for Jinko and is settled or failed. Present with `state: attention_required`; it is how long "keep polling" lasts. |
+| `next_run_at` | `string \| null` | No | When the platform next drives this operation by itself. Informational — polling sooner does not make it run sooner. |
+| `provider` | `object \| null` | No | The supplier's record. It can say `cancelled` while the money is still moving — that is the normal middle of a cancellation, not a discrepancy. |
+| `money` | `object \| null` | No | The refund and where it has got to. Read `vehicle_state` before telling a customer they have been refunded. |
+
+<AccordionGroup>
+<Accordion title="provider full type">
+
+```text
+{
+  state?: string | null,
+  references?: {
+    cancellation_reference?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="money full type">
+
+```text
+{
+  amount?: number | null,
+  value?: number | null,
+  currency?: string | null,
+  decimal_places?: number | null,
+  display?: string | null,
+  amount_money?: {
+    value?: number | null,
+    currency?: string | null,
+    decimal_places?: number | null,
+    display?: string | null
+  }& any | null,
+  direction?: string | null,
+  vehicle_state?: string | null,
+  stripe_reference?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAncillaries
+
+`bookings.listAncillaries`
+
+List the seats, bags and special requests that can be added to a ticketed booking.
+
+**Risk:** `read`
+
+```ts
+await corsair.jinko.api.bookings.listAncillaries({ booking_ref: 'JNK-A0AUR2', last_name: 'Doe' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `booking_ref` | `string` | Yes | Jinko booking reference. Call get_booking first, then select its booked_item_id for servicing. |
+| `last_name` | `string` | Yes | The surname on the booking, as for a guest get_booking. |
+| `booked_item_id` | `string` | No | The booked item, from get_booking items[].booked_item_id. Preserved across exchanges. Omit only when the booking has exactly one item of the requested domain; otherwise a 409 returns items to choose from. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `booking_ref` | `string \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+| `refund_policy` | `string \| null` | No | What is bought after ticketing is non-refundable. Special meal and assistance requests are free. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  booked_item_id?: string | null,
+  domain?: string | null,
+  summary?: string | null,
+  purchasable?: boolean | null,
+  not_purchasable_reason?: string | null,
+  catalog_status?: string | null,
+  catalog_expires_at?: string | null,
+  purchase_deadline?: string | null,
+  travelers?: {
+    traveler_ref?: string | null,
+    traveler_type?: string | null,
+    first_name?: string | null,
+    last_name?: string | null
+  }[] | null,
+  available_ancillaries?: {
+    trip_item_token?: string | null,
+    type?: string | null,
+    ssr_code?: string | null,
+    applicable_pax_types?: string[] | null,
+    display_label?: string | null,
+    price_per_unit_money?: {
+      value?: number | null,
+      currency?: string | null,
+      decimal_places?: number | null,
+      display?: string | null
+    }& any | null,
+    scope?: string | null,
+    segment_ref_ids?: string[] | null,
+    seat_map?: {
+      segment_ref_id?: string | null,
+      flight_number?: string | null,
+      seats?: {
+        seat_number?: string | null,
+        available?: boolean | null,
+        characteristics?: string[] | null,
+        chargeable?: boolean | null,
+        price_money?: {
+          value?: number | null,
+          currency?: string | null,
+          decimal_places?: number | null,
+          display?: string | null
+        } | null
+      }[] | null
+    } | null
+  }[] | null,
+  already_held?: {
+    type?: string | null,
+    ssr_code?: string | null,
+    display_label?: string | null,
+    failure_reason?: string | null,
+    seat_number?: string | null,
+    traveler_ref?: string | null,
+    segment_ref_ids?: string[] | null,
+    status?: string | null,
+    refund_policy?: string | null,
+    purchase?: string | null,
+    purchase_booking_ref?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## previewFlightRefund
+
+`bookings.previewFlightRefund`
+
+Preview what cancelling a booked flight (every ticket on the item) would return to the customer.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jinko.api.bookings.previewFlightRefund({ booking_ref: 'JNK-A0AUR2', last_name: 'Doe' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `booking_ref` | `string` | No | Jinko booking reference. Call get_booking first, then select its booked_item_id for servicing. |
+| `booked_item_id` | `string` | No | The booked item, from get_booking items[].booked_item_id. Preserved across exchanges. Omit only when the booking has exactly one item of the requested domain; otherwise a 409 returns items to choose from. |
+| `last_name` | `string` | No | Required for guest lookup. A credential that owns the booking may omit it; ownership is checked by the platform. |
+| `provider_reference` | `string` | No | Deprecated: name the booking with booking_ref and booked_item_id from get_booking. Names the booking instead of booking_ref and last_name, never beside it, and needs a credential that owns the booking. Accepted until 2027-04-30; a request that sends it is answered with `Deprecation` and `Sunset` headers. |
+| `intent` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="intent full type">
+
+```text
+{
+  user_intent?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `seat_refunds` | `object[] \| null` | No | Separate seat refunds, not part of the quoted fare refund. A non-refundable paid seat reads `not_refunded` unless a refund is later reported, when it reads `refunded`. A carrier-settled paid seat reads `pending_airline_refund` and is refunded once the airline refunds Jinko. |
+| `quote_id` | `string \| null` | No | This quote. Pass it as `quote_id` to POST /v1/flight_refund_commit — it binds the commit to the figures below. Opaque; the format may evolve. |
+| `quote` | `string \| null` | No | Deprecated: use `quote_id` instead. Same value. |
+| `state` | `string \| null` | No | Lifecycle of the QUOTE, not of a refund — nothing has been refunded or voided by this call. `completed` means the figures are final until `expires_at`. |
+| `commitable` | `boolean \| null` | No | Whether a commit against this quote would be accepted as it stands. A MANUAL_REQUIRED quote is never commitable and is still SUBMITTABLE: send the commit with `manual_ok: true` to hand it to a Jinko agent. Otherwise, when false, `not_commitable_reason` says why and committing is pointless. |
+| `support_level` | `string \| null` | No | How this refund would be carried out. `AUTO` — the platform refunds the ticket end to end under the fare rules. `AUTO_VOID` — the ticket is still inside the airline's void window, so the platform voids it and the ENTIRE charge is reversed, penalty-free; there is no supplier figure to report on a void. `MANUAL_REQUIRED` — it is possible, but a Jinko agent has to act (`manual_reason` says why): the commit is refused unless you send `manual_ok: true`, which hands it to that agent. Do not treat MANUAL_REQUIRED as a failure. Time-sensitive: a void window closes, so read the level from a live preview. |
+| `manual_reason` | `string \| null` | No | Why a person has to act, in words the customer can be shown. Present with `support_level: MANUAL_REQUIRED`. Where the reason would be the supplier’s own words, it reads “This request needs manual handling by Jinko support.” |
+| `operation_kind` | `string & any \| null` | No | — |
+| `settlement_basis` | `string \| null` | No | How the refund is settled. `sell_minus_penalty` — what the customer paid for this ticket, less the penalty (a cancellation). `original_charge` — the whole charge is reversed, penalty-free (a void). `supplier_refund` — the ticket was exchanged, and the refund is what the airline refunds for the ticket now held, on a void as on a cancellation. It follows `operation_kind` and whether the ticket was exchanged, which the platform derives; the caller cannot ask for one. |
+| `expires_at` | `string \| null` | No | When this quote stops binding. Committing after it answers 409 `QUOTE_EXPIRED`; take a fresh quote and show the customer the new figure before committing again. |
+| `booked_item_id` | `string \| null` | No | The booked item this quote covers — the `booked_item_id` get_booking returns. A booking holding several items is quoted and refunded one item at a time; within an item, every ticket issued for it is covered together. |
+| `item` | `string \| null` | No | Deprecated: use `booked_item_id` instead. Same value. |
+| `refund` | `object \| null` | No | THE CUSTOMER FIGURE: what would go back to the payment method, on the basis named in `basis` — what they paid less the penalty, or the entire charge on a void. Show this one. Absent is not zero: a quote whose penalty is unknown carries no refund figure at all. |
+| `penalty` | `object \| null` | No | What the customer would forfeit, in the currency they were charged. Zero on a void. May be omitted when unknown; absent is not zero. Read `fee_known` before showing it — false means UNKNOWN, not free. |
+| `documents` | `object[] \| null` | No | Every document this operation covers, each of them active right now. Ticket subsets are not offered: the operation takes the whole item. |
+| `ancillary_recoverable` | `boolean \| null` | No | Whether the ancillaries bought with this ticket come back with it. `false` when any document is an EMD — the platform cannot refund or void one, so that value has to be recovered by a person, and the quote is MANUAL_REQUIRED. Tell the customer before they commit, not after. |
+| `not_commitable_reason` | `string \| null` | No | Why `commitable` is false. Today: `manual_required` (a Jinko agent has to act — resubmit with `manual_ok: true`; `manual_reason` says why), `penalty_exceeds_sell` (the penalty is at least what the customer paid), `multi_currency_basis` (the airline prices the refund in a currency the customer was not charged in, so no single figure exists). Two refusals are never values here: a fare the airline will not refund is 409 `not_cancellable` from this preview itself, and an airline with no refund route is 422 `provider_unsupported`. The contract reserves further values (`provider_unsupported`, `funds_unavailable`, `insufficient_time_to_converge`) and new reasons may be added, so treat an unrecognised value as "not right now". |
+
+<AccordionGroup>
+<Accordion title="seat_refunds full type">
+
+```text
+{
+  offer_id?: string | null,
+  seat_number?: string | null,
+  traveler_ref?: string | null,
+  pax_ref_id?: string | null,
+  refund_policy?: string | null,
+  status?: string | null,
+  amount?: {
+    value?: number | null,
+    currency?: string | null,
+    decimal_places?: number | null,
+    display?: string | null
+  }& any | null,
+  carrier?: string | null,
+  message?: string | null,
+  airline_refund_registered?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="refund full type">
+
+```text
+{
+  amount?: number | null,
+  value?: number | null,
+  currency?: string | null,
+  decimal_places?: number | null,
+  display?: string | null,
+  amount_money?: {
+    value?: number | null,
+    currency?: string | null,
+    decimal_places?: number | null,
+    display?: string | null
+  }& any | null,
+  basis?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="penalty full type">
+
+```text
+{
+  amount?: number | null,
+  value?: number | null,
+  currency?: string | null,
+  decimal_places?: number | null,
+  display?: string | null,
+  amount_money?: {
+    value?: number | null,
+    currency?: string | null,
+    decimal_places?: number | null,
+    display?: string | null
+  }& any | null,
+  fee_known?: boolean | null,
+  breakdown?: {
+    airline_fee?: {
+      value?: number | null,
+      currency?: string | null,
+      decimal_places?: number | null,
+      display?: string | null
+    }& any | null,
+    non_refundable_taxes?: {
+      value?: number | null,
+      currency?: string | null,
+      decimal_places?: number | null,
+      display?: string | null
+    }& any | null,
+    used_fare?: {
+      value?: number | null,
+      currency?: string | null,
+      decimal_places?: number | null,
+      display?: string | null
+    }& any | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="documents full type">
+
+```text
+{
+  number?: string | null,
+  type?: string | null,
+  state?: string | null,
+  recoverable?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## previewHotelCancellation
+
+`bookings.previewHotelCancellation`
+
+Preview what cancelling a hotel booking would cost.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jinko.api.bookings.previewHotelCancellation({ booking_ref: 'JNK-H1ZK90', last_name: 'Doe' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `booking_ref` | `string` | No | Jinko booking reference. Call get_booking first, then select its booked_item_id for servicing. |
+| `booked_item_id` | `string` | No | The booked item, from get_booking items[].booked_item_id. Preserved across exchanges. Omit only when the booking has exactly one item of the requested domain; otherwise a 409 returns items to choose from. |
+| `last_name` | `string` | No | Required for guest lookup. A credential that owns the booking may omit it; ownership is checked by the platform. |
+| `provider_reference` | `string` | No | Deprecated: name the booking with booking_ref and booked_item_id from get_booking. Names the booking instead of booking_ref and last_name, never beside it, and needs a credential that owns the booking. Accepted until 2027-04-30; a request that sends it is answered with `Deprecation` and `Sunset` headers. |
+| `intent` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="intent full type">
+
+```text
+{
+  user_intent?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `quote_id` | `string \| null` | No | This quote. Pass it as `quote_id` to POST /v1/hotel_cancel_commit — it binds the commit to the figures below. Opaque; the format may evolve. |
+| `quote` | `string \| null` | No | Deprecated: use `quote_id` instead. Same value. |
+| `state` | `string \| null` | No | Lifecycle of the QUOTE, not of a cancellation — nothing has been cancelled by this call. `completed` means the figures are final until `expires_at`. |
+| `commitable` | `boolean \| null` | No | Whether a commit against this quote would be accepted right now. When false, `not_commitable_reason` says why and committing is pointless. |
+| `support_level` | `string \| null` | No | How this cancellation would be carried out. `AUTO` — the platform completes it end to end. `MANUAL_REQUIRED` — it is possible, but a Jinko agent has to act; expect a delay rather than an immediate result, and do not treat it as a failure; `manual_reason` says why. There is no "unsupported" level: a supplier that cannot be cancelled through the API arrives as `commitable: false` with `not_commitable_reason: provider_unsupported`, and a booking the supplier will not cancel as it stands arrives as a 409 `not_cancellable` — from the preview as well as the commit — with `error.message` “This booking cannot be cancelled online. Contact Jinko support.” |
+| `manual_reason` | `string \| null` | No | Why a person has to act, in words the customer can be shown. Present with `support_level: MANUAL_REQUIRED`. Where the reason would be the supplier’s own words, it reads “This request needs manual handling by Jinko support.” `not_commitable_reason` is the code to branch on; this is the sentence to show. |
+| `expires_at` | `string \| null` | No | When this quote stops binding. Committing after it answers 409 `QUOTE_EXPIRED`; take a fresh quote and show the customer the new figure before committing again. |
+| `booked_item_id` | `string \| null` | No | The booked item this quote would cancel — the `booked_item_id` get_booking returns. A booking holding several items is quoted and cancelled one item at a time. |
+| `item` | `string \| null` | No | Deprecated: use `booked_item_id` instead. Same value. |
+| `refund` | `object \| null` | No | THE CUSTOMER FIGURE: what would go back to the payment method, on the basis named in `basis`. Show this one. Absent is not zero. |
+| `penalty` | `object \| null` | No | What the customer would forfeit. When unknown, the amount is omitted; a fee_known: false marker may remain. Absent is not zero. Read `fee_known` before showing it. |
+| `policy` | `object \| null` | No | The supplier's cancellation policy as it stands, for explaining the figures to the customer. |
+| `not_commitable_reason` | `string \| null` | No | Why `commitable` is false. Today: `penalty_exceeds_sell` (the penalty is at least what the customer paid), `multi_currency_basis` (the supplier prices the fee in a currency the customer was not charged in, so no single refund figure exists). A fee the supplier’s policy does not establish (`penalty.fee_known: false`) is `support_level: MANUAL_REQUIRED` with no reason code — read `manual_reason`. Two refusals are never values here: a booking the supplier will not cancel as it stands is 409 `not_cancellable` from this preview itself, and a supplier with no cancellation route is 422 `provider_unsupported`. The contract reserves further values (`provider_unsupported`, `funds_unavailable`, `insufficient_time_to_converge`) and new reasons may be added, so treat an unrecognised value as "not right now". |
+
+<AccordionGroup>
+<Accordion title="refund full type">
+
+```text
+{
+  amount?: number | null,
+  value?: number | null,
+  currency?: string | null,
+  decimal_places?: number | null,
+  display?: string | null,
+  amount_money?: {
+    value?: number | null,
+    currency?: string | null,
+    decimal_places?: number | null,
+    display?: string | null
+  }& any | null,
+  basis?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="penalty full type">
+
+```text
+{
+  amount?: number | null,
+  value?: number | null,
+  currency?: string | null,
+  decimal_places?: number | null,
+  display?: string | null,
+  amount_money?: {
+    value?: number | null,
+    currency?: string | null,
+    decimal_places?: number | null,
+    display?: string | null
+  }& any | null,
+  fee_known?: boolean | null
+} | {
+  fee_known?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="policy full type">
+
+```text
+{
+  free_cancel_until?: string | null | null,
+  is_refundable_now?: boolean | null,
+  tiers?: {
+    from?: string | null,
+    amount?: {
+      amount?: number | null,
+      value?: number | null,
+      currency?: string | null,
+      decimal_places?: number | null,
+      display?: string | null
+    } | null,
+    fraction?: number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## priceExchange
+
+`bookings.priceExchange`
+
+Price a specific exchange offer.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jinko.api.bookings.priceExchange({ booking_ref: 'JNK-A0AUR2', last_name: 'Doe', offer_id: 'exch_offer_3c1a9f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `booking_ref` | `string` | No | Jinko booking reference. Call get_booking first, then select its booked_item_id for servicing. |
+| `booked_item_id` | `string` | No | The booked item, from get_booking items[].booked_item_id. Preserved across exchanges. Omit only when the booking has exactly one item of the requested domain; otherwise a 409 returns items to choose from. |
+| `last_name` | `string` | No | Required for guest lookup. A credential that owns the booking may omit it; ownership is checked by the platform. |
+| `order_id` | `string` | No | Deprecated: name the booking with booking_ref and booked_item_id from get_booking. Names the booking instead of booking_ref, never beside it, and needs a credential that owns the booking. Accepted until 2027-04-30; a request that sends it is answered with `Deprecation` and `Sunset` headers. |
+| `provider` | `string` | No | Deprecated: omit it. The platform uses the supplier recorded with the booking. Accepted until 2027-04-30; a request that sends it is answered with `Deprecation` and `Sunset` headers. |
+| `intent` | `object` | No | — |
+| `offer_id` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="intent full type">
+
+```text
+{
+  user_intent?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collector` | `string \| null` | No | — |
+| `payment_outcome` | `string \| null` | No | What the customer's money does: `ADD_COLLECT` — they pay `total_due`; `EVEN` — nothing moves. It is never `REFUND`: an exchange does not pay a price difference back, so an exchange to a cheaper ticket is `EVEN`, or `ADD_COLLECT` when an airline change fee is due, and `customer_amounts.non_refundable_difference` states the difference. It is the customer's outcome, which can differ from the supplier's. The list may grow: handle a value you do not know. |
+| `customer_amounts` | `object \| null` | No | Read the exchange here: the customer's own figures, all in the booking's charge currency. Absent when the platform cannot state them; the legacy fields beside it are then all there is. They add up to the cent: `original_fare + total_due - total_refund = new_fare + penalty_amount + residual_value + non_refundable_difference`, an absent figure counting as 0. `total_due` is exactly what is charged on the customer's payment, the same figure as the top-level one. `total_refund` is never above 0: an exchange does not pay a price difference back. Baggage prices in `new_fare_details` are airline information for buying bags; they are not part of `total_due`. |
+| `fare_difference` | `object \| null` | No | — |
+| `penalty_amount` | `object \| null` | No | — |
+| `original_fare` | `object \| null` | No | — |
+| `new_fare` | `object \| null` | No | — |
+| `total_due` | `object \| null` | No | — |
+| `total_refund` | `object \| null` | No | — |
+| `new_fare_details` | `object \| null` | No | — |
+| `fare_change_notice` | `object \| null` | No | — |
+| `quote_id` | `string \| null` | No | This price’s quote. Pass it as `quote_id` to exchange_commit when committing the same offer after a refused price, to request manual handling. |
+| `session_reference` | `string \| null` | No | Deprecated: use `quote_id` instead. Same value. |
+| `expires_at` | `string \| null` | No | — |
+| `warnings` | `string[] \| null` | No | Notes about the booking and its documents, each said once, in words the customer can be shown. A note the supplier sends as free text without a code is left out. |
+
+<AccordionGroup>
+<Accordion title="customer_amounts full type">
+
+```text
+{
+  original_fare?: {
+    value?: number | null,
+    currency?: string | null,
+    decimal_places?: number | null,
+    display?: string | null
+  }& any | null,
+  new_fare?: {
+    value?: number | null,
+    currency?: string | null,
+    decimal_places?: number | null,
+    display?: string | null
+  }& any | null,
+  penalty_amount?: {
+    value?: number | null,
+    currency?: string | null,
+    decimal_places?: number | null,
+    display?: string | null
+  }& any | null,
+  total_due?: {
+    value?: number | null,
+    currency?: string | null,
+    decimal_places?: number | null,
+    display?: string | null
+  }& any | null,
+  total_refund?: {
+    value?: number | null,
+    currency?: string | null,
+    decimal_places?: number | null,
+    display?: string | null
+  }& any | null,
+  residual_value?: {
+    value?: number | null,
+    currency?: string | null,
+    decimal_places?: number | null,
+    display?: string | null
+  }& any | null,
+  non_refundable_difference?: {
+    value?: number | null,
+    currency?: string | null,
+    decimal_places?: number | null,
+    display?: string | null
+  }& any | null,
+  travelers?: {
+    passenger_type?: string | null,
+    ticket_number?: string | null,
+    penalty_amount?: {
+      value?: number | null,
+      currency?: string | null,
+      decimal_places?: number | null,
+      display?: string | null
+    }& any | null,
+    total_due?: {
+      value?: number | null,
+      currency?: string | null,
+      decimal_places?: number | null,
+      display?: string | null
+    }& any | null,
+    non_refundable_difference?: {
+      value?: number | null,
+      currency?: string | null,
+      decimal_places?: number | null,
+      display?: string | null
+    }& any | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="fare_difference full type">
+
+```text
+{
+  amount?: number | null,
+  value?: number | null,
+  currency?: string | null,
+  decimal_places?: number | null,
+  display?: string | null
+}& any | null
+```
+</Accordion>
+
+<Accordion title="penalty_amount full type">
+
+```text
+{
+  amount?: number | null,
+  value?: number | null,
+  currency?: string | null,
+  decimal_places?: number | null,
+  display?: string | null
+}& any | null
+```
+</Accordion>
+
+<Accordion title="original_fare full type">
+
+```text
+{
+  amount?: number | null,
+  value?: number | null,
+  currency?: string | null,
+  decimal_places?: number | null,
+  display?: string | null
+}& any | null
+```
+</Accordion>
+
+<Accordion title="new_fare full type">
+
+```text
+{
+  amount?: number | null,
+  value?: number | null,
+  currency?: string | null,
+  decimal_places?: number | null,
+  display?: string | null
+}& any | null
+```
+</Accordion>
+
+<Accordion title="total_due full type">
+
+```text
+{
+  amount?: number | null,
+  value?: number | null,
+  currency?: string | null,
+  decimal_places?: number | null,
+  display?: string | null
+}& any | null
+```
+</Accordion>
+
+<Accordion title="total_refund full type">
+
+```text
+{
+  amount?: number | null,
+  value?: number | null,
+  currency?: string | null,
+  decimal_places?: number | null,
+  display?: string | null
+}& any | null
+```
+</Accordion>
+
+<Accordion title="new_fare_details full type">
+
+```text
+{
+  fare_brand_name?: string | null,
+  fare_brand_code?: string | null,
+  fare_basis_codes?: string[] | null,
+  endorsements?: string | null,
+  is_refundable?: boolean | null,
+  is_changeable?: boolean | null,
+  refund_policy?: string | null,
+  change_policy?: string | null,
+  checked_baggage?: {
+    pieces?: number | null,
+    weight?: number | null,
+    weight_unit?: string | null,
+    dimensions?: string | null,
+    description?: string | null
+  } | null,
+  carry_on_baggage?: {
+    pieces?: number | null,
+    weight?: number | null,
+    weight_unit?: string | null,
+    dimensions?: string | null,
+    description?: string | null
+  } | null,
+  extra_baggage_options?: {
+    id?: string | null,
+    pieces?: number | null,
+    weight?: number | null,
+    weight_unit?: string | null,
+    is_included?: boolean | null,
+    price_per_bag?: {
+      amount?: number | null,
+      value?: number | null,
+      currency?: string | null,
+      decimal_places?: number | null,
+      display?: string | null
+    } | null,
+    total_price?: {
+      amount?: number | null,
+      value?: number | null,
+      currency?: string | null,
+      decimal_places?: number | null,
+      display?: string | null
+    } | null,
+    description?: string | null,
+    segment_id?: string | null,
+    journey_id?: string | null
+  }[] | null,
+  extra_carry_on_options?: {
+    id?: string | null,
+    pieces?: number | null,
+    weight?: number | null,
+    weight_unit?: string | null,
+    is_included?: boolean | null,
+    price_per_bag?: {
+      amount?: number | null,
+      value?: number | null,
+      currency?: string | null,
+      decimal_places?: number | null,
+      display?: string | null
+    } | null,
+    total_price?: {
+      amount?: number | null,
+      value?: number | null,
+      currency?: string | null,
+      decimal_places?: number | null,
+      display?: string | null
+    } | null,
+    description?: string | null,
+    segment_id?: string | null,
+    journey_id?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="fare_change_notice full type">
+
+```text
+{
+  original_brand?: string | null,
+  new_brand?: string | null,
+  refundability_changed?: boolean | null,
+  text?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## shopExchange
+
+`bookings.shopExchange`
+
+Shop for flight exchange alternatives.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jinko.api.bookings.shopExchange({ booking_ref: 'JNK-A0AUR2', last_name: 'Doe' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `booking_ref` | `string` | No | Jinko booking reference. Call get_booking first, then select its booked_item_id for servicing. |
+| `booked_item_id` | `string` | No | The booked item, from get_booking items[].booked_item_id. Preserved across exchanges. Omit only when the booking has exactly one item of the requested domain; otherwise a 409 returns items to choose from. |
+| `last_name` | `string` | No | Required for guest lookup. A credential that owns the booking may omit it; ownership is checked by the platform. |
+| `order_id` | `string` | No | Deprecated: name the booking with booking_ref and booked_item_id from get_booking. Names the booking instead of booking_ref, never beside it, and needs a credential that owns the booking. Accepted until 2027-04-30; a request that sends it is answered with `Deprecation` and `Sunset` headers. |
+| `provider` | `string` | No | Deprecated: omit it. The platform uses the supplier recorded with the booking. Accepted until 2027-04-30; a request that sends it is answered with `Deprecation` and `Sunset` headers. |
+| `intent` | `object` | No | — |
+| `segments_to_exchange` | `object[]` | No | The legs to change. Each entry is matched to a booked leg by its origin and destination and gives the new departure date. Booked legs you do not list are kept unchanged: every offer is the whole itinerary, with the kept legs as booked. Name each leg by its booked airport codes (`type: airport`): the first departure and the last arrival airport of that journey, as get_booking lists the leg — not a connection airport. A city code cannot be matched and is refused. An entry that matches no booked leg is refused with 400 `INVALID_SEGMENTS_TO_EXCHANGE`; a leg that has already departed with 400 `LEG_ALREADY_DEPARTED`; a date before today at the departure airport with 400 `DEPARTURE_DATE_IN_PAST`; new dates that would put the legs out of order with 400 `LEG_DATES_OUT_OF_ORDER`. Each refusal lists the booked legs. Some suppliers cannot keep a leg yet; for those bookings a request that names only some of the legs is refused with 400 `PARTIAL_EXCHANGE_UNSUPPORTED` — name every leg to reshop the whole itinerary. |
+| `preferred_departure_date` | `string` | No | Legacy. Moves the FIRST leg of the booking to this date and reshops every leg, so it cannot change only a later leg (a return) and can replace the flights of a leg you meant to keep. Use `segments_to_exchange` instead. |
+
+<AccordionGroup>
+<Accordion title="intent full type">
+
+```text
+{
+  user_intent?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="segments_to_exchange full type">
+
+```text
+{
+  origin_location: {
+    code: string,
+    type: city | airport
+  },
+  destination_location: {
+    code: string,
+    type: city | airport
+  },
+  departure_date: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `support_level` | `string \| null` | No | How this action can be carried out. `AUTO` — the platform completes it end to end through the API. `MANUAL_REQUIRED` — it is possible, but a Jinko agent has to act; call the API to raise it and expect a delay rather than an immediate result. `UNSUPPORTED` — the provider or fare does not allow it at all; nothing you send will change that. Do not treat MANUAL_REQUIRED as a failure, and do not retry UNSUPPORTED. On the refund check `manual_reason` says why it is not `AUTO`, on the exchange shop `reason`. |
+| `reason_code` | `string \| null` | No | Why the exchange is not automatic, as a Jinko code to route on, never a supplier’s. Present whenever `support_level` is not `AUTO`, absent when it is. Today `NOT_EXCHANGEABLE` with `support_level: UNSUPPORTED` — the booking cannot be exchanged online — and `MANUAL_REQUIRED` with `support_level: MANUAL_REQUIRED` — a Jinko agent has to carry out the exchange. |
+| `reason` | `string \| null` | No | Why the exchange is not automatic, in words the customer can be shown. Present whenever `support_level` is not `AUTO`, absent when it is. It is a fixed Jinko sentence and never the supplier’s wording: “This booking cannot be exchanged online. Contact Jinko support.” with `NOT_EXCHANGEABLE`, “This request needs manual handling by Jinko support.” with `MANUAL_REQUIRED`. |
+| `offers` | `object[] \| null` | No | — |
+| `warnings` | `string[] \| null` | No | Notes about the booking and its documents, each said once, in words the customer can be shown. A note the supplier sends as free text without a code is left out. |
+
+<AccordionGroup>
+<Accordion title="offers full type">
+
+```text
+{
+  offer_id?: string | null,
+  description?: string | null,
+  estimated_payment_outcome?: string | null,
+  estimated_amount?: {
+    amount?: number | null,
+    value?: number | null,
+    currency?: string | null,
+    decimal_places?: number | null,
+    display?: string | null
+  } | null,
+  non_refundable_amount?: {
+    amount?: number | null,
+    value?: number | null,
+    currency?: string | null,
+    decimal_places?: number | null,
+    display?: string | null
+  } | null,
+  validating_carrier?: string | null,
+  fare_brand_code?: string | null,
+  fare_brand_name?: string | null,
+  legs?: {
+    stops?: number | null,
+    duration_minutes?: number | null,
+    segments?: {
+      airline?: string | null,
+      operating_carrier?: string | null,
+      flight_number?: string | null,
+      departure_airport?: string | null,
+      departure_time?: string | null,
+      arrival_airport?: string | null,
+      arrival_time?: string | null,
+      duration_minutes?: number | null,
+      cabin_name?: string | null,
+      fare_brand_key?: string | null,
+      fare_basis_code?: string | null,
+      rbd?: string | null
+    }[] | null
+  }[] | null,
+  fare_basis_codes?: string[] | null,
+  booking_classes?: string[] | null,
+  cabin?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

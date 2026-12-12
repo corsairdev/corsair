@@ -1,0 +1,115 @@
+displayName: Jinko
+domain: gojinko.com
+category: commerce
+description: "Search travel, assemble trips, and manage Jinko bookings."
+recommendedAuth: api_key
+overviewNote: |
+  Connect a Jinko tenant key issued to the organization that operates your travel agent. Production and sandbox tenant keys use different hosts. You can store an environment with the connection or let the key prefix select it. Keep production and sandbox credentials separate.
+
+  Discovery and supplier searches can spend prepaid credit in production. Booking mutations, monitoring, cancellation and exchange commitments require destructive permission. Use trips.checkout to prepare a hosted checkout for the traveler to review and pay. Direct payment submission and account administration are handled in Jinko.
+
+  To receive booking and servicing events, register an HTTPS webhook in your Jinko dashboard for the correct tenant and environment. Give that callback URL a non-secret account query parameter and store the same identifier as webhook_account_id with the endpoint’s webhook_signature. The signed event returns routing and booking metadata with private traveler and payment details omitted. Hub delivery needs Hub support.
+examples:
+  read:
+    path: account.health
+    title: Check service health
+    args: {}
+apiExamples:
+  account.health:
+    args: {}
+  bookings.commitExchange:
+    args: {"booking_ref": "JNK-A0AUR2", "last_name": "Doe", "offer_id": "exch_offer_3c1a9f", "quote_id": "exch_7a1c93f0"}
+  bookings.commitFlightRefund:
+    args: {"booking_ref": "JNK-A0AUR2", "last_name": "Doe", "quote_id": "svq_01J7ZR3M8FKX2P9C", "acknowledged": {"value": 25000, "currency": "USD", "decimal_places": 2}}
+  bookings.commitHotelCancellation:
+    args: {"booking_ref": "JNK-H1ZK90", "last_name": "Doe", "quote_id": "svq_01J7ZR3M8FKX2P9C", "acknowledged": {"value": 25000, "currency": "USD", "decimal_places": 2}}
+  bookings.get:
+    args: {"booking_ref": "JNK-A0AUR2"}
+  bookings.getExchange:
+    args: {"booking_ref": "JNK-A0AUR2", "last_name": "Doe"}
+  bookings.getFlightRefund:
+    args: {"booking_ref": "JNK-A0AUR2", "last_name": "Doe", "operation": "svc_01J7ZR5Q2KME8V4T"}
+  bookings.getHotelCancellation:
+    args: {"booking_ref": "JNK-H1ZK90", "last_name": "Doe", "operation": "svc_01J7ZR5Q2KME8V4T"}
+  bookings.listAncillaries:
+    args: {"booking_ref": "JNK-A0AUR2", "last_name": "Doe"}
+  bookings.previewFlightRefund:
+    args: {"booking_ref": "JNK-A0AUR2", "last_name": "Doe"}
+  bookings.previewHotelCancellation:
+    args: {"booking_ref": "JNK-H1ZK90", "last_name": "Doe"}
+  bookings.priceExchange:
+    args: {"booking_ref": "JNK-A0AUR2", "last_name": "Doe", "offer_id": "exch_offer_3c1a9f"}
+  bookings.shopExchange:
+    args: {"booking_ref": "JNK-A0AUR2", "last_name": "Doe"}
+  cars.commitCancellation:
+    args: {"booking_ref": "JNK-8PT9VS", "last_name": "Doe", "quote_id": "ccl_2f7c9a4e8b1d4c6f9e3a5b7d1c2e4f6a"}
+  cars.getCancellation:
+    args: {"booking_ref": "JNK-8PT9VS", "last_name": "Doe"}
+  cars.previewCancellation:
+    args: {"booking_ref": "JNK-8PT9VS", "last_name": "Doe"}
+  cars.search:
+    args: {"pick_up": {"airport_code": "LYS", "date_time": "2026-09-12T10:00:00"}, "drop_off_date_time": "2026-09-15T10:00:00", "driver_age": 30, "residence_country": "FR", "currency": "EUR"}
+  demand.getAudienceTrend:
+    args: {"destination": "City:PAR"}
+  demand.getDestinationTrend:
+    args: {}
+  demand.getMarketTrend:
+    args: {"destination": "City:PAR"}
+  demand.getTrend:
+    args: {"origins": "Country:US", "destinations": "Country:FR,Country:DE,Country:GB"}
+  demand.listAudiences:
+    args: {"destination": "City:PAR"}
+  demand.listDestinations:
+    args: {}
+  demand.listMarkets:
+    args: {"destination": "City:PAR"}
+  discovery.cancelFlightAiSearch:
+    args: {"task_id": "tsk_example"}
+  discovery.findDates:
+    args: {"origins": ["NYC"], "destinations": ["PAR"], "trip_type": "roundtrip", "departure_date_ranges": [{"start": "2026-09-01", "end": "2026-09-30"}], "stay_days": 7, "cabin_class": "economy", "currency": "USD"}
+  discovery.findDestinations:
+    args: {"origins": ["NYC"], "trip_type": "roundtrip", "departure_date_ranges": [{"start": "2026-09-01", "end": "2026-09-30"}], "stay_days": 7, "cabin_class": "economy", "max_total": 800, "currency": "USD", "flights_per_destination": 1}
+  discovery.flightCalendar:
+    args: {"origins": ["NYC"], "destinations": ["PAR"], "trip_type": "roundtrip", "departure_date_ranges": [{"start": "2026-09-01", "end": "2026-09-30"}], "stay_days": 7, "cabin_class": "economy", "limit": 100, "currency": "USD"}
+  discovery.flightPriceAdvice:
+    args: {"origin": "NYC", "destination": "LAX", "departure_date": "2026-10-20", "trip_type": "oneway", "cabin_class": "economy", "current_price": {"value": 32000, "currency": "USD", "decimal_places": 2}}
+  discovery.flightSchedule:
+    args: {"origin": "BOS", "destination": "NCE", "trip_type": "roundtrip", "departure_date": "2026-10-11", "return_date": "2026-10-18", "max_stops": 1}
+  discovery.getFlightAiSearch:
+    args: {"task_id": "tsk_example"}
+  discovery.lowestFare:
+    args: {"origins": ["JFK"], "destinations": ["LAX"], "trip_type": "oneway", "departure_dates": ["2026-12-10"], "max_stops": 1, "departure_time_range": {"earliest": "06:00", "latest": "12:00"}, "limit": 50, "currency": "USD"}
+  discovery.monitorPrice:
+    args: {"origin": "PAR", "destination": "NYC", "departure_date": "2026-09-14"}
+  discovery.startFlightAiSearch:
+    args: {"text": "Paris to Tokyo 3–17 October 2027 for 4, at most one stop", "timezone": "Europe/Paris"}
+  hotels.cancelAiSearch:
+    args: {"task_id": "atk_example"}
+  hotels.get:
+    args: {"hotel_id": "lp1d2c3"}
+  hotels.getAiSearch:
+    args: {"task_id": "atk_example"}
+  hotels.getPriceGuarantee:
+    args: {"id": "ngo_mfrggzdfmztwq2lknnwg23tpob"}
+  hotels.listReviews:
+    args: {"hotel_id": "lp1d2c3"}
+  hotels.requestPriceGuarantee:
+    args: {"product": "hotel", "trip_item_token": "htl_8f3c1d5e9a7b2c40", "reference": {"url": "https://www.booking.com/hotel/fr/example.html?checkin=2026-11-10", "total": "412.50", "currency": "USD"}}
+  hotels.search:
+    args: {"next_handle": "hp_example_2"}
+  hotels.startAiSearch:
+    args: {"text": "A hotel in Paris next weekend for 2 adults with breakfast included", "timezone": "Europe/Paris"}
+  trips.checkout:
+    args: {"trip_id": "trip_1048576"}
+  trips.get:
+    args: {"trip_id": "101"}
+  trips.getPaymentAttempt:
+    args: {"trip_id": "101", "payment_attempt_id": "101"}
+  trips.listAncillaries:
+    args: {"trip_id": "101"}
+  trips.searchFlights:
+    args: {"origin": "JFK", "destination": "CDG", "departure_date": "2026-09-01", "return_date": "2026-09-08", "trip_type": "roundtrip", "cabin_class": "economy", "adults": 1, "max_stops": 1, "checked_bag_included": true, "currency": "USD"}
+  trips.selectAncillaries:
+    args: {"trip_id": "trip_1048576", "item_id": "itm_4b91c2", "selections": [{"offer_id": "anc_3f9a1c27e4b8d051", "traveler_ref": "pax_1", "quantity": 1}, {"offer_id": "anc_9b04e7d2c6a1f835", "traveler_ref": "pax_1", "segment_ref_ids": ["seg_1"], "seat_number": "14A"}]}
+  trips.update:
+    args: {"trip_id": "trip_1048576", "add_item": {"trip_item_token": "htl_2d67a7441c60e5de", "special_requests": ["Expected arrival around 11:30 PM.", "A quiet room on a high floor, if available."]}}

@@ -1,0 +1,2731 @@
+---
+title: "Jinko API: Discovery"
+sidebarTitle: "Discovery"
+description: "Jinko API reference for Discovery: 10 `jinko.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Jinko API reference](/plugins/jinko/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancelFlightAiSearch
+
+`discovery.cancelFlightAiSearch`
+
+Cancel a flight AI search task.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jinko.api.discovery.cancelFlightAiSearch({ task_id: 'tsk_example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `context_id` | `string \| null \| null` | No | The conversation; send it with the next message to continue. |
+| `task_id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | `working`: the search is still running, read the task again. `input_required`: the message asks a question; answer it in the same conversation. `completed`: the options are in the answer. `failed`: see `error`. `canceled`: a later message or a cancel replaced it. |
+| `message` | `string \| null` | No | The reply to show the traveller, in English. |
+| `question` | `string \| null` | No | What the reply asks for, when `status` is `input_required`. `relax`: no flight met every condition of the request; the reply names them and asks which one to drop or change. |
+| `question_options` | `object[] \| null` | No | Choices for the question, when it has some. |
+| `criteria` | `object \| null` | No | The search the request was understood as: `trip_type`, `origins`, `destinations`, `departure`, `return`, `passengers`, `priority` (only when the request says how to rank the options), `currency`, and the filters, in the `flight_search` field names. Each place of `origins` and `destinations` has `code`, `type`, `name` and `country_code`; `code` is null for a country, a region or a kind of trip, whose airports searched are on each option's `legs`. `departure` has `weekdays` when the request fixes the days of the week the trips leave on: `thursday` and `friday` for a long weekend, `friday` for a weekend. A field is absent when the request did not state it, except `passengers` and `currency`, which carry the values searched with. |
+| `notes` | `object[] \| null` | No | Assumptions and adjustments made while understanding the request and searching, each with a `kind` and the fields of that kind, and an optional `text`. |
+| `options` | `object[] \| null` | No | Every itinerary of the answer, each priced live. |
+| `groups` | `object[] \| null` | No | — |
+| `has_more` | `boolean \| null` | No | More options are available; ask for more in the same conversation. |
+| `error` | `object \| null` | No | Why the task failed, when `status` is `failed`. |
+| `superseded_by` | `string \| null` | No | The task that replaced this one, when `status` is `canceled`. |
+| `charge` | `object \| null` | No | What a turn was charged to the organization's balance, once the turn has ended (`completed`, `input_required`, `failed` or `canceled`); every amount is 0 when the turn cost nothing. Absent while the task is `working`. Carried on JSON answers only: an event stream does not carry it, so read it with `GET /v1/flight_ai_search/tasks/{task_id}`. |
+
+<AccordionGroup>
+<Accordion title="question_options full type">
+
+```text
+{
+  value?: string | null,
+  label?: string | null,
+  detail?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="criteria full type">
+
+```text
+{
+  trip_type?: string | null,
+  origins?: {
+    code?: string | null | null,
+    type?: string | null,
+    name?: string | null,
+    country_code?: string | null | null
+  }[] | null,
+  destinations?: {
+    code?: string | null | null,
+    type?: string | null,
+    name?: string | null,
+    country_code?: string | null | null
+  }[] | null,
+  legs?: {
+    origin?: string | null,
+    destination?: string | null,
+    departure?: string | null | null
+  }[] | null,
+  departure?: {
+    date?: string | null,
+    window?: {
+      start?: string | null,
+      end?: string | null
+    } | null,
+    flexibility_days?: number | null,
+    weekdays?: string[] | null,
+    options?: {
+      date?: string | null,
+      window?: {
+        start?: string | null,
+        end?: string | null
+      } | null
+    }[] | null
+  } | null,
+  return?: {
+    date?: string | null,
+    window?: {
+      start?: string | null,
+      end?: string | null
+    } | null,
+    flexibility_days?: number | null,
+    weekdays?: string[] | null,
+    options?: {
+      date?: string | null,
+      window?: {
+        start?: string | null,
+        end?: string | null
+      } | null
+    }[] | null
+  } | null,
+  stay_days?: number | {
+    min?: number | null,
+    max?: number | null
+  } | null,
+  passengers?: {
+    adults?: number | null,
+    children?: number | null,
+    infants?: number | null
+  } | null,
+  cabin_class?: string | null,
+  max_stops?: number | null,
+  include_carriers?: string[] | null,
+  exclude_carriers?: string[] | null,
+  checked_bag_included?: boolean | null,
+  refundable_only?: boolean | null,
+  changeable_only?: boolean | null,
+  departure_time_range?: {
+    earliest?: string | null | null,
+    latest?: string | null | null
+  } | null,
+  arrival_time_range?: {
+    earliest?: string | null | null,
+    latest?: string | null | null
+  } | null,
+  return_departure_time_range?: {
+    earliest?: string | null | null,
+    latest?: string | null | null
+  } | null,
+  return_arrival_time_range?: {
+    earliest?: string | null | null,
+    latest?: string | null | null
+  } | null,
+  connection_time_max_minutes?: number | null,
+  max_total_duration_minutes?: number | null,
+  via_airports?: string[] | null,
+  exclude_via_airports?: string[] | null,
+  budget?: {
+    amount?: number | null,
+    currency?: string | null,
+    scope?: string | null
+  } | null,
+  priority?: string | null,
+  currency?: string | null,
+  intent?: {
+    user_intent?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="notes full type">
+
+```text
+{
+  kind?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="options full type">
+
+```text
+{
+  option_id?: string | null,
+  trip_type?: string | null,
+  legs?: {
+    index?: number | null,
+    origin?: {
+      code?: string | null,
+      name?: string | null,
+      airport?: string | null
+    } | null,
+    destination?: {
+      code?: string | null,
+      name?: string | null,
+      airport?: string | null
+    } | null,
+    departure?: string | null,
+    arrival?: string | null,
+    duration_minutes?: number | null,
+    stops?: number | null,
+    segments?: {
+      marketing_carrier?: string | null,
+      operating_carrier?: string | null,
+      flight_number?: string | null,
+      origin?: string | null,
+      destination?: string | null,
+      departure?: string | null,
+      arrival?: string | null,
+      duration_minutes?: number | null,
+      layover_minutes?: number | null
+    }[] | null
+  }[] | null,
+  fares?: {
+    trip_item_token?: string | null,
+    brand_name?: string | null,
+    cabin_class?: string | null,
+    total?: {
+      amount?: number | null,
+      currency?: string | null
+    }& any | null,
+    price_per_person?: {
+      amount?: number | null,
+      currency?: string | null
+    }& any | null,
+    priced_for?: {
+      adults?: number | null,
+      children?: number | null,
+      infants?: number | null
+    } | null,
+    expires_at?: string | null,
+    refundable?: boolean | null,
+    changeable?: boolean | null,
+    checked_bag_included?: boolean | null,
+    carry_on_baggage?: string | null,
+    included_baggage?: string | null
+  }[] | null,
+  score?: number | null,
+  why?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="groups full type">
+
+```text
+(
+  {
+    kind?: string | null,
+    group_id?: string | null,
+    title?: string | null,
+    route?: {
+      origin?: string | null,
+      destination?: string | null
+    } | null | null,
+    dates?: {
+      departure?: string | null,
+      return?: string | null
+    } | null | null,
+    option_ids?: string[] | null
+  } | {
+    kind?: string | null,
+    group_id?: string | null,
+    title?: string | null,
+    origin?: {
+      code?: string | null,
+      type?: string | null,
+      name?: string | null,
+      country_code?: string | null | null,
+      alternates?: string[] | null
+    } | null,
+    rows?: {
+      destination?: {
+        code?: string | null,
+        type?: string | null,
+        name?: string | null,
+        country_code?: string | null | null,
+        alternates?: string[] | null
+      } | null,
+      dates?: {
+        departure?: string | null,
+        return?: string | null
+      } | null | null,
+      option_id?: string | null | null,
+      live_cheapest_total?: {
+        amount?: number | null,
+        currency?: string | null
+      }& (any | null) | null,
+      empty_reason?: string | null,
+      summary?: string | null
+    }[] | null
+  }
+)[] | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="charge full type">
+
+```text
+{
+  turn?: number | null,
+  llm_usd?: number | null,
+  api_usd?: number | null,
+  total_usd?: number | null,
+  currency?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## findDates
+
+`discovery.findDates`
+
+Best date options for a route.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jinko.api.discovery.findDates({
+	origins: ['NYC'],
+	destinations: ['PAR'],
+	trip_type: 'roundtrip',
+	departure_date_ranges: [{ start: '2026-09-01', end: '2026-09-30' }],
+	stay_days: 7,
+	cabin_class: 'economy',
+	currency: 'USD',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `origins` | `string[]` | Yes | IATA city or airport codes. See `origin_type` for how an untyped code is read. |
+| `destinations` | `string[]` | No | IATA city or airport codes. Omit for global discovery (`find_destination`) or to scan every destination from the origins. See `destination_type` for how an untyped code is read. |
+| `origin_type` | `city \| airport` | No | How to read the code: `city` searches every airport of the city, `airport` only that one airport. Omit it and the platform applies one rule: a code that names a multi-airport city is searched as the city; every other code is searched as the airport. Untyped NYC, LON or PAR is the city; untyped JFK, LHR or CDG is the airport; and untyped LAX, MIA or LAS — codes a city shares with its main airport — is the CITY, so results can land at any airport of that city. If the user named the airport, send `airport`; if they named the city, omit the field. |
+| `destination_type` | `city \| airport` | No | How to read the code: `city` searches every airport of the city, `airport` only that one airport. Omit it and the platform applies one rule: a code that names a multi-airport city is searched as the city; every other code is searched as the airport. Untyped NYC, LON or PAR is the city; untyped JFK, LHR or CDG is the airport; and untyped LAX, MIA or LAS — codes a city shares with its main airport — is the CITY, so results can land at any airport of that city. If the user named the airport, send `airport`; if they named the city, omit the field. |
+| `departure_dates` | `string[]` | No | — |
+| `departure_date_ranges` | `object[]` | No | — |
+| `return_dates` | `string[]` | No | — |
+| `return_date_ranges` | `object[]` | No | — |
+| `stay_days` | `number` | No | — |
+| `stay_days_range` | `object` | No | — |
+| `trip_type` | `oneway \| roundtrip` | Yes | — |
+| `cabin_class` | `economy \| premium_economy \| business \| first` | No | — |
+| `direct_only` | `boolean` | No | DEPRECATED — send `max_stops: 0` instead. Still accepted as the same filter. Setting it beside a non-zero `max_stops` is rejected. |
+| `accuracy` | `standard \| high` | No | How strict the freshness check on cached fares is. `standard` (default) returns fares estimated to be at least 80% likely to still be available at the cached price; `high` raises that to 95%, so fewer fares come back. |
+| `include_carriers` | `string[]` | No | Keep only itineraries ticketed by these IATA carriers (the validating carrier, which issues the ticket). A codeshare segment marketed or operated by another airline does not change the match. Unlike `POST /v1/flight_search`, which matches the marketing carrier of every segment. |
+| `exclude_carriers` | `string[]` | No | Drop itineraries ticketed by these IATA carriers (the validating carrier). Must not overlap `include_carriers`. |
+| `max_total` | `number` | No | Caps the cached fare's total. Cached fares are priced for one adult. |
+| `currency` | `string` | No | — |
+| `locale` | `string` | No | — |
+| `limit` | `number` | No | What `limit` counts depends on the route; 1 to 100, default 20. On `flight_calendar`, the maximum number of itineraries returned across the entire matching date range after `sort_by` is applied. This is a global result cap, not one itinerary per date pair: with the default `sort_by: lowest`, `limit: N` returns the cheapest N itineraries overall, so some matching date pairs may be absent. On `find_dates`, the maximum number of date pairs, each answered with its cheapest itinerary and spread across the requested departure window. |
+| `offset` | `number` | No | — |
+| `sort_by` | `lowest` | No | The order of the results. `lowest`, the only order today, is cheapest first by the cached one-adult total; on `find_destination` it orders destinations by their cheapest itinerary. Omit it for the same order. |
+| `intent` | `object` | No | — |
+| `max_stops` | `number` | No | Maximum stops per leg: `0` non-stop, `1` one connection, `2` two. Applies to every leg of the trip. `1` and `2` need at least one code in `destinations`. |
+| `departure_time_range` | `object` | No | — |
+| `arrival_time_range` | `object` | No | — |
+| `return_departure_time_range` | `object` | No | — |
+| `return_arrival_time_range` | `object` | No | — |
+| `origin_radius_km` | `number` | No | Also search every airport within this many kilometres (straight-line distance) of each origin code: an airport code is measured from that airport, a city code from the city. Widening only: the origins are always searched as well. Greater than 0, at most 500. |
+| `destination_radius_km` | `number` | No | Also search every airport within this many kilometres of each destination code. Same rules as `origin_radius_km`; needs at least one code in `destinations`. |
+| `connection_time_min_minutes` | `number` | No | Shortest acceptable layover, in minutes, applied to every connection of every leg; a non-stop leg passes. Must not exceed `connection_time_max_minutes`. An itinerary whose connection times cannot be read is dropped. With either bound set, a response can hold fewer than `limit` itineraries even when more match. |
+| `connection_time_max_minutes` | `number` | No | Longest acceptable layover, in minutes, applied to every connection of every leg; a non-stop leg passes. Same rules as `connection_time_min_minutes`. |
+
+<AccordionGroup>
+<Accordion title="departure_date_ranges full type">
+
+```text
+{
+  start: string,
+  end: string
+}[]
+```
+</Accordion>
+
+<Accordion title="return_date_ranges full type">
+
+```text
+{
+  start: string,
+  end: string
+}[]
+```
+</Accordion>
+
+<Accordion title="stay_days_range full type">
+
+```text
+{
+  min: number,
+  max: number
+}
+```
+</Accordion>
+
+<Accordion title="intent full type">
+
+```text
+{
+  user_intent?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="departure_time_range full type">
+
+```text
+{
+  earliest?: string,
+  latest?: string
+}& any
+```
+</Accordion>
+
+<Accordion title="arrival_time_range full type">
+
+```text
+{
+  earliest?: string,
+  latest?: string
+}& any
+```
+</Accordion>
+
+<Accordion title="return_departure_time_range full type">
+
+```text
+{
+  earliest?: string,
+  latest?: string
+}& any
+```
+</Accordion>
+
+<Accordion title="return_arrival_time_range full type">
+
+```text
+{
+  earliest?: string,
+  latest?: string
+}& any
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `priced_for` | `string \| null` | No | Whose price the cached fares in this answer are: always `one_adult`. Every cached total is one adult's fare; this request takes no passenger counts. Price the whole party with `POST /v1/flight_search`. |
+| `itineraries` | `object[] \| null` | No | — |
+| `next_page_token` | `string \| null` | No | `flight_calendar` only: present when more itineraries match. Send it as `page_token` with the same request to read the next page. Absent on the last page. |
+| `result` | `string \| null` | No | Present only when `itineraries` is empty on a first page (no `page_token`), and only when the platform says why: the cache read completed and holds no matching fare. Absent when itineraries were returned. |
+| `empty_reason` | `string & any \| null` | No | — |
+| `instruction` | `string \| null` | No | Present with `result`: what to tell the user or do next, matching `empty_reason`. |
+
+<AccordionGroup>
+<Accordion title="itineraries full type">
+
+```text
+{
+  offer_token?: string | null,
+  id?: string | null,
+  origin?: {
+    code?: string | null,
+    name?: string | null
+  } | null,
+  destination?: {
+    code?: string | null,
+    name?: string | null
+  } | null,
+  total?: {
+    value?: number | null,
+    currency?: string | null,
+    decimal_places?: number | null,
+    display?: string | null
+  }& any | null,
+  cabin_class?: string | null,
+  outbound?: {
+    origin?: string | null,
+    destination?: string | null,
+    departure_datetime?: string | null,
+    arrival_datetime?: string | null,
+    duration_minutes?: number | null,
+    airline?: string | null,
+    airline_name?: string | null,
+    stops?: number | null,
+    stop_infos?: {
+      airport_code?: string | null,
+      duration_minutes?: number | null
+    }[] | null,
+    segments?: {
+      airline?: string | null,
+      airline_name?: string | null,
+      flight_number?: string | null,
+      departure_airport?: string | null,
+      departure_city?: string | null,
+      departure_time?: string | null,
+      arrival_airport?: string | null,
+      arrival_city?: string | null,
+      arrival_time?: string | null,
+      duration_minutes?: number | null,
+      layover_minutes?: number | null,
+      operating_carrier?: string | null
+    }[] | null
+  }& any | null,
+  inbound?: {
+    origin?: string | null,
+    destination?: string | null,
+    departure_datetime?: string | null,
+    arrival_datetime?: string | null,
+    duration_minutes?: number | null,
+    airline?: string | null,
+    airline_name?: string | null,
+    stops?: number | null,
+    stop_infos?: {
+      airport_code?: string | null,
+      duration_minutes?: number | null
+    }[] | null,
+    segments?: {
+      airline?: string | null,
+      airline_name?: string | null,
+      flight_number?: string | null,
+      departure_airport?: string | null,
+      departure_city?: string | null,
+      departure_time?: string | null,
+      arrival_airport?: string | null,
+      arrival_city?: string | null,
+      arrival_time?: string | null,
+      duration_minutes?: number | null,
+      layover_minutes?: number | null,
+      operating_carrier?: string | null
+    }[] | null
+  }& any | null,
+  priced_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## findDestinations
+
+`discovery.findDestinations`
+
+Discover travel destinations accessible from your departure airports.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jinko.api.discovery.findDestinations({
+	origins: ['NYC'],
+	trip_type: 'roundtrip',
+	departure_date_ranges: [{ start: '2026-09-01', end: '2026-09-30' }],
+	stay_days: 7,
+	cabin_class: 'economy',
+	max_total: 800,
+	currency: 'USD',
+	flights_per_destination: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `origins` | `string[]` | Yes | IATA city or airport codes. See `origin_type` for how an untyped code is read. |
+| `destinations` | `string[]` | No | IATA city or airport codes. Omit for global discovery (`find_destination`) or to scan every destination from the origins. See `destination_type` for how an untyped code is read. |
+| `origin_type` | `city \| airport` | No | How to read the code: `city` searches every airport of the city, `airport` only that one airport. Omit it and the platform applies one rule: a code that names a multi-airport city is searched as the city; every other code is searched as the airport. Untyped NYC, LON or PAR is the city; untyped JFK, LHR or CDG is the airport; and untyped LAX, MIA or LAS — codes a city shares with its main airport — is the CITY, so results can land at any airport of that city. If the user named the airport, send `airport`; if they named the city, omit the field. |
+| `destination_type` | `city \| airport` | No | How to read the code: `city` searches every airport of the city, `airport` only that one airport. Omit it and the platform applies one rule: a code that names a multi-airport city is searched as the city; every other code is searched as the airport. Untyped NYC, LON or PAR is the city; untyped JFK, LHR or CDG is the airport; and untyped LAX, MIA or LAS — codes a city shares with its main airport — is the CITY, so results can land at any airport of that city. If the user named the airport, send `airport`; if they named the city, omit the field. |
+| `departure_dates` | `string[]` | No | — |
+| `departure_date_ranges` | `object[]` | No | — |
+| `return_dates` | `string[]` | No | — |
+| `return_date_ranges` | `object[]` | No | — |
+| `stay_days` | `number` | No | — |
+| `stay_days_range` | `object` | No | — |
+| `trip_type` | `oneway \| roundtrip` | Yes | — |
+| `cabin_class` | `economy \| premium_economy \| business \| first` | No | — |
+| `direct_only` | `boolean` | No | Only direct flights: non-stop on every leg. |
+| `accuracy` | `standard \| high` | No | How strict the freshness check on cached fares is. `standard` (default) returns fares estimated to be at least 80% likely to still be available at the cached price; `high` raises that to 95%, so fewer fares come back. |
+| `include_carriers` | `string[]` | No | Keep only itineraries ticketed by these IATA carriers (the validating carrier, which issues the ticket). A codeshare segment marketed or operated by another airline does not change the match. Unlike `POST /v1/flight_search`, which matches the marketing carrier of every segment. |
+| `exclude_carriers` | `string[]` | No | Drop itineraries ticketed by these IATA carriers (the validating carrier). Must not overlap `include_carriers`. |
+| `max_total` | `number` | No | Caps the cached fare's total. Cached fares are priced for one adult. |
+| `currency` | `string` | No | — |
+| `locale` | `string` | No | — |
+| `limit` | `number` | No | The maximum number of destinations returned, 1 to 100, default 20. It counts destinations, not itineraries: each destination carries up to `flights_per_destination` itineraries. |
+| `offset` | `number` | No | — |
+| `sort_by` | `lowest` | No | The order of the results. `lowest`, the only order today, is cheapest first by the cached one-adult total; on `find_destination` it orders destinations by their cheapest itinerary. Omit it for the same order. |
+| `intent` | `object` | No | — |
+| `flights_per_destination` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="departure_date_ranges full type">
+
+```text
+{
+  start: string,
+  end: string
+}[]
+```
+</Accordion>
+
+<Accordion title="return_date_ranges full type">
+
+```text
+{
+  start: string,
+  end: string
+}[]
+```
+</Accordion>
+
+<Accordion title="stay_days_range full type">
+
+```text
+{
+  min: number,
+  max: number
+}
+```
+</Accordion>
+
+<Accordion title="intent full type">
+
+```text
+{
+  user_intent?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `priced_for` | `string \| null` | No | Whose price the cached fares in this answer are: always `one_adult`. Every cached total is one adult's fare; this request takes no passenger counts. Price the whole party with `POST /v1/flight_search`. |
+| `destinations` | `object[] \| null` | No | — |
+| `total` | `number \| null` | No | — |
+| `next_page_token` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="destinations full type">
+
+```text
+{
+  city_name?: string | null,
+  iata_code?: string | null,
+  image_url?: string | null,
+  location?: {
+    latitude?: number | null,
+    longitude?: number | null
+  } | null,
+  lowest_fare?: {
+    offer_token?: string | null,
+    id?: string | null,
+    origin?: {
+      code?: string | null,
+      name?: string | null
+    } | null,
+    destination?: {
+      code?: string | null,
+      name?: string | null
+    } | null,
+    total?: {
+      value?: number | null,
+      currency?: string | null,
+      decimal_places?: number | null,
+      display?: string | null
+    }& any | null,
+    cabin_class?: string | null,
+    outbound?: {
+      origin?: string | null,
+      destination?: string | null,
+      departure_datetime?: string | null,
+      arrival_datetime?: string | null,
+      duration_minutes?: number | null,
+      airline?: string | null,
+      airline_name?: string | null,
+      stops?: number | null,
+      stop_infos?: {
+        airport_code?: string | null,
+        duration_minutes?: number | null
+      }[] | null,
+      segments?: {
+        airline?: string | null,
+        airline_name?: string | null,
+        flight_number?: string | null,
+        departure_airport?: string | null,
+        departure_city?: string | null,
+        departure_time?: string | null,
+        arrival_airport?: string | null,
+        arrival_city?: string | null,
+        arrival_time?: string | null,
+        duration_minutes?: number | null,
+        layover_minutes?: number | null,
+        operating_carrier?: string | null
+      }[] | null
+    }& any | null,
+    inbound?: {
+      origin?: string | null,
+      destination?: string | null,
+      departure_datetime?: string | null,
+      arrival_datetime?: string | null,
+      duration_minutes?: number | null,
+      airline?: string | null,
+      airline_name?: string | null,
+      stops?: number | null,
+      stop_infos?: {
+        airport_code?: string | null,
+        duration_minutes?: number | null
+      }[] | null,
+      segments?: {
+        airline?: string | null,
+        airline_name?: string | null,
+        flight_number?: string | null,
+        departure_airport?: string | null,
+        departure_city?: string | null,
+        departure_time?: string | null,
+        arrival_airport?: string | null,
+        arrival_city?: string | null,
+        arrival_time?: string | null,
+        duration_minutes?: number | null,
+        layover_minutes?: number | null,
+        operating_carrier?: string | null
+      }[] | null
+    }& any | null,
+    priced_at?: string | null
+  }& any | null,
+  flights?: {
+    offer_token?: string | null,
+    id?: string | null,
+    origin?: {
+      code?: string | null,
+      name?: string | null
+    } | null,
+    destination?: {
+      code?: string | null,
+      name?: string | null
+    } | null,
+    total?: {
+      value?: number | null,
+      currency?: string | null,
+      decimal_places?: number | null,
+      display?: string | null
+    }& any | null,
+    cabin_class?: string | null,
+    outbound?: {
+      origin?: string | null,
+      destination?: string | null,
+      departure_datetime?: string | null,
+      arrival_datetime?: string | null,
+      duration_minutes?: number | null,
+      airline?: string | null,
+      airline_name?: string | null,
+      stops?: number | null,
+      stop_infos?: {
+        airport_code?: string | null,
+        duration_minutes?: number | null
+      }[] | null,
+      segments?: {
+        airline?: string | null,
+        airline_name?: string | null,
+        flight_number?: string | null,
+        departure_airport?: string | null,
+        departure_city?: string | null,
+        departure_time?: string | null,
+        arrival_airport?: string | null,
+        arrival_city?: string | null,
+        arrival_time?: string | null,
+        duration_minutes?: number | null,
+        layover_minutes?: number | null,
+        operating_carrier?: string | null
+      }[] | null
+    }& any | null,
+    inbound?: {
+      origin?: string | null,
+      destination?: string | null,
+      departure_datetime?: string | null,
+      arrival_datetime?: string | null,
+      duration_minutes?: number | null,
+      airline?: string | null,
+      airline_name?: string | null,
+      stops?: number | null,
+      stop_infos?: {
+        airport_code?: string | null,
+        duration_minutes?: number | null
+      }[] | null,
+      segments?: {
+        airline?: string | null,
+        airline_name?: string | null,
+        flight_number?: string | null,
+        departure_airport?: string | null,
+        departure_city?: string | null,
+        departure_time?: string | null,
+        arrival_airport?: string | null,
+        arrival_city?: string | null,
+        arrival_time?: string | null,
+        duration_minutes?: number | null,
+        layover_minutes?: number | null,
+        operating_carrier?: string | null
+      }[] | null
+    }& any | null,
+    priced_at?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## flightCalendar
+
+`discovery.flightCalendar`
+
+Search flights between a known origin and destination for flexible dates.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jinko.api.discovery.flightCalendar({
+	origins: ['NYC'],
+	destinations: ['PAR'],
+	trip_type: 'roundtrip',
+	departure_date_ranges: [{ start: '2026-09-01', end: '2026-09-30' }],
+	stay_days: 7,
+	cabin_class: 'economy',
+	limit: 100,
+	currency: 'USD',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `origins` | `string[]` | Yes | IATA city or airport codes. See `origin_type` for how an untyped code is read. |
+| `destinations` | `string[]` | No | IATA city or airport codes. Omit for global discovery (`find_destination`) or to scan every destination from the origins. See `destination_type` for how an untyped code is read. |
+| `origin_type` | `city \| airport` | No | How to read the code: `city` searches every airport of the city, `airport` only that one airport. Omit it and the platform applies one rule: a code that names a multi-airport city is searched as the city; every other code is searched as the airport. Untyped NYC, LON or PAR is the city; untyped JFK, LHR or CDG is the airport; and untyped LAX, MIA or LAS — codes a city shares with its main airport — is the CITY, so results can land at any airport of that city. If the user named the airport, send `airport`; if they named the city, omit the field. |
+| `destination_type` | `city \| airport` | No | How to read the code: `city` searches every airport of the city, `airport` only that one airport. Omit it and the platform applies one rule: a code that names a multi-airport city is searched as the city; every other code is searched as the airport. Untyped NYC, LON or PAR is the city; untyped JFK, LHR or CDG is the airport; and untyped LAX, MIA or LAS — codes a city shares with its main airport — is the CITY, so results can land at any airport of that city. If the user named the airport, send `airport`; if they named the city, omit the field. |
+| `departure_dates` | `string[]` | No | — |
+| `departure_date_ranges` | `object[]` | No | — |
+| `return_dates` | `string[]` | No | — |
+| `return_date_ranges` | `object[]` | No | — |
+| `stay_days` | `number` | No | — |
+| `stay_days_range` | `object` | No | — |
+| `trip_type` | `oneway \| roundtrip` | Yes | — |
+| `cabin_class` | `economy \| premium_economy \| business \| first` | No | — |
+| `direct_only` | `boolean` | No | DEPRECATED — send `max_stops: 0` instead. Still accepted as the same filter. Setting it beside a non-zero `max_stops` is rejected. |
+| `accuracy` | `standard \| high` | No | How strict the freshness check on cached fares is. `standard` (default) returns fares estimated to be at least 80% likely to still be available at the cached price; `high` raises that to 95%, so fewer fares come back. |
+| `include_carriers` | `string[]` | No | Keep only itineraries ticketed by these IATA carriers (the validating carrier, which issues the ticket). A codeshare segment marketed or operated by another airline does not change the match. Unlike `POST /v1/flight_search`, which matches the marketing carrier of every segment. |
+| `exclude_carriers` | `string[]` | No | Drop itineraries ticketed by these IATA carriers (the validating carrier). Must not overlap `include_carriers`. |
+| `max_total` | `number` | No | Caps the cached fare's total. Cached fares are priced for one adult. |
+| `currency` | `string` | No | — |
+| `locale` | `string` | No | — |
+| `limit` | `number` | No | What `limit` counts depends on the route; 1 to 100, default 20. On `flight_calendar`, the maximum number of itineraries returned across the entire matching date range after `sort_by` is applied. This is a global result cap, not one itinerary per date pair: with the default `sort_by: lowest`, `limit: N` returns the cheapest N itineraries overall, so some matching date pairs may be absent. On `find_dates`, the maximum number of date pairs, each answered with its cheapest itinerary and spread across the requested departure window. |
+| `offset` | `number` | No | Deprecated: page with `page_token` instead. Skips this many itineraries. When cached fares expire between two requests, every later itinerary moves up and the one at the page boundary is skipped, so a read paged with `offset` can miss itineraries. A non-zero `offset` cannot be combined with `page_token`, `connection_time_min_minutes` or `connection_time_max_minutes`. |
+| `sort_by` | `lowest` | No | The order of the results. `lowest`, the only order today, is cheapest first by the cached one-adult total; on `find_destination` it orders destinations by their cheapest itinerary. Omit it for the same order. |
+| `intent` | `object` | No | — |
+| `max_stops` | `number` | No | Maximum stops per leg: `0` non-stop, `1` one connection, `2` two. Applies to every leg of the trip. `1` and `2` need at least one code in `destinations`. |
+| `departure_time_range` | `object` | No | — |
+| `arrival_time_range` | `object` | No | — |
+| `return_departure_time_range` | `object` | No | — |
+| `return_arrival_time_range` | `object` | No | — |
+| `origin_radius_km` | `number` | No | Also search every airport within this many kilometres (straight-line distance) of each origin code: an airport code is measured from that airport, a city code from the city. Widening only: the origins are always searched as well. Greater than 0, at most 500. |
+| `destination_radius_km` | `number` | No | Also search every airport within this many kilometres of each destination code. Same rules as `origin_radius_km`; needs at least one code in `destinations`. |
+| `connection_time_min_minutes` | `number` | No | Shortest acceptable layover, in minutes, applied to every connection of every leg; a non-stop leg passes. Must not exceed `connection_time_max_minutes`. An itinerary whose connection times cannot be read is dropped. With either bound set, a response can hold fewer than `limit` itineraries even when more match. |
+| `connection_time_max_minutes` | `number` | No | Longest acceptable layover, in minutes, applied to every connection of every leg; a non-stop leg passes. Same rules as `connection_time_min_minutes`. |
+| `page_token` | `string` | No | Reads the next page: the `next_page_token` of the previous response, sent with the same request (`limit` may change). The page starts right after the last itinerary of the previous page, so no itinerary is skipped when cached fares expire between pages. An itinerary whose price changes between two pages can appear on both or on neither, so deduplicate by `offer_token`. Keep reading until a response has no `next_page_token`. |
+
+<AccordionGroup>
+<Accordion title="departure_date_ranges full type">
+
+```text
+{
+  start: string,
+  end: string
+}[]
+```
+</Accordion>
+
+<Accordion title="return_date_ranges full type">
+
+```text
+{
+  start: string,
+  end: string
+}[]
+```
+</Accordion>
+
+<Accordion title="stay_days_range full type">
+
+```text
+{
+  min: number,
+  max: number
+}
+```
+</Accordion>
+
+<Accordion title="intent full type">
+
+```text
+{
+  user_intent?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="departure_time_range full type">
+
+```text
+{
+  earliest?: string,
+  latest?: string
+}& any
+```
+</Accordion>
+
+<Accordion title="arrival_time_range full type">
+
+```text
+{
+  earliest?: string,
+  latest?: string
+}& any
+```
+</Accordion>
+
+<Accordion title="return_departure_time_range full type">
+
+```text
+{
+  earliest?: string,
+  latest?: string
+}& any
+```
+</Accordion>
+
+<Accordion title="return_arrival_time_range full type">
+
+```text
+{
+  earliest?: string,
+  latest?: string
+}& any
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `priced_for` | `string \| null` | No | Whose price the cached fares in this answer are: always `one_adult`. Every cached total is one adult's fare; this request takes no passenger counts. Price the whole party with `POST /v1/flight_search`. |
+| `itineraries` | `object[] \| null` | No | — |
+| `next_page_token` | `string \| null` | No | `flight_calendar` only: present when more itineraries match. Send it as `page_token` with the same request to read the next page. Absent on the last page. |
+| `result` | `string \| null` | No | Present only when `itineraries` is empty on a first page (no `page_token`), and only when the platform says why: the cache read completed and holds no matching fare. Absent when itineraries were returned. |
+| `empty_reason` | `string & any \| null` | No | — |
+| `instruction` | `string \| null` | No | Present with `result`: what to tell the user or do next, matching `empty_reason`. |
+
+<AccordionGroup>
+<Accordion title="itineraries full type">
+
+```text
+{
+  offer_token?: string | null,
+  id?: string | null,
+  origin?: {
+    code?: string | null,
+    name?: string | null
+  } | null,
+  destination?: {
+    code?: string | null,
+    name?: string | null
+  } | null,
+  total?: {
+    value?: number | null,
+    currency?: string | null,
+    decimal_places?: number | null,
+    display?: string | null
+  }& any | null,
+  cabin_class?: string | null,
+  outbound?: {
+    origin?: string | null,
+    destination?: string | null,
+    departure_datetime?: string | null,
+    arrival_datetime?: string | null,
+    duration_minutes?: number | null,
+    airline?: string | null,
+    airline_name?: string | null,
+    stops?: number | null,
+    stop_infos?: {
+      airport_code?: string | null,
+      duration_minutes?: number | null
+    }[] | null,
+    segments?: {
+      airline?: string | null,
+      airline_name?: string | null,
+      flight_number?: string | null,
+      departure_airport?: string | null,
+      departure_city?: string | null,
+      departure_time?: string | null,
+      arrival_airport?: string | null,
+      arrival_city?: string | null,
+      arrival_time?: string | null,
+      duration_minutes?: number | null,
+      layover_minutes?: number | null,
+      operating_carrier?: string | null
+    }[] | null
+  }& any | null,
+  inbound?: {
+    origin?: string | null,
+    destination?: string | null,
+    departure_datetime?: string | null,
+    arrival_datetime?: string | null,
+    duration_minutes?: number | null,
+    airline?: string | null,
+    airline_name?: string | null,
+    stops?: number | null,
+    stop_infos?: {
+      airport_code?: string | null,
+      duration_minutes?: number | null
+    }[] | null,
+    segments?: {
+      airline?: string | null,
+      airline_name?: string | null,
+      flight_number?: string | null,
+      departure_airport?: string | null,
+      departure_city?: string | null,
+      departure_time?: string | null,
+      arrival_airport?: string | null,
+      arrival_city?: string | null,
+      arrival_time?: string | null,
+      duration_minutes?: number | null,
+      layover_minutes?: number | null,
+      operating_carrier?: string | null
+    }[] | null
+  }& any | null,
+  priced_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## flightPriceAdvice
+
+`discovery.flightPriceAdvice`
+
+Accept a flight with its current price for price advice.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jinko.api.discovery.flightPriceAdvice({
+	origin: 'NYC',
+	destination: 'LAX',
+	departure_date: '2026-10-20',
+	trip_type: 'oneway',
+	cabin_class: 'economy',
+	current_price: { value: 32000, currency: 'USD', decimal_places: 2 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `origin` | `string` | Yes | — |
+| `destination` | `string` | Yes | — |
+| `departure_date` | `string` | Yes | — |
+| `trip_type` | `oneway \| roundtrip` | Yes | — |
+| `return_date` | `string` | No | Return date in YYYY-MM-DD format, a real calendar date on or after departure_date. Required when trip_type is roundtrip; must be omitted when trip_type is oneway. |
+| `stops` | `0 \| 1 \| 2` | No | Actual number of flight connections: 0 for nonstop, 1, or 2. Omit when unknown. For a round trip, 0 means nonstop on both the outbound and the inbound flight; 1 and 2 are not covered for round trips. |
+| `cabin_class` | `economy \| premium_economy \| business \| first` | Yes | — |
+| `current_price` | `object` | Yes | One adult total fare for the supplied trip, including tax and excluding optional paid extras. Value 32000, USD, decimal_places 2 means USD 320.00. |
+| `intent` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="current_price full type">
+
+```text
+{
+  value: number,
+  currency: string,
+  decimal_places: number
+}
+```
+</Accordion>
+
+<Accordion title="intent full type">
+
+```text
+{
+  user_intent?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schema_version` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `reason` | `string \| any \| null \| null` | No | — |
+| `summary` | `string \| null` | No | — |
+| `context` | `object \| null` | No | — |
+| `price_assessment` | `object \| null` | No | — |
+| `wait_assessment` | `object \| null` | No | — |
+| `recommendation` | `object \| null` | No | — |
+| `live_quotes_used` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="context full type">
+
+```text
+{
+  origin?: string | null,
+  destination?: string | null,
+  departure_date?: string | null,
+  trip_type?: string | null,
+  return_date?: string | null,
+  stops?: number | any | null | null,
+  cabin_class?: string | null,
+  current_price?: {
+    value?: number | null,
+    currency?: string | null,
+    decimal_places?: number | null
+  } | null,
+  price_basis?: string | null,
+  evaluated_at?: string | null,
+  apex_days?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="price_assessment full type">
+
+```text
+{
+  status?: string | null,
+  reason_code?: number | null | null,
+  label?: string | null,
+  typical_price?: {
+    value?: number | null,
+    currency?: string | null,
+    decimal_places?: number | null
+  } | null,
+  typical_range?: {
+    low?: {
+      value?: number | null,
+      currency?: string | null,
+      decimal_places?: number | null
+    } | null,
+    high?: {
+      value?: number | null,
+      currency?: string | null,
+      decimal_places?: number | null
+    } | null
+  } | null,
+  percentile?: number | null,
+  difference_pct?: number | null,
+  comparison_basis?: string | null,
+  evidence?: {
+    artifact_id?: string | null,
+    fit_window?: {
+      start?: string | null,
+      end_exclusive?: string | null
+    } | null,
+    source_price_unit?: string | null,
+    currency_mapping?: string | null,
+    apex_band?: string | null,
+    support?: {
+      daily_units?: number | null,
+      observation_days?: number | null,
+      departure_dates?: number | null,
+      flight_identities?: number | null
+    } | null,
+    stay_band?: string | null
+  } | null
+} | {
+  status?: string | null,
+  reason_code?: string | null,
+  label?: number | null | null,
+  typical_price?: number | null | null,
+  typical_range?: number | null | null,
+  percentile?: number | null | null,
+  difference_pct?: number | null | null,
+  comparison_basis?: string | null,
+  evidence?: number | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="wait_assessment full type">
+
+```text
+{
+  status?: string | null,
+  reason_code?: number | null | null,
+  horizons?: (
+    {
+      horizon_days?: number | null,
+      status?: string | null,
+      reason_code?: number | null | null,
+      direction?: string | null,
+      forecasted_price?: {
+        value?: number | null,
+        currency?: string | null,
+        decimal_places?: number | null
+      } | null,
+      probabilities?: {
+        increase?: number | null,
+        decrease?: number | null,
+        unchanged?: number | null
+      } | null
+    } | {
+      horizon_days?: number | null,
+      status?: string | null,
+      reason_code?: number | null | null,
+      direction?: string | null,
+      forecasted_price?: {
+        value?: number | null,
+        currency?: string | null,
+        decimal_places?: number | null
+      } | null,
+      probabilities?: {
+        increase?: number | null,
+        decrease?: number | null,
+        unchanged?: number | null
+      } | null
+    }
+  )[] | null
+} | {
+  status?: string | null,
+  reason_code?: string | null,
+  horizons?: (
+    {
+      horizon_days?: number | null,
+      status?: string | null,
+      reason_code?: number | null | null,
+      direction?: string | null,
+      forecasted_price?: {
+        value?: number | null,
+        currency?: string | null,
+        decimal_places?: number | null
+      } | null,
+      probabilities?: {
+        increase?: number | null,
+        decrease?: number | null,
+        unchanged?: number | null
+      } | null
+    } | {
+      horizon_days?: number | null,
+      status?: string | null,
+      reason_code?: string | null,
+      direction?: number | null | null,
+      forecasted_price?: number | null | null,
+      probabilities?: {
+        increase?: number | null | null,
+        decrease?: number | null | null,
+        unchanged?: number | null | null
+      } | null
+    }
+  )[] | (
+    {
+      horizon_days?: number | null,
+      status?: string | null,
+      reason_code?: string | null,
+      direction?: number | null | null,
+      forecasted_price?: number | null | null,
+      probabilities?: {
+        increase?: number | null | null,
+        decrease?: number | null | null,
+        unchanged?: number | null | null
+      } | null
+    } | {
+      horizon_days?: number | null,
+      status?: string | null,
+      reason_code?: number | null | null,
+      direction?: string | null,
+      forecasted_price?: {
+        value?: number | null,
+        currency?: string | null,
+        decimal_places?: number | null
+      } | null,
+      probabilities?: {
+        increase?: number | null,
+        decrease?: number | null,
+        unchanged?: number | null
+      } | null
+    }
+  )[] | null
+} | {
+  status?: string | null,
+  reason_code?: string | null,
+  horizons?: (
+    {
+      horizon_days?: number | null,
+      status?: string | null,
+      reason_code?: string | null,
+      direction?: number | null | null,
+      forecasted_price?: number | null | null,
+      probabilities?: {
+        increase?: number | null | null,
+        decrease?: number | null | null,
+        unchanged?: number | null | null
+      } | null
+    } | {
+      horizon_days?: number | null,
+      status?: string | null,
+      reason_code?: string | null,
+      direction?: number | null | null,
+      forecasted_price?: number | null | null,
+      probabilities?: {
+        increase?: number | null | null,
+        decrease?: number | null | null,
+        unchanged?: number | null | null
+      } | null
+    }
+  )[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="recommendation full type">
+
+```text
+{
+  action?: string | null,
+  basis?: {
+    policy?: string | null,
+    price_label?: string | null,
+    selected_horizon_days?: number | number | null,
+    wait_direction?: string | null
+  } | {
+    policy?: string | null,
+    price_label?: string | null,
+    selected_horizon_days?: number | null | null,
+    wait_direction?: string | null
+  } | {
+    policy?: string | null,
+    price_label?: string | null,
+    selected_horizon_days?: number | null | null,
+    wait_direction?: number | null | null
+  } | null,
+  summary?: string | null
+} | {
+  action?: string | null,
+  basis?: {
+    policy?: string | null,
+    price_label?: string | null,
+    selected_horizon_days?: number | number | null,
+    wait_direction?: string | null
+  } | {
+    policy?: string | null,
+    price_label?: string | null,
+    selected_horizon_days?: number | null | null,
+    wait_direction?: string | null
+  } | {
+    policy?: string | null,
+    price_label?: string | null,
+    selected_horizon_days?: number | null | null,
+    wait_direction?: number | null | null
+  } | number | null | null | null,
+  summary?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## flightSchedule
+
+`discovery.flightSchedule`
+
+Flights observed between two places on exact dates (no price).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jinko.api.discovery.flightSchedule({
+	origin: 'BOS',
+	destination: 'NCE',
+	trip_type: 'roundtrip',
+	departure_date: '2026-10-11',
+	return_date: '2026-10-18',
+	max_stops: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `origin` | `string` | Yes | — |
+| `destination` | `string` | Yes | — |
+| `origin_type` | `city \| airport` | No | How to read the code: `city` searches every airport of the city, `airport` only that one airport. Omit it and the platform applies one rule: a code that names a multi-airport city is searched as the city; every other code is searched as the airport. Untyped NYC, LON or PAR is the city; untyped JFK, LHR or CDG is the airport; and untyped LAX, MIA or LAS — codes a city shares with its main airport — is the CITY, so results can land at any airport of that city. If the user named the airport, send `airport`; if they named the city, omit the field. |
+| `destination_type` | `city \| airport` | No | How to read the code: `city` searches every airport of the city, `airport` only that one airport. Omit it and the platform applies one rule: a code that names a multi-airport city is searched as the city; every other code is searched as the airport. Untyped NYC, LON or PAR is the city; untyped JFK, LHR or CDG is the airport; and untyped LAX, MIA or LAS — codes a city shares with its main airport — is the CITY, so results can land at any airport of that city. If the user named the airport, send `airport`; if they named the city, omit the field. |
+| `trip_type` | `oneway \| roundtrip` | Yes | `oneway` returns trips observed as one-way offers and takes no `return_date`. `roundtrip` returns observed outbound + inbound pairings and requires `return_date`. |
+| `departure_date` | `string` | Yes | Local departure day of the outbound journey. |
+| `return_date` | `string` | No | Local departure day of the inbound journey. Required when `trip_type` is `roundtrip`; not accepted when it is `oneway`. |
+| `cabin_class` | `economy \| premium_economy \| business \| first` | No | Filters on the trip’s cabin (the highest over its segments). Omit for all cabins — unlike flight search there is no economy default. |
+| `max_stops` | `number` | No | Most stops allowed in EACH direction. Omit for no bound. |
+| `limit` | `number` | No | Page size. Defaults to 50. |
+| `page_token` | `string` | No | `pagination.next_page_token` of the previous page. Send it with the same request fields. |
+| `intent` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="intent full type">
+
+```text
+{
+  user_intent?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `trips` | `object[] \| null` | No | The page of observed trips. Empty when nothing matches. |
+| `total` | `number \| null` | No | Trips matching the whole request across all pages. A lower bound when `truncated` is true. |
+| `truncated` | `boolean \| null` | No | True when an airport pair held more trips than one catalog read covers. Narrow by `cabin_class`, `max_stops` or a single airport to see the rest. |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="trips full type">
+
+```text
+{
+  trip_type?: string | null,
+  cabin_class?: string | null,
+  validating_carrier?: string | null,
+  last_seen?: string | null,
+  slices?: {
+    origin?: string | null,
+    destination?: string | null,
+    stops?: number | null,
+    segments?: {
+      marketing_carrier?: string | null,
+      marketing_carrier_info?: {
+        code?: string | null,
+        name?: string | null
+      } | null,
+      operating_carrier?: string | null,
+      operating_carrier_info?: {
+        code?: string | null,
+        name?: string | null
+      } | null,
+      flight_number?: string | null,
+      cabin_class?: string | null,
+      depart?: {
+        airport?: string | null,
+        city_code?: string | null,
+        city_name?: string | null,
+        time_local?: string | null
+      } | null,
+      arrive?: {
+        airport?: string | null,
+        city_code?: string | null,
+        city_name?: string | null,
+        time_local?: string | null
+      } | null
+    }[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  next_page_token?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getFlightAiSearch
+
+`discovery.getFlightAiSearch`
+
+Read a flight AI search task.
+
+**Risk:** `read`
+
+```ts
+await corsair.jinko.api.discovery.getFlightAiSearch({ task_id: 'tsk_example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `context_id` | `string \| null \| null` | No | The conversation; send it with the next message to continue. |
+| `task_id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | `working`: the search is still running, read the task again. `input_required`: the message asks a question; answer it in the same conversation. `completed`: the options are in the answer. `failed`: see `error`. `canceled`: a later message or a cancel replaced it. |
+| `message` | `string \| null` | No | The reply to show the traveller, in English. |
+| `question` | `string \| null` | No | What the reply asks for, when `status` is `input_required`. `relax`: no flight met every condition of the request; the reply names them and asks which one to drop or change. |
+| `question_options` | `object[] \| null` | No | Choices for the question, when it has some. |
+| `criteria` | `object \| null` | No | The search the request was understood as: `trip_type`, `origins`, `destinations`, `departure`, `return`, `passengers`, `priority` (only when the request says how to rank the options), `currency`, and the filters, in the `flight_search` field names. Each place of `origins` and `destinations` has `code`, `type`, `name` and `country_code`; `code` is null for a country, a region or a kind of trip, whose airports searched are on each option's `legs`. `departure` has `weekdays` when the request fixes the days of the week the trips leave on: `thursday` and `friday` for a long weekend, `friday` for a weekend. A field is absent when the request did not state it, except `passengers` and `currency`, which carry the values searched with. |
+| `notes` | `object[] \| null` | No | Assumptions and adjustments made while understanding the request and searching, each with a `kind` and the fields of that kind, and an optional `text`. |
+| `options` | `object[] \| null` | No | Every itinerary of the answer, each priced live. |
+| `groups` | `object[] \| null` | No | — |
+| `has_more` | `boolean \| null` | No | More options are available; ask for more in the same conversation. |
+| `error` | `object \| null` | No | Why the task failed, when `status` is `failed`. |
+| `superseded_by` | `string \| null` | No | The task that replaced this one, when `status` is `canceled`. |
+| `charge` | `object \| null` | No | What a turn was charged to the organization's balance, once the turn has ended (`completed`, `input_required`, `failed` or `canceled`); every amount is 0 when the turn cost nothing. Absent while the task is `working`. Carried on JSON answers only: an event stream does not carry it, so read it with `GET /v1/flight_ai_search/tasks/{task_id}`. |
+
+<AccordionGroup>
+<Accordion title="question_options full type">
+
+```text
+{
+  value?: string | null,
+  label?: string | null,
+  detail?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="criteria full type">
+
+```text
+{
+  trip_type?: string | null,
+  origins?: {
+    code?: string | null | null,
+    type?: string | null,
+    name?: string | null,
+    country_code?: string | null | null
+  }[] | null,
+  destinations?: {
+    code?: string | null | null,
+    type?: string | null,
+    name?: string | null,
+    country_code?: string | null | null
+  }[] | null,
+  legs?: {
+    origin?: string | null,
+    destination?: string | null,
+    departure?: string | null | null
+  }[] | null,
+  departure?: {
+    date?: string | null,
+    window?: {
+      start?: string | null,
+      end?: string | null
+    } | null,
+    flexibility_days?: number | null,
+    weekdays?: string[] | null,
+    options?: {
+      date?: string | null,
+      window?: {
+        start?: string | null,
+        end?: string | null
+      } | null
+    }[] | null
+  } | null,
+  return?: {
+    date?: string | null,
+    window?: {
+      start?: string | null,
+      end?: string | null
+    } | null,
+    flexibility_days?: number | null,
+    weekdays?: string[] | null,
+    options?: {
+      date?: string | null,
+      window?: {
+        start?: string | null,
+        end?: string | null
+      } | null
+    }[] | null
+  } | null,
+  stay_days?: number | {
+    min?: number | null,
+    max?: number | null
+  } | null,
+  passengers?: {
+    adults?: number | null,
+    children?: number | null,
+    infants?: number | null
+  } | null,
+  cabin_class?: string | null,
+  max_stops?: number | null,
+  include_carriers?: string[] | null,
+  exclude_carriers?: string[] | null,
+  checked_bag_included?: boolean | null,
+  refundable_only?: boolean | null,
+  changeable_only?: boolean | null,
+  departure_time_range?: {
+    earliest?: string | null | null,
+    latest?: string | null | null
+  } | null,
+  arrival_time_range?: {
+    earliest?: string | null | null,
+    latest?: string | null | null
+  } | null,
+  return_departure_time_range?: {
+    earliest?: string | null | null,
+    latest?: string | null | null
+  } | null,
+  return_arrival_time_range?: {
+    earliest?: string | null | null,
+    latest?: string | null | null
+  } | null,
+  connection_time_max_minutes?: number | null,
+  max_total_duration_minutes?: number | null,
+  via_airports?: string[] | null,
+  exclude_via_airports?: string[] | null,
+  budget?: {
+    amount?: number | null,
+    currency?: string | null,
+    scope?: string | null
+  } | null,
+  priority?: string | null,
+  currency?: string | null,
+  intent?: {
+    user_intent?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="notes full type">
+
+```text
+{
+  kind?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="options full type">
+
+```text
+{
+  option_id?: string | null,
+  trip_type?: string | null,
+  legs?: {
+    index?: number | null,
+    origin?: {
+      code?: string | null,
+      name?: string | null,
+      airport?: string | null
+    } | null,
+    destination?: {
+      code?: string | null,
+      name?: string | null,
+      airport?: string | null
+    } | null,
+    departure?: string | null,
+    arrival?: string | null,
+    duration_minutes?: number | null,
+    stops?: number | null,
+    segments?: {
+      marketing_carrier?: string | null,
+      operating_carrier?: string | null,
+      flight_number?: string | null,
+      origin?: string | null,
+      destination?: string | null,
+      departure?: string | null,
+      arrival?: string | null,
+      duration_minutes?: number | null,
+      layover_minutes?: number | null
+    }[] | null
+  }[] | null,
+  fares?: {
+    trip_item_token?: string | null,
+    brand_name?: string | null,
+    cabin_class?: string | null,
+    total?: {
+      amount?: number | null,
+      currency?: string | null
+    }& any | null,
+    price_per_person?: {
+      amount?: number | null,
+      currency?: string | null
+    }& any | null,
+    priced_for?: {
+      adults?: number | null,
+      children?: number | null,
+      infants?: number | null
+    } | null,
+    expires_at?: string | null,
+    refundable?: boolean | null,
+    changeable?: boolean | null,
+    checked_bag_included?: boolean | null,
+    carry_on_baggage?: string | null,
+    included_baggage?: string | null
+  }[] | null,
+  score?: number | null,
+  why?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="groups full type">
+
+```text
+(
+  {
+    kind?: string | null,
+    group_id?: string | null,
+    title?: string | null,
+    route?: {
+      origin?: string | null,
+      destination?: string | null
+    } | null | null,
+    dates?: {
+      departure?: string | null,
+      return?: string | null
+    } | null | null,
+    option_ids?: string[] | null
+  } | {
+    kind?: string | null,
+    group_id?: string | null,
+    title?: string | null,
+    origin?: {
+      code?: string | null,
+      type?: string | null,
+      name?: string | null,
+      country_code?: string | null | null,
+      alternates?: string[] | null
+    } | null,
+    rows?: {
+      destination?: {
+        code?: string | null,
+        type?: string | null,
+        name?: string | null,
+        country_code?: string | null | null,
+        alternates?: string[] | null
+      } | null,
+      dates?: {
+        departure?: string | null,
+        return?: string | null
+      } | null | null,
+      option_id?: string | null | null,
+      live_cheapest_total?: {
+        amount?: number | null,
+        currency?: string | null
+      }& (any | null) | null,
+      empty_reason?: string | null,
+      summary?: string | null
+    }[] | null
+  }
+)[] | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="charge full type">
+
+```text
+{
+  turn?: number | null,
+  llm_usd?: number | null,
+  api_usd?: number | null,
+  total_usd?: number | null,
+  currency?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## lowestFare
+
+`discovery.lowestFare`
+
+Cheapest fares for a fixed route + date.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jinko.api.discovery.lowestFare({
+	origins: ['JFK'],
+	destinations: ['LAX'],
+	trip_type: 'oneway',
+	departure_dates: ['2026-12-10'],
+	max_stops: 1,
+	departure_time_range: { earliest: '06:00', latest: '12:00' },
+	limit: 50,
+	currency: 'USD',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `origins` | `string[]` | Yes | IATA city or airport codes. See `origin_type` for how an untyped code is read. |
+| `destinations` | `string[]` | No | IATA city or airport codes. Omit for global discovery (`find_destination`) or to scan every destination from the origins. See `destination_type` for how an untyped code is read. |
+| `origin_type` | `city \| airport` | No | How to read the code: `city` searches every airport of the city, `airport` only that one airport. Omit it and the platform applies one rule: a code that names a multi-airport city is searched as the city; every other code is searched as the airport. Untyped NYC, LON or PAR is the city; untyped JFK, LHR or CDG is the airport; and untyped LAX, MIA or LAS — codes a city shares with its main airport — is the CITY, so results can land at any airport of that city. If the user named the airport, send `airport`; if they named the city, omit the field. |
+| `destination_type` | `city \| airport` | No | How to read the code: `city` searches every airport of the city, `airport` only that one airport. Omit it and the platform applies one rule: a code that names a multi-airport city is searched as the city; every other code is searched as the airport. Untyped NYC, LON or PAR is the city; untyped JFK, LHR or CDG is the airport; and untyped LAX, MIA or LAS — codes a city shares with its main airport — is the CITY, so results can land at any airport of that city. If the user named the airport, send `airport`; if they named the city, omit the field. |
+| `departure_dates` | `string[]` | No | — |
+| `departure_date_ranges` | `object[]` | No | — |
+| `return_dates` | `string[]` | No | — |
+| `return_date_ranges` | `object[]` | No | — |
+| `stay_days` | `number` | No | — |
+| `stay_days_range` | `object` | No | — |
+| `trip_type` | `oneway \| roundtrip` | Yes | — |
+| `cabin_class` | `economy \| premium_economy \| business \| first` | No | — |
+| `direct_only` | `boolean` | No | DEPRECATED — send `max_stops: 0` instead. Still accepted as the same filter. Setting it beside a non-zero `max_stops` is rejected. |
+| `accuracy` | `standard \| high` | No | How strict the freshness check on cached fares is. `standard` (default) returns fares estimated to be at least 80% likely to still be available at the cached price; `high` raises that to 95%, so fewer fares come back. |
+| `include_carriers` | `string[]` | No | Keep only itineraries ticketed by these IATA carriers (the validating carrier, which issues the ticket). A codeshare segment marketed or operated by another airline does not change the match. Unlike `POST /v1/flight_search`, which matches the marketing carrier of every segment. |
+| `exclude_carriers` | `string[]` | No | Drop itineraries ticketed by these IATA carriers (the validating carrier). Must not overlap `include_carriers`. |
+| `max_total` | `number` | No | Caps the cached fare's total. Cached fares are priced for one adult. |
+| `currency` | `string` | No | — |
+| `locale` | `string` | No | — |
+| `limit` | `number` | No | The maximum number of itineraries returned, cheapest first; 1 to 100, default 10. |
+| `offset` | `number` | No | — |
+| `sort_by` | `lowest` | No | The order of the results. `lowest`, the only order today, is cheapest first by the cached one-adult total; on `find_destination` it orders destinations by their cheapest itinerary. Omit it for the same order. |
+| `intent` | `object` | No | — |
+| `max_stops` | `number` | No | Maximum stops per leg: `0` non-stop, `1` one connection, `2` two. Applies to every leg of the trip. `1` and `2` need at least one code in `destinations`. |
+| `departure_time_range` | `object` | No | — |
+| `arrival_time_range` | `object` | No | — |
+| `return_departure_time_range` | `object` | No | — |
+| `return_arrival_time_range` | `object` | No | — |
+| `origin_radius_km` | `number` | No | Also search every airport within this many kilometres (straight-line distance) of each origin code: an airport code is measured from that airport, a city code from the city. Widening only: the origins are always searched as well. Greater than 0, at most 500. |
+| `destination_radius_km` | `number` | No | Also search every airport within this many kilometres of each destination code. Same rules as `origin_radius_km`; needs at least one code in `destinations`. |
+| `connection_time_min_minutes` | `number` | No | Shortest acceptable layover, in minutes, applied to every connection of every leg; a non-stop leg passes. Must not exceed `connection_time_max_minutes`. An itinerary whose connection times cannot be read is dropped. With either bound set, a response can hold fewer than `limit` itineraries even when more match. |
+| `connection_time_max_minutes` | `number` | No | Longest acceptable layover, in minutes, applied to every connection of every leg; a non-stop leg passes. Same rules as `connection_time_min_minutes`. |
+
+<AccordionGroup>
+<Accordion title="departure_date_ranges full type">
+
+```text
+{
+  start: string,
+  end: string
+}[]
+```
+</Accordion>
+
+<Accordion title="return_date_ranges full type">
+
+```text
+{
+  start: string,
+  end: string
+}[]
+```
+</Accordion>
+
+<Accordion title="stay_days_range full type">
+
+```text
+{
+  min: number,
+  max: number
+}
+```
+</Accordion>
+
+<Accordion title="intent full type">
+
+```text
+{
+  user_intent?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="departure_time_range full type">
+
+```text
+{
+  earliest?: string,
+  latest?: string
+}& any
+```
+</Accordion>
+
+<Accordion title="arrival_time_range full type">
+
+```text
+{
+  earliest?: string,
+  latest?: string
+}& any
+```
+</Accordion>
+
+<Accordion title="return_departure_time_range full type">
+
+```text
+{
+  earliest?: string,
+  latest?: string
+}& any
+```
+</Accordion>
+
+<Accordion title="return_arrival_time_range full type">
+
+```text
+{
+  earliest?: string,
+  latest?: string
+}& any
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `priced_for` | `string \| null` | No | Whose price the cached fares in this answer are: always `one_adult`. Every cached total is one adult's fare; this request takes no passenger counts. Price the whole party with `POST /v1/flight_search`. |
+| `itineraries` | `object[] \| null` | No | — |
+| `next_page_token` | `string \| null` | No | `flight_calendar` only: present when more itineraries match. Send it as `page_token` with the same request to read the next page. Absent on the last page. |
+| `result` | `string \| null` | No | Present only when `itineraries` is empty on a first page (no `page_token`), and only when the platform says why: the cache read completed and holds no matching fare. Absent when itineraries were returned. |
+| `empty_reason` | `string & any \| null` | No | — |
+| `instruction` | `string \| null` | No | Present with `result`: what to tell the user or do next, matching `empty_reason`. |
+
+<AccordionGroup>
+<Accordion title="itineraries full type">
+
+```text
+{
+  offer_token?: string | null,
+  id?: string | null,
+  origin?: {
+    code?: string | null,
+    name?: string | null
+  } | null,
+  destination?: {
+    code?: string | null,
+    name?: string | null
+  } | null,
+  total?: {
+    value?: number | null,
+    currency?: string | null,
+    decimal_places?: number | null,
+    display?: string | null
+  }& any | null,
+  cabin_class?: string | null,
+  outbound?: {
+    origin?: string | null,
+    destination?: string | null,
+    departure_datetime?: string | null,
+    arrival_datetime?: string | null,
+    duration_minutes?: number | null,
+    airline?: string | null,
+    airline_name?: string | null,
+    stops?: number | null,
+    stop_infos?: {
+      airport_code?: string | null,
+      duration_minutes?: number | null
+    }[] | null,
+    segments?: {
+      airline?: string | null,
+      airline_name?: string | null,
+      flight_number?: string | null,
+      departure_airport?: string | null,
+      departure_city?: string | null,
+      departure_time?: string | null,
+      arrival_airport?: string | null,
+      arrival_city?: string | null,
+      arrival_time?: string | null,
+      duration_minutes?: number | null,
+      layover_minutes?: number | null,
+      operating_carrier?: string | null
+    }[] | null
+  }& any | null,
+  inbound?: {
+    origin?: string | null,
+    destination?: string | null,
+    departure_datetime?: string | null,
+    arrival_datetime?: string | null,
+    duration_minutes?: number | null,
+    airline?: string | null,
+    airline_name?: string | null,
+    stops?: number | null,
+    stop_infos?: {
+      airport_code?: string | null,
+      duration_minutes?: number | null
+    }[] | null,
+    segments?: {
+      airline?: string | null,
+      airline_name?: string | null,
+      flight_number?: string | null,
+      departure_airport?: string | null,
+      departure_city?: string | null,
+      departure_time?: string | null,
+      arrival_airport?: string | null,
+      arrival_city?: string | null,
+      arrival_time?: string | null,
+      duration_minutes?: number | null,
+      layover_minutes?: number | null,
+      operating_carrier?: string | null
+    }[] | null
+  }& any | null,
+  priced_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## monitorPrice
+
+`discovery.monitorPrice`
+
+Monitor price for a specific origin, destination, and dates pair.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jinko.api.discovery.monitorPrice({ origin: 'PAR', destination: 'NYC', departure_date: '2026-09-14' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `origin` | `string` | Yes | — |
+| `destination` | `string` | Yes | — |
+| `departure_date` | `string` | Yes | — |
+| `return_date` | `string` | No | — |
+| `origin_type` | `city \| airport` | No | How to read the code: `city` searches every airport of the city, `airport` only that one airport. Omit it and the platform applies one rule: a code that names a multi-airport city is searched as the city; every other code is searched as the airport. Untyped NYC, LON or PAR is the city; untyped JFK, LHR or CDG is the airport; and untyped LAX, MIA or LAS — codes a city shares with its main airport — is the CITY, so results can land at any airport of that city. If the user named the airport, send `airport`; if they named the city, omit the field. |
+| `destination_type` | `city \| airport` | No | How to read the code: `city` searches every airport of the city, `airport` only that one airport. Omit it and the platform applies one rule: a code that names a multi-airport city is searched as the city; every other code is searched as the airport. Untyped NYC, LON or PAR is the city; untyped JFK, LHR or CDG is the airport; and untyped LAX, MIA or LAS — codes a city shares with its main airport — is the CITY, so results can land at any airport of that city. If the user named the airport, send `airport`; if they named the city, omit the field. |
+| `cabin_class` | `economy \| premium_economy \| business \| first` | No | — |
+| `direct_only` | `boolean` | No | DEPRECATED — send `max_stops: 0` instead. Still accepted as the same filter. Setting it beside a non-zero `max_stops` is rejected. |
+| `max_stops` | `number` | No | Maximum stops per leg: `0` non-stop, `1` one connection, `2` two. Applies to every leg of the trip. |
+| `departure_time_range` | `object` | No | — |
+| `arrival_time_range` | `object` | No | — |
+| `return_departure_time_range` | `object` | No | — |
+| `return_arrival_time_range` | `object` | No | — |
+| `origin_radius_km` | `number` | No | Also search every airport within this many kilometres (straight-line distance) of the origin: an airport code is measured from that airport, a city code from the city. Widening only. Greater than 0, at most 500. |
+| `destination_radius_km` | `number` | No | Also search every airport within this many kilometres of the destination. Same rules as `origin_radius_km`. |
+| `connection_time_min_minutes` | `number` | No | Shortest acceptable layover, in minutes, applied to every connection of every leg; a non-stop leg passes. Must not exceed `connection_time_max_minutes`. An itinerary whose connection times cannot be read is dropped. With either bound set, `flight` is the cheapest cached itinerary whose connections fit, and `status` is `stale` when none of the cheapest cached itineraries fits. |
+| `connection_time_max_minutes` | `number` | No | Longest acceptable layover, in minutes, applied to every connection of every leg; a non-stop leg passes. Same rules as `connection_time_min_minutes`. |
+| `max_total` | `number` | No | Caps the cached fare’s total. Cached fares are priced for one adult, so this is the cap on one adult’s fare. |
+| `include_carriers` | `string[]` | No | — |
+| `exclude_carriers` | `string[]` | No | — |
+| `accuracy` | `standard \| high` | No | How strict the freshness check on cached fares is. `standard` (default) returns fares estimated to be at least 80% likely to still be available at the cached price; `high` raises that to 95%, so fewer fares come back. |
+| `currency` | `string` | No | — |
+| `locale` | `string` | No | — |
+| `intent` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="departure_time_range full type">
+
+```text
+{
+  earliest?: string,
+  latest?: string
+}& any
+```
+</Accordion>
+
+<Accordion title="arrival_time_range full type">
+
+```text
+{
+  earliest?: string,
+  latest?: string
+}& any
+```
+</Accordion>
+
+<Accordion title="return_departure_time_range full type">
+
+```text
+{
+  earliest?: string,
+  latest?: string
+}& any
+```
+</Accordion>
+
+<Accordion title="return_arrival_time_range full type">
+
+```text
+{
+  earliest?: string,
+  latest?: string
+}& any
+```
+</Accordion>
+
+<Accordion title="intent full type">
+
+```text
+{
+  user_intent?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `priced_for` | `string \| null` | No | Whose price the cached fares in this answer are: always `one_adult`. Every cached total is one adult's fare; this request takes no passenger counts. Price the whole party with `POST /v1/flight_search`. |
+| `status` | `string \| null` | No | `ok`: the cache held a matching itinerary and the cheapest is in `flight`. `stale`: no matching cached itinerary, and `flight` is absent; retry later, or price live with `POST /v1/flight_search`. |
+| `monitored_at` | `string \| null` | No | — |
+| `flight` | `object \| null` | No | — |
+| `request_echo` | `any \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="flight full type">
+
+```text
+{
+  offer_token?: string | null,
+  total_price?: {
+    amount?: number | null,
+    value?: number | null,
+    currency?: string | null,
+    decimal_places?: number | null,
+    display?: string | null
+  }& any | null,
+  outbound_carrier?: {
+    code?: string | null,
+    name?: string | null,
+    flight_number?: string | null
+  } | null,
+  inbound_carrier?: {
+    code?: string | null,
+    name?: string | null,
+    flight_number?: string | null
+  } | null,
+  outbound_stops?: number | null,
+  inbound_stops?: number | null,
+  outbound_duration_minutes?: number | null,
+  inbound_duration_minutes?: number | null,
+  outbound_departure_local?: string | null,
+  outbound_arrival_local?: string | null,
+  inbound_departure_local?: string | null,
+  inbound_arrival_local?: string | null,
+  cabin_class?: string | null,
+  fare_brand?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## startFlightAiSearch
+
+`discovery.startFlightAiSearch`
+
+Search flights from one sentence, with follow-ups.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jinko.api.discovery.startFlightAiSearch({ text: 'Paris to Tokyo 3–17 October 2027 for 4, at most one stop', timezone: 'Europe/Paris' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | Makes a retried message safe: a retry with the same key answers the first message again instead of sending a second one. Keys are scoped to the caller, not to the conversation, and the retried body is not compared: a different message needs a new key. 1–200 characters. |
+| `prefer` | `string` | No | `wait=N` (RFC 7240): answer after at most N seconds, never more than 20, with `202` and the early reply if the task has not ended by then. `wait=0` answers at once. Without it the wait is 20 seconds. The wait applied is returned in `Preference-Applied`. |
+| `text` | `string` | Yes | The traveller's request in one sentence, or the answer to the question asked in the previous turn. |
+| `context_id` | `string` | No | The conversation to continue, from an earlier answer. Omit to start a new conversation. |
+| `task_id` | `string` | No | The task of that conversation the message answers. Optional: without it, a message continues the task waiting for an answer, or starts a new one. |
+| `currency` | `string` | No | Currency of the prices (ISO 4217). |
+| `effort` | `low \| medium \| high` | No | How much the search may do before it answers. `low` answers soonest; `high` checks the most and searches the most options. Defaults to `medium`. |
+| `timezone` | `string` | Yes | The traveller's IANA time zone. Relative dates such as "next weekend" or "in March" are computed in it. |
+| `intent` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="intent full type">
+
+```text
+{
+  user_intent?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  context_id?: string | null | null,
+  task_id?: string | null,
+  status?: string | null,
+  message?: string | null,
+  question?: string | null,
+  question_options?: {
+    value?: string | null,
+    label?: string | null,
+    detail?: string | null
+  }[] | null,
+  criteria?: {
+    trip_type?: string | null,
+    origins?: {
+      code?: string | null | null,
+      type?: string | null,
+      name?: string | null,
+      country_code?: string | null | null
+    }[] | null,
+    destinations?: {
+      code?: string | null | null,
+      type?: string | null,
+      name?: string | null,
+      country_code?: string | null | null
+    }[] | null,
+    legs?: {
+      origin?: string | null,
+      destination?: string | null,
+      departure?: string | null | null
+    }[] | null,
+    departure?: {
+      date?: string | null,
+      window?: {
+        start?: string | null,
+        end?: string | null
+      } | null,
+      flexibility_days?: number | null,
+      weekdays?: string[] | null,
+      options?: {
+        date?: string | null,
+        window?: {
+          start?: string | null,
+          end?: string | null
+        } | null
+      }[] | null
+    } | null,
+    return?: {
+      date?: string | null,
+      window?: {
+        start?: string | null,
+        end?: string | null
+      } | null,
+      flexibility_days?: number | null,
+      weekdays?: string[] | null,
+      options?: {
+        date?: string | null,
+        window?: {
+          start?: string | null,
+          end?: string | null
+        } | null
+      }[] | null
+    } | null,
+    stay_days?: number | {
+      min?: number | null,
+      max?: number | null
+    } | null,
+    passengers?: {
+      adults?: number | null,
+      children?: number | null,
+      infants?: number | null
+    } | null,
+    cabin_class?: string | null,
+    max_stops?: number | null,
+    include_carriers?: string[] | null,
+    exclude_carriers?: string[] | null,
+    checked_bag_included?: boolean | null,
+    refundable_only?: boolean | null,
+    changeable_only?: boolean | null,
+    departure_time_range?: {
+      earliest?: string | null | null,
+      latest?: string | null | null
+    } | null,
+    arrival_time_range?: {
+      earliest?: string | null | null,
+      latest?: string | null | null
+    } | null,
+    return_departure_time_range?: {
+      earliest?: string | null | null,
+      latest?: string | null | null
+    } | null,
+    return_arrival_time_range?: {
+      earliest?: string | null | null,
+      latest?: string | null | null
+    } | null,
+    connection_time_max_minutes?: number | null,
+    max_total_duration_minutes?: number | null,
+    via_airports?: string[] | null,
+    exclude_via_airports?: string[] | null,
+    budget?: {
+      amount?: number | null,
+      currency?: string | null,
+      scope?: string | null
+    } | null,
+    priority?: string | null,
+    currency?: string | null,
+    intent?: {
+      user_intent?: string | null
+    } | null
+  } | null,
+  notes?: {
+    kind?: string | null
+  }[] | null,
+  options?: {
+    option_id?: string | null,
+    trip_type?: string | null,
+    legs?: {
+      index?: number | null,
+      origin?: {
+        code?: string | null,
+        name?: string | null,
+        airport?: string | null
+      } | null,
+      destination?: {
+        code?: string | null,
+        name?: string | null,
+        airport?: string | null
+      } | null,
+      departure?: string | null,
+      arrival?: string | null,
+      duration_minutes?: number | null,
+      stops?: number | null,
+      segments?: {
+        marketing_carrier?: string | null,
+        operating_carrier?: string | null,
+        flight_number?: string | null,
+        origin?: string | null,
+        destination?: string | null,
+        departure?: string | null,
+        arrival?: string | null,
+        duration_minutes?: number | null,
+        layover_minutes?: number | null
+      }[] | null
+    }[] | null,
+    fares?: {
+      trip_item_token?: string | null,
+      brand_name?: string | null,
+      cabin_class?: string | null,
+      total?: {
+        amount?: number | null,
+        currency?: string | null
+      }& any | null,
+      price_per_person?: {
+        amount?: number | null,
+        currency?: string | null
+      }& any | null,
+      priced_for?: {
+        adults?: number | null,
+        children?: number | null,
+        infants?: number | null
+      } | null,
+      expires_at?: string | null,
+      refundable?: boolean | null,
+      changeable?: boolean | null,
+      checked_bag_included?: boolean | null,
+      carry_on_baggage?: string | null,
+      included_baggage?: string | null
+    }[] | null,
+    score?: number | null,
+    why?: string | null
+  }[] | null,
+  groups?: (
+    {
+      kind?: string | null,
+      group_id?: string | null,
+      title?: string | null,
+      route?: {
+        origin?: string | null,
+        destination?: string | null
+      } | null | null,
+      dates?: {
+        departure?: string | null,
+        return?: string | null
+      } | null | null,
+      option_ids?: string[] | null
+    } | {
+      kind?: string | null,
+      group_id?: string | null,
+      title?: string | null,
+      origin?: {
+        code?: string | null,
+        type?: string | null,
+        name?: string | null,
+        country_code?: string | null | null,
+        alternates?: string[] | null
+      } | null,
+      rows?: {
+        destination?: {
+          code?: string | null,
+          type?: string | null,
+          name?: string | null,
+          country_code?: string | null | null,
+          alternates?: string[] | null
+        } | null,
+        dates?: {
+          departure?: string | null,
+          return?: string | null
+        } | null | null,
+        option_id?: string | null | null,
+        live_cheapest_total?: {
+          amount?: number | null,
+          currency?: string | null
+        }& (any | null) | null,
+        empty_reason?: string | null,
+        summary?: string | null
+      }[] | null
+    }
+  )[] | null,
+  has_more?: boolean | null,
+  error?: {
+    code?: string | null,
+    message?: string | null
+  } | null,
+  superseded_by?: string | null,
+  charge?: {
+    turn?: number | null,
+    llm_usd?: number | null,
+    api_usd?: number | null,
+    total_usd?: number | null,
+    currency?: string | null
+  } | null
+} | {
+  context_id?: string | null | null,
+  task_id?: string | null,
+  status?: string | null,
+  message?: string | null,
+  question?: string | null,
+  question_options?: {
+    value?: string | null,
+    label?: string | null,
+    detail?: string | null
+  }[] | null,
+  criteria?: {
+    trip_type?: string | null,
+    origins?: {
+      code?: string | null | null,
+      type?: string | null,
+      name?: string | null,
+      country_code?: string | null | null
+    }[] | null,
+    destinations?: {
+      code?: string | null | null,
+      type?: string | null,
+      name?: string | null,
+      country_code?: string | null | null
+    }[] | null,
+    legs?: {
+      origin?: string | null,
+      destination?: string | null,
+      departure?: string | null | null
+    }[] | null,
+    departure?: {
+      date?: string | null,
+      window?: {
+        start?: string | null,
+        end?: string | null
+      } | null,
+      flexibility_days?: number | null,
+      weekdays?: string[] | null,
+      options?: {
+        date?: string | null,
+        window?: {
+          start?: string | null,
+          end?: string | null
+        } | null
+      }[] | null
+    } | null,
+    return?: {
+      date?: string | null,
+      window?: {
+        start?: string | null,
+        end?: string | null
+      } | null,
+      flexibility_days?: number | null,
+      weekdays?: string[] | null,
+      options?: {
+        date?: string | null,
+        window?: {
+          start?: string | null,
+          end?: string | null
+        } | null
+      }[] | null
+    } | null,
+    stay_days?: number | {
+      min?: number | null,
+      max?: number | null
+    } | null,
+    passengers?: {
+      adults?: number | null,
+      children?: number | null,
+      infants?: number | null
+    } | null,
+    cabin_class?: string | null,
+    max_stops?: number | null,
+    include_carriers?: string[] | null,
+    exclude_carriers?: string[] | null,
+    checked_bag_included?: boolean | null,
+    refundable_only?: boolean | null,
+    changeable_only?: boolean | null,
+    departure_time_range?: {
+      earliest?: string | null | null,
+      latest?: string | null | null
+    } | null,
+    arrival_time_range?: {
+      earliest?: string | null | null,
+      latest?: string | null | null
+    } | null,
+    return_departure_time_range?: {
+      earliest?: string | null | null,
+      latest?: string | null | null
+    } | null,
+    return_arrival_time_range?: {
+      earliest?: string | null | null,
+      latest?: string | null | null
+    } | null,
+    connection_time_max_minutes?: number | null,
+    max_total_duration_minutes?: number | null,
+    via_airports?: string[] | null,
+    exclude_via_airports?: string[] | null,
+    budget?: {
+      amount?: number | null,
+      currency?: string | null,
+      scope?: string | null
+    } | null,
+    priority?: string | null,
+    currency?: string | null,
+    intent?: {
+      user_intent?: string | null
+    } | null
+  } | null,
+  notes?: {
+    kind?: string | null
+  }[] | null,
+  options?: {
+    option_id?: string | null,
+    trip_type?: string | null,
+    legs?: {
+      index?: number | null,
+      origin?: {
+        code?: string | null,
+        name?: string | null,
+        airport?: string | null
+      } | null,
+      destination?: {
+        code?: string | null,
+        name?: string | null,
+        airport?: string | null
+      } | null,
+      departure?: string | null,
+      arrival?: string | null,
+      duration_minutes?: number | null,
+      stops?: number | null,
+      segments?: {
+        marketing_carrier?: string | null,
+        operating_carrier?: string | null,
+        flight_number?: string | null,
+        origin?: string | null,
+        destination?: string | null,
+        departure?: string | null,
+        arrival?: string | null,
+        duration_minutes?: number | null,
+        layover_minutes?: number | null
+      }[] | null
+    }[] | null,
+    fares?: {
+      trip_item_token?: string | null,
+      brand_name?: string | null,
+      cabin_class?: string | null,
+      total?: {
+        amount?: number | null,
+        currency?: string | null
+      }& any | null,
+      price_per_person?: {
+        amount?: number | null,
+        currency?: string | null
+      }& any | null,
+      priced_for?: {
+        adults?: number | null,
+        children?: number | null,
+        infants?: number | null
+      } | null,
+      expires_at?: string | null,
+      refundable?: boolean | null,
+      changeable?: boolean | null,
+      checked_bag_included?: boolean | null,
+      carry_on_baggage?: string | null,
+      included_baggage?: string | null
+    }[] | null,
+    score?: number | null,
+    why?: string | null
+  }[] | null,
+  groups?: (
+    {
+      kind?: string | null,
+      group_id?: string | null,
+      title?: string | null,
+      route?: {
+        origin?: string | null,
+        destination?: string | null
+      } | null | null,
+      dates?: {
+        departure?: string | null,
+        return?: string | null
+      } | null | null,
+      option_ids?: string[] | null
+    } | {
+      kind?: string | null,
+      group_id?: string | null,
+      title?: string | null,
+      origin?: {
+        code?: string | null,
+        type?: string | null,
+        name?: string | null,
+        country_code?: string | null | null,
+        alternates?: string[] | null
+      } | null,
+      rows?: {
+        destination?: {
+          code?: string | null,
+          type?: string | null,
+          name?: string | null,
+          country_code?: string | null | null,
+          alternates?: string[] | null
+        } | null,
+        dates?: {
+          departure?: string | null,
+          return?: string | null
+        } | null | null,
+        option_id?: string | null | null,
+        live_cheapest_total?: {
+          amount?: number | null,
+          currency?: string | null
+        }& (any | null) | null,
+        empty_reason?: string | null,
+        summary?: string | null
+      }[] | null
+    }
+  )[] | null,
+  has_more?: boolean | null,
+  error?: {
+    code?: string | null,
+    message?: string | null
+  } | null,
+  superseded_by?: string | null,
+  charge?: {
+    turn?: number | null,
+    llm_usd?: number | null,
+    api_usd?: number | null,
+    total_usd?: number | null,
+    currency?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

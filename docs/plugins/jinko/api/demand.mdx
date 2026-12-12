@@ -1,0 +1,450 @@
+---
+title: "Jinko API: Demand"
+sidebarTitle: "Demand"
+description: "Jinko API reference for Demand: 7 `jinko.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Jinko API reference](/plugins/jinko/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getAudienceTrend
+
+`demand.getAudienceTrend`
+
+Demand time series per traveler-type segment.
+
+**Risk:** `read`
+
+```ts
+await corsair.jinko.api.demand.getAudienceTrend({ destination: 'City:PAR' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `origin` | `string` | No | Origin selector `<Level>:<Code>` (e.g. `Country:US`), or `global` for all origins. Required for the destination endpoints. |
+| `destination` | `string` | Yes | Destination selector `<Level>:<Code>`. Required for this endpoint. |
+| `departure_date_from` | `string` | No | Start of the departure window (YYYY-MM-DD). Supply together with departure_date_to; omit both (recommended) for no departure-date filter — each bucket then counts searches for all departure dates. A window anchored at the query date counts only long-advance-purchase searches in old buckets and near-departure searches in recent ones, ramping the curve artificially. |
+| `departure_date_to` | `string` | No | End of the departure window (YYYY-MM-DD). Supply together with departure_date_from; omit both for no departure-date filter. |
+| `traveler_type` | `Solo \| Couple \| Group \| Family` | No | — |
+| `trip_type` | `oneway \| roundtrip` | No | — |
+| `trip_duration_min` | `number \| null` | No | — |
+| `trip_duration_max` | `number \| null` | No | — |
+| `search_window_min` | `number \| null` | No | — |
+| `search_window_max` | `number \| null` | No | — |
+| `trend_window` | `number` | No | Number of buckets N, in the chosen granularity unit (min 2; max depends on granularity: day &lt;= 60, week &lt;= 52, month &lt;= 12; default 12). The series spans the last N complete buckets, excluding the in-progress one (day: last N days ending yesterday; week: last N full Monday-Sunday weeks; month: last N full calendar months). |
+| `granularity` | `day \| week \| month` | No | Bucket size for the returned series: week (default), day, or month. |
+| `limit` | `number` | No | Maximum number of series (top-N keys). Default 10, max 50. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `granularity` | `string \| null` | No | — |
+| `from` | `string \| null` | No | — |
+| `to` | `string \| null` | No | — |
+| `series` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="series full type">
+
+```text
+{
+  label?: string | null,
+  origin?: string | null,
+  destination?: string | null,
+  series?: {
+    date?: string | null,
+    value?: number | null
+  }[] | null,
+  summary?: {
+    total?: number | null,
+    avg_per_day?: number | null,
+    growth_pct?: number | null | null,
+    peak_date?: string | null,
+    peak_value?: number | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDestinationTrend
+
+`demand.getDestinationTrend`
+
+Demand time series for the top-N destinations.
+
+**Risk:** `read`
+
+```ts
+await corsair.jinko.api.demand.getDestinationTrend({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `origin` | `string` | No | Origin selector `<Level>:<Code>` (e.g. `Country:US`), or `global` for all origins. Required for the destination endpoints. |
+| `departure_date_from` | `string` | No | Start of the departure window (YYYY-MM-DD). Supply together with departure_date_to; omit both (recommended) for no departure-date filter — each bucket then counts searches for all departure dates. A window anchored at the query date counts only long-advance-purchase searches in old buckets and near-departure searches in recent ones, ramping the curve artificially. |
+| `departure_date_to` | `string` | No | End of the departure window (YYYY-MM-DD). Supply together with departure_date_from; omit both for no departure-date filter. |
+| `traveler_type` | `Solo \| Couple \| Group \| Family` | No | — |
+| `trip_type` | `oneway \| roundtrip` | No | — |
+| `trip_duration_min` | `number \| null` | No | — |
+| `trip_duration_max` | `number \| null` | No | — |
+| `search_window_min` | `number \| null` | No | — |
+| `search_window_max` | `number \| null` | No | — |
+| `trend_window` | `number` | No | Number of buckets N, in the chosen granularity unit (min 2; max depends on granularity: day &lt;= 60, week &lt;= 52, month &lt;= 12; default 12). The series spans the last N complete buckets, excluding the in-progress one (day: last N days ending yesterday; week: last N full Monday-Sunday weeks; month: last N full calendar months). |
+| `granularity` | `day \| week \| month` | No | Bucket size for the returned series: week (default), day, or month. |
+| `level` | `country \| city` | No | Ranked output granularity: country (default) or city. Applies to destination/market (not audience). |
+| `limit` | `number` | No | Maximum number of series (top-N keys). Default 10, max 50. |
+| `destination_country` | `string` | No | Destination country selector `Country:<code>` (e.g. `Country:FR`). Optional and allowed ONLY together with level=city: it scopes the ranked destinations to a single country so that country’s cities are ranked. Must be a country — a City selector is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `granularity` | `string \| null` | No | — |
+| `from` | `string \| null` | No | — |
+| `to` | `string \| null` | No | — |
+| `series` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="series full type">
+
+```text
+{
+  label?: string | null,
+  origin?: string | null,
+  destination?: string | null,
+  series?: {
+    date?: string | null,
+    value?: number | null
+  }[] | null,
+  summary?: {
+    total?: number | null,
+    avg_per_day?: number | null,
+    growth_pct?: number | null | null,
+    peak_date?: string | null,
+    peak_value?: number | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMarketTrend
+
+`demand.getMarketTrend`
+
+Demand time series for the top-N source markets.
+
+**Risk:** `read`
+
+```ts
+await corsair.jinko.api.demand.getMarketTrend({ destination: 'City:PAR' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `destination` | `string` | Yes | Destination selector `<Level>:<Code>`. Required for this endpoint. |
+| `departure_date_from` | `string` | No | Start of the departure window (YYYY-MM-DD). Supply together with departure_date_to; omit both (recommended) for no departure-date filter — each bucket then counts searches for all departure dates. A window anchored at the query date counts only long-advance-purchase searches in old buckets and near-departure searches in recent ones, ramping the curve artificially. |
+| `departure_date_to` | `string` | No | End of the departure window (YYYY-MM-DD). Supply together with departure_date_from; omit both for no departure-date filter. |
+| `traveler_type` | `Solo \| Couple \| Group \| Family` | No | — |
+| `trip_type` | `oneway \| roundtrip` | No | — |
+| `trip_duration_min` | `number \| null` | No | — |
+| `trip_duration_max` | `number \| null` | No | — |
+| `search_window_min` | `number \| null` | No | — |
+| `search_window_max` | `number \| null` | No | — |
+| `trend_window` | `number` | No | Number of buckets N, in the chosen granularity unit (min 2; max depends on granularity: day &lt;= 60, week &lt;= 52, month &lt;= 12; default 12). The series spans the last N complete buckets, excluding the in-progress one (day: last N days ending yesterday; week: last N full Monday-Sunday weeks; month: last N full calendar months). |
+| `granularity` | `day \| week \| month` | No | Bucket size for the returned series: week (default), day, or month. |
+| `level` | `country \| city` | No | Ranked output granularity: country (default) or city. Applies to destination/market (not audience). |
+| `limit` | `number` | No | Maximum number of series (top-N keys). Default 10, max 50. |
+| `origin_country` | `string` | No | Origin country selector `Country:<code>` (e.g. `Country:US`). Optional and allowed ONLY together with level=city: it scopes the ranked origin markets to a single country so that country’s cities are ranked. Must be a country — a City selector is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `granularity` | `string \| null` | No | — |
+| `from` | `string \| null` | No | — |
+| `to` | `string \| null` | No | — |
+| `series` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="series full type">
+
+```text
+{
+  label?: string | null,
+  origin?: string | null,
+  destination?: string | null,
+  series?: {
+    date?: string | null,
+    value?: number | null
+  }[] | null,
+  summary?: {
+    total?: number | null,
+    avg_per_day?: number | null,
+    growth_pct?: number | null | null,
+    peak_date?: string | null,
+    peak_value?: number | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTrend
+
+`demand.getTrend`
+
+Demand time series for explicit origin/destination pairs.
+
+**Risk:** `read`
+
+```ts
+await corsair.jinko.api.demand.getTrend({ origins: 'Country:US', destinations: 'Country:FR,Country:DE,Country:GB' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `origins` | `string` | Yes | Comma-separated origin selectors `<Level>:<Code>` (e.g. `Country:US,Country:CA`). v1: at most one of origins/destinations may have more than one entry. |
+| `destinations` | `string` | Yes | Comma-separated destination selectors `<Level>:<Code>` (e.g. `Country:FR`). |
+| `departure_date_from` | `string` | No | Start of the departure window (YYYY-MM-DD). Supply together with departure_date_to; omit both (recommended) for no departure-date filter — each bucket then counts searches for all departure dates. A window anchored at the query date counts only long-advance-purchase searches in old buckets and near-departure searches in recent ones, ramping the curve artificially. |
+| `departure_date_to` | `string` | No | End of the departure window (YYYY-MM-DD). Supply together with departure_date_from; omit both for no departure-date filter. |
+| `traveler_type` | `Solo \| Couple \| Group \| Family` | No | — |
+| `trip_type` | `oneway \| roundtrip` | No | — |
+| `trip_duration_min` | `number \| null` | No | — |
+| `trip_duration_max` | `number \| null` | No | — |
+| `search_window_min` | `number \| null` | No | — |
+| `search_window_max` | `number \| null` | No | — |
+| `trend_window` | `number` | No | Number of buckets N, in the chosen granularity unit (min 2; max depends on granularity: day &lt;= 60, week &lt;= 52, month &lt;= 12; default 12). The series spans the last N complete buckets, excluding the in-progress one (day: last N days ending yesterday; week: last N full Monday-Sunday weeks; month: last N full calendar months). |
+| `granularity` | `day \| week \| month` | No | Bucket size for the returned series: week (default), day, or month. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `granularity` | `string \| null` | No | — |
+| `from` | `string \| null` | No | — |
+| `to` | `string \| null` | No | — |
+| `series` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="series full type">
+
+```text
+{
+  label?: string | null,
+  origin?: string | null,
+  destination?: string | null,
+  series?: {
+    date?: string | null,
+    value?: number | null
+  }[] | null,
+  summary?: {
+    total?: number | null,
+    avg_per_day?: number | null,
+    growth_pct?: number | null | null,
+    peak_date?: string | null,
+    peak_value?: number | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAudiences
+
+`demand.listAudiences`
+
+Rank traveler audiences for a destination.
+
+**Risk:** `read`
+
+```ts
+await corsair.jinko.api.demand.listAudiences({ destination: 'City:PAR' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `origin` | `string` | No | Origin selector `<Level>:<Code>` (e.g. `Country:US`), or `global` for all origins. Required for the destination endpoints. |
+| `destination` | `string` | Yes | Destination selector `<Level>:<Code>`. Required for this endpoint. |
+| `departure_date_from` | `string` | No | Start of the departure window (YYYY-MM-DD). Supply together with departure_date_to; omit both for no departure-date filter (all departure dates). |
+| `departure_date_to` | `string` | No | End of the departure window (YYYY-MM-DD). Supply together with departure_date_from; omit both for no departure-date filter (all departure dates). |
+| `traveler_type` | `Solo \| Couple \| Group \| Family` | No | — |
+| `trip_type` | `oneway \| roundtrip` | No | — |
+| `trip_duration_min` | `number \| null` | No | Minimum trip length in nights (return_date − dep_date). Round-trips only. |
+| `trip_duration_max` | `number \| null` | No | Maximum trip length in nights (must be &gt;= trip_duration_min). |
+| `search_window_min` | `number \| null` | No | Minimum advance-purchase window in days (dep_date − search_date): keep demand from searches made at least this many days before departure. |
+| `search_window_max` | `number \| null` | No | Maximum advance-purchase window in days (must be &gt;= search_window_min). |
+| `snapshot_window_days` | `number` | No | Number of most-recent days of search activity aggregated into the demand level (min 2, default 7, max 90 — a 1-day window is the current day, whose data is incomplete; data is kept for 90 days). |
+| `limit` | `number` | No | Maximum number of result rows. Default 20, max 200. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rows` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="rows full type">
+
+```text
+{
+  rank?: number | null,
+  audience?: string | null,
+  share?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listDestinations
+
+`demand.listDestinations`
+
+Rank the top destinations by travel demand.
+
+**Risk:** `read`
+
+```ts
+await corsair.jinko.api.demand.listDestinations({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `origin` | `string` | No | Origin selector `<Level>:<Code>` (e.g. `Country:US`), or `global` for all origins. Required for the destination endpoints. |
+| `departure_date_from` | `string` | No | Start of the departure window (YYYY-MM-DD). Supply together with departure_date_to; omit both for no departure-date filter (all departure dates). |
+| `departure_date_to` | `string` | No | End of the departure window (YYYY-MM-DD). Supply together with departure_date_from; omit both for no departure-date filter (all departure dates). |
+| `traveler_type` | `Solo \| Couple \| Group \| Family` | No | — |
+| `trip_type` | `oneway \| roundtrip` | No | — |
+| `trip_duration_min` | `number \| null` | No | Minimum trip length in nights (return_date − dep_date). Round-trips only. |
+| `trip_duration_max` | `number \| null` | No | Maximum trip length in nights (must be &gt;= trip_duration_min). |
+| `search_window_min` | `number \| null` | No | Minimum advance-purchase window in days (dep_date − search_date): keep demand from searches made at least this many days before departure. |
+| `search_window_max` | `number \| null` | No | Maximum advance-purchase window in days (must be &gt;= search_window_min). |
+| `snapshot_window_days` | `number` | No | Number of most-recent days of search activity aggregated into the demand level (min 2, default 7, max 90 — a 1-day window is the current day, whose data is incomplete; data is kept for 90 days). |
+| `limit` | `number` | No | Maximum number of result rows. Default 20, max 200. |
+| `level` | `country \| city` | No | Ranked output granularity: country (default) or city. Applies to destination/market (not audience). |
+| `destination_country` | `string` | No | Destination country selector `Country:<code>` (e.g. `Country:FR`). Optional and allowed ONLY together with level=city: it scopes the ranked destinations to a single country so that country’s cities are ranked. Must be a country — a City selector is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rows` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="rows full type">
+
+```text
+{
+  rank?: number | null,
+  destination?: string | null,
+  share?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listMarkets
+
+`demand.listMarkets`
+
+Rank origin markets feeding a destination.
+
+**Risk:** `read`
+
+```ts
+await corsair.jinko.api.demand.listMarkets({ destination: 'City:PAR' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `destination` | `string` | Yes | Destination selector `<Level>:<Code>`. Required for this endpoint. |
+| `departure_date_from` | `string` | No | Start of the departure window (YYYY-MM-DD). Supply together with departure_date_to; omit both for no departure-date filter (all departure dates). |
+| `departure_date_to` | `string` | No | End of the departure window (YYYY-MM-DD). Supply together with departure_date_from; omit both for no departure-date filter (all departure dates). |
+| `traveler_type` | `Solo \| Couple \| Group \| Family` | No | — |
+| `trip_type` | `oneway \| roundtrip` | No | — |
+| `trip_duration_min` | `number \| null` | No | Minimum trip length in nights (return_date − dep_date). Round-trips only. |
+| `trip_duration_max` | `number \| null` | No | Maximum trip length in nights (must be &gt;= trip_duration_min). |
+| `search_window_min` | `number \| null` | No | Minimum advance-purchase window in days (dep_date − search_date): keep demand from searches made at least this many days before departure. |
+| `search_window_max` | `number \| null` | No | Maximum advance-purchase window in days (must be &gt;= search_window_min). |
+| `snapshot_window_days` | `number` | No | Number of most-recent days of search activity aggregated into the demand level (min 2, default 7, max 90 — a 1-day window is the current day, whose data is incomplete; data is kept for 90 days). |
+| `limit` | `number` | No | Maximum number of result rows. Default 20, max 200. |
+| `level` | `country \| city` | No | Ranked output granularity: country (default) or city. Applies to destination/market (not audience). |
+| `origin_country` | `string` | No | Origin country selector `Country:<code>` (e.g. `Country:US`). Optional and allowed ONLY together with level=city: it scopes the ranked origin markets to a single country so that country’s cities are ranked. Must be a country — a City selector is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rows` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="rows full type">
+
+```text
+{
+  rank?: number | null,
+  market?: string | null,
+  share?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
