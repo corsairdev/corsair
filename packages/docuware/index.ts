@@ -55,8 +55,13 @@ export type DocuWarePluginOptions = {
 	webhookSecret?: string;
 	webhookHooks?: {
 		documents?: {
-			stored?: Pick<NonNullable<WebhookHooks['stored']>, 'after'>;
-			indexChanged?: Pick<NonNullable<WebhookHooks['indexChanged']>, 'after'>;
+			stored?: Pick<NonNullable<WebhookHooks['stored']>, 'after'> & {
+				before?: never;
+			};
+			indexChanged?: Pick<
+				NonNullable<WebhookHooks['indexChanged']>,
+				'after'
+			> & { before?: never };
 		};
 	};
 	hooks?: DocuWarePlugin<DocuWarePluginOptions>['hooks'];
@@ -88,6 +93,13 @@ export function docuware<const T extends DocuWarePluginOptions>(
 	incoming: DocuWarePluginOptions & T = {} as DocuWarePluginOptions & T,
 ): DocuWarePlugin<T> {
 	const options = { ...incoming, authType: 'oauth_2' as const };
+	const hooks = options.webhookHooks?.documents;
+	if (
+		hooks?.stored?.before !== undefined ||
+		hooks?.indexChanged?.before !== undefined
+	) {
+		throw new Error('DocuWare webhook hooks support only after callbacks');
+	}
 	const { DEFAULT, ...specific } = errorHandlers;
 	const { DEFAULT: callerDefault, ...caller } = options.errorHandlers ?? {};
 	return {

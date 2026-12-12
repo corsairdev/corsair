@@ -22,6 +22,23 @@ function sign(payload: Record<string, unknown>, key: string) {
 	};
 }
 
+test.each(['stored', 'indexChanged'])(
+	'rejects an unsupported before hook for %s',
+	(event) => {
+		const before = jest.fn();
+		expect(() =>
+			Reflect.apply(docuware, undefined, [
+				{
+					webhookHooks: {
+						documents: { [event]: { before, after: jest.fn() } },
+					},
+				},
+			]),
+		).toThrow('DocuWare webhook hooks support only after callbacks');
+		expect(before).not.toHaveBeenCalled();
+	},
+);
+
 test('routes both signed event types through the stored tenant keyrings', async () => {
 	const db = createTestDatabase();
 	try {
