@@ -32,7 +32,32 @@ export function maskPrivateLinks(text: string): string {
 
 // A quoted cell may contain commas. Unquoted commas separate cells.
 export function maskCsvPrivateLinks(text: string): string {
-	return text.replace(/"(?:[^"]|"")*"|[^,\r\n"]+/g, maskPrivateLinks);
+	const chunks: string[] = [];
+	let fieldStart = 0;
+	let unchangedStart = 0;
+	let quoted = false;
+	for (let index = 0; index <= text.length; index++) {
+		const character = text[index];
+		if (character === '"' && (quoted || index === fieldStart)) {
+			if (quoted && text[index + 1] === '"') index++;
+			else quoted = !quoted;
+			continue;
+		}
+		if (
+			index < text.length &&
+			(quoted ||
+				(character !== ',' && character !== '\r' && character !== '\n'))
+		)
+			continue;
+		const field = text.slice(fieldStart, index);
+		const masked = maskPrivateLinks(field);
+		if (masked !== field) {
+			chunks.push(text.slice(unchangedStart, fieldStart), masked);
+			unchangedStart = index;
+		}
+		fieldStart = index + 1;
+	}
+	return chunks.length ? chunks.join('') + text.slice(unchangedStart) : text;
 }
 
 const PAT = /\b\d+\|[\w-]{20,}/g;

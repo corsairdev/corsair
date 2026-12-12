@@ -1,4 +1,5 @@
 import {
+	maskCsvPrivateLinks,
 	maskOpnFormOutput,
 	maskPrivateLinks,
 	scrubOpnFormError,
@@ -62,4 +63,12 @@ it('masks JSON-escaped signed URLs without rewriting the surrounding text', () =
 	expect(maskOpnFormOutput({ text }, 'fixture-key')).toEqual({
 		text: '{ "url": "[REDACTED]", "id": 9007199254740993 }',
 	});
+});
+
+it('handles a large quoted CSV field within the export byte limit', () => {
+	const quoted = `"${'a'.repeat(10_000_000)}, ""second line""\r\ncontinued"`;
+	const url = 'https://files.example/report?signature=secret';
+	expect(maskCsvPrivateLinks(`${quoted},${url},approved\r\n`)).toBe(
+		`${quoted},[REDACTED],approved\r\n`,
+	);
 });
