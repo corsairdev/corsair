@@ -28,6 +28,12 @@ export const convert: ElevenLabsEndpoints['speechToTextConvert'] = async (
 			"speechToText.convert with webhook true delivers the transcript to the account's own webhooks",
 		);
 	}
+	// One transcript per channel has no top-level duration to bill by.
+	if (input.useMultiChannel && isManagedPricing(ctx)) {
+		throw ownAccountOnly(
+			'speechToText.convert with useMultiChannel returns no single audio duration to bill by',
+		);
+	}
 	const form = new FormData();
 	if (input.fileBase64) {
 		appendFile(form, 'file', {

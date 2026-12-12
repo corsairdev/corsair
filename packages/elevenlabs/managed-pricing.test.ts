@@ -236,6 +236,22 @@ describe('elevenlabs on managed pricing', () => {
 		}
 	});
 
+	it('refuses multichannel transcription, which has no single duration to bill by', async () => {
+		const net = mockNetwork({ json: {} });
+		const { corsair, testDb } = await createClient();
+		try {
+			await expect(
+				corsair.elevenlabs.api.speechToText.convert({
+					sourceUrl: 'https://example.com/a.mp3',
+					useMultiChannel: true,
+				}),
+			).rejects.toThrow(/useMultiChannel.*managed_pricing/);
+			expect(net.toProvider()).toHaveLength(0);
+		} finally {
+			testDb.cleanup();
+		}
+	});
+
 	it.each([
 		['history.list', (c: Client) => c.history.list({})],
 		['voices.list', (c: Client) => c.voices.list({})],
