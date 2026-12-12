@@ -6,7 +6,8 @@ beforeEach(() => {
 	unexpectedFetch = undefined;
 	if (
 		basename(expect.getState().testPath) === 'api.test.ts' &&
-		process.env.FEEDBIN_API_KEY
+		process.env.FEEDBIN_EMAIL &&
+		process.env.FEEDBIN_PASSWORD
 	)
 		return;
 	globalThis.fetch = async () => {
