@@ -75,6 +75,10 @@ export function collectEcho(
 	echoes: Echo[],
 	secret = isCredentialField(name),
 ) {
+	const coordinate =
+		/^(?:(?:address|depot|pickup|delivery)?(?:lat|lng|latitude|longitude))$/i.test(
+			normalized(name),
+		);
 	if (typeof schema.$ref === 'string') {
 		schema = asRecord(detrackDefinitions[schema.$ref]);
 	}
@@ -97,7 +101,7 @@ export function collectEcho(
 		}
 	} else if (
 		typeof value === 'string' ||
-		(typeof value === 'number' && (secret || /id$/i.test(name)))
+		(typeof value === 'number' && (secret || coordinate || /id$/i.test(name)))
 	) {
 		if (
 			!secret &&
@@ -111,6 +115,7 @@ export function collectEcho(
 		if (!text || (!secret && !hasText)) return;
 		if (
 			secret ||
+			coordinate ||
 			text.length >= 3 ||
 			PERSON_NAME.test(normalized(name)) ||
 			/ids?$/i.test(name)

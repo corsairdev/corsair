@@ -188,8 +188,238 @@ export type DetrackItemInputInput = {
 };
 
 /** Fields for creating a job. `do_number` and `date` are required. `address` is required unless you send `address_1`, `address_2`, or `address_3`. Your account settings can make other fields mandatory. */
-export type DetrackJobCreateInputInput = DetrackJobInputInput &
-	Record<string, DetrackJsonValue>;
+export type DetrackJobCreateInputInput = {
+	type?: 'Delivery' | 'Collection';
+	do_number: string;
+	date: string;
+	/** Full address. Required on create unless you send `address_1`, `address_2`, or `address_3`. */
+	address?: string;
+	/** Address line 1. */
+	address_1?: string;
+	/** Address line 2. */
+	address_2?: string;
+	/** Address line 3. */
+	address_3?: string;
+	deliver_to_collect_from?: string;
+	phone_number?: string;
+	fax_number?: string;
+	notify_email?: string;
+	tracking_number?: string;
+	order_number?: string;
+	/** Position of the job in the driver's run. */
+	job_sequence?: number;
+	/** Name of the vehicle (driver) to assign the job to. */
+	assign_to?: string;
+	/** Sets the job's status from a label, on create and on update. `Info Received` sets `info_recv`, `In Transit` sets `in_transit`, and `In Progress` sets `dispatched`. Matching isn't case-sensitive. Other values are ignored. */
+	primary_job_status?: 'Info Received' | 'In Transit' | 'In Progress';
+	/** Start Date. Used to work out `job_age`. Defaults to the job date. */
+	start_date?: string;
+	/** Completion Date. */
+	completion_date?: string;
+	/** Start of the completion time window, for example `09:00`. */
+	time_window_from?: string;
+	/** End of the completion time window, for example `12:00`. */
+	time_window_to?: string;
+	/** Time to release the job to the driver's app, for example `08:00`. */
+	job_release_time?: string;
+	/** Delivery / Collection time. Free text. */
+	job_time?: string;
+	/** Time slot. Free text. */
+	time_window?: string;
+	/** Request date. */
+	job_received_date?: string;
+	/** Job type. Free text. */
+	job_type?: string;
+	/** Job fee. */
+	job_fee?: string;
+	/** Latitude you set for the address. */
+	address_lat?: number;
+	/** Longitude you set for the address. */
+	address_lng?: number;
+	/** Address company. */
+	company_name?: string;
+	/** Postal or zip code. */
+	postal_code?: string;
+	city?: string;
+	state?: string;
+	country?: string;
+	/** Billing address. */
+	billing_address?: string;
+	/** Last name. */
+	last_name?: string;
+	/** Sender Phone #. */
+	sender_phone_number?: string;
+	/** Other Phone Numbers. */
+	other_phone_numbers?: string;
+	/** Instructions for the driver. */
+	instructions?: string;
+	/** Zone. If your account has a zone map or postal-code zones, Detrack overwrites it from `postal_code`. */
+	zone?: string;
+	/** Customer. */
+	customer?: string;
+	/** Account #. */
+	account_number?: string;
+	/** Owner name. */
+	job_owner?: string;
+	/** Invoice #. */
+	invoice_number?: string;
+	/** Invoice amt. */
+	invoice_amount?: number;
+	/** Payment mode. */
+	payment_mode?: string;
+	/** Payment amount to collect. */
+	payment_amount?: number;
+	/** ID of the group to put the job in. */
+	group_id?: string;
+	/** Name of the group to put the job in. Takes priority over `group_code`: a name that matches no group leaves the job with no group, even if `group_code` matched. Send an empty value to remove the job from its group. Ignored if your account builds group names from job fields. If your API user is… */
+	group_name?: string;
+	/** Code of the group to put the job in. */
+	group_code?: string;
+	/** Source: where the job came from. Free text. */
+	source?: string;
+	/** Weight. */
+	weight?: number;
+	/** Parcel width in centimetres. */
+	parcel_width?: number;
+	/** Parcel length in centimetres. */
+	parcel_length?: number;
+	/** Parcel height in centimetres. */
+	parcel_height?: number;
+	/** Volume in cubic metres (CBM). Detrack works it out instead when `parcel_width`, `parcel_length` and `parcel_height` are all set. */
+	cubic_meters?: number;
+	/** Boxes. */
+	boxes?: string;
+	/** Cartons. */
+	cartons?: number;
+	/** Pieces. */
+	pieces?: number;
+	/** Envelopes. */
+	envelopes?: number;
+	/** Pallets. */
+	pallets?: number;
+	/** Bins. */
+	bins?: number;
+	/** Trays. */
+	trays?: number;
+	/** Bundles. */
+	bundles?: number;
+	/** Rolls. */
+	rolls?: number;
+	/** Labels. */
+	number_of_shipping_labels?: number;
+	/** Link to a file attached to the job. */
+	attachment_url?: string;
+	/** Sets the job's status directly, for example `completed`. See [Status fields](/concepts/jobs#status-fields). */
+	status?: string;
+	/** Reason for the status, usually for a failed job. Update only: ignored on create. */
+	reason?: string;
+	/** Note. */
+	note?: string;
+	/** Carrier. */
+	carrier?: string;
+	/** Time the job was completed, for example `02:15 PM`. Combined with `date` to set `pod_at`, except while the job is dispatched or out for delivery, and on pick-up jobs that aren't completed, picked up or info received. Update only: ignored on create. */
+	pod_time?: string;
+	/** Actual Weight. */
+	actual_weight?: number;
+	/** Reschedule: `true` to move the job to the next day automatically if it fails. */
+	auto_reschedule?: boolean;
+	/** ETA to show for the job. Free text. */
+	eta_time?: string;
+	/** Depot. */
+	depot?: string;
+	/** Depot Contact. */
+	depot_contact?: string;
+	/** Depot Contact No. */
+	depot_contact_no?: string;
+	/** Depot Address. */
+	depot_address?: string;
+	/** Department. */
+	department?: string;
+	/** Sales Person. */
+	sales_person?: string;
+	/** Identification #. */
+	identification_number?: string;
+	/** Bank Prefix. */
+	bank_prefix?: string;
+	/** Run #. */
+	run_number?: string;
+	/** Pick-up jobs only. Name of the person to pick up from. */
+	pick_up_from?: string;
+	/** Pick-up jobs only. Pick-up time. Free text. */
+	pick_up_time?: string;
+	/** Pick-up jobs only. Latitude you set for the pick-up address. */
+	pick_up_lat?: number;
+	/** Pick-up jobs only. Longitude you set for the pick-up address. */
+	pick_up_lng?: number;
+	/** Pick-up jobs only. Full pick-up address. */
+	pick_up_address?: string;
+	/** Pick-up jobs only. Pick-up address line 1. */
+	pick_up_address_1?: string;
+	/** Pick-up jobs only. Pick-up address line 2. */
+	pick_up_address_2?: string;
+	/** Pick-up jobs only. Pick-up address line 3. */
+	pick_up_address_3?: string;
+	/** Pick-up jobs only. */
+	pick_up_city?: string;
+	/** Pick-up jobs only. */
+	pick_up_state?: string;
+	/** Pick-up jobs only. */
+	pick_up_country?: string;
+	/** Pick-up jobs only. Pick-up postal or zip code. */
+	pick_up_postal_code?: string;
+	/** Pick-up jobs only. If your account has a zone map or postal-code zones, Detrack overwrites it from `pick_up_postal_code`. */
+	pick_up_zone?: string;
+	/** Job price. */
+	job_price?: number;
+	/** Insurance price. */
+	insurance_price?: number;
+	/** Insured: `true` if the job is insured. */
+	insurance_coverage?: boolean;
+	/** Total Price. */
+	total_price?: number;
+	/** Payer type. */
+	payer_type?: string;
+	/** Remarks. */
+	remarks?: string;
+	/** Service type. */
+	service_type?: string;
+	/** Warehouse Address. */
+	warehouse_address?: string;
+	/** Destination timeslot. */
+	destination_time_window?: string;
+	/** Door. */
+	door?: string;
+	/** Time zone set on the job, if different from your account's. */
+	time_zone?: string;
+	/** `true` for an on-demand job. */
+	on_demand?: boolean;
+	/** Vehicle type the job needs. */
+	vehicle_type?: string;
+	/** Priority. */
+	priority?: number;
+	/** Service Time: minutes the driver is expected to spend at the stop. */
+	service_time?: number;
+	/** Start Time. */
+	start_time?: string;
+	/** End Time. */
+	end_time?: string;
+	/** Same as `cubic_meters`. Used only when `cubic_meters` isn't sent. */
+	cubic_meter?: number;
+	/** For accounts with contractor groups on. Contractor groups for the job, by ID (names aren't accepted). Send an empty array to clear them. IDs from other accounts are ignored. If your API user belongs to a contractor group, the job gets that group instead. On pick-up jobs, Detrack sets them from… */
+	contractor_groups?: Array<{
+		id?: string;
+	}>;
+	/** Pick-up jobs only, when your account has contractor groups on. Contractor group doing the pick-up, by ID. Use an ID from your own account: it isn't checked. Send `null` to clear it. */
+	pick_up_contractor_group?: {
+		id?: string;
+	} | null;
+	/** Pick-up jobs only, when your account has contractor groups on. Contractor group doing the delivery, by ID. Use an ID from your own account: it isn't checked. Send `null` to clear it. */
+	delivery_contractor_group?: {
+		id?: string;
+	} | null;
+	/** Line items. Which item fields are required depends on your account's mandatory item field settings. On update, the items you send replace the existing ones. */
+	items?: Array<DetrackItemInputInput>;
+};
 
 /** Job fields you can send. On update, send only the fields you want to change. Fields marked `Pick-up jobs only` apply to jobs on accounts with pick-up and delivery (courier) mode on. Unknown fields are ignored. */
 export type DetrackJobInputInput = {
@@ -1435,157 +1665,104 @@ export type DetrackOperationInputs = {
 
 export type DetrackOperationOutputs = {
 	'contactImports.downloadSample': FileOutput;
-	'contactImports.get':
-		| {
-				data?: DetrackContactImport | null;
-		  }
-		| { ok: true; status: number; body?: unknown };
-	'contactImports.getLast':
-		| {
-				data?: DetrackContactImport | null;
-		  }
-		| { ok: true; status: number; body?: unknown };
-	'contacts.create':
-		| {
-				data?: DetrackContact | null;
-		  }
-		| { ok: true; status: number; body?: unknown };
-	'contacts.createMany':
-		| {
-				data?: Array<DetrackContact> | null;
-		  }
-		| { ok: true; status: number; body?: unknown };
+	'contactImports.get': {
+		data?: DetrackContactImport | null;
+	};
+	'contactImports.getLast': {
+		data?: DetrackContactImport | null;
+	};
+	'contacts.create': {
+		data?: DetrackContact | null;
+	};
+	'contacts.createMany': {
+		data?: Array<DetrackContact> | null;
+	};
 	'contacts.delete': {
 		/** Detrack accepted the call; it answered with no body. */
 		success: true;
 		status: number;
 		body?: unknown;
 	};
-	'contacts.get':
-		| {
-				data?: DetrackContact | null;
-		  }
-		| { ok: true; status: number; body?: unknown };
-	'contacts.list':
-		| {
-				data?: Array<DetrackContact> | null;
-				links?: DetrackLinks | null;
-				total_count?: number | null;
-		  }
-		| { ok: true; status: number; body?: unknown };
-	'contacts.update':
-		| {
-				data?: DetrackContact | null;
-		  }
-		| { ok: true; status: number; body?: unknown };
-	'depots.create':
-		| {
-				data?: DetrackDepot | null;
-		  }
-		| { ok: true; status: number; body?: unknown };
-	'depots.createMany':
-		| {
-				data?: Array<DetrackDepot> | null;
-		  }
-		| { ok: true; status: number; body?: unknown };
-	'depots.deleteMany':
-		| {
-				data?: Array<DetrackDepotDeleteResult> | null;
-		  }
-		| { ok: true; status: number; body?: unknown };
-	'depots.get':
-		| {
-				data?: DetrackDepot | null;
-		  }
-		| { ok: true; status: number; body?: unknown };
-	'depots.list':
-		| {
-				data?: Array<DetrackDepot> | null;
-				links?: DetrackLinks | null;
-				total_count?: number | null;
-		  }
-		| { ok: true; status: number; body?: unknown };
-	'depots.updateMany':
-		| {
-				data?: Array<DetrackDepotRowResult> | null;
-		  }
-		| { ok: true; status: number; body?: unknown };
-	'jobs.create':
-		| {
-				data?: DetrackJob | null;
-		  }
-		| { ok: true; status: number; body?: unknown };
-	'jobs.createMany':
-		| {
-				data?: Array<DetrackJob> | null;
-		  }
-		| { ok: true; status: number; body?: unknown };
+	'contacts.get': {
+		data?: DetrackContact | null;
+	};
+	'contacts.list': {
+		data?: Array<DetrackContact> | null;
+		links?: DetrackLinks | null;
+		total_count?: number | null;
+	};
+	'contacts.update': {
+		data?: DetrackContact | null;
+	};
+	'depots.create': {
+		data?: DetrackDepot | null;
+	};
+	'depots.createMany': {
+		data?: Array<DetrackDepot> | null;
+	};
+	'depots.deleteMany': {
+		data?: Array<DetrackDepotDeleteResult> | null;
+	};
+	'depots.get': {
+		data?: DetrackDepot | null;
+	};
+	'depots.list': {
+		data?: Array<DetrackDepot> | null;
+		links?: DetrackLinks | null;
+		total_count?: number | null;
+	};
+	'depots.updateMany': {
+		data?: Array<DetrackDepotRowResult> | null;
+	};
+	'jobs.create': {
+		data?: DetrackJob | null;
+	};
+	'jobs.createMany': {
+		data?: Array<DetrackJob> | null;
+	};
 	'jobs.delete': {
 		/** Detrack accepted the call; it answered with no body. */
 		success: true;
 		status: number;
 		body?: unknown;
 	};
-	'jobs.deleteMany':
-		| {
-				data?: Array<DetrackJobRowResult> | null;
-		  }
-		| { ok: true; status: number; body?: unknown };
+	'jobs.deleteMany': {
+		data?: Array<DetrackJobRowResult> | null;
+	};
 	'jobs.downloadDocument': FileOutput;
-	'jobs.get':
-		| {
-				data?: DetrackJob | null;
-		  }
-		| { ok: true; status: number; body?: unknown };
-	'jobs.list':
-		| {
-				data?: Array<DetrackJob> | null;
-				links?: DetrackLinks | null;
-		  }
-		| { ok: true; status: number; body?: unknown };
-	'jobs.reattempt':
-		| {
-				data?: DetrackJob | null;
-		  }
-		| { ok: true; status: number; body?: unknown };
-	'jobs.search':
-		| {
-				data?: Array<DetrackJob> | null;
-				links?: DetrackLinks | null;
-		  }
-		| { ok: true; status: number; body?: unknown };
-	'jobs.update':
-		| {
-				data?: DetrackJob | null;
-		  }
-		| { ok: true; status: number; body?: unknown };
-	'jobs.updateMany':
-		| {
-				data?: Array<DetrackJobRowResult> | null;
-		  }
-		| { ok: true; status: number; body?: unknown };
-	'routes.get': DetrackRouteList | { ok: true; status: number; body?: unknown };
-	'routes.list':
-		| DetrackRouteList
-		| { ok: true; status: number; body?: unknown };
+	'jobs.get': {
+		data?: DetrackJob | null;
+	};
+	'jobs.list': {
+		data?: Array<DetrackJob> | null;
+		links?: DetrackLinks | null;
+	};
+	'jobs.reattempt': {
+		data?: DetrackJob | null;
+	};
+	'jobs.search': {
+		data?: Array<DetrackJob> | null;
+		links?: DetrackLinks | null;
+	};
+	'jobs.update': {
+		data?: DetrackJob | null;
+	};
+	'jobs.updateMany': {
+		data?: Array<DetrackJobRowResult> | null;
+	};
+	'routes.get': DetrackRouteList;
+	'routes.list': DetrackRouteList;
 	'routes.plan':
-		| (
-				| {
-						data?: DetrackRoutePlan | null;
-				  }
-				| DetrackRoutePlan
-		  )
-		| { ok: true; status: number; body?: unknown };
-	'vehicleChecks.get':
 		| {
-				data?: DetrackVehicleCheckSubmission | null;
+				data?: DetrackRoutePlan | null;
 		  }
-		| { ok: true; status: number; body?: unknown };
-	'vehicleChecks.list':
-		| {
-				data?: Array<DetrackVehicleCheckSubmission> | null;
-				links?: DetrackLinks | null;
-				total_count?: number | null;
-		  }
-		| { ok: true; status: number; body?: unknown };
+		| DetrackRoutePlan;
+	'vehicleChecks.get': {
+		data?: DetrackVehicleCheckSubmission | null;
+	};
+	'vehicleChecks.list': {
+		data?: Array<DetrackVehicleCheckSubmission> | null;
+		links?: DetrackLinks | null;
+		total_count?: number | null;
+	};
 };

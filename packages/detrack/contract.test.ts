@@ -372,3 +372,24 @@ it('bounds traversal through deeply nested vendor diagnostics', async () => {
 		createDetrackOperation('contacts.list')(ctx, {}),
 	).rejects.toMatchObject({ status: 422, message: 'Detrack HTTP 422' });
 });
+
+it('keeps exact job locations out of the provider error', async () => {
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		response(
+			{
+				message: 'Coordinates 1.361772 and 103.886441 were rejected',
+			},
+			422,
+		),
+	);
+	await expect(
+		createDetrackOperation('jobs.update')(ctx, {
+			do_number: 'DELIVERY-102',
+			data: { address_lat: 1.361772, address_lng: 103.886441 },
+		}),
+	).rejects.toMatchObject({
+		status: 422,
+		message:
+			'Detrack HTTP 422: Coordinates [REDACTED] and [REDACTED] were rejected',
+	});
+});

@@ -3349,16 +3349,501 @@
       }
     },
     "JobCreateInput": {
+      "type": "object",
       "description": "Fields for creating a job. `do_number` and `date` are required. `address` is required unless you send `address_1`, `address_2`, or `address_3`. Your account settings can make other fields mandatory.",
-      "allOf": [
-        {
-          "$ref": "JobInput"
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": ["Delivery", "Collection"],
+          "default": "Delivery"
         },
-        {
+        "do_number": {
+          "type": "string"
+        },
+        "date": {
+          "type": "string",
+          "format": "date"
+        },
+        "address": {
+          "type": "string",
+          "description": "Full address. Required on create unless you send `address_1`, `address_2`, or `address_3`."
+        },
+        "address_1": {
+          "type": "string",
+          "description": "Address line 1."
+        },
+        "address_2": {
+          "type": "string",
+          "description": "Address line 2."
+        },
+        "address_3": {
+          "type": "string",
+          "description": "Address line 3."
+        },
+        "deliver_to_collect_from": {
+          "type": "string"
+        },
+        "phone_number": {
+          "type": "string"
+        },
+        "fax_number": {
+          "type": "string"
+        },
+        "notify_email": {
+          "type": "string"
+        },
+        "tracking_number": {
+          "type": "string"
+        },
+        "order_number": {
+          "type": "string"
+        },
+        "job_sequence": {
+          "type": "integer",
+          "description": "Position of the job in the driver's run."
+        },
+        "assign_to": {
+          "type": "string",
+          "description": "Name of the vehicle (driver) to assign the job to."
+        },
+        "primary_job_status": {
+          "type": "string",
+          "enum": ["Info Received", "In Transit", "In Progress"],
+          "description": "Sets the job's status from a label, on create and on update. `Info Received` sets `info_recv`, `In Transit` sets `in_transit`, and `In Progress` sets `dispatched`. Matching isn't case-sensitive. Other values are ignored."
+        },
+        "start_date": {
+          "type": "string",
+          "format": "date",
+          "description": "Start Date. Used to work out `job_age`. Defaults to the job date."
+        },
+        "completion_date": {
+          "type": "string",
+          "format": "date",
+          "description": "Completion Date."
+        },
+        "time_window_from": {
+          "type": "string",
+          "description": "Start of the completion time window, for example `09:00`."
+        },
+        "time_window_to": {
+          "type": "string",
+          "description": "End of the completion time window, for example `12:00`."
+        },
+        "job_release_time": {
+          "type": "string",
+          "description": "Time to release the job to the driver's app, for example `08:00`."
+        },
+        "job_time": {
+          "type": "string",
+          "description": "Delivery / Collection time. Free text."
+        },
+        "time_window": {
+          "type": "string",
+          "description": "Time slot. Free text."
+        },
+        "job_received_date": {
+          "type": "string",
+          "format": "date",
+          "description": "Request date."
+        },
+        "job_type": {
+          "type": "string",
+          "description": "Job type. Free text."
+        },
+        "job_fee": {
+          "type": "string",
+          "description": "Job fee."
+        },
+        "address_lat": {
+          "type": "number",
+          "description": "Latitude you set for the address."
+        },
+        "address_lng": {
+          "type": "number",
+          "description": "Longitude you set for the address."
+        },
+        "company_name": {
+          "type": "string",
+          "description": "Address company."
+        },
+        "postal_code": {
+          "type": "string",
+          "description": "Postal or zip code."
+        },
+        "city": {
+          "type": "string"
+        },
+        "state": {
+          "type": "string"
+        },
+        "country": {
+          "type": "string"
+        },
+        "billing_address": {
+          "type": "string",
+          "description": "Billing address."
+        },
+        "last_name": {
+          "type": "string",
+          "description": "Last name."
+        },
+        "sender_phone_number": {
+          "type": "string",
+          "description": "Sender Phone #."
+        },
+        "other_phone_numbers": {
+          "type": "string",
+          "description": "Other Phone Numbers."
+        },
+        "instructions": {
+          "type": "string",
+          "description": "Instructions for the driver."
+        },
+        "zone": {
+          "type": "string",
+          "description": "Zone. If your account has a zone map or postal-code zones, Detrack overwrites it from `postal_code`."
+        },
+        "customer": {
+          "type": "string",
+          "description": "Customer."
+        },
+        "account_number": {
+          "type": "string",
+          "description": "Account #."
+        },
+        "job_owner": {
+          "type": "string",
+          "description": "Owner name."
+        },
+        "invoice_number": {
+          "type": "string",
+          "description": "Invoice #."
+        },
+        "invoice_amount": {
+          "type": "number",
+          "description": "Invoice amt."
+        },
+        "payment_mode": {
+          "type": "string",
+          "description": "Payment mode."
+        },
+        "payment_amount": {
+          "type": "number",
+          "description": "Payment amount to collect."
+        },
+        "group_id": {
+          "type": "string",
+          "description": "ID of the group to put the job in."
+        },
+        "group_name": {
+          "type": "string",
+          "description": "Name of the group to put the job in. Takes priority over `group_code`: a name that matches no group leaves the job with no group, even if `group_code` matched. Send an empty value to remove the job from its group. Ignored if your account builds group names from job fields. If your API user is limited to one group, the job always goes in that group."
+        },
+        "group_code": {
+          "type": "string",
+          "description": "Code of the group to put the job in."
+        },
+        "source": {
+          "type": "string",
+          "description": "Source: where the job came from. Free text."
+        },
+        "weight": {
+          "type": "number",
+          "description": "Weight."
+        },
+        "parcel_width": {
+          "type": "integer",
+          "description": "Parcel width in centimetres."
+        },
+        "parcel_length": {
+          "type": "integer",
+          "description": "Parcel length in centimetres."
+        },
+        "parcel_height": {
+          "type": "integer",
+          "description": "Parcel height in centimetres."
+        },
+        "cubic_meters": {
+          "type": "number",
+          "description": "Volume in cubic metres (CBM). Detrack works it out instead when `parcel_width`, `parcel_length` and `parcel_height` are all set."
+        },
+        "boxes": {
+          "type": "string",
+          "description": "Boxes."
+        },
+        "cartons": {
+          "type": "integer",
+          "description": "Cartons."
+        },
+        "pieces": {
+          "type": "integer",
+          "description": "Pieces."
+        },
+        "envelopes": {
+          "type": "integer",
+          "description": "Envelopes."
+        },
+        "pallets": {
+          "type": "integer",
+          "description": "Pallets."
+        },
+        "bins": {
+          "type": "integer",
+          "description": "Bins."
+        },
+        "trays": {
+          "type": "integer",
+          "description": "Trays."
+        },
+        "bundles": {
+          "type": "integer",
+          "description": "Bundles."
+        },
+        "rolls": {
+          "type": "integer",
+          "description": "Rolls."
+        },
+        "number_of_shipping_labels": {
+          "type": "integer",
+          "description": "Labels."
+        },
+        "attachment_url": {
+          "type": "string",
+          "description": "Link to a file attached to the job."
+        },
+        "status": {
+          "type": "string",
+          "description": "Sets the job's status directly, for example `completed`. See [Status fields](/concepts/jobs#status-fields)."
+        },
+        "reason": {
+          "type": "string",
+          "description": "Reason for the status, usually for a failed job. Update only: ignored on create."
+        },
+        "note": {
+          "type": "string",
+          "description": "Note."
+        },
+        "carrier": {
+          "type": "string",
+          "description": "Carrier."
+        },
+        "pod_time": {
+          "type": "string",
+          "description": "Time the job was completed, for example `02:15 PM`. Combined with `date` to set `pod_at`, except while the job is dispatched or out for delivery, and on pick-up jobs that aren't completed, picked up or info received. Update only: ignored on create."
+        },
+        "actual_weight": {
+          "type": "number",
+          "description": "Actual Weight."
+        },
+        "auto_reschedule": {
+          "type": "boolean",
+          "description": "Reschedule: `true` to move the job to the next day automatically if it fails."
+        },
+        "eta_time": {
+          "type": "string",
+          "description": "ETA to show for the job. Free text."
+        },
+        "depot": {
+          "type": "string",
+          "description": "Depot."
+        },
+        "depot_contact": {
+          "type": "string",
+          "description": "Depot Contact."
+        },
+        "depot_contact_no": {
+          "type": "string",
+          "description": "Depot Contact No."
+        },
+        "depot_address": {
+          "type": "string",
+          "description": "Depot Address."
+        },
+        "department": {
+          "type": "string",
+          "description": "Department."
+        },
+        "sales_person": {
+          "type": "string",
+          "description": "Sales Person."
+        },
+        "identification_number": {
+          "type": "string",
+          "description": "Identification #."
+        },
+        "bank_prefix": {
+          "type": "string",
+          "description": "Bank Prefix."
+        },
+        "run_number": {
+          "type": "string",
+          "description": "Run #."
+        },
+        "pick_up_from": {
+          "type": "string",
+          "description": "Pick-up jobs only. Name of the person to pick up from."
+        },
+        "pick_up_time": {
+          "type": "string",
+          "description": "Pick-up jobs only. Pick-up time. Free text."
+        },
+        "pick_up_lat": {
+          "type": "number",
+          "description": "Pick-up jobs only. Latitude you set for the pick-up address."
+        },
+        "pick_up_lng": {
+          "type": "number",
+          "description": "Pick-up jobs only. Longitude you set for the pick-up address."
+        },
+        "pick_up_address": {
+          "type": "string",
+          "description": "Pick-up jobs only. Full pick-up address."
+        },
+        "pick_up_address_1": {
+          "type": "string",
+          "description": "Pick-up jobs only. Pick-up address line 1."
+        },
+        "pick_up_address_2": {
+          "type": "string",
+          "description": "Pick-up jobs only. Pick-up address line 2."
+        },
+        "pick_up_address_3": {
+          "type": "string",
+          "description": "Pick-up jobs only. Pick-up address line 3."
+        },
+        "pick_up_city": {
+          "type": "string",
+          "description": "Pick-up jobs only."
+        },
+        "pick_up_state": {
+          "type": "string",
+          "description": "Pick-up jobs only."
+        },
+        "pick_up_country": {
+          "type": "string",
+          "description": "Pick-up jobs only."
+        },
+        "pick_up_postal_code": {
+          "type": "string",
+          "description": "Pick-up jobs only. Pick-up postal or zip code."
+        },
+        "pick_up_zone": {
+          "type": "string",
+          "description": "Pick-up jobs only. If your account has a zone map or postal-code zones, Detrack overwrites it from `pick_up_postal_code`."
+        },
+        "job_price": {
+          "type": "number",
+          "description": "Job price."
+        },
+        "insurance_price": {
+          "type": "number",
+          "description": "Insurance price."
+        },
+        "insurance_coverage": {
+          "type": "boolean",
+          "description": "Insured: `true` if the job is insured."
+        },
+        "total_price": {
+          "type": "number",
+          "description": "Total Price."
+        },
+        "payer_type": {
+          "type": "string",
+          "description": "Payer type."
+        },
+        "remarks": {
+          "type": "string",
+          "description": "Remarks."
+        },
+        "service_type": {
+          "type": "string",
+          "description": "Service type."
+        },
+        "warehouse_address": {
+          "type": "string",
+          "description": "Warehouse Address."
+        },
+        "destination_time_window": {
+          "type": "string",
+          "description": "Destination timeslot."
+        },
+        "door": {
+          "type": "string",
+          "description": "Door."
+        },
+        "time_zone": {
+          "type": "string",
+          "description": "Time zone set on the job, if different from your account's."
+        },
+        "on_demand": {
+          "type": "boolean",
+          "description": "`true` for an on-demand job."
+        },
+        "vehicle_type": {
+          "type": "string",
+          "description": "Vehicle type the job needs."
+        },
+        "priority": {
+          "type": "integer",
+          "description": "Priority."
+        },
+        "service_time": {
+          "type": "integer",
+          "description": "Service Time: minutes the driver is expected to spend at the stop."
+        },
+        "start_time": {
+          "type": "string",
+          "description": "Start Time."
+        },
+        "end_time": {
+          "type": "string",
+          "description": "End Time."
+        },
+        "cubic_meter": {
+          "type": "number",
+          "description": "Same as `cubic_meters`. Used only when `cubic_meters` isn't sent."
+        },
+        "contractor_groups": {
+          "type": "array",
+          "description": "For accounts with contractor groups on. Contractor groups for the job, by ID (names aren't accepted). Send an empty array to clear them. IDs from other accounts are ignored. If your API user belongs to a contractor group, the job gets that group instead. On pick-up jobs, Detrack sets them from `pick_up_contractor_group` and `delivery_contractor_group`, which job assignment rules that route by contractor group may set from the postal codes. If your account's job assignment rules route by something else, what you send is kept.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "pick_up_contractor_group": {
           "type": "object",
-          "required": ["do_number", "date"]
+          "properties": {
+            "id": {
+              "type": "string"
+            }
+          },
+          "description": "Pick-up jobs only, when your account has contractor groups on. Contractor group doing the pick-up, by ID. Use an ID from your own account: it isn't checked. Send `null` to clear it.",
+          "nullable": true
+        },
+        "delivery_contractor_group": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            }
+          },
+          "description": "Pick-up jobs only, when your account has contractor groups on. Contractor group doing the delivery, by ID. Use an ID from your own account: it isn't checked. Send `null` to clear it.",
+          "nullable": true
+        },
+        "items": {
+          "type": "array",
+          "description": "Line items. Which item fields are required depends on your account's mandatory item field settings. On update, the items you send replace the existing ones.",
+          "items": {
+            "$ref": "ItemInput"
+          }
         }
-      ]
+      },
+      "required": ["do_number", "date"]
     },
     "JobInput": {
       "type": "object",
