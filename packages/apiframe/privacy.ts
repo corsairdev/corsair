@@ -168,6 +168,7 @@ export function cleanVendorOutput(
 	if (typeof value !== 'string') return value;
 	const isMedia = jobMedia && providerMediaUrl(value);
 	let clean = maskUrlSecrets(value).replace(keyPattern, '[REDACTED]');
+	if (isMedia && mediaContainsEmail(value)) return null;
 	if (!isMedia && !/^(?:uuid|task_id|request_id|id)$/.test(field)) {
 		clean = clean.replace(email, '[REDACTED]').replace(phone, '[REDACTED]');
 	}
@@ -180,6 +181,16 @@ export function cleanVendorOutput(
 		);
 	}
 	return isMedia && clean !== value ? null : clean;
+}
+
+function mediaContainsEmail(value: string): boolean {
+	let decoded: string;
+	try {
+		decoded = decodeURIComponent(value);
+	} catch {
+		decoded = value.replace(/%40/gi, '@');
+	}
+	return decoded.replace(email, '') !== decoded;
 }
 
 function maskUrlSecrets(value: string) {

@@ -320,7 +320,7 @@ it('preserves ordinary media links and downloads signed media without exposing i
 		.mocked(fetch)
 		.mockResolvedValueOnce(Response.json(body))
 		.mockResolvedValueOnce(Response.json(body));
-	const bytes = Uint8Array.from([137, 80, 78, 71]);
+	const bytes = Buffer.alloc(800_000, 7);
 	jest.mocked(resolveFileInput).mockResolvedValueOnce({
 		bytes,
 		contentType: 'image/png',
@@ -334,7 +334,8 @@ it('preserves ordinary media links and downloads signed media without exposing i
 		api().jobs.download({ id: jobId, resultPath: ['images', 0] }),
 	).resolves.toMatchObject({
 		contentType: 'image/png',
-		contentBase64: 'iVBORw==',
+		byteLength: 800_000,
+		contentBase64: bytes.toString('base64'),
 	});
 	expect(resolveFileInput).toHaveBeenCalledWith(
 		{ url: signedUrl },

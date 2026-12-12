@@ -112,3 +112,32 @@ it('routes two tenants by callback IDs and refuses a mismatched signature', asyn
 		cleanup();
 	}
 });
+
+it('omits output URLs that contain personal email addresses from accepted event payloads', async () => {
+	const after = jest.fn();
+	const app = createCorsair({
+		plugins: [apiframe({ webhookHooks: { jobs: { completed: { after } } } })],
+	});
+	const images = [
+		'https://cdn2.apiframe.ai/images/test%40example.com/image.png',
+		'https://cdn2.apiframe.ai/images/202-555-0125.png',
+	];
+	const delivery = await processWebhook(
+		app,
+		{},
+		JSON.stringify({
+			...completed,
+			result: { images },
+		}),
+		undefined,
+		{ plugin: 'apiframe', hubVerified: true },
+	);
+	expect(delivery.response).toMatchObject({ success: true });
+	expect(after).toHaveBeenCalledWith(
+		expect.anything(),
+		expect.objectContaining({
+			data: expect.objectContaining({ result: { images: [null, images[1]] } }),
+		}),
+		undefined,
+	);
+});

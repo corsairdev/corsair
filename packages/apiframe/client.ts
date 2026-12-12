@@ -46,15 +46,13 @@ async function downloadMedia(
 			selected = record(selected)[segment];
 		else throw new Error('No Apiframe result media exists at that path.');
 	}
+	const maxBytes = 50 * 1024 * 1024;
 	const url = providerMediaUrl(selected);
 	if (!url)
 		throw new Error('The Apiframe result path does not contain a media URL.');
 	try {
-		const file = await resolveFileInput(
-			{ url },
-			{ maxBytes: 50 * 1024 * 1024 },
-		);
-		return toFileOutput(file.bytes, file.contentType);
+		const file = await resolveFileInput({ url }, { maxBytes });
+		return toFileOutput(file.bytes, file.contentType, { maxBytes });
 	} catch {
 		throw new Error('Apiframe could not download the result media.');
 	}
