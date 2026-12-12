@@ -1,0 +1,4575 @@
+{
+  "source": "https://developers.bluebeam.com/docs",
+  "fetched": "2026-12-12",
+  "operations": [
+    {
+      "id": "folderPermissions.get",
+      "method": "GET",
+      "path": "/publicapi/v1/projects/{projectId}/folders/{folderId}/permissions",
+      "tag": "ProjectFolderPermissions",
+      "summary": "Get project folder permission. Will return empty string if permission is not set",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "projectId": {
+            "type": "string",
+            "x-corsair-in": "path"
+          },
+          "folderId": {
+            "type": "integer",
+            "x-corsair-in": "path"
+          },
+          "userId": {
+            "type": "integer",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["projectId", "folderId"]
+      },
+      "output": {
+        "$ref": "ProjectFolderPermissionDto"
+      }
+    },
+    {
+      "id": "folderPermissions.update",
+      "method": "PUT",
+      "path": "/publicapi/v1/projects/{projectId}/folders/{folderId}/permissions",
+      "tag": "ProjectFolderPermissions",
+      "summary": "Update project folder permissions. Permission types: Hidden, Read, ReadWrite, ReadWriteDelete. Set Permission to null to inherit permission from parent folder",
+      "request": "json",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "projectId": {
+            "type": "string",
+            "x-corsair-in": "path"
+          },
+          "folderId": {
+            "type": "integer",
+            "x-corsair-in": "path"
+          },
+          "Permission": {
+            "type": "string",
+            "nullable": true
+          },
+          "UserId": {
+            "type": "integer"
+          }
+        },
+        "required": ["projectId", "folderId"]
+      }
+    },
+    {
+      "id": "jobs.cancel",
+      "method": "POST",
+      "path": "/publicapi/v2/jobs/{jobId}/cancel",
+      "tag": "JobsV2",
+      "summary": "Cancel a job",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "jobId": {
+            "type": "string",
+            "description": "Job identifier (UUID)",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["jobId"]
+      },
+      "output": {
+        "$ref": "JobsV2CancelJobResponse"
+      }
+    },
+    {
+      "id": "jobs.checkin",
+      "method": "POST",
+      "path": "/publicapi/v2/sessions/{sessionId}/files/{fileId}/jobs/checkin",
+      "tag": "JobsV2",
+      "summary": "Check in a session file",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "sessionId": {
+            "type": "string",
+            "description": "Studio session ID: three groups of three digits (NNN-NNN-NNN)",
+            "x-corsair-in": "path"
+          },
+          "fileId": {
+            "type": "integer",
+            "description": "Studio file ID of the session file",
+            "x-corsair-in": "path"
+          },
+          "comment": {
+            "description": "Comment is the revision comment.",
+            "type": "string"
+          },
+          "isMajor": {
+            "description": "IsMajor marks the revision as a major revision.",
+            "type": "boolean"
+          },
+          "projectItemId": {
+            "description": "ProjectItemID is the project file the session file is checked in to, as a new revision. Required.",
+            "type": "integer"
+          }
+        },
+        "required": ["sessionId", "fileId", "projectItemId"]
+      },
+      "output": {
+        "$ref": "JobsV2CreateJobResponse"
+      }
+    },
+    {
+      "id": "jobs.countPages",
+      "method": "POST",
+      "path": "/publicapi/v2/projects/{projectId}/files/{fileId}/jobs/pagecount",
+      "tag": "JobsV2",
+      "summary": "Count pages",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "projectId": {
+            "type": "string",
+            "description": "Studio project ID: three groups of three digits (NNN-NNN-NNN)",
+            "x-corsair-in": "path"
+          },
+          "fileId": {
+            "type": "integer",
+            "description": "Studio file ID",
+            "x-corsair-in": "path"
+          },
+          "parameters": {
+            "$ref": "JobsV2PageCountParameters"
+          }
+        },
+        "required": ["projectId", "fileId"]
+      },
+      "output": {
+        "$ref": "JobsV2CreateJobResponse"
+      }
+    },
+    {
+      "id": "jobs.deletePages",
+      "method": "POST",
+      "path": "/publicapi/v2/projects/{projectId}/files/{fileId}/jobs/deletepages",
+      "tag": "JobsV2",
+      "summary": "Delete pages",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "projectId": {
+            "type": "string",
+            "description": "Studio project ID: three groups of three digits (NNN-NNN-NNN)",
+            "x-corsair-in": "path"
+          },
+          "fileId": {
+            "type": "integer",
+            "description": "Studio file ID",
+            "x-corsair-in": "path"
+          },
+          "parameters": {
+            "$ref": "JobsV2DeletePagesParameters"
+          }
+        },
+        "required": ["projectId", "fileId", "parameters"]
+      },
+      "output": {
+        "$ref": "JobsV2CreateJobResponse"
+      }
+    },
+    {
+      "id": "jobs.documentReport",
+      "method": "POST",
+      "path": "/publicapi/v2/sessions/{sessionId}/files/{fileId}/jobs/sessiondocumentreport",
+      "tag": "JobsV2",
+      "summary": "Session document report",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "sessionId": {
+            "type": "string",
+            "description": "Studio session ID: three groups of three digits (NNN-NNN-NNN)",
+            "x-corsair-in": "path"
+          },
+          "fileId": {
+            "type": "integer",
+            "description": "Studio file ID of the session file",
+            "x-corsair-in": "path"
+          },
+          "parameters": {
+            "$ref": "JobsV2SessionDocumentReportParameters"
+          }
+        },
+        "required": ["sessionId", "fileId", "parameters"]
+      },
+      "output": {
+        "$ref": "JobsV2CreateJobResponse"
+      }
+    },
+    {
+      "id": "jobs.exportSessionMarkups",
+      "method": "POST",
+      "path": "/publicapi/v2/sessions/{sessionId}/files/{fileId}/jobs/sessionmarkupsexport",
+      "tag": "JobsV2",
+      "summary": "Export session markups",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "sessionId": {
+            "type": "string",
+            "description": "Studio session ID: three groups of three digits (NNN-NNN-NNN)",
+            "x-corsair-in": "path"
+          },
+          "fileId": {
+            "type": "integer",
+            "description": "Studio file ID of the session file",
+            "x-corsair-in": "path"
+          },
+          "parameters": {
+            "$ref": "JobsV2EmptyJobParameters"
+          }
+        },
+        "required": ["sessionId", "fileId"]
+      },
+      "output": {
+        "$ref": "JobsV2CreateJobResponse"
+      }
+    },
+    {
+      "id": "jobs.exportStatusStateModels",
+      "method": "POST",
+      "path": "/publicapi/v2/projects/{projectId}/files/{fileId}/jobs/exportstatusstatemodels",
+      "tag": "JobsV2",
+      "summary": "Export status state models",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "projectId": {
+            "type": "string",
+            "description": "Studio project ID: three groups of three digits (NNN-NNN-NNN)",
+            "x-corsair-in": "path"
+          },
+          "fileId": {
+            "type": "integer",
+            "description": "Studio file ID",
+            "x-corsair-in": "path"
+          },
+          "parameters": {
+            "$ref": "JobsV2ExportStatusStateModelsParameters"
+          }
+        },
+        "required": ["projectId", "fileId"]
+      },
+      "output": {
+        "$ref": "JobsV2CreateJobResponse"
+      }
+    },
+    {
+      "id": "jobs.extractPages",
+      "method": "POST",
+      "path": "/publicapi/v2/projects/{projectId}/files/{fileId}/jobs/extractpages",
+      "tag": "JobsV2",
+      "summary": "Extract pages",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "projectId": {
+            "type": "string",
+            "description": "Studio project ID: three groups of three digits (NNN-NNN-NNN)",
+            "x-corsair-in": "path"
+          },
+          "fileId": {
+            "type": "integer",
+            "description": "Studio file ID",
+            "x-corsair-in": "path"
+          },
+          "parameters": {
+            "$ref": "JobsV2ExtractPagesParameters"
+          }
+        },
+        "required": ["projectId", "fileId", "parameters"]
+      },
+      "output": {
+        "$ref": "JobsV2CreateJobResponse"
+      }
+    },
+    {
+      "id": "jobs.fileProperties",
+      "method": "POST",
+      "path": "/publicapi/v2/projects/{projectId}/files/{fileId}/jobs/fileproperties",
+      "tag": "JobsV2",
+      "summary": "Export file properties",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "projectId": {
+            "type": "string",
+            "description": "Studio project ID: three groups of three digits (NNN-NNN-NNN)",
+            "x-corsair-in": "path"
+          },
+          "fileId": {
+            "type": "integer",
+            "description": "Studio file ID",
+            "x-corsair-in": "path"
+          },
+          "parameters": {
+            "$ref": "JobsV2FilePropertiesParameters"
+          }
+        },
+        "required": ["projectId", "fileId"]
+      },
+      "output": {
+        "$ref": "JobsV2CreateJobResponse"
+      }
+    },
+    {
+      "id": "jobs.fileProperty",
+      "method": "POST",
+      "path": "/publicapi/v2/projects/{projectId}/files/{fileId}/jobs/fileproperty",
+      "tag": "JobsV2",
+      "summary": "Set a file property",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "projectId": {
+            "type": "string",
+            "description": "Studio project ID: three groups of three digits (NNN-NNN-NNN)",
+            "x-corsair-in": "path"
+          },
+          "fileId": {
+            "type": "integer",
+            "description": "Studio file ID",
+            "x-corsair-in": "path"
+          },
+          "parameters": {
+            "$ref": "JobsV2FilePropertyParameters"
+          }
+        },
+        "required": ["projectId", "fileId", "parameters"]
+      },
+      "output": {
+        "$ref": "JobsV2CreateJobResponse"
+      }
+    },
+    {
+      "id": "jobs.filePropertyValue",
+      "method": "POST",
+      "path": "/publicapi/v2/projects/{projectId}/files/{fileId}/jobs/filepropertyvalue",
+      "tag": "JobsV2",
+      "summary": "Read a file property",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "projectId": {
+            "type": "string",
+            "description": "Studio project ID: three groups of three digits (NNN-NNN-NNN)",
+            "x-corsair-in": "path"
+          },
+          "fileId": {
+            "type": "integer",
+            "description": "Studio file ID",
+            "x-corsair-in": "path"
+          },
+          "parameters": {
+            "$ref": "JobsV2FilePropertyValueParameters"
+          }
+        },
+        "required": ["projectId", "fileId", "parameters"]
+      },
+      "output": {
+        "$ref": "JobsV2CreateJobResponse"
+      }
+    },
+    {
+      "id": "jobs.flatten",
+      "method": "POST",
+      "path": "/publicapi/v2/projects/{projectId}/files/{fileId}/jobs/flatten",
+      "tag": "JobsV2",
+      "summary": "Flatten markups",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "projectId": {
+            "type": "string",
+            "description": "Studio project ID: three groups of three digits (NNN-NNN-NNN)",
+            "x-corsair-in": "path"
+          },
+          "fileId": {
+            "type": "integer",
+            "description": "Studio file ID",
+            "x-corsair-in": "path"
+          },
+          "parameters": {
+            "$ref": "JobsV2FlattenParameters"
+          }
+        },
+        "required": ["projectId", "fileId"]
+      },
+      "output": {
+        "$ref": "JobsV2CreateJobResponse"
+      }
+    },
+    {
+      "id": "jobs.get",
+      "method": "GET",
+      "path": "/publicapi/v2/jobs/{jobId}",
+      "tag": "JobsV2",
+      "summary": "Get a job",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "jobId": {
+            "type": "string",
+            "description": "Job identifier (UUID)",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["jobId"]
+      },
+      "output": {
+        "$ref": "JobsV2JobResponse"
+      }
+    },
+    {
+      "id": "jobs.getStatus",
+      "method": "GET",
+      "path": "/publicapi/v2/jobs/{jobId}/status",
+      "tag": "JobsV2",
+      "summary": "Get a job's status",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "jobId": {
+            "type": "string",
+            "description": "Job identifier (UUID)",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["jobId"]
+      },
+      "output": {
+        "$ref": "JobsV2JobStatusResponse"
+      }
+    },
+    {
+      "id": "jobs.importStatusStateModels",
+      "method": "POST",
+      "path": "/publicapi/v2/projects/{projectId}/files/{fileId}/jobs/importstatusstatemodels",
+      "tag": "JobsV2",
+      "summary": "Import status state models",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "projectId": {
+            "type": "string",
+            "description": "Studio project ID: three groups of three digits (NNN-NNN-NNN)",
+            "x-corsair-in": "path"
+          },
+          "fileId": {
+            "type": "integer",
+            "description": "Studio file ID",
+            "x-corsair-in": "path"
+          },
+          "parameters": {
+            "$ref": "JobsV2ImportStatusStateModelsParameters"
+          }
+        },
+        "required": ["projectId", "fileId", "parameters"]
+      },
+      "output": {
+        "$ref": "JobsV2CreateJobResponse"
+      }
+    },
+    {
+      "id": "jobs.insertPages",
+      "method": "POST",
+      "path": "/publicapi/v2/projects/{projectId}/files/{fileId}/jobs/insertpages",
+      "tag": "JobsV2",
+      "summary": "Insert pages",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "projectId": {
+            "type": "string",
+            "description": "Studio project ID: three groups of three digits (NNN-NNN-NNN)",
+            "x-corsair-in": "path"
+          },
+          "fileId": {
+            "type": "integer",
+            "description": "Studio file ID",
+            "x-corsair-in": "path"
+          },
+          "parameters": {
+            "$ref": "JobsV2InsertPagesParameters"
+          }
+        },
+        "required": ["projectId", "fileId", "parameters"]
+      },
+      "output": {
+        "$ref": "JobsV2CreateJobResponse"
+      }
+    },
+    {
+      "id": "jobs.markupList",
+      "method": "POST",
+      "path": "/publicapi/v2/projects/{projectId}/files/{fileId}/jobs/markuplist",
+      "tag": "JobsV2",
+      "summary": "List markups",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "projectId": {
+            "type": "string",
+            "description": "Studio project ID: three groups of three digits (NNN-NNN-NNN)",
+            "x-corsair-in": "path"
+          },
+          "fileId": {
+            "type": "integer",
+            "description": "Studio file ID",
+            "x-corsair-in": "path"
+          },
+          "parameters": {
+            "$ref": "JobsV2MarkupListParameters"
+          }
+        },
+        "required": ["projectId", "fileId"]
+      },
+      "output": {
+        "$ref": "JobsV2CreateJobResponse"
+      }
+    },
+    {
+      "id": "jobs.reduceFileSize",
+      "method": "POST",
+      "path": "/publicapi/v2/projects/{projectId}/files/{fileId}/jobs/reducefilesize",
+      "tag": "JobsV2",
+      "summary": "Reduce file size",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "projectId": {
+            "type": "string",
+            "description": "Studio project ID: three groups of three digits (NNN-NNN-NNN)",
+            "x-corsair-in": "path"
+          },
+          "fileId": {
+            "type": "integer",
+            "description": "Studio file ID",
+            "x-corsair-in": "path"
+          },
+          "parameters": {
+            "$ref": "JobsV2ReduceFileSizeParameters"
+          }
+        },
+        "required": ["projectId", "fileId"]
+      },
+      "output": {
+        "$ref": "JobsV2CreateJobResponse"
+      }
+    },
+    {
+      "id": "jobs.snapshot",
+      "method": "POST",
+      "path": "/publicapi/v2/sessions/{sessionId}/files/{fileId}/jobs/snapshot",
+      "tag": "JobsV2",
+      "summary": "Snapshot a session file",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "sessionId": {
+            "type": "string",
+            "description": "Studio session ID: three groups of three digits (NNN-NNN-NNN)",
+            "x-corsair-in": "path"
+          },
+          "fileId": {
+            "type": "integer",
+            "description": "Studio file ID of the session file",
+            "x-corsair-in": "path"
+          },
+          "parameters": {
+            "$ref": "JobsV2EmptyJobParameters"
+          }
+        },
+        "required": ["sessionId", "fileId"]
+      },
+      "output": {
+        "$ref": "JobsV2CreateJobResponse"
+      }
+    },
+    {
+      "id": "jobs.unflatten",
+      "method": "POST",
+      "path": "/publicapi/v2/projects/{projectId}/files/{fileId}/jobs/unflatten",
+      "tag": "JobsV2",
+      "summary": "Unflatten markups",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "projectId": {
+            "type": "string",
+            "description": "Studio project ID: three groups of three digits (NNN-NNN-NNN)",
+            "x-corsair-in": "path"
+          },
+          "fileId": {
+            "type": "integer",
+            "description": "Studio file ID",
+            "x-corsair-in": "path"
+          },
+          "parameters": {
+            "$ref": "JobsV2UnflattenParameters"
+          }
+        },
+        "required": ["projectId", "fileId"]
+      },
+      "output": {
+        "$ref": "JobsV2CreateJobResponse"
+      }
+    },
+    {
+      "id": "markups.list",
+      "method": "GET",
+      "path": "/publicapi/v2/sessions/{sessionId}/files/{fileId}/markups",
+      "tag": "SessionMarkups",
+      "summary": "Returns a list of markups on the Session document",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "sessionId": {
+            "type": "string",
+            "x-corsair-in": "path"
+          },
+          "fileId": {
+            "type": "string",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["sessionId", "fileId"]
+      },
+      "output": {
+        "$ref": "SessionMarkupListResponseDto"
+      }
+    },
+    {
+      "id": "markups.listDetails",
+      "method": "GET",
+      "path": "/publicapi/v2/sessions/{sessionId}/files/{fileId}/markups/details",
+      "tag": "SessionMarkups",
+      "summary": "Returns a detailed list of markups on the Session document",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "sessionId": {
+            "type": "string",
+            "x-corsair-in": "path"
+          },
+          "fileId": {
+            "type": "string",
+            "x-corsair-in": "path"
+          },
+          "offset": {
+            "type": "integer",
+            "x-corsair-in": "query"
+          },
+          "limit": {
+            "type": "integer",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["sessionId", "fileId"]
+      },
+      "output": {
+        "$ref": "SessionMarkupDetailListResponseDto"
+      }
+    },
+    {
+      "id": "markups.listStatuses",
+      "method": "GET",
+      "path": "/publicapi/v2/sessions/{sessionId}/files/{fileId}/statuses",
+      "tag": "SessionMarkups",
+      "summary": "Returns a list of valid statuses for markups on a document",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "sessionId": {
+            "type": "string",
+            "x-corsair-in": "path"
+          },
+          "fileId": {
+            "type": "string",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["sessionId", "fileId"]
+      },
+      "output": {
+        "$ref": "DocumentStatusResponseDto"
+      }
+    },
+    {
+      "id": "markups.updateStatus",
+      "method": "PUT",
+      "path": "/publicapi/v2/sessions/{sessionId}/files/{fileId}/markups/{markupId}/status",
+      "tag": "SessionMarkups",
+      "summary": "Updates the status of a Session markup",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "sessionId": {
+            "type": "string",
+            "x-corsair-in": "path"
+          },
+          "fileId": {
+            "type": "string",
+            "x-corsair-in": "path"
+          },
+          "markupId": {
+            "type": "string",
+            "x-corsair-in": "path"
+          },
+          "Model": {
+            "type": "string"
+          },
+          "State": {
+            "type": "string"
+          }
+        },
+        "required": ["sessionId", "fileId", "markupId"]
+      },
+      "output": {
+        "$ref": "UpdateMarkupStatusDto"
+      }
+    },
+    {
+      "id": "meta.getHealth",
+      "method": "GET",
+      "path": "/publicapi/v1/healthcheck",
+      "tag": "Healthcheck",
+      "summary": "Healthcheck",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "$ref": "Object"
+      }
+    },
+    {
+      "id": "meta.getVersion",
+      "method": "GET",
+      "path": "/publicapi/api/version",
+      "tag": "Version",
+      "summary": "Get Current Version",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "$ref": "Object"
+      }
+    },
+    {
+      "id": "projectFiles.checkout",
+      "method": "POST",
+      "path": "/publicapi/v1/projects/{projectId}/files/{id}/checkout",
+      "tag": "ProjectFiles",
+      "summary": "Checkout file for modification",
+      "request": "none",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "projectId": {
+            "type": "string",
+            "x-corsair-in": "path"
+          },
+          "id": {
+            "type": "integer",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["projectId", "id"]
+      }
+    },
+    {
+      "id": "projectFiles.checkoutToSession",
+      "method": "POST",
+      "path": "/publicapi/v1/projects/{projectId}/files/{id}/checkout-to-session",
+      "tag": "ProjectFiles",
+      "summary": "Checkout project file to Studio Session. This operation will link project to a Session",
+      "request": "json",
+      "response": "json",
+      "emptyOk": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "projectId": {
+            "type": "string",
+            "x-corsair-in": "path"
+          },
+          "id": {
+            "type": "integer",
+            "x-corsair-in": "path"
+          },
+          "SessionId": {
+            "type": "string"
+          }
+        },
+        "required": ["projectId", "id", "SessionId"]
+      },
+      "output": {
+        "$ref": "ProjectFileCheckoutToSessionResponseDto"
+      }
+    },
+    {
+      "id": "projectFiles.copy",
+      "method": "POST",
+      "path": "/publicapi/v1/projects/{projectId}/files/{id}/copy",
+      "tag": "ProjectFiles",
+      "summary": "Copy a file",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "projectId": {
+            "type": "string",
+            "x-corsair-in": "path"
+          },
+          "id": {
+            "type": "integer",
+            "x-corsair-in": "path"
+          },
+          "Name": {
+            "type": "string"
+          },
+          "ParentFolderId": {
+            "type": "integer"
+          }
+        },
+        "required": ["projectId", "id"]
+      },
+      "output": {
+        "$ref": "ProjectFileCopyResponseDto"
+      }
+    },
+    {
+      "id": "projectFiles.delete",
+      "method": "DELETE",
+      "path": "/publicapi/v1/projects/{projectId}/files/{id}",
+      "tag": "ProjectFiles",
+      "summary": "Delete a project file",
+      "request": "none",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "projectId": {
+            "type": "string",
+            "x-corsair-in": "path"
+          },
+          "id": {
+            "type": "integer",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["projectId", "id"]
+      }
+    },
+    {
+      "id": "projectFiles.get",
+      "method": "GET",
+      "path": "/publicapi/v1/projects/{projectId}/files/{id}",
+      "tag": "ProjectFiles",
+      "summary": "Get file metadata. Includes DownloadUrl which can be used to download file content",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "projectId": {
+            "type": "string",
+            "x-corsair-in": "path"
+          },
+          "id": {
+            "type": "integer",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["projectId", "id"]
+      },
+      "output": {
+        "$ref": "ProjectFileDetailDto"
+      }
+    },
+    {
+      "id": "projectFiles.getByPath",
+      "method": "GET",
+      "path": "/publicapi/v1/projects/{projectId}/files/by-path",
+      "tag": "ProjectFiles",
+      "summary": "Get file metadata by path. Includes DownloadUrl which can be used to download file content",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "projectId": {
+            "type": "string",
+            "x-corsair-in": "path"
+          },
+          "path": {
+            "type": "string",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["projectId", "path"]
+      },
+      "output": {
+        "$ref": "ProjectFileDetailDto"
+      }
+    },
+    {
+      "id": "projectFiles.list",
+      "method": "GET",
+      "path": "/publicapi/v1/projects/{projectId}/files",
+      "tag": "ProjectFiles",
+      "summary": "Get all files in a project",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "projectId": {
+            "type": "string",
+            "x-corsair-in": "path"
+          },
+          "offset": {
+            "type": "integer",
+            "x-corsair-in": "query"
+          },
+          "limit": {
+            "type": "integer",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["projectId"]
+      },
+      "output": {
+        "$ref": "ProjectFilesDto"
+      }
+    },
+    {
+      "id": "projectFiles.undoCheckout",
+      "method": "DELETE",
+      "path": "/publicapi/v1/projects/{projectId}/files/{id}/checkout",
+      "tag": "ProjectFiles",
+      "summary": "Revoke file checkout. This will put the file in a conflicted state in Revu if there are local changes",
+      "request": "none",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "projectId": {
+            "type": "string",
+            "x-corsair-in": "path"
+          },
+          "id": {
+            "type": "integer",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["projectId", "id"]
+      }
+    },
+    {
+      "id": "projectFiles.update",
+      "method": "PUT",
+      "path": "/publicapi/v1/projects/{projectId}/files/{id}",
+      "tag": "ProjectFiles",
+      "summary": "Update project file. To move the file, change its parent folder id",
+      "request": "json",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "projectId": {
+            "type": "string",
+            "x-corsair-in": "path"
+          },
+          "id": {
+            "type": "integer",
+            "x-corsair-in": "path"
+          },
+          "Name": {
+            "type": "string"
+          },
+          "ParentFolderId": {
+            "type": "integer"
+          }
+        },
+        "required": ["projectId", "id"]
+      }
+    },
+    {
+      "id": "projectFolders.create",
+      "method": "POST",
+      "path": "/publicapi/v1/projects/{projectId}/folders",
+      "tag": "ProjectFolders",
+      "summary": "Create a new empty project folder",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "projectId": {
+            "type": "string",
+            "x-corsair-in": "path"
+          },
+          "Comment": {
+            "type": "string"
+          },
+          "Name": {
+            "type": "string"
+          },
+          "ParentFolderId": {
+            "type": "integer"
+          }
+        },
+        "required": ["projectId", "Name"]
+      },
+      "output": {
+        "$ref": "ProjectFolderCreateResponseDto"
+      }
+    },
+    {
+      "id": "projectFolders.delete",
+      "method": "DELETE",
+      "path": "/publicapi/v1/projects/{projectId}/folders/{id}",
+      "tag": "ProjectFolders",
+      "summary": "Delete a project folder",
+      "request": "none",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "projectId": {
+            "type": "string",
+            "x-corsair-in": "path"
+          },
+          "id": {
+            "type": "integer",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["projectId", "id"]
+      }
+    },
+    {
+      "id": "projectFolders.get",
+      "method": "GET",
+      "path": "/publicapi/v1/projects/{projectId}/folders/{id}",
+      "tag": "ProjectFolders",
+      "summary": "Get project folder metadata. Use 0 to get the project's root folder",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "projectId": {
+            "type": "string",
+            "x-corsair-in": "path"
+          },
+          "id": {
+            "type": "integer",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["projectId", "id"]
+      },
+      "output": {
+        "$ref": "ProjectFolderDetailDto"
+      }
+    },
+    {
+      "id": "projectFolders.getItems",
+      "method": "GET",
+      "path": "/publicapi/v1/projects/{projectId}/folders/{id}/items",
+      "tag": "ProjectFolders",
+      "summary": "Get files and/or folders contained within specified folder. Use 0 to get the project's root folder items",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "projectId": {
+            "type": "string",
+            "x-corsair-in": "path"
+          },
+          "id": {
+            "type": "integer",
+            "x-corsair-in": "path"
+          },
+          "offset": {
+            "type": "integer",
+            "x-corsair-in": "query"
+          },
+          "limit": {
+            "type": "integer",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["projectId", "id"]
+      },
+      "output": {
+        "$ref": "ProjectFolderContentsDto"
+      }
+    },
+    {
+      "id": "projectFolders.list",
+      "method": "GET",
+      "path": "/publicapi/v1/projects/{projectId}/folders",
+      "tag": "ProjectFolders",
+      "summary": "Get all files in a project",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "projectId": {
+            "type": "string",
+            "x-corsair-in": "path"
+          },
+          "offset": {
+            "type": "integer",
+            "x-corsair-in": "query"
+          },
+          "limit": {
+            "type": "integer",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["projectId"]
+      },
+      "output": {
+        "$ref": "ProjectFoldersDto"
+      }
+    },
+    {
+      "id": "projectFolders.update",
+      "method": "PUT",
+      "path": "/publicapi/v1/projects/{projectId}/folders/{id}",
+      "tag": "ProjectFolders",
+      "summary": "Update project folder. To move the folder, change its parent folder id",
+      "request": "json",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "projectId": {
+            "type": "string",
+            "x-corsair-in": "path"
+          },
+          "id": {
+            "type": "integer",
+            "x-corsair-in": "path"
+          },
+          "Name": {
+            "type": "string"
+          },
+          "ParentFolderId": {
+            "type": "integer"
+          }
+        },
+        "required": ["projectId", "id"]
+      }
+    },
+    {
+      "id": "projectMemberPermissions.get",
+      "method": "GET",
+      "path": "/publicapi/v1/projects/{projectId}/users/{userId}/permissions",
+      "tag": "ProjectUserPermissions",
+      "summary": "Get project user permissions",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "projectId": {
+            "type": "string",
+            "x-corsair-in": "path"
+          },
+          "userId": {
+            "type": "integer",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["projectId", "userId"]
+      },
+      "output": {
+        "$ref": "ProjectPermissionsDto"
+      }
+    },
+    {
+      "id": "projectMemberPermissions.update",
+      "method": "PUT",
+      "path": "/publicapi/v1/projects/{projectId}/users/{userId}/permissions",
+      "tag": "ProjectUserPermissions",
+      "summary": "Update project user permissions. Permission types: CreateSessions, UndoCheckouts, Invite, ManageParticipants, ManagePermissions, FullControl, ShareItems. Set value to allow, deny, or default",
+      "request": "json",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "projectId": {
+            "type": "string",
+            "x-corsair-in": "path"
+          },
+          "userId": {
+            "type": "integer",
+            "x-corsair-in": "path"
+          },
+          "Allow": {
+            "type": "string"
+          },
+          "Type": {
+            "type": "string"
+          }
+        },
+        "required": ["projectId", "userId", "Allow", "Type"]
+      }
+    },
+    {
+      "id": "projectMembers.create",
+      "method": "POST",
+      "path": "/publicapi/v1/projects/{projectId}/users",
+      "tag": "ProjectUsers",
+      "summary": "Add user to a project",
+      "request": "json",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "projectId": {
+            "type": "string",
+            "x-corsair-in": "path"
+          },
+          "Email": {
+            "type": "string"
+          },
+          "SendEmail": {
+            "type": "boolean"
+          }
+        },
+        "required": ["projectId", "Email"]
+      }
+    },
+    {
+      "id": "projectMembers.delete",
+      "method": "DELETE",
+      "path": "/publicapi/v1/projects/{projectId}/users/{id}",
+      "tag": "ProjectUsers",
+      "summary": "Remove user from project",
+      "request": "none",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "projectId": {
+            "type": "string",
+            "x-corsair-in": "path"
+          },
+          "id": {
+            "type": "integer",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["projectId", "id"]
+      }
+    },
+    {
+      "id": "projectMembers.get",
+      "method": "GET",
+      "path": "/publicapi/v1/projects/{projectId}/users/{id}",
+      "tag": "ProjectUsers",
+      "summary": "Get a single user in a project",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "projectId": {
+            "type": "string",
+            "x-corsair-in": "path"
+          },
+          "id": {
+            "type": "integer",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["projectId", "id"]
+      },
+      "output": {
+        "$ref": "ProjectUserDto"
+      }
+    },
+    {
+      "id": "projectMembers.invite",
+      "method": "POST",
+      "path": "/publicapi/v1/projects/{projectId}/invite",
+      "tag": "ProjectUsers",
+      "summary": "Invite user to project by email",
+      "request": "json",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "projectId": {
+            "type": "string",
+            "x-corsair-in": "path"
+          },
+          "Email": {
+            "type": "string",
+            "format": "email"
+          }
+        },
+        "required": ["projectId", "Email"]
+      }
+    },
+    {
+      "id": "projectMembers.list",
+      "method": "GET",
+      "path": "/publicapi/v1/projects/{projectId}/users",
+      "tag": "ProjectUsers",
+      "summary": "Get all users in a project",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "projectId": {
+            "type": "string",
+            "x-corsair-in": "path"
+          },
+          "offset": {
+            "type": "integer",
+            "x-corsair-in": "query"
+          },
+          "limit": {
+            "type": "integer",
+            "x-corsair-in": "query"
+          },
+          "showPendingInvite": {
+            "type": "boolean",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["projectId"]
+      },
+      "output": {
+        "$ref": "ProjectUsersDto"
+      }
+    },
+    {
+      "id": "projectMembers.update",
+      "method": "PUT",
+      "path": "/publicapi/v1/projects/{projectId}/users/{id}",
+      "tag": "ProjectUsers",
+      "summary": "Update user in a project",
+      "request": "json",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "projectId": {
+            "type": "string",
+            "x-corsair-in": "path"
+          },
+          "id": {
+            "type": "integer",
+            "x-corsair-in": "path"
+          },
+          "RestrictedStatus": {
+            "type": "string"
+          }
+        },
+        "required": ["projectId", "id"]
+      }
+    },
+    {
+      "id": "projectPermissions.get",
+      "method": "GET",
+      "path": "/publicapi/v1/projects/{projectId}/permissions",
+      "tag": "ProjectPermissions",
+      "summary": "Get project permissions",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "projectId": {
+            "type": "string",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["projectId"]
+      },
+      "output": {
+        "$ref": "ProjectPermissionsDto"
+      }
+    },
+    {
+      "id": "projectPermissions.update",
+      "method": "PUT",
+      "path": "/publicapi/v1/projects/{projectId}/permissions",
+      "tag": "ProjectPermissions",
+      "summary": "Update project permissions. Set value to allow, deny, or default",
+      "request": "json",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "projectId": {
+            "type": "string",
+            "x-corsair-in": "path"
+          },
+          "Allow": {
+            "type": "string"
+          },
+          "Type": {
+            "type": "string"
+          }
+        },
+        "required": ["projectId", "Allow", "Type"]
+      }
+    },
+    {
+      "id": "projectRevisions.get",
+      "method": "GET",
+      "path": "/publicapi/v1/projects/{projectId}/files/{fileId}/revisions/{id}",
+      "tag": "ProjectFileRevisions",
+      "summary": "Get a file revision metadata. Includes DownloadUrl which can be used to download file content. For DownloadUrl of most recent revision use Get /v1/projects/{PublicId}/files/{id}",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "projectId": {
+            "type": "string",
+            "x-corsair-in": "path"
+          },
+          "fileId": {
+            "type": "integer",
+            "x-corsair-in": "path"
+          },
+          "id": {
+            "type": "integer",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["projectId", "fileId", "id"]
+      },
+      "output": {
+        "$ref": "ProjectFileRevisionDetailDto"
+      }
+    },
+    {
+      "id": "projectRevisions.list",
+      "method": "GET",
+      "path": "/publicapi/v1/projects/{projectId}/files/{fileId}/revisions",
+      "tag": "ProjectFileRevisions",
+      "summary": "Get all file revisions",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "projectId": {
+            "type": "string",
+            "x-corsair-in": "path"
+          },
+          "fileId": {
+            "type": "integer",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["projectId", "fileId"]
+      },
+      "output": {
+        "$ref": "ProjectFileRevisionsDto"
+      }
+    },
+    {
+      "id": "projectRevisions.restore",
+      "method": "POST",
+      "path": "/publicapi/v1/projects/{projectId}/files/{fileId}/revisions/{id}/restore",
+      "tag": "ProjectFileRevisions",
+      "summary": "Restore file revision",
+      "request": "none",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "projectId": {
+            "type": "string",
+            "x-corsair-in": "path"
+          },
+          "fileId": {
+            "type": "integer",
+            "x-corsair-in": "path"
+          },
+          "id": {
+            "type": "integer",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["projectId", "fileId", "id"]
+      }
+    },
+    {
+      "id": "projects.create",
+      "method": "POST",
+      "path": "/publicapi/v1/projects",
+      "tag": "Projects",
+      "summary": "Create a project",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "Name": {
+            "type": "string"
+          },
+          "Notification": {
+            "type": "boolean"
+          },
+          "Restricted": {
+            "type": "boolean"
+          }
+        },
+        "required": ["Name"]
+      },
+      "output": {
+        "$ref": "ProjectCreateResponseDto"
+      }
+    },
+    {
+      "id": "projects.delete",
+      "method": "DELETE",
+      "path": "/publicapi/v1/projects/{id}",
+      "tag": "Projects",
+      "summary": "Delete a project",
+      "request": "none",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["id"]
+      }
+    },
+    {
+      "id": "projects.get",
+      "method": "GET",
+      "path": "/publicapi/v1/projects/{id}",
+      "tag": "Projects",
+      "summary": "Get a single project",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["id"]
+      },
+      "output": {
+        "$ref": "ProjectDto"
+      }
+    },
+    {
+      "id": "projects.list",
+      "method": "GET",
+      "path": "/publicapi/v1/projects",
+      "tag": "Projects",
+      "summary": "Get all projects",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "orderby": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "offset": {
+            "type": "integer",
+            "x-corsair-in": "query"
+          },
+          "limit": {
+            "type": "integer",
+            "x-corsair-in": "query"
+          },
+          "ownedOrAttending": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "searchTerm": {
+            "type": "string",
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "$ref": "ProjectsDto"
+      }
+    },
+    {
+      "id": "projects.update",
+      "method": "PUT",
+      "path": "/publicapi/v1/projects/{id}",
+      "tag": "Projects",
+      "summary": "Update a project",
+      "request": "json",
+      "response": "json",
+      "emptyOk": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "x-corsair-in": "path"
+          },
+          "Name": {
+            "type": "string"
+          },
+          "Notification": {
+            "type": "boolean"
+          },
+          "OwnerEmailOrId": {
+            "type": "string"
+          },
+          "Restricted": {
+            "type": "boolean"
+          }
+        },
+        "required": ["id"]
+      },
+      "output": {
+        "$ref": "ProjectDto"
+      }
+    },
+    {
+      "id": "sessionActivities.create",
+      "method": "POST",
+      "path": "/publicapi/v1/sessions/{sessionId}/activities",
+      "tag": "SessionActivity",
+      "summary": "Create a Studio Session activity",
+      "request": "json",
+      "response": "json",
+      "emptyOk": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "sessionId": {
+            "type": "string",
+            "x-corsair-in": "path"
+          },
+          "Message": {
+            "type": "string"
+          }
+        },
+        "required": ["sessionId", "Message"]
+      },
+      "output": {
+        "$ref": "SessionActivityCreateResponseDto"
+      }
+    },
+    {
+      "id": "sessionActivities.get",
+      "method": "GET",
+      "path": "/publicapi/v1/sessions/{sessionId}/activities/{id}",
+      "tag": "SessionActivity",
+      "summary": "Get a Studio Session activity",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "sessionId": {
+            "type": "string",
+            "x-corsair-in": "path"
+          },
+          "id": {
+            "type": "integer",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["sessionId", "id"]
+      },
+      "output": {
+        "$ref": "SessionActivityDto"
+      }
+    },
+    {
+      "id": "sessionActivities.list",
+      "method": "GET",
+      "path": "/publicapi/v1/sessions/{sessionId}/activities",
+      "tag": "SessionActivity",
+      "summary": "Get all Studio Session activities",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "sessionId": {
+            "type": "string",
+            "x-corsair-in": "path"
+          },
+          "offset": {
+            "type": "integer",
+            "x-corsair-in": "query"
+          },
+          "limit": {
+            "type": "integer",
+            "x-corsair-in": "query"
+          },
+          "reverse": {
+            "type": "boolean",
+            "x-corsair-in": "query"
+          },
+          "afterId": {
+            "type": "integer",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["sessionId"]
+      },
+      "output": {
+        "$ref": "SessionActivitiesDto"
+      }
+    },
+    {
+      "id": "sessionFiles.checkin",
+      "method": "POST",
+      "path": "/publicapi/v1/sessions/{sessionId}/files/{id}/checkin",
+      "tag": "SessionFiles",
+      "summary": "Update Studio Project copy",
+      "request": "json",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "sessionId": {
+            "type": "string",
+            "x-corsair-in": "path"
+          },
+          "id": {
+            "type": "integer",
+            "x-corsair-in": "path"
+          },
+          "Comment": {
+            "type": "string"
+          }
+        },
+        "required": ["sessionId", "id"]
+      }
+    },
+    {
+      "id": "sessionFiles.delete",
+      "method": "DELETE",
+      "path": "/publicapi/v1/sessions/{sessionId}/files/{id}",
+      "tag": "SessionFiles",
+      "summary": "Delete a Studio Session file",
+      "request": "none",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "sessionId": {
+            "type": "string",
+            "x-corsair-in": "path"
+          },
+          "id": {
+            "type": "integer",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["sessionId", "id"]
+      }
+    },
+    {
+      "id": "sessionFiles.get",
+      "method": "GET",
+      "path": "/publicapi/v1/sessions/{sessionId}/files/{id}",
+      "tag": "SessionFiles",
+      "summary": "Get Studio Session file metadata",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "sessionId": {
+            "type": "string",
+            "x-corsair-in": "path"
+          },
+          "id": {
+            "type": "integer",
+            "x-corsair-in": "path"
+          },
+          "includeFinalized": {
+            "type": "boolean",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["sessionId", "id"]
+      },
+      "output": {
+        "$ref": "SessionFileDetailDto"
+      }
+    },
+    {
+      "id": "sessionFiles.getSnapshot",
+      "method": "GET",
+      "path": "/publicapi/v1/sessions/{sessionId}/files/{id}/snapshot",
+      "tag": "SessionFiles",
+      "summary": "Get metadata on Studio Session document snapshot job",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "sessionId": {
+            "type": "string",
+            "x-corsair-in": "path"
+          },
+          "id": {
+            "type": "integer",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["sessionId", "id"]
+      },
+      "output": {
+        "$ref": "SessionDocumentSnapshotResponseDto"
+      }
+    },
+    {
+      "id": "sessionFiles.list",
+      "method": "GET",
+      "path": "/publicapi/v1/sessions/{sessionId}/files",
+      "tag": "SessionFiles",
+      "summary": "Get all files in a Studio Session",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "sessionId": {
+            "type": "string",
+            "x-corsair-in": "path"
+          },
+          "offset": {
+            "type": "integer",
+            "x-corsair-in": "query"
+          },
+          "limit": {
+            "type": "integer",
+            "x-corsair-in": "query"
+          },
+          "includeDeleted": {
+            "type": "boolean",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["sessionId"]
+      },
+      "output": {
+        "$ref": "SessionFilesDto"
+      }
+    },
+    {
+      "id": "sessionFiles.startSnapshot",
+      "method": "POST",
+      "path": "/publicapi/v1/sessions/{sessionId}/files/{id}/snapshot",
+      "tag": "SessionFiles",
+      "summary": "Start a session document snapshot and check it using sessionFiles.getSnapshot",
+      "request": "none",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "sessionId": {
+            "type": "string",
+            "x-corsair-in": "path"
+          },
+          "id": {
+            "type": "integer",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["sessionId", "id"]
+      }
+    },
+    {
+      "id": "sessionMemberPermissions.get",
+      "method": "GET",
+      "path": "/publicapi/v1/sessions/{sessionId}/users/{userId}/permissions",
+      "tag": "SessionUserPermissions",
+      "summary": "Get Studio Session user permissions",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "sessionId": {
+            "type": "string",
+            "x-corsair-in": "path"
+          },
+          "userId": {
+            "type": "integer",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["sessionId", "userId"]
+      },
+      "output": {
+        "$ref": "SessionPermissionsDto"
+      }
+    },
+    {
+      "id": "sessionMemberPermissions.update",
+      "method": "PUT",
+      "path": "/publicapi/v1/sessions/{sessionId}/users/{userId}/permissions",
+      "tag": "SessionUserPermissions",
+      "summary": "Update Studio Session user permissions",
+      "request": "json",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "sessionId": {
+            "type": "string",
+            "x-corsair-in": "path"
+          },
+          "userId": {
+            "type": "integer",
+            "x-corsair-in": "path"
+          },
+          "Allow": {
+            "type": "string"
+          },
+          "Type": {
+            "type": "string"
+          }
+        },
+        "required": ["sessionId", "userId", "Allow", "Type"]
+      }
+    },
+    {
+      "id": "sessionMembers.add",
+      "method": "POST",
+      "path": "/publicapi/v1/sessions/{sessionId}/users",
+      "tag": "SessionUsers",
+      "summary": "Add user to a Studio Session",
+      "request": "json",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "sessionId": {
+            "type": "string",
+            "x-corsair-in": "path"
+          },
+          "Email": {
+            "type": "string"
+          },
+          "SendEmail": {
+            "type": "boolean"
+          }
+        },
+        "required": ["sessionId", "Email"]
+      }
+    },
+    {
+      "id": "sessionMembers.get",
+      "method": "GET",
+      "path": "/publicapi/v1/sessions/{sessionId}/users/{id}",
+      "tag": "SessionUsers",
+      "summary": "Get a single user in a Studio Session",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "sessionId": {
+            "type": "string",
+            "x-corsair-in": "path"
+          },
+          "id": {
+            "type": "integer",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["sessionId", "id"]
+      },
+      "output": {
+        "$ref": "SessionUserDto"
+      }
+    },
+    {
+      "id": "sessionMembers.invite",
+      "method": "POST",
+      "path": "/publicapi/v1/sessions/{sessionId}/invite",
+      "tag": "SessionUsers",
+      "summary": "Invite user to Studio Session by email",
+      "request": "json",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "sessionId": {
+            "type": "string",
+            "x-corsair-in": "path"
+          },
+          "Email": {
+            "type": "string",
+            "format": "email"
+          }
+        },
+        "required": ["sessionId", "Email"]
+      }
+    },
+    {
+      "id": "sessionMembers.list",
+      "method": "GET",
+      "path": "/publicapi/v1/sessions/{sessionId}/users",
+      "tag": "SessionUsers",
+      "summary": "Get all users in a Studio Session",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "sessionId": {
+            "type": "string",
+            "x-corsair-in": "path"
+          },
+          "offset": {
+            "type": "integer",
+            "x-corsair-in": "query"
+          },
+          "limit": {
+            "type": "integer",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["sessionId"]
+      },
+      "output": {
+        "$ref": "SessionUsersDto"
+      }
+    },
+    {
+      "id": "sessionMembers.update",
+      "method": "PUT",
+      "path": "/publicapi/v1/sessions/{sessionId}/users/{id}",
+      "tag": "SessionUsers",
+      "summary": "Update user in a Studio Session",
+      "request": "json",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "sessionId": {
+            "type": "string",
+            "x-corsair-in": "path"
+          },
+          "id": {
+            "type": "integer",
+            "description": "To update current user, specify id 0",
+            "x-corsair-in": "path"
+          },
+          "RestrictedStatus": {
+            "type": "string"
+          },
+          "StatusMessage": {
+            "type": "string"
+          }
+        },
+        "required": ["sessionId", "id"]
+      }
+    },
+    {
+      "id": "sessionPermissions.get",
+      "method": "GET",
+      "path": "/publicapi/v1/sessions/{sessionId}/permissions",
+      "tag": "SessionPermissions",
+      "summary": "Get Studio Session permissions",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "sessionId": {
+            "type": "string",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["sessionId"]
+      },
+      "output": {
+        "$ref": "SessionPermissionsDto"
+      }
+    },
+    {
+      "id": "sessionPermissions.update",
+      "method": "PUT",
+      "path": "/publicapi/v1/sessions/{sessionId}/permissions",
+      "tag": "SessionPermissions",
+      "summary": "Update Studio Session permissions",
+      "request": "json",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "sessionId": {
+            "type": "string",
+            "x-corsair-in": "path"
+          },
+          "Allow": {
+            "type": "string"
+          },
+          "Type": {
+            "type": "string"
+          }
+        },
+        "required": ["sessionId", "Allow", "Type"]
+      }
+    },
+    {
+      "id": "sessions.create",
+      "method": "POST",
+      "path": "/publicapi/v1/sessions",
+      "tag": "Sessions",
+      "summary": "Create a Studio Session",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "DefaultPermissions": {
+            "items": {
+              "$ref": "SessionPermissionDto"
+            },
+            "type": "array"
+          },
+          "Name": {
+            "type": "string"
+          },
+          "Notification": {
+            "type": "boolean"
+          },
+          "Restricted": {
+            "type": "boolean"
+          },
+          "SessionEndDate": {
+            "type": "string"
+          }
+        },
+        "required": ["Name"]
+      },
+      "output": {
+        "$ref": "SessionCreateResponseDto"
+      }
+    },
+    {
+      "id": "sessions.delete",
+      "method": "DELETE",
+      "path": "/publicapi/v1/sessions/{id}",
+      "tag": "Sessions",
+      "summary": "Delete a Studio Session",
+      "request": "none",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["id"]
+      }
+    },
+    {
+      "id": "sessions.get",
+      "method": "GET",
+      "path": "/publicapi/v1/sessions/{id}",
+      "tag": "Sessions",
+      "summary": "Get a single Studio Session metadata",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["id"]
+      },
+      "output": {
+        "$ref": "SessionDto"
+      }
+    },
+    {
+      "id": "sessions.list",
+      "method": "GET",
+      "path": "/publicapi/v1/sessions",
+      "tag": "Sessions",
+      "summary": "Get all Studio Sessions",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "orderby": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "offset": {
+            "type": "integer",
+            "x-corsair-in": "query"
+          },
+          "limit": {
+            "type": "integer",
+            "x-corsair-in": "query"
+          },
+          "includeDeleted": {
+            "type": "boolean",
+            "x-corsair-in": "query"
+          },
+          "ownedOrAttending": {
+            "type": "string",
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "$ref": "SessionsDto"
+      }
+    },
+    {
+      "id": "sessions.update",
+      "method": "PUT",
+      "path": "/publicapi/v1/sessions/{id}",
+      "tag": "Sessions",
+      "summary": "Update a Studio Session",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "x-corsair-in": "path"
+          },
+          "Name": {
+            "type": "string"
+          },
+          "Notification": {
+            "type": "boolean"
+          },
+          "OwnerEmailOrId": {
+            "type": "string"
+          },
+          "Restricted": {
+            "type": "boolean"
+          },
+          "SessionEndDate": {
+            "type": "string"
+          },
+          "Status": {
+            "type": "string"
+          }
+        },
+        "required": ["id"]
+      },
+      "output": {
+        "$ref": "SessionDto"
+      },
+      "emptyOk": true
+    },
+    {
+      "id": "sharedLinks.delete",
+      "method": "DELETE",
+      "path": "/publicapi/v1/projects/{projectId}/sharedlinks/{id}",
+      "tag": "ProjectSharedLinks",
+      "summary": "Delete shared link",
+      "request": "none",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "projectId": {
+            "type": "string",
+            "x-corsair-in": "path"
+          },
+          "id": {
+            "type": "integer",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["projectId", "id"]
+      }
+    },
+    {
+      "id": "sharedLinks.get",
+      "method": "GET",
+      "path": "/publicapi/v1/projects/{projectId}/sharedlinks/{id}",
+      "tag": "ProjectSharedLinks",
+      "summary": "Get shared link metadata",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "projectId": {
+            "type": "string",
+            "x-corsair-in": "path"
+          },
+          "id": {
+            "type": "integer",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["projectId", "id"]
+      },
+      "output": {
+        "$ref": "SharedLinkDto"
+      }
+    },
+    {
+      "id": "sharedLinks.list",
+      "method": "GET",
+      "path": "/publicapi/v1/projects/{projectId}/sharedlinks",
+      "tag": "ProjectSharedLinks",
+      "summary": "Get all shared links in a project",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "projectId": {
+            "type": "string",
+            "x-corsair-in": "path"
+          },
+          "offset": {
+            "type": "integer",
+            "x-corsair-in": "query"
+          },
+          "limit": {
+            "type": "integer",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["projectId"]
+      },
+      "output": {
+        "$ref": "SharedLinksDto"
+      }
+    },
+    {
+      "id": "sharedLinks.update",
+      "method": "PUT",
+      "path": "/publicapi/v1/projects/{projectId}/sharedlinks/{id}",
+      "tag": "ProjectSharedLinks",
+      "summary": "Update shared link. Can be used to disable or hide shared link",
+      "request": "json",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "projectId": {
+            "type": "string",
+            "x-corsair-in": "path"
+          },
+          "id": {
+            "type": "integer",
+            "x-corsair-in": "path"
+          },
+          "Enabled": {
+            "type": "boolean"
+          },
+          "Hidden": {
+            "type": "boolean"
+          }
+        },
+        "required": ["projectId", "id"]
+      }
+    },
+    {
+      "id": "subscriptions.create",
+      "method": "POST",
+      "path": "/publicapi/v2/subscriptions",
+      "tag": "Webhooks",
+      "summary": "Creates a new subscription on a Studio Project or Session",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "callbackURI": {
+            "type": "string",
+            "format": "uri"
+          },
+          "resourceId": {
+            "type": "string"
+          },
+          "sourceType": {
+            "type": "string",
+            "enum": ["project", "session"]
+          }
+        },
+        "required": ["resourceId", "sourceType", "callbackURI"]
+      },
+      "output": {
+        "$ref": "SubscriptionDto"
+      }
+    },
+    {
+      "id": "subscriptions.delete",
+      "method": "DELETE",
+      "path": "/publicapi/v2/subscriptions/{subscriptionId}",
+      "tag": "Webhooks",
+      "summary": "Deletes a subscription",
+      "request": "none",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "subscriptionId": {
+            "type": "string",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["subscriptionId"]
+      }
+    },
+    {
+      "id": "subscriptions.get",
+      "method": "GET",
+      "path": "/publicapi/v2/subscriptions/{subscriptionId}",
+      "tag": "Webhooks",
+      "summary": "Returns a single subscription",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "subscriptionId": {
+            "type": "string",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["subscriptionId"]
+      },
+      "output": {
+        "$ref": "SubscriptionDto"
+      }
+    },
+    {
+      "id": "subscriptions.list",
+      "method": "GET",
+      "path": "/publicapi/v2/subscriptions",
+      "tag": "Webhooks",
+      "summary": "Returns a list of subscriptions the user has access to",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "$ref": "SubscriptionListResponseDto"
+      }
+    },
+    {
+      "id": "subscriptions.update",
+      "method": "PUT",
+      "path": "/publicapi/v2/subscriptions",
+      "tag": "Webhooks",
+      "summary": "Updates a subscription",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "callbackURI": {
+            "type": "string"
+          },
+          "subscriptionId": {
+            "type": "string"
+          }
+        },
+        "required": ["subscriptionId", "callbackURI"]
+      },
+      "output": {
+        "$ref": "SubscriptionDto"
+      }
+    },
+    {
+      "id": "users.getCurrent",
+      "method": "GET",
+      "path": "/publicapi/v1/users/me",
+      "tag": "Users",
+      "summary": "Get info about currently authenticated user",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "$ref": "UserDto"
+      }
+    },
+    {
+      "id": "users.updateDisplayName",
+      "method": "PUT",
+      "path": "/publicapi/v1/users/me",
+      "tag": "Users",
+      "summary": "Update the authenticated user’s display name",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "DisplayName": {
+            "type": "string"
+          }
+        },
+        "required": ["DisplayName"]
+      },
+      "output": {
+        "$ref": "UserDto"
+      }
+    }
+  ],
+  "definitions": {
+    "DocumentStatusResponseDto": {
+      "items": {
+        "$ref": "UpdateMarkupStatusDto"
+      },
+      "type": "array"
+    },
+    "JobsV2CancelJobResponse": {
+      "properties": {
+        "jobId": {
+          "type": "string"
+        },
+        "status": {
+          "allOf": [
+            {
+              "$ref": "JobsV2JobStatus"
+            }
+          ],
+          "enum": ["cancelling", "cancelled"]
+        }
+      },
+      "type": "object"
+    },
+    "JobsV2CreateJobResponse": {
+      "properties": {
+        "jobId": {
+          "description": "JobID is the job identifier.",
+          "type": "string"
+        },
+        "status": {
+          "$ref": "JobsV2JobStatus"
+        }
+      },
+      "type": "object"
+    },
+    "JobsV2DeletePagesParameters": {
+      "properties": {
+        "currentPassword": {
+          "description": "CurrentPassword is the password of a protected source file. It is a secret: it is redacted from logs and never echoed in a response.",
+          "type": "string"
+        },
+        "pageRange": {
+          "description": "PageRange is the pages to delete: a comma-separated list of pages and page ranges. Required; -1 (all pages) is rejected, since a PDF cannot have every page deleted.",
+          "type": "string"
+        }
+      },
+      "required": ["pageRange"],
+      "type": "object"
+    },
+    "JobsV2EmptyJobParameters": {
+      "type": "object"
+    },
+    "JobsV2ExportStatusStateModelsParameters": {
+      "properties": {
+        "currentPassword": {
+          "description": "CurrentPassword is the password of a protected source file. It is a secret: it is redacted from logs and never echoed in a response.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "JobsV2ExtractPagesOptions": {
+      "properties": {
+        "outputFileName": {
+          "description": "OutputFileName names the extracted file. It ends in .pdf and contains no characters invalid in a file name. Blank or absent uses the default name.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "JobsV2ExtractPagesParameters": {
+      "properties": {
+        "currentPassword": {
+          "description": "CurrentPassword is the password of a protected source file. It is a secret: it is redacted from logs and never echoed in a response.",
+          "type": "string"
+        },
+        "options": {
+          "allOf": [
+            {
+              "$ref": "JobsV2ExtractPagesOptions"
+            }
+          ],
+          "description": "Options controls the extracted file."
+        },
+        "pageRange": {
+          "description": "PageRange is the pages to extract: a comma-separated list of pages and page ranges, or -1 for all pages. Required.",
+          "type": "string"
+        }
+      },
+      "required": ["pageRange"],
+      "type": "object"
+    },
+    "JobsV2FilePropertiesParameters": {
+      "properties": {
+        "currentPassword": {
+          "description": "CurrentPassword is the password of a protected source file. It is a secret: it is redacted from logs and never echoed in a response.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "JobsV2FilePropertyOptions": {
+      "properties": {
+        "name": {
+          "description": "Name is the custom document property to set: non-blank, at most 127 UTF-8 bytes. Required.",
+          "type": "string"
+        },
+        "value": {
+          "description": "Value is the property's new value, at most 32767 characters. Required; may be empty.",
+          "type": "string"
+        }
+      },
+      "required": ["name", "value"],
+      "type": "object"
+    },
+    "JobsV2FilePropertyParameters": {
+      "properties": {
+        "currentPassword": {
+          "description": "CurrentPassword is the password of a protected source file. It is a secret: it is redacted from logs and never echoed in a response.",
+          "type": "string"
+        },
+        "options": {
+          "allOf": [
+            {
+              "$ref": "JobsV2FilePropertyOptions"
+            }
+          ],
+          "description": "Options names the property and its new value. Required."
+        }
+      },
+      "required": ["options"],
+      "type": "object"
+    },
+    "JobsV2FilePropertyValueOptions": {
+      "properties": {
+        "name": {
+          "description": "Name is the custom document property to read: non-blank, at most 127 UTF-8 bytes. Required.",
+          "type": "string"
+        }
+      },
+      "required": ["name"],
+      "type": "object"
+    },
+    "JobsV2FilePropertyValueParameters": {
+      "properties": {
+        "currentPassword": {
+          "description": "CurrentPassword is the password of a protected source file. It is a secret: it is redacted from logs and never echoed in a response.",
+          "type": "string"
+        },
+        "options": {
+          "allOf": [
+            {
+              "$ref": "JobsV2FilePropertyValueOptions"
+            }
+          ],
+          "description": "Options names the property to read. Required."
+        }
+      },
+      "required": ["options"],
+      "type": "object"
+    },
+    "JobsV2FlattenOptions": {
+      "properties": {
+        "layerName": {
+          "description": "LayerName puts the flattened markups on a PDF layer with this name. Blank or absent flattens them into the page with no layer.",
+          "type": "string"
+        },
+        "markupFlags": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "integer"
+            }
+          ],
+          "description": "MarkupFlags selects which markups to flatten: a MarkupFlags name such as Rectangle or Notes, or a flags number. The number may be sent as a JSON number (5) or a string (\"5\"). Defaults to Default (0x1FFF)."
+        },
+        "recoverable": {
+          "default": true,
+          "description": "Recoverable keeps the flattened markups so an unflatten job can restore them. Defaults to true.",
+          "type": "boolean"
+        }
+      },
+      "type": "object"
+    },
+    "JobsV2FlattenParameters": {
+      "properties": {
+        "currentPassword": {
+          "description": "CurrentPassword is the password of a protected source file. It is a secret: it is redacted from logs and never echoed in a response.",
+          "type": "string"
+        },
+        "options": {
+          "allOf": [
+            {
+              "$ref": "JobsV2FlattenOptions"
+            }
+          ],
+          "description": "Options controls what is flattened and how."
+        },
+        "pageRange": {
+          "description": "PageRange is the pages to flatten: a comma-separated list of pages and page ranges, or -1 for all pages. Defaults to all pages.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "JobsV2ImportStatusStateModelsOptions": {
+      "properties": {
+        "stateModels": {
+          "description": "StateModels is the state model document, in the format the exportstatusstatemodels job writes. Required. Fields not listed here, such as additionalStateProperties and documentSettings, are accepted and passed to the worker unchecked.",
+          "$ref": "JobsV2StatusStateModels"
+        }
+      },
+      "required": ["stateModels"],
+      "type": "object"
+    },
+    "JobsV2ImportStatusStateModelsParameters": {
+      "properties": {
+        "currentPassword": {
+          "description": "CurrentPassword is the password of a protected source file. It is a secret: it is redacted from logs and never echoed in a response.",
+          "type": "string"
+        },
+        "options": {
+          "allOf": [
+            {
+              "$ref": "JobsV2ImportStatusStateModelsOptions"
+            }
+          ],
+          "description": "Options carries the state models to import. Required."
+        }
+      },
+      "required": ["options"],
+      "type": "object"
+    },
+    "JobsV2InsertPagesOptions": {
+      "properties": {
+        "insertAttachments": {
+          "default": true,
+          "description": "InsertAttachments copies the source file's attachments. Defaults to true.",
+          "type": "boolean"
+        },
+        "insertBookmarks": {
+          "default": true,
+          "description": "InsertBookmarks copies the source file's bookmarks. Defaults to true.",
+          "type": "boolean"
+        },
+        "insertLayers": {
+          "default": true,
+          "description": "InsertLayers copies the source file's layers. Defaults to true.",
+          "type": "boolean"
+        },
+        "insertProperties": {
+          "default": true,
+          "description": "InsertProperties copies the source file's document properties. Defaults to true.",
+          "type": "boolean"
+        },
+        "pageIndex": {
+          "description": "PageIndex is the zero-based page of the target file the pages are inserted before. Defaults to 0.",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "sourceFileId": {
+          "description": "SourceFileID is the Studio file, in the same project, whose pages are inserted: a positive integer sent as a JSON number, not a string. Required; it must not be the path's fileId. The caller must be able to read it.",
+          "type": "integer"
+        },
+        "useFileNameAsLabel": {
+          "default": true,
+          "description": "UseFileNameAsLabel labels the inserted pages with the source file's name. Defaults to true.",
+          "type": "boolean"
+        }
+      },
+      "required": ["sourceFileId"],
+      "type": "object"
+    },
+    "JobsV2InsertPagesParameters": {
+      "properties": {
+        "currentPassword": {
+          "description": "CurrentPassword is the password of a protected target file. It is a secret: it is redacted from logs and never echoed in a response.",
+          "type": "string"
+        },
+        "options": {
+          "allOf": [
+            {
+              "$ref": "JobsV2InsertPagesOptions"
+            }
+          ],
+          "description": "Options names the source file and how its pages are inserted. Required."
+        }
+      },
+      "required": ["options"],
+      "type": "object"
+    },
+    "JobsV2JobError": {
+      "properties": {
+        "category": {
+          "type": "string"
+        },
+        "code": {
+          "type": "integer"
+        },
+        "errormessage": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "JobsV2JobResponse": {
+      "properties": {
+        "createdAt": {
+          "description": "CreatedAt is when the job was created.",
+          "type": "string"
+        },
+        "error": {
+          "allOf": [
+            {
+              "$ref": "JobsV2JobError"
+            }
+          ],
+          "description": "Error holds a client-safe structured failure reason, present only once the job has failed."
+        },
+        "jobId": {
+          "description": "JobID is the job identifier.",
+          "type": "string"
+        },
+        "jobType": {
+          "allOf": [
+            {
+              "$ref": "JobsV2JobType"
+            }
+          ],
+          "description": "JobType is the kind of work the job performs."
+        },
+        "result": {
+          "allOf": [
+            {
+              "$ref": "JobsV2JobWorkflowOutput"
+            }
+          ],
+          "description": "Result holds the worker's output, present only once the job has completed successfully. Mutually exclusive with Error."
+        },
+        "status": {
+          "allOf": [
+            {
+              "$ref": "JobsV2JobStatus"
+            }
+          ],
+          "description": "Status is the job's current lifecycle state."
+        },
+        "updatedAt": {
+          "description": "UpdatedAt is when the job last changed state.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "JobsV2JobStatus": {
+      "enum": [
+        "pending",
+        "running",
+        "completed",
+        "failed",
+        "cancelling",
+        "cancelled"
+      ],
+      "type": "string"
+    },
+    "JobsV2JobStatusResponse": {
+      "properties": {
+        "jobId": {
+          "type": "string"
+        },
+        "status": {
+          "$ref": "JobsV2JobStatus"
+        }
+      },
+      "type": "object"
+    },
+    "JobsV2JobType": {
+      "enum": [
+        "dwg2pdf",
+        "excel2pdf",
+        "word2pdf",
+        "image2pdf",
+        "ps2pdf",
+        "flatten",
+        "unflatten",
+        "rotatepage",
+        "deletepages",
+        "splitpages",
+        "extractpages",
+        "reversepages",
+        "balancepages",
+        "insertblankpages",
+        "insertpages",
+        "replacepages",
+        "combine",
+        "repair",
+        "reducefilesize",
+        "processcolors",
+        "saveaspdfa",
+        "exportmarkups",
+        "importmarkups",
+        "markuplist",
+        "stamp",
+        "headerandfooter",
+        "exportstatusstatemodels",
+        "importstatusstatemodels",
+        "exportformdata",
+        "fileproperty",
+        "fileproperties",
+        "filepropertyvalue",
+        "exportcustomcolumns",
+        "importcustomcolumns",
+        "pdfsecurity",
+        "openpassword",
+        "createpdfareport",
+        "pagecount",
+        "pagerotation",
+        "pagesize",
+        "snapshot",
+        "checkin",
+        "sessionmarkupsexport",
+        "sessiondocumentreport"
+      ],
+      "type": "string"
+    },
+    "JobsV2JobWorkflowOutput": {
+      "properties": {
+        "data": {
+          "description": "Data is a small job-specific result object, such as {\"summaryPageCount\": 2} from a session document report. It is always a JSON object; other results are written as the job's result file.",
+          "type": "object"
+        },
+        "error": {
+          "$ref": "JobsV2JobError"
+        },
+        "outputFileId": {
+          "description": "OutputFileID is the Studio file the job's output applies to, when the job reports one.",
+          "type": "integer"
+        },
+        "outputFileName": {
+          "description": "OutputFileName is the name of the job's result file, when it has one. Download it from GET /publicapi/v2/jobs/{jobId}/results.",
+          "type": "string"
+        },
+        "outputSizeBytes": {
+          "description": "OutputSizeBytes is the size of the job's result file, in bytes.",
+          "type": "integer"
+        },
+        "success": {
+          "type": "boolean"
+        }
+      },
+      "type": "object"
+    },
+    "JobsV2MarkupListParameters": {
+      "properties": {
+        "currentPassword": {
+          "description": "CurrentPassword is the password of a protected source file. It is a secret: it is redacted from logs and never echoed in a response.",
+          "type": "string"
+        },
+        "pageRange": {
+          "description": "PageRange is the pages whose markups are listed: a comma-separated list of pages and page ranges, or -1 for all pages. Defaults to all pages.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "JobsV2PageCountParameters": {
+      "properties": {
+        "currentPassword": {
+          "description": "CurrentPassword is the password of a protected source file. It is a secret: it is redacted from logs and never echoed in a response.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "JobsV2ReduceFileSizeOptions": {
+      "properties": {
+        "compressAllStreams": {
+          "default": true,
+          "description": "CompressAllStreams compresses every stream in the file. Defaults to true.",
+          "type": "boolean"
+        },
+        "dropFonts": {
+          "default": true,
+          "description": "DropFonts removes embedded fonts. Defaults to true.",
+          "type": "boolean"
+        },
+        "dropMiscellaneous": {
+          "default": true,
+          "description": "DropMiscellaneous removes miscellaneous non-essential data. Defaults to true.",
+          "type": "boolean"
+        },
+        "imageDPI": {
+          "default": 150,
+          "description": "ImageDPI is the resolution images are downsampled to, from 1 to 2400. Defaults to 150.",
+          "maximum": 2400,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "reduceImageLevel": {
+          "default": "low",
+          "description": "ReduceImageLevel is how much images are compressed. Defaults to low.",
+          "enum": ["low", "medium", "high"],
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "JobsV2ReduceFileSizeParameters": {
+      "properties": {
+        "currentPassword": {
+          "description": "CurrentPassword is the password of a protected source file. It is a secret: it is redacted from logs and never echoed in a response.",
+          "type": "string"
+        },
+        "options": {
+          "allOf": [
+            {
+              "$ref": "JobsV2ReduceFileSizeOptions"
+            }
+          ],
+          "description": "Options controls how the file is reduced."
+        }
+      },
+      "type": "object"
+    },
+    "JobsV2SessionDocumentReportOptions": {
+      "properties": {
+        "timeZone": {
+          "description": "TimeZone is the IANA time zone the report's dates are shown in. Defaults to UTC.",
+          "type": "string"
+        },
+        "title": {
+          "description": "Title is the report title, usually the session name: non-blank, at most 255 characters, no control characters. Required.",
+          "type": "string"
+        }
+      },
+      "required": ["title"],
+      "type": "object"
+    },
+    "JobsV2SessionDocumentReportParameters": {
+      "properties": {
+        "options": {
+          "allOf": [
+            {
+              "$ref": "JobsV2SessionDocumentReportOptions"
+            }
+          ],
+          "description": "Options sets the report's title and time zone. Required."
+        }
+      },
+      "required": ["options"],
+      "type": "object"
+    },
+    "JobsV2StatusState": {
+      "properties": {
+        "color": {
+          "description": "Color is the state's colour as #RRGGBB.",
+          "type": "string"
+        },
+        "comment": {
+          "description": "Comment is the state's comment.",
+          "type": "string"
+        },
+        "key": {
+          "description": "Key identifies the state within its model: non-blank, unique and free of control characters once trimmed. Required.",
+          "type": "string"
+        },
+        "name": {
+          "description": "Name is the state's display name. Defaults to Key; when given, non-blank once trimmed. Ignored for a built-in model.",
+          "type": "string"
+        }
+      },
+      "required": ["key"],
+      "type": "object"
+    },
+    "JobsV2StatusStateModel": {
+      "properties": {
+        "builtIn": {
+          "description": "BuiltIn marks Revu's built-in Review or MigrationStatus model, of which only the state colours and comments are imported. Absent means false.",
+          "type": "boolean"
+        },
+        "defaultState": {
+          "description": "DefaultState is the key of a custom model's default state. When non-empty once trimmed, it names one of the model's states. Ignored for a built-in model.",
+          "type": "string"
+        },
+        "key": {
+          "description": "Key identifies the model. A built-in model's key is Review or MigrationStatus. A custom model's key, when given, starts with BSI_ and has no surrounding whitespace or control characters. Keys are unique.",
+          "type": "string"
+        },
+        "name": {
+          "description": "Name is a custom model's display name: required, non-blank, unique and free of control characters once trimmed. Ignored for a built-in model.",
+          "type": "string"
+        },
+        "states": {
+          "description": "States are the model's states. A custom model has at least one; a built-in model lists only its own built-in state keys.",
+          "items": {
+            "$ref": "JobsV2StatusState"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "JobsV2StatusStateModels": {
+      "properties": {
+        "models": {
+          "description": "Models are the state models to import. Required; an empty array clears all custom models.",
+          "items": {
+            "$ref": "JobsV2StatusStateModel"
+          },
+          "type": "array"
+        },
+        "schemaVersion": {
+          "description": "SchemaVersion is the document format version: absent or 1.",
+          "enum": [1],
+          "type": "integer"
+        }
+      },
+      "required": ["models"],
+      "type": "object",
+      "additionalProperties": {}
+    },
+    "JobsV2UnflattenParameters": {
+      "properties": {
+        "currentPassword": {
+          "description": "CurrentPassword is the password of a protected source file. It is a secret: it is redacted from logs and never echoed in a response.",
+          "type": "string"
+        },
+        "pageRange": {
+          "description": "PageRange is the pages to unflatten: a comma-separated list of pages and page ranges, or -1 for all pages. Defaults to all pages.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "Object": {
+      "type": "object"
+    },
+    "ProjectCreateResponseDto": {
+      "properties": {
+        "Id": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "ProjectDto": {
+      "properties": {
+        "Created": {
+          "type": "string"
+        },
+        "Guid": {
+          "type": "string"
+        },
+        "Id": {
+          "type": "string"
+        },
+        "InviteUrl": {
+          "type": "string"
+        },
+        "Name": {
+          "type": "string"
+        },
+        "OwnerEmail": {
+          "type": "string"
+        },
+        "OwnerNameIdentifier": {
+          "type": "string"
+        },
+        "PrimeId": {
+          "type": "integer"
+        },
+        "Restricted": {
+          "type": "boolean"
+        }
+      },
+      "type": "object"
+    },
+    "ProjectFileCheckoutToSessionResponseDto": {
+      "properties": {
+        "Id": {
+          "type": "integer"
+        },
+        "SessionId": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "ProjectFileCopyResponseDto": {
+      "properties": {
+        "Id": {
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "ProjectFileDetailDto": {
+      "properties": {
+        "CRC": {
+          "type": "string"
+        },
+        "Created": {
+          "type": "string"
+        },
+        "DownloadUrl": {
+          "type": "string"
+        },
+        "Id": {
+          "type": "integer"
+        },
+        "InSession": {
+          "type": "boolean"
+        },
+        "IsLocked": {
+          "type": "boolean"
+        },
+        "LockOwnerEmail": {
+          "type": "string"
+        },
+        "LockOwnerName": {
+          "type": "string"
+        },
+        "Name": {
+          "type": "string"
+        },
+        "ParentFolderId": {
+          "type": "integer"
+        },
+        "Path": {
+          "type": "string"
+        },
+        "Permission": {
+          "type": "string"
+        },
+        "RevisionID": {
+          "type": "integer"
+        },
+        "SessionId": {
+          "type": "string"
+        },
+        "SessionName": {
+          "type": "string"
+        },
+        "Size": {
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "ProjectFileDto": {
+      "properties": {
+        "CRC": {
+          "type": "string"
+        },
+        "Created": {
+          "type": "string"
+        },
+        "Id": {
+          "type": "integer"
+        },
+        "InSession": {
+          "type": "boolean"
+        },
+        "IsLocked": {
+          "type": "boolean"
+        },
+        "LockOwnerEmail": {
+          "type": "string"
+        },
+        "LockOwnerName": {
+          "type": "string"
+        },
+        "Name": {
+          "type": "string"
+        },
+        "ParentFolderId": {
+          "type": "integer"
+        },
+        "Path": {
+          "type": "string"
+        },
+        "Permission": {
+          "type": "string"
+        },
+        "RevisionID": {
+          "type": "integer"
+        },
+        "SessionId": {
+          "type": "string"
+        },
+        "SessionName": {
+          "type": "string"
+        },
+        "Size": {
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "ProjectFileRevisionDetailDto": {
+      "properties": {
+        "CRC": {
+          "type": "string"
+        },
+        "Comment": {
+          "type": "string"
+        },
+        "DownloadUrl": {
+          "type": "string"
+        },
+        "Id": {
+          "type": "integer"
+        },
+        "OperationType": {
+          "type": "string"
+        },
+        "RevisionNumber": {
+          "type": "integer"
+        },
+        "RevisionRestorable": {
+          "type": "boolean"
+        },
+        "Size": {
+          "type": "integer"
+        },
+        "Timestamp": {
+          "type": "string"
+        },
+        "UserEmail": {
+          "type": "string"
+        },
+        "UserName": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "ProjectFileRevisionDto": {
+      "properties": {
+        "CRC": {
+          "type": "string"
+        },
+        "Comment": {
+          "type": "string"
+        },
+        "Id": {
+          "type": "integer"
+        },
+        "OperationType": {
+          "type": "string"
+        },
+        "RevisionNumber": {
+          "type": "integer"
+        },
+        "RevisionRestorable": {
+          "type": "boolean"
+        },
+        "Size": {
+          "type": "integer"
+        },
+        "Timestamp": {
+          "type": "string"
+        },
+        "UserEmail": {
+          "type": "string"
+        },
+        "UserName": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "ProjectFileRevisionsDto": {
+      "properties": {
+        "ProjectFileRevisions": {
+          "items": {
+            "$ref": "ProjectFileRevisionDto"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "ProjectFilesDto": {
+      "properties": {
+        "ProjectFiles": {
+          "items": {
+            "$ref": "ProjectFileDto"
+          },
+          "type": "array"
+        },
+        "TotalCount": {
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "ProjectFolderContentsDto": {
+      "properties": {
+        "ProjectFiles": {
+          "items": {
+            "$ref": "ProjectFileDto"
+          },
+          "type": "array"
+        },
+        "ProjectFolders": {
+          "items": {
+            "$ref": "ProjectFolderDto"
+          },
+          "type": "array"
+        },
+        "TotalCount": {
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "ProjectFolderCreateResponseDto": {
+      "properties": {
+        "Id": {
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "ProjectFolderDetailDto": {
+      "properties": {
+        "Created": {
+          "type": "string"
+        },
+        "Id": {
+          "type": "integer"
+        },
+        "IdPath": {
+          "type": "string"
+        },
+        "Name": {
+          "type": "string"
+        },
+        "ParentFolderId": {
+          "type": "integer"
+        },
+        "Path": {
+          "type": "string"
+        },
+        "Permission": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "ProjectFolderDto": {
+      "properties": {
+        "Created": {
+          "type": "string"
+        },
+        "Id": {
+          "type": "integer"
+        },
+        "Name": {
+          "type": "string"
+        },
+        "ParentFolderId": {
+          "type": "integer"
+        },
+        "Path": {
+          "type": "string"
+        },
+        "Permission": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "ProjectFolderPermissionDto": {
+      "properties": {
+        "FolderId": {
+          "type": "integer"
+        },
+        "Permission": {
+          "type": "string"
+        },
+        "ProjectId": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "ProjectFoldersDto": {
+      "properties": {
+        "ProjectFolders": {
+          "items": {
+            "$ref": "ProjectFolderDto"
+          },
+          "type": "array"
+        },
+        "TotalCount": {
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "ProjectPermissionDto": {
+      "properties": {
+        "Allow": {
+          "type": "string"
+        },
+        "Type": {
+          "type": "string"
+        }
+      },
+      "required": ["Allow", "Type"],
+      "type": "object"
+    },
+    "ProjectPermissionsDto": {
+      "properties": {
+        "ProjectPermissions": {
+          "items": {
+            "$ref": "ProjectPermissionDto"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "ProjectUserDto": {
+      "properties": {
+        "Email": {
+          "type": "string"
+        },
+        "Id": {
+          "type": "integer"
+        },
+        "IsProjectOwner": {
+          "type": "boolean"
+        },
+        "Name": {
+          "type": "string"
+        },
+        "RestrictedStatus": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "ProjectUsersDto": {
+      "properties": {
+        "ProjectUsers": {
+          "items": {
+            "$ref": "ProjectUserDto"
+          },
+          "type": "array"
+        },
+        "TotalCount": {
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "ProjectsDto": {
+      "properties": {
+        "Projects": {
+          "items": {
+            "$ref": "ProjectDto"
+          },
+          "type": "array"
+        },
+        "TotalCount": {
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "SessionActivitiesDto": {
+      "properties": {
+        "SessionActivities": {
+          "items": {
+            "$ref": "SessionActivityDto"
+          },
+          "type": "array"
+        },
+        "TotalCount": {
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "SessionActivityCreateResponseDto": {
+      "properties": {
+        "Id": {
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "SessionActivityDto": {
+      "properties": {
+        "Created": {
+          "type": "string"
+        },
+        "DocumentId": {
+          "type": "integer"
+        },
+        "Id": {
+          "type": "integer"
+        },
+        "Message": {
+          "type": "string"
+        },
+        "UserId": {
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "SessionCreateResponseDto": {
+      "properties": {
+        "Id": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "SessionDocumentSnapshotResponseDto": {
+      "properties": {
+        "DownloadUrl": {
+          "type": "string"
+        },
+        "LastSnapshotTime": {
+          "type": "string"
+        },
+        "Status": {
+          "type": "string"
+        },
+        "StatusTime": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "SessionDto": {
+      "properties": {
+        "Created": {
+          "type": "string"
+        },
+        "ExpirationDate": {
+          "type": "string"
+        },
+        "Id": {
+          "type": "string"
+        },
+        "InviteUrl": {
+          "type": "string"
+        },
+        "Name": {
+          "type": "string"
+        },
+        "OwnerEmail": {
+          "type": "string"
+        },
+        "Restricted": {
+          "type": "boolean"
+        },
+        "SessionEndDate": {
+          "type": "string"
+        },
+        "Status": {
+          "type": "string"
+        },
+        "Version": {
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "SessionFileDetailDto": {
+      "properties": {
+        "CRC": {
+          "type": "string"
+        },
+        "Created": {
+          "type": "string"
+        },
+        "DownloadUrl": {
+          "type": "string"
+        },
+        "Id": {
+          "type": "integer"
+        },
+        "Name": {
+          "type": "string"
+        },
+        "Size": {
+          "type": "integer"
+        },
+        "SnapshotCreated": {
+          "type": "string"
+        },
+        "SnapshotDownloadUrl": {
+          "type": "string"
+        },
+        "SnapshotModified": {
+          "type": "string"
+        },
+        "Source": {
+          "type": "string"
+        },
+        "Status": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "SessionFileDto": {
+      "properties": {
+        "CRC": {
+          "type": "string"
+        },
+        "Created": {
+          "type": "string"
+        },
+        "Id": {
+          "type": "integer"
+        },
+        "Name": {
+          "type": "string"
+        },
+        "Size": {
+          "type": "integer"
+        },
+        "Source": {
+          "type": "string"
+        },
+        "Status": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "SessionFilesDto": {
+      "properties": {
+        "Files": {
+          "items": {
+            "$ref": "SessionFileDto"
+          },
+          "type": "array"
+        },
+        "TotalCount": {
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "SessionMarkupDetailDto": {
+      "properties": {
+        "alignOnSegment": {
+          "type": "boolean"
+        },
+        "alignment": {
+          "type": "integer"
+        },
+        "angle1": {
+          "type": "number"
+        },
+        "angle2": {
+          "type": "number"
+        },
+        "ap": {
+          "type": "string"
+        },
+        "arrowBegin": {
+          "type": "string"
+        },
+        "arrowBeginScale": {
+          "type": "number"
+        },
+        "arrowEnd": {
+          "type": "string"
+        },
+        "arrowEndScale": {
+          "type": "number"
+        },
+        "attachIcon": {
+          "type": "string"
+        },
+        "attachments": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "author": {
+          "type": "string"
+        },
+        "autosize": {
+          "type": "boolean"
+        },
+        "blendMode": {
+          "type": "string"
+        },
+        "borderEffectIntensity": {
+          "type": "number"
+        },
+        "borderEffectInvert": {
+          "type": "boolean"
+        },
+        "borderEffectStyle": {
+          "type": "string"
+        },
+        "callout": {
+          "items": {
+            "type": "number"
+          },
+          "type": "array"
+        },
+        "calloutMulti": {
+          "items": {
+            "type": "number"
+          },
+          "type": "array"
+        },
+        "captionOffset": {
+          "items": {
+            "type": "number"
+          },
+          "type": "array"
+        },
+        "captionRotation": {
+          "type": "number"
+        },
+        "caretSymbol": {
+          "type": "string"
+        },
+        "contents": {
+          "type": "string"
+        },
+        "creationDate": {
+          "type": "string"
+        },
+        "cutouts": {
+          "items": {
+            "items": {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            },
+            "type": "array"
+          },
+          "type": "array"
+        },
+        "cutoutsPaths": {
+          "items": {
+            "items": {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            },
+            "type": "array"
+          },
+          "type": "array"
+        },
+        "dash": {
+          "items": {
+            "type": "number"
+          },
+          "type": "array"
+        },
+        "doCaption": {
+          "type": "boolean"
+        },
+        "doCaptionLeader": {
+          "type": "boolean"
+        },
+        "doSegments": {
+          "type": "boolean"
+        },
+        "file": {
+          "type": "string"
+        },
+        "fillColor": {
+          "items": {
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "fillOpacity": {
+          "type": "number"
+        },
+        "flag": {
+          "$ref": "Object"
+        },
+        "flipCaption": {
+          "type": "boolean"
+        },
+        "gestures": {
+          "items": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array"
+          },
+          "type": "array"
+        },
+        "hidden": {
+          "type": "boolean"
+        },
+        "image": {
+          "type": "string"
+        },
+        "intent": {
+          "type": "string"
+        },
+        "leaderExtend": {
+          "type": "integer"
+        },
+        "leaderLength": {
+          "type": "integer"
+        },
+        "lineEnding": {
+          "type": "string"
+        },
+        "lineEndingFillColor": {
+          "items": {
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "lineEndingScale": {
+          "type": "number"
+        },
+        "lineStyle": {
+          "$ref": "Object"
+        },
+        "lock": {
+          "type": "boolean"
+        },
+        "mask": {
+          "items": {
+            "type": "number"
+          },
+          "type": "array"
+        },
+        "maskTolerance": {
+          "type": "number"
+        },
+        "measure": {
+          "$ref": "Object"
+        },
+        "mirrorHorizontal": {
+          "type": "boolean"
+        },
+        "mirrorVertical": {
+          "type": "boolean"
+        },
+        "modDate": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "noRotate": {
+          "type": "boolean"
+        },
+        "noView": {
+          "type": "boolean"
+        },
+        "noZoom": {
+          "type": "boolean"
+        },
+        "noteIcon": {
+          "type": "string"
+        },
+        "opacity": {
+          "type": "number"
+        },
+        "parentName": {
+          "type": "string"
+        },
+        "path": {
+          "items": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array"
+          },
+          "type": "array"
+        },
+        "pattern": {
+          "$ref": "Object"
+        },
+        "point": {
+          "items": {
+            "type": "number"
+          },
+          "type": "array"
+        },
+        "points": {
+          "items": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array"
+          },
+          "type": "array"
+        },
+        "popupOpen": {
+          "type": "boolean"
+        },
+        "popupRect": {
+          "items": {
+            "type": "number"
+          },
+          "type": "array"
+        },
+        "pressureLevels": {
+          "type": "integer"
+        },
+        "pressureList": {
+          "items": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array"
+          },
+          "type": "array"
+        },
+        "print": {
+          "type": "boolean"
+        },
+        "quads": {
+          "items": {
+            "type": "number"
+          },
+          "type": "array"
+        },
+        "readOnly": {
+          "type": "boolean"
+        },
+        "rect": {
+          "items": {
+            "type": "number"
+          },
+          "type": "array"
+        },
+        "rectDiff": {
+          "items": {
+            "type": "number"
+          },
+          "type": "array"
+        },
+        "richContents": {
+          "items": {
+            "$ref": "Object"
+          },
+          "type": "array"
+        },
+        "richDefaults": {
+          "$ref": "Object"
+        },
+        "rotate": {
+          "type": "number"
+        },
+        "rotation": {
+          "type": "number"
+        },
+        "rotationBox": {
+          "items": {
+            "type": "number"
+          },
+          "type": "array"
+        },
+        "shape": {
+          "type": "string"
+        },
+        "showFileName": {
+          "type": "boolean"
+        },
+        "snapshot": {
+          "$ref": "Object"
+        },
+        "state": {
+          "type": "string"
+        },
+        "stateModel": {
+          "type": "string"
+        },
+        "strokeColor": {
+          "items": {
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "style": {
+          "type": "string"
+        },
+        "subject": {
+          "type": "string"
+        },
+        "textFont": {
+          "type": "string"
+        },
+        "textSize": {
+          "type": "string"
+        },
+        "toggleNoView": {
+          "type": "boolean"
+        },
+        "type": {
+          "type": "string"
+        },
+        "vertices": {
+          "items": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array"
+          },
+          "type": "array"
+        },
+        "width": {
+          "type": "number"
+        }
+      },
+      "type": "object"
+    },
+    "SessionMarkupDetailListResponseDto": {
+      "items": {
+        "$ref": "SessionMarkupDetailDto"
+      },
+      "type": "array"
+    },
+    "SessionMarkupDto": {
+      "properties": {
+        "comments": {
+          "type": "string"
+        },
+        "conversionFactor": {
+          "type": "number"
+        },
+        "created": {
+          "type": "string"
+        },
+        "displayName": {
+          "type": "string"
+        },
+        "documentHeight": {
+          "type": "number"
+        },
+        "documentId": {
+          "type": "integer"
+        },
+        "documentWidth": {
+          "type": "number"
+        },
+        "email": {
+          "type": "string"
+        },
+        "label": {
+          "type": "string"
+        },
+        "layer": {
+          "type": "string"
+        },
+        "length": {
+          "type": "string"
+        },
+        "lock": {
+          "type": "boolean"
+        },
+        "markupId": {
+          "type": "integer"
+        },
+        "modified": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "pageNumber": {
+          "type": "integer"
+        },
+        "parentName": {
+          "type": "string"
+        },
+        "precision": {
+          "type": "integer"
+        },
+        "scaleRatio": {
+          "type": "string"
+        },
+        "sessionId": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        },
+        "subject": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string"
+        },
+        "unit": {
+          "type": "string"
+        },
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        }
+      },
+      "type": "object"
+    },
+    "SessionMarkupListResponseDto": {
+      "items": {
+        "$ref": "SessionMarkupDto"
+      },
+      "type": "array"
+    },
+    "SessionPermissionDto": {
+      "properties": {
+        "Allow": {
+          "type": "string"
+        },
+        "Type": {
+          "type": "string"
+        }
+      },
+      "required": ["Allow", "Type"],
+      "type": "object"
+    },
+    "SessionPermissionsDto": {
+      "properties": {
+        "SessionPermissions": {
+          "items": {
+            "$ref": "SessionPermissionDto"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "SessionUserDto": {
+      "properties": {
+        "Email": {
+          "type": "string"
+        },
+        "Id": {
+          "type": "integer"
+        },
+        "IsSessionOwner": {
+          "type": "boolean"
+        },
+        "Name": {
+          "type": "string"
+        },
+        "RestrictedStatus": {
+          "type": "string"
+        },
+        "Status": {
+          "type": "string"
+        },
+        "StatusMessage": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "SessionUsersDto": {
+      "properties": {
+        "SessionUsers": {
+          "items": {
+            "$ref": "SessionUserDto"
+          },
+          "type": "array"
+        },
+        "TotalCount": {
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "SessionsDto": {
+      "properties": {
+        "Sessions": {
+          "items": {
+            "$ref": "SessionDto"
+          },
+          "type": "array"
+        },
+        "TotalCount": {
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "SharedLinkDto": {
+      "properties": {
+        "ClickCount": {
+          "type": "integer"
+        },
+        "Created": {
+          "type": "string"
+        },
+        "DownloadCount": {
+          "type": "integer"
+        },
+        "Enabled": {
+          "type": "boolean"
+        },
+        "Expired": {
+          "type": "boolean"
+        },
+        "Expires": {
+          "type": "string"
+        },
+        "Filename": {
+          "type": "string"
+        },
+        "FlattenPending": {
+          "type": "boolean"
+        },
+        "Flattened": {
+          "type": "boolean"
+        },
+        "Hidden": {
+          "type": "boolean"
+        },
+        "Id": {
+          "type": "integer"
+        },
+        "LastClicked": {
+          "type": "string"
+        },
+        "LastDownloaded": {
+          "type": "string"
+        },
+        "PasswordProtected": {
+          "type": "boolean"
+        },
+        "ProjectItemId": {
+          "type": "integer"
+        },
+        "PublicProjectId": {
+          "type": "string"
+        },
+        "ShareLink": {
+          "type": "string"
+        },
+        "SharingUserId": {
+          "type": "integer"
+        },
+        "SharingUserName": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "SharedLinksDto": {
+      "properties": {
+        "SharedLinks": {
+          "items": {
+            "$ref": "SharedLinkDto"
+          },
+          "type": "array"
+        },
+        "TotalCount": {
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "SubscriptionDto": {
+      "properties": {
+        "callbackURI": {
+          "type": "string"
+        },
+        "clientId": {
+          "type": "string"
+        },
+        "created": {
+          "type": "string"
+        },
+        "creatorEmail": {
+          "type": "string"
+        },
+        "resourceId": {
+          "type": "string"
+        },
+        "sourceType": {
+          "type": "string"
+        },
+        "subscriptionId": {
+          "type": "string"
+        },
+        "subscriptionStatus": {
+          "type": "string"
+        },
+        "updated": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "SubscriptionListResponseDto": {
+      "properties": {
+        "subscriptions": {
+          "items": {
+            "$ref": "SubscriptionDto"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "UpdateMarkupStatusDto": {
+      "properties": {
+        "Model": {
+          "type": "string"
+        },
+        "State": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "UserDto": {
+      "properties": {
+        "DisplayName": {
+          "type": "string"
+        },
+        "Email": {
+          "type": "string"
+        },
+        "PrimeMemberRole": {
+          "type": "string"
+        },
+        "UserId": {
+          "type": "integer"
+        },
+        "UserRole": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    }
+  }
+}

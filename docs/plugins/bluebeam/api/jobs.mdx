@@ -1,0 +1,975 @@
+---
+title: "Bluebeam API: Jobs"
+sidebarTitle: "Jobs"
+description: "Bluebeam API reference for Jobs: 20 `bluebeam.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Bluebeam API reference](/plugins/bluebeam/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`jobs.cancel`
+
+Requests cancellation of a job. Cancellation is cooperative and asynchronous: a 202 records the request, it does not stop the job. Poll GET /publicapi/v2/jobs/&#123;jobId&#125;/status to observe the terminal state. The call is idempotent, and a job that has already finished cannot be cancelled.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bluebeam.api.jobs.cancel({ jobId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string` | Yes | Job identifier (UUID) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+
+
+---
+
+## checkin
+
+`jobs.checkin`
+
+Starts a job that checks the session file in to the project file projectItemId as a new revision. The job has no result file; poll GET /publicapi/v2/jobs/&#123;jobId&#125; for completion. Field names are case-sensitive; fields other than those documented, including jobType, sessionId, fileId, callback and parameters, are rejected. This starts an asynchronous job. Call jobs.getStatus with the returned job ID to check progress.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bluebeam.api.jobs.checkin({ sessionId: 'example', fileId: 1, projectItemId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sessionId` | `string` | Yes | Studio session ID: three groups of three digits (NNN-NNN-NNN) |
+| `fileId` | `number` | Yes | Studio file ID of the session file |
+| `comment` | `string` | No | Comment is the revision comment. |
+| `isMajor` | `boolean` | No | IsMajor marks the revision as a major revision. |
+| `projectItemId` | `number` | Yes | ProjectItemID is the project file the session file is checked in to, as a new revision. Required. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string \| null` | No | JobID is the job identifier. |
+| `status` | `string \| null` | No | — |
+
+
+
+---
+
+## countPages
+
+`jobs.countPages`
+
+Starts a job that counts the file's pages. Poll GET /publicapi/v2/jobs/&#123;jobId&#125; and download the count, as JSON, from GET /publicapi/v2/jobs/&#123;jobId&#125;/results. When there are no parameters, send &#123;&#125;. Top-level and parameters field names are case-sensitive; fields other than those documented, including jobType, projectId, fileId, callback, parameters.pageRange and parameters.options, are rejected. This starts an asynchronous job. Call jobs.getStatus with the returned job ID to check progress.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bluebeam.api.jobs.countPages({ projectId: 'example', fileId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | Studio project ID: three groups of three digits (NNN-NNN-NNN) |
+| `fileId` | `number` | Yes | Studio file ID |
+| `parameters` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="parameters full type">
+
+```text
+{
+  currentPassword?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string \| null` | No | JobID is the job identifier. |
+| `status` | `string \| null` | No | — |
+
+
+
+---
+
+## deletePages
+
+`jobs.deletePages`
+
+Starts a job that deletes pages from the file. Poll GET /publicapi/v2/jobs/&#123;jobId&#125; and download the PDF from GET /publicapi/v2/jobs/&#123;jobId&#125;/results. Top-level and parameters field names are case-sensitive; fields other than those documented, including jobType, projectId, fileId, callback and parameters.options, are rejected. parameters.pageRange is required and must not be -1. This starts an asynchronous job. Call jobs.getStatus with the returned job ID to check progress.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bluebeam.api.jobs.deletePages({
+	projectId: 'example',
+	fileId: 1,
+	parameters: { pageRange: '1-2' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | Studio project ID: three groups of three digits (NNN-NNN-NNN) |
+| `fileId` | `number` | Yes | Studio file ID |
+| `parameters` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="parameters full type">
+
+```text
+{
+  currentPassword?: string,
+  pageRange: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string \| null` | No | JobID is the job identifier. |
+| `status` | `string \| null` | No | — |
+
+
+
+---
+
+## documentReport
+
+`jobs.documentReport`
+
+Starts a job that builds a report of the session document. Poll GET /publicapi/v2/jobs/&#123;jobId&#125; and download the report from GET /publicapi/v2/jobs/&#123;jobId&#125;/results. result.data.summaryPageCount is the number of summary pages before the document, so the document's page N is page N + summaryPageCount of the report. Top-level and parameters field names are case-sensitive; fields other than those documented, including jobType, sessionId, fileId, callback, parameters.currentPassword and parameters.pageRange, are rejected. parameters.options.title is required. This starts an asynchronous job. Call jobs.getStatus with the returned job ID to check progress.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bluebeam.api.jobs.documentReport({
+	sessionId: 'example',
+	fileId: 1,
+	parameters: {
+		options: { title: 'Design Review' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sessionId` | `string` | Yes | Studio session ID: three groups of three digits (NNN-NNN-NNN) |
+| `fileId` | `number` | Yes | Studio file ID of the session file |
+| `parameters` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="parameters full type">
+
+```text
+{
+  options: {
+    timeZone?: string,
+    title: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string \| null` | No | JobID is the job identifier. |
+| `status` | `string \| null` | No | — |
+
+
+
+---
+
+## exportSessionMarkups
+
+`jobs.exportSessionMarkups`
+
+Starts a job that exports the session file's markups. Poll GET /publicapi/v2/jobs/&#123;jobId&#125; and download the export from GET /publicapi/v2/jobs/&#123;jobId&#125;/results. The job takes no fields: send &#123;&#125; or an empty parameters object. Any other field, including jobType, sessionId, fileId, callback and anything inside parameters, is rejected. This starts an asynchronous job. Call jobs.getStatus with the returned job ID to check progress.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bluebeam.api.jobs.exportSessionMarkups({ sessionId: 'example', fileId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sessionId` | `string` | Yes | Studio session ID: three groups of three digits (NNN-NNN-NNN) |
+| `fileId` | `number` | Yes | Studio file ID of the session file |
+| `parameters` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="parameters full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string \| null` | No | JobID is the job identifier. |
+| `status` | `string \| null` | No | — |
+
+
+
+---
+
+## exportStatusStateModels
+
+`jobs.exportStatusStateModels`
+
+Starts a job that exports the file's status state models as JSON. Poll GET /publicapi/v2/jobs/&#123;jobId&#125; and download the JSON from GET /publicapi/v2/jobs/&#123;jobId&#125;/results. When there are no parameters, send &#123;&#125;. Field names are case-sensitive; fields other than those documented, including jobType, projectId, fileId, callback, parameters.pageRange and parameters.options, are rejected. This starts an asynchronous job. Call jobs.getStatus with the returned job ID to check progress.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bluebeam.api.jobs.exportStatusStateModels({ projectId: 'example', fileId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | Studio project ID: three groups of three digits (NNN-NNN-NNN) |
+| `fileId` | `number` | Yes | Studio file ID |
+| `parameters` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="parameters full type">
+
+```text
+{
+  currentPassword?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string \| null` | No | JobID is the job identifier. |
+| `status` | `string \| null` | No | — |
+
+
+
+---
+
+## extractPages
+
+`jobs.extractPages`
+
+Starts a job that copies pages of the file into a new PDF. Poll GET /publicapi/v2/jobs/&#123;jobId&#125; and download the PDF from GET /publicapi/v2/jobs/&#123;jobId&#125;/results. Top-level, parameters and parameters.options field names are case-sensitive; fields other than those documented, including jobType, projectId, fileId and callback, are rejected. parameters.pageRange is required. Option values are checked when the job runs; an invalid value fails the job. This starts an asynchronous job. Call jobs.getStatus with the returned job ID to check progress.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bluebeam.api.jobs.extractPages({
+	projectId: 'example',
+	fileId: 1,
+	parameters: { pageRange: '1-2' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | Studio project ID: three groups of three digits (NNN-NNN-NNN) |
+| `fileId` | `number` | Yes | Studio file ID |
+| `parameters` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="parameters full type">
+
+```text
+{
+  currentPassword?: string,
+  options?: {
+    outputFileName?: string
+  },
+  pageRange: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string \| null` | No | JobID is the job identifier. |
+| `status` | `string \| null` | No | — |
+
+
+
+---
+
+## fileProperties
+
+`jobs.fileProperties`
+
+Starts a job that exports the file's document properties. Poll GET /publicapi/v2/jobs/&#123;jobId&#125; and download them from GET /publicapi/v2/jobs/&#123;jobId&#125;/results. When there are no parameters, send &#123;&#125;. Top-level and parameters field names are case-sensitive; fields other than those documented, including jobType, projectId, fileId, callback, parameters.pageRange and parameters.options, are rejected. This starts an asynchronous job. Call jobs.getStatus with the returned job ID to check progress.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bluebeam.api.jobs.fileProperties({ projectId: 'example', fileId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | Studio project ID: three groups of three digits (NNN-NNN-NNN) |
+| `fileId` | `number` | Yes | Studio file ID |
+| `parameters` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="parameters full type">
+
+```text
+{
+  currentPassword?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string \| null` | No | JobID is the job identifier. |
+| `status` | `string \| null` | No | — |
+
+
+
+---
+
+## fileProperty
+
+`jobs.fileProperty`
+
+Starts a job that sets a custom document property on a copy of the file. Poll GET /publicapi/v2/jobs/&#123;jobId&#125; and download the updated PDF from GET /publicapi/v2/jobs/&#123;jobId&#125;/results. The project file itself is not changed. If the property already has that value, no file is written and GET /publicapi/v2/jobs/&#123;jobId&#125;/results returns 404. Top-level, parameters and parameters.options field names are case-sensitive; fields other than those documented, including jobType, projectId, fileId, callback and parameters.pageRange, are rejected. parameters.options.name and parameters.options.value are required. This starts an asynchronous job. Call jobs.getStatus with the returned job ID to check progress.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bluebeam.api.jobs.fileProperty({
+	projectId: 'example',
+	fileId: 1,
+	parameters: {
+		options: { name: 'Project', value: 'Interior Fitout' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | Studio project ID: three groups of three digits (NNN-NNN-NNN) |
+| `fileId` | `number` | Yes | Studio file ID |
+| `parameters` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="parameters full type">
+
+```text
+{
+  currentPassword?: string,
+  options: {
+    name: string,
+    value: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string \| null` | No | JobID is the job identifier. |
+| `status` | `string \| null` | No | — |
+
+
+
+---
+
+## filePropertyValue
+
+`jobs.filePropertyValue`
+
+Starts a job that reads one custom document property of the file. Poll GET /publicapi/v2/jobs/&#123;jobId&#125; and download the value, as JSON, from GET /publicapi/v2/jobs/&#123;jobId&#125;/results. Top-level, parameters and parameters.options field names are case-sensitive; fields other than those documented, including jobType, projectId, fileId, callback and parameters.pageRange, are rejected. parameters.options.name is required. This starts an asynchronous job. Call jobs.getStatus with the returned job ID to check progress.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bluebeam.api.jobs.filePropertyValue({
+	projectId: 'example',
+	fileId: 1,
+	parameters: {
+		options: { name: 'Project' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | Studio project ID: three groups of three digits (NNN-NNN-NNN) |
+| `fileId` | `number` | Yes | Studio file ID |
+| `parameters` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="parameters full type">
+
+```text
+{
+  currentPassword?: string,
+  options: {
+    name: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string \| null` | No | JobID is the job identifier. |
+| `status` | `string \| null` | No | — |
+
+
+
+---
+
+## flatten
+
+`jobs.flatten`
+
+Starts a job that flattens the file's markups into its pages. Poll GET /publicapi/v2/jobs/&#123;jobId&#125; and download the flattened PDF from GET /publicapi/v2/jobs/&#123;jobId&#125;/results. When there are no parameters, send &#123;&#125;. Top-level, parameters and parameters.options field names are case-sensitive; fields other than those documented, including jobType, projectId, fileId and callback, are rejected. Option values are checked when the job runs; an invalid value fails the job. This starts an asynchronous job. Call jobs.getStatus with the returned job ID to check progress.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bluebeam.api.jobs.flatten({ projectId: 'example', fileId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | Studio project ID: three groups of three digits (NNN-NNN-NNN) |
+| `fileId` | `number` | Yes | Studio file ID |
+| `parameters` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="parameters full type">
+
+```text
+{
+  currentPassword?: string,
+  options?: {
+    layerName?: string,
+    markupFlags?: string | number,
+    recoverable?: boolean
+  },
+  pageRange?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string \| null` | No | JobID is the job identifier. |
+| `status` | `string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`jobs.get`
+
+Returns the full state of a job, including its result once it has completed or a client-safe failure reason once it has failed. A job belonging to another integration or user is reported as not found.
+
+**Risk:** `read`
+
+```ts
+await corsair.bluebeam.api.jobs.get({ jobId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string` | Yes | Job identifier (UUID) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `createdAt` | `string \| null` | No | CreatedAt is when the job was created. |
+| `error` | `object \| null` | No | Error holds a client-safe structured failure reason, present only once the job has failed. |
+| `jobId` | `string \| null` | No | JobID is the job identifier. |
+| `jobType` | `string \| null` | No | JobType is the kind of work the job performs. |
+| `result` | `object \| null` | No | Result holds the worker's output, present only once the job has completed successfully. Mutually exclusive with Error. |
+| `status` | `string \| null` | No | Status is the job's current lifecycle state. |
+| `updatedAt` | `string \| null` | No | UpdatedAt is when the job last changed state. |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  category?: string | null,
+  code?: number | null,
+  errormessage?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="result full type">
+
+```text
+{
+  data?: {
+  } | null,
+  error?: {
+    category?: string | null,
+    code?: number | null,
+    errormessage?: string | null
+  } | null,
+  outputFileId?: number | null,
+  outputFileName?: string | null,
+  outputSizeBytes?: number | null,
+  success?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getStatus
+
+`jobs.getStatus`
+
+Returns only the job's current status. Use it for polling. It always agrees with GET /publicapi/v2/jobs/&#123;jobId&#125; about whether a job failed.
+
+**Risk:** `read`
+
+```ts
+await corsair.bluebeam.api.jobs.getStatus({ jobId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string` | Yes | Job identifier (UUID) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+
+
+---
+
+## importStatusStateModels
+
+`jobs.importStatusStateModels`
+
+Starts a job that imports status state models into a copy of the file. The import summary is returned in result.data of GET /publicapi/v2/jobs/&#123;jobId&#125;, and the updated PDF can be downloaded from GET /publicapi/v2/jobs/&#123;jobId&#125;/results. The project file itself is not changed. Top-level and parameters field names are case-sensitive; fields other than those documented, including jobType, projectId, fileId, callback and parameters.pageRange, are rejected. Inside parameters.options only stateModels is accepted. This starts an asynchronous job. Call jobs.getStatus with the returned job ID to check progress.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bluebeam.api.jobs.importStatusStateModels({
+	projectId: 'example',
+	fileId: 1,
+	parameters: {
+		options: {
+			stateModels: {
+				models: [],
+				documentSettings: {},
+			},
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | Studio project ID: three groups of three digits (NNN-NNN-NNN) |
+| `fileId` | `number` | Yes | Studio file ID |
+| `parameters` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="parameters full type">
+
+```text
+{
+  currentPassword?: string,
+  options: {
+    stateModels: {
+      models: {
+        builtIn?: boolean,
+        defaultState?: string,
+        key?: string,
+        name?: string,
+        states?: {
+          color?: string,
+          comment?: string,
+          key: string,
+          name?: string
+        }[]
+      }[],
+      schemaVersion?: 1
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string \| null` | No | JobID is the job identifier. |
+| `status` | `string \| null` | No | — |
+
+
+
+---
+
+## insertPages
+
+`jobs.insertPages`
+
+Starts a job that inserts the pages of another file in the project (parameters.options.sourceFileId) into the file. Poll GET /publicapi/v2/jobs/&#123;jobId&#125; and download the PDF from GET /publicapi/v2/jobs/&#123;jobId&#125;/results. Top-level, parameters and parameters.options field names are case-sensitive; fields other than those documented, including jobType, projectId, fileId, callback and parameters.pageRange, are rejected. parameters.options.sourceFileId is required: a positive integer other than fileId. Other option values are checked when the job runs; an invalid value fails the job. This starts an asynchronous job. Call jobs.getStatus with the returned job ID to check progress.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bluebeam.api.jobs.insertPages({
+	projectId: 'example',
+	fileId: 1,
+	parameters: {
+		options: { sourceFileId: 2 },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | Studio project ID: three groups of three digits (NNN-NNN-NNN) |
+| `fileId` | `number` | Yes | Studio file ID |
+| `parameters` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="parameters full type">
+
+```text
+{
+  currentPassword?: string,
+  options: {
+    insertAttachments?: boolean,
+    insertBookmarks?: boolean,
+    insertLayers?: boolean,
+    insertProperties?: boolean,
+    pageIndex?: number,
+    sourceFileId: number,
+    useFileNameAsLabel?: boolean
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string \| null` | No | JobID is the job identifier. |
+| `status` | `string \| null` | No | — |
+
+
+
+---
+
+## markupList
+
+`jobs.markupList`
+
+Starts a job that lists the file's markups. Poll GET /publicapi/v2/jobs/&#123;jobId&#125; and download the list from GET /publicapi/v2/jobs/&#123;jobId&#125;/results. When there are no parameters, send &#123;&#125;. Top-level and parameters field names are case-sensitive; fields other than those documented, including jobType, projectId, fileId, callback and parameters.options, are rejected. This starts an asynchronous job. Call jobs.getStatus with the returned job ID to check progress.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bluebeam.api.jobs.markupList({ projectId: 'example', fileId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | Studio project ID: three groups of three digits (NNN-NNN-NNN) |
+| `fileId` | `number` | Yes | Studio file ID |
+| `parameters` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="parameters full type">
+
+```text
+{
+  currentPassword?: string,
+  pageRange?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string \| null` | No | JobID is the job identifier. |
+| `status` | `string \| null` | No | — |
+
+
+
+---
+
+## reduceFileSize
+
+`jobs.reduceFileSize`
+
+Starts a job that reduces the file's size. Poll GET /publicapi/v2/jobs/&#123;jobId&#125; and download the PDF from GET /publicapi/v2/jobs/&#123;jobId&#125;/results. When there are no parameters, send &#123;&#125;. Top-level, parameters and parameters.options field names are case-sensitive; fields other than those documented, including jobType, projectId, fileId, callback and parameters.pageRange, are rejected. parameters.options.imageDPI, when sent, must be from 1 to 2400. Other option values are checked when the job runs; an invalid value fails the job. This starts an asynchronous job. Call jobs.getStatus with the returned job ID to check progress.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bluebeam.api.jobs.reduceFileSize({ projectId: 'example', fileId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | Studio project ID: three groups of three digits (NNN-NNN-NNN) |
+| `fileId` | `number` | Yes | Studio file ID |
+| `parameters` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="parameters full type">
+
+```text
+{
+  currentPassword?: string,
+  options?: {
+    compressAllStreams?: boolean,
+    dropFonts?: boolean,
+    dropMiscellaneous?: boolean,
+    imageDPI?: number,
+    reduceImageLevel?: low | medium | high
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string \| null` | No | JobID is the job identifier. |
+| `status` | `string \| null` | No | — |
+
+
+
+---
+
+## snapshot
+
+`jobs.snapshot`
+
+Starts a job that produces a snapshot of the session file with its session markups. Poll GET /publicapi/v2/jobs/&#123;jobId&#125; and download the PDF from GET /publicapi/v2/jobs/&#123;jobId&#125;/results. The job takes no fields: send &#123;&#125; or an empty parameters object. Any other field, including jobType, sessionId, fileId, callback and anything inside parameters, is rejected. This starts an asynchronous job. Call jobs.getStatus with the returned job ID to check progress.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bluebeam.api.jobs.snapshot({ sessionId: 'example', fileId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sessionId` | `string` | Yes | Studio session ID: three groups of three digits (NNN-NNN-NNN) |
+| `fileId` | `number` | Yes | Studio file ID of the session file |
+| `parameters` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="parameters full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string \| null` | No | JobID is the job identifier. |
+| `status` | `string \| null` | No | — |
+
+
+
+---
+
+## unflatten
+
+`jobs.unflatten`
+
+Starts a job that restores markups a recoverable flatten turned into page content. Poll GET /publicapi/v2/jobs/&#123;jobId&#125; and download the PDF from GET /publicapi/v2/jobs/&#123;jobId&#125;/results. When there are no parameters, send &#123;&#125;. Top-level and parameters field names are case-sensitive; fields other than those documented, including jobType, projectId, fileId, callback and parameters.options, are rejected. This starts an asynchronous job. Call jobs.getStatus with the returned job ID to check progress.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bluebeam.api.jobs.unflatten({ projectId: 'example', fileId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | Studio project ID: three groups of three digits (NNN-NNN-NNN) |
+| `fileId` | `number` | Yes | Studio file ID |
+| `parameters` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="parameters full type">
+
+```text
+{
+  currentPassword?: string,
+  pageRange?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string \| null` | No | JobID is the job identifier. |
+| `status` | `string \| null` | No | — |
+
+
+
+---
