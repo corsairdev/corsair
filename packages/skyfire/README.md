@@ -50,7 +50,7 @@ pnpm add @corsair-dev/skyfire
 | `sellerServices.list` | `skyfire.api.sellerServices.list` | `read` | List all seller services belonging to the authenticated agent |
 | `sellerServices.update` | `skyfire.api.sellerServices.update` | `write` | Update metadata, pricing, terms, or accepted tokens on a seller service |
 | `tokens.charge` | `skyfire.api.tokens.charge` | `destructive` | Charge a buyer-issued pay or kya-pay token to collect payment as a seller agent |
-| `tokens.create` | `skyfire.api.tokens.create` | `write` | Create a kya, pay, or kya-pay token for an onboarded or external seller as a buyer agent |
+| `tokens.create` | `skyfire.api.tokens.create` | `destructive` | Create a kya, pay, or kya-pay token for an onboarded or external seller as a buyer agent |
 | `tokens.getCharges` | `skyfire.api.tokens.getCharges` | `read` | List paginated charges recorded against a pay or kya-pay token |
 | `tokens.introspect` | `skyfire.api.tokens.introspect` | `read` | Check whether a kya, pay, or kya-pay token is valid and retrieve its remaining balance |
 

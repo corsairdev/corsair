@@ -320,7 +320,8 @@ const skyfireWebhookSchemas =
 const skyfireEndpointMeta = {
 	// Tokens (4)
 	'tokens.create': {
-		riskLevel: 'write',
+		// pay and kya-pay tokens commit tokenAmount against the buyer's wallet
+		riskLevel: 'destructive',
 		description:
 			'Create a kya, pay, or kya-pay token for an onboarded or external seller as a buyer agent',
 	},

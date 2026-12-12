@@ -185,6 +185,7 @@ describe('Skyfire plugin metadata and shape', () => {
 			'agentGroups.listAgents',
 		]);
 		const destructivePaths = new Set([
+			'tokens.create',
 			'tokens.charge',
 			'agentGroups.unenrollUser',
 		]);
@@ -192,7 +193,10 @@ describe('Skyfire plugin metadata and shape', () => {
 		for (const [path, info] of entries) {
 			if (destructivePaths.has(path)) {
 				expect(info.riskLevel).toBe('destructive');
-				expect(info.irreversible).toBe(true);
+				// tokens.create commits funds, but an unspent token can expire
+				if (path !== 'tokens.create') {
+					expect(info.irreversible).toBe(true);
+				}
 			} else if (readPaths.has(path)) {
 				expect(info.riskLevel).toBe('read');
 			} else {
