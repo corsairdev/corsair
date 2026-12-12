@@ -1,0 +1,110 @@
+import { createHmac } from 'node:crypto';
+import { processWebhook } from 'corsair';
+import { createCorsair } from 'corsair/core';
+import { createIntegrationAndAccount, createTestDatabase } from 'corsair/tests';
+import { docuware } from './index';
+
+const orgs = [
+	'81f626d5-c5f7-4f45-8a98-346236297530',
+	'0242b887-0261-473d-aa59-96eb5cd5f709',
+] as const;
+const document = {
+	organizationId: orgs[0],
+	documentId: 27,
+	event: 'documentStored',
+};
+
+function sign(payload: Record<string, unknown>, key: string) {
+	return {
+		'X-DocuWare-Signature': createHmac('sha512', key)
+			.update(JSON.stringify(payload))
+			.digest('base64'),
+	};
+}
+
+test('routes both signed event types through the stored tenant keyrings', async () => {
+	const db = createTestDatabase();
+	try {
+		await createIntegrationAndAccount(db.db, 'docuware', 'north');
+		const now = new Date();
+		await db.db
+			.insertInto('corsair_accounts')
+			.values({
+				id: 'docuware-account-south',
+				tenant_id: 'south',
+				integration_id: 'docuware-integration',
+				created_at: now,
+				updated_at: now,
+				config: {},
+				dek: undefined,
+			} as never)
+			.execute();
+		const after = jest.fn();
+		const client = createCorsair({
+			database: db.db,
+			kek: '0123456789abcdef0123456789abcdef',
+			multiTenancy: true,
+			plugins: [
+				docuware({
+					webhookHooks: {
+						documents: { stored: { after }, indexChanged: { after } },
+					},
+				}),
+			],
+		});
+		const configs = [
+			['north', orgs[0], 'documentStored', 'stored'],
+			['south', orgs[1], 'indexChanged', 'indexChanged'],
+		] as const;
+		for (const [tenant, organizationId, event, operation] of configs) {
+			const keys = client.withTenant(tenant).docuware.keys;
+			await keys.issue_new_dek();
+			await keys.set_webhook_org_id(organizationId);
+			await keys.set_webhook_secret(`mock-${tenant}-signature`);
+			const payload = {
+				organizationId,
+				event,
+				documentId: 27,
+				email: 'billing@contoso.com',
+			};
+			await expect(
+				processWebhook(
+					client,
+					sign(payload, `mock-${tenant}-signature`),
+					JSON.stringify(payload, null, 2),
+				),
+			).resolves.toMatchObject({
+				action: `documents.${operation}`,
+				response: { success: true },
+			});
+		}
+		await expect(
+			processWebhook(client, sign(document, 'mock-south-signature'), document),
+		).resolves.toMatchObject({
+			response: { success: false, statusCode: 401 },
+		});
+		expect(
+			after.mock.calls
+				.filter(([, output]) => output.success)
+				.map(([ctx]) => ctx.tenantId),
+		).toEqual(['north', 'south']);
+		expect(JSON.stringify(after.mock.calls[0]?.[1])).not.toContain(
+			'billing@contoso.com',
+		);
+	} finally {
+		db.cleanup();
+	}
+});
+
+test('accepts the signed-event shape after Hub verification without the signature header', async () => {
+	const client = createCorsair({ plugins: [docuware()] });
+	await expect(
+		processWebhook(client, {}, document, undefined, {
+			plugin: 'docuware',
+			hubVerified: true,
+		}),
+	).resolves.toMatchObject({
+		action: 'documents.stored',
+		response: { success: true },
+	});
+});
