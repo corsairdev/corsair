@@ -55,24 +55,28 @@ describe('Importly plugin wiring', () => {
 		}
 	});
 
-	it('marks job-starting operations as writes and everything else as reads', () => {
+	it('marks paid download and transcript jobs destructive, other job starts as writes, the rest as reads', () => {
 		const plugin = importly();
-		const writes = Object.entries(plugin.endpointMeta!)
-			.filter(([, meta]) => meta.riskLevel === 'write')
-			.map(([path]) => path)
-			.sort();
+		const byRisk = (risk: string) =>
+			Object.entries(plugin.endpointMeta!)
+				.filter(([, meta]) => meta.riskLevel === risk)
+				.map(([path]) => path)
+				.sort();
+		// Downloads are billed by file size and speech-to-text per minute.
+		const destructive = byRisk('destructive');
+		expect(destructive).toEqual(['media.startImport', 'transcript.start']);
+		const writes = byRisk('write');
 		expect(writes).toEqual([
 			'collection.start',
-			'media.startImport',
 			'metadata.start',
 			'metadata.startBasic',
-			'transcript.start',
 		]);
-		const reads = Object.entries(plugin.endpointMeta!)
-			.filter(([, meta]) => meta.riskLevel === 'read')
-			.map(([path]) => path)
-			.sort();
-		expect(reads).toEqual(ALL_OPERATIONS.filter((p) => !writes.includes(p)));
+		const reads = byRisk('read');
+		expect(reads).toEqual(
+			ALL_OPERATIONS.filter(
+				(p) => !writes.includes(p) && !destructive.includes(p),
+			),
+		);
 	});
 });
 

@@ -154,7 +154,7 @@ const importlyEndpointMeta = {
 		description: 'Retrieve your remaining credit balance in US dollars',
 	},
 	'media.startImport': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Start a job that turns a media URL into a downloadable video or audio file',
 	},
@@ -164,7 +164,7 @@ const importlyEndpointMeta = {
 			'Retrieve the status of an import job and, once complete, the download link',
 	},
 	'transcript.start': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Start a transcript job for a media URL, from captions or speech-to-text',
 	},
