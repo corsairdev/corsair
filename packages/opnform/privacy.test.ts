@@ -1,4 +1,8 @@
-import { maskPrivateLinks, scrubOpnFormError } from './privacy';
+import {
+	maskOpnFormOutput,
+	maskPrivateLinks,
+	scrubOpnFormError,
+} from './privacy';
 
 it('masks numeric and punctuation-only credentials in returned diagnostics', () => {
 	expect(
@@ -34,4 +38,21 @@ it('scans a long run of URL-like text once and still removes signed URLs', () =>
 			publicText + ' https://example.test/file?x=1&amp;signature=private',
 		),
 	).toBe(publicText + ' [REDACTED]');
+});
+
+it('preserves opaque JSON-looking document text without rewriting large numeric values', () => {
+	const text = '{ "id": 9007199254740993, "label": "Fixture" }';
+	expect(maskOpnFormOutput({ text }, 'fixture-key')).toEqual({ text });
+});
+
+it('still masks known credentials that appear in raw document text', () => {
+	expect(maskOpnFormOutput('{"note":"fixture-key"}', 'fixture-key')).toBe(
+		'{"note":"[REDACTED]"}',
+	);
+});
+
+it('masks signed URLs nested inside a public URL parameter', () => {
+	const link =
+		'https://public.example/?next=https://files.example/file?signature=private';
+	expect(maskPrivateLinks(`attachment=${link}`)).toBe('attachment=[REDACTED]');
 });

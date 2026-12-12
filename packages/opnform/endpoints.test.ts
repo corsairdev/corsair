@@ -459,10 +459,11 @@ it('returns a bounded rate-limit error with the provider retry delay', async () 
 it('retrieves a submitted file using the provider-signed link internally', async () => {
 	const link =
 		'https://api.opnform.com/open/forms/99/submissions/file/YXR0YWNobWVudC50eHQ?expires=1800000000&signature=opaque';
+	const attachment = '{ "token": "customer-value", "id": 9007199254740993 }';
 	const download = jest
 		.spyOn(http, 'downloadPublicFile')
 		.mockResolvedValueOnce({
-			bytes: new TextEncoder().encode('Attachment'),
+			bytes: new TextEncoder().encode(attachment),
 			contentType: 'text/plain',
 			filename: 'attachment.txt',
 			url: link,
@@ -483,7 +484,7 @@ it('retrieves a submitted file using the provider-signed link internally', async
 	).resolves.toMatchObject({
 		id: 17,
 		data: { field_attachment: [{ file_name: 'attachment.txt' }] },
-		file: { text: 'Attachment', filename: 'attachment.txt' },
+		file: { text: attachment, filename: 'attachment.txt' },
 	});
 	expect(download).toHaveBeenCalledWith(link, { maxBytes: 25 * 1024 * 1024 });
 	expect(captured(0).url).toBe(

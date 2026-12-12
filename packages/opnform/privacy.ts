@@ -3,8 +3,11 @@ const CREDENTIAL =
 	/^(?:authorization|headers|requestheaders|webhook[_ -]?headers|provider|provider_url|password|passcode|pin|otp|secret|auth|token|access[_ -]?token|refresh[_ -]?token|api[_ -]?(?:token|key)|private[_ -]?key|refresh[_ -]?secret|captcha[_ -]?secret|client[_ -]?secret|webhook[_ -]?(?:secret|url)|email_settings|form_pending_submission_key|stripe[_ -]?secret|verification[_ -]?token|file_url|edit_link|edit_url|submission_hash|smtp_password|share[_ -]?(?:id|token)|.*share[_ -]?id)$/i;
 const URL_CANDIDATE = /https?:\/\/[^\s",<>]+/gi;
 const PRIVATE_QUERY = /^(?:token|signature|sig|access_key|x-amz-[\w-]+)$/i;
+const EMBEDDED_PRIVATE_QUERY =
+	/(?:[?&]|%3f|%26)(?:token|signature|sig|access_key|x-amz-[\w-]+)(?:=|%3d)/i;
 
 function isPrivateLink(candidate: string): boolean {
+	if (EMBEDDED_PRIVATE_QUERY.test(candidate)) return true;
 	try {
 		const parsed = new URL(candidate.replaceAll('&amp;', '&'));
 		return [...parsed.searchParams.keys()].some((key) =>
@@ -55,15 +58,23 @@ function mapJson(
 	dropField: (key: string) => boolean,
 	depth = 0,
 	maskNumber?: (number: number) => unknown,
+	inspectEncodedError = false,
 ): unknown {
 	if (depth > 64) return REDACTED;
 	if (typeof value === 'number') return maskNumber ? maskNumber(value) : value;
 	if (typeof value === 'string') {
-		if (/^\s*[{[]/.test(value)) {
+		if (inspectEncodedError && /^\s*[{[]/.test(value)) {
 			try {
 				const inner: unknown = JSON.parse(value);
 				return JSON.stringify(
-					mapJson(inner, maskText, dropField, depth + 1, maskNumber),
+					mapJson(
+						inner,
+						maskText,
+						dropField,
+						depth + 1,
+						maskNumber,
+						inspectEncodedError,
+					),
 				);
 			} catch {
 				// Free text that starts with a bracket still needs to be masked.
@@ -73,7 +84,14 @@ function mapJson(
 	}
 	if (Array.isArray(value))
 		return value.map((item) =>
-			mapJson(item, maskText, dropField, depth + 1, maskNumber),
+			mapJson(
+				item,
+				maskText,
+				dropField,
+				depth + 1,
+				maskNumber,
+				inspectEncodedError,
+			),
 		);
 	if (typeof value !== 'object' || value === null) return value;
 	return Object.fromEntries(
@@ -81,7 +99,14 @@ function mapJson(
 			.filter(([key]) => !dropField(key))
 			.map(([key, inner]) => [
 				maskText(key),
-				mapJson(inner, maskText, dropField, depth + 1, maskNumber),
+				mapJson(
+					inner,
+					maskText,
+					dropField,
+					depth + 1,
+					maskNumber,
+					inspectEncodedError,
+				),
 			]),
 	);
 }
@@ -197,5 +222,6 @@ export function scrubOpnFormError(
 		(key) => CREDENTIAL.test(key) || ECHO_ONLY.has(key),
 		0,
 		(number) => (secrets.has(String(number)) ? REDACTED : number),
+		true,
 	);
 }
