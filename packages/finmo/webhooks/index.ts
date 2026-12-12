@@ -116,6 +116,12 @@ function eventHandler(
 					statusCode: 400,
 					error: 'Invalid Finmo webhook payload.',
 				};
+			// Core returns the parsed body separately from handler data.
+			const envelope = request.payload as Record<string, unknown>;
+			for (const field of Object.keys(envelope)) {
+				if (!Object.hasOwn(safe.data, field)) delete envelope[field];
+			}
+			Object.assign(envelope, safe.data);
 			return { success: true, data: safe.data };
 		},
 	};

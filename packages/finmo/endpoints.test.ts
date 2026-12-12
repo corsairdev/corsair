@@ -250,7 +250,7 @@ it('posts an FX quote to the versioned host with the documented environment head
 		source_currency: 'AUD',
 		target_currency: 'SGD',
 		source_amount: 25,
-		target_amount: 25,
+		target_amount: null,
 		environment: 'sandbox',
 	});
 	expect(calls[0]).toMatchObject({
@@ -262,7 +262,7 @@ it('posts an FX quote to the versioned host with the documented environment head
 		source_currency: 'AUD',
 		target_currency: 'SGD',
 		source_amount: 25,
-		target_amount: 25,
+		target_amount: null,
 	});
 });
 
@@ -371,4 +371,69 @@ it('masks payment details on a 2xx write even if its body shape changes', async 
 		status: 202,
 		response: [{ id: 'evt_123456' }],
 	});
+});
+
+it('returns a usable checkout link without masking IDs containing short credentials', async () => {
+	const id = 'checkout_a21a9950c49343de87e04f98cd777333';
+	const checkoutUrl =
+		'https://checkout.finmo.net/checkout?token=merchant-session';
+	reply(201, {
+		data: {
+			checkout_id: id,
+			checkout_url: checkoutUrl,
+			checkout_token: 'merchant-session',
+		},
+	});
+	const result = await endpointFor('checkouts.create')(ctx(), {
+		amount: 22,
+		currency: 'AUD',
+		country: 'AU',
+		redirect_url: 'https://merchant.example/return?code=a',
+	});
+	expect(result).toMatchObject({
+		data: { checkout_id: id, checkout_url: checkoutUrl },
+	});
+	expect(result).not.toHaveProperty('data.checkout_token');
+});
+
+it('preserves structural provider field names when reading customer requirements', async () => {
+	const requirements = {
+		type: 'object',
+		properties: {
+			registration_number: { type: 'string' },
+			dob: { type: 'string' },
+		},
+		required: ['registration_number', 'dob'],
+	};
+	reply(200, { data: requirements });
+	await expect(
+		endpointFor('customers.getFields')(ctx(), { type: 'company' }),
+	).resolves.toMatchObject({ data: requirements });
+});
+
+it('accepts the documented full refund without amount and currency', async () => {
+	reply(201, {
+		success: true,
+		data: { refund_id: 'refund_34593b1a03614ede87fc655311726bd9' },
+	});
+	await endpointFor('refunds.create')(ctx(), {
+		payin_id: 'payin_34593b1a03614ede87fc655311726bd9',
+	});
+	expect(JSON.parse(String(calls[0]?.body))).toEqual({
+		payin_id: 'payin_34593b1a03614ede87fc655311726bd9',
+	});
+});
+
+it('checks the correct wire type for multi-currency customer status', async () => {
+	reply(200, {
+		data: {
+			customer_id: 'customer_530312a1e38f4362bb896ac834bd31e7',
+			is_gca_enabled: false,
+		},
+	});
+	await expect(
+		endpointFor('customers.get')(ctx(), {
+			customer: 'customer_530312a1e38f4362bb896ac834bd31e7',
+		}),
+	).resolves.toMatchObject({ data: { is_gca_enabled: false } });
 });

@@ -106,3 +106,33 @@ it('handles Hub retries after the security token header is removed', async () =>
 		response: { success: true },
 	});
 });
+
+it('removes personal and secret fields from the result body without rewriting event IDs', async () => {
+	const body = {
+		...example,
+		event_detail: {
+			...example.event_detail,
+			email: 'private@example.test',
+			iban: 'test-bank-number',
+		},
+		headers: { 'x-security-token': 'mock-signing-token' },
+	};
+	const corsair = createCorsair({
+		plugins: [
+			finmo({
+				webhookToken: 'mock-signing-token',
+				webhookOrgId: example.org_id,
+			}),
+		],
+	});
+	const result = await processWebhook(
+		corsair,
+		header('mock-signing-token'),
+		JSON.stringify(body),
+	);
+	expect(result.response?.success).toBe(true);
+	expect(result.body).not.toHaveProperty('event_detail.email');
+	expect(result.body).not.toHaveProperty('event_detail.iban');
+	expect(result.body).not.toHaveProperty('headers');
+	expect(result.body).toHaveProperty('event_id', example.event_id);
+});

@@ -412,7 +412,7 @@ export type FinmoOperationInputs = {
 		/** Description about Customer */
 		description?: string;
 		/** Type of Customer (company or individual) */
-		type: string;
+		type?: string;
 		/** Organization Reference Id */
 		organization_reference_id?: string;
 		/** Flag to enable/disable the customer */
@@ -420,7 +420,7 @@ export type FinmoOperationInputs = {
 		/** Custom Data */
 		metadata?: Record<string, FinmoJsonValue>;
 		/** Purpose of opening the account */
-		account_usage_purpose: string;
+		account_usage_purpose?: string;
 		/** **Conditionally Required:** Either an Individual object or a Company object must be specified, but not both. */
 		company?: {
 			/** Name */
@@ -544,9 +544,9 @@ export type FinmoOperationInputs = {
 		/** Target (receiving) currency code. It has to be a valid ISO 4217 currency code. */
 		target_currency: string;
 		/** **Conditionally required:** Either source_amount or target_amount is required, never both. Amount in source currency. */
-		source_amount: number | null;
+		source_amount?: number | null;
 		/** **Conditionally required:** Either source_amount or target_amount is required, never both. Amount in target currency. */
-		target_amount: number | null;
+		target_amount?: number | null;
 		/** FX Rate ID received in Get FX Rates API response. */
 		fx_rate_id?: string;
 		/** A reference you can later use to identify this payment, such as an order number. Can only be alphanumeric and must be unique for Benefit. */
@@ -593,9 +593,9 @@ export type FinmoOperationInputs = {
 		/** Target (receiving) currency code. It has to be a valid ISO 4217 currency code. */
 		target_currency: string;
 		/** **Conditionally required:** Either source_amount or target_amount is required, never both. Amount in source currency. */
-		source_amount: number | null;
+		source_amount?: number | null;
 		/** **Conditionally required:** Either source_amount or target_amount is required, never both. Amount in target currency. */
-		target_amount: number | null;
+		target_amount?: number | null;
 	};
 	'payinIntents.capture': {
 		/** Payin Intent reference (payin_intent_*) */
@@ -800,7 +800,7 @@ export type FinmoOperationInputs = {
 		/** Country code for the payment plan. Must be a valid ISO country code */
 		country: string;
 		/** Amount per cycle for fixed amount plans. Required if plan_schedule is not provided */
-		amount_per_cycle: number;
+		amount_per_cycle?: number;
 		/** Whether the payment plan supports auto-debit functionality */
 		is_auto_debit?: boolean;
 		/** Whether the payment plan uses fixed amounts per cycle */
@@ -1123,7 +1123,7 @@ export type FinmoOperationInputs = {
 			/** Beneficiary Currency */
 			currency?: string;
 			/** **Conditionally required:** Either an Individual object or a Company object must be specified, but not both. */
-			company: {
+			company?: {
 				/** City */
 				address_city?: string;
 				/** Country */
@@ -1150,7 +1150,7 @@ export type FinmoOperationInputs = {
 				registration_number?: string;
 			};
 			/** **Conditionally required:** Either an Individual object or a Company object must be specified, but not both. */
-			individual: {
+			individual?: {
 				/** City */
 				address_city?: string;
 				/** Country */
@@ -1587,7 +1587,7 @@ export type FinmoOperationInputs = {
 		/** Country code for the recurring payment (ISO 3166-1 alpha-2). Required if payment_plan_id is not provided */
 		country?: string;
 		/** Amount for each recurring payment. Required if is_recurring_amount_fixed is true or not provided */
-		amount: number;
+		amount?: number;
 		/** Start date and time for the recurring payments (ISO 8601 format) */
 		start_at: string;
 		/** End date and time for the recurring payments (ISO 8601 format). Optional */
@@ -1627,11 +1627,11 @@ export type FinmoOperationInputs = {
 		/** Payin reference (payin_*) */
 		payin_id: string;
 		/** FULL or PARTIAL Default type is 'FULL'. In case of 'PARTIAL' refund, please provide the amount & currency */
-		type: 'FULL' | 'PARTIAL';
+		type?: 'FULL' | 'PARTIAL';
 		/** **Conditionally required:** Refund amount if type is 'partial'. The number of decimal place will be different for each currency according to ISO 4217 */
-		amount: number;
+		amount?: number;
 		/** **Conditionally required:** Reason for refund can be provided in the description */
-		currency: string;
+		currency?: string;
 		/** A reference you can later use to identify this payment, such as an order number. Can only be alphanumeric and must be unique for Benefit. By default, Payin's organization_reference_id will apply. */
 		organization_reference_id?: string;
 		/** Custom webhook url for this refund. If not provided we will notify you on whats configured on the Dashboard */
@@ -2152,7 +2152,7 @@ export type FinmoOperationOutputs = {
 			is_enabled?: boolean | null;
 			is_active?: boolean | null;
 			status?: string | null;
-			is_gca_enabled?: string | null;
+			is_gca_enabled?: (boolean | string) | null;
 			is_wallet_ready?: boolean | null;
 			metadata?: {
 				'any-custom-ref'?: string | null;
@@ -2202,7 +2202,7 @@ export type FinmoOperationOutputs = {
 			is_enabled?: boolean | null;
 			status?: string | null;
 			is_active?: boolean | null;
-			is_gca_enabled?: string | null;
+			is_gca_enabled?: (boolean | string) | null;
 			is_wallet_ready?: boolean | null;
 			metadata?: Record<string, FinmoJsonValue> | null;
 			org_id?: string | null;
@@ -2269,7 +2269,7 @@ export type FinmoOperationOutputs = {
 			account_usage_purpose?: string | null;
 			status?: string | null;
 			is_active?: boolean | null;
-			is_gca_enabled?: string | null;
+			is_gca_enabled?: (boolean | string) | null;
 			is_wallet_ready?: boolean | null;
 			is_deleted?: boolean | null;
 			metadata?: {
@@ -2356,7 +2356,7 @@ export type FinmoOperationOutputs = {
 			account_usage_purpose?: string | null;
 			status?: string | null;
 			is_active?: boolean | null;
-			is_gca_enabled?: string | null;
+			is_gca_enabled?: (boolean | string) | null;
 			is_wallet_ready?: boolean | null;
 			is_deleted?: boolean | null;
 			metadata?: {
@@ -2426,7 +2426,7 @@ export type FinmoOperationOutputs = {
 			is_enabled?: boolean | null;
 			status?: string | null;
 			account_usage_purpose?: string | null;
-			is_gca_enabled?: string | null;
+			is_gca_enabled?: (boolean | string) | null;
 			is_wallet_ready?: boolean | null;
 			is_deleted?: boolean | null;
 			metadata?: {
@@ -3694,8 +3694,8 @@ export type FinmoOperationOutputs = {
 			beneficiary_country?: string | null;
 			beneficiary_currency?: string | null;
 			currency?: string | null;
-			is_contract_required?: boolean | null;
-			is_returnable?: boolean | null;
+			is_contract_required?: (boolean | string) | null;
+			is_returnable?: (boolean | string) | null;
 			max_amount?: number | null;
 			min_amount?: number | null;
 			payout_beneficiary_param?: {
@@ -3756,7 +3756,7 @@ export type FinmoOperationOutputs = {
 			beneficiary_country?: string | null;
 			beneficiary_currency?: string | null;
 			is_enabled?: boolean | null;
-			is_returnable?: boolean | null;
+			is_returnable?: (boolean | string) | null;
 			max_amount?: number | null;
 			min_amount?: number | null;
 			payout_method_category?: string | null;
@@ -4063,7 +4063,7 @@ export type FinmoOperationOutputs = {
 			is_fees_charged?: boolean | null;
 			is_paid?: boolean | null;
 			is_reconciled?: boolean | null;
-			is_returnable?: boolean | null;
+			is_returnable?: (boolean | string) | null;
 			is_returned?: boolean | null;
 			metadata?: {
 				'any-custom-ref'?: string | null;
@@ -4154,7 +4154,7 @@ export type FinmoOperationOutputs = {
 			is_fees_charged?: boolean | null;
 			is_paid?: boolean | null;
 			is_reconciled?: boolean | null;
-			is_returnable?: boolean | null;
+			is_returnable?: (boolean | string) | null;
 			is_returned?: boolean | null;
 			metadata?: {
 				'any-custom-ref'?: string | null;
@@ -4301,7 +4301,7 @@ export type FinmoOperationOutputs = {
 			is_fees_charged?: boolean | null;
 			is_paid?: boolean | null;
 			is_reconciled?: boolean | null;
-			is_returnable?: boolean | null;
+			is_returnable?: (boolean | string) | null;
 			is_returned?: boolean | null;
 			metadata?: {
 				'any-custom-ref'?: string | null;

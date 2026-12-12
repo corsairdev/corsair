@@ -165,7 +165,12 @@ export function createFinmoOperation<Id extends FinmoOperationId>(
 		if (operation.response === 'file') {
 			return (await downloadMemo(result.body)) as FinmoOperationOutputs[Id];
 		}
-		const safe = protectFinmoOutput(result.body, result.secrets);
+		const safe = protectFinmoOutput(
+			result.body,
+			result.secrets,
+			id === 'checkouts.create',
+			id === 'customers.getFields',
+		);
 		const output = getFinmoOutputSchema(id).safeParse(safe);
 		if (safe === undefined || (!output.success && operation.method !== 'GET')) {
 			return {
@@ -203,6 +208,64 @@ function checkFinmoInput(
 	headers: Record<string, string>,
 	body: Record<string, unknown>,
 ) {
+	if (
+		['fxRates.quote', 'fxConversions.create'].includes(id) &&
+		(typeof body.source_amount === 'number') ===
+			(typeof body.target_amount === 'number')
+	) {
+		throw new Error('Finmo requires exactly one FX amount.');
+	}
+	if (id === 'customers.update') {
+		if (body.is_enabled !== undefined && Object.keys(body).length !== 1) {
+			throw new Error('Finmo enablement updates take only is_enabled.');
+		}
+		if (
+			body.is_enabled === undefined &&
+			(!body.type || !body.account_usage_purpose)
+		) {
+			throw new Error(
+				'Finmo customer profile updates require type and account_usage_purpose.',
+			);
+		}
+	}
+	if (
+		id === 'paymentPlans.create' &&
+		!body.plan_schedule &&
+		body.amount_per_cycle === undefined
+	) {
+		throw new Error('Finmo requires a plan schedule or amount_per_cycle.');
+	}
+	if (
+		id === 'recurringPayins.create' &&
+		body.is_recurring_amount_fixed !== false &&
+		typeof body.amount !== 'number'
+	) {
+		throw new Error('Finmo fixed recurring payins require an amount.');
+	}
+	if (
+		id === 'refunds.create' &&
+		body.type === 'PARTIAL' &&
+		(body.amount === undefined || !body.currency)
+	) {
+		throw new Error('Finmo partial refunds require amount and currency.');
+	}
+	if (
+		id === 'payoutBeneficiaries.validate' &&
+		body.payout_beneficiary &&
+		typeof body.payout_beneficiary === 'object'
+	) {
+		const details = body.payout_beneficiary as Record<string, unknown>;
+		if (
+			(details.type === 'company' &&
+				(!details.company || details.individual)) ||
+			(details.type === 'individual' &&
+				(!details.individual || details.company))
+		) {
+			throw new Error(
+				'Finmo inline beneficiary details must match the beneficiary type.',
+			);
+		}
+	}
 	if (
 		[
 			'fxConversions.create',
