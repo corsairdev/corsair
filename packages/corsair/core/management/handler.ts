@@ -566,6 +566,7 @@ function parseScopes(raw: string): ModeScope[] {
 	return parsed.map((scope): ModeScope => {
 		if (typeof scope === 'string') return requestMode(scope);
 		const { mode, plugins, accounts } = object(scope, 'a scope');
+		// `raw` is untyped request JSON; object() and requestMode() check it.
 		// fromEntries defines own keys, so a `__proto__` id keeps its mode.
 		const modes = (raw: unknown, what: string) =>
 			Object.fromEntries(
