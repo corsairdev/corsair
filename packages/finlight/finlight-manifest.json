@@ -1,0 +1,713 @@
+{
+  "source": "https://docs.finlight.me/en/v3/rest/",
+  "fetched": "2026-12-12",
+  "operations": [
+    {
+      "id": "articles.get",
+      "method": "GET",
+      "path": "/v3/articles/{id}",
+      "tag": "Other",
+      "summary": "get",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{22}$",
+            "x-corsair-in": "path"
+          },
+          "include": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": ["content", "companies", "events"]
+            },
+            "maxItems": 3,
+            "x-corsair-in": "query",
+            "x-corsair-join": ","
+          }
+        },
+        "required": ["id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "article": {
+            "$ref": "Article"
+          }
+        },
+        "required": []
+      }
+    },
+    {
+      "id": "articles.getByLink",
+      "method": "GET",
+      "path": "/v3/articles/by-link",
+      "tag": "Other",
+      "summary": "getByLink",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "link": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "include": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": ["content", "companies", "events"]
+            },
+            "maxItems": 3,
+            "x-corsair-in": "query",
+            "x-corsair-join": ","
+          }
+        },
+        "required": ["link"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "article": {
+            "$ref": "Article"
+          }
+        },
+        "required": []
+      }
+    },
+    {
+      "id": "articles.search",
+      "method": "POST",
+      "path": "/v3/articles/search",
+      "tag": "Other",
+      "summary": "search",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string"
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "optInSources": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "excludeSources": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "sourceTypes": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "newswire",
+                "press_release",
+                "financial_media",
+                "general_media",
+                "aggregator",
+                "blog",
+                "government"
+              ]
+            }
+          },
+          "excludeSourceTypes": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "newswire",
+                "press_release",
+                "financial_media",
+                "general_media",
+                "aggregator",
+                "blog",
+                "government"
+              ]
+            }
+          },
+          "from": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "to": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "languages": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z]{2}$"
+            },
+            "minItems": 1
+          },
+          "tickers": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "countries": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Z]{2}$"
+            }
+          },
+          "categories": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "hasContent": {
+            "type": "boolean"
+          },
+          "roles": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "acquirer",
+                "target",
+                "seller",
+                "defendant",
+                "subject",
+                "counterparty",
+                "supplier",
+                "customer",
+                "competitor",
+                "mentioned"
+              ]
+            }
+          },
+          "minRelevance": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "eventTypes": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "earnings",
+                "guidance",
+                "mna",
+                "ipo_listing",
+                "capital_action",
+                "rating_action",
+                "management_change",
+                "legal",
+                "regulatory",
+                "bankruptcy_distress",
+                "product_partnership",
+                "investment_expansion",
+                "operational_incident",
+                "labor_restructuring",
+                "macro",
+                "geopolitics"
+              ]
+            }
+          },
+          "eventDirections": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": ["positive", "negative", "neutral", "unclear"]
+            }
+          },
+          "minImportance": {
+            "type": "string",
+            "enum": ["low", "medium", "high", "critical"]
+          },
+          "sectors": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "companyCountries": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Z]{2}$"
+            }
+          },
+          "exchanges": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "orderBy": {
+            "type": "string",
+            "enum": ["publishedAt", "firstSeenAt", "revisedAt", "availableAt"]
+          },
+          "order": {
+            "type": "string",
+            "enum": ["asc", "desc"]
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "cursor": {
+            "type": "string"
+          },
+          "include": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": ["content", "companies", "events"]
+            },
+            "maxItems": 3
+          }
+        }
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "articles": {
+            "type": "array",
+            "items": {
+              "$ref": "Article"
+            }
+          },
+          "pagination": {
+            "$ref": "Pagination"
+          }
+        },
+        "required": []
+      }
+    },
+    {
+      "id": "companies.get",
+      "method": "GET",
+      "path": "/v3/companies/{companyId}",
+      "tag": "Other",
+      "summary": "get",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "companyId": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991,
+            "x-corsair-in": "path"
+          },
+          "ifNoneMatch": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "header",
+            "x-corsair-header": "If-None-Match",
+            "x-corsair-name": "If-None-Match"
+          }
+        },
+        "required": ["companyId"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "company": {
+            "$ref": "Company"
+          },
+          "etag": {
+            "type": "string"
+          },
+          "cacheControl": {
+            "type": "string"
+          },
+          "notModified": {
+            "type": "boolean"
+          }
+        },
+        "required": []
+      }
+    },
+    {
+      "id": "companies.list",
+      "method": "GET",
+      "path": "/v3/companies",
+      "tag": "Other",
+      "summary": "list",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "q": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "x-corsair-in": "query"
+          },
+          "mic": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 32,
+            "x-corsair-in": "query"
+          },
+          "ids": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "minItems": 1,
+            "maxItems": 10,
+            "x-corsair-in": "query",
+            "x-corsair-join": ","
+          }
+        }
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "companies": {
+            "type": "array",
+            "items": {
+              "$ref": "Company"
+            }
+          }
+        },
+        "required": []
+      }
+    },
+    {
+      "id": "sources.list",
+      "method": "GET",
+      "path": "/v3/sources",
+      "tag": "Other",
+      "summary": "list",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "sources": {
+            "type": "array",
+            "items": {
+              "$ref": "Source"
+            }
+          }
+        },
+        "required": []
+      }
+    }
+  ],
+  "definitions": {
+    "Article": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "link": {
+          "type": "string"
+        },
+        "source": {
+          "type": "object",
+          "properties": {
+            "domain": {
+              "type": "string"
+            },
+            "type": {
+              "type": "string"
+            }
+          },
+          "required": []
+        },
+        "title": {
+          "type": "string"
+        },
+        "summary": {
+          "type": "string"
+        },
+        "language": {
+          "type": "string"
+        },
+        "media": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "url": {
+                "type": "string"
+              }
+            },
+            "required": []
+          }
+        },
+        "publishedAt": {
+          "type": "string"
+        },
+        "firstSeenAt": {
+          "type": "string"
+        },
+        "revisedAt": {
+          "type": "string"
+        },
+        "availableAt": {
+          "type": "string"
+        },
+        "countries": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "categories": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "content": {
+          "type": "string"
+        },
+        "sentiment": {
+          "type": "object",
+          "properties": {
+            "label": {
+              "type": "string"
+            },
+            "confidence": {
+              "type": "number"
+            }
+          },
+          "required": []
+        },
+        "companies": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "companyId": {
+                "type": "integer"
+              },
+              "name": {
+                "type": "string"
+              },
+              "isin": {
+                "type": "string"
+              },
+              "primaryListing": {
+                "type": "object",
+                "properties": {
+                  "ticker": {
+                    "type": "string"
+                  },
+                  "mic": {
+                    "type": "string"
+                  },
+                  "country": {
+                    "type": "string"
+                  },
+                  "active": {
+                    "type": "boolean"
+                  }
+                },
+                "required": []
+              },
+              "confidence": {
+                "type": "number"
+              },
+              "role": {
+                "type": "string"
+              },
+              "relevance": {
+                "type": "number"
+              }
+            },
+            "required": []
+          }
+        },
+        "events": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string"
+              },
+              "direction": {
+                "type": "string"
+              },
+              "importance": {
+                "type": "string"
+              },
+              "confidence": {
+                "type": "number"
+              },
+              "companyIds": {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                }
+              }
+            },
+            "required": []
+          }
+        }
+      },
+      "required": []
+    },
+    "Company": {
+      "type": "object",
+      "properties": {
+        "companyId": {
+          "type": "integer"
+        },
+        "name": {
+          "type": "string"
+        },
+        "country": {
+          "type": "string"
+        },
+        "sector": {
+          "type": "string"
+        },
+        "industry": {
+          "type": "string"
+        },
+        "isins": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "primaryListing": {
+          "type": "object",
+          "properties": {
+            "ticker": {
+              "type": "string"
+            },
+            "mic": {
+              "type": "string"
+            },
+            "country": {
+              "type": "string"
+            },
+            "active": {
+              "type": "boolean"
+            }
+          },
+          "required": []
+        },
+        "listings": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "ticker": {
+                "type": "string"
+              },
+              "mic": {
+                "type": "string"
+              },
+              "country": {
+                "type": "string"
+              },
+              "active": {
+                "type": "boolean"
+              }
+            },
+            "required": []
+          }
+        },
+        "updatedAt": {
+          "type": "string"
+        }
+      },
+      "required": []
+    },
+    "Pagination": {
+      "type": "object",
+      "properties": {
+        "limit": {
+          "type": "integer"
+        },
+        "returned": {
+          "type": "integer"
+        },
+        "hasMore": {
+          "type": "boolean"
+        },
+        "nextCursor": {
+          "type": "string"
+        }
+      },
+      "required": []
+    },
+    "Source": {
+      "type": "object",
+      "properties": {
+        "domain": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string"
+        },
+        "isDefault": {
+          "type": "boolean"
+        },
+        "hasContent": {
+          "type": "boolean"
+        },
+        "isCustom": {
+          "type": "boolean"
+        },
+        "country": {
+          "type": "string"
+        },
+        "languages": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": []
+    }
+  }
+}
