@@ -64,10 +64,12 @@ export function createHarvestapiOperation<Id extends HarvestapiOperationId>(
 				Array.isArray(value) ? value.join(',') : String(value),
 			);
 		}
-		const headers = new Headers({
-			Accept: 'application/json',
-			'X-API-Key': token,
-		});
+		const headers = new Headers({ Accept: 'application/json' });
+		try {
+			headers.set('X-API-Key', token);
+		} catch {
+			throw new Error('Invalid HarvestAPI API key format');
+		}
 		const timeout =
 			id === 'accounts.getInsights' ||
 			id === 'accounts.search' ||
