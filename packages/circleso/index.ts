@@ -26,7 +26,7 @@ import { CirclesoSchema } from './schema';
 
 export type CirclesoPluginOptions = {
 	authType?: PickAuth<'api_key'>;
-	/** Circle Admin v2 API token. */
+	/** Circle Admin v2 API token for an unscoped default call on an SDK with account selection context. */
 	key?: string;
 	/** Authorization scheme. Defaults to the Admin API quick start's Bearer. */
 	tokenScheme?: 'Bearer' | 'Token';
@@ -132,14 +132,12 @@ export function circleso<const T extends CirclesoPluginOptions>(
 		keyBuilder: async (ctx: CirclesoKeyBuilderContext, source) => {
 			if (source !== 'endpoint') return '';
 			const stored = await tryGetStoredKey(() => ctx.keys?.get_api_key?.());
-			// Older SDKs cannot identify an explicit account selection. Only
-			// standalone clients can safely use the configured key in that case.
-			const unscoped =
-				'hasExplicitAccount' in ctx
-					? ctx.hasExplicitAccount === false
-					: !ctx.keys && !('database' in ctx && ctx.database);
+			// An explicit selection can have neither a database nor a key manager.
+			// Only the SDK can confirm that no account was selected.
 			const fallback =
-				unscoped && (ctx.tenantId ?? 'default') === 'default'
+				ctx.tenantId === 'default' &&
+				'hasExplicitAccount' in ctx &&
+				ctx.hasExplicitAccount === false
 					? options.key
 					: undefined;
 			const key = stored || fallback;

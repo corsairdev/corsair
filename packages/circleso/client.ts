@@ -432,7 +432,7 @@ export function withoutRequestData(
 }
 
 const RESPONSE_SECRET =
-	/^(?:authorization|password|secret|api[-_]?key|client[-_]?secret|access[-_]?token|refresh[-_]?token|credentials?|private[-_]?key|signature)$/i;
+	/^(?:authorization|password|secret|invit(?:e|ation)[-_]?token|api[-_]?key|client[-_]?secret|access[-_]?token|refresh[-_]?token|credentials?|private[-_]?key|signature)$/i;
 
 export function sanitizeCirclesoResponse(
 	value: unknown,
@@ -446,7 +446,7 @@ export function sanitizeCirclesoResponse(
 				? value.replaceAll(key, REDACTED)
 				: value;
 		return safe.replace(
-			/([?&](?:access_token|token|signature|sig|x-amz-[\w-]+)=)[^&#\s]+/gi,
+			/([?&](?:access_token|invit(?:e|ation)[-_]?token|token|signature|sig|x-amz-[\w-]+)=)[^&#\s]+/gi,
 			'$1[REDACTED]',
 		);
 	}

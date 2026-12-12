@@ -344,3 +344,16 @@ test('validates exactly one access member and message recipient', async () => {
 	).rejects.toThrow('rich_text_body');
 	expect(fetcher).not.toHaveBeenCalled();
 });
+
+test('masks invitation tokens in private signup links while retaining public parameters', async () => {
+	reply(200, {
+		private_signup_link_url:
+			'https://example.com/join?invitation_token=private-invite&source=signup&token=other-secret#join',
+	});
+	await expect(
+		circlesoEndpointsNested.community.get(ctx(), {}),
+	).resolves.toMatchObject({
+		private_signup_link_url:
+			'https://example.com/join?invitation_token=[REDACTED]&source=signup&token=[REDACTED]#join',
+	});
+});
