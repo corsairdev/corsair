@@ -12840,6 +12840,22 @@ export const corsair = createCorsair({
 });
 ```
 
+## What an API error contains
+
+When a provider refuses a call, Corsair throws an `ApiError` with the HTTP `status`, the provider's response `body`, and a message that includes the provider's own reason. That reason is what your `match` functions read.
+
+For 400, 401, 403, 404, 429, 500, 502 and 503, the message is the status word followed by the reason. When the provider also sends a short error code, it follows in brackets:
+
+```text
+Bad Request: insufficient balance (insufficient_balance)
+```
+
+The message is just the status word when the provider gives no reason. For any other failing status, the message is the reason alone, or `Generic Error: status: <status>; status text: <text>` when there is none.
+
+The reason is one line of at most 300 characters. Corsair replaces email addresses, key-like values, URL query strings and the call's own credentials in it with `[redacted]`. The full response stays on `error.body`. Corsair doesn't copy it into the message.
+
+The default handler logs the error message and a summary of the call's input (ids, numbers and flags), not the input itself.
+
 ## Error handler hierarchy
 
 Corsair checks for error handlers in this order:
