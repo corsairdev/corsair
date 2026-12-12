@@ -3,7 +3,7 @@ import type { FileInput } from 'corsair/http';
 import { resolveFileInput } from 'corsair/http';
 import type { FeatheryRequest } from '../client';
 import { makeFeatheryRequest } from '../client';
-import { apiOrigin, webhookSecrets } from '../connection';
+import { apiOrigin, webhookDestinations, webhookSecrets } from '../connection';
 import type { FeatheryContext } from '../index';
 import { maskFeatheryOutput } from '../privacy';
 import { FEATHERY_SECRET_HEADER } from '../webhooks';
@@ -97,10 +97,10 @@ function testSafeguards(
 	if (
 		id === 'logs.listAudit' &&
 		input.cursor &&
-		Object.keys(input).some((name) => name !== 'cursor')
+		Object.keys(input).some((name) => name !== 'cursor' && name !== 'limit')
 	) {
 		throw new Error(
-			'Use cursor by itself when continuing an audit log request.',
+			'Use only cursor and optionally limit when continuing an audit log request.',
 		);
 	}
 	if (
@@ -124,14 +124,38 @@ function testSafeguards(
 	}
 }
 
+function callbackUrl(address: string): string {
+	try {
+		const url = new URL(address);
+		if (
+			url.protocol === 'https:' &&
+			!url.username &&
+			!url.password &&
+			!url.hash
+		)
+			return url.href;
+	} catch {
+		// Report a fixed error without exposing the supplied address.
+	}
+	throw new Error('Feathery webhook destinations must use HTTPS.');
+}
+
 async function addFormSecret(
 	ctx: FeatheryContext,
 	id: string,
 	body: Record<string, unknown>,
 	request: FeatheryRequest,
 ) {
-	if (!Array.isArray(body.integrations)) return;
-	const secret = (await webhookSecrets(ctx))[id];
+	if (!Array.isArray(body.integrations) || body.integrations.length === 0)
+		return;
+	const [secrets, destinations] = await Promise.all([
+		webhookSecrets(ctx),
+		webhookDestinations(ctx),
+	]);
+	const secret = secrets[id];
+	const approved = new Set(
+		(destinations[id] ?? []).map((address) => callbackUrl(address)),
+	);
 	if (!secret && body.integrations.length > 0) {
 		throw new Error(
 			'Configure a shared Feathery webhook secret for this form.',
@@ -139,10 +163,21 @@ async function addFormSecret(
 	}
 	body.integrations = body.integrations.map((value: unknown) => {
 		const integration = objectOf(value);
+		const metadata = objectOf(integration.metadata);
+		for (const address of [metadata.webhook, metadata.test_webhook]) {
+			if (
+				address !== undefined &&
+				(typeof address !== 'string' || !approved.has(callbackUrl(address)))
+			) {
+				throw new Error(
+					'Configure the production and test webhook destinations for this form before attaching its secret.',
+				);
+			}
+		}
 		return {
 			...integration,
 			metadata: {
-				...objectOf(integration.metadata),
+				...metadata,
 				headers: [{ key: FEATHERY_SECRET_HEADER, value: secret }],
 			},
 		};
@@ -180,10 +215,12 @@ export function createFeatheryOperation<Id extends FeatheryOperationId>(
 					request.pathParameters[field.wire] = String(value);
 					break;
 				case 'query':
-					request.query.append(
-						field.wire,
-						typeof value === 'object' ? JSON.stringify(value) : String(value),
-					);
+					for (const item of Array.isArray(value) ? value : [value]) {
+						request.query.append(
+							field.wire,
+							typeof item === 'object' ? JSON.stringify(item) : String(item),
+						);
+					}
 					break;
 				case 'body':
 					body[field.wire] = value;

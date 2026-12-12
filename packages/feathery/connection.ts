@@ -155,3 +155,21 @@ export async function webhookSecrets(
 		throw new Error('The Feathery form callback settings are invalid.');
 	}
 }
+
+export async function webhookDestinations(
+	ctx: Settings,
+): Promise<Record<string, string[]>> {
+	const stored = await tryGetStoredKey(async () =>
+		ctx.keys?.get_webhook_destinations?.(),
+	);
+	const schema = z.record(z.string().min(1), z.array(z.string().url()).min(1));
+	try {
+		return schema.parse(
+			stored
+				? JSON.parse(stored)
+				: (option(ctx, ctx.options.webhookDestinations) ?? {}),
+		);
+	} catch {
+		throw new Error('The Feathery callback destinations are invalid.');
+	}
+}

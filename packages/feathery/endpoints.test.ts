@@ -280,11 +280,59 @@ it('rejects bulk mutations with no target before issuing a request', async () =>
 	expect(calls).toHaveLength(0);
 });
 
+it('rejects attaching the form credential to a different test callback', async () => {
+	const context = {
+		...ctx(),
+		tenantId: 'default',
+		options: {
+			webhookSecrets: { aSdsa5: 'test-only-static-secret' },
+			webhookDestinations: {
+				aSdsa5: ['https://receiver.example.test/contract'],
+			},
+		},
+	} as FeatheryContext;
+	await expect(
+		featheryEndpointsNested.forms.update(context, {
+			form_id: 'aSdsa5',
+			integrations: [
+				{
+					type: 'webhook',
+					metadata: {
+						webhook: 'https://receiver.example.test/contract',
+						test_webhook: 'https://other.example.test/contract',
+					},
+				},
+			],
+		}),
+	).rejects.toThrow('Configure the production and test webhook destinations');
+	expect(calls).toHaveLength(0);
+});
+
+it('puts hidden field drafts in a raw array and repeats document tag filters', async () => {
+	reply(200, []);
+	const items = [
+		{ id: 'field-1', type: 'text_value' as const, server_side: true },
+	];
+	await featheryEndpointsNested.hiddenFields.create(ctx(), { items });
+	expect(JSON.parse(String(captured(0).body))).toEqual(items);
+	reply(200, []);
+	await featheryEndpointsNested.documents.list(ctx(), {
+		tags: ['legal;;policy', 'internal'],
+	});
+	expect(new URL(captured(1).url).searchParams.getAll('tags')).toEqual([
+		'legal;;policy',
+		'internal',
+	]);
+});
+
 it('makes the configured form callback secret part of the vendor’s supported custom headers', async () => {
 	const context = {
 		...ctx(),
 		tenantId: 'default',
-		options: { webhookSecrets: { aSdsa5: 'test-only-static-secret' } },
+		options: {
+			webhookSecrets: { aSdsa5: 'test-only-static-secret' },
+			webhookDestinations: { aSdsa5: ['https://production.com'] },
+		},
 	} as FeatheryContext;
 	reply(200, { enabled: true, form_name: 'New Name' });
 	await expect(

@@ -44,6 +44,8 @@ export type FeatheryPluginOptions = {
 	clientSecret?: string;
 	/** Shared callback secrets keyed by form ID for the default tenant. */
 	webhookSecrets?: Record<string, string>;
+	/** Approved HTTPS callback destinations, keyed by form ID. */
+	webhookDestinations?: Record<string, string[]>;
 	webhookHooks?: {
 		events?: {
 			submissionReceived?: Pick<
@@ -71,6 +73,7 @@ export const featheryAuthConfig = {
 			'oauth_client_secret',
 			'webhook_form_id',
 			'webhook_secrets',
+			'webhook_destinations',
 		] as const,
 	},
 } as const satisfies PluginAuthConfig;

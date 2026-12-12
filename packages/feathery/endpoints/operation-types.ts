@@ -226,7 +226,7 @@ export type FeatheryOperationInputs = {
 		/** Get a list of document templates whose names contain this value. */
 		name?: string;
 		/** Tag filter. Use ;; to match any tag in a set (OR operation). Use multiple tags to require multiple sets (AND operation). */
-		tags?: string;
+		tags?: string | string[];
 	};
 	'documents.uploadMany': {
 		files: Array<FileInput>;
@@ -513,18 +513,12 @@ export type FeatheryOperationInputs = {
 		}>;
 	};
 	'hiddenFields.create': {
-		/** A new unique ID for the hidden field to create */
-		id: string;
-		type:
-			| 'text_value'
-			| 'number_value'
-			| 'boolean_value'
-			| 'json_value'
-			| 'file_value';
-		/** Whether the field is server-side only */
-		server_side: boolean;
-		/** An object mapping string keys to string values. Max 10KB. */
-		tags?: Record<string, FeatheryJsonValue>;
+		items: Array<{
+			id: string;
+			type: 'json_value' | 'number_value' | 'text_value';
+			server_side: boolean;
+			tags?: Record<string, string>;
+		}>;
 	};
 	'hiddenFields.deleteMany': {
 		/** The unique IDs of the hidden fields to delete */

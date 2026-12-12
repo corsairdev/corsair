@@ -1,8 +1,17 @@
 const REDACTED = '[REDACTED]';
 const CREDENTIAL =
 	/^(?:authorization|headers|requestheaders|sdk[_ -]?key|access[_ -]?key|private[_ -]?key|password|passcode|pin|otp|secret|auth|token|access[_ -]?token|refresh[_ -]?token|api[_ -]?(?:token|key)|client[_ -]?secret|webhook[_ -]?(?:secret|url)|share[_ -]?(?:id|token)|.*share[_ -]?id)$/i;
-const PRIVATE_LINK =
-	/https?:\/\/[^\s"<>]+[?&](?:token|_lt|signature|sig|access_key|x-amz-[\w-]+)=[^\s"<>]*/gi;
+const URL_CANDIDATE = /https?:\/\/[^\s"<>]+/gi;
+const PRIVATE_QUERY = /^(?:token|_lt|signature|sig|access_key|x-amz-[\w-]+)$/i;
+function isPrivateLink(address: string): boolean {
+	try {
+		return [...new URL(address).searchParams.keys()].some((key) =>
+			PRIVATE_QUERY.test(key),
+		);
+	} catch {
+		return false;
+	}
+}
 const PAT = /\bfthr_(?:pat|oat)_[\w.-]+/g;
 const PHONE =
 	/\+\d[\d ().-]{5,18}\d|(?<![\w])\(?\d{3}\)?[ .-]\d{3}[ .-]\d{4}(?![\w])/gi;
@@ -77,10 +86,12 @@ export function maskFeatheryOutput(
 		value,
 		(text) =>
 			redactExact(
-				(allowLink ? text : text.replace(PRIVATE_LINK, REDACTED)).replace(
-					PAT,
-					REDACTED,
-				),
+				(allowLink
+					? text
+					: text.replace(URL_CANDIDATE, (url) =>
+							isPrivateLink(url) ? REDACTED : url,
+						)
+				).replace(PAT, REDACTED),
 				[apiKey],
 			),
 		(key) =>
@@ -153,7 +164,11 @@ export function scrubFeatheryError(
 			if (start < match.index)
 				marks.fill(1, start, match.index + match[0].length);
 		}
-		for (const pattern of [PHONE, PRIVATE_LINK, PAT]) {
+		for (const match of text.matchAll(URL_CANDIDATE)) {
+			if (isPrivateLink(match[0]))
+				marks.fill(1, match.index, match.index + match[0].length);
+		}
+		for (const pattern of [PHONE, PAT]) {
 			for (const match of text.matchAll(pattern)) {
 				marks.fill(1, match.index, match.index + match[0].length);
 			}

@@ -849,11 +849,24 @@
             "x-corsair-in": "query"
           },
           "tags": {
-            "type": "string",
-            "minLength": 1,
-            "pattern": "^(?!\\.{1,2}$).+$",
             "description": "Tag filter. Use ;; to match any tag in a set (OR operation). Use multiple tags to require multiple sets (AND operation).",
-            "x-corsair-in": "query"
+            "x-corsair-in": "query",
+            "oneOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "^(?!\\.{1,2}$).+$"
+              },
+              {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "^(?!\\.{1,2}$).+$"
+                }
+              }
+            ]
           }
         },
         "additionalProperties": false
@@ -1763,8 +1776,9 @@
                       },
                       "progress": {
                         "type": "integer",
-                        "minimum": 1,
-                        "description": "The percentage of progress to display between 0 and 100"
+                        "minimum": 0,
+                        "description": "The percentage of progress to display between 0 and 100",
+                        "maximum": 100
                       },
                       "asset": {
                         "type": "string",
@@ -2453,30 +2467,43 @@
       "input": {
         "type": "object",
         "properties": {
-          "id": {
-            "type": "string",
-            "minLength": 1,
-            "pattern": "^(?!\\.{1,2}$).+$",
-            "description": "A new unique ID for the hidden field to create"
-          },
-          "type": {
-            "type": "string",
-            "enum": ["json_value", "number_value", "text_value"]
-          },
-          "server_side": {
-            "type": "boolean",
-            "description": "Whether the field is server-side only"
-          },
-          "tags": {
-            "type": "object",
-            "additionalProperties": {
-              "type": "string"
+          "items": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 100,
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "^(?!\\.{1,2}$).+$",
+                  "description": "A new unique ID for the hidden field to create"
+                },
+                "type": {
+                  "type": "string",
+                  "enum": ["json_value", "number_value", "text_value"]
+                },
+                "server_side": {
+                  "type": "boolean",
+                  "description": "Whether the field is server-side only"
+                },
+                "tags": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "description": "An object mapping string keys to string values. Max 10KB."
+                }
+              },
+              "additionalProperties": false,
+              "required": ["id", "type", "server_side"]
             },
-            "description": "An object mapping string keys to string values. Max 10KB."
+            "x-corsair-in": "rawBody"
           }
         },
-        "additionalProperties": false,
-        "required": ["id", "type", "server_side"]
+        "required": ["items"],
+        "additionalProperties": false
       },
       "output": {
         "type": "object",
@@ -2511,7 +2538,8 @@
             "type": "string"
           }
         }
-      }
+      },
+      "bodyField": "items"
     },
     {
       "id": "hiddenFields.deleteMany",
