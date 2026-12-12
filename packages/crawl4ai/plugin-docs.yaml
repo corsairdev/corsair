@@ -22,6 +22,20 @@ overviewNote: |
   server's token, which never goes to the Cloud: use a second account for
   `cloud.*`.
 
+  With `authType: 'managed_pricing'`, `cloud.*` runs on Corsair's Crawl4AI
+  Cloud key and is billed in Corsair credits from the run's `usage.credits`.
+  Do not pass `key` or `serverUrl` with managed pricing. `server.*` needs
+  your own server, so it is refused under managed pricing before anything
+  is sent. Hub refuses the operations it does not price (billing, watches
+  and reports among them): run those with your own key.
+
+  With managed pricing and a database configured, Corsair tries to save each
+  successful call's arguments and result in `managed_result`. The arguments
+  can include page URLs, search queries, prompts and email addresses. If the
+  serialized result exceeds 256 KiB, the record keeps the arguments and sets
+  `truncated: true` in place of the result. If the write fails, Corsair logs a
+  warning and returns the call's result.
+
   - **Site tools.** `cloud.tools.list` (search with `q`, or `source` for one
   site) finds tested tools for 47 sites (Amazon, LinkedIn, YouTube, Google
   Maps, Zillow ...); `cloud.tools.get` shows a tool's inputs and columns;
