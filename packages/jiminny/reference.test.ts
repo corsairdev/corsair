@@ -41,13 +41,11 @@ it.each(fixtures)('uses the documented route for $name', async (row) => {
 						: { tracks: [{ id, file: { downloadUrl: fileUrl } }] },
 				),
 			);
-		jest
-			.mocked(downloadPublicFile)
-			.mockResolvedValueOnce({
-				url: fileUrl,
-				bytes: new Uint8Array([1, 2]),
-				contentType: 'audio/mp4',
-			});
+		jest.mocked(downloadPublicFile).mockResolvedValueOnce({
+			url: fileUrl,
+			bytes: new Uint8Array([1, 2]),
+			contentType: 'audio/mp4',
+		});
 		expect(await call!(row.args)).toMatchObject({
 			byteLength: 2,
 			contentType: 'audio/mp4',
