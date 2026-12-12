@@ -656,6 +656,7 @@ export const BaseProviders = [
 	'ironclad',
 	'itglue',
 	'jamf',
+	'jazzhr',
 	'jibble',
 	'jigsawstack',
 	'jina',
@@ -2020,6 +2021,7 @@ export const ProviderDisplayNames = {
 	ironclad: 'Ironclad',
 	itglue: 'IT Glue',
 	jamf: 'Jamf Pro',
+	jazzhr: 'JazzHR',
 	jibble: 'Jibble',
 	jigsawstack: 'JigsawStack',
 	jina: 'Jina',
@@ -3391,6 +3393,7 @@ export type AllProviders =
 	| 'ironclad'
 	| 'itglue'
 	| 'jamf'
+	| 'jazzhr'
 	| 'jibble'
 	| 'jigsawstack'
 	| 'jina'
