@@ -1,0 +1,661 @@
+[
+  {
+    "id": "account.verify",
+    "args": {},
+    "method": "GET",
+    "path": "/v2/authentication.json",
+    "body": null,
+    "response": null,
+    "status": 200,
+    "expected": {
+      "ok": true,
+      "status": 200
+    }
+  },
+  {
+    "id": "subscriptions.list",
+    "args": {
+      "mode": "extended"
+    },
+    "method": "GET",
+    "path": "/v2/subscriptions.json?mode=extended",
+    "body": null,
+    "response": [
+      {
+        "id": 43,
+        "feed_url": "https://example.com/rss.xml",
+        "site_url": "https://example.com",
+        "title": "Technical notes",
+        "feed_id": 12
+      }
+    ],
+    "status": 200,
+    "expected": null
+  },
+  {
+    "id": "subscriptions.get",
+    "args": {
+      "id": 12
+    },
+    "method": "GET",
+    "path": "/v2/subscriptions/12.json",
+    "body": null,
+    "response": {
+      "id": 43,
+      "feed_url": "https://example.com/rss.xml",
+      "site_url": "https://example.com",
+      "title": "Technical notes",
+      "feed_id": 12
+    },
+    "status": 200,
+    "expected": null
+  },
+  {
+    "id": "subscriptions.create",
+    "args": {
+      "feed_url": "https://example.com/rss.xml"
+    },
+    "method": "POST",
+    "path": "/v2/subscriptions.json",
+    "body": {
+      "feed_url": "https://example.com/rss.xml"
+    },
+    "response": {
+      "id": 43,
+      "feed_url": "https://example.com/rss.xml",
+      "site_url": "https://example.com",
+      "title": "Technical notes",
+      "feed_id": 12
+    },
+    "status": 201,
+    "expected": null
+  },
+  {
+    "id": "subscriptions.update",
+    "args": {
+      "id": 12,
+      "title": "Technical notes"
+    },
+    "method": "PATCH",
+    "path": "/v2/subscriptions/12.json",
+    "body": {
+      "title": "Technical notes"
+    },
+    "response": {
+      "id": 43,
+      "feed_url": "https://example.com/rss.xml",
+      "site_url": "https://example.com",
+      "title": "Technical notes",
+      "feed_id": 12
+    },
+    "status": 200,
+    "expected": null
+  },
+  {
+    "id": "subscriptions.delete",
+    "args": {
+      "id": 12
+    },
+    "method": "DELETE",
+    "path": "/v2/subscriptions/12.json",
+    "body": null,
+    "response": null,
+    "status": 204,
+    "expected": {
+      "ok": true,
+      "status": 204
+    }
+  },
+  {
+    "id": "feeds.get",
+    "args": {
+      "id": 12
+    },
+    "method": "GET",
+    "path": "/v2/feeds/12.json",
+    "body": null,
+    "response": {
+      "id": 12,
+      "feed_url": "https://example.com/rss.xml",
+      "site_url": "https://example.com",
+      "title": "Technical notes"
+    },
+    "status": 200,
+    "expected": null
+  },
+  {
+    "id": "entries.list",
+    "args": {
+      "per_page": 2,
+      "ids": [42, 43]
+    },
+    "method": "GET",
+    "path": "/v2/entries.json?ids=42%2C43&per_page=2",
+    "body": null,
+    "response": [
+      {
+        "id": 42,
+        "feed_id": 12,
+        "title": "Technical notes",
+        "content": "<p>Mock entry</p>"
+      }
+    ],
+    "status": 200,
+    "expected": {
+      "entries": [
+        {
+          "id": 42,
+          "feed_id": 12,
+          "title": "Technical notes",
+          "content": "<p>Mock entry</p>"
+        }
+      ],
+      "nextPage": 2,
+      "recordCount": 10,
+      "etag": "\"mock-tag\""
+    },
+    "headers": {
+      "Link": "<https://api.feedbin.com/v2/entries.json?page=2>; rel=\"next\"",
+      "X-Feedbin-Record-Count": "10",
+      "ETag": "\"mock-tag\""
+    }
+  },
+  {
+    "id": "entries.listByFeed",
+    "args": {
+      "id": 12,
+      "per_page": 2
+    },
+    "method": "GET",
+    "path": "/v2/feeds/12/entries.json?per_page=2",
+    "body": null,
+    "response": [
+      {
+        "id": 42,
+        "feed_id": 12,
+        "title": "Technical notes",
+        "content": "<p>Mock entry</p>"
+      }
+    ],
+    "status": 200,
+    "expected": {
+      "entries": [
+        {
+          "id": 42,
+          "feed_id": 12,
+          "title": "Technical notes",
+          "content": "<p>Mock entry</p>"
+        }
+      ],
+      "nextPage": 2,
+      "recordCount": 10,
+      "etag": "\"mock-tag\""
+    },
+    "headers": {
+      "Link": "<https://api.feedbin.com/v2/feeds/12/entries.json?page=2>; rel=\"next\"",
+      "X-Feedbin-Record-Count": "10",
+      "ETag": "\"mock-tag\""
+    }
+  },
+  {
+    "id": "entries.get",
+    "args": {
+      "id": 12,
+      "include_original": true
+    },
+    "method": "GET",
+    "path": "/v2/entries/12.json?include_original=true",
+    "body": null,
+    "response": {
+      "id": 42,
+      "feed_id": 12,
+      "title": "Technical notes",
+      "content": "<p>Mock entry</p>"
+    },
+    "status": 200,
+    "expected": null
+  },
+  {
+    "id": "unreadEntries.list",
+    "args": {},
+    "method": "GET",
+    "path": "/v2/unread_entries.json",
+    "body": null,
+    "response": [42, 44],
+    "status": 200,
+    "expected": null
+  },
+  {
+    "id": "unreadEntries.markUnread",
+    "args": {
+      "unread_entries": [42, 44]
+    },
+    "method": "POST",
+    "path": "/v2/unread_entries.json",
+    "body": {
+      "unread_entries": [42, 44]
+    },
+    "response": [42, 44],
+    "status": 200,
+    "expected": null
+  },
+  {
+    "id": "unreadEntries.markRead",
+    "args": {
+      "unread_entries": [42, 44]
+    },
+    "method": "DELETE",
+    "path": "/v2/unread_entries.json",
+    "body": {
+      "unread_entries": [42, 44]
+    },
+    "response": [42, 44],
+    "status": 200,
+    "expected": null
+  },
+  {
+    "id": "starredEntries.list",
+    "args": {},
+    "method": "GET",
+    "path": "/v2/starred_entries.json",
+    "body": null,
+    "response": [42, 44],
+    "status": 200,
+    "expected": null
+  },
+  {
+    "id": "starredEntries.star",
+    "args": {
+      "starred_entries": [42, 44]
+    },
+    "method": "POST",
+    "path": "/v2/starred_entries.json",
+    "body": {
+      "starred_entries": [42, 44]
+    },
+    "response": [42, 44],
+    "status": 200,
+    "expected": null
+  },
+  {
+    "id": "starredEntries.unstar",
+    "args": {
+      "starred_entries": [42, 44]
+    },
+    "method": "DELETE",
+    "path": "/v2/starred_entries.json",
+    "body": {
+      "starred_entries": [42, 44]
+    },
+    "response": [42, 44],
+    "status": 200,
+    "expected": null
+  },
+  {
+    "id": "recentlyReadEntries.list",
+    "args": {},
+    "method": "GET",
+    "path": "/v2/recently_read_entries.json",
+    "body": null,
+    "response": [42, 44],
+    "status": 200,
+    "expected": null
+  },
+  {
+    "id": "recentlyReadEntries.record",
+    "args": {
+      "recently_read_entries": [42, 44]
+    },
+    "method": "POST",
+    "path": "/v2/recently_read_entries.json",
+    "body": {
+      "recently_read_entries": [42, 44]
+    },
+    "response": [42, 44],
+    "status": 200,
+    "expected": null
+  },
+  {
+    "id": "updatedEntries.list",
+    "args": {
+      "since": "2027-02-06T10:00:00Z"
+    },
+    "method": "GET",
+    "path": "/v2/updated_entries.json?since=2027-02-06T10%3A00%3A00Z",
+    "body": null,
+    "response": [42, 44],
+    "status": 200,
+    "expected": null
+  },
+  {
+    "id": "updatedEntries.markRead",
+    "args": {
+      "updated_entries": [42, 44]
+    },
+    "method": "DELETE",
+    "path": "/v2/updated_entries.json",
+    "body": {
+      "updated_entries": [42, 44]
+    },
+    "response": [42, 44],
+    "status": 200,
+    "expected": null
+  },
+  {
+    "id": "taggings.list",
+    "args": {},
+    "method": "GET",
+    "path": "/v2/taggings.json",
+    "body": null,
+    "response": [
+      {
+        "id": 12,
+        "feed_id": 12,
+        "name": "Engineering"
+      }
+    ],
+    "status": 200,
+    "expected": null
+  },
+  {
+    "id": "taggings.get",
+    "args": {
+      "id": 12
+    },
+    "method": "GET",
+    "path": "/v2/taggings/12.json",
+    "body": null,
+    "response": {
+      "id": 12,
+      "feed_id": 12,
+      "name": "Engineering"
+    },
+    "status": 200,
+    "expected": null
+  },
+  {
+    "id": "taggings.create",
+    "args": {
+      "feed_id": 12,
+      "name": "Engineering"
+    },
+    "method": "POST",
+    "path": "/v2/taggings.json",
+    "body": {
+      "feed_id": 12,
+      "name": "Engineering"
+    },
+    "response": null,
+    "status": 201,
+    "expected": {
+      "ok": true,
+      "status": 201,
+      "id": 12
+    },
+    "headers": {
+      "Location": "https://api.feedbin.com/v2/taggings/12.json"
+    }
+  },
+  {
+    "id": "taggings.delete",
+    "args": {
+      "id": 12
+    },
+    "method": "DELETE",
+    "path": "/v2/taggings/12.json",
+    "body": null,
+    "response": null,
+    "status": 204,
+    "expected": {
+      "ok": true,
+      "status": 204
+    }
+  },
+  {
+    "id": "tags.rename",
+    "args": {
+      "old_name": "Old tag",
+      "new_name": "Engineering"
+    },
+    "method": "POST",
+    "path": "/v2/tags.json",
+    "body": {
+      "old_name": "Old tag",
+      "new_name": "Engineering"
+    },
+    "response": [
+      {
+        "id": 12,
+        "feed_id": 12,
+        "name": "Engineering"
+      }
+    ],
+    "status": 200,
+    "expected": null
+  },
+  {
+    "id": "tags.delete",
+    "args": {
+      "name": "Old tag"
+    },
+    "method": "DELETE",
+    "path": "/v2/tags.json",
+    "body": {
+      "name": "Old tag"
+    },
+    "response": [],
+    "status": 200,
+    "expected": null
+  },
+  {
+    "id": "savedSearches.list",
+    "args": {},
+    "method": "GET",
+    "path": "/v2/saved_searches.json",
+    "body": null,
+    "response": [
+      {
+        "id": 12,
+        "name": "Technical notes",
+        "query": "typescript"
+      }
+    ],
+    "status": 200,
+    "expected": null
+  },
+  {
+    "id": "savedSearches.results",
+    "args": {
+      "id": 12,
+      "page": 1
+    },
+    "method": "GET",
+    "path": "/v2/saved_searches/12.json?page=1",
+    "body": null,
+    "response": [42, 44],
+    "status": 200,
+    "expected": {
+      "entries": [42, 44],
+      "nextPage": 2,
+      "recordCount": 10,
+      "etag": "\"mock-tag\""
+    },
+    "headers": {
+      "Link": "<https://api.feedbin.com/v2/saved_searches/12.json?page=2>; rel=\"next\"",
+      "X-Feedbin-Record-Count": "10",
+      "ETag": "\"mock-tag\""
+    }
+  },
+  {
+    "id": "savedSearches.create",
+    "args": {
+      "name": "Technical notes",
+      "query": "typescript"
+    },
+    "method": "POST",
+    "path": "/v2/saved_searches.json",
+    "body": {
+      "name": "Technical notes",
+      "query": "typescript"
+    },
+    "response": null,
+    "status": 201,
+    "expected": {
+      "ok": true,
+      "status": 201,
+      "id": 12
+    },
+    "headers": {
+      "Location": "https://api.feedbin.com/v2/saved_searches/12.json"
+    }
+  },
+  {
+    "id": "savedSearches.update",
+    "args": {
+      "id": 12,
+      "name": "Technical notes"
+    },
+    "method": "PATCH",
+    "path": "/v2/saved_searches/12.json",
+    "body": {
+      "name": "Technical notes"
+    },
+    "response": {
+      "id": 12,
+      "name": "Technical notes",
+      "query": "typescript"
+    },
+    "status": 200,
+    "expected": null
+  },
+  {
+    "id": "savedSearches.delete",
+    "args": {
+      "id": 12
+    },
+    "method": "DELETE",
+    "path": "/v2/saved_searches/12.json",
+    "body": null,
+    "response": null,
+    "status": 204,
+    "expected": {
+      "ok": true,
+      "status": 204
+    }
+  },
+  {
+    "id": "pages.create",
+    "args": {
+      "url": "https://example.com/article"
+    },
+    "method": "POST",
+    "path": "/v2/pages.json",
+    "body": {
+      "url": "https://example.com/article"
+    },
+    "response": {
+      "id": 42,
+      "feed_id": 12,
+      "title": "Technical notes",
+      "content": "<p>Mock entry</p>"
+    },
+    "status": 200,
+    "expected": null
+  },
+  {
+    "id": "pages.delete",
+    "args": {
+      "id": 12
+    },
+    "method": "DELETE",
+    "path": "/v2/pages/12.json",
+    "body": null,
+    "response": null,
+    "status": 204,
+    "expected": {
+      "ok": true,
+      "status": 204
+    }
+  },
+  {
+    "id": "imports.create",
+    "args": {
+      "opml": "<?xml version=\"1.0\"?><opml version=\"2.0\"><head/><body><outline type=\"rss\" text=\"Technical notes\" xmlUrl=\"https://example.com/rss.xml\"/></body></opml>"
+    },
+    "method": "POST",
+    "path": "/v2/imports.json",
+    "body": "<?xml version=\"1.0\"?><opml version=\"2.0\"><head/><body><outline type=\"rss\" text=\"Technical notes\" xmlUrl=\"https://example.com/rss.xml\"/></body></opml>",
+    "response": {
+      "id": 12,
+      "complete": false,
+      "import_items": [
+        {
+          "title": "Technical notes",
+          "feed_url": "https://example.com/rss.xml",
+          "status": "pending"
+        }
+      ]
+    },
+    "status": 201,
+    "expected": null
+  },
+  {
+    "id": "imports.list",
+    "args": {},
+    "method": "GET",
+    "path": "/v2/imports.json",
+    "body": null,
+    "response": [
+      {
+        "id": 12,
+        "complete": false,
+        "import_items": [
+          {
+            "title": "Technical notes",
+            "feed_url": "https://example.com/rss.xml",
+            "status": "pending"
+          }
+        ]
+      }
+    ],
+    "status": 200,
+    "expected": null
+  },
+  {
+    "id": "imports.get",
+    "args": {
+      "id": 12
+    },
+    "method": "GET",
+    "path": "/v2/imports/12.json",
+    "body": null,
+    "response": {
+      "id": 12,
+      "complete": false,
+      "import_items": [
+        {
+          "title": "Technical notes",
+          "feed_url": "https://example.com/rss.xml",
+          "status": "pending"
+        }
+      ]
+    },
+    "status": 200,
+    "expected": null
+  },
+  {
+    "id": "icons.list",
+    "args": {},
+    "method": "GET",
+    "path": "/v2/icons.json",
+    "body": null,
+    "response": [
+      {
+        "host": "example.com",
+        "url": "https://example.com/icon.png"
+      }
+    ],
+    "status": 200,
+    "expected": null
+  }
+]
