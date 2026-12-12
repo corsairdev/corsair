@@ -1,0 +1,1667 @@
+{
+  "id": "datascope",
+  "displayName": "DataScope",
+  "description": "Read field forms and tasks, update lists, and manage assets and measurements.",
+  "npmPackageName": "@corsair-dev/datascope",
+  "authTypes": ["api_key"],
+  "defaultAuthType": "api_key",
+  "counts": {
+    "api": 33,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "forms",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "api": [
+    {
+      "path": "datascope.api.answers.changeStatus",
+      "shortPath": "answers.changeStatus",
+      "description": "Set the status of a form answer by form name and answer code.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "form_name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "form_code",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "form_state_id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "form_answer",
+            "optional": false,
+            "type": "{}"
+          }
+        ]
+      }
+    },
+    {
+      "path": "datascope.api.answers.list",
+      "shortPath": "answers.list",
+      "description": "Page through form answers with optional custom fields.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "form_id",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "user_id",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "location_id",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "start",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "end",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "since",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "version",
+            "optional": true,
+            "type": "v1 | v2 | v3 | v4 | v5"
+          },
+          {
+            "key": "custom_fields",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "days_limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "date_modified",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "order_date",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "sort_order",
+            "optional": true,
+            "type": "asc | desc"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ form_name?: string | null, form_code?: string | null, code?: string | null, form_state?: string | null, created_at?: string | null, updated_at?: string | null, form_id?: number | null, form_answer_id?: number | null, answers?: {}[] | null | null, latitude?: number | null | null, longitude?: number | null | null }[]"
+      }
+    },
+    {
+      "path": "datascope.api.answers.listFlat",
+      "shortPath": "answers.listFlat",
+      "description": "List form answers with question names as result fields.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "form_id",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "user_id",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "location_id",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "start",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "end",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "date_modified",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ form_name?: string | null, form_code?: string | null, code?: string | null, form_state?: string | null, created_at?: string | null, updated_at?: string | null, form_id?: number | null, form_answer_id?: number | null, answers?: {}[] | null | null, latitude?: number | null | null, longitude?: number | null | null }[]"
+      }
+    },
+    {
+      "path": "datascope.api.answers.listStatuses",
+      "shortPath": "answers.listStatuses",
+      "description": "List account-defined answers statuses.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ type?: string | null, key?: number | string | null, identifier?: string | null }[]"
+      }
+    },
+    {
+      "path": "datascope.api.answers.listWithMetadata",
+      "shortPath": "answers.listWithMetadata",
+      "description": "List form answers and nested question metadata.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "form_id",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "user_id",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "location_id",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "start",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "end",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ form_name?: string | null, form_code?: string | null, code?: string | null, form_state?: string | null, created_at?: string | null, updated_at?: string | null, form_id?: number | null, form_answer_id?: number | null, answers?: {}[] | null | null, latitude?: number | null | null, longitude?: number | null | null }[]"
+      }
+    },
+    {
+      "path": "datascope.api.answers.updateQuestion",
+      "shortPath": "answers.updateQuestion",
+      "description": "Change an answer to a named form question.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "form_name",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "form_code",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "question_name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "question_value",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "subform_index",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ status: string, form_answer: {} } | { status: string, form_answer: {} }[]"
+      }
+    },
+    {
+      "path": "datascope.api.assets.create",
+      "shortPath": "assets.create",
+      "description": "Create an asset.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "code",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "asset_type_id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "custom_fields",
+            "optional": false,
+            "type": "{ asset_type_field_id: number, value: string }[]"
+          },
+          {
+            "key": "location_id",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "category",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "purchase_date",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "asset",
+            "optional": false,
+            "type": "{ id: number, code: string, name: string, status: string, blocked: boolean, asset_type: { id: number, name: string | null }, location: { id: number, name: string, code: string } | null, category: string | null, model: string | null, manufacturer: string | null, purchase_date: string | null, description: string | null, created_at: string, updated_at: string, custom_fields: { asset_type_field_id: number, name: string, field_type: string, value: string }[], meters: { meter_id: number, name: string | null, unit: string, last_measurement: { value: string, measured_at: string, unit: string } | null }[] }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "datascope.api.assets.get",
+      "shortPath": "assets.get",
+      "description": "Get an asset.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "asset",
+            "optional": false,
+            "type": "{ id: number, code: string, name: string, status: string, blocked: boolean, asset_type: { id: number, name: string | null }, location: { id: number, name: string, code: string } | null, category: string | null, model: string | null, manufacturer: string | null, purchase_date: string | null, description: string | null, created_at: string, updated_at: string, custom_fields: { asset_type_field_id: number, name: string, field_type: string, value: string }[], meters: { meter_id: number, name: string | null, unit: string, last_measurement: { value: string, measured_at: string, unit: string } | null }[] }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "datascope.api.assets.list",
+      "shortPath": "assets.list",
+      "description": "List assets.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "asset_type_id",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "code",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "include_decommissioned",
+            "optional": true,
+            "type": "boolean | string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "location_id",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "modified_since",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "q",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "assets",
+            "optional": false,
+            "type": "{ id: number, code: string, name: string, status: string, blocked: boolean, asset_type: { id: number, name: string | null }, location: { id: number, name: string, code: string } | null, category: string | null, model: string | null, manufacturer: string | null, purchase_date: string | null, description: string | null, created_at: string, updated_at: string, custom_fields: { asset_type_field_id: number, name: string, field_type: string, value: string }[] }[]"
+          },
+          {
+            "key": "next_cursor",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "limit",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "datascope.api.assets.update",
+      "shortPath": "assets.update",
+      "description": "Update an asset.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "category",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "custom_fields",
+            "optional": true,
+            "type": "{ asset_type_field_id: number, value: string }[]"
+          },
+          {
+            "key": "location_id",
+            "optional": true,
+            "type": "any | null"
+          },
+          {
+            "key": "code",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "asset_type_id",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "asset",
+            "optional": false,
+            "type": "{ id: number, code: string, name: string, status: string, blocked: boolean, asset_type: { id: number, name: string | null }, location: { id: number, name: string, code: string } | null, category: string | null, model: string | null, manufacturer: string | null, purchase_date: string | null, description: string | null, created_at: string, updated_at: string, custom_fields: { asset_type_field_id: number, name: string, field_type: string, value: string }[], meters: { meter_id: number, name: string | null, unit: string, last_measurement: { value: string, measured_at: string, unit: string } | null }[] }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "datascope.api.forms.getResponseSchema",
+      "shortPath": "forms.getResponseSchema",
+      "description": "Get the response schema for a form.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "formId",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "datascope.api.forms.list",
+      "shortPath": "forms.list",
+      "description": "List forms available to this connection.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ type?: string | null, key?: string | null, label?: string | null }[]"
+      }
+    },
+    {
+      "path": "datascope.api.listItems.create",
+      "shortPath": "listItems.create",
+      "description": "Create a list element.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "metadata_type",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "list_object",
+            "optional": false,
+            "type": "{ name: string, description?: string, code?: string, attribute1?: string, attribute2?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "code",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "attribute1",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "attribute2",
+            "optional": true,
+            "type": "string | null | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "datascope.api.listItems.get",
+      "shortPath": "listItems.get",
+      "description": "Get one element of a named list.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "metadata_type",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "metadata_id",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "code",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "attribute1",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "attribute2",
+            "optional": true,
+            "type": "string | null | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "datascope.api.listItems.list",
+      "shortPath": "listItems.list",
+      "description": "List elements in a named list.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "metadata_type",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: number | string, name?: string | null | null, description?: string | null | null, code?: string | null | null, attribute1?: string | null | null, attribute2?: string | null | null }[]"
+      }
+    },
+    {
+      "path": "datascope.api.listItems.update",
+      "shortPath": "listItems.update",
+      "description": "Update a list element.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "list_object",
+            "optional": false,
+            "type": "{ name?: string, description?: string, code?: string, attribute1?: string, attribute2?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "code",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "attribute1",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "attribute2",
+            "optional": true,
+            "type": "string | null | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "datascope.api.lists.create",
+      "shortPath": "lists.create",
+      "description": "Create a reference list.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "list",
+            "optional": false,
+            "type": "{ name: string, description?: string, code: string, list_type: standard | percent | price }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "code",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "list_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "length",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "datascope.api.lists.replaceItems",
+      "shortPath": "lists.replaceItems",
+      "description": "Replace list elements and deactivate omitted entries.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "metadata_type",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "list_objects",
+            "optional": false,
+            "type": "{ name: string, description?: string, code: string, attribute1?: string, attribute2?: string }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "code",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "list_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "length",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "datascope.api.lists.update",
+      "shortPath": "lists.update",
+      "description": "Update a reference list.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "list",
+            "optional": false,
+            "type": "{ name?: string, description?: string, code?: string, list_type?: standard | percent | price }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "code",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "list_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "length",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "datascope.api.locations.create",
+      "shortPath": "locations.create",
+      "description": "Create a location.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "location",
+            "optional": false,
+            "type": "{ name: string, description?: string, code?: string, address?: string, city?: string, country?: string, phone?: string, company_code?: string, company_name?: string, email?: string, latitude?: number | string, longitude?: number | string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "code",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "address",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "city",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "country",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "phone",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "company_code",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "company_name",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "latitude",
+            "optional": true,
+            "type": "number | string | null | null"
+          },
+          {
+            "key": "longitude",
+            "optional": true,
+            "type": "number | string | null | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "datascope.api.locations.list",
+      "shortPath": "locations.list",
+      "description": "List locations visible to the connection.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: number | string, name?: string | null | null, description?: string | null | null, code?: string | null | null, address?: string | null | null, city?: string | null | null, country?: string | null | null, phone?: string | null | null, company_code?: string | null | null, company_name?: string | null | null, email?: string | null | null, latitude?: number | string | null | null, longitude?: number | string | null | null }[]"
+      }
+    },
+    {
+      "path": "datascope.api.locations.update",
+      "shortPath": "locations.update",
+      "description": "Update a location.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "location",
+            "optional": false,
+            "type": "{ name?: string, description?: string, code?: string, address?: string, city?: string, country?: string, phone?: string, company_code?: string, company_name?: string, email?: string, latitude?: number | string, longitude?: number | string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "code",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "address",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "city",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "country",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "phone",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "company_code",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "company_name",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "latitude",
+            "optional": true,
+            "type": "number | string | null | null"
+          },
+          {
+            "key": "longitude",
+            "optional": true,
+            "type": "number | string | null | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "datascope.api.measurements.create",
+      "shortPath": "measurements.create",
+      "description": "Register a measurement.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "asset_id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "meter_id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "value",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "measured_at",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "measurement",
+            "optional": false,
+            "type": "{ id: number, meter_id: number, value: string, unit: string, measured_at: string, created_at: string, status: string }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "datascope.api.measurements.list",
+      "shortPath": "measurements.list",
+      "description": "List the measurements of an asset.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "asset_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "meter_id",
+            "optional": true,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "measurements",
+            "optional": false,
+            "type": "{ id: number, meter_id: number, value: string, unit: string, measured_at: string | null, created_at: string, status: string }[]"
+          },
+          {
+            "key": "next_cursor",
+            "optional": false,
+            "type": "number | null",
+            "description": "Id of the last reading returned. `null` when the asset has no readings yet and no cursor was sent: call again later without a cursor."
+          },
+          {
+            "key": "limit",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "datascope.api.signatures.list",
+      "shortPath": "signatures.list",
+      "description": "Page through signature request status and signer progress.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "start",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "end",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "since",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "signature_requests",
+            "optional": false,
+            "type": "{ form_signature_request_id?: number | null, form_answer_id?: number | null, status?: string | null, created_at?: string | null, updated_at?: string | null, signers?: {}[] | null }[]"
+          },
+          {
+            "key": "next_cursor",
+            "optional": false,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "datascope.api.tasks.assign",
+      "shortPath": "tasks.assign",
+      "description": "Schedule a form task for a user.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "form_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "user_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "date",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "gap",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "mandatory",
+            "optional": true,
+            "type": "for_nobody | for_one | for_everyone"
+          },
+          {
+            "key": "late_response_allowed",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "l_code",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "location_name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "location_address",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "l_phone",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "l_email",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "c_name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "c_code",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "latitude",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "longitude",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "task_instruction",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "code",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ result: string, task?: {} | null } | { form_id: number | string, user_id: number | string }[]"
+      }
+    },
+    {
+      "path": "datascope.api.tasks.get",
+      "shortPath": "tasks.get",
+      "description": "Get a task assignment by its internal ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "assign_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "start_time",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "form_name",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "datascope.api.tasks.list",
+      "shortPath": "tasks.list",
+      "description": "List task assignments by date and status.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "start",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "end",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "completed | incomplete | assigned | accepted | rejected"
+          },
+          {
+            "key": "location_id",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "user_email",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "task_assigns",
+            "optional": false,
+            "type": "{ id: number, assign_id?: string | null, status?: string | null, start_time?: string | null, form_name?: string | null }[]"
+          },
+          {
+            "key": "total",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "datascope.api.tickets.create",
+      "shortPath": "tickets.create",
+      "description": "Create a ticket and assign users.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "author_email",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "description",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "expiration_date",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "location_name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "creation_date",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "location_id",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "open | in_progress | paused | closed"
+          },
+          {
+            "key": "priority",
+            "optional": true,
+            "type": "low | medium | high | critical"
+          },
+          {
+            "key": "assignees",
+            "optional": false,
+            "type": "string | (number | string)[]"
+          },
+          {
+            "key": "invitees",
+            "optional": true,
+            "type": "string | (number | string)[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string, finding?: {} | null } | { finding: { id: string, code?: number | null, name?: string | null, description?: string | null, status?: string | null, priority?: string | null } }"
+      }
+    },
+    {
+      "path": "datascope.api.tickets.get",
+      "shortPath": "tickets.get",
+      "description": "Get a ticket by its document ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "code",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "priority",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "datascope.api.tickets.list",
+      "shortPath": "tickets.list",
+      "description": "List tickets by date or associated asset.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "start",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "end",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "open | in_progress | paused | closed"
+          },
+          {
+            "key": "task_form_id",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "asset_id",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string, code?: number | null, name?: string | null, description?: string | null, status?: string | null, priority?: string | null }[]"
+      }
+    },
+    {
+      "path": "datascope.api.tickets.listTypes",
+      "shortPath": "tickets.listTypes",
+      "description": "List available ticket types.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | null, name?: string | null }[]"
+      }
+    },
+    {
+      "path": "datascope.api.users.list",
+      "shortPath": "users.list",
+      "description": "List users visible to the connection.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ type?: string | null, user_key?: number | null, identifier?: string | null }[]"
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

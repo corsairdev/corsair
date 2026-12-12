@@ -1,0 +1,2676 @@
+{
+  "id": "channel3",
+  "displayName": "Channel3",
+  "description": "Search merchant catalogs, manage product subscriptions, and view affiliate analytics with Channel3.",
+  "npmPackageName": "@corsair-dev/channel3",
+  "authTypes": ["api_key"],
+  "defaultAuthType": "api_key",
+  "counts": {
+    "api": 44,
+    "webhooks": 5,
+    "db": 0
+  },
+  "category": "commerce",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature", "webhook_secret"]
+    }
+  ],
+  "api": [
+    {
+      "path": "channel3.api.brands.get",
+      "shortPath": "brands.get",
+      "description": "Get detailed information about a specific brand by its ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "brand_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "country",
+            "optional": true,
+            "type": "US | GB | EU | AU | CA | IE | DE | AT | FR | BE | IT | ES | NL | SE | FI | PT | CZ | GR | RO | CH | PL | null",
+            "description": "ISO 3166-1 alpha-2 country code that `best_commission_rate` is scoped to. Defaults to 'US' when unset."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "logo_url",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "best_commission_rate",
+            "optional": true,
+            "type": "number | null",
+            "description": "The maximum commission rate for the brand in the requested country (default 'US'), as a percentage"
+          }
+        ]
+      }
+    },
+    {
+      "path": "channel3.api.brands.list",
+      "shortPath": "brands.list",
+      "description": "Paginated list of brands, capped at the top 5,000. With `category_ids`, lists the brands selling those categories — best first, each category contributing at most its top 1,000.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Max items per page (1-100)."
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string | null",
+            "description": "Pagination cursor returned by a prior call. Omit for the first page."
+          },
+          {
+            "key": "category_ids",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "If provided, only brands selling in these categories will be returned. Accepts category slugs. Categories that do not exist, or that are not available for search, are rejected with a 422."
+          },
+          {
+            "key": "country",
+            "optional": true,
+            "type": "US | GB | EU | AU | CA | IE | DE | AT | FR | BE | IT | ES | NL | SE | FI | PT | CZ | GR | RO | CH | PL | null",
+            "description": "ISO 3166-1 alpha-2 country code that `best_commission_rate` is scoped to. Defaults to 'US' when unset."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": true,
+            "type": "{ id?: string | null, name?: string | null, logo_url?: string | null | null, description?: string | null | null, best_commission_rate?: number | null }[] | null",
+            "description": "List of brands"
+          },
+          {
+            "key": "next_cursor",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Cursor to fetch the next page of results. Null if no more results."
+          }
+        ]
+      }
+    },
+    {
+      "path": "channel3.api.brands.search",
+      "shortPath": "brands.search",
+      "description": "Search brands by free-text query, optionally within categories. Category filtering matches within each category's top 1,000 brands.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "query",
+            "optional": false,
+            "type": "string",
+            "description": "Free-text query (e.g. 'Nike', 'lululemon')."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum number of brands to return."
+          },
+          {
+            "key": "category_ids",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "If provided, only brands selling in these categories will be matched. Accepts category slugs. Categories that do not exist, or that are not available for search, are rejected with a 422."
+          },
+          {
+            "key": "country",
+            "optional": true,
+            "type": "US | GB | EU | AU | CA | IE | DE | AT | FR | BE | IT | ES | NL | SE | FI | PT | CZ | GR | RO | CH | PL | null",
+            "description": "ISO 3166-1 alpha-2 country code that `best_commission_rate` is scoped to. Defaults to 'US' when unset."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "brands",
+            "optional": true,
+            "type": "{ id?: string | null, name?: string | null, logo_url?: string | null | null, description?: string | null | null, best_commission_rate?: number | null }[] | null",
+            "description": "Brands matching the query, ordered by relevance."
+          }
+        ]
+      }
+    },
+    {
+      "path": "channel3.api.categories.get",
+      "shortPath": "categories.get",
+      "description": "Look up a category by slug.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "slug",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "slug",
+            "optional": true,
+            "type": "string | null",
+            "description": "URL-friendly slug (e.g. 'sofas')"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null",
+            "description": "Human-readable category title"
+          },
+          {
+            "key": "path",
+            "optional": true,
+            "type": "{ slug?: string | null, title?: string | null }[] | null",
+            "description": "Hierarchical path as a structured list, root first; the last entry is this category itself"
+          },
+          {
+            "key": "has_children",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Whether this category has subcategories"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Natural-language description of products in this category"
+          },
+          {
+            "key": "children",
+            "optional": true,
+            "type": "{ slug?: string | null, title?: string | null }[] | null",
+            "description": "Direct subcategories only (one level)"
+          },
+          {
+            "key": "attributes",
+            "optional": true,
+            "type": "{ slug?: string | null, name?: string | null, values?: string[] | null, type?: string | null, subtype?: string | null | null, units?: (string | string | string | string | string | string | string | string | string | string | string | string)[] | null | null }[] | null",
+            "description": "Structured attributes applicable to this category, with their allowed values. Enum attributes are usable as keys in `SearchFilters.attributes`, numeric ones in `SearchFilters.numeric_attributes`. Includes the variant axes ('color', 'size', 'shoe-size') where the category defines them; those match against each offer's variant options."
+          }
+        ]
+      }
+    },
+    {
+      "path": "channel3.api.categories.list",
+      "shortPath": "categories.list",
+      "description": "Paginated list of all categories.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "roots_only",
+            "optional": true,
+            "type": "boolean",
+            "description": "If true, return only top-level (root) categories."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "1-indexed page number."
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number",
+            "description": "Items per page."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": true,
+            "type": "{ slug?: string | null, title?: string | null, path?: { slug?: string | null, title?: string | null }[] | null, has_children?: boolean | null }[] | null",
+            "description": "Categories in this page"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number | null",
+            "description": "1-indexed page number returned"
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number | null",
+            "description": "Number of items per page"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | null",
+            "description": "Total number of categories matching the query"
+          }
+        ]
+      }
+    },
+    {
+      "path": "channel3.api.categories.search",
+      "shortPath": "categories.search",
+      "description": "Search categories by keyword match and semantic similarity.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "query",
+            "optional": false,
+            "type": "string",
+            "description": "Free-text query (e.g. 'sofas', 'yoga mats')."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum number of categories to return."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "categories",
+            "optional": true,
+            "type": "{ slug?: string | null, title?: string | null, path?: { slug?: string | null, title?: string | null }[] | null, has_children?: boolean | null }[] | null",
+            "description": "Categories matching the query, ordered by relevance."
+          }
+        ]
+      }
+    },
+    {
+      "path": "channel3.api.collections.create",
+      "shortPath": "collections.create",
+      "description": "Create a collection. Clauses are optional so an empty collection can be curated later. Invalid brand, website, or category ids, including ids in exclude lists, return 422.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null",
+            "description": "Display name. Defaults to 'Collection {n}' for this account or user."
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null",
+            "description": "Optional vendor-facing notes for this collection."
+          },
+          {
+            "key": "user_id",
+            "optional": true,
+            "type": "string | null",
+            "description": "Optional partner user id. Scopes the collection to one end user and serves as the default x-user-id on collection-scoped search, browse, and conversation requests when the caller omits that header."
+          },
+          {
+            "key": "clauses",
+            "optional": true,
+            "type": "{ brand_ids?: string[] | null, website_ids?: string[] | null, category_ids?: string[] | null, product_ids?: string[] | null, exclude_brand_ids?: string[] | null, exclude_website_ids?: string[] | null, exclude_category_ids?: string[] | null, exclude_product_ids?: string[] | null }[]",
+            "description": "OR across clauses. Within a clause, brand_ids, website_ids, and category_ids are ORed inside each list and ANDed across lists. Exclusions narrow that clause only and do not apply across the OR. Empty is allowed so a collection can be created before any items are added."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collection_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "user_id",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "clauses",
+            "optional": true,
+            "type": "{ brand_ids?: string[] | null | null, website_ids?: string[] | null | null, category_ids?: string[] | null | null, product_ids?: string[] | null | null, exclude_brand_ids?: string[] | null | null, exclude_website_ids?: string[] | null | null, exclude_category_ids?: string[] | null | null, exclude_product_ids?: string[] | null | null, clause_id?: string | null }[] | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "channel3.api.collections.delete",
+      "shortPath": "collections.delete",
+      "description": "Delete a collection.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collection_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "any"
+      }
+    },
+    {
+      "path": "channel3.api.collections.get",
+      "shortPath": "collections.get",
+      "description": "Get a collection. Merged brand ids are rewritten to the surviving brand.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collection_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collection_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "user_id",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "clauses",
+            "optional": true,
+            "type": "{ brand_ids?: string[] | null | null, website_ids?: string[] | null | null, category_ids?: string[] | null | null, product_ids?: string[] | null | null, exclude_brand_ids?: string[] | null | null, exclude_website_ids?: string[] | null | null, exclude_category_ids?: string[] | null | null, exclude_product_ids?: string[] | null | null, clause_id?: string | null }[] | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "channel3.api.collections.list",
+      "shortPath": "collections.list",
+      "description": "List collections, optionally filtered to one partner user.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user_id",
+            "optional": true,
+            "type": "string | null",
+            "description": "Optional partner user id. When provided, returns only that user's collections. When omitted, returns all collections for this API key."
+          },
+          {
+            "key": "page_token",
+            "optional": true,
+            "type": "string | null",
+            "description": "Opaque token from a previous list response."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": true,
+            "type": "{ collection_id?: string | null, name?: string | null, description?: string | null | null, user_id?: string | null | null, clauses?: { brand_ids?: string[] | null | null, website_ids?: string[] | null | null, category_ids?: string[] | null | null, product_ids?: string[] | null | null, exclude_brand_ids?: string[] | null | null, exclude_website_ids?: string[] | null | null, exclude_category_ids?: string[] | null | null, exclude_product_ids?: string[] | null | null, clause_id?: string | null }[] | null, created_at?: string | null, updated_at?: string | null }[] | null"
+          },
+          {
+            "key": "next_page_token",
+            "optional": true,
+            "type": "string | null | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "channel3.api.collections.update",
+      "shortPath": "collections.update",
+      "description": "Rename a collection and/or add, replace, or remove clauses by id.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collection_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "add_clauses",
+            "optional": true,
+            "type": "{ brand_ids?: string[] | null, website_ids?: string[] | null, category_ids?: string[] | null, product_ids?: string[] | null, exclude_brand_ids?: string[] | null, exclude_website_ids?: string[] | null, exclude_category_ids?: string[] | null, exclude_product_ids?: string[] | null }[] | null"
+          },
+          {
+            "key": "replace_clauses",
+            "optional": true,
+            "type": "{ brand_ids?: string[] | null, website_ids?: string[] | null, category_ids?: string[] | null, product_ids?: string[] | null, exclude_brand_ids?: string[] | null, exclude_website_ids?: string[] | null, exclude_category_ids?: string[] | null, exclude_product_ids?: string[] | null, clause_id: string }[] | null",
+            "description": "Replace existing clauses in place by clause_id. Position in the clauses list is unchanged."
+          },
+          {
+            "key": "remove_clause_ids",
+            "optional": true,
+            "type": "string[] | null"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collection_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "user_id",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "clauses",
+            "optional": true,
+            "type": "{ brand_ids?: string[] | null | null, website_ids?: string[] | null | null, category_ids?: string[] | null | null, product_ids?: string[] | null | null, exclude_brand_ids?: string[] | null | null, exclude_website_ids?: string[] | null | null, exclude_category_ids?: string[] | null | null, exclude_product_ids?: string[] | null | null, clause_id?: string | null }[] | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "channel3.api.conversations.createTurn",
+      "shortPath": "conversations.createTurn",
+      "description": "Run one conversation turn. Omit `conversation_id` to create the thread with this turn; pass it to continue an existing thread.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "userId",
+            "optional": true,
+            "type": "string | null",
+            "description": "Optional user identifier to attribute clicks and sales to a user in your system. Channel3 appends it to buy URLs in the response."
+          },
+          {
+            "key": "message",
+            "optional": false,
+            "type": "{ role?: user, parts?: any[] }"
+          },
+          {
+            "key": "conversation_id",
+            "optional": true,
+            "type": "string | null",
+            "description": "Existing thread to continue. When omitted, a new thread is created and its id returned."
+          },
+          {
+            "key": "filters",
+            "optional": true,
+            "type": "{ brand_ids?: string[] | null, gender?: male | female | null, conditions?: (new | used)[], age?: (newborn | infant | toddler | kids | adult)[] | null, price?: { min_price?: number | null, max_price?: number | null } | null, availability?: (InStock | OutOfStock)[], sale?: on_sale | null, website_ids?: string[] | null, category_ids?: string[] | null, exclude_brand_ids?: string[] | null, exclude_website_ids?: string[] | null, exclude_category_ids?: string[] | null, colors?: { palette: { hex: string, percentage?: number | null }[], match?: strict | standard | loose } | null, attributes?: Record<string, string[]> | null, dimensions?: { length?: { min?: number | null, max?: number | null, unit: mm | cm | m | in | ft } | null, width?: { min?: number | null, max?: number | null, unit: mm | cm | m | in | ft } | null, height?: { min?: number | null, max?: number | null, unit: mm | cm | m | in | ft } | null, weight?: { min?: number | null, max?: number | null, unit: mg | g | kg | oz | lb } | null } | null, numeric_attributes?: Record<string, { min?: number | null, max?: number | null, unit?: mm | cm | m | in | ft | ml | l | fl oz | qt | gal | cu ft | mg | g | kg | oz | lb | count | °F | °C | K | W | kW | lm | min | h | day | year | Mbps | Gbps | MB/s | GB/s | Hz | kHz | MHz | GHz | fps | ° | dB | null }> | null, requires_sticker?: boolean } | null",
+            "description": "Pinned catalog filters applied to every product search in this turn."
+          },
+          {
+            "key": "config",
+            "optional": true,
+            "type": "{ language?: en | de | fr | it | es | nl | sv | fi | pt | cs | el | ro | pl | null, country?: US | GB | EU | AU | CA | IE | DE | AT | FR | BE | IT | ES | NL | SE | FI | PT | CZ | GR | RO | CH | PL | null, currency?: USD | CAD | AUD | GBP | EUR | SEK | CZK | RON | CHF | PLN | null, length_unit?: mm | cm | m | in | ft | null, weight_unit?: mg | g | kg | oz | lb | null, collection_id?: string | null, offer_refresh_timeout_ms?: number | null, mode?: keyword | default | agentic }",
+            "description": "Search request config: ``BaseConfig`` plus ``mode``."
+          },
+          {
+            "key": "context",
+            "optional": true,
+            "type": "{ user_context?: string | null, application_context?: string | null, disable_markdown?: boolean } | null",
+            "description": "Partner-supplied context pinned to the top of a conversation thread."
+          },
+          {
+            "key": "stream",
+            "optional": true,
+            "type": "false",
+            "description": "Receive the complete turn as a buffered JSON response."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "conversation_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "turn_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "usage",
+            "optional": true,
+            "type": "{ credits_charged?: number | null, searches_run?: number | null } | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "{ role?: string | null, parts?: ({ type?: string | null, text?: string | null } | { type?: string | null, tool_call_id?: string | null, tool_name?: string | null, input?: { query?: string | null } | { product_ids?: string[] | null } | { url?: string | null } | { image_url?: string | null | null, query?: string | null | null } | { product_ids?: string[] | null, query?: string | null | null } | null, output?: { products?: { id?: string | null, title?: string | null, description?: string | null | null, brands?: { id?: string | null, name?: string | null }[] | null, images?: { url?: string | null, cleaned_url?: string | null | null, is_main_image?: boolean | null, shot_type?: string | null | null, alt_text?: string | null | null }[] | null, category?: { slug?: string | null, title?: string | null, path?: { slug?: string | null, title?: string | null }[] | null, has_children?: boolean | null } | null | null, gender?: string | null | null, age?: string | null | null, materials?: string[] | null | null, key_features?: string[] | null | null, colors?: { hex?: string | null, percentage?: number | null }[] | null, sticker_url?: string | null | null, offers?: { url?: string | null, domain?: string | null, price?: { price?: number | null, compare_at_price?: number | null | null, currency?: string | null } | null, availability?: string | null, condition?: string | null | null, max_commission_rate?: number | null, dimensions?: { length?: { number?: number | null, unit?: string | null } | null | null, width?: { number?: number | null, unit?: string | null } | null | null, height?: { number?: number | null, unit?: string | null } | null | null, weight?: { number?: number | null, unit?: string | null } | null | null } | null | null, shipping_policy?: { free_shipping_minimum?: { amount?: number | null, currency?: string | null } | null | null, shipping_cost?: { amount?: number | null, currency?: string | null } | null | null, delivery_days_max?: number | null | null, fastest_delivery_days?: number | null | null, options?: { name?: string | null | null, cost?: { amount?: number | null, currency?: string | null } | null | null, free_minimum?: { amount?: number | null, currency?: string | null } | null | null, delivery_days_max?: number | null | null, delivery_days_min?: number | null | null }[] | null } | null | null, return_policy?: { accepted?: boolean | null, window_days?: number | null | null, window_unlimited?: boolean | null, free?: boolean | null | null, return_fee?: { amount?: number | null, currency?: string | null } | null | null, restocking_fee?: boolean | null, refund_types?: string[] | null, return_methods?: string[] | null, options?: { window_days?: number | null | null, free?: boolean | null | null, return_fee?: { amount?: number | null, currency?: string | null } | null | null, restocking_fee_percent?: number | null | null, restocking_fee_amount?: { amount?: number | null, currency?: string | null } | null | null, refund_types?: string[] | null, return_methods?: string[] | null }[] | null } | null | null }[] | null, variants?: { options?: { name?: string | null, values?: { label?: string | null, exists?: boolean | null, available?: string | null | null, thumbnail_url?: string | null | null, product_id?: string | null | null }[] | null }[] | null, selected?: { name?: string | null, label?: string | null }[] | null } | null | null, structured_attributes?: Record<string, string[]> | null, ratings?: { value?: number | null, count?: number | null, source_count?: number | null } | null | null }[] | null, things?: { thing?: string | null, matches?: { id?: string | null, title?: string | null, description?: string | null | null, brands?: { id?: string | null, name?: string | null }[] | null, images?: { url?: string | null, cleaned_url?: string | null | null, is_main_image?: boolean | null, shot_type?: string | null | null, alt_text?: string | null | null }[] | null, category?: { slug?: string | null, title?: string | null, path?: { slug?: string | null, title?: string | null }[] | null, has_children?: boolean | null } | null | null, gender?: string | null | null, age?: string | null | null, materials?: string[] | null | null, key_features?: string[] | null | null, colors?: { hex?: string | null, percentage?: number | null }[] | null, sticker_url?: string | null | null, offers?: { url?: string | null, domain?: string | null, price?: { price?: number | null, compare_at_price?: number | null | null, currency?: string | null } | null, availability?: string | null, condition?: string | null | null, max_commission_rate?: number | null, dimensions?: { length?: { number?: number | null, unit?: string | null } | null | null, width?: { number?: number | null, unit?: string | null } | null | null, height?: { number?: number | null, unit?: string | null } | null | null, weight?: { number?: number | null, unit?: string | null } | null | null } | null | null, shipping_policy?: { free_shipping_minimum?: { amount?: number | null, currency?: string | null } | null | null, shipping_cost?: { amount?: number | null, currency?: string | null } | null | null, delivery_days_max?: number | null | null, fastest_delivery_days?: number | null | null, options?: { name?: string | null | null, cost?: { amount?: number | null, currency?: string | null } | null | null, free_minimum?: { amount?: number | null, currency?: string | null } | null | null, delivery_days_max?: number | null | null, delivery_days_min?: number | null | null }[] | null } | null | null, return_policy?: { accepted?: boolean | null, window_days?: number | null | null, window_unlimited?: boolean | null, free?: boolean | null | null, return_fee?: { amount?: number | null, currency?: string | null } | null | null, restocking_fee?: boolean | null, refund_types?: string[] | null, return_methods?: string[] | null, options?: { window_days?: number | null | null, free?: boolean | null | null, return_fee?: { amount?: number | null, currency?: string | null } | null | null, restocking_fee_percent?: number | null | null, restocking_fee_amount?: { amount?: number | null, currency?: string | null } | null | null, refund_types?: string[] | null, return_methods?: string[] | null }[] | null } | null | null }[] | null, variants?: { options?: { name?: string | null, values?: { label?: string | null, exists?: boolean | null, available?: string | null | null, thumbnail_url?: string | null | null, product_id?: string | null | null }[] | null }[] | null, selected?: { name?: string | null, label?: string | null }[] | null } | null | null, structured_attributes?: Record<string, string[]> | null, ratings?: { value?: number | null, count?: number | null, source_count?: number | null } | null | null }[] | null }[] | null, next_page_token?: string | null | null, api_call_id?: string | null | null, out_of_scope?: boolean | null } | { error?: string | null, is_error?: boolean | null, products?: { id?: string | null, title?: string | null, description?: string | null | null, brands?: { id?: string | null, name?: string | null }[] | null, images?: { url?: string | null, cleaned_url?: string | null | null, is_main_image?: boolean | null, shot_type?: string | null | null, alt_text?: string | null | null }[] | null, category?: { slug?: string | null, title?: string | null, path?: { slug?: string | null, title?: string | null }[] | null, has_children?: boolean | null } | null | null, gender?: string | null | null, age?: string | null | null, materials?: string[] | null | null, key_features?: string[] | null | null, colors?: { hex?: string | null, percentage?: number | null }[] | null, sticker_url?: string | null | null, offers?: { url?: string | null, domain?: string | null, price?: { price?: number | null, compare_at_price?: number | null | null, currency?: string | null } | null, availability?: string | null, condition?: string | null | null, max_commission_rate?: number | null, dimensions?: { length?: { number?: number | null, unit?: string | null } | null | null, width?: { number?: number | null, unit?: string | null } | null | null, height?: { number?: number | null, unit?: string | null } | null | null, weight?: { number?: number | null, unit?: string | null } | null | null } | null | null, shipping_policy?: { free_shipping_minimum?: { amount?: number | null, currency?: string | null } | null | null, shipping_cost?: { amount?: number | null, currency?: string | null } | null | null, delivery_days_max?: number | null | null, fastest_delivery_days?: number | null | null, options?: { name?: string | null | null, cost?: { amount?: number | null, currency?: string | null } | null | null, free_minimum?: { amount?: number | null, currency?: string | null } | null | null, delivery_days_max?: number | null | null, delivery_days_min?: number | null | null }[] | null } | null | null, return_policy?: { accepted?: boolean | null, window_days?: number | null | null, window_unlimited?: boolean | null, free?: boolean | null | null, return_fee?: { amount?: number | null, currency?: string | null } | null | null, restocking_fee?: boolean | null, refund_types?: string[] | null, return_methods?: string[] | null, options?: { window_days?: number | null | null, free?: boolean | null | null, return_fee?: { amount?: number | null, currency?: string | null } | null | null, restocking_fee_percent?: number | null | null, restocking_fee_amount?: { amount?: number | null, currency?: string | null } | null | null, refund_types?: string[] | null, return_methods?: string[] | null }[] | null } | null | null }[] | null, variants?: { options?: { name?: string | null, values?: { label?: string | null, exists?: boolean | null, available?: string | null | null, thumbnail_url?: string | null | null, product_id?: string | null | null }[] | null }[] | null, selected?: { name?: string | null, label?: string | null }[] | null } | null | null, structured_attributes?: Record<string, string[]> | null, ratings?: { value?: number | null, count?: number | null, source_count?: number | null } | null | null }[] | null } | null | null })[] | null, suggestions?: string[] | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "channel3.api.conversations.get",
+      "shortPath": "conversations.get",
+      "description": "Thread metadata plus one page of its message history. Paginate `items` with `limit` and `cursor`.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "conversation_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "user_id",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "context",
+            "optional": true,
+            "type": "{ user_context?: string | null | null, application_context?: string | null | null, disable_markdown?: boolean | null } | null | null",
+            "description": "Partner-supplied context pinned to the top of a conversation thread."
+          },
+          {
+            "key": "items",
+            "optional": true,
+            "type": "({ role?: string | null, parts?: ({ type?: string | null, text?: string | null } | { type?: string | null, url?: string | null })[] | null } | { role?: string | null, parts?: ({ type?: string | null, text?: string | null } | { type?: string | null, tool_call_id?: string | null, tool_name?: string | null, input?: { query?: string | null } | { product_ids?: string[] | null } | { url?: string | null } | { image_url?: string | null | null, query?: string | null | null } | { product_ids?: string[] | null, query?: string | null | null } | null, output?: { products?: { id?: string | null, title?: string | null, description?: string | null | null, brands?: { id?: string | null, name?: string | null }[] | null, images?: { url?: string | null, cleaned_url?: string | null | null, is_main_image?: boolean | null, shot_type?: string | null | null, alt_text?: string | null | null }[] | null, category?: { slug?: string | null, title?: string | null, path?: { slug?: string | null, title?: string | null }[] | null, has_children?: boolean | null } | null | null, gender?: string | null | null, age?: string | null | null, materials?: string[] | null | null, key_features?: string[] | null | null, colors?: { hex?: string | null, percentage?: number | null }[] | null, sticker_url?: string | null | null, offers?: { url?: string | null, domain?: string | null, price?: { price?: number | null, compare_at_price?: number | null | null, currency?: string | null } | null, availability?: string | null, condition?: string | null | null, max_commission_rate?: number | null, dimensions?: { length?: { number?: number | null, unit?: string | null } | null | null, width?: { number?: number | null, unit?: string | null } | null | null, height?: { number?: number | null, unit?: string | null } | null | null, weight?: { number?: number | null, unit?: string | null } | null | null } | null | null, shipping_policy?: { free_shipping_minimum?: { amount?: number | null, currency?: string | null } | null | null, shipping_cost?: { amount?: number | null, currency?: string | null } | null | null, delivery_days_max?: number | null | null, fastest_delivery_days?: number | null | null, options?: { name?: string | null | null, cost?: { amount?: number | null, currency?: string | null } | null | null, free_minimum?: { amount?: number | null, currency?: string | null } | null | null, delivery_days_max?: number | null | null, delivery_days_min?: number | null | null }[] | null } | null | null, return_policy?: { accepted?: boolean | null, window_days?: number | null | null, window_unlimited?: boolean | null, free?: boolean | null | null, return_fee?: { amount?: number | null, currency?: string | null } | null | null, restocking_fee?: boolean | null, refund_types?: string[] | null, return_methods?: string[] | null, options?: { window_days?: number | null | null, free?: boolean | null | null, return_fee?: { amount?: number | null, currency?: string | null } | null | null, restocking_fee_percent?: number | null | null, restocking_fee_amount?: { amount?: number | null, currency?: string | null } | null | null, refund_types?: string[] | null, return_methods?: string[] | null }[] | null } | null | null }[] | null, variants?: { options?: { name?: string | null, values?: { label?: string | null, exists?: boolean | null, available?: string | null | null, thumbnail_url?: string | null | null, product_id?: string | null | null }[] | null }[] | null, selected?: { name?: string | null, label?: string | null }[] | null } | null | null, structured_attributes?: Record<string, string[]> | null, ratings?: { value?: number | null, count?: number | null, source_count?: number | null } | null | null }[] | null, things?: { thing?: string | null, matches?: { id?: string | null, title?: string | null, description?: string | null | null, brands?: { id?: string | null, name?: string | null }[] | null, images?: { url?: string | null, cleaned_url?: string | null | null, is_main_image?: boolean | null, shot_type?: string | null | null, alt_text?: string | null | null }[] | null, category?: { slug?: string | null, title?: string | null, path?: { slug?: string | null, title?: string | null }[] | null, has_children?: boolean | null } | null | null, gender?: string | null | null, age?: string | null | null, materials?: string[] | null | null, key_features?: string[] | null | null, colors?: { hex?: string | null, percentage?: number | null }[] | null, sticker_url?: string | null | null, offers?: { url?: string | null, domain?: string | null, price?: { price?: number | null, compare_at_price?: number | null | null, currency?: string | null } | null, availability?: string | null, condition?: string | null | null, max_commission_rate?: number | null, dimensions?: { length?: { number?: number | null, unit?: string | null } | null | null, width?: { number?: number | null, unit?: string | null } | null | null, height?: { number?: number | null, unit?: string | null } | null | null, weight?: { number?: number | null, unit?: string | null } | null | null } | null | null, shipping_policy?: { free_shipping_minimum?: { amount?: number | null, currency?: string | null } | null | null, shipping_cost?: { amount?: number | null, currency?: string | null } | null | null, delivery_days_max?: number | null | null, fastest_delivery_days?: number | null | null, options?: { name?: string | null | null, cost?: { amount?: number | null, currency?: string | null } | null | null, free_minimum?: { amount?: number | null, currency?: string | null } | null | null, delivery_days_max?: number | null | null, delivery_days_min?: number | null | null }[] | null } | null | null, return_policy?: { accepted?: boolean | null, window_days?: number | null | null, window_unlimited?: boolean | null, free?: boolean | null | null, return_fee?: { amount?: number | null, currency?: string | null } | null | null, restocking_fee?: boolean | null, refund_types?: string[] | null, return_methods?: string[] | null, options?: { window_days?: number | null | null, free?: boolean | null | null, return_fee?: { amount?: number | null, currency?: string | null } | null | null, restocking_fee_percent?: number | null | null, restocking_fee_amount?: { amount?: number | null, currency?: string | null } | null | null, refund_types?: string[] | null, return_methods?: string[] | null }[] | null } | null | null }[] | null, variants?: { options?: { name?: string | null, values?: { label?: string | null, exists?: boolean | null, available?: string | null | null, thumbnail_url?: string | null | null, product_id?: string | null | null }[] | null }[] | null, selected?: { name?: string | null, label?: string | null }[] | null } | null | null, structured_attributes?: Record<string, string[]> | null, ratings?: { value?: number | null, count?: number | null, source_count?: number | null } | null | null }[] | null }[] | null, next_page_token?: string | null | null, api_call_id?: string | null | null, out_of_scope?: boolean | null } | { error?: string | null, is_error?: boolean | null, products?: { id?: string | null, title?: string | null, description?: string | null | null, brands?: { id?: string | null, name?: string | null }[] | null, images?: { url?: string | null, cleaned_url?: string | null | null, is_main_image?: boolean | null, shot_type?: string | null | null, alt_text?: string | null | null }[] | null, category?: { slug?: string | null, title?: string | null, path?: { slug?: string | null, title?: string | null }[] | null, has_children?: boolean | null } | null | null, gender?: string | null | null, age?: string | null | null, materials?: string[] | null | null, key_features?: string[] | null | null, colors?: { hex?: string | null, percentage?: number | null }[] | null, sticker_url?: string | null | null, offers?: { url?: string | null, domain?: string | null, price?: { price?: number | null, compare_at_price?: number | null | null, currency?: string | null } | null, availability?: string | null, condition?: string | null | null, max_commission_rate?: number | null, dimensions?: { length?: { number?: number | null, unit?: string | null } | null | null, width?: { number?: number | null, unit?: string | null } | null | null, height?: { number?: number | null, unit?: string | null } | null | null, weight?: { number?: number | null, unit?: string | null } | null | null } | null | null, shipping_policy?: { free_shipping_minimum?: { amount?: number | null, currency?: string | null } | null | null, shipping_cost?: { amount?: number | null, currency?: string | null } | null | null, delivery_days_max?: number | null | null, fastest_delivery_days?: number | null | null, options?: { name?: string | null | null, cost?: { amount?: number | null, currency?: string | null } | null | null, free_minimum?: { amount?: number | null, currency?: string | null } | null | null, delivery_days_max?: number | null | null, delivery_days_min?: number | null | null }[] | null } | null | null, return_policy?: { accepted?: boolean | null, window_days?: number | null | null, window_unlimited?: boolean | null, free?: boolean | null | null, return_fee?: { amount?: number | null, currency?: string | null } | null | null, restocking_fee?: boolean | null, refund_types?: string[] | null, return_methods?: string[] | null, options?: { window_days?: number | null | null, free?: boolean | null | null, return_fee?: { amount?: number | null, currency?: string | null } | null | null, restocking_fee_percent?: number | null | null, restocking_fee_amount?: { amount?: number | null, currency?: string | null } | null | null, refund_types?: string[] | null, return_methods?: string[] | null }[] | null } | null | null }[] | null, variants?: { options?: { name?: string | null, values?: { label?: string | null, exists?: boolean | null, available?: string | null | null, thumbnail_url?: string | null | null, product_id?: string | null | null }[] | null }[] | null, selected?: { name?: string | null, label?: string | null }[] | null } | null | null, structured_attributes?: Record<string, string[]> | null, ratings?: { value?: number | null, count?: number | null, source_count?: number | null } | null | null }[] | null } | null | null })[] | null, suggestions?: string[] | null })[] | null"
+          },
+          {
+            "key": "next_cursor",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Pass as ``cursor`` to fetch the next page. Null when no more items."
+          },
+          {
+            "key": "has_more",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "channel3.api.conversations.revokeClientToken",
+      "shortPath": "conversations.revokeClientToken",
+      "description": "Revoke a client token immediately. The token travels in the request body, not the URL, so it stays out of access logs; only the minting vendor can revoke it.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "token",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "Channel3 accepted the call; it answered with no body."
+          }
+        ]
+      }
+    },
+    {
+      "path": "channel3.api.health.get",
+      "shortPath": "health.get",
+      "description": "Health check endpoint. Returns unhealthy (503) if the event loop lag exceeds 1 second, indicating the server is too busy to handle requests promptly. This endpoint also records availability metrics for status page integration.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "channel3.api.priceTracking.listHistory",
+      "shortPath": "priceTracking.listHistory",
+      "description": "Get price history for a canonical product.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "canonical_product_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "days",
+            "optional": true,
+            "type": "number",
+            "description": "Number of days of history to fetch (default 90, max 90)"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "canonical_product_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "product_title",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "history",
+            "optional": true,
+            "type": "{ timestamp?: string | null, price?: number | null, currency?: string | null }[] | null"
+          },
+          {
+            "key": "statistics",
+            "optional": true,
+            "type": "{ mean?: number | null, std_dev?: number | null, min_price?: number | null, max_price?: number | null, current_price?: number | null, current_status?: string | null, currency?: string | null } | null | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "channel3.api.priceTracking.listSubscriptions",
+      "shortPath": "priceTracking.listSubscriptions",
+      "description": "List your active price tracking subscriptions.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string | null",
+            "description": "Pagination cursor"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Max results (1-100)"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": true,
+            "type": "{ canonical_product_id?: string | null, subscription_status?: string | null, created_at?: string | null }[] | null"
+          },
+          {
+            "key": "next_cursor",
+            "optional": true,
+            "type": "string | null | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "channel3.api.priceTracking.start",
+      "shortPath": "priceTracking.start",
+      "description": "Start tracking prices for a canonical product.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "canonical_product_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "canonical_product_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "subscription_status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "channel3.api.priceTracking.stop",
+      "shortPath": "priceTracking.stop",
+      "description": "Stop tracking prices for a canonical product.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "canonical_product_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "canonical_product_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "subscription_status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "channel3.api.products.browse",
+      "shortPath": "products.browse",
+      "description": "List and page through products for a set of filters. Useful for a static, grid view of products for a brand, website, or category. At least one of `filters.brand_ids`, `filters.category_ids`, or `filters.website_ids` must be provided, unless `config.collection_id` is set. Pagination is capped at 5 pages per browse; `next_page_token` is null on the final page. Contact support@trychannel3.com for deeper paging.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "userId",
+            "optional": true,
+            "type": "string | null",
+            "description": "Optional user identifier to attribute clicks and sales to a user in your system. Channel3 appends it to buy URLs in the response."
+          },
+          {
+            "key": "conversationIdHeader",
+            "optional": true,
+            "type": "string | null",
+            "description": "Strongly recommended. Identifies the shopper conversation this request belongs to. Send the same value on each catalog call in that conversation so analytics can group them. 1-64 characters: letters, numbers, underscores, and hyphens."
+          },
+          {
+            "key": "filters",
+            "optional": true,
+            "type": "{ brand_ids?: string[] | null, gender?: male | female | null, conditions?: (new | used)[], age?: (newborn | infant | toddler | kids | adult)[] | null, price?: { min_price?: number | null, max_price?: number | null } | null, availability?: (InStock | OutOfStock)[], sale?: on_sale | null, website_ids?: string[] | null, category_ids?: string[] | null, exclude_brand_ids?: string[] | null, exclude_website_ids?: string[] | null, exclude_category_ids?: string[] | null, colors?: { palette: { hex: string, percentage?: number | null }[], match?: strict | standard | loose } | null, attributes?: Record<string, string[]> | null, dimensions?: { length?: { min?: number | null, max?: number | null, unit: mm | cm | m | in | ft } | null, width?: { min?: number | null, max?: number | null, unit: mm | cm | m | in | ft } | null, height?: { min?: number | null, max?: number | null, unit: mm | cm | m | in | ft } | null, weight?: { min?: number | null, max?: number | null, unit: mg | g | kg | oz | lb } | null } | null, numeric_attributes?: Record<string, { min?: number | null, max?: number | null, unit?: mm | cm | m | in | ft | ml | l | fl oz | qt | gal | cu ft | mg | g | kg | oz | lb | count | °F | °C | K | W | kW | lm | min | h | day | year | Mbps | Gbps | MB/s | GB/s | Hz | kHz | MHz | GHz | fps | ° | dB | null }> | null, requires_sticker?: boolean }",
+            "description": "Search filters for the search API."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | null",
+            "description": "Optional limit on the number of results. Default is 20, max is 30."
+          },
+          {
+            "key": "page_token",
+            "optional": true,
+            "type": "string | null",
+            "description": "Opaque token from a previous browse response to fetch the next page. Browsing is limited to 5 pages; `next_page_token` is null on the final page."
+          },
+          {
+            "key": "config",
+            "optional": true,
+            "type": "{ language?: en | de | fr | it | es | nl | sv | fi | pt | cs | el | ro | pl | null, country?: US | GB | EU | AU | CA | IE | DE | AT | FR | BE | IT | ES | NL | SE | FI | PT | CZ | GR | RO | CH | PL | null, currency?: USD | CAD | AUD | GBP | EUR | SEK | CZK | RON | CHF | PLN | null, length_unit?: mm | cm | m | in | ft | null, weight_unit?: mg | g | kg | oz | lb | null, collection_id?: string | null, offer_refresh_timeout_ms?: number | null }",
+            "description": "Shared request config: locale, optional collection scope, and optional real-time offer refresh."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "products",
+            "optional": true,
+            "type": "{ id?: string | null, title?: string | null, description?: string | null | null, brands?: { id?: string | null, name?: string | null }[] | null, images?: { url?: string | null, cleaned_url?: string | null | null, is_main_image?: boolean | null, shot_type?: string | null | null, alt_text?: string | null | null }[] | null, category?: { slug?: string | null, title?: string | null, path?: { slug?: string | null, title?: string | null }[] | null, has_children?: boolean | null } | null | null, gender?: string | null | null, age?: string | null | null, materials?: string[] | null | null, key_features?: string[] | null | null, colors?: { hex?: string | null, percentage?: number | null }[] | null, sticker_url?: string | null | null, offers?: { url?: string | null, domain?: string | null, price?: { price?: number | null, compare_at_price?: number | null | null, currency?: string | null } | null, availability?: string | null, condition?: string | null | null, max_commission_rate?: number | null, dimensions?: { length?: { number?: number | null, unit?: string | null } | null | null, width?: { number?: number | null, unit?: string | null } | null | null, height?: { number?: number | null, unit?: string | null } | null | null, weight?: { number?: number | null, unit?: string | null } | null | null } | null | null, shipping_policy?: { free_shipping_minimum?: { amount?: number | null, currency?: string | null } | null | null, shipping_cost?: { amount?: number | null, currency?: string | null } | null | null, delivery_days_max?: number | null | null, fastest_delivery_days?: number | null | null, options?: { name?: string | null | null, cost?: { amount?: number | null, currency?: string | null } | null | null, free_minimum?: { amount?: number | null, currency?: string | null } | null | null, delivery_days_max?: number | null | null, delivery_days_min?: number | null | null }[] | null } | null | null, return_policy?: { accepted?: boolean | null, window_days?: number | null | null, window_unlimited?: boolean | null, free?: boolean | null | null, return_fee?: { amount?: number | null, currency?: string | null } | null | null, restocking_fee?: boolean | null, refund_types?: string[] | null, return_methods?: string[] | null, options?: { window_days?: number | null | null, free?: boolean | null | null, return_fee?: { amount?: number | null, currency?: string | null } | null | null, restocking_fee_percent?: number | null | null, restocking_fee_amount?: { amount?: number | null, currency?: string | null } | null | null, refund_types?: string[] | null, return_methods?: string[] | null }[] | null } | null | null }[] | null, variants?: { options?: { name?: string | null, values?: { label?: string | null, exists?: boolean | null, available?: string | null | null, thumbnail_url?: string | null | null, product_id?: string | null | null }[] | null }[] | null, selected?: { name?: string | null, label?: string | null }[] | null } | null | null, structured_attributes?: Record<string, string[]> | null, ratings?: { value?: number | null, count?: number | null, source_count?: number | null } | null | null }[] | null"
+          },
+          {
+            "key": "next_page_token",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Token to fetch the next page. Null when no more results."
+          }
+        ]
+      }
+    },
+    {
+      "path": "channel3.api.products.createSticker",
+      "shortPath": "products.createSticker",
+      "description": "Cut a catalog product's best image into a transparent-background sticker. Takes a product page ``url`` or a ``product_id`` for a product already in the Channel3 catalog. Charges 1 credit per call.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null",
+            "description": "Product page URL of a product already in the Channel3 catalog."
+          },
+          {
+            "key": "product_id",
+            "optional": true,
+            "type": "string | null",
+            "description": "Channel3 product ID."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "product_id",
+            "optional": true,
+            "type": "string | null",
+            "description": "Channel3 product ID the sticker shows."
+          },
+          {
+            "key": "sticker_url",
+            "optional": true,
+            "type": "string | null",
+            "description": "Square transparent-background WebP of the product."
+          }
+        ]
+      }
+    },
+    {
+      "path": "channel3.api.products.findCommission",
+      "shortPath": "products.findCommission",
+      "description": "Return monetizable offers (with max commission rate) for a product URL. Access to this endpoint is restricted. If you think your use-case requires it, please contact us. Usually, developers actually want search. This is helpful for migrating to Channel3.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "userId",
+            "optional": true,
+            "type": "string | null",
+            "description": "Optional user identifier to attribute clicks and sales to a user in your system. Channel3 appends it to buy URLs in the response."
+          },
+          {
+            "key": "url",
+            "optional": false,
+            "type": "string",
+            "description": "The URL of the product to monetize"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "offers",
+            "optional": true,
+            "type": "{ url?: string | null, domain?: string | null, max_commission_rate?: number | null }[] | null",
+            "description": "Monetizable offers, sorted by max_commission_rate descending."
+          }
+        ]
+      }
+    },
+    {
+      "path": "channel3.api.products.findInImage",
+      "shortPath": "products.findInImage",
+      "description": "Name objects in a scene image, localize them, and search the catalog per crop. Charges 5 credits per call. ``filters`` apply to every per-thing search. ``limit`` is per thing, not across the whole response.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "userId",
+            "optional": true,
+            "type": "string | null",
+            "description": "Optional user identifier to attribute clicks and sales to a user in your system. Channel3 appends it to buy URLs in the response."
+          },
+          {
+            "key": "image_url",
+            "optional": true,
+            "type": "string | null",
+            "description": "Publicly accessible URL of the image."
+          },
+          {
+            "key": "base64_image",
+            "optional": true,
+            "type": "string | null",
+            "description": "Base64 encoded image bytes (no data URI prefix)."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Max catalog matches per detected thing."
+          },
+          {
+            "key": "filters",
+            "optional": true,
+            "type": "{ brand_ids?: string[] | null, gender?: male | female | null, conditions?: (new | used)[], age?: (newborn | infant | toddler | kids | adult)[] | null, price?: { min_price?: number | null, max_price?: number | null } | null, availability?: (InStock | OutOfStock)[], sale?: on_sale | null, website_ids?: string[] | null, category_ids?: string[] | null, exclude_brand_ids?: string[] | null, exclude_website_ids?: string[] | null, exclude_category_ids?: string[] | null, colors?: { palette: { hex: string, percentage?: number | null }[], match?: strict | standard | loose } | null, attributes?: Record<string, string[]> | null, dimensions?: { length?: { min?: number | null, max?: number | null, unit: mm | cm | m | in | ft } | null, width?: { min?: number | null, max?: number | null, unit: mm | cm | m | in | ft } | null, height?: { min?: number | null, max?: number | null, unit: mm | cm | m | in | ft } | null, weight?: { min?: number | null, max?: number | null, unit: mg | g | kg | oz | lb } | null } | null, numeric_attributes?: Record<string, { min?: number | null, max?: number | null, unit?: mm | cm | m | in | ft | ml | l | fl oz | qt | gal | cu ft | mg | g | kg | oz | lb | count | °F | °C | K | W | kW | lm | min | h | day | year | Mbps | Gbps | MB/s | GB/s | Hz | kHz | MHz | GHz | fps | ° | dB | null }> | null, requires_sticker?: boolean }",
+            "description": "Search filters for the search API."
+          },
+          {
+            "key": "config",
+            "optional": true,
+            "type": "{ language?: en | de | fr | it | es | nl | sv | fi | pt | cs | el | ro | pl | null, country?: US | GB | EU | AU | CA | IE | DE | AT | FR | BE | IT | ES | NL | SE | FI | PT | CZ | GR | RO | CH | PL | null, currency?: USD | CAD | AUD | GBP | EUR | SEK | CZK | RON | CHF | PLN | null, length_unit?: mm | cm | m | in | ft | null, weight_unit?: mg | g | kg | oz | lb | null, collection_id?: string | null, offer_refresh_timeout_ms?: number | null }",
+            "description": "Shared request config: locale, optional collection scope, and optional real-time offer refresh."
+          },
+          {
+            "key": "max_things",
+            "optional": true,
+            "type": "number",
+            "description": "Cap on named objects to detect and search."
+          },
+          {
+            "key": "return_masks",
+            "optional": true,
+            "type": "boolean",
+            "description": "Include each thing's segmentation mask in `masks`. `masks` is null when the detector produced no mask for a thing."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "things",
+            "optional": true,
+            "type": "{ thing?: string | null, bbox?: number[] | null | null, category_ids?: string[] | null | null, gender?: string | null | null, matches?: { id?: string | null, title?: string | null, description?: string | null | null, brands?: { id?: string | null, name?: string | null }[] | null, images?: { url?: string | null, cleaned_url?: string | null | null, is_main_image?: boolean | null, shot_type?: string | null | null, alt_text?: string | null | null }[] | null, category?: { slug?: string | null, title?: string | null, path?: { slug?: string | null, title?: string | null }[] | null, has_children?: boolean | null } | null | null, gender?: string | null | null, age?: string | null | null, materials?: string[] | null | null, key_features?: string[] | null | null, colors?: { hex?: string | null, percentage?: number | null }[] | null, sticker_url?: string | null | null, offers?: { url?: string | null, domain?: string | null, price?: { price?: number | null, compare_at_price?: number | null | null, currency?: string | null } | null, availability?: string | null, condition?: string | null | null, max_commission_rate?: number | null, dimensions?: { length?: { number?: number | null, unit?: string | null } | null | null, width?: { number?: number | null, unit?: string | null } | null | null, height?: { number?: number | null, unit?: string | null } | null | null, weight?: { number?: number | null, unit?: string | null } | null | null } | null | null, shipping_policy?: { free_shipping_minimum?: { amount?: number | null, currency?: string | null } | null | null, shipping_cost?: { amount?: number | null, currency?: string | null } | null | null, delivery_days_max?: number | null | null, fastest_delivery_days?: number | null | null, options?: { name?: string | null | null, cost?: { amount?: number | null, currency?: string | null } | null | null, free_minimum?: { amount?: number | null, currency?: string | null } | null | null, delivery_days_max?: number | null | null, delivery_days_min?: number | null | null }[] | null } | null | null, return_policy?: { accepted?: boolean | null, window_days?: number | null | null, window_unlimited?: boolean | null, free?: boolean | null | null, return_fee?: { amount?: number | null, currency?: string | null } | null | null, restocking_fee?: boolean | null, refund_types?: string[] | null, return_methods?: string[] | null, options?: { window_days?: number | null | null, free?: boolean | null | null, return_fee?: { amount?: number | null, currency?: string | null } | null | null, restocking_fee_percent?: number | null | null, restocking_fee_amount?: { amount?: number | null, currency?: string | null } | null | null, refund_types?: string[] | null, return_methods?: string[] | null }[] | null } | null | null }[] | null, variants?: { options?: { name?: string | null, values?: { label?: string | null, exists?: boolean | null, available?: string | null | null, thumbnail_url?: string | null | null, product_id?: string | null | null }[] | null }[] | null, selected?: { name?: string | null, label?: string | null }[] | null } | null | null, structured_attributes?: Record<string, string[]> | null, ratings?: { value?: number | null, count?: number | null, source_count?: number | null } | null | null }[] | null, masks?: { bbox?: number[] | null, rle?: { size?: number[] | null, counts?: string | null } | null }[] | null | null }[] | null"
+          },
+          {
+            "key": "image_size",
+            "optional": true,
+            "type": "number[] | null",
+            "description": "[width, height] of the image the boxes are relative to."
+          }
+        ]
+      }
+    },
+    {
+      "path": "channel3.api.products.findSimilar",
+      "shortPath": "products.findSimilar",
+      "description": "Find products similar to a given product. Results are pinned to the seed product's category. Consider setting ``filters`` to narrow further (gender, brand, price). Pass ``config.collection_id`` to keep neighbors inside a saved collection.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "userId",
+            "optional": true,
+            "type": "string | null",
+            "description": "Optional user identifier to attribute clicks and sales to a user in your system. Channel3 appends it to buy URLs in the response."
+          },
+          {
+            "key": "conversationIdHeader",
+            "optional": true,
+            "type": "string | null",
+            "description": "Strongly recommended. Identifies the shopper conversation this request belongs to. Send the same value on each catalog call in that conversation so analytics can group them. 1-64 characters: letters, numbers, underscores, and hyphens."
+          },
+          {
+            "key": "product_id",
+            "optional": false,
+            "type": "string",
+            "description": "Canonical product ID to find similar products for."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | null",
+            "description": "Optional limit on the number of results. Default is 20, max is 30."
+          },
+          {
+            "key": "filters",
+            "optional": true,
+            "type": "{ brand_ids?: string[] | null, gender?: male | female | null, conditions?: (new | used)[], age?: (newborn | infant | toddler | kids | adult)[] | null, price?: { min_price?: number | null, max_price?: number | null } | null, availability?: (InStock | OutOfStock)[], sale?: on_sale | null, website_ids?: string[] | null, category_ids?: string[] | null, exclude_brand_ids?: string[] | null, exclude_website_ids?: string[] | null, exclude_category_ids?: string[] | null, colors?: { palette: { hex: string, percentage?: number | null }[], match?: strict | standard | loose } | null, attributes?: Record<string, string[]> | null, dimensions?: { length?: { min?: number | null, max?: number | null, unit: mm | cm | m | in | ft } | null, width?: { min?: number | null, max?: number | null, unit: mm | cm | m | in | ft } | null, height?: { min?: number | null, max?: number | null, unit: mm | cm | m | in | ft } | null, weight?: { min?: number | null, max?: number | null, unit: mg | g | kg | oz | lb } | null } | null, numeric_attributes?: Record<string, { min?: number | null, max?: number | null, unit?: mm | cm | m | in | ft | ml | l | fl oz | qt | gal | cu ft | mg | g | kg | oz | lb | count | °F | °C | K | W | kW | lm | min | h | day | year | Mbps | Gbps | MB/s | GB/s | Hz | kHz | MHz | GHz | fps | ° | dB | null }> | null, requires_sticker?: boolean }",
+            "description": "Search filters for the search API."
+          },
+          {
+            "key": "config",
+            "optional": true,
+            "type": "{ language?: en | de | fr | it | es | nl | sv | fi | pt | cs | el | ro | pl | null, country?: US | GB | EU | AU | CA | IE | DE | AT | FR | BE | IT | ES | NL | SE | FI | PT | CZ | GR | RO | CH | PL | null, currency?: USD | CAD | AUD | GBP | EUR | SEK | CZK | RON | CHF | PLN | null, length_unit?: mm | cm | m | in | ft | null, weight_unit?: mg | g | kg | oz | lb | null, collection_id?: string | null, offer_refresh_timeout_ms?: number | null }",
+            "description": "Shared request config: locale, optional collection scope, and optional real-time offer refresh."
+          },
+          {
+            "key": "page_token",
+            "optional": true,
+            "type": "string | null",
+            "description": "Opaque token from a previous similar response to fetch the next page of results."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "products",
+            "optional": true,
+            "type": "{ id?: string | null, title?: string | null, description?: string | null | null, brands?: { id?: string | null, name?: string | null }[] | null, images?: { url?: string | null, cleaned_url?: string | null | null, is_main_image?: boolean | null, shot_type?: string | null | null, alt_text?: string | null | null }[] | null, category?: { slug?: string | null, title?: string | null, path?: { slug?: string | null, title?: string | null }[] | null, has_children?: boolean | null } | null | null, gender?: string | null | null, age?: string | null | null, materials?: string[] | null | null, key_features?: string[] | null | null, colors?: { hex?: string | null, percentage?: number | null }[] | null, sticker_url?: string | null | null, offers?: { url?: string | null, domain?: string | null, price?: { price?: number | null, compare_at_price?: number | null | null, currency?: string | null } | null, availability?: string | null, condition?: string | null | null, max_commission_rate?: number | null, dimensions?: { length?: { number?: number | null, unit?: string | null } | null | null, width?: { number?: number | null, unit?: string | null } | null | null, height?: { number?: number | null, unit?: string | null } | null | null, weight?: { number?: number | null, unit?: string | null } | null | null } | null | null, shipping_policy?: { free_shipping_minimum?: { amount?: number | null, currency?: string | null } | null | null, shipping_cost?: { amount?: number | null, currency?: string | null } | null | null, delivery_days_max?: number | null | null, fastest_delivery_days?: number | null | null, options?: { name?: string | null | null, cost?: { amount?: number | null, currency?: string | null } | null | null, free_minimum?: { amount?: number | null, currency?: string | null } | null | null, delivery_days_max?: number | null | null, delivery_days_min?: number | null | null }[] | null } | null | null, return_policy?: { accepted?: boolean | null, window_days?: number | null | null, window_unlimited?: boolean | null, free?: boolean | null | null, return_fee?: { amount?: number | null, currency?: string | null } | null | null, restocking_fee?: boolean | null, refund_types?: string[] | null, return_methods?: string[] | null, options?: { window_days?: number | null | null, free?: boolean | null | null, return_fee?: { amount?: number | null, currency?: string | null } | null | null, restocking_fee_percent?: number | null | null, restocking_fee_amount?: { amount?: number | null, currency?: string | null } | null | null, refund_types?: string[] | null, return_methods?: string[] | null }[] | null } | null | null }[] | null, variants?: { options?: { name?: string | null, values?: { label?: string | null, exists?: boolean | null, available?: string | null | null, thumbnail_url?: string | null | null, product_id?: string | null | null }[] | null }[] | null, selected?: { name?: string | null, label?: string | null }[] | null } | null | null, structured_attributes?: Record<string, string[]> | null, ratings?: { value?: number | null, count?: number | null, source_count?: number | null } | null | null }[] | null"
+          },
+          {
+            "key": "next_page_token",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Token to fetch the next page. Null when no more results."
+          }
+        ]
+      }
+    },
+    {
+      "path": "channel3.api.products.get",
+      "shortPath": "products.get",
+      "description": "Get detailed information about a specific product by its ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "product_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "website_ids",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "Optional list of website IDs to constrain the buy URL to, relevant if multiple merchants exist. Accepts website IDs or domains (e.g. \"nike.com\")."
+          },
+          {
+            "key": "language",
+            "optional": true,
+            "type": "en | de | fr | it | es | nl | sv | fi | pt | cs | el | ro | pl | null",
+            "description": "ISO 639-1 language code. Matches any language when unset; defaults to 'en' only when country and currency are also unset."
+          },
+          {
+            "key": "country",
+            "optional": true,
+            "type": "US | GB | EU | AU | CA | IE | DE | AT | FR | BE | IT | ES | NL | SE | FI | PT | CZ | GR | RO | CH | PL | null",
+            "description": "ISO 3166-1 alpha-2 country code. When unset with `currency` also unset, inferred from `language` (e.g. fr -> FR), defaulting to 'US'; matches any country when `currency` is set."
+          },
+          {
+            "key": "currency",
+            "optional": true,
+            "type": "USD | CAD | AUD | GBP | EUR | SEK | CZK | RON | CHF | PLN | null",
+            "description": "ISO 4217 currency code. When unset, inferred from `country` (e.g. GB -> GBP); falls back to 'USD' only when all three locale fields are unset."
+          },
+          {
+            "key": "length_unit",
+            "optional": true,
+            "type": "mm | cm | m | in | ft | null",
+            "description": "Preferred unit for length dimensions (length/width/height). When unset, dimensions are returned in the unit the merchant stated."
+          },
+          {
+            "key": "weight_unit",
+            "optional": true,
+            "type": "mg | g | kg | oz | lb | null",
+            "description": "Preferred unit for weight dimensions. When unset, weight is returned in the unit the merchant stated."
+          },
+          {
+            "key": "userId",
+            "optional": true,
+            "type": "string | null",
+            "description": "Optional user identifier to attribute clicks and sales to a user in your system. Channel3 appends it to buy URLs in the response."
+          },
+          {
+            "key": "conversationIdHeader",
+            "optional": true,
+            "type": "string | null",
+            "description": "Strongly recommended. Identifies the shopper conversation this request belongs to. Send the same value on each catalog call in that conversation so analytics can group them. 1-64 characters: letters, numbers, underscores, and hyphens."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "brands",
+            "optional": true,
+            "type": "{ id?: string | null, name?: string | null }[] | null",
+            "description": "Ordered list of brands."
+          },
+          {
+            "key": "images",
+            "optional": true,
+            "type": "{ url?: string | null, cleaned_url?: string | null | null, is_main_image?: boolean | null, shot_type?: string | null | null, alt_text?: string | null | null }[] | null"
+          },
+          {
+            "key": "category",
+            "optional": true,
+            "type": "{ slug?: string | null, title?: string | null, path?: { slug?: string | null, title?: string | null }[] | null, has_children?: boolean | null } | null | null",
+            "description": "The single category this product belongs to, as a structured `CategorySummary` (slug, title, path, has_children)."
+          },
+          {
+            "key": "gender",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Product gender. 'unisex' is deprecated: coerced to None on input, never emitted."
+          },
+          {
+            "key": "age",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Target age group. Age-agnostic products are typically returned as 'adult'."
+          },
+          {
+            "key": "materials",
+            "optional": true,
+            "type": "string[] | null | null"
+          },
+          {
+            "key": "key_features",
+            "optional": true,
+            "type": "string[] | null | null"
+          },
+          {
+            "key": "colors",
+            "optional": true,
+            "type": "{ hex?: string | null, percentage?: number | null }[] | null",
+            "description": "Colors of the product's sticker (else its cleaned main image), ordered by pixel share (descending)."
+          },
+          {
+            "key": "sticker_url",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Square transparent-background image of the product, suited to variant pickers. Null when the product has no qualifying image."
+          },
+          {
+            "key": "offers",
+            "optional": true,
+            "type": "{ url?: string | null, domain?: string | null, price?: { price?: number | null, compare_at_price?: number | null | null, currency?: string | null } | null, availability?: string | null, condition?: string | null | null, max_commission_rate?: number | null, dimensions?: { length?: { number?: number | null, unit?: string | null } | null | null, width?: { number?: number | null, unit?: string | null } | null | null, height?: { number?: number | null, unit?: string | null } | null | null, weight?: { number?: number | null, unit?: string | null } | null | null } | null | null, shipping_policy?: { free_shipping_minimum?: { amount?: number | null, currency?: string | null } | null | null, shipping_cost?: { amount?: number | null, currency?: string | null } | null | null, delivery_days_max?: number | null | null, fastest_delivery_days?: number | null | null, options?: { name?: string | null | null, cost?: { amount?: number | null, currency?: string | null } | null | null, free_minimum?: { amount?: number | null, currency?: string | null } | null | null, delivery_days_max?: number | null | null, delivery_days_min?: number | null | null }[] | null } | null | null, return_policy?: { accepted?: boolean | null, window_days?: number | null | null, window_unlimited?: boolean | null, free?: boolean | null | null, return_fee?: { amount?: number | null, currency?: string | null } | null | null, restocking_fee?: boolean | null, refund_types?: string[] | null, return_methods?: string[] | null, options?: { window_days?: number | null | null, free?: boolean | null | null, return_fee?: { amount?: number | null, currency?: string | null } | null | null, restocking_fee_percent?: number | null | null, restocking_fee_amount?: { amount?: number | null, currency?: string | null } | null | null, refund_types?: string[] | null, return_methods?: string[] | null }[] | null } | null | null }[] | null",
+            "description": "All merchant offers for this product in the requested locale."
+          },
+          {
+            "key": "variants",
+            "optional": true,
+            "type": "{ options?: { name?: string | null, values?: { label?: string | null, exists?: boolean | null, available?: string | null | null, thumbnail_url?: string | null | null, product_id?: string | null | null }[] | null }[] | null, selected?: { name?: string | null, label?: string | null }[] | null } | null | null",
+            "description": "Variant interaction state — options, selected. Absent when the product has no variations."
+          },
+          {
+            "key": "structured_attributes",
+            "optional": true,
+            "type": "Record<string, string[]> | null",
+            "description": "Structured attributes extracted for this product, keyed by attribute handle (e.g. 'color', 'material'). Values are the canonical allowed values for that handle."
+          },
+          {
+            "key": "ratings",
+            "optional": true,
+            "type": "{ value?: number | null, count?: number | null, source_count?: number | null } | null | null",
+            "description": "Cross-merchant rating rollup. Null when no merchant has a usable product rating."
+          }
+        ]
+      }
+    },
+    {
+      "path": "channel3.api.products.lookup",
+      "shortPath": "products.lookup",
+      "description": "Retrieve product information for any product URL. Returns the same Product model as GET /v1/products/{product_id}. The product_id in the response can be used with the Product Detail endpoint. Products from merchants outside the Channel3 catalog resolve for display purposes, but are not available to other endpoints (e.g. /v1/similar, price tracking).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "userId",
+            "optional": true,
+            "type": "string | null",
+            "description": "Optional user identifier to attribute clicks and sales to a user in your system. Channel3 appends it to buy URLs in the response."
+          },
+          {
+            "key": "url",
+            "optional": false,
+            "type": "string",
+            "description": "The URL of the product to look up"
+          },
+          {
+            "key": "max_staleness_hours",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum age (in hours) of cached product data before forcing a fresh lookup. Defaults to 3 hours."
+          },
+          {
+            "key": "realtime_fetch",
+            "optional": true,
+            "type": "boolean",
+            "description": "Fetch the product page live when the URL is not in the Channel3 catalog or its data is older than max_staleness_hours. When false, only catalog products are returned: stale data is returned as-is, and URLs not in the catalog return 404."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "product",
+            "optional": true,
+            "type": "{ id?: string | null, title?: string | null, description?: string | null | null, brands?: { id?: string | null, name?: string | null }[] | null, images?: { url?: string | null, cleaned_url?: string | null | null, is_main_image?: boolean | null, shot_type?: string | null | null, alt_text?: string | null | null }[] | null, category?: { slug?: string | null, title?: string | null, path?: { slug?: string | null, title?: string | null }[] | null, has_children?: boolean | null } | null | null, gender?: string | null | null, age?: string | null | null, materials?: string[] | null | null, key_features?: string[] | null | null, colors?: { hex?: string | null, percentage?: number | null }[] | null, sticker_url?: string | null | null, offers?: { url?: string | null, domain?: string | null, price?: { price?: number | null, compare_at_price?: number | null | null, currency?: string | null } | null, availability?: string | null, condition?: string | null | null, max_commission_rate?: number | null, dimensions?: { length?: { number?: number | null, unit?: string | null } | null | null, width?: { number?: number | null, unit?: string | null } | null | null, height?: { number?: number | null, unit?: string | null } | null | null, weight?: { number?: number | null, unit?: string | null } | null | null } | null | null, shipping_policy?: { free_shipping_minimum?: { amount?: number | null, currency?: string | null } | null | null, shipping_cost?: { amount?: number | null, currency?: string | null } | null | null, delivery_days_max?: number | null | null, fastest_delivery_days?: number | null | null, options?: { name?: string | null | null, cost?: { amount?: number | null, currency?: string | null } | null | null, free_minimum?: { amount?: number | null, currency?: string | null } | null | null, delivery_days_max?: number | null | null, delivery_days_min?: number | null | null }[] | null } | null | null, return_policy?: { accepted?: boolean | null, window_days?: number | null | null, window_unlimited?: boolean | null, free?: boolean | null | null, return_fee?: { amount?: number | null, currency?: string | null } | null | null, restocking_fee?: boolean | null, refund_types?: string[] | null, return_methods?: string[] | null, options?: { window_days?: number | null | null, free?: boolean | null | null, return_fee?: { amount?: number | null, currency?: string | null } | null | null, restocking_fee_percent?: number | null | null, restocking_fee_amount?: { amount?: number | null, currency?: string | null } | null | null, refund_types?: string[] | null, return_methods?: string[] | null }[] | null } | null | null }[] | null, variants?: { options?: { name?: string | null, values?: { label?: string | null, exists?: boolean | null, available?: string | null | null, thumbnail_url?: string | null | null, product_id?: string | null | null }[] | null }[] | null, selected?: { name?: string | null, label?: string | null }[] | null } | null | null, structured_attributes?: Record<string, string[]> | null, ratings?: { value?: number | null, count?: number | null, source_count?: number | null } | null | null } | null",
+            "description": "Product with detailed information."
+          }
+        ]
+      }
+    },
+    {
+      "path": "channel3.api.products.search",
+      "shortPath": "products.search",
+      "description": "Search for products with pagination support. At least one of `query`, `image_url`, `base64_image`, or `page_token` must be provided; requests with none of these will return 422. Conversation client tokens may only continue an existing search via `page_token`; fresh searches from a browser run as conversation turns.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "userId",
+            "optional": true,
+            "type": "string | null",
+            "description": "Optional user identifier to attribute clicks and sales to a user in your system. Channel3 appends it to buy URLs in the response."
+          },
+          {
+            "key": "conversationIdHeader",
+            "optional": true,
+            "type": "string | null",
+            "description": "Strongly recommended. Identifies the shopper conversation this request belongs to. Send the same value on each catalog call in that conversation so analytics can group them. 1-64 characters: letters, numbers, underscores, and hyphens."
+          },
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string | null",
+            "description": "Search query. At least one of `query`, `image_url`, `base64_image`, or `page_token` must be provided."
+          },
+          {
+            "key": "image_url",
+            "optional": true,
+            "type": "string | null",
+            "description": "Image URL. At least one of `query`, `image_url`, `base64_image`, or `page_token` must be provided."
+          },
+          {
+            "key": "base64_image",
+            "optional": true,
+            "type": "string | null",
+            "description": "Base64 encoded image. At least one of `query`, `image_url`, `base64_image`, or `page_token` must be provided."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | null",
+            "description": "Optional limit on the number of results. Default is 20, max is 30."
+          },
+          {
+            "key": "filters",
+            "optional": true,
+            "type": "{ brand_ids?: string[] | null, gender?: male | female | null, conditions?: (new | used)[], age?: (newborn | infant | toddler | kids | adult)[] | null, price?: { min_price?: number | null, max_price?: number | null } | null, availability?: (InStock | OutOfStock)[], sale?: on_sale | null, website_ids?: string[] | null, category_ids?: string[] | null, exclude_brand_ids?: string[] | null, exclude_website_ids?: string[] | null, exclude_category_ids?: string[] | null, colors?: { palette: { hex: string, percentage?: number | null }[], match?: strict | standard | loose } | null, attributes?: Record<string, string[]> | null, dimensions?: { length?: { min?: number | null, max?: number | null, unit: mm | cm | m | in | ft } | null, width?: { min?: number | null, max?: number | null, unit: mm | cm | m | in | ft } | null, height?: { min?: number | null, max?: number | null, unit: mm | cm | m | in | ft } | null, weight?: { min?: number | null, max?: number | null, unit: mg | g | kg | oz | lb } | null } | null, numeric_attributes?: Record<string, { min?: number | null, max?: number | null, unit?: mm | cm | m | in | ft | ml | l | fl oz | qt | gal | cu ft | mg | g | kg | oz | lb | count | °F | °C | K | W | kW | lm | min | h | day | year | Mbps | Gbps | MB/s | GB/s | Hz | kHz | MHz | GHz | fps | ° | dB | null }> | null, requires_sticker?: boolean }",
+            "description": "Search filters for the search API."
+          },
+          {
+            "key": "config",
+            "optional": true,
+            "type": "{ language?: en | de | fr | it | es | nl | sv | fi | pt | cs | el | ro | pl | null, country?: US | GB | EU | AU | CA | IE | DE | AT | FR | BE | IT | ES | NL | SE | FI | PT | CZ | GR | RO | CH | PL | null, currency?: USD | CAD | AUD | GBP | EUR | SEK | CZK | RON | CHF | PLN | null, length_unit?: mm | cm | m | in | ft | null, weight_unit?: mg | g | kg | oz | lb | null, collection_id?: string | null, offer_refresh_timeout_ms?: number | null, mode?: keyword | default | agentic }",
+            "description": "Search request config: ``BaseConfig`` plus ``mode``."
+          },
+          {
+            "key": "page_token",
+            "optional": true,
+            "type": "string | null",
+            "description": "Opaque token from a previous search response to fetch the next page of results."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "products",
+            "optional": true,
+            "type": "{ id?: string | null, title?: string | null, description?: string | null | null, brands?: { id?: string | null, name?: string | null }[] | null, images?: { url?: string | null, cleaned_url?: string | null | null, is_main_image?: boolean | null, shot_type?: string | null | null, alt_text?: string | null | null }[] | null, category?: { slug?: string | null, title?: string | null, path?: { slug?: string | null, title?: string | null }[] | null, has_children?: boolean | null } | null | null, gender?: string | null | null, age?: string | null | null, materials?: string[] | null | null, key_features?: string[] | null | null, colors?: { hex?: string | null, percentage?: number | null }[] | null, sticker_url?: string | null | null, offers?: { url?: string | null, domain?: string | null, price?: { price?: number | null, compare_at_price?: number | null | null, currency?: string | null } | null, availability?: string | null, condition?: string | null | null, max_commission_rate?: number | null, dimensions?: { length?: { number?: number | null, unit?: string | null } | null | null, width?: { number?: number | null, unit?: string | null } | null | null, height?: { number?: number | null, unit?: string | null } | null | null, weight?: { number?: number | null, unit?: string | null } | null | null } | null | null, shipping_policy?: { free_shipping_minimum?: { amount?: number | null, currency?: string | null } | null | null, shipping_cost?: { amount?: number | null, currency?: string | null } | null | null, delivery_days_max?: number | null | null, fastest_delivery_days?: number | null | null, options?: { name?: string | null | null, cost?: { amount?: number | null, currency?: string | null } | null | null, free_minimum?: { amount?: number | null, currency?: string | null } | null | null, delivery_days_max?: number | null | null, delivery_days_min?: number | null | null }[] | null } | null | null, return_policy?: { accepted?: boolean | null, window_days?: number | null | null, window_unlimited?: boolean | null, free?: boolean | null | null, return_fee?: { amount?: number | null, currency?: string | null } | null | null, restocking_fee?: boolean | null, refund_types?: string[] | null, return_methods?: string[] | null, options?: { window_days?: number | null | null, free?: boolean | null | null, return_fee?: { amount?: number | null, currency?: string | null } | null | null, restocking_fee_percent?: number | null | null, restocking_fee_amount?: { amount?: number | null, currency?: string | null } | null | null, refund_types?: string[] | null, return_methods?: string[] | null }[] | null } | null | null }[] | null, variants?: { options?: { name?: string | null, values?: { label?: string | null, exists?: boolean | null, available?: string | null | null, thumbnail_url?: string | null | null, product_id?: string | null | null }[] | null }[] | null, selected?: { name?: string | null, label?: string | null }[] | null } | null | null, structured_attributes?: Record<string, string[]> | null, ratings?: { value?: number | null, count?: number | null, source_count?: number | null } | null | null }[] | null"
+          },
+          {
+            "key": "next_page_token",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Token to fetch the next page. Null when no more results."
+          }
+        ]
+      }
+    },
+    {
+      "path": "channel3.api.products.searchByImage",
+      "shortPath": "products.searchByImage",
+      "description": "Search the catalog by image (URL or base64), with pagination support. Provide exactly one of ``image_url`` or ``base64_image``. For text or text+image search, use ``POST /v1/search``.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "userId",
+            "optional": true,
+            "type": "string | null",
+            "description": "Optional user identifier to attribute clicks and sales to a user in your system. Channel3 appends it to buy URLs in the response."
+          },
+          {
+            "key": "conversationIdHeader",
+            "optional": true,
+            "type": "string | null",
+            "description": "Strongly recommended. Identifies the shopper conversation this request belongs to. Send the same value on each catalog call in that conversation so analytics can group them. 1-64 characters: letters, numbers, underscores, and hyphens."
+          },
+          {
+            "key": "image_url",
+            "optional": true,
+            "type": "string | null",
+            "description": "Publicly accessible URL of the image to search with."
+          },
+          {
+            "key": "base64_image",
+            "optional": true,
+            "type": "string | null",
+            "description": "Base64 encoded image bytes (no data URI prefix)."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | null",
+            "description": "Optional limit on the number of results. Default is 20, max is 30."
+          },
+          {
+            "key": "filters",
+            "optional": true,
+            "type": "{ brand_ids?: string[] | null, gender?: male | female | null, conditions?: (new | used)[], age?: (newborn | infant | toddler | kids | adult)[] | null, price?: { min_price?: number | null, max_price?: number | null } | null, availability?: (InStock | OutOfStock)[], sale?: on_sale | null, website_ids?: string[] | null, category_ids?: string[] | null, exclude_brand_ids?: string[] | null, exclude_website_ids?: string[] | null, exclude_category_ids?: string[] | null, colors?: { palette: { hex: string, percentage?: number | null }[], match?: strict | standard | loose } | null, attributes?: Record<string, string[]> | null, dimensions?: { length?: { min?: number | null, max?: number | null, unit: mm | cm | m | in | ft } | null, width?: { min?: number | null, max?: number | null, unit: mm | cm | m | in | ft } | null, height?: { min?: number | null, max?: number | null, unit: mm | cm | m | in | ft } | null, weight?: { min?: number | null, max?: number | null, unit: mg | g | kg | oz | lb } | null } | null, numeric_attributes?: Record<string, { min?: number | null, max?: number | null, unit?: mm | cm | m | in | ft | ml | l | fl oz | qt | gal | cu ft | mg | g | kg | oz | lb | count | °F | °C | K | W | kW | lm | min | h | day | year | Mbps | Gbps | MB/s | GB/s | Hz | kHz | MHz | GHz | fps | ° | dB | null }> | null, requires_sticker?: boolean }",
+            "description": "Search filters for the search API."
+          },
+          {
+            "key": "config",
+            "optional": true,
+            "type": "{ language?: en | de | fr | it | es | nl | sv | fi | pt | cs | el | ro | pl | null, country?: US | GB | EU | AU | CA | IE | DE | AT | FR | BE | IT | ES | NL | SE | FI | PT | CZ | GR | RO | CH | PL | null, currency?: USD | CAD | AUD | GBP | EUR | SEK | CZK | RON | CHF | PLN | null, length_unit?: mm | cm | m | in | ft | null, weight_unit?: mg | g | kg | oz | lb | null, collection_id?: string | null, offer_refresh_timeout_ms?: number | null }",
+            "description": "Shared request config: locale, optional collection scope, and optional real-time offer refresh."
+          },
+          {
+            "key": "page_token",
+            "optional": true,
+            "type": "string | null",
+            "description": "Opaque token from a previous image-search response to fetch the next page of results."
+          },
+          {
+            "key": "segment",
+            "optional": true,
+            "type": "string | null",
+            "description": "Image segmentation mode. None (default) disables segmentation. \"AUTO\" segments and crops the main product automatically. A custom string (e.g. \"shoe\", \"mug\") segments the specified object."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "products",
+            "optional": true,
+            "type": "{ id?: string | null, title?: string | null, description?: string | null | null, brands?: { id?: string | null, name?: string | null }[] | null, images?: { url?: string | null, cleaned_url?: string | null | null, is_main_image?: boolean | null, shot_type?: string | null | null, alt_text?: string | null | null }[] | null, category?: { slug?: string | null, title?: string | null, path?: { slug?: string | null, title?: string | null }[] | null, has_children?: boolean | null } | null | null, gender?: string | null | null, age?: string | null | null, materials?: string[] | null | null, key_features?: string[] | null | null, colors?: { hex?: string | null, percentage?: number | null }[] | null, sticker_url?: string | null | null, offers?: { url?: string | null, domain?: string | null, price?: { price?: number | null, compare_at_price?: number | null | null, currency?: string | null } | null, availability?: string | null, condition?: string | null | null, max_commission_rate?: number | null, dimensions?: { length?: { number?: number | null, unit?: string | null } | null | null, width?: { number?: number | null, unit?: string | null } | null | null, height?: { number?: number | null, unit?: string | null } | null | null, weight?: { number?: number | null, unit?: string | null } | null | null } | null | null, shipping_policy?: { free_shipping_minimum?: { amount?: number | null, currency?: string | null } | null | null, shipping_cost?: { amount?: number | null, currency?: string | null } | null | null, delivery_days_max?: number | null | null, fastest_delivery_days?: number | null | null, options?: { name?: string | null | null, cost?: { amount?: number | null, currency?: string | null } | null | null, free_minimum?: { amount?: number | null, currency?: string | null } | null | null, delivery_days_max?: number | null | null, delivery_days_min?: number | null | null }[] | null } | null | null, return_policy?: { accepted?: boolean | null, window_days?: number | null | null, window_unlimited?: boolean | null, free?: boolean | null | null, return_fee?: { amount?: number | null, currency?: string | null } | null | null, restocking_fee?: boolean | null, refund_types?: string[] | null, return_methods?: string[] | null, options?: { window_days?: number | null | null, free?: boolean | null | null, return_fee?: { amount?: number | null, currency?: string | null } | null | null, restocking_fee_percent?: number | null | null, restocking_fee_amount?: { amount?: number | null, currency?: string | null } | null | null, refund_types?: string[] | null, return_methods?: string[] | null }[] | null } | null | null }[] | null, variants?: { options?: { name?: string | null, values?: { label?: string | null, exists?: boolean | null, available?: string | null | null, thumbnail_url?: string | null | null, product_id?: string | null | null }[] | null }[] | null, selected?: { name?: string | null, label?: string | null }[] | null } | null | null, structured_attributes?: Record<string, string[]> | null, ratings?: { value?: number | null, count?: number | null, source_count?: number | null } | null | null }[] | null"
+          },
+          {
+            "key": "next_page_token",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Token to fetch the next page. Null when no more results."
+          }
+        ]
+      }
+    },
+    {
+      "path": "channel3.api.reporting.getUsage",
+      "shortPath": "reporting.getUsage",
+      "description": "Daily API request counts per endpoint for your account over a datetime window. Defaults to the last 30 days ending now. Maximum window is 90 days. Counts are near real-time and bucketed by calendar day in the requested timezone, matching the usage graph in the dashboard.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "start_date",
+            "optional": true,
+            "type": "string | null",
+            "description": "Inclusive start of the window (ISO 8601 datetime with optional offset, e.g. 2026-08-01T00:00:00-04:00). Offset-aware values are converted to UTC; naive values are treated as UTC."
+          },
+          {
+            "key": "end_date",
+            "optional": true,
+            "type": "string | null",
+            "description": "Inclusive end of the window (ISO 8601 datetime with optional offset, e.g. 2026-08-01T23:59:59-04:00). Offset-aware values are converted to UTC; naive values are treated as UTC."
+          },
+          {
+            "key": "timezone",
+            "optional": true,
+            "type": "string",
+            "description": "IANA timezone used to bucket requests into calendar days (e.g. America/New_York). Defaults to UTC."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "endpoints",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "Distinct endpoint names present in the range, sorted."
+          },
+          {
+            "key": "days",
+            "optional": true,
+            "type": "{ date?: string | null, total_requests?: number | null, counts?: Record<string, number> | null }[] | null",
+            "description": "One entry per day with at least one request, oldest first."
+          },
+          {
+            "key": "total_requests",
+            "optional": true,
+            "type": "number | null",
+            "description": "All API requests in the date range."
+          },
+          {
+            "key": "start_date",
+            "optional": true,
+            "type": "string | null",
+            "description": "Inclusive start of the resolved query window."
+          },
+          {
+            "key": "end_date",
+            "optional": true,
+            "type": "string | null",
+            "description": "Inclusive end of the resolved query window."
+          },
+          {
+            "key": "timezone",
+            "optional": true,
+            "type": "string | null",
+            "description": "IANA timezone used to bucket days."
+          }
+        ]
+      }
+    },
+    {
+      "path": "channel3.api.reporting.listClicks",
+      "shortPath": "reporting.listClicks",
+      "description": "List clicks for your account over a datetime window. Defaults to the last 30 days ending now. Maximum window is 90 days. Pass an offset-aware ISO datetime to express local time (e.g. last 6 hours). Returns a summary plus a paginated list of click events (most recent first).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "start_date",
+            "optional": true,
+            "type": "string | null",
+            "description": "Inclusive start of the window (ISO 8601 datetime with optional offset, e.g. 2026-08-01T00:00:00-04:00). Offset-aware values are converted to UTC; naive values are treated as UTC."
+          },
+          {
+            "key": "end_date",
+            "optional": true,
+            "type": "string | null",
+            "description": "Inclusive end of the window (ISO 8601 datetime with optional offset, e.g. 2026-08-01T23:59:59-04:00). Offset-aware values are converted to UTC; naive values are treated as UTC."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number (1-indexed)."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Items per page (max 100)."
+          },
+          {
+            "key": "user_id",
+            "optional": true,
+            "type": "string | null",
+            "description": "Filter results to clicks or transactions for this user."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "summary",
+            "optional": true,
+            "type": "{ total_clicks?: number | null } | null",
+            "description": "Aggregate click stats for the requested date range."
+          },
+          {
+            "key": "items",
+            "optional": true,
+            "type": "{ id?: string | null, timestamp?: string | null, user_id?: string | null | null, product?: { id?: string | null, title?: string | null | null, image_url?: string | null | null } | null | null, city?: string | null | null, country?: string | null | null }[] | null"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number | null",
+            "description": "Current page (1-indexed)."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | null",
+            "description": "Page size."
+          },
+          {
+            "key": "total_count",
+            "optional": true,
+            "type": "number | null",
+            "description": "Total matching clicks in the date range."
+          },
+          {
+            "key": "has_more",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Whether more pages are available."
+          },
+          {
+            "key": "start_date",
+            "optional": true,
+            "type": "string | null",
+            "description": "Inclusive start of the resolved query window."
+          },
+          {
+            "key": "end_date",
+            "optional": true,
+            "type": "string | null",
+            "description": "Inclusive end of the resolved query window."
+          }
+        ]
+      }
+    },
+    {
+      "path": "channel3.api.reporting.listTransactions",
+      "shortPath": "reporting.listTransactions",
+      "description": "List transactions for your account over a datetime window. Defaults to the last 30 days ending now. Maximum window is 90 days. Pass an offset-aware ISO datetime to express local time (e.g. last 6 hours). Returns a summary of net commission (after take rate) and GMV plus a paginated list of transactions (most recent first). Network-approved commissions appear as pending.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "start_date",
+            "optional": true,
+            "type": "string | null",
+            "description": "Inclusive start of the window (ISO 8601 datetime with optional offset, e.g. 2026-08-01T00:00:00-04:00). Offset-aware values are converted to UTC; naive values are treated as UTC."
+          },
+          {
+            "key": "end_date",
+            "optional": true,
+            "type": "string | null",
+            "description": "Inclusive end of the window (ISO 8601 datetime with optional offset, e.g. 2026-08-01T23:59:59-04:00). Offset-aware values are converted to UTC; naive values are treated as UTC."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number (1-indexed)."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Items per page (max 100)."
+          },
+          {
+            "key": "user_id",
+            "optional": true,
+            "type": "string | null",
+            "description": "Filter results to clicks or transactions for this user."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "summary",
+            "optional": true,
+            "type": "{ total_count?: number | null, total_commission?: number | null, pending_commission?: number | null, paid_commission?: number | null, total_gmv?: number | null } | null",
+            "description": "Aggregate transaction stats for the requested date range."
+          },
+          {
+            "key": "items",
+            "optional": true,
+            "type": "{ id?: string | null, order_amount?: number | null, commission_amount?: number | null, status?: string | null, purchased_at?: string | null, user_id?: string | null | null, product?: { id?: string | null, title?: string | null | null, image_url?: string | null | null } | null | null, brand_name?: string | null | null, city?: string | null | null, country?: string | null | null }[] | null"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number | null",
+            "description": "Current page (1-indexed)."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | null",
+            "description": "Page size."
+          },
+          {
+            "key": "total_count",
+            "optional": true,
+            "type": "number | null",
+            "description": "Total matching transactions in the date range."
+          },
+          {
+            "key": "has_more",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Whether more pages are available."
+          },
+          {
+            "key": "start_date",
+            "optional": true,
+            "type": "string | null",
+            "description": "Inclusive start of the resolved query window. Always returned with a UTC offset (Z); request values with other offsets are converted."
+          },
+          {
+            "key": "end_date",
+            "optional": true,
+            "type": "string | null",
+            "description": "Inclusive end of the resolved query window. Always returned with a UTC offset (Z); request values with other offsets are converted."
+          }
+        ]
+      }
+    },
+    {
+      "path": "channel3.api.reporting.submitFeedback",
+      "shortPath": "reporting.submitFeedback",
+      "description": "Report a problem or share feedback about the API or its data.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "category",
+            "optional": false,
+            "type": "error_response | performance | incorrect_behavior | data_issue | documentation | other"
+          },
+          {
+            "key": "description",
+            "optional": false,
+            "type": "string",
+            "description": "What happened, including any inputs, status codes, or product IDs that help us reproduce it. Leave out API keys and other secrets."
+          },
+          {
+            "key": "endpoint",
+            "optional": true,
+            "type": "string | null",
+            "description": "The API endpoint this feedback is about, e.g. `/v1/lookup`."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "feedback_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "channel3.api.reviews.list",
+      "shortPath": "reviews.list",
+      "description": "List a product's reviews, newest first. A filtered page can hold fewer than `limit` items or none, so keep paging until `next_cursor` is null.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "product_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string | null",
+            "description": "Pagination cursor"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Max results (1-100)"
+          },
+          {
+            "key": "reviewer_type",
+            "optional": true,
+            "type": "human | agent | null",
+            "description": "Filter by \"human\" or \"agent\""
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": true,
+            "type": "{ id?: string | null, product_id?: string | null, rating?: number | null, review_text?: string | null | null, reviewer?: { type?: string | null, display_name?: string | null | null } | null, created_at?: string | null }[] | null"
+          },
+          {
+            "key": "next_cursor",
+            "optional": true,
+            "type": "string | null | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "channel3.api.reviews.submit",
+      "shortPath": "reviews.submit",
+      "description": "Leave a star rating and optional written review on a product. Reviews are final and cannot be edited.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "product_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "rating",
+            "optional": false,
+            "type": "number",
+            "description": "Star rating from 1 to 5."
+          },
+          {
+            "key": "review_text",
+            "optional": true,
+            "type": "string | null",
+            "description": "Optional written review."
+          },
+          {
+            "key": "reviewer",
+            "optional": false,
+            "type": "{ type: human | agent, display_name?: string | null }"
+          },
+          {
+            "key": "user_id",
+            "optional": true,
+            "type": "string | null",
+            "description": "Optional stable identifier for the reviewer in your system. Each user can review a product once. Without it, every request creates a new review, up to 100 per product."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "product_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "rating",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "review_text",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "reviewer",
+            "optional": true,
+            "type": "{ type?: string | null, display_name?: string | null | null } | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "channel3.api.subscriptions.cancel",
+      "shortPath": "subscriptions.cancel",
+      "description": "Cancel a product subscription. No events are sent for it after this returns.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "subscription_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "subscription_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "product_id",
+            "optional": true,
+            "type": "string | null",
+            "description": "The product subscribed to. Differs from the requested `product_id` when the selection picked another product."
+          },
+          {
+            "key": "events",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "domains",
+            "optional": true,
+            "type": "string[] | null | null"
+          },
+          {
+            "key": "selection",
+            "optional": true,
+            "type": "{ name?: string | null, label?: string | null, value_key?: string | null }[] | null | null",
+            "description": "The variant the subscription watches, including the values that identify the product itself (e.g. its color); null when nothing is pinned."
+          },
+          {
+            "key": "locale",
+            "optional": true,
+            "type": "{ language?: string | null, country?: string | null | null, currency?: string | null } | null",
+            "description": "The locale the subscription reads the product in."
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "channel3.api.subscriptions.create",
+      "shortPath": "subscriptions.create",
+      "description": "Subscribe to a canonical product's offer events. A product with variant options takes a `selection` naming one value per option; a selection that picks another product (e.g. another color) subscribes to that product, returned as `product_id`. An identical active subscription returns the existing one.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "product_id",
+            "optional": false,
+            "type": "string",
+            "description": "Canonical product ID, as returned by /v1/products or /v1/lookup. Lookup IDs are canonicalized automatically. When `selection` picks another product (e.g. another color), the subscription is created on that product"
+          },
+          {
+            "key": "events",
+            "optional": false,
+            "type": "(offer.price.changed | offer.availability.changed | offer.created | offer.deleted)[]",
+            "description": "Offer event types to receive."
+          },
+          {
+            "key": "domains",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "Restrict events to offers on these merchant domains (e.g. nike.com, max 25). Omitted = every offer."
+          },
+          {
+            "key": "selection",
+            "optional": true,
+            "type": "{ name: string, label: string }[] | null",
+            "description": "The variant to watch: one {name, label} per option in `variants.options` on the product detail or lookup response; `variants.selected` can be passed as is. Required when the product has variant options, omitted when it has none. A value that is its own product (e.g. another color) subscribes you to that product, and the response's `product_id` is that product."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "subscription_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "product_id",
+            "optional": true,
+            "type": "string | null",
+            "description": "The product subscribed to. Differs from the requested `product_id` when the selection picked another product."
+          },
+          {
+            "key": "events",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "domains",
+            "optional": true,
+            "type": "string[] | null | null"
+          },
+          {
+            "key": "selection",
+            "optional": true,
+            "type": "{ name?: string | null, label?: string | null, value_key?: string | null }[] | null | null",
+            "description": "The variant the subscription watches, including the values that identify the product itself (e.g. its color); null when nothing is pinned."
+          },
+          {
+            "key": "locale",
+            "optional": true,
+            "type": "{ language?: string | null, country?: string | null | null, currency?: string | null } | null",
+            "description": "The locale the subscription reads the product in."
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "channel3.api.subscriptions.get",
+      "shortPath": "subscriptions.get",
+      "description": "Get one of your product subscriptions.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "subscription_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "subscription_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "product_id",
+            "optional": true,
+            "type": "string | null",
+            "description": "The product subscribed to. Differs from the requested `product_id` when the selection picked another product."
+          },
+          {
+            "key": "events",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "domains",
+            "optional": true,
+            "type": "string[] | null | null"
+          },
+          {
+            "key": "selection",
+            "optional": true,
+            "type": "{ name?: string | null, label?: string | null, value_key?: string | null }[] | null | null",
+            "description": "The variant the subscription watches, including the values that identify the product itself (e.g. its color); null when nothing is pinned."
+          },
+          {
+            "key": "locale",
+            "optional": true,
+            "type": "{ language?: string | null, country?: string | null | null, currency?: string | null } | null",
+            "description": "The locale the subscription reads the product in."
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "channel3.api.subscriptions.list",
+      "shortPath": "subscriptions.list",
+      "description": "List your product subscriptions by status.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "active | cancelled"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string | null",
+            "description": "Pagination cursor"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Max results (1-100)"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": true,
+            "type": "{ subscription_id?: string | null, product_id?: string | null, events?: string[] | null, domains?: string[] | null | null, selection?: { name?: string | null, label?: string | null, value_key?: string | null }[] | null | null, locale?: { language?: string | null, country?: string | null | null, currency?: string | null } | null, status?: string | null, created_at?: string | null }[] | null"
+          },
+          {
+            "key": "next_cursor",
+            "optional": true,
+            "type": "string | null | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "channel3.api.ucp.getBuyerProfile",
+      "shortPath": "ucp.getBuyerProfile",
+      "description": "Return the buyer agent profile for outbound merchant negotiation.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "version",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "any"
+      }
+    },
+    {
+      "path": "channel3.api.ucp.getCatalogProfile",
+      "shortPath": "ucp.getCatalogProfile",
+      "description": "Return the catalog UCP profile.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "any"
+      }
+    },
+    {
+      "path": "channel3.api.ucp.getCatalogProfileVersion",
+      "shortPath": "ucp.getCatalogProfileVersion",
+      "description": "Return the catalog UCP profile for a specific protocol version.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "version",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "any"
+      }
+    },
+    {
+      "path": "channel3.api.websites.get",
+      "shortPath": "websites.get",
+      "description": "Get detailed information about a specific website by its ID or domain.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "website_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "country",
+            "optional": true,
+            "type": "US | GB | EU | AU | CA | IE | DE | AT | FR | BE | IT | ES | NL | SE | FI | PT | CZ | GR | RO | CH | PL | null",
+            "description": "ISO 3166-1 alpha-2 country code that `best_commission_rate` is scoped to. Defaults to 'US' when unset."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "logo_url",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "best_commission_rate",
+            "optional": true,
+            "type": "number | null",
+            "description": "The maximum commission rate for the website in the requested country (default 'US'), as a percentage"
+          },
+          {
+            "key": "countries",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "Countries where this website has offers indexed in the catalog. Pass one in the X-Channel3-Country header to get this website's products there. Empty when the website has no products indexed yet."
+          }
+        ]
+      }
+    },
+    {
+      "path": "channel3.api.websites.list",
+      "shortPath": "websites.list",
+      "description": "Paginated list of websites, capped at the top 5,000. With `category_ids`, lists the websites selling those categories — best first, each category contributing at most its top 1,000. Access to this endpoint is restricted. To request access, contact support@trychannel3.com. To check whether specific websites are covered, use Search Websites or Website Detail.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Max items per page (1-100)."
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string | null",
+            "description": "Pagination cursor returned by a prior call. Omit for the first page."
+          },
+          {
+            "key": "category_ids",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "If provided, only websites selling in these categories will be returned. Accepts category slugs. Categories that do not exist, or that are not available for search, are rejected with a 422."
+          },
+          {
+            "key": "country",
+            "optional": true,
+            "type": "US | GB | EU | AU | CA | IE | DE | AT | FR | BE | IT | ES | NL | SE | FI | PT | CZ | GR | RO | CH | PL | null",
+            "description": "ISO 3166-1 alpha-2 country code that `best_commission_rate` is scoped to. Defaults to 'US' when unset."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": true,
+            "type": "{ id?: string | null, name?: string | null | null, url?: string | null, logo_url?: string | null | null, description?: string | null | null, best_commission_rate?: number | null, countries?: string[] | null }[] | null",
+            "description": "List of websites"
+          },
+          {
+            "key": "next_cursor",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Cursor to fetch the next page of results. Null if no more results."
+          }
+        ]
+      }
+    },
+    {
+      "path": "channel3.api.websites.search",
+      "shortPath": "websites.search",
+      "description": "Search websites by retailer name or domain, optionally within categories. Category filtering matches within each category's top 1,000 websites.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "query",
+            "optional": false,
+            "type": "string",
+            "description": "Free-text query (e.g. 'Nordstrom', 'nike.com')."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum number of websites to return."
+          },
+          {
+            "key": "category_ids",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "If provided, only websites selling in these categories will be matched. Accepts category slugs. Categories that do not exist, or that are not available for search, are rejected with a 422."
+          },
+          {
+            "key": "country",
+            "optional": true,
+            "type": "US | GB | EU | AU | CA | IE | DE | AT | FR | BE | IT | ES | NL | SE | FI | PT | CZ | GR | RO | CH | PL | null",
+            "description": "ISO 3166-1 alpha-2 country code that `best_commission_rate` is scoped to. Defaults to 'US' when unset."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "websites",
+            "optional": true,
+            "type": "{ id?: string | null, name?: string | null | null, url?: string | null, logo_url?: string | null | null, description?: string | null | null, best_commission_rate?: number | null, countries?: string[] | null }[] | null",
+            "description": "Websites matching the query, ordered by relevance."
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "channel3.webhooks.offers.availabilityChanged",
+      "shortPath": "offers.availabilityChanged",
+      "description": "A subscribed offer changed availability.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "timestamp",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "offer.availability.changed"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ subscription_id: string, subject: { product_id: string, domain: string, locale: { language: string, country?: string | null, currency: string }, selection?: { name: string, label: string }[] | null }, previous: InStock | OutOfStock, current: InStock | OutOfStock }"
+          }
+        ]
+      },
+      "responseType": "{ id: string, timestamp: string, type: offer.availability.changed, data: { subscription_id: string, subject: { product_id: string, domain: string, locale: { language: string, country?: string | null, currency: string }, selection?: { name: string, label: string }[] | null }, previous: InStock | OutOfStock, current: InStock | OutOfStock } }",
+      "usageExample": "channel3({\n    webhookHooks: {\n        offers: {\n            availabilityChanged: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "channel3.webhooks.offers.created",
+      "shortPath": "offers.created",
+      "description": "An offer entered the subscription.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "timestamp",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "offer.created"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ subscription_id: string, subject: { product_id: string, domain: string, locale: { language: string, country?: string | null, currency: string }, selection?: { name: string, label: string }[] | null }, offer: { url: string, domain: string, price: { price: number, currency: string, compare_at_price?: number | null }, availability: InStock | OutOfStock, condition?: new | used | null } }"
+          }
+        ]
+      },
+      "responseType": "{ id: string, timestamp: string, type: offer.created, data: { subscription_id: string, subject: { product_id: string, domain: string, locale: { language: string, country?: string | null, currency: string }, selection?: { name: string, label: string }[] | null }, offer: { url: string, domain: string, price: { price: number, currency: string, compare_at_price?: number | null }, availability: InStock | OutOfStock, condition?: new | used | null } } }",
+      "usageExample": "channel3({\n    webhookHooks: {\n        offers: {\n            created: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "channel3.webhooks.offers.deleted",
+      "shortPath": "offers.deleted",
+      "description": "An offer left the subscription.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "timestamp",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "offer.deleted"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ subscription_id: string, subject: { product_id: string, domain: string, locale: { language: string, country?: string | null, currency: string }, selection?: { name: string, label: string }[] | null }, offer: { url: string, domain: string, price: { price: number, currency: string, compare_at_price?: number | null }, availability: InStock | OutOfStock, condition?: new | used | null } }"
+          }
+        ]
+      },
+      "responseType": "{ id: string, timestamp: string, type: offer.deleted, data: { subscription_id: string, subject: { product_id: string, domain: string, locale: { language: string, country?: string | null, currency: string }, selection?: { name: string, label: string }[] | null }, offer: { url: string, domain: string, price: { price: number, currency: string, compare_at_price?: number | null }, availability: InStock | OutOfStock, condition?: new | used | null } } }",
+      "usageExample": "channel3({\n    webhookHooks: {\n        offers: {\n            deleted: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "channel3.webhooks.offers.priceChanged",
+      "shortPath": "offers.priceChanged",
+      "description": "A subscribed offer changed price.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "timestamp",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "offer.price.changed"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ subscription_id: string, subject: { product_id: string, domain: string, locale: { language: string, country?: string | null, currency: string }, selection?: { name: string, label: string }[] | null }, previous: { price: number, currency: string, compare_at_price?: number | null }, current: { price: number, currency: string, compare_at_price?: number | null } }"
+          }
+        ]
+      },
+      "responseType": "{ id: string, timestamp: string, type: offer.price.changed, data: { subscription_id: string, subject: { product_id: string, domain: string, locale: { language: string, country?: string | null, currency: string }, selection?: { name: string, label: string }[] | null }, previous: { price: number, currency: string, compare_at_price?: number | null }, current: { price: number, currency: string, compare_at_price?: number | null } } }",
+      "usageExample": "channel3({\n    webhookHooks: {\n        offers: {\n            priceChanged: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "channel3.webhooks.prices.changed",
+      "shortPath": "prices.changed",
+      "description": "The price changed for a tracked product.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": true,
+            "type": "price.changed"
+          },
+          {
+            "key": "canonical_product_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "domain",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "old_price",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "new_price",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "currency",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "buy_url",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "timestamp",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "responseType": "{ type?: price.changed, canonical_product_id: string, domain?: string, old_price: number, new_price: number, currency: string, buy_url: string, timestamp: string }",
+      "usageExample": "channel3({\n    webhookHooks: {\n        prices: {\n            changed: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": []
+}

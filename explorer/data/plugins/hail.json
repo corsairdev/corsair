@@ -1,0 +1,3549 @@
+{
+  "id": "hail",
+  "displayName": "Hail",
+  "description": "Manage Hail calls, texts, email, contact records, phone numbers and webhook delivery.",
+  "npmPackageName": "@corsair-dev/hail",
+  "authTypes": ["api_key"],
+  "defaultAuthType": "api_key",
+  "counts": {
+    "api": 98,
+    "webhooks": 1,
+    "db": 0
+  },
+  "category": "chat",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": [
+        "api_key",
+        "webhook_signature",
+        "webhook_subscription_id",
+        "webhook_organization_id"
+      ]
+    }
+  ],
+  "api": [
+    {
+      "path": "hail.api.account.get",
+      "shortPath": "account.get",
+      "description": "Identify the caller: auth kind, organization, and (if resolvable) user. Useful for an agent that needs the human's address to put in Reply-To, since the bearer token itself only carries an organization. user_id/email/name come back null for a shared-key (HAIL_API_KEY) call, which has no individual user behind it.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { auth_kind?: string | null, organization_id?: string | null, user_id?: string | null | null, email?: string | null | null, name?: string | null | null, superadmin?: boolean | null }"
+      }
+    },
+    {
+      "path": "hail.api.agents.create",
+      "shortPath": "agents.create",
+      "description": "Create an agent. Route numbers to it with PATCH /numbers/{id}, or place calls with it via agent_id on POST /calls.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Display name, unique per organization."
+          },
+          {
+            "key": "system_prompt",
+            "optional": false,
+            "type": "string",
+            "description": "Task instructions, sent as the agent's leading system message."
+          },
+          {
+            "key": "first_message",
+            "optional": true,
+            "type": "string | null",
+            "description": "Opening line spoken after the AI line. It is said as written, except that a hello the AI line already said is usually left out (not on your own model). On inbound calls with the default AI line, that line goes after its first sentence. Omitted, empty or only spaces: the agent waits for the other side to speak first."
+          },
+          {
+            "key": "recording_enabled",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Null inherits the workspace recording choice; true or false sets recording for this agent's calls, whatever the workspace setting."
+          },
+          {
+            "key": "ai_disclosure",
+            "optional": true,
+            "type": "boolean",
+            "description": "Speak the AI line first on every call. Enabled by default. Disable only if you have verified the disclosure is not required (47 CFR 64.1200(b)(1) and several AI bot-disclosure laws). Hail does not verify this for you."
+          },
+          {
+            "key": "ai_disclosure_line",
+            "optional": true,
+            "type": "string | null",
+            "description": "The AI line this agent speaks. '{org}' is replaced by the organization's name. Omitted, empty or only spaces: the workspace line, else Hail's built-in line for the call's direction."
+          },
+          {
+            "key": "voice_config",
+            "optional": true,
+            "type": "{ tts?: cartesia, vad?: silero, turn_detection?: livekit, voice_id?: string | null, language?: ar | bg | bn | cs | da | de | el | en | es | fi | fr | gu | he | hi | hr | hu | id | it | ja | kn | ko | mr | ms | nl | no | pl | pt | ro | ru | sk | sv | ta | te | th | tl | tr | uk | vi | zh | null, voice_provider?: cartesia | elevenlabs | gemini | xai | assemblyai | null }"
+          },
+          {
+            "key": "tools",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "Agent tools to allow. Omitted: every tool the organization's channels support. Empty list: only the tools every call keeps (end_call, extend_call, send_dtmf and wait_for_other_party, plus Hail's settings guide when a workspace member is on the line, and search_knowledge when the agent answers from the knowledge base). HTTP tools stay on."
+          },
+          {
+            "key": "max_duration_seconds",
+            "optional": true,
+            "type": "number | null",
+            "description": "Soft cap per call in seconds (60..3600). Omitted: the workspace limit. The agent can add time with the extend_call tool when a task needs it."
+          },
+          {
+            "key": "handover_max_duration_seconds",
+            "optional": true,
+            "type": "number | null",
+            "description": "Call limit in seconds (60..3600) once a handover contact answers, counted from the answer. Omitted: 1800 (30 minutes)."
+          },
+          {
+            "key": "voice_enabled",
+            "optional": true,
+            "type": "boolean",
+            "description": "Answer calls on numbers that route calls to this agent."
+          },
+          {
+            "key": "sms_enabled",
+            "optional": true,
+            "type": "boolean",
+            "description": "Answer texts on numbers that route texts to this agent."
+          },
+          {
+            "key": "email_enabled",
+            "optional": true,
+            "type": "boolean",
+            "description": "Answer email on addresses that route email to this agent."
+          },
+          {
+            "key": "knowledge",
+            "optional": true,
+            "type": "boolean",
+            "description": "Answer from the workspace's knowledge base (POST /v1/knowledge/documents) on calls, texts and email. Needs the knowledge base turned on for the workspace (403 otherwise)."
+          },
+          {
+            "key": "integration_tools",
+            "optional": true,
+            "type": "string[]",
+            "description": "Tools of the workspace's connected tools to turn on, for example zendesk_find_tickets, zendesk_create_ticket, zendesk_update_ticket. Separate from `tools`, which lists built-in tools only. Each needs the integration connected (GET /v1/integrations/connections); until then the agent answers without it."
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "live | paused",
+            "description": "'paused' agents do not answer; calls to their numbers fail with end_reason 'no_agent'."
+          },
+          {
+            "key": "handover_contacts",
+            "optional": true,
+            "type": "{ contact_id: string, note: string }[]",
+            "description": "People the agent may hand a live call to, in order. The agent never sees their numbers."
+          },
+          {
+            "key": "http_tools",
+            "optional": true,
+            "type": "{ name: string, description: string, url: string, parameters?: {}, headers?: Record<string, string> | null, timeout_seconds?: number, wait_message?: string | null }[]",
+            "description": "Your APIs the agent may call during calls, texts and email (up to 10). Each request is signed with the agent's http_tool_secret; see docs/public/agents.md."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { id?: string | null, organization_id?: string | null, name?: string | null, system_prompt?: string | null, first_message?: string | null | null, recording_enabled?: boolean | null | null, ai_disclosure?: boolean | null, ai_disclosure_line?: string | null | null, voice_config?: {} | null, tools?: string[] | null | null, max_duration_seconds?: number | null | null, handover_max_duration_seconds?: number | null | null, voice_enabled?: boolean | null, sms_enabled?: boolean | null, email_enabled?: boolean | null, knowledge?: boolean | null, integration_tools?: string[] | null, status?: string | null, handover_contacts?: { contact_id?: string | null, name?: string | null, phone_e164?: string | null | null, note?: string | null }[] | null, http_tools?: { name?: string | null, description?: string | null, url?: string | null, parameters?: {} | null, header_names?: string[] | null, timeout_seconds?: number | null, wait_message?: string | null | null }[] | null, http_tool_secret?: string | null | null, created_at?: string | null, updated_at?: string | null }"
+      }
+    },
+    {
+      "path": "hail.api.agents.delete",
+      "shortPath": "agents.delete",
+      "description": "Delete an agent. Its steps in call flows lose their agent, and a number whose call flow can no longer answer is unregistered for inbound calls first and rings out again. Numbers that routed texts to it go back to webhooks only. Addresses it answered stop getting replies.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "agent_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "body",
+            "optional": true,
+            "type": "any"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hail.api.agents.get",
+      "shortPath": "agents.get",
+      "description": "Fetch one agent by id, including its instructions and voice settings.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "agent_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { id?: string | null, organization_id?: string | null, name?: string | null, system_prompt?: string | null, first_message?: string | null | null, recording_enabled?: boolean | null | null, ai_disclosure?: boolean | null, ai_disclosure_line?: string | null | null, voice_config?: {} | null, tools?: string[] | null | null, max_duration_seconds?: number | null | null, handover_max_duration_seconds?: number | null | null, voice_enabled?: boolean | null, sms_enabled?: boolean | null, email_enabled?: boolean | null, knowledge?: boolean | null, integration_tools?: string[] | null, status?: string | null, handover_contacts?: { contact_id?: string | null, name?: string | null, phone_e164?: string | null | null, note?: string | null }[] | null, http_tools?: { name?: string | null, description?: string | null, url?: string | null, parameters?: {} | null, header_names?: string[] | null, timeout_seconds?: number | null, wait_message?: string | null | null }[] | null, http_tool_secret?: string | null | null, created_at?: string | null, updated_at?: string | null }"
+      }
+    },
+    {
+      "path": "hail.api.agents.list",
+      "shortPath": "agents.list",
+      "description": "List the organization's agents, newest first.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { items?: { id?: string | null, organization_id?: string | null, name?: string | null, system_prompt?: string | null, first_message?: string | null | null, recording_enabled?: boolean | null | null, ai_disclosure?: boolean | null, ai_disclosure_line?: string | null | null, voice_config?: {} | null, tools?: string[] | null | null, max_duration_seconds?: number | null | null, handover_max_duration_seconds?: number | null | null, voice_enabled?: boolean | null, sms_enabled?: boolean | null, email_enabled?: boolean | null, knowledge?: boolean | null, integration_tools?: string[] | null, status?: string | null, handover_contacts?: { contact_id?: string | null, name?: string | null, phone_e164?: string | null | null, note?: string | null }[] | null, http_tools?: { name?: string | null, description?: string | null, url?: string | null, parameters?: {} | null, header_names?: string[] | null, timeout_seconds?: number | null, wait_message?: string | null | null }[] | null, http_tool_secret?: string | null | null, created_at?: string | null, updated_at?: string | null }[] | null }"
+      }
+    },
+    {
+      "path": "hail.api.agents.update",
+      "shortPath": "agents.update",
+      "description": "Change some fields. Fields left out keep their value; null clears first_message, ai_disclosure_line, tools, max_duration_seconds or handover_max_duration_seconds. Live calls keep the settings they started with. handover_contacts replaces the list; [] clears it and null leaves it.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "agent_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null",
+            "description": "New display name."
+          },
+          {
+            "key": "system_prompt",
+            "optional": true,
+            "type": "string | null",
+            "description": "New task instructions."
+          },
+          {
+            "key": "first_message",
+            "optional": true,
+            "type": "string | null",
+            "description": "New opening line; null, empty or only spaces makes the agent wait for the other side. A hello the AI line already said is usually left out (not on your own model)."
+          },
+          {
+            "key": "recording_enabled",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Null inherits workspace recording; true or false sets it for this agent's calls."
+          },
+          {
+            "key": "ai_disclosure",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Whether the AI line is spoken first."
+          },
+          {
+            "key": "ai_disclosure_line",
+            "optional": true,
+            "type": "string | null",
+            "description": "New AI line template ('{org}' = organization name); null, empty or only spaces returns to the workspace line."
+          },
+          {
+            "key": "voice_config",
+            "optional": true,
+            "type": "{ tts?: cartesia, vad?: silero, turn_detection?: livekit, voice_id?: string | null, language?: ar | bg | bn | cs | da | de | el | en | es | fi | fr | gu | he | hi | hr | hu | id | it | ja | kn | ko | mr | ms | nl | no | pl | pt | ro | ru | sk | sv | ta | te | th | tl | tr | uk | vi | zh | null, voice_provider?: cartesia | elevenlabs | gemini | xai | assemblyai | null } | null",
+            "description": "New TTS voice and language settings."
+          },
+          {
+            "key": "tools",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "New allowed tools; null allows every tool. Calls always keep end_call, extend_call, send_dtmf and wait_for_other_party, plus Hail's settings guide when a workspace member is on the line, and search_knowledge when the agent answers from the knowledge base."
+          },
+          {
+            "key": "max_duration_seconds",
+            "optional": true,
+            "type": "number | null",
+            "description": "New soft cap per call; null returns to the workspace limit. The agent can add time with the extend_call tool when a task needs it."
+          },
+          {
+            "key": "handover_max_duration_seconds",
+            "optional": true,
+            "type": "number | null",
+            "description": "New call limit after a handover contact answers; null returns to 1800 (30 minutes)."
+          },
+          {
+            "key": "voice_enabled",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Whether the agent answers calls."
+          },
+          {
+            "key": "sms_enabled",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Whether the agent answers texts."
+          },
+          {
+            "key": "email_enabled",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Whether the agent answers email."
+          },
+          {
+            "key": "knowledge",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Whether the agent answers from the workspace's knowledge base. Turning it on needs the knowledge base turned on for the workspace (403 otherwise)."
+          },
+          {
+            "key": "integration_tools",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "Integration tools to turn on (replaces the list; [] turns them all off; null leaves it). See POST /v1/agents."
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "live | paused | null",
+            "description": "'live' or 'paused'."
+          },
+          {
+            "key": "handover_contacts",
+            "optional": true,
+            "type": "{ contact_id: string, note: string }[] | null",
+            "description": "New handover list; replaces the old one. [] removes all; null leaves it."
+          },
+          {
+            "key": "http_tools",
+            "optional": true,
+            "type": "{ name: string, description: string, url: string, parameters?: {}, headers?: Record<string, string> | null, timeout_seconds?: number, wait_message?: string | null }[] | null",
+            "description": "New HTTP tool list; replaces the old one. [] removes all; null leaves it. A tool sent without headers keeps the saved headers of the tool with the same name."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { id?: string | null, organization_id?: string | null, name?: string | null, system_prompt?: string | null, first_message?: string | null | null, recording_enabled?: boolean | null | null, ai_disclosure?: boolean | null, ai_disclosure_line?: string | null | null, voice_config?: {} | null, tools?: string[] | null | null, max_duration_seconds?: number | null | null, handover_max_duration_seconds?: number | null | null, voice_enabled?: boolean | null, sms_enabled?: boolean | null, email_enabled?: boolean | null, knowledge?: boolean | null, integration_tools?: string[] | null, status?: string | null, handover_contacts?: { contact_id?: string | null, name?: string | null, phone_e164?: string | null | null, note?: string | null }[] | null, http_tools?: { name?: string | null, description?: string | null, url?: string | null, parameters?: {} | null, header_names?: string[] | null, timeout_seconds?: number | null, wait_message?: string | null | null }[] | null, http_tool_secret?: string | null | null, created_at?: string | null, updated_at?: string | null }"
+      }
+    },
+    {
+      "path": "hail.api.callFlows.delete",
+      "shortPath": "callFlows.delete",
+      "description": "Remove the number's call flow. The number is unregistered for inbound calls and loses its voice_agent_id. A number with no flow and no agent returns 204 and is not changed.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "number_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "body",
+            "optional": true,
+            "type": "any"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hail.api.callFlows.get",
+      "shortPath": "callFlows.get",
+      "description": "The number's call flow: its steps, arrows, people to ring, layout, settings and version. Send the version back with your next save.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "number_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { nodes?: { key?: string | null, kind?: string | null, agent_id?: string | null | null, ring_seconds?: number | null | null, answer_check?: string | null | null, targets?: string[] | null, needs_targets?: boolean | null }[] | null, edges?: { from_key?: string | null, to_key?: string | null, kind?: string | null }[] | null, layout?: {} | null, show_caller_number?: boolean | null, recording_enabled?: boolean | null, language?: string | null, version?: number | null }"
+      }
+    },
+    {
+      "path": "hail.api.callFlows.replace",
+      "shortPath": "callFlows.replace",
+      "description": "Replace the number's whole call flow. Send version as you last read it, or leave it out to create the first flow. A 422 lists every broken rule at once, each with the step's key. Saving registers the number for inbound calls while the flow can answer, and unregisters it when it cannot. The agent of the start -> agent arrow becomes the number's voice_agent_id.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "number_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "nodes",
+            "optional": false,
+            "type": "{ key: string, kind: start | agent | ring | end, agent_id?: string | null, ring_seconds?: number | null, answer_check?: press_1 | detect | null, targets?: string[] }[]",
+            "description": "The steps of the flow."
+          },
+          {
+            "key": "edges",
+            "optional": false,
+            "type": "{ from_key: string, to_key: string, kind: next | handover | no_answer | failed }[]",
+            "description": "The arrows between steps."
+          },
+          {
+            "key": "layout",
+            "optional": true,
+            "type": "{}",
+            "description": "Where the console draws each step. Hail does not read it."
+          },
+          {
+            "key": "show_caller_number",
+            "optional": true,
+            "type": "boolean",
+            "description": "Show the caller's number on the phones that ring, not the Hail number. When the caller's number cannot be shown (a hidden caller, or the number's carrier does not pass it on), the phones show the Hail number."
+          },
+          {
+            "key": "recording_enabled",
+            "optional": true,
+            "type": "boolean",
+            "description": "Record the whole call, whatever each agent's own recording choice. The caller and each person who picks up hear a notice first."
+          },
+          {
+            "key": "language",
+            "optional": true,
+            "type": "ar | bg | bn | cs | da | de | el | en | es | fi | fr | gu | he | hi | hr | hu | id | it | ja | kn | ko | mr | ms | nl | no | pl | pt | ro | ru | sk | sv | ta | te | th | tl | tr | uk | vi | zh",
+            "description": "The language of the lines the flow speaks itself, such as the answer check."
+          },
+          {
+            "key": "version",
+            "optional": true,
+            "type": "number | null",
+            "description": "The version you last read. Hail refuses the save if the flow changed since."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { nodes?: { key?: string | null, kind?: string | null, agent_id?: string | null | null, ring_seconds?: number | null | null, answer_check?: string | null | null, targets?: string[] | null, needs_targets?: boolean | null }[] | null, edges?: { from_key?: string | null, to_key?: string | null, kind?: string | null }[] | null, layout?: {} | null, show_caller_number?: boolean | null, recording_enabled?: boolean | null, language?: string | null, version?: number | null }"
+      }
+    },
+    {
+      "path": "hail.api.calls.create",
+      "shortPath": "calls.create",
+      "description": "Queue an outbound AI voice call. Hail bills by the minute and requires recipient_consent=true. Set message_type to marketing for promotional calls. Use calls.get for final status and the transcript. The call lifecycle webhook reports event metadata.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "idempotency_key",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "recipient_consent",
+            "optional": false,
+            "type": "boolean",
+            "description": "Attestation that you have obtained the lawful consent required to contact this recipient. Hail does not verify consent itself — you are responsible for a lawful basis under TCPA/ePrivacy/PECR/CAN-SPAM/GDPR as applicable. Rejected (422) if not true."
+          },
+          {
+            "key": "consent_source",
+            "optional": true,
+            "type": "string | null",
+            "description": "Where/how consent was obtained (e.g. 'signup form', 'prior customer relationship'). Required (non-empty) when message_type is 'marketing'."
+          },
+          {
+            "key": "consent_obtained_at",
+            "optional": true,
+            "type": "string | null",
+            "description": "When consent was obtained, if known."
+          },
+          {
+            "key": "message_type",
+            "optional": true,
+            "type": "marketing | informational",
+            "description": "'marketing' additionally requires a non-empty consent_source. Use 'informational' for transactional/service communications. Hail refuses a call that reads like a sales or promotional message with 403 when it is marked 'informational', or when its content shows the recipient did not agree to hear from you."
+          },
+          {
+            "key": "to",
+            "optional": false,
+            "type": "string",
+            "description": "Recipient phone number, E.164 format (e.g. +14155551234)."
+          },
+          {
+            "key": "from",
+            "optional": true,
+            "type": "string | null",
+            "description": "Caller-id phone number, E.164 format. Must be a number owned by the organization with the voice capability. Omitted: an active org-owned number is used if one exists, else a number is claimed from the shared pool."
+          },
+          {
+            "key": "system_prompt",
+            "optional": true,
+            "type": "string | null",
+            "description": "Task instructions for the agent, sent as its leading system message. At least one of system_prompt or llm is required; both together is also valid."
+          },
+          {
+            "key": "llm",
+            "optional": true,
+            "type": "{ base_url: string, api_key: string, model: string } | null",
+            "description": "BYO LLM endpoint the call runs on instead of Hail's default model. At least one of system_prompt or llm is required; both together is also valid."
+          },
+          {
+            "key": "first_message",
+            "optional": true,
+            "type": "string | null",
+            "description": "Opening line the agent speaks first, after the AI line. It is said as written, except that a hello the AI line already said is usually left out (not on your own model). Null, empty or only spaces: the agent waits for the callee to speak first. Omitted: the agent's greeting with agent_id, else the agent waits too."
+          },
+          {
+            "key": "recording_enabled",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Best-effort audio recording for this call. True enables recording and false disables it, overriding the agent and workspace. Null inherits the agent, then the workspace. Recording failure never prevents the call. Recording is included in the call price."
+          },
+          {
+            "key": "ai_disclosure",
+            "optional": true,
+            "type": "boolean",
+            "description": "Speak the AI self-disclosure line ('Hi, this is an AI assistant calling on behalf of ...') as the first thing on the call. Enabled by default. Disable only if you have verified the disclosure is not required for this call — 47 CFR 64.1200(b)(1) requires identifying the initiating business at the start of artificial-voice calls in the US, and several jurisdictions have AI bot-disclosure laws. Hail does not verify this for you. The agent still identifies itself as an AI if asked."
+          },
+          {
+            "key": "voice_config",
+            "optional": true,
+            "type": "{ tts?: cartesia, vad?: silero, turn_detection?: livekit, voice_id?: string | null, language?: ar | bg | bn | cs | da | de | el | en | es | fi | fr | gu | he | hi | hr | hu | id | it | ja | kn | ko | mr | ms | nl | no | pl | pt | ro | ru | sk | sv | ta | te | th | tl | tr | uk | vi | zh | null, voice_provider?: cartesia | elevenlabs | gemini | xai | assemblyai | null }"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{}",
+            "description": "Free-form JSON object attached to the call and echoed back on reads. Not interpreted by Hail. Keys starting with 'recording_' and the keys 'failure_code', 'caller_hidden_reason' and 'help_desk_email' are reserved and rejected."
+          },
+          {
+            "key": "tools",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "Agent tools to allow on this call. Omitted: every tool the organization's configured channels support (new channels appear automatically). Empty list: only the tools every call keeps (end_call, extend_call, send_dtmf and wait_for_other_party, plus Hail's settings guide when a workspace member is on the line, and search_knowledge when the agent answers from the knowledge base); a saved agent's HTTP tools stay on. Tool names are validated against the server's registry."
+          },
+          {
+            "key": "agent_id",
+            "optional": true,
+            "type": "string | null",
+            "description": "Place the call with a saved agent (POST /agents). The agent supplies system_prompt, first_message, ai_disclosure, recording_enabled, voice_config, tools and max duration; any of those given explicitly on this request wins. voice_config merges key by key: a request that keeps the agent's language and names no voice keeps the agent's voice. Satisfies the system_prompt or llm requirement on its own. A paused agent is refused with 409."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { id?: string | null, organization_id?: string | null, from_e164?: string | null, to_e164?: string | null, caller_hidden_reason?: string | null | null, direction?: string | null, agent_id?: string | null | null, status?: string | null, end_reason?: string | null | null, provider_call_sid?: string | null | null, livekit_room?: string | null | null, initial_prompt?: string | null | null, recording_enabled?: boolean | null, recording_status?: string | null, recording_duration_ms?: number | null | null, recording_s3_key?: string | null | null, requested_at?: string | null, started_at?: string | null | null, answered_at?: string | null | null, ended_at?: string | null | null, failure_message?: string | null | null, transcript?: { role?: string | null, text?: string | null, at?: string | null }[] | null | null }"
+      }
+    },
+    {
+      "path": "hail.api.calls.downloadRecording",
+      "shortPath": "calls.downloadRecording",
+      "description": "Download the file through Hail. The plugin returns the file bytes without exposing a presigned storage URL.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "call_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text."
+          }
+        ]
+      }
+    },
+    {
+      "path": "hail.api.calls.get",
+      "shortPath": "calls.get",
+      "description": "Fetch one call by id, including its current status, end reason and transcript. Org-scoped: returns 404 for a call belonging to a different organization (not 403, to avoid confirming the id exists). Use this to poll for the final outcome of a call placed with POST /v1/calls. The transcript grows while the call runs.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "call_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { id?: string | null, organization_id?: string | null, from_e164?: string | null, to_e164?: string | null, caller_hidden_reason?: string | null | null, direction?: string | null, agent_id?: string | null | null, status?: string | null, end_reason?: string | null | null, provider_call_sid?: string | null | null, livekit_room?: string | null | null, initial_prompt?: string | null | null, recording_enabled?: boolean | null, recording_status?: string | null, recording_duration_ms?: number | null | null, recording_s3_key?: string | null | null, requested_at?: string | null, started_at?: string | null | null, answered_at?: string | null | null, ended_at?: string | null | null, failure_message?: string | null | null, transcript?: { role?: string | null, text?: string | null, at?: string | null }[] | null | null }"
+      }
+    },
+    {
+      "path": "hail.api.calls.list",
+      "shortPath": "calls.list",
+      "description": "List calls for the caller's organization, newest first. Cursor-paginated: pass the returned next_cursor to fetch the next page; a null next_cursor means there are no more results. Filter by status or destination number (to) to narrow the list.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "queued | dialing | ringing | in_progress | completed | failed | busy | no_answer | canceled | null"
+          },
+          {
+            "key": "to",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { items?: { id?: string | null, organization_id?: string | null, from_e164?: string | null, to_e164?: string | null, caller_hidden_reason?: string | null | null, direction?: string | null, agent_id?: string | null | null, status?: string | null, end_reason?: string | null | null, provider_call_sid?: string | null | null, livekit_room?: string | null | null, initial_prompt?: string | null | null, recording_enabled?: boolean | null, recording_status?: string | null, recording_duration_ms?: number | null | null, recording_s3_key?: string | null | null, requested_at?: string | null, started_at?: string | null | null, answered_at?: string | null | null, ended_at?: string | null | null, failure_message?: string | null | null, transcript?: { role?: string | null, text?: string | null, at?: string | null }[] | null | null }[] | null, next_cursor?: string | null | null }"
+      }
+    },
+    {
+      "path": "hail.api.contacts.create",
+      "shortPath": "contacts.create",
+      "description": "Create a manual contact with a phone, an email or an extension. Requires at least one of phone_e164, email or extension (an extension on your connected phone system, for handover). Fails with 409 if a contact with the same phone or email already exists in this organization.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Display name for the contact."
+          },
+          {
+            "key": "phone_e164",
+            "optional": true,
+            "type": "string | null",
+            "description": "Phone number, E.164 format. At least one of phone_e164, email or extension is required."
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | null",
+            "description": "Email address, stored lowercased. At least one of phone_e164, email or extension is required."
+          },
+          {
+            "key": "extension",
+            "optional": true,
+            "type": "string | null",
+            "description": "Extension on your connected phone system (1 to 6 digits, * or #), for handover on calls to a connected number. At least one of phone_e164, email or extension is required."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { id?: string | null, kind?: string | null, name?: string | null, phone_e164?: string | null | null, email?: string | null | null, extension?: string | null | null, role?: string | null | null }"
+      }
+    },
+    {
+      "path": "hail.api.contacts.delete",
+      "shortPath": "contacts.delete",
+      "description": "Permanently remove a manual contact. Manual contacts only — a member: id returns 422; org members are removed via the membership APIs, not this route. Irreversible.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contact_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "body",
+            "optional": true,
+            "type": "any"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hail.api.contacts.list",
+      "shortPath": "contacts.list",
+      "description": "List contacts for the caller's organization, newest first. Merges two sources into one list: org members (kind=\"member\", ids prefixed \"member:\", managed via membership — not editable here) and manually-created contacts (kind=\"manual\", editable via PATCH/DELETE /contacts/{contact_id}). Cursor-paginated; q does a substring search over name/phone/email.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "q",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { items?: { id?: string | null, kind?: string | null, name?: string | null, phone_e164?: string | null | null, email?: string | null | null, extension?: string | null | null, role?: string | null | null }[] | null, next_cursor?: string | null | null }"
+      }
+    },
+    {
+      "path": "hail.api.contacts.update",
+      "shortPath": "contacts.update",
+      "description": "Update a manual contact's fields. Only fields present in the body change. Manual contacts only — a member: id (org members synced from membership) returns 422; edit those via the membership APIs instead. The contact must still have at least one of phone_e164, email or extension after the update. Fails with 409 on a duplicate phone/email.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contact_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null",
+            "description": "New display name. Omit to leave unchanged; cannot be set to null."
+          },
+          {
+            "key": "phone_e164",
+            "optional": true,
+            "type": "string | null",
+            "description": "New phone number, E.164 format. Omit to leave unchanged; explicit null clears it. The contact must keep at least one of phone_e164, email or extension."
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | null",
+            "description": "New email address, stored lowercased. Omit to leave unchanged; explicit null clears it. The contact must keep at least one of phone_e164, email or extension."
+          },
+          {
+            "key": "extension",
+            "optional": true,
+            "type": "string | null",
+            "description": "New extension on your connected phone system (1 to 6 digits, * or #). Omit to leave unchanged; explicit null clears it. The contact must keep at least one of phone_e164, email or extension."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { id?: string | null, kind?: string | null, name?: string | null, phone_e164?: string | null | null, email?: string | null | null, extension?: string | null | null, role?: string | null | null }"
+      }
+    },
+    {
+      "path": "hail.api.emailAttachments.download",
+      "shortPath": "emailAttachments.download",
+      "description": "Download the file through Hail. The plugin returns the file bytes without exposing a presigned storage URL.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "attachment_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text."
+          }
+        ]
+      }
+    },
+    {
+      "path": "hail.api.emailAttachments.upload",
+      "shortPath": "emailAttachments.upload",
+      "description": "Upload a file and get back a reusable attachment id. The returned id can be referenced from attachment_ids on many later POST /v1/emails calls until it is garbage-collected for being unused; it is not deleted immediately after first use. Uploads are size-limited and scoped to the caller's organization.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "file",
+            "optional": false,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string }",
+            "description": "The file to upload, as multipart/form-data. Size-limited; an oversize upload is rejected with 422."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { id?: string | null, filename?: string | null, content_type?: string | null, size_bytes?: number | null }"
+      }
+    },
+    {
+      "path": "hail.api.emailDomains.checkDns",
+      "shortPath": "emailDomains.checkDns",
+      "description": "Guided DNS check: detect the tenant's DNS host and confirm published records. Read-only — runs live lookups against public DNS (no resolver dependency) and never touches verification_status; SES stays the authority for that (see POST /{domain_id}/verify). Org-scoped: returns 404 for a domain belonging to a different organization. kind='hail_mail' rows do no DNS lookups at all — the shared hail-mail domain has nothing for the tenant to publish.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "domain_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { kind?: string | null, dns_provider?: { id?: string | null, name?: string | null, dns_url?: string | null, note?: string | null | null } | null | null, zone?: string | null | null, records?: { name?: string | null, value?: string | null, type?: string | null, priority?: number | null | null, observed?: boolean | null | null }[] | null, dmarc?: { present?: boolean | null, suggested?: { name?: string | null, value?: string | null, type?: string | null, priority?: number | null | null } | null | null } | null, lookup_ok?: boolean | null }"
+      }
+    },
+    {
+      "path": "hail.api.emailDomains.checkDomain",
+      "shortPath": "emailDomains.checkDomain",
+      "description": "Does this domain already receive mail? Drives apex-vs-prefix onboarding.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "domain",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { domain?: string | null, in_use?: boolean | null, existing_mx?: string[] | null, suggested_domain?: string | null }"
+      }
+    },
+    {
+      "path": "hail.api.emailDomains.create",
+      "shortPath": "emailDomains.create",
+      "description": "Register a sender identity to send outbound email through. kind=\"hail_mail\" mints an address on the shared hail-mail domain and is immediately verified — no DNS work needed. kind=\"custom\" registers your own domain with SES and returns DKIM records; the domain stays unverified (POST /v1/email-domains/{domain_id}/verify) until you publish those DNS records and Hail confirms them.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "kind",
+            "optional": false,
+            "type": "hail_mail | custom",
+            "description": "'hail_mail' for a Hail-hosted address (domain omitted, composed from the prefix fields), or 'custom' to send from your own domain (domain required, prefix fields omitted)."
+          },
+          {
+            "key": "domain",
+            "optional": true,
+            "type": "string | null",
+            "description": "DNS domain to send from (e.g. 'acme.com'). Required for kind='custom'; must be omitted for kind='hail_mail'."
+          },
+          {
+            "key": "local_prefix_workspace",
+            "optional": true,
+            "type": "string | null",
+            "description": "Workspace prefix of a hail_mail address: the part before the '+'. It names the workspace, and one workspace only may hold it. A taken prefix returns 409. Only valid for kind='hail_mail'. Falls back to HAIL_MAIL_DEFAULT_USER_PREFIX plus a per-organization token if omitted."
+          },
+          {
+            "key": "local_prefix_name",
+            "optional": true,
+            "type": "string | null",
+            "description": "Name prefix of a hail_mail address: the part after the '+'. An optional free name inside the workspace, such as a person or team. Without one the address is <workspace>@<base>. Only valid for kind='hail_mail'. Null or empty: no name. Omitted: the name part of HAIL_MAIL_FROM if set, else a prefix derived from the organization id."
+          },
+          {
+            "key": "local_prefix_user",
+            "optional": true,
+            "type": "string | null",
+            "description": "Deprecated: use local_prefix_workspace. Same meaning."
+          },
+          {
+            "key": "local_prefix_org",
+            "optional": true,
+            "type": "string | null",
+            "description": "Deprecated: use local_prefix_name. Same meaning."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { id?: string | null, organization_id?: string | null, kind?: string | null, domain?: string | null, local_prefix_workspace?: string | null | null, local_prefix_name?: string | null | null, verification_status?: string | null, dns_records?: { name?: string | null, value?: string | null, type?: string | null, priority?: number | null | null }[] | null, mail_from_domain?: string | null | null, mail_from_status?: string | null | null, provider?: string | null, verified_at?: string | null | null, inbound_enabled?: boolean | null, sends_enabled?: boolean | null, forward_to?: string[] | null | null, forward_rate_per_hour?: number | null | null, email_agent_id?: string | null | null, email_agent_scope?: string | null, created_at?: string | null, updated_at?: string | null, receive_ready?: boolean | null | null, local_prefix_user?: string | null | null, local_prefix_org?: string | null | null }"
+      }
+    },
+    {
+      "path": "hail.api.emailDomains.delete",
+      "shortPath": "emailDomains.delete",
+      "description": "Permanently remove a sender domain/identity. Irreversible — for a custom domain, also deletes the SES identity, so the domain can no longer send until re-registered and re-verified. Fails with 409 if any Email rows still reference this domain; delete or wait for those to age out first.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "domain_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "body",
+            "optional": true,
+            "type": "any"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hail.api.emailDomains.get",
+      "shortPath": "emailDomains.get",
+      "description": "Fetch one sender domain/identity by id, including its DNS records. Org-scoped: returns 404 for a domain belonging to a different organization. For a pending custom domain, dns_records lists the DKIM records still to publish.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "domain_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { id?: string | null, organization_id?: string | null, kind?: string | null, domain?: string | null, local_prefix_workspace?: string | null | null, local_prefix_name?: string | null | null, verification_status?: string | null, dns_records?: { name?: string | null, value?: string | null, type?: string | null, priority?: number | null | null }[] | null, mail_from_domain?: string | null | null, mail_from_status?: string | null | null, provider?: string | null, verified_at?: string | null | null, inbound_enabled?: boolean | null, sends_enabled?: boolean | null, forward_to?: string[] | null | null, forward_rate_per_hour?: number | null | null, email_agent_id?: string | null | null, email_agent_scope?: string | null, created_at?: string | null, updated_at?: string | null, receive_ready?: boolean | null | null, local_prefix_user?: string | null | null, local_prefix_org?: string | null | null }"
+      }
+    },
+    {
+      "path": "hail.api.emailDomains.list",
+      "shortPath": "emailDomains.list",
+      "description": "List sender domains/identities for the caller's organization. Cursor-paginated, newest first. The response also includes default_from — the address a from-less POST /v1/emails would use right now given the org's current verified senders.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { items?: { id?: string | null, organization_id?: string | null, kind?: string | null, domain?: string | null, local_prefix_workspace?: string | null | null, local_prefix_name?: string | null | null, verification_status?: string | null, dns_records?: { name?: string | null, value?: string | null, type?: string | null, priority?: number | null | null }[] | null, mail_from_domain?: string | null | null, mail_from_status?: string | null | null, provider?: string | null, verified_at?: string | null | null, inbound_enabled?: boolean | null, sends_enabled?: boolean | null, forward_to?: string[] | null | null, forward_rate_per_hour?: number | null | null, email_agent_id?: string | null | null, email_agent_scope?: string | null, created_at?: string | null, updated_at?: string | null, receive_ready?: boolean | null | null, local_prefix_user?: string | null | null, local_prefix_org?: string | null | null }[] | null, next_cursor?: string | null | null, default_from?: string | null | null }"
+      }
+    },
+    {
+      "path": "hail.api.emailDomains.update",
+      "shortPath": "emailDomains.update",
+      "description": "Edit hail-mail prefixes, the send switch, and/or inbound action. Four modes, mutually compatible: * **Prefix edit** (local_prefix_workspace / local_prefix_name): hail_mail rows only. The managed-cloud console writes here when an org admin changes the visible hail-mail address. * **Send switch** (sends_enabled): custom rows only. false stops the domain from sending at all — it is skipped by sender selection and a send that names it explicitly is refused with 422. * **Inbound action edit** (inbound_enabled / forward_to / forward_rate_per_hour): any row kind. * **Agent route** (email_agent_id / email_agent_scope): any row kind. The agent must be in the organization and live; its first address turns on its Email.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "domain_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "local_prefix_workspace",
+            "optional": true,
+            "type": "string | null",
+            "description": "New workspace prefix: the part before the '+'. It names the workspace, and one workspace only may hold it. A taken prefix returns 409. Only valid on kind='hail_mail' rows. Omit to leave unchanged."
+          },
+          {
+            "key": "local_prefix_name",
+            "optional": true,
+            "type": "string | null",
+            "description": "New name prefix: the part after the '+'. An optional free name inside the workspace, such as a person or team. Without one the address is <workspace>@<base>. Only valid on kind='hail_mail' rows. Null or empty removes the name. Omit to leave unchanged."
+          },
+          {
+            "key": "local_prefix_user",
+            "optional": true,
+            "type": "string | null",
+            "description": "Deprecated: use local_prefix_workspace. Same meaning."
+          },
+          {
+            "key": "local_prefix_org",
+            "optional": true,
+            "type": "string | null",
+            "description": "Deprecated: use local_prefix_name. Same meaning."
+          },
+          {
+            "key": "inbound_enabled",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Whether to accept inbound mail on this domain. Forward addresses are optional. Omit to leave unchanged."
+          },
+          {
+            "key": "forward_to",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "Email addresses to forward inbound mail to (at most 10). A new address that is not a verified member's login email gets a confirm link and receives nothing until it is clicked — see GET /forward-targets. Omit to leave unchanged."
+          },
+          {
+            "key": "forward_rate_per_hour",
+            "optional": true,
+            "type": "number | null",
+            "description": "Cap on forwarded messages per hour. Omit to leave unchanged."
+          },
+          {
+            "key": "sends_enabled",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Send switch for kind='custom' rows. False stops the domain from sending at all: skipped by default sender selection and a send naming it explicitly returns 422. Only allowed on custom rows; Omit to leave unchanged."
+          },
+          {
+            "key": "email_agent_id",
+            "optional": true,
+            "type": "string | null",
+            "description": "The agent that answers mail to this address. The agent must be live; its first address turns on its email_enabled. A custom domain must be verified with inbound and sending on. Null stops agent replies. Omit to leave unchanged."
+          },
+          {
+            "key": "email_agent_scope",
+            "optional": true,
+            "type": "members | anyone | null",
+            "description": "Who the agent answers. 'members': verified members of the organization whose mail passes DMARC, and a caller answering the email their call sent them, who gets the same tools the agent has on calls. 'anyone': every sender whose mail passes DMARC and the spam and header rules; such a sender can make the agent use its tools. Mail without a DMARC pass gets no reply. Omit to leave unchanged, except that a new agent starts at 'members'."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { id?: string | null, organization_id?: string | null, kind?: string | null, domain?: string | null, local_prefix_workspace?: string | null | null, local_prefix_name?: string | null | null, verification_status?: string | null, dns_records?: { name?: string | null, value?: string | null, type?: string | null, priority?: number | null | null }[] | null, mail_from_domain?: string | null | null, mail_from_status?: string | null | null, provider?: string | null, verified_at?: string | null | null, inbound_enabled?: boolean | null, sends_enabled?: boolean | null, forward_to?: string[] | null | null, forward_rate_per_hour?: number | null | null, email_agent_id?: string | null | null, email_agent_scope?: string | null, created_at?: string | null, updated_at?: string | null, receive_ready?: boolean | null | null, local_prefix_user?: string | null | null, local_prefix_org?: string | null | null }"
+      }
+    },
+    {
+      "path": "hail.api.emailDomains.verify",
+      "shortPath": "emailDomains.verify",
+      "description": "Re-poll the email provider for the current verification status. On-demand only — there is no background poller in v1. Operators / tenants hit this after publishing DNS to flip the row to verified. Hail-mail rows are no-ops (they're already verified by construction).",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "domain_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { id?: string | null, organization_id?: string | null, kind?: string | null, domain?: string | null, local_prefix_workspace?: string | null | null, local_prefix_name?: string | null | null, verification_status?: string | null, dns_records?: { name?: string | null, value?: string | null, type?: string | null, priority?: number | null | null }[] | null, mail_from_domain?: string | null | null, mail_from_status?: string | null | null, provider?: string | null, verified_at?: string | null | null, inbound_enabled?: boolean | null, sends_enabled?: boolean | null, forward_to?: string[] | null | null, forward_rate_per_hour?: number | null | null, email_agent_id?: string | null | null, email_agent_scope?: string | null, created_at?: string | null, updated_at?: string | null, receive_ready?: boolean | null | null, local_prefix_user?: string | null | null, local_prefix_org?: string | null | null }"
+      }
+    },
+    {
+      "path": "hail.api.emails.downloadRaw",
+      "shortPath": "emails.downloadRaw",
+      "description": "Download the file through Hail. The plugin returns the file bytes without exposing a presigned storage URL.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text."
+          }
+        ]
+      }
+    },
+    {
+      "path": "hail.api.emails.get",
+      "shortPath": "emails.get",
+      "description": "Fetch one email by id, including attachments and last event time. Org-scoped: returns 404 for an email belonging to a different organization. For an inbound email with a stored raw MIME, raw_url points at GET /v1/emails/{email_id}/raw.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { id?: string | null, organization_id?: string | null, email_domain_id?: string | null | null, direction?: string | null, from_address?: string | null, from_name?: string | null | null, to_addresses?: string[] | null, cc_addresses?: string[] | null | null, bcc_addresses?: string[] | null | null, reply_to?: string | null | null, subject?: string | null, status?: string | null, end_reason?: string | null | null, provider_message_id?: string | null | null, requested_at?: string | null, sent_at?: string | null | null, failed_at?: string | null | null, metadata?: {} | null, body_text?: string | null | null, body_html?: string | null | null, message_id?: string | null | null, in_reply_to?: string | null | null, references_ids?: string[] | null | null, agent_id?: string | null | null, agent_reply_state?: string | null | null, spam_verdict?: string | null | null, virus_verdict?: string | null | null, dkim_verdict?: string | null | null, spf_verdict?: string | null | null, dmarc_verdict?: string | null | null, provider_received_at?: string | null | null, raw_url?: string | null | null, attachments?: { id?: string | null, filename?: string | null, content_type?: string | null, size_bytes?: number | null, content_id?: string | null | null, url?: string | null }[] | null, last_event_at?: string | null | null }"
+      }
+    },
+    {
+      "path": "hail.api.emails.getStats",
+      "shortPath": "emails.getStats",
+      "description": "Aggregate send/delivery/open/click/bounce counts and rates over a range. Defaults to the last 7 days, bucketed by day. bucket=hour is limited to an 8-day range; any bucket size is limited to a 92-day range. Registered above GET /v1/emails/{email_id} so \"stats\" is not swallowed by the id path param.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "from",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "to",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "bucket",
+            "optional": true,
+            "type": "hour | day"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { from?: string | null, to?: string | null, bucket?: string | null, totals?: { sent?: number | null, delivered?: number | null, delivery_delayed?: number | null, bounced?: number | null, bounced_hard?: number | null, complained?: number | null, rejected?: number | null, opened?: number | null, clicked?: number | null, unique_opened?: number | null, unique_clicked?: number | null } | null, rates?: { delivery?: number | null | null, bounce?: number | null | null, complaint?: number | null | null, open?: number | null | null, click?: number | null | null } | null, series?: { sent?: number | null, delivered?: number | null, delivery_delayed?: number | null, bounced?: number | null, bounced_hard?: number | null, complained?: number | null, rejected?: number | null, opened?: number | null, clicked?: number | null, unique_opened?: number | null, unique_clicked?: number | null, bucket_start?: string | null }[] | null }"
+      }
+    },
+    {
+      "path": "hail.api.emails.list",
+      "shortPath": "emails.list",
+      "description": "List emails for the caller's organization, newest first. Cursor-paginated: pass the returned next_cursor to fetch the next page; a null next_cursor means there are no more results. Filter by status or direction (outbound/inbound). List entries omit body_text/body_html — fetch GET /v1/emails/{email_id} for the full body.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "queued | sent | delivered | failed | bounced | complained | received | null"
+          },
+          {
+            "key": "direction",
+            "optional": true,
+            "type": "outbound | inbound | null"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { items?: { id?: string | null, organization_id?: string | null, email_domain_id?: string | null | null, direction?: string | null, from_address?: string | null, from_name?: string | null | null, to_addresses?: string[] | null, cc_addresses?: string[] | null | null, bcc_addresses?: string[] | null | null, reply_to?: string | null | null, subject?: string | null, status?: string | null, end_reason?: string | null | null, provider_message_id?: string | null | null, requested_at?: string | null, sent_at?: string | null | null, failed_at?: string | null | null, metadata?: {} | null }[] | null, next_cursor?: string | null | null }"
+      }
+    },
+    {
+      "path": "hail.api.emails.listEvents",
+      "shortPath": "emails.listEvents",
+      "description": "Chronological lifecycle events for one email (org-scoped). Cursor-paginated with the same forward-walk shape as GET /events: strictly-greater on (occurred_at, id), ascending.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { items?: { id?: string | null, email_id?: string | null, kind?: string | null, payload?: {} | null, occurred_at?: string | null }[] | null, next_cursor?: string | null | null }"
+      }
+    },
+    {
+      "path": "hail.api.emails.send",
+      "shortPath": "emails.send",
+      "description": "Send an outbound email through SES. Sends synchronously. A 201 means SES accepted the message and the response status is 'sent'; no separate poll is needed for the happy path, though a bounce or complaint can still arrive later as a webhook or GET /v1/emails/{email_id}/events entry. If the send fails, the response is 502 'email send failed' with no email body; the email is kept with status 'failed' (GET /v1/emails?status=failed) and an email.send_failed event is emitted. Requires recipient_consent=true on the request body; Hail does not verify lawful basis to contact the recipient, the caller warrants it. Hail charges for outgoing email.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "idempotency_key",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "recipient_consent",
+            "optional": false,
+            "type": "boolean",
+            "description": "Attestation that you have obtained the lawful consent required to contact this recipient. Hail does not verify consent itself — you are responsible for a lawful basis under TCPA/ePrivacy/PECR/CAN-SPAM/GDPR as applicable. Rejected (422) if not true."
+          },
+          {
+            "key": "consent_source",
+            "optional": true,
+            "type": "string | null",
+            "description": "Where/how consent was obtained (e.g. 'signup form', 'prior customer relationship'). Required (non-empty) when message_type is 'marketing'."
+          },
+          {
+            "key": "consent_obtained_at",
+            "optional": true,
+            "type": "string | null",
+            "description": "When consent was obtained, if known."
+          },
+          {
+            "key": "message_type",
+            "optional": true,
+            "type": "marketing | informational",
+            "description": "'marketing' additionally requires a non-empty consent_source. Use 'informational' for transactional/service communications."
+          },
+          {
+            "key": "from",
+            "optional": true,
+            "type": "string | null",
+            "description": "Sender email address. Must be a verified identity on the organization's email domains. Omitted: the org's resolved default sending address, if one exists."
+          },
+          {
+            "key": "from_name",
+            "optional": true,
+            "type": "string | null",
+            "description": "Display name for the From: header (e.g. 'Acme Billing'). Omitted: no display name."
+          },
+          {
+            "key": "to",
+            "optional": false,
+            "type": "string[]",
+            "description": "Recipient email addresses. At least one required."
+          },
+          {
+            "key": "cc",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "CC recipient email addresses."
+          },
+          {
+            "key": "bcc",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "BCC recipient email addresses."
+          },
+          {
+            "key": "reply_to",
+            "optional": true,
+            "type": "string | null",
+            "description": "Reply-To email address. Omitted: replies go to the From address."
+          },
+          {
+            "key": "subject",
+            "optional": false,
+            "type": "string",
+            "description": "Email subject line."
+          },
+          {
+            "key": "body_text",
+            "optional": true,
+            "type": "string | null",
+            "description": "Plain-text body. Either body_text or body_html (or both) is required. A plain-text-only email cannot be tracked for opens or clicks; include body_html to get those events."
+          },
+          {
+            "key": "body_html",
+            "optional": true,
+            "type": "string | null",
+            "description": "HTML body. Either body_text or body_html (or both) is required. Prefer including body_html: open and click tracking only works for emails with an HTML body. Plain-text-only emails still get sent, delivered, and bounce events, but opens and clicks are never tracked."
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{}",
+            "description": "Free-form JSON object attached to the email and echoed back on reads. Not interpreted by Hail. The keys 'forwarded_from', 'forward_headers', 'system_kind', 'reply_to_email_id', 'inbound_email_id', 'thread_sender', 'caller_follow_up' and 'spoken_address' are reserved for Hail's own bookkeeping and are rejected."
+          },
+          {
+            "key": "attachment_ids",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "Ids returned by POST /email-attachments to attach to this send. Omitted: no attachments."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { id?: string | null, organization_id?: string | null, email_domain_id?: string | null | null, direction?: string | null, from_address?: string | null, from_name?: string | null | null, to_addresses?: string[] | null, cc_addresses?: string[] | null | null, bcc_addresses?: string[] | null | null, reply_to?: string | null | null, subject?: string | null, status?: string | null, end_reason?: string | null | null, provider_message_id?: string | null | null, requested_at?: string | null, sent_at?: string | null | null, failed_at?: string | null | null, metadata?: {} | null, body_text?: string | null | null, body_html?: string | null | null, message_id?: string | null | null, in_reply_to?: string | null | null, references_ids?: string[] | null | null, agent_id?: string | null | null, agent_reply_state?: string | null | null, spam_verdict?: string | null | null, virus_verdict?: string | null | null, dkim_verdict?: string | null | null, spf_verdict?: string | null | null, dmarc_verdict?: string | null | null, provider_received_at?: string | null | null, raw_url?: string | null | null, attachments?: { id?: string | null, filename?: string | null, content_type?: string | null, size_bytes?: number | null, content_id?: string | null | null, url?: string | null }[] | null, last_event_at?: string | null | null }"
+      }
+    },
+    {
+      "path": "hail.api.emailSuppressions.delete",
+      "shortPath": "emailSuppressions.delete",
+      "description": "Remove one address from the email suppression list, re-allowing sends to it. The address match ignores case. Does not itself constitute renewed consent: the caller is responsible for having a lawful basis (e.g. a fresh opt-in) before sending again. Returns 404 if the address was not suppressed.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "address",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "body",
+            "optional": true,
+            "type": "any"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hail.api.emailSuppressions.list",
+      "shortPath": "emailSuppressions.list",
+      "description": "List email addresses suppressed from receiving mail, newest first. Cursor-paginated. A suppressed address blocks POST /v1/emails sends to it with a 403 until removed via DELETE /v1/emails/suppressions/{address}.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { items?: { id?: string | null, recipient?: string | null, channel?: string | null, reason?: string | null, source?: string | null, created_at?: string | null }[] | null, next_cursor?: string | null | null }"
+      }
+    },
+    {
+      "path": "hail.api.events.list",
+      "shortPath": "events.list",
+      "description": "Cursor-paginated forward stream of call, email, and SMS events. Scoped to the caller's organization. Pass id (typed \"<type>:<uuid>\", e.g. \"call:<uuid>\") to narrow to one resource's events, or kind to narrow to one event kind. Walks forward in time — pass the returned next_cursor to continue tailing where you left off.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "kind",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { items?: { id?: string | null, source?: string | null, call_id?: string | null | null, email_id?: string | null | null, sms_id?: string | null | null, kind?: string | null, payload?: {} | null, occurred_at?: string | null }[] | null, next_cursor?: string | null | null, call_status?: string | null | null }"
+      }
+    },
+    {
+      "path": "hail.api.forwardTargets.list",
+      "shortPath": "forwardTargets.list",
+      "description": "List every forward address of the organization with its status. An address appears here once it was ever put in a domain's forward_to. Only verified addresses receive forwards.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { items?: { address?: string | null, status?: string | null, pending_reason?: string | null | null, verified_at?: string | null | null, token_sent_at?: string | null | null, stopped_at?: string | null | null, stopped_reason?: string | null | null }[] | null }"
+      }
+    },
+    {
+      "path": "hail.api.forwardTargets.resendConfirmation",
+      "shortPath": "forwardTargets.resendConfirmation",
+      "description": "Send a new confirm link to a pending or stopped forward address. Use this when the first mail got lost, or to restart forwarding after a spam complaint stopped it. One link per address every 10 minutes.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "address",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { address?: string | null, status?: string | null, pending_reason?: string | null | null, verified_at?: string | null | null, token_sent_at?: string | null | null, stopped_at?: string | null | null, stopped_reason?: string | null | null }"
+      }
+    },
+    {
+      "path": "hail.api.integrations.disconnect",
+      "shortPath": "integrations.disconnect",
+      "description": "Disconnect: the stored sign-in is deleted and agents stop using the tool's tools.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "connection_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "body",
+            "optional": true,
+            "type": "any"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hail.api.integrations.listConnections",
+      "shortPath": "integrations.listConnections",
+      "description": "The workspace's connections, newest first.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { items?: { id?: string | null, provider?: string | null, provider_name?: string | null, auth_method?: string | null, account?: string | null, tools?: string[] | null, created_at?: string | null }[] | null }"
+      }
+    },
+    {
+      "path": "hail.api.integrations.search",
+      "shortPath": "integrations.search",
+      "description": "Integrations whose name starts with q (at least 2 characters).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "q",
+            "optional": true,
+            "type": "string",
+            "description": "Name of the tool."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { items?: { id?: string | null, name?: string | null, category?: string | null, description?: string | null, connected?: boolean | null }[] | null }"
+      }
+    },
+    {
+      "path": "hail.api.knowledgeDocuments.create",
+      "shortPath": "knowledgeDocuments.create",
+      "description": "Add an uploaded file to the knowledge base. Send the bytes using a knowledge_document upload (POST /v1/uploads) before calling this endpoint. Hail reads PDFs with text, DOCX, TXT, Markdown, CSV and XLSX in the background (a table is cut into pieces of up to 25 rows, each with its column names). Poll GET /v1/knowledge/documents/{id} until status is ready or failed (error says why).",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "upload_id",
+            "optional": false,
+            "type": "string",
+            "description": "A `knowledge_document` upload (`POST /v1/uploads`, then the PUT), stored and not yet used by another document."
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null",
+            "description": "Display name. Omitted: the upload's filename."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { id?: string | null, name?: string | null, content_type?: string | null, size_bytes?: number | null, status?: string | null, error?: string | null | null, piece_count?: number | null, created_at?: string | null, updated_at?: string | null, tags?: { type?: string | null, value?: string | null, source?: string | null }[] | null }"
+      }
+    },
+    {
+      "path": "hail.api.knowledgeDocuments.delete",
+      "shortPath": "knowledgeDocuments.delete",
+      "description": "Delete a document: its file in storage, then its pieces. Agents stop using it for new calls and messages at once. Works while the knowledge base is off too, so a workspace can always remove its files.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "document_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "body",
+            "optional": true,
+            "type": "any"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hail.api.knowledgeDocuments.download",
+      "shortPath": "knowledgeDocuments.download",
+      "description": "Download the file through Hail. The plugin returns the file bytes without exposing a presigned storage URL.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "document_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text."
+          }
+        ]
+      }
+    },
+    {
+      "path": "hail.api.knowledgeDocuments.findTags",
+      "shortPath": "knowledgeDocuments.findTags",
+      "description": "Find tags in the whole file: Hail reads every part of the document, not only its start, and replaces its automatic tags with what it finds. For very large files, such as spreadsheets with codes all the way to the end. Types a person set on the document stay as they are. A column with a different value on almost every row (such as unit serial numbers) still gives no tags. Hail reads in the background: poll GET /v1/knowledge/documents/{id}.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "document_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { document_id?: string | null, parts?: number | null }"
+      }
+    },
+    {
+      "path": "hail.api.knowledgeDocuments.get",
+      "shortPath": "knowledgeDocuments.get",
+      "description": "One knowledge document and its reading status. Works while the knowledge base is off too.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "document_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { id?: string | null, name?: string | null, content_type?: string | null, size_bytes?: number | null, status?: string | null, error?: string | null | null, piece_count?: number | null, created_at?: string | null, updated_at?: string | null, tags?: { type?: string | null, value?: string | null, source?: string | null }[] | null }"
+      }
+    },
+    {
+      "path": "hail.api.knowledgeDocuments.list",
+      "shortPath": "knowledgeDocuments.list",
+      "description": "List the workspace's knowledge documents, newest first. Works while the knowledge base is off too, so a workspace can see and remove its files. Send tag_type and tag_value to list only the documents with that tag.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "tag_type",
+            "optional": true,
+            "type": "brand | serial_id | null",
+            "description": "Only documents with this tag. Send it with `tag_value`."
+          },
+          {
+            "key": "tag_value",
+            "optional": true,
+            "type": "string | null",
+            "description": "The tag's value, for example `Northgate Solar` or `NX-3600`. Matches any spelling of it: a brand regardless of case, a serial ID regardless of case, spaces and separators."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { items?: { id?: string | null, name?: string | null, content_type?: string | null, size_bytes?: number | null, status?: string | null, error?: string | null | null, piece_count?: number | null, created_at?: string | null, updated_at?: string | null, tags?: { type?: string | null, value?: string | null, source?: string | null }[] | null }[] | null, next_cursor?: string | null | null }"
+      }
+    },
+    {
+      "path": "hail.api.knowledgeDocuments.search",
+      "shortPath": "knowledgeDocuments.search",
+      "description": "Search the workspace's indexed content by meaning and by words, the same way its agents do. A multilingual model matches across languages. Keyword search matches IDs and part numbers across spacing and dashes. Returns the best pieces after merging the ranks.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "query",
+            "optional": false,
+            "type": "string",
+            "description": "A question or keywords, in any supported language."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "How many pieces to return (1 to 10)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { results?: { document_id?: string | null, document_name?: string | null, text?: string | null, page?: number | null | null, row?: number | null | null, score?: number | null }[] | null }"
+      }
+    },
+    {
+      "path": "hail.api.knowledgeDocuments.updateTags",
+      "shortPath": "knowledgeDocuments.updateTags",
+      "description": "Set every value of one tag type on a document, without changing its other types. An empty list clears the type. From then on Hail never changes that type on this document by itself.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "document_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "brand | serial_id",
+            "description": "Type of tag to set: `brand` (the maker) or `serial_id` (a model or product code, like `NX-3600`)."
+          },
+          {
+            "key": "values",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "Every value of this type the document should have. It replaces the document's values of this type. Send an empty list (or null) to clear them: the type then stays empty, and Hail does not add values of it to this document by itself. Existing values reuse the workspace's display spelling: a brand regardless of case, a serial ID regardless of case, spaces and separators (`NX 3600` is `NX-3600`). Send `values` or `value`, not both."
+          },
+          {
+            "key": "value",
+            "optional": true,
+            "type": "string | null",
+            "description": "One value: the same as `values` with just this value. Send null to clear this type. Kept for older clients; prefer `values`."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { id?: string | null, name?: string | null, content_type?: string | null, size_bytes?: number | null, status?: string | null, error?: string | null | null, piece_count?: number | null, created_at?: string | null, updated_at?: string | null, tags?: { type?: string | null, value?: string | null, source?: string | null }[] | null }"
+      }
+    },
+    {
+      "path": "hail.api.memberPhones.delete",
+      "shortPath": "memberPhones.delete",
+      "description": "Clear an org member's phone number. Pass user_id=\"me\" to clear your own, or a member's user id — clearing another member's phone requires the caller to be an org owner or admin. Returns 404 if the target is not a member of this organization.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "body",
+            "optional": true,
+            "type": "any"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hail.api.memberPhones.set",
+      "shortPath": "memberPhones.set",
+      "description": "Set an org member's phone number. Pass user_id=\"me\" to set your own, or a member's user id — setting another member's phone requires the caller to be an org owner or admin. Returns 404 if the target is not a member of this organization.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "phone_e164",
+            "optional": false,
+            "type": "string",
+            "description": "Phone number to save for the caller, E.164 format."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | Record<string, string>"
+      }
+    },
+    {
+      "path": "hail.api.numbers.acquire",
+      "shortPath": "numbers.acquire",
+      "description": "Buy a dedicated phone number for the caller's organization. This purchases a real number at the carrier and starts a recurring monthly fee immediately — it is not a reservation. quote_id is required: request live offers from POST /numbers/quotes first, then buy one. The number is usable for voice, SMS, or both, as the quote lists. A number that needs verification is bought with one of your approved verifications. With one, it is used. With more than one (several people or companies), pass verification_id: the id of one of the quote's verifications, which carry the person's or company's name.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "idempotency_key",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "quote_id",
+            "optional": false,
+            "type": "string",
+            "description": "Unexpired organization-bound quote from POST /numbers/quotes. Required: without it the request is a 422; get a quote first."
+          },
+          {
+            "key": "provider",
+            "optional": true,
+            "type": "string | null",
+            "description": "Deprecated and ignored. Hail buys the quoted number from the carrier it picked."
+          },
+          {
+            "key": "country_code",
+            "optional": false,
+            "type": "string",
+            "description": "ISO alpha-2 country code to acquire a number in (e.g. 'US'). Case-insensitive."
+          },
+          {
+            "key": "number_type",
+            "optional": true,
+            "type": "local | mobile | toll_free | national",
+            "description": "Kind of number to acquire: 'local', 'mobile', 'toll_free', or 'national'."
+          },
+          {
+            "key": "expected_total_cents",
+            "optional": true,
+            "type": "number | null",
+            "description": "The total the caller expects to pay now: the quoted monthly price plus the setup price, in cents. When set, the order is refused with 409 if the quoted total differs."
+          },
+          {
+            "key": "subject_type",
+            "optional": true,
+            "type": "person | business | null",
+            "description": "Buy with an approved verification of this kind only: 'person' (you) or 'business' (your company). With `verification_id` it must match that verification. Ignored when the number needs no verification."
+          },
+          {
+            "key": "verification_id",
+            "optional": true,
+            "type": "string | null",
+            "description": "Hail id of the approved verification to buy with, from the quote's `verifications`. Needed when you have more than one approved verification for this number (422 without it); with one it is used. 422 when it is not one of your approved verifications for this number. Ignored when the number needs no verification."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { id?: string | null, e164?: string | null, country_code?: string | null, number_type?: string | null, capabilities?: string[] | null, provisioning_state?: string | null, source?: string | null, sip_connection_id?: string | null | null, is_dedicated?: boolean | null, voice_agent_id?: string | null | null, sms_agent_id?: string | null | null, inbound_registered?: boolean | null, subject_type?: string | null | null, verification_id?: string | null | null, subject_name?: string | null | null }"
+      }
+    },
+    {
+      "path": "hail.api.numbers.enableSms",
+      "shortPath": "numbers.enableSms",
+      "description": "Set up a dedicated number for SMS at its carrier. Hail does this itself when an sms-capable number becomes active and when a texts agent is assigned, so this call is only needed to repair a number whose setup failed, or an older one whose service lacks the inbound text settings. Idempotent — an already-enabled number gets those settings set again and returns its current state. A US long code is also put on the org's approved US SMS registration. Fails with 422 for a released number or one that lacks sms capability.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "number_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { id?: string | null, e164?: string | null, country_code?: string | null, number_type?: string | null, capabilities?: string[] | null, provisioning_state?: string | null, source?: string | null, sip_connection_id?: string | null | null, is_dedicated?: boolean | null, voice_agent_id?: string | null | null, sms_agent_id?: string | null | null, inbound_registered?: boolean | null, subject_type?: string | null | null, verification_id?: string | null | null, subject_name?: string | null | null }"
+      }
+    },
+    {
+      "path": "hail.api.numbers.findPlaces",
+      "shortPath": "numbers.findPlaces",
+      "description": "Places that match what a person typed and have local numbers in stock. Turns a city, a nickname (NYC) or a part of a city (Brooklyn) into up to 5 places, best match first, each with a local number that has capabilities (default voice and SMS) in stock now. Only local numbers belong to a city. Send a place's city and region to POST /numbers/quotes with number_type: local and the same capabilities. When the place lookup names the city a part of a city belongs to, the place comes back with that city (city \"New York\" for Brooklyn), and label still names the part. In the US and Canada a place has a region when its numbers name one. When none of the matching places has stock, the text as typed is checked as an exact city name too, since a carrier can list a city under another spelling. No match is an empty places list, not an error. incomplete: true means the place lookup or a carrier did not answer, so the list may be short: try again in a moment. Answers are kept for 10 minutes. Too many searches in a short time return 429: wait a moment, then try again.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "country_code",
+            "optional": false,
+            "type": "string",
+            "description": "ISO alpha-2 country code, such as US. Case-insensitive."
+          },
+          {
+            "key": "query",
+            "optional": false,
+            "type": "string",
+            "description": "What the person typed, 2 to 64 characters: a city, a nickname such as NYC, or a part of a city such as Brooklyn."
+          },
+          {
+            "key": "capabilities",
+            "optional": true,
+            "type": "(voice | sms)[]",
+            "description": "Channels the number must support: voice, sms, or both (repeat the parameter). Default both. Send the same capabilities to POST /numbers/quotes."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { places?: { city?: string | null, region?: string | null | null, label?: string | null }[] | null, incomplete?: boolean | null }"
+      }
+    },
+    {
+      "path": "hail.api.numbers.get",
+      "shortPath": "numbers.get",
+      "description": "Fetch one dedicated number by id, including its capabilities and state. Org-scoped: returns 404 for a number belonging to a different organization. Read-only: a pending order is advanced by the background reconciler, never by this request.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "number_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { id?: string | null, e164?: string | null, country_code?: string | null, number_type?: string | null, capabilities?: string[] | null, provisioning_state?: string | null, source?: string | null, sip_connection_id?: string | null | null, is_dedicated?: boolean | null, voice_agent_id?: string | null | null, sms_agent_id?: string | null | null, inbound_registered?: boolean | null, subject_type?: string | null | null, verification_id?: string | null | null, subject_name?: string | null | null }"
+      }
+    },
+    {
+      "path": "hail.api.numbers.list",
+      "shortPath": "numbers.list",
+      "description": "List dedicated numbers owned by the caller's organization. Cursor-paginated, newest first. Only org-owned numbers are listed — shared pool numbers used for outbound calls never appear here. Failed orders that were dismissed (DELETE) are not listed.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { items?: { id?: string | null, e164?: string | null, country_code?: string | null, number_type?: string | null, capabilities?: string[] | null, provisioning_state?: string | null, source?: string | null, sip_connection_id?: string | null | null, is_dedicated?: boolean | null, voice_agent_id?: string | null | null, sms_agent_id?: string | null | null, inbound_registered?: boolean | null, subject_type?: string | null | null, verification_id?: string | null | null, subject_name?: string | null | null }[] | null, next_cursor?: string | null | null }"
+      }
+    },
+    {
+      "path": "hail.api.numbers.listOptions",
+      "shortPath": "numbers.listOptions",
+      "description": "The number types sold in a country, one row each. For a person and for a business it gives the best option: price, capabilities, the papers needed, and whether this organization already has them verified. Reads the bundled catalog and your verifications. It calls no carrier, so prices are catalog prices and the live quote may differ slightly.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "country_code",
+            "optional": false,
+            "type": "string",
+            "description": "ISO alpha-2 country code, such as CH."
+          },
+          {
+            "key": "capabilities",
+            "optional": true,
+            "type": "(voice | sms)[] | null",
+            "description": "Optional. Keep only options that do all these jobs, priced and listed for these jobs only, the same as /numbers/quotes. Without it, options are priced for every job they do, and each number type shows its best option in this order: buy now before order by hand, then ready now, then options that do every job the type offers (even when a number that does fewer jobs costs less), then lower price, then fewer papers."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { country_code?: string | null, needs_paperwork?: boolean | null, types?: { number_type?: string | null, for?: Record<string, { allowed?: boolean | null, reason?: string | null | null, how?: string | null, monthly_cents?: number | null, setup_cents?: number | null, capabilities?: string[] | null, paperwork?: { key?: string | null, label?: string | null }[] | null, paperwork_known?: boolean | null, status?: string | null, verification?: { id?: string | null, subject_type?: string | null, subject_name?: string | null | null, state?: string | null } | null | null, more_options?: number | null }> | null }[] | null }"
+      }
+    },
+    {
+      "path": "hail.api.numbers.listRegions",
+      "shortPath": "numbers.listRegions",
+      "description": "US states and Canadian provinces for the region field of POST /numbers/quotes. In the US and Canada a city search needs one: city names repeat across states.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { regions?: { country_code?: string | null, code?: string | null, name?: string | null }[] | null }"
+      }
+    },
+    {
+      "path": "hail.api.numbers.quote",
+      "shortPath": "numbers.quote",
+      "description": "Compare live, org-specific offers. Prices include setup + monthly rent. Recommends a ready offer with the lowest monthly rent, then setup cost. Blocked offers sort by verification effort. SMS capability does not waive messaging registration requirements. provider is ignored: Hail compares every carrier. A US or Canada toll_free search that asks for sms returns only carriers whose toll-free numbers Hail can register for texting. A number support orders by hand comes back as an offer with by_request: true and no e164, after the offers you can buy. It is never recommended and POST /numbers refuses it: ask support. Its quote_id works for GET /verifications/requirements and POST /verifications. Only without area_code, city, contains, ends_with and e164. Search by digits with contains (such as 777) or ends_with (such as 2026): every offer has those digits after the country code. A search (digits, area_code, city or one number_type) returns a longer list than a plain look. No match is an empty offers list, not an error. Send e164 to quote one exact number again, for example after its quote expired, with the same capabilities and number_type as before. The answer holds its offer while it is still free, or no offers once it is no longer available. Each offer lists subject_types (who may verify for it: a person, a business, or both) and the verifications you can buy it with, each with the name of its person or company (subject_name), approved first: yours of an accepted subject type that are under review, and the approved ones the carrier still accepts for this offer. Pass an approved one's id as verification_id to POST /numbers. An offer that needs verification is ready when one of them is approved. Send subject_type (person or business) to get offers for that subject only: offers that do not accept it are left out, the rest come best first in the same order as GET /numbers/options, and each lists the paperwork that subject must give. Without it, nothing changes.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "country_code",
+            "optional": false,
+            "type": "string",
+            "description": "ISO alpha-2 country code to search. Case-insensitive."
+          },
+          {
+            "key": "number_type",
+            "optional": true,
+            "type": "local | mobile | toll_free | national | null",
+            "description": "Restrict number type; omit to compare all supported types."
+          },
+          {
+            "key": "capabilities",
+            "optional": false,
+            "type": "(voice | sms)[]",
+            "description": "Required channels; every returned offer must support all requested capabilities."
+          },
+          {
+            "key": "provider",
+            "optional": true,
+            "type": "string | null",
+            "description": "Deprecated and ignored. Hail compares every carrier by readiness, remaining verification effort, and rental and setup costs."
+          },
+          {
+            "key": "area_code",
+            "optional": true,
+            "type": "string | null",
+            "description": "Area code or first digits of the number, as dialed inside the country: 020 or 20 (London), 480 (Arizona). Any country; every returned offer starts with these digits."
+          },
+          {
+            "key": "city",
+            "optional": true,
+            "type": "string | null",
+            "description": "City name as the carriers list it, such as London or Phoenix. Each offer's locality and region tell same-named cities apart. For what a person typed (a nickname like NYC, a borough), GET /numbers/places first and send a place's city and region."
+          },
+          {
+            "key": "region",
+            "optional": true,
+            "type": "string | null",
+            "description": "Optional, with city: a US state or Canadian province code, such as AZ. GET /numbers/regions lists the codes."
+          },
+          {
+            "key": "e164",
+            "optional": true,
+            "type": "string | null",
+            "description": "One exact number to quote again, E.164 format, such as a number from an earlier quote that has expired. It must be a number of country_code. Send the same capabilities and number_type as the first quote, and no area_code, city, contains or ends_with. The answer holds that number's offer while it is still free, or no offers once it is no longer available."
+          },
+          {
+            "key": "contains",
+            "optional": true,
+            "type": "string | null",
+            "description": "2 to 10 digits the number has anywhere after the country code, such as 777. Works with city, and in the US and Canada with a 3-digit area_code. Send contains or ends_with, not both."
+          },
+          {
+            "key": "ends_with",
+            "optional": true,
+            "type": "string | null",
+            "description": "2 to 10 digits the number ends with, such as 2026. Works with city, and in the US and Canada with a 3-digit area_code. Send contains or ends_with, not both."
+          },
+          {
+            "key": "subject_type",
+            "optional": true,
+            "type": "person | business | null",
+            "description": "Who the number is for: 'person' (you) or 'business' (your company). Offers that do not accept that subject are left out, the rest are ranked for it, and each offer lists its `paperwork`. Omit to get every offer as before."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { offers?: { e164?: string | null | null, country_code?: string | null, number_type?: string | null, capabilities?: string[] | null, monthly_cents?: number | null, setup_cents?: number | null, currency?: string | null, readiness?: string | null, regulatory_friction?: string | null, requirements?: string[] | null, locality?: string | null | null, region?: string | null | null, quote_id?: string | null | null, subject_types?: string[] | null, verifications?: { id?: string | null, state?: string | null, subject_type?: string | null, subject_name?: string | null | null, held_cents?: number | null }[] | null, verification?: { id?: string | null, state?: string | null, subject_type?: string | null, subject_name?: string | null | null, held_cents?: number | null } | null | null, by_request?: boolean | null, paperwork?: { key?: string | null, label?: string | null }[] | null | null }[] | null, recommended_quote_id?: string | null | null, incomplete?: boolean | null, expires_at?: string | null }"
+      }
+    },
+    {
+      "path": "hail.api.numbers.release",
+      "shortPath": "numbers.release",
+      "description": "Release a dedicated number. The monthly fee stops accruing after the release month; months already accrued stay owed (the rater bills late, never forgives). A number that answered calls is taken off the inbound trunk first.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "number_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "body",
+            "optional": true,
+            "type": "any"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hail.api.numbers.update",
+      "shortPath": "numbers.update",
+      "description": "Choose which agent answers this number. Setting voice_agent_id saves the call flow \"the agent answers\" and registers the number for inbound calls; null deletes the call flow and unregisters the number. A number whose call flow is anything other than one agent answering gets 409 (unless voice_agent_id is the value the number already shows, which changes nothing): change it with PUT /numbers/{number_id}/call-flow. sms_agent_id needs the sms capability and sets the number up for SMS at the carrier if that has not happened yet. A field left out keeps its value.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "number_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "voice_agent_id",
+            "optional": true,
+            "type": "string | null",
+            "description": "Agent that answers calls to this number. Setting it saves the call flow where this agent answers and registers the number for inbound calls; null deletes the call flow and unregisters it. Refused with 409 when the number's call flow is anything else, unless it is the value the number already shows. The number needs the voice capability."
+          },
+          {
+            "key": "sms_agent_id",
+            "optional": true,
+            "type": "string | null",
+            "description": "Agent that answers texts to this number. The number needs the sms capability. Null: texts only reach your webhooks."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { id?: string | null, e164?: string | null, country_code?: string | null, number_type?: string | null, capabilities?: string[] | null, provisioning_state?: string | null, source?: string | null, sip_connection_id?: string | null | null, is_dedicated?: boolean | null, voice_agent_id?: string | null | null, sms_agent_id?: string | null | null, inbound_registered?: boolean | null, subject_type?: string | null | null, verification_id?: string | null | null, subject_name?: string | null | null }"
+      }
+    },
+    {
+      "path": "hail.api.phoneChecks.confirm",
+      "shortPath": "phoneChecks.confirm",
+      "description": "Confirm a phone with the code it received. The phone is then verified: Hail may forward or hand calls to it.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "check_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "code",
+            "optional": false,
+            "type": "string",
+            "description": "The 6-digit code the phone received."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { id?: string | null, phone_e164?: string | null, method?: string | null, status?: string | null, verified_at?: string | null | null, last_send?: string | null | null, created_at?: string | null }"
+      }
+    },
+    {
+      "path": "hail.api.phoneChecks.list",
+      "shortPath": "phoneChecks.list",
+      "description": "List the workspace's phone checks, newest first. Cursor-paginated: pass the returned next_cursor to fetch the next page; a null next_cursor means there are no more results.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { items?: { id?: string | null, phone_e164?: string | null, method?: string | null, status?: string | null, verified_at?: string | null | null, last_send?: string | null | null, created_at?: string | null }[] | null, next_cursor?: string | null | null }"
+      }
+    },
+    {
+      "path": "hail.api.phoneChecks.start",
+      "shortPath": "phoneChecks.start",
+      "description": "Send a 6-digit code to a phone the workspace wants to forward or hand calls to. sms texts the code. call places a short call that reads the code twice, in language, for phones that cannot get texts. It returns before the phone rings. If the call fails before the phone can ring, and no one has tried the new code yet, the new code is cancelled and this send does not count. Any earlier code keeps working. The code expires in 10 minutes. A new code replaces the old one. Code texts and calls are free, but the workspace needs credits or a plan to send one. Confirm the code with POST /v1/phone-checks/{id}/confirm. last_send is unconfirmed when the carrier did not answer in time: the code may still arrive. Show the code screen as usual, and offer a new code if none comes.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "phone_e164",
+            "optional": false,
+            "type": "string",
+            "description": "The phone to check, in E.164 (e.g. +12025550123). Hail sends a 6-digit code to it."
+          },
+          {
+            "key": "method",
+            "optional": false,
+            "type": "sms | call",
+            "description": "How the code arrives: 'sms' texts it, 'call' places a short call that reads it twice (for phones that cannot get texts)."
+          },
+          {
+            "key": "language",
+            "optional": true,
+            "type": "ar | bg | bn | cs | da | de | el | en | es | fi | fr | gu | he | hi | hr | hu | id | it | ja | kn | ko | mr | ms | nl | no | pl | pt | ro | ru | sk | sv | ta | te | th | tl | tr | uk | vi | zh",
+            "description": "The language the code call speaks."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { id?: string | null, phone_e164?: string | null, method?: string | null, status?: string | null, verified_at?: string | null | null, last_send?: string | null | null, created_at?: string | null }"
+      }
+    },
+    {
+      "path": "hail.api.phoneChecks.stop",
+      "shortPath": "phoneChecks.stop",
+      "description": "Stop a phone: call flows do not ring it until a new code is confirmed. Any open code ends. A number whose call flow can no longer answer without this phone stops taking calls.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "check_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { id?: string | null, phone_e164?: string | null, method?: string | null, status?: string | null, verified_at?: string | null | null, last_send?: string | null | null, created_at?: string | null }"
+      }
+    },
+    {
+      "path": "hail.api.providers.activate",
+      "shortPath": "providers.activate",
+      "description": "Switch which saved provider is active for layer. 404 when that provider has no saved config.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "layer",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "provider",
+            "optional": false,
+            "type": "string",
+            "description": "Previously saved provider to make active for this layer."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { layer?: string | null, provider?: string | null, key_last4?: string | null | null, key_set_at?: string | null | null, params?: {} | null, fallback_enabled?: boolean | null, is_active?: boolean | null }"
+      }
+    },
+    {
+      "path": "hail.api.providers.delete",
+      "shortPath": "providers.delete",
+      "description": "Delete one provider row. Deleting the active row promotes the most-recently-updated sibling. Idempotent: deleting a row that isn't there is a 204 too. 404 on an unknown layer.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "layer",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "provider",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "body",
+            "optional": true,
+            "type": "any"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hail.api.providers.list",
+      "shortPath": "providers.list",
+      "description": "Every saved provider row for the caller's organization, all layers.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { providers?: { layer?: string | null, provider?: string | null, key_last4?: string | null | null, key_set_at?: string | null | null, params?: {} | null, fallback_enabled?: boolean | null, is_active?: boolean | null }[] | null }"
+      }
+    },
+    {
+      "path": "hail.api.providers.upsert",
+      "shortPath": "providers.upsert",
+      "description": "Save a provider for layer and make it the active one. A partial write: anything you omit keeps its saved value. Omitting api_key keeps the stored key, params keys you don't send are preserved, and omitting fallback_enabled leaves the flag alone (false on a new row). The merged result — not the partial input — is validated against the layer's schema (422 on a mismatch). 404 on an unknown layer.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "layer",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "provider",
+            "optional": false,
+            "type": "string",
+            "description": "Provider name to save/activate for this layer (e.g. 'openai', 'cartesia')."
+          },
+          {
+            "key": "api_key",
+            "optional": true,
+            "type": "string | null",
+            "description": "API key for this provider. Omit to edit params without resending the key. Write-only — never echoed back."
+          },
+          {
+            "key": "params",
+            "optional": true,
+            "type": "{}",
+            "description": "Provider-specific config, validated against the layer's schema (LLMParams/TTSParams/STTParams). Only the keys you send are changed; other saved keys are kept."
+          },
+          {
+            "key": "fallback_enabled",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Whether to fall back to Hail's default provider on failure. Omit to leave unchanged; defaults to false on a new row."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { layer?: string | null, provider?: string | null, key_last4?: string | null | null, key_set_at?: string | null | null, params?: {} | null, fallback_enabled?: boolean | null, is_active?: boolean | null }"
+      }
+    },
+    {
+      "path": "hail.api.providers.validate",
+      "shortPath": "providers.validate",
+      "description": "Probe a provider key against the real provider. Empty body tests the layer's active provider with its stored key; send provider to test a specific saved row, or api_key (plus provider/params) to test a key before saving it.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "layer",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "api_key",
+            "optional": true,
+            "type": "string | null",
+            "description": "Key to test instead of the stored one. Not persisted."
+          },
+          {
+            "key": "provider",
+            "optional": true,
+            "type": "string | null",
+            "description": "Provider to test. Omitted: the layer's currently active provider."
+          },
+          {
+            "key": "params",
+            "optional": true,
+            "type": "{}",
+            "description": "Provider-specific config to test alongside the key."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { status?: string | null, message?: string | null | null }"
+      }
+    },
+    {
+      "path": "hail.api.sipConnections.addNumber",
+      "shortPath": "sipConnections.addNumber",
+      "description": "Add a number your phone system holds. It starts unverified: send its incoming calls to Hail, then run the ownership check (verify) soon: until it passes, someone else can buy or connect the number, and Hail removes numbers left unchecked.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "connection_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "e164",
+            "optional": false,
+            "type": "string",
+            "description": "Your number with its country code, such as +14155550100."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { id?: string | null, e164?: string | null, country_code?: string | null, number_type?: string | null, capabilities?: string[] | null, provisioning_state?: string | null, source?: string | null, sip_connection_id?: string | null | null, is_dedicated?: boolean | null, voice_agent_id?: string | null | null, sms_agent_id?: string | null | null, inbound_registered?: boolean | null, subject_type?: string | null | null, verification_id?: string | null | null, subject_name?: string | null | null }"
+      }
+    },
+    {
+      "path": "hail.api.sipConnections.delete",
+      "shortPath": "sipConnections.delete",
+      "description": "Delete a connected phone system. Remove its numbers first.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "connection_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "body",
+            "optional": true,
+            "type": "any"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hail.api.sipConnections.get",
+      "shortPath": "sipConnections.get",
+      "description": "Read one connected phone system.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "connection_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { id?: string | null, label?: string | null, default_region?: string | null | null, sip_host?: string | null, sip_host_masked?: boolean | null, username?: string | null, password_last4?: string | null, pbx_host?: string | null | null, pbx_port?: number | null, pbx_transport?: string | null, pbx_username?: string | null | null, pbx_password_set?: boolean | null, created_at?: string | null }"
+      }
+    },
+    {
+      "path": "hail.api.sipConnections.list",
+      "shortPath": "sipConnections.list",
+      "description": "List your connected phone systems, newest first. Passwords show only their last 4 characters.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { items?: { id?: string | null, label?: string | null, default_region?: string | null | null, sip_host?: string | null, sip_host_masked?: boolean | null, username?: string | null, password_last4?: string | null, pbx_host?: string | null | null, pbx_port?: number | null, pbx_transport?: string | null, pbx_username?: string | null | null, pbx_password_set?: boolean | null, created_at?: string | null }[] | null, next_cursor?: string | null | null }"
+      }
+    },
+    {
+      "path": "hail.api.sipConnections.removeNumber",
+      "shortPath": "sipConnections.removeNumber",
+      "description": "Remove a number from Hail. It stays with your phone system and your provider; calls stop reaching Hail agents.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "connection_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "number_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "body",
+            "optional": true,
+            "type": "any"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hail.api.sipConnections.update",
+      "shortPath": "sipConnections.update",
+      "description": "Change the label, or where and how Hail dials your phone system. Fields left out stay as they are. pbx_host: null stops calls out and handover through it; calls in keep working.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "connection_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "label",
+            "optional": true,
+            "type": "string | null",
+            "description": "New name."
+          },
+          {
+            "key": "pbx_host",
+            "optional": true,
+            "type": "string | null",
+            "description": "New host. Null removes it: Hail then only answers calls. A new host, port or transport needs pbx_password again when a pbx_username is set."
+          },
+          {
+            "key": "pbx_port",
+            "optional": true,
+            "type": "number | null",
+            "description": "New SIP port."
+          },
+          {
+            "key": "pbx_transport",
+            "optional": true,
+            "type": "auto | udp | tcp | tls | null",
+            "description": "New SIP transport."
+          },
+          {
+            "key": "pbx_username",
+            "optional": true,
+            "type": "string | null",
+            "description": "New username Hail sends. Null removes it and the password."
+          },
+          {
+            "key": "pbx_password",
+            "optional": true,
+            "type": "string | null",
+            "description": "New password Hail sends. Stored encrypted."
+          },
+          {
+            "key": "default_region",
+            "optional": true,
+            "type": "string | null",
+            "description": "New country of the phone system, tried first to read callers. Null clears it: Hail then uses the country of the number called."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { id?: string | null, label?: string | null, default_region?: string | null | null, sip_host?: string | null, sip_host_masked?: boolean | null, username?: string | null, password_last4?: string | null, pbx_host?: string | null | null, pbx_port?: number | null, pbx_transport?: string | null, pbx_username?: string | null | null, pbx_password_set?: boolean | null, created_at?: string | null }"
+      }
+    },
+    {
+      "path": "hail.api.sipConnections.verifyNumber",
+      "shortPath": "sipConnections.verifyNumber",
+      "description": "Prove you own the number: Hail calls it over the phone network, and the call must come back through this connection with a code sent as key presses. Takes up to 2 minutes. Billed as a normal outbound call. A failed check is a 200 with state: unverified and a reason.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "connection_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "number_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { state?: string | null, reason?: string | null | null, call_id?: string | null | null }"
+      }
+    },
+    {
+      "path": "hail.api.sms.get",
+      "shortPath": "sms.get",
+      "description": "Fetch one SMS by id, including its current status. Org-scoped: returns 404 for an SMS belonging to a different organization.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sms_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { id?: string | null, organization_id?: string | null, from_e164?: string | null, to_e164?: string | null, direction?: string | null, agent_id?: string | null | null, status?: string | null, body?: string | null, provider_message_sid?: string | null | null, segment_count?: number | null, error_code?: string | null | null, requested_at?: string | null, sent_at?: string | null | null }"
+      }
+    },
+    {
+      "path": "hail.api.sms.list",
+      "shortPath": "sms.list",
+      "description": "List SMS messages for the caller's organization, newest first. Cursor-paginated: pass the returned next_cursor to fetch the next page; a null next_cursor means there are no more results. Filter by status or destination number (to) to narrow the list.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "queued | sent | delivered | failed | undelivered | received | null"
+          },
+          {
+            "key": "to",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { items?: { id?: string | null, organization_id?: string | null, from_e164?: string | null, to_e164?: string | null, direction?: string | null, agent_id?: string | null | null, status?: string | null, body?: string | null, provider_message_sid?: string | null | null, segment_count?: number | null, error_code?: string | null | null, requested_at?: string | null, sent_at?: string | null | null }[] | null, next_cursor?: string | null | null }"
+      }
+    },
+    {
+      "path": "hail.api.sms.send",
+      "shortPath": "sms.send",
+      "description": "Send a text with the specified consent, recipient and message. Hail bills per SMS segment and returns the send status. Hail reports carrier delivery separately through webhook events and sms.get.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "idempotency_key",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "recipient_consent",
+            "optional": false,
+            "type": "boolean",
+            "description": "Attestation that you have obtained the lawful consent required to contact this recipient. Hail does not verify consent itself — you are responsible for a lawful basis under TCPA/ePrivacy/PECR/CAN-SPAM/GDPR as applicable. Rejected (422) if not true."
+          },
+          {
+            "key": "consent_source",
+            "optional": true,
+            "type": "string | null",
+            "description": "Where/how consent was obtained (e.g. 'signup form', 'prior customer relationship'). Required (non-empty) when message_type is 'marketing'."
+          },
+          {
+            "key": "consent_obtained_at",
+            "optional": true,
+            "type": "string | null",
+            "description": "When consent was obtained, if known."
+          },
+          {
+            "key": "message_type",
+            "optional": true,
+            "type": "marketing | informational",
+            "description": "'marketing' additionally requires a non-empty consent_source. Use 'informational' for transactional/service communications. Hail refuses a text that reads like a sales or promotional message with 403 when it is marked 'informational', or when its content shows the recipient did not agree to hear from you."
+          },
+          {
+            "key": "to",
+            "optional": false,
+            "type": "string",
+            "description": "Recipient phone number, E.164 format (e.g. +14155551234)."
+          },
+          {
+            "key": "from",
+            "optional": true,
+            "type": "string | null",
+            "description": "Sender phone number, E.164 format. Must be an active number owned by the organization with the SMS capability. Omitted: destinations where the sender-ID carrier delivers a dynamic alphanumeric sender ID unchanged (about 110 countries: most of Europe, Africa, the Middle East, Asia-Pacific and the Caribbean; one table per carrier in core/hailhq/core/sender_id_corridors.py) use the organization's sender ID, or the platform default 'HAIL' when none is set; Australia (+61) may always use 'HAIL', depending on the carrier. Every other destination, including the US and Canada, uses the organization's oldest active SMS-capable number; if none exists the request fails with 422. SMS never uses the shared pool. Trial texts (only to the workspace's verified trial phone): with no from, Hail uses one when the workspace's own number cannot text that US phone; set from to the trial number to use one directly."
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "string",
+            "description": "Message text. Long bodies are split into multiple carrier segments."
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{}",
+            "description": "Free-form JSON object attached to the message and echoed back on reads. Not interpreted by Hail. The key 'sms_trial' is reserved and rejected."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { id?: string | null, organization_id?: string | null, from_e164?: string | null, to_e164?: string | null, direction?: string | null, agent_id?: string | null | null, status?: string | null, body?: string | null, provider_message_sid?: string | null | null, segment_count?: number | null, error_code?: string | null | null, requested_at?: string | null, sent_at?: string | null | null }"
+      }
+    },
+    {
+      "path": "hail.api.smsSenderIds.get",
+      "shortPath": "smsSenderIds.get",
+      "description": "Get the org's custom alphanumeric SMS sender ID, if any is set. effective_default is the platform sender id used for alphanumeric-eligible corridors when custom_sender_id is null.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { custom_sender_id?: string | null | null, effective_default?: string | null }"
+      }
+    },
+    {
+      "path": "hail.api.smsSenderIds.update",
+      "shortPath": "smsSenderIds.update",
+      "description": "Set or clear the org's custom alphanumeric SMS sender ID. Pass custom_sender_id=null to clear it and fall back to the platform default sender id. Only affects alphanumeric-eligible corridors — a corridor requiring a dedicated number is unaffected.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "custom_sender_id",
+            "optional": true,
+            "type": "string | null",
+            "description": "Alphanumeric sender id (2-11 characters, letters/digits only) to use on alphanumeric-eligible corridors instead of a phone number. Explicit null clears it, reverting to the platform default."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { custom_sender_id?: string | null | null, effective_default?: string | null }"
+      }
+    },
+    {
+      "path": "hail.api.smsSuppressions.delete",
+      "shortPath": "smsSuppressions.delete",
+      "description": "Remove one number from the SMS suppression list, re-allowing sends to it. Does not itself constitute renewed consent — the caller is responsible for having a lawful basis (e.g. a fresh opt-in) before sending again. Returns 404 if the number was not suppressed.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "number",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "body",
+            "optional": true,
+            "type": "any"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hail.api.smsSuppressions.list",
+      "shortPath": "smsSuppressions.list",
+      "description": "List SMS numbers suppressed from receiving messages, newest first. Cursor-paginated. A suppressed number blocks POST /v1/sms sends to it with a 403 until removed via DELETE /v1/sms/suppressions/{number}.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { items?: { id?: string | null, recipient?: string | null, channel?: string | null, reason?: string | null, source?: string | null, created_at?: string | null }[] | null, next_cursor?: string | null | null }"
+      }
+    },
+    {
+      "path": "hail.api.smsTrials.get",
+      "shortPath": "smsTrials.get",
+      "description": "Read the workspace's US trial texting status. Shows whether trial texting is set up and can send now, the workspace's trial phone and its status, and how many trial texts are left.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { configured?: boolean | null, available?: boolean | null, status?: string | null, phone?: string | null | null, pending_phone?: string | null | null, code_expires_at?: string | null | null, texts_used?: number | null, texts_limit?: number | null, texts_left?: number | null }"
+      }
+    },
+    {
+      "path": "hail.api.verifications.cancel",
+      "shortPath": "verifications.cancel",
+      "description": "Withdraw a verification that has not been sent for review, or dismiss a rejected one. The draft is discarded either way, except a person's confirmed brand on a rejected US SMS registration: it stays at the carrier for the next filing. One that is under review cannot be cancelled: wait for the result; if it is rejected, dismiss it. A US SMS registration that waits for your answers before its campaign is filed (step: needs_information) can be cancelled. So can a toll-free registration that waits for your answers. An accepted campaign waiting on runtime setup can be cancelled, as can an approved US SMS registration (purpose=sms): its numbers leave the campaign, the campaign is deleted at the carrier, and US-to-US texts from those numbers get 422 again. Its monthly fee is charged through the month of the cancellation, then stops. Some carriers bill a minimum number of monthly fees from approval: a registration cancelled sooner is still charged for that many months (prices: see the console). When the carrier is down or rate-limits the delete, the call answers 503 and changes nothing: try again later. When the carrier refuses the delete, the verification is cancelled in Hail all the same and Hail's fees stop as above.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "verification_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { id?: string | null, number_id?: string | null | null, country_code?: string | null, number_type?: string | null, subject_type?: string | null, subject_name?: string | null | null, purpose?: string | null, state?: string | null, rejection_reason?: string | null | null, created_at?: string | null, updated_at?: string | null, submitted_at?: string | null | null, approved_at?: string | null | null, confirmation?: string | null | null, step?: string | null | null, campaign_accepted?: boolean | null, runtime_ready?: boolean | null | null, cancellable?: boolean | null, kept_until?: string | null | null, resubmittable?: boolean | null, identity_confirmed?: boolean | null, waiting_for_credit?: boolean | null, credit_needed_cents?: number | null | null }"
+      }
+    },
+    {
+      "path": "hail.api.verifications.get",
+      "shortPath": "verifications.get",
+      "description": "One verification of your organization. Once submitted, its state is updated from the carrier each time you read it.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "verification_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { id?: string | null, number_id?: string | null | null, country_code?: string | null, number_type?: string | null, subject_type?: string | null, subject_name?: string | null | null, purpose?: string | null, state?: string | null, rejection_reason?: string | null | null, created_at?: string | null, updated_at?: string | null, submitted_at?: string | null | null, approved_at?: string | null | null, confirmation?: string | null | null, step?: string | null | null, campaign_accepted?: boolean | null, runtime_ready?: boolean | null | null, cancellable?: boolean | null, kept_until?: string | null | null, resubmittable?: boolean | null, identity_confirmed?: boolean | null, waiting_for_credit?: boolean | null, credit_needed_cents?: number | null | null }"
+      }
+    },
+    {
+      "path": "hail.api.verifications.getRequirements",
+      "shortPath": "verifications.getRequirements",
+      "description": "What the carrier needs from you: the fields, the documents, and whether an address is needed. purpose=number (default) is for buying a number; it requires the offer's quote_id (422 without it) and returns the form for that offer. purpose=sms is for registering to send SMS in the US; it uses the carrier of your US numbers, or of the number passed as number_id. Build your form from it. provider is ignored.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "country_code",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "number_type",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "subject_type",
+            "optional": false,
+            "type": "person | business",
+            "description": "Who is verifying: 'person' (you) or 'business' (your company). Required. Ask the user which one."
+          },
+          {
+            "key": "provider",
+            "optional": true,
+            "type": "string | null",
+            "description": "Deprecated and ignored. Hail picks the carrier from quote_id or number_id."
+          },
+          {
+            "key": "purpose",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "quote_id",
+            "optional": true,
+            "type": "string | null",
+            "description": "Required for purpose=number: quote_id of an offer from POST /numbers/quotes that needs verification. The carrier is read from it."
+          },
+          {
+            "key": "number_id",
+            "optional": true,
+            "type": "string | null",
+            "description": "For purpose=sms: id of an owned US local or US/Canadian toll-free number. Required for toll-free verification. The carrier is read from it. Needed when your US numbers are with more than one carrier."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { country_code?: string | null, number_type?: string | null, subject_type?: string | null, required?: boolean | null, fields?: { name?: string | null, label?: string | null, kind?: string | null, help?: string | null, pattern?: string | null | null, options?: { key?: string | null, label?: string | null }[] | null | null, required?: boolean | null, min_choices?: number | null | null, max_choices?: number | null | null, max_length?: number | null | null }[] | null, documents?: { name?: string | null, label?: string | null, help?: string | null, options?: { key?: string | null, label?: string | null, file_required?: boolean | null, fields?: { name?: string | null, label?: string | null, kind?: string | null, help?: string | null, pattern?: string | null | null, options?: { key?: string | null, label?: string | null }[] | null | null, required?: boolean | null, min_choices?: number | null | null, max_choices?: number | null | null, max_length?: number | null | null }[] | null, copies?: string[] | null, needs_address?: boolean | null }[] | null, needs_input?: boolean | null }[] | null, address_required?: boolean | null, subject_types?: string[] | null }"
+      }
+    },
+    {
+      "path": "hail.api.verifications.list",
+      "shortPath": "verifications.list",
+      "description": "Your organization's verifications, newest first. Pass purpose (number or sms) to list only that kind.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "purpose",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { id?: string | null, number_id?: string | null | null, country_code?: string | null, number_type?: string | null, subject_type?: string | null, subject_name?: string | null | null, purpose?: string | null, state?: string | null, rejection_reason?: string | null | null, created_at?: string | null, updated_at?: string | null, submitted_at?: string | null | null, approved_at?: string | null | null, confirmation?: string | null | null, step?: string | null | null, campaign_accepted?: boolean | null, runtime_ready?: boolean | null | null, cancellable?: boolean | null, kept_until?: string | null | null, resubmittable?: boolean | null, identity_confirmed?: boolean | null, waiting_for_credit?: boolean | null, credit_needed_cents?: number | null | null }[]"
+      }
+    },
+    {
+      "path": "hail.api.verifications.previewSms",
+      "shortPath": "verifications.previewSms",
+      "description": "Compile the exact campaign text without creating or charging a filing. Checks answers locally. This does not establish policy accessibility, carrier acceptance, identity ownership or runtime messaging readiness.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "subject_type",
+            "optional": false,
+            "type": "person | business",
+            "description": "Sender route to preview: person or business."
+          },
+          {
+            "key": "number_id",
+            "optional": true,
+            "type": "string | null",
+            "description": "Owned US local or US/Canadian toll-free number. Required for toll-free verification or when the carrier is ambiguous."
+          },
+          {
+            "key": "fields",
+            "optional": false,
+            "type": "Record<string, string>",
+            "description": "Current registration form answers."
+          },
+          {
+            "key": "address",
+            "optional": true,
+            "type": "{ customer_name: string, street: string, city: string, region: string, postal_code: string, country_code: string } | null",
+            "description": "Sender address required by the registration form."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | {}"
+      }
+    },
+    {
+      "path": "hail.api.webhooks.delete",
+      "shortPath": "webhooks.delete",
+      "description": "Permanently remove a webhook subscription. Irreversible — no further events are delivered to it, and its delivery history is deleted with it.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sub_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "body",
+            "optional": true,
+            "type": "any"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hail.api.webhooks.get",
+      "shortPath": "webhooks.get",
+      "description": "Fetch one webhook subscription by id. The signing secret is omitted.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sub_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { id?: string | null, has_authorization?: boolean | null, organization_id?: string | null, target_url?: string | null, event_types?: string[] | null, status?: string | null, consecutive_failures?: number | null, last_success_at?: string | null | null, last_failure_at?: string | null | null, created_at?: string | null, updated_at?: string | null, secret?: string | null | null }"
+      }
+    },
+    {
+      "path": "hail.api.webhooks.list",
+      "shortPath": "webhooks.list",
+      "description": "List webhook subscriptions for the caller's organization. Cursor-paginated, newest first. The signing secret is never included — only POST /v1/webhooks and POST /v1/webhooks/{sub_id}/rotate-secret return it.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { items?: { id?: string | null, has_authorization?: boolean | null, organization_id?: string | null, target_url?: string | null, event_types?: string[] | null, status?: string | null, consecutive_failures?: number | null, last_success_at?: string | null | null, last_failure_at?: string | null | null, created_at?: string | null, updated_at?: string | null, secret?: string | null | null }[] | null, next_cursor?: string | null | null }"
+      }
+    },
+    {
+      "path": "hail.api.webhooks.listDeliveries",
+      "shortPath": "webhooks.listDeliveries",
+      "description": "List delivery attempts for one webhook subscription, newest first. Cursor-paginated. Each entry shows the attempt count, response status, and response body Hail recorded — use POST /v1/webhooks/{sub_id}/ deliveries/{delivery_id}/redeliver to retry a failed one.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sub_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { items?: { id?: string | null, subscription_id?: string | null | null, email_domain_id?: string | null | null, event_type?: string | null, event_id?: string | null, attempt?: number | null, status?: string | null, response_status?: number | null | null, response_body?: string | null | null, next_attempt_at?: string | null, succeeded_at?: string | null | null, created_at?: string | null }[] | null, next_cursor?: string | null | null }"
+      }
+    },
+    {
+      "path": "hail.api.webhooks.listEventTypes",
+      "shortPath": "webhooks.listEventTypes",
+      "description": "List event names, labels, and channels accepted by subscriptions. This public catalog contains no organization data. It uses the same registry as create and patch validation.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { items?: { type?: string | null, label?: string | null, channel?: string | null }[] | null }"
+      }
+    },
+    {
+      "path": "hail.api.webhooks.redeliver",
+      "shortPath": "webhooks.redeliver",
+      "description": "Retry one webhook delivery attempt. Resets it to pending with a fresh attempt counter — the delivery worker picks it up and re-sends the same event payload to target_url shortly after. Useful after fixing an endpoint that was returning errors.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sub_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "delivery_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { id?: string | null, subscription_id?: string | null | null, email_domain_id?: string | null | null, event_type?: string | null, event_id?: string | null, attempt?: number | null, status?: string | null, response_status?: number | null | null, response_body?: string | null | null, next_attempt_at?: string | null, succeeded_at?: string | null | null, created_at?: string | null }"
+      }
+    },
+    {
+      "path": "hail.api.webhooks.test",
+      "shortPath": "webhooks.test",
+      "description": "Send a signed test delivery to the configured receiver. The receiver may act on the test payload.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "target_url",
+            "optional": false,
+            "type": "string",
+            "description": "HTTPS URL to send the test event to."
+          },
+          {
+            "key": "subscription_id",
+            "optional": true,
+            "type": "string | null",
+            "description": "Saved subscription to test. Its secret signs the test. Without it the test is not signed, because a new subscription has no secret yet."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { ok?: boolean | null, status_code?: number | null | null, duration_ms?: number | null, response_body?: string | null | null, error?: string | null | null, signed?: boolean | null }"
+      }
+    },
+    {
+      "path": "hail.api.webhooks.update",
+      "shortPath": "webhooks.update",
+      "description": "Change a saved webhook delivery destination, event filters or enabled state. Changing the destination changes where Hail sends future events.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sub_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "target_url",
+            "optional": true,
+            "type": "string | null",
+            "description": "New delivery URL. Omit to leave unchanged."
+          },
+          {
+            "key": "event_types",
+            "optional": true,
+            "type": "(email.received | email.delivered | email.delivery_delayed | email.bounced | email.complained | email.opened | email.clicked | email.received.suppressed | email.send_failed | sms.received | sms.delivered | sms.undelivered | sms.failed | call.received | call.answered | call.completed | call.failed | call.busy | call.no_answer | call.transferred | call.forwarded | call.summarized)[] | null",
+            "description": "New set of subscribed event types. Omit to leave unchanged."
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "active | disabled | null",
+            "description": "Set to 'disabled' to pause deliveries, or 'active' to resume. Omit to leave unchanged."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { id?: string | null, has_authorization?: boolean | null, organization_id?: string | null, target_url?: string | null, event_types?: string[] | null, status?: string | null, consecutive_failures?: number | null, last_success_at?: string | null | null, last_failure_at?: string | null | null, created_at?: string | null, updated_at?: string | null, secret?: string | null | null }"
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "hail.webhooks.events.receive",
+      "shortPath": "events.receive",
+      "description": "Receive signed Hail call, email and SMS events. Personal content and contact details are omitted.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "email.received | email.received.suppressed | email.delivered | email.delivery_delayed | email.bounced | email.complained | email.opened | email.clicked | email.send_failed | sms.received | sms.delivered | sms.undelivered | sms.failed | call.received | call.answered | call.completed | call.failed | call.busy | call.no_answer | call.transferred | call.forwarded | call.summarized"
+          },
+          {
+            "key": "api_version",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string }"
+          }
+        ]
+      },
+      "usageExample": "hail({\n    webhookHooks: {\n        events: {\n            receive: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": []
+}

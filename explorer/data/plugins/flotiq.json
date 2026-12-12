@@ -1,0 +1,1009 @@
+{
+  "id": "flotiq",
+  "displayName": "Flotiq",
+  "description": "Model, search, publish, and manage headless CMS content and media in Flotiq.",
+  "npmPackageName": "@corsair-dev/flotiq",
+  "authTypes": [],
+  "counts": {
+    "api": 25,
+    "webhooks": 4,
+    "db": 0
+  },
+  "category": "developer",
+  "auth": [],
+  "api": [
+    {
+      "path": "flotiq.api.media.delete",
+      "shortPath": "media.delete",
+      "description": "Permanently delete the media record and its associated asset.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string, message?: string } | { ok: true, status: number, responseVerified?: false, response?: any }"
+      }
+    },
+    {
+      "path": "flotiq.api.media.get",
+      "shortPath": "media.get",
+      "description": "Get metadata and the original path for an uploaded media asset.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string } | { ok: true, status: number, responseVerified?: false, response?: any }"
+      }
+    },
+    {
+      "path": "flotiq.api.media.list",
+      "shortPath": "media.list",
+      "description": "List the workspace media library with pagination.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ data: { id: string }[], count?: number | null, total_count?: number | null, total_pages?: number | null, current_page?: number | null } | { ok: true, status: number, responseVerified?: false, response?: any }"
+      }
+    },
+    {
+      "path": "flotiq.api.media.upload",
+      "shortPath": "media.upload",
+      "description": "Upload a media asset to Flotiq as multipart data. Upload size and storage depend on the account plan.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "file",
+            "optional": false,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string }",
+            "description": "A file: a public URL to it, or {url, filename?, contentType?}, or {base64, filename?, contentType?} for a small one."
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "image | file"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string } | { ok: true, status: number, responseVerified?: false, response?: any }"
+      }
+    },
+    {
+      "path": "flotiq.api.objects.archiveMany",
+      "shortPath": "objects.archiveMany",
+      "description": "Archive the content objects with the specified IDs in one content type.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "ids",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string }[] | { data?: { id: string }[], success?: boolean, errors?: any } | { ok: true, status: number, responseVerified?: false, response?: any }"
+      }
+    },
+    {
+      "path": "flotiq.api.objects.create",
+      "shortPath": "objects.create",
+      "description": "Create a content object. Creating content may publish it or run configured webhooks.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "Record<string, JsonValue>"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string } | { ok: true, status: number, responseVerified?: false, response?: any }"
+      }
+    },
+    {
+      "path": "flotiq.api.objects.createMany",
+      "shortPath": "objects.createMany",
+      "description": "Insert up to 100 objects. Use updateExisting to replace objects with matching IDs.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "Record<string, JsonValue>[]"
+          },
+          {
+            "key": "updateExisting",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string }[] | { data?: { id: string }[], success?: boolean, errors?: any } | { ok: true, status: number, responseVerified?: false, response?: any }"
+      }
+    },
+    {
+      "path": "flotiq.api.objects.delete",
+      "shortPath": "objects.delete",
+      "description": "Delete a content object by ID and invoke configured Delete webhooks.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string, message?: string } | { ok: true, status: number, responseVerified?: false, response?: any }"
+      }
+    },
+    {
+      "path": "flotiq.api.objects.deleteMany",
+      "shortPath": "objects.deleteMany",
+      "description": "Delete a batch of content objects by explicit IDs.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "ids",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string }[] | { data?: { id: string }[], success?: boolean, errors?: any } | { ok: true, status: number, responseVerified?: false, response?: any }"
+      }
+    },
+    {
+      "path": "flotiq.api.objects.get",
+      "shortPath": "objects.get",
+      "description": "Get a single content object, optionally including draft content in preview mode and hydrated relations.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "mode",
+            "optional": true,
+            "type": "public | preview"
+          },
+          {
+            "key": "hydrate",
+            "optional": true,
+            "type": "0 | 1 | 2"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string } | { ok: true, status: number, responseVerified?: false, response?: any }"
+      }
+    },
+    {
+      "path": "flotiq.api.objects.getVersion",
+      "shortPath": "objects.getVersion",
+      "description": "Get a specific historical version of a content object.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "versionId",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string } | { ok: true, status: number, responseVerified?: false, response?: any }"
+      }
+    },
+    {
+      "path": "flotiq.api.objects.list",
+      "shortPath": "objects.list",
+      "description": "List objects of one content type with paging, field sorting, JSON-encoded filters, and optional relation hydration.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "order_by",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "order_direction",
+            "optional": true,
+            "type": "asc | desc"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "hydrate",
+            "optional": true,
+            "type": "0 | 1 | 2"
+          },
+          {
+            "key": "mode",
+            "optional": true,
+            "type": "public | preview"
+          },
+          {
+            "key": "filters",
+            "optional": true,
+            "type": "Record<string, JsonValue>"
+          },
+          {
+            "key": "empty_first",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ data: { id: string }[], count?: number | null, total_count?: number | null, total_pages?: number | null, current_page?: number | null } | { ok: true, status: number, responseVerified?: false, response?: any }"
+      }
+    },
+    {
+      "path": "flotiq.api.objects.listVersions",
+      "shortPath": "objects.listVersions",
+      "description": "List the version history for a content object in page order.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "order_by",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "order_direction",
+            "optional": true,
+            "type": "asc | desc"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ data: { id: string }[], count?: number | null, total_count?: number | null, total_pages?: number | null, current_page?: number | null } | { ok: true, status: number, responseVerified?: false, response?: any }"
+      }
+    },
+    {
+      "path": "flotiq.api.objects.publish",
+      "shortPath": "objects.publish",
+      "description": "Publish a draft or modified object. Hydrate one level to publish related draft objects too.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "hydrate",
+            "optional": true,
+            "type": "1"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string } | { ok: true, status: number, responseVerified?: false, response?: any }"
+      }
+    },
+    {
+      "path": "flotiq.api.objects.publishMany",
+      "shortPath": "objects.publishMany",
+      "description": "Publish the content objects with the specified IDs in one content type.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "ids",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string }[] | { data?: { id: string }[], success?: boolean, errors?: any } | { ok: true, status: number, responseVerified?: false, response?: any }"
+      }
+    },
+    {
+      "path": "flotiq.api.objects.replace",
+      "shortPath": "objects.replace",
+      "description": "Replace an entire content object with all required fields for its type. This can overwrite data and trigger configured webhooks.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "Record<string, JsonValue>"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string } | { ok: true, status: number, responseVerified?: false, response?: any }"
+      }
+    },
+    {
+      "path": "flotiq.api.objects.unpublishMany",
+      "shortPath": "objects.unpublishMany",
+      "description": "Unpublish the content objects with the specified IDs in one content type.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "ids",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string }[] | { data?: { id: string }[], success?: boolean, errors?: any } | { ok: true, status: number, responseVerified?: false, response?: any }"
+      }
+    },
+    {
+      "path": "flotiq.api.objects.update",
+      "shortPath": "objects.update",
+      "description": "Apply a partial update to a content object. Flotiq can run configured Update webhooks.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "Record<string, JsonValue>"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string } | { ok: true, status: number, responseVerified?: false, response?: any }"
+      }
+    },
+    {
+      "path": "flotiq.api.schema.get",
+      "shortPath": "schema.get",
+      "description": "Read the OpenAPI schema generated for the content types visible to the key.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "version",
+            "optional": true,
+            "type": "2 | 3 | 3.1"
+          },
+          {
+            "key": "user_only",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "hydrate",
+            "optional": true,
+            "type": "0 | 1"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ paths: Record<string, any> } | { ok: true, status: number, responseVerified?: false, response?: any }"
+      }
+    },
+    {
+      "path": "flotiq.api.search.query",
+      "shortPath": "search.query",
+      "description": "Search content with full-text matching, facet aggregations, and optional numeric and geospatial filters.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "order_by",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "order_direction",
+            "optional": true,
+            "type": "asc | desc"
+          },
+          {
+            "key": "mode",
+            "optional": true,
+            "type": "public | preview"
+          },
+          {
+            "key": "hydrate",
+            "optional": true,
+            "type": "0 | 1 | 2"
+          },
+          {
+            "key": "q",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "content_type",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "aggregate_by",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "aggregate_by_numeric",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "filters",
+            "optional": true,
+            "type": "Record<string, string>"
+          },
+          {
+            "key": "post_filters",
+            "optional": true,
+            "type": "Record<string, string>"
+          },
+          {
+            "key": "geo_filters",
+            "optional": true,
+            "type": "Record<string, [geo_distance, string, number, number]>"
+          },
+          {
+            "key": "random_seed",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "query_mode",
+            "optional": true,
+            "type": "default | exact | fuzzy"
+          },
+          {
+            "key": "order_missing",
+            "optional": true,
+            "type": "_first | _last"
+          },
+          {
+            "key": "decay_old",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ data: { item: { id: string }, score?: number | null, itemType?: string | null }[], count?: number | null, total_count?: number | null, total_pages?: number | null, current_page?: number | null } | { ok: true, status: number, responseVerified?: false, response?: any }"
+      }
+    },
+    {
+      "path": "flotiq.api.types.create",
+      "shortPath": "types.create",
+      "description": "Define a new content type using a JSON Schema and Flotiq editor configuration.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "label",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "draftPublic",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "schemaDefinition",
+            "optional": false,
+            "type": "Record<string, JsonValue>"
+          },
+          {
+            "key": "metaDefinition",
+            "optional": false,
+            "type": "Record<string, JsonValue>"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ name: string, label?: string | null, schemaDefinition?: Record<string, JsonValue> | null, metaDefinition?: Record<string, JsonValue> | null, draftPublic?: boolean | null } | { ok: true, status: number, responseVerified?: false, response?: any }"
+      }
+    },
+    {
+      "path": "flotiq.api.types.delete",
+      "shortPath": "types.delete",
+      "description": "Delete a content type and its content from the repository.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string, message?: string } | { ok: true, status: number, responseVerified?: false, response?: any }"
+      }
+    },
+    {
+      "path": "flotiq.api.types.get",
+      "shortPath": "types.get",
+      "description": "Get a content type’s schema and editor configuration.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "resolveRef",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "strictSchema",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ name: string, label?: string | null, schemaDefinition?: Record<string, JsonValue> | null, metaDefinition?: Record<string, JsonValue> | null, draftPublic?: boolean | null } | { ok: true, status: number, responseVerified?: false, response?: any }"
+      }
+    },
+    {
+      "path": "flotiq.api.types.list",
+      "shortPath": "types.list",
+      "description": "List reusable content type definitions with filtering and pagination.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "order_by",
+            "optional": true,
+            "type": "name | id | createdAt | updatedAt"
+          },
+          {
+            "key": "order_direction",
+            "optional": true,
+            "type": "asc | desc"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "names",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "label",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ data: { name: string, label?: string | null, schemaDefinition?: Record<string, JsonValue> | null, metaDefinition?: Record<string, JsonValue> | null, draftPublic?: boolean | null }[], count?: number | null, total_count?: number | null, total_pages?: number | null, current_page?: number | null } | { ok: true, status: number, responseVerified?: false, response?: any }"
+      }
+    },
+    {
+      "path": "flotiq.api.types.update",
+      "shortPath": "types.update",
+      "description": "Replace the full content type definition. Incompatible property changes can reset stored content.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "label",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "draftPublic",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "schemaDefinition",
+            "optional": false,
+            "type": "Record<string, JsonValue>"
+          },
+          {
+            "key": "metaDefinition",
+            "optional": false,
+            "type": "Record<string, JsonValue>"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ name: string, label?: string | null, schemaDefinition?: Record<string, JsonValue> | null, metaDefinition?: Record<string, JsonValue> | null, draftPublic?: boolean | null } | { ok: true, status: number, responseVerified?: false, response?: any }"
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "flotiq.webhooks.objects.created",
+      "shortPath": "objects.created",
+      "description": "Flotiq created a content object.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "webhookId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "action",
+            "optional": false,
+            "type": "Create | Update | Delete | Custom"
+          },
+          {
+            "key": "contentTypeName",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "ref",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "payload",
+            "optional": false,
+            "type": "{ id: string }"
+          }
+        ]
+      },
+      "usageExample": "flotiq({\n    webhookHooks: {\n        objects: {\n            created: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "flotiq.webhooks.objects.custom",
+      "shortPath": "objects.custom",
+      "description": "A configured Custom action ran from the Flotiq editor.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "webhookId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "action",
+            "optional": false,
+            "type": "Create | Update | Delete | Custom"
+          },
+          {
+            "key": "contentTypeName",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "ref",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "payload",
+            "optional": false,
+            "type": "{ id: string }"
+          }
+        ]
+      },
+      "usageExample": "flotiq({\n    webhookHooks: {\n        objects: {\n            custom: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "flotiq.webhooks.objects.deleted",
+      "shortPath": "objects.deleted",
+      "description": "Flotiq deleted a content object.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "webhookId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "action",
+            "optional": false,
+            "type": "Create | Update | Delete | Custom"
+          },
+          {
+            "key": "contentTypeName",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "ref",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "payload",
+            "optional": false,
+            "type": "{ id: string }"
+          }
+        ]
+      },
+      "usageExample": "flotiq({\n    webhookHooks: {\n        objects: {\n            deleted: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "flotiq.webhooks.objects.updated",
+      "shortPath": "objects.updated",
+      "description": "Flotiq updated a content object.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "webhookId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "action",
+            "optional": false,
+            "type": "Create | Update | Delete | Custom"
+          },
+          {
+            "key": "contentTypeName",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "ref",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "payload",
+            "optional": false,
+            "type": "{ id: string }"
+          }
+        ]
+      },
+      "usageExample": "flotiq({\n    webhookHooks: {\n        objects: {\n            updated: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": []
+}
