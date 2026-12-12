@@ -1,0 +1,366 @@
+---
+title: "Shorten.REST API reference"
+sidebarTitle: "API"
+description: "API reference for the Shorten.REST plugin in Corsair: every `shortenrest.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Aliases
+
+### create
+
+`aliases.create`
+
+Create and publish a short link. Omit the alias to generate one and omit the domain to use short.fyi.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.shortenrest.api.aliases.create({
+	domainName: 'your.domain.com',
+	aliasName: 'aBcDe012',
+	body: {
+		destinations: [{ url: 'https://YourDestination.com/ios', os: 'iOS' }, { url: 'https://YourDestination.com/usa' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domainName` | `string` | No | — |
+| `aliasName` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  destinations?: {
+    country?: string,
+    os?: string,
+    url: string
+  }[],
+  metatags?: {
+    name: string,
+    content: string
+  }[],
+  snippets?: {
+    id: string,
+    parameters?: Record<string, string>
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  aliasName?: string | null,
+  domainName?: string | null,
+  shortUrl?: string | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### delete
+
+`aliases.delete`
+
+Delete a short link. Omitting the domain selects short.fyi.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.shortenrest.api.aliases.delete({ domainName: 'your.domain.com', aliasName: 'aBcDe012' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domainName` | `string` | No | — |
+| `aliasName` | `string` | Yes | — |
+
+
+
+**Output:** `never \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+never | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### get
+
+`aliases.get`
+
+Get a short link by alias and domain. Returns null if the alias is absent.
+
+**Risk:** `read`
+
+```ts
+await corsair.shortenrest.api.aliases.get({ domainName: 'your.domain.com', aliasName: 'aBcDe012' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domainName` | `string` | No | — |
+| `aliasName` | `string` | Yes | — |
+
+
+
+**Output:** `object \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  name?: string | null,
+  domainName?: string | null,
+  createdAt?: number | null,
+  updatedAt?: number | null,
+  destinations?: {
+    country?: string | null,
+    os?: string | null,
+    url?: string | null
+  }[] | null,
+  metatags?: {
+    name?: string | null,
+    content?: string | null
+  }[] | null,
+  snippets?: {
+    id?: string | null,
+    parameters?: Record<string, string> | null
+  }[] | null
+} | null | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`aliases.list`
+
+List alias names for a domain, newest first. Pass lastId as continueFrom to fetch the next page.
+
+**Risk:** `read`
+
+```ts
+await corsair.shortenrest.api.aliases.list({ domainName: 'your.domain.com', continueFrom: '1588788835614657618', limit: 100 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domainName` | `string` | No | — |
+| `continueFrom` | `string` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  aliases?: string[] | null,
+  lastId?: string | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### update
+
+`aliases.update`
+
+Change a live short link. Each supplied destinations, metatags or snippets array replaces that array in full.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.shortenrest.api.aliases.update({
+	domainName: 'your.domain.com',
+	aliasName: 'aBcDe012',
+	body: {
+		destinations: [{ url: 'https://YourDestination.com/usa' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domainName` | `string` | No | — |
+| `aliasName` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  destinations?: {
+    country?: string,
+    os?: string,
+    url: string
+  }[],
+  metatags?: {
+    name: string,
+    content: string
+  }[],
+  snippets?: {
+    id: string,
+    parameters?: Record<string, string>
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `never \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+never | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Clicks
+
+### list
+
+`clicks.list`
+
+List click records, newest first. Pass lastId as continueFrom to fetch the next page.
+
+**Risk:** `read`
+
+```ts
+await corsair.shortenrest.api.clicks.list({ continueFrom: '1588788835614657618', limit: 100 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `continueFrom` | `string` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  clicks?: {
+    country?: string | null,
+    os?: string | null,
+    createdAt?: number | null,
+    domain?: string | null,
+    aliasId?: string | null,
+    alias?: string | null,
+    destination?: string | null,
+    userAgent?: string | null,
+    browser?: string | null,
+    referrer?: string | null
+  }[] | null,
+  lastId?: string | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

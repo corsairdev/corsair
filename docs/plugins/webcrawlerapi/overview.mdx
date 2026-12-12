@@ -1,0 +1,122 @@
+---
+title: "WebCrawlerAPI plugin"
+sidebarTitle: "Overview"
+description: "Extract webpage content, manage crawl jobs, and retrieve results from WebCrawlerAPI."
+---
+
+Use **WebCrawlerAPI** through Corsair: one client, typed API calls.
+
+Create an API key from the WebCrawlerAPI Access Keys page. Page extraction, crawl and batch operations are billed according to your plan. Poll the returned job ID or batch cursor from the matching endpoint.
+
+**What you get:**
+
+- 15 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/webcrawlerapi better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/webcrawlerapi better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/webcrawlerapi better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/webcrawlerapi better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { webcrawlerapi } from '@corsair-dev/webcrawlerapi';
+
+export const corsair = createCorsair({
+	plugins: [
+		webcrawlerapi(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+Auth methods depend on how you configure `webcrawlerapi({ ... })` — check the plugin source `*PluginOptions` type.
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'webcrawlerapi',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Read organization balance**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.webcrawlerapi.api.organization.getBalance({});
+```
+
+
+**Start a bounded website crawl**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.webcrawlerapi.api.jobs.start({
+	url: 'https://example.com/',
+	items_limit: 10,
+	output_formats: ['markdown'],
+	max_depth: 2,
+});
+```
+
+
+See the full list on the [API](/plugins/webcrawlerapi/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/webcrawlerapi/api">
+    Every `webcrawlerapi.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

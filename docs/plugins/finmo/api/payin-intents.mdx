@@ -1,0 +1,363 @@
+---
+title: "Finmo API: Payin Intents"
+sidebarTitle: "Payin Intents"
+description: "Finmo API reference for Payin Intents: 5 `finmo.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Finmo API reference](/plugins/finmo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## capture
+
+`payinIntents.capture`
+
+Use this endpoint to manually capture a payin intent. This endpoint can only be used for payin intent created with is_auto_capture as false.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.finmo.api.payinIntents.capture({
+	payin_intent_id: 'payin_intent_b2bc3dd870534a70972da692e23a8cb5',
+	capture_type: 'PARTIAL',
+	total_capture_count: 3,
+	capture_amount: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payin_intent_id` | `string` | Yes | Payin Intent reference (payin_intent_*) |
+| `capture_type` | `string` | No | PARTIAL \| FULL |
+| `total_capture_count` | `number` | No | Total number of captures |
+| `capture_amount` | `number` | No | Amount to be captured |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## create
+
+`payinIntents.create`
+
+A Payin Intent reserves or authorizes funds for a payment that may be captured immediately or later. Use this endpoint to create a Payin Intent either standalone or linked to a Recurring Payin. - Supports configurable capture behavior via `is_auto_capture` and `capture_delay` (max 14 days). For more information about Payins, see the Payin APIs and the Hosted Checkout documentation.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.finmo.api.payinIntents.create({
+	amount: 518,
+	currency: 'SGD',
+	payin_method_name: 'card',
+	redirect_url: 'https://merchant.example/success',
+	customer_id: 'customer_a963f04e60a34a88b5f5d75c3e15a570',
+	country: 'SG',
+	webhook_url: 'https://webhook.site/example',
+	capture_delay: 1,
+	is_auto_capture: true,
+	advanced_redirect_url: {
+		completed_url: 'https://merchant.example/completed',
+		expired_url: 'https://merchant.example/expired',
+		cancelled_url: 'https://merchant.example/cancelled',
+		failed_url: 'https://merchant.example/failed',
+		awaiting_funds_url: 'https://merchant.example/awaiting-funds',
+		payment_authorized_url: 'https://merchant.example/authorized',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_id` | `string` | No | Customer ID (customer_*) |
+| `payin_method_name` | `string` | Yes | Payin method name. |
+| `card_tokenization_id` | `string` | No | Card Tokenization ID (card_tkn_*) |
+| `amount` | `number` | Yes | Transaction amount |
+| `currency` | `string` | Yes | ISO 4217 currency code |
+| `country` | `string` | No | ISO 3166-1 alpha-2 country code |
+| `webhook_url` | `string` | No | Webhook URL for intent updates |
+| `capture_delay` | `number` | No | Delay in days before auto capture (1 to 7 Days) |
+| `is_auto_capture` | `boolean` | No | Whether to auto capture the payment |
+| `redirect_url` | `string` | Yes | Redirect URL on success/failure if advanced_redirect_url not provided |
+| `advanced_redirect_url` | `object` | No | — |
+| `metadata` | `object` | No | Custom key-value metadata |
+
+<AccordionGroup>
+<Accordion title="advanced_redirect_url full type">
+
+```text
+{
+  completed_url?: string,
+  expired_url?: string,
+  cancelled_url?: string,
+  failed_url?: string,
+  awaiting_funds_url?: string,
+  payment_authorized_url?: string
+}
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `request_id` | `string \| null` | No | — |
+| `request_time` | `string \| null` | No | — |
+| `status_code` | `number \| null` | No | — |
+| `status_text` | `string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  payin_intent_id?: string | null,
+  payin_intent_token?: string | null,
+  recurring_payin_id?: string | null | null,
+  checkout_id?: string | null | null,
+  payin_id?: string | null | null,
+  org_id?: string | null,
+  customer_id?: string | null | null,
+  payin_method_id?: string | null,
+  redirect_url?: string | null | null,
+  advanced_redirect_url?: {
+  } | null | null,
+  is_auto_debit?: boolean | null,
+  is_auto_capture?: boolean | null,
+  is_captured?: boolean | null | null,
+  country?: string | null,
+  currency?: string | null,
+  amount?: number | null,
+  captured_amount?: number | null | null,
+  status?: string | null,
+  auth_status?: string | null,
+  additional_data?: {
+  } | null | null,
+  created_at?: string | null,
+  connector_id?: string | null | null,
+  card_tokenization_id?: string | null | null,
+  capture_delay?: number | null | null,
+  total_capture_count?: number | null | null,
+  metadata?: {
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`payinIntents.get`
+
+Retrieve details of a specific Payin Intent using the Payin Intent reference ID (```payin_intent_*```).
+
+**Risk:** `read`
+
+```ts
+await corsair.finmo.api.payinIntents.get({ payin_intent_id: 'payin_intent_b1dd32c61b634a7bb5251604a1e62051' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payin_intent_id` | `string` | Yes | Payin Intent reference (payin_intent_*) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  payin_intent_id?: string | null,
+  payin_intent_token?: string | null,
+  recurring_payin_id?: string | null | null,
+  checkout_id?: string | null | null,
+  payin_id?: string | null | null,
+  org_id?: string | null,
+  customer_id?: string | null | null,
+  payin_method_id?: string | null,
+  redirect_url?: string | null | null,
+  advanced_redirect_url?: {
+    completed_url?: string | null,
+    expired_url?: string | null,
+    cancelled_url?: string | null,
+    failed_url?: string | null,
+    awaiting_funds_url?: string | null,
+    payment_authorized_url?: string | null
+  } | null | null,
+  is_auto_debit?: boolean | null,
+  is_auto_capture?: boolean | null,
+  is_captured?: boolean | null | null,
+  country?: string | null,
+  currency?: string | null,
+  amount?: number | null,
+  captured_amount?: number | null | null,
+  status?: string | null,
+  auth_status?: string | null,
+  additional_data?: {
+    every_x_days?: number | null,
+    auth_increment_log?: {
+      date?: string | null,
+      amount_increased_by?: number | null
+    }[] | null,
+    capture_payment_log?: {
+      capture_amount?: number | null,
+      capture_count?: string | null
+    }[] | null
+  } | null | null,
+  created_at?: string | null,
+  connector_id?: string | null | null,
+  card_tokenization_id?: string | null | null,
+  capture_delay?: number | null | null,
+  total_capture_count?: number | null | null,
+  metadata?: {
+  } | null,
+  org_name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## increaseAuthorization
+
+`payinIntents.increaseAuthorization`
+
+Use this endpoint to increase the authorization amount.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.finmo.api.payinIntents.increaseAuthorization({ payin_intent_id: 'payin_intent_b2bc3dd870534a70972da692e23a8cb5', increase_amount_by: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payin_intent_id` | `string` | Yes | Payin Intent reference (payin_intent_*) |
+| `increase_amount_by` | `number` | No | Amount to increment by |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## list
+
+`payinIntents.list`
+
+Retrieve a list of all Payin Intents. You can filter the list with query parameters. This API comes with Pagination support, you can customize ```limit``` and ```page``` query parameters as per the requirements. Note: Query parameters that support multiple values can accept either a single value or comma-separated values. Use page and limit to paginate the results.
+
+**Risk:** `read`
+
+```ts
+await corsair.finmo.api.payinIntents.list({ page: 1, limit: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Max number of records per page. Default is 10 per page |
+| `page` | `number` | No | The page number to return. If unspecified, the first page is returned |
+| `start_time` | `number` | No | EPOCH timestamp (in seconds) for start time filter |
+| `end_time` | `number` | No | EPOCH timestamp (in seconds) for end time filter |
+| `payin_intent_id` | `string` | No | Filter by Payin Intent ID (supports multiple values) |
+| `recurring_payin_id` | `string` | No | Filter by Recurring Payin ID (supports multiple values) |
+| `amount` | `string` | No | Filter by amount (supports multiple values) |
+| `status` | `CREATED \| COMPLETED \| FAILED \| EXPIRED \| CANCELLED` | No | Filter by status (CREATED, COMPLETED, FAILED, EXPIRED, CANCELLED) |
+| `auth_status` | `CREATED \| AUTHORIZED \| CAPTURED \| PARTIALLY_CAPTURED \| CANCELLED \| FAILED \| EXPIRED` | No | Filter by auth status (CREATED, AUTHORIZED, CAPTURED, PARTIALLY_CAPTURED, CANCELLED, FAILED, EXPIRED) |
+| `customer_id` | `string` | No | Filter by Customer ID (supports multiple values) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  payin_intent_id?: string | null,
+  payin_intent_token?: string | null,
+  recurring_payin_id?: string | null | null,
+  checkout_id?: string | null | null,
+  payin_id?: string | null | null,
+  customer_id?: string | null | null,
+  payin_method_id?: string | null,
+  redirect_url?: string | null | null,
+  advanced_redirect_url?: {
+    completed_url?: string | null,
+    expired_url?: string | null,
+    cancelled_url?: string | null,
+    failed_url?: string | null,
+    awaiting_funds_url?: string | null,
+    payment_authorized_url?: string | null
+  } | null | null,
+  is_auto_debit?: boolean | null,
+  is_auto_capture?: boolean | null,
+  is_captured?: boolean | null | null,
+  country?: string | null,
+  currency?: string | null,
+  amount?: number | null,
+  captured_amount?: number | null | null,
+  status?: string | null,
+  auth_status?: string | null,
+  additional_data?: {
+  } | null | null,
+  created_at?: string | null,
+  connector_id?: string | null | null,
+  card_tokenization_id?: string | null | null,
+  capture_delay?: number | null | null,
+  total_capture_count?: number | null | null,
+  metadata?: {
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

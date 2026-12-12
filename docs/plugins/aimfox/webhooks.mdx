@@ -1,0 +1,1033 @@
+---
+title: "Aimfox webhooks"
+sidebarTitle: "Webhooks"
+description: "Aimfox incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+---
+
+The Aimfox plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/aimfox/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `events`
+  - `accepted` (`events.accepted`)
+  - `account_logged_in` (`events.account_logged_in`)
+  - `account_logged_out` (`events.account_logged_out`)
+  - `campaign_created` (`events.campaign_created`)
+  - `campaign_ended` (`events.campaign_ended`)
+  - `campaign_reply` (`events.campaign_reply`)
+  - `campaign_started` (`events.campaign_started`)
+  - `connect` (`events.connect`)
+  - `inbox_event` (`events.inbox_event`)
+  - `inmail` (`events.inmail`)
+  - `inmail_reply` (`events.inmail_reply`)
+  - `lead_label_added` (`events.lead_label_added`)
+  - `message` (`events.message`)
+  - `new_connection` (`events.new_connection`)
+  - `new_reply` (`events.new_reply`)
+  - `reply` (`events.reply`)
+  - `view` (`events.view`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // A refusal (bad signature) carries no status and answers 400; a handler
+    // that threw comes back with 500, so the sender retries it.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Events
+
+### Accepted
+
+`events.accepted`
+
+A recipient accepted a connection request.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `event_type` | `accepted` | Yes | — |
+| `event` | `object` | Yes | — |
+| `workspace` | `object` | Yes | — |
+| `timestamp` | `string \| number` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="workspace full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+aimfox({
+    webhookHooks: {
+        events: {
+            accepted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Account Logged In
+
+`events.account_logged_in`
+
+An account signed in.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `event_type` | `account_logged_in` | Yes | — |
+| `event` | `object` | Yes | — |
+| `workspace` | `object` | Yes | — |
+| `timestamp` | `string \| number` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="workspace full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+aimfox({
+    webhookHooks: {
+        events: {
+            account_logged_in: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Account Logged Out
+
+`events.account_logged_out`
+
+An account signed out.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `event_type` | `account_logged_out` | Yes | — |
+| `event` | `object` | Yes | — |
+| `workspace` | `object` | Yes | — |
+| `timestamp` | `string \| number` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="workspace full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+aimfox({
+    webhookHooks: {
+        events: {
+            account_logged_out: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Campaign Created
+
+`events.campaign_created`
+
+A campaign was created.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `event_type` | `campaign_created` | Yes | — |
+| `event` | `object` | Yes | — |
+| `workspace` | `object` | Yes | — |
+| `timestamp` | `string \| number` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="workspace full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+aimfox({
+    webhookHooks: {
+        events: {
+            campaign_created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Campaign Ended
+
+`events.campaign_ended`
+
+A campaign ended.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `event_type` | `campaign_ended` | Yes | — |
+| `event` | `object` | Yes | — |
+| `workspace` | `object` | Yes | — |
+| `timestamp` | `string \| number` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="workspace full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+aimfox({
+    webhookHooks: {
+        events: {
+            campaign_ended: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Campaign Reply
+
+`events.campaign_reply`
+
+A recipient replied to a campaign conversation.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `event_type` | `campaign_reply` | Yes | — |
+| `event` | `object` | Yes | — |
+| `workspace` | `object` | Yes | — |
+| `timestamp` | `string \| number` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="workspace full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+aimfox({
+    webhookHooks: {
+        events: {
+            campaign_reply: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Campaign Started
+
+`events.campaign_started`
+
+A campaign started.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `event_type` | `campaign_started` | Yes | — |
+| `event` | `object` | Yes | — |
+| `workspace` | `object` | Yes | — |
+| `timestamp` | `string \| number` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="workspace full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+aimfox({
+    webhookHooks: {
+        events: {
+            campaign_started: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Connect
+
+`events.connect`
+
+A campaign sent a connection request.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `event_type` | `connect` | Yes | — |
+| `event` | `object` | Yes | — |
+| `workspace` | `object` | Yes | — |
+| `timestamp` | `string \| number` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="workspace full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+aimfox({
+    webhookHooks: {
+        events: {
+            connect: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Inbox Event
+
+`events.inbox_event`
+
+An event occurred in the workspace inbox.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `event_type` | `inbox_event` | Yes | — |
+| `event` | `object` | Yes | — |
+| `workspace` | `object` | Yes | — |
+| `timestamp` | `string \| number` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="workspace full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+aimfox({
+    webhookHooks: {
+        events: {
+            inbox_event: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Inmail
+
+`events.inmail`
+
+A campaign sent an InMail.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `event_type` | `inmail` | Yes | — |
+| `event` | `object` | Yes | — |
+| `workspace` | `object` | Yes | — |
+| `timestamp` | `string \| number` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="workspace full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+aimfox({
+    webhookHooks: {
+        events: {
+            inmail: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Inmail Reply
+
+`events.inmail_reply`
+
+A reply followed a campaign InMail.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `event_type` | `inmail_reply` | Yes | — |
+| `event` | `object` | Yes | — |
+| `workspace` | `object` | Yes | — |
+| `timestamp` | `string \| number` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="workspace full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+aimfox({
+    webhookHooks: {
+        events: {
+            inmail_reply: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Lead Label Added
+
+`events.lead_label_added`
+
+A label was added to a lead.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `event_type` | `lead_label_added` | Yes | — |
+| `event` | `object` | Yes | — |
+| `workspace` | `object` | Yes | — |
+| `timestamp` | `string \| number` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="workspace full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+aimfox({
+    webhookHooks: {
+        events: {
+            lead_label_added: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Message
+
+`events.message`
+
+A campaign sent a message.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `event_type` | `message` | Yes | — |
+| `event` | `object` | Yes | — |
+| `workspace` | `object` | Yes | — |
+| `timestamp` | `string \| number` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="workspace full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+aimfox({
+    webhookHooks: {
+        events: {
+            message: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### New Connection
+
+`events.new_connection`
+
+A new connection was recorded.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `event_type` | `new_connection` | Yes | — |
+| `event` | `object` | Yes | — |
+| `workspace` | `object` | Yes | — |
+| `timestamp` | `string \| number` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="workspace full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+aimfox({
+    webhookHooks: {
+        events: {
+            new_connection: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### New Reply
+
+`events.new_reply`
+
+A new message reply arrived.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `event_type` | `new_reply` | Yes | — |
+| `event` | `object` | Yes | — |
+| `workspace` | `object` | Yes | — |
+| `timestamp` | `string \| number` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="workspace full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+aimfox({
+    webhookHooks: {
+        events: {
+            new_reply: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Reply
+
+`events.reply`
+
+A reply followed a campaign message.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `event_type` | `reply` | Yes | — |
+| `event` | `object` | Yes | — |
+| `workspace` | `object` | Yes | — |
+| `timestamp` | `string \| number` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="workspace full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+aimfox({
+    webhookHooks: {
+        events: {
+            reply: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### View
+
+`events.view`
+
+A campaign viewed a profile.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `event_type` | `view` | Yes | — |
+| `event` | `object` | Yes | — |
+| `workspace` | `object` | Yes | — |
+| `timestamp` | `string \| number` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="workspace full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+aimfox({
+    webhookHooks: {
+        events: {
+            view: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---

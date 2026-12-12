@@ -1,0 +1,167 @@
+---
+title: "Orshot API: Ai Videos"
+sidebarTitle: "Ai Videos"
+description: "Orshot API reference for Ai Videos: 2 `orshot.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Orshot API reference](/plugins/orshot/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`aiVideos.create`
+
+Generate a short clip from a prompt, animate an image, or make a photo speak. This operation can use workspace credits.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.orshot.api.aiVideos.create({
+	body: {
+		prompt: 'a ceramic coffee cup on a wooden table by a window, morning light',
+		duration: 5,
+		preset: 'product-hero',
+		look: 'clean-studio',
+		aspect: '9:16',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  prompt?: string,
+  imageRef?: string,
+  lastImageRef?: string,
+  references?: JsonValue[],
+  script?: string,
+  voice?: string,
+  audio?: string,
+  consent?: boolean,
+  duration?: number,
+  preset?: string,
+  look?: string,
+  aspect?: string,
+  fullHd?: boolean,
+  fresh?: boolean,
+  sync?: boolean,
+  webhook_url?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  status?: string | null,
+  finished?: boolean | null,
+  created_at?: string | null,
+  self?: string | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## estimate
+
+`aiVideos.estimate`
+
+Send the same body as Generate an AI Video and get the credits it would cost, without generating anything.
+
+**Risk:** `write`
+
+```ts
+await corsair.orshot.api.aiVideos.estimate({
+	body: { prompt: 'a sneaker drops onto wet asphalt at night, neon reflections', duration: 10, fullHd: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  prompt?: string,
+  imageRef?: string,
+  lastImageRef?: string,
+  references?: JsonValue[],
+  script?: string,
+  voice?: string,
+  audio?: string,
+  consent?: boolean,
+  duration?: number,
+  preset?: string,
+  look?: string,
+  aspect?: string,
+  fullHd?: boolean,
+  fresh?: boolean,
+  sync?: boolean,
+  webhook_url?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    capability?: string | null,
+    credits?: number | null,
+    seconds?: number | null,
+    tier?: string | null
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

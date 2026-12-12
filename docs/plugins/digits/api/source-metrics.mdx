@@ -1,0 +1,74 @@
+---
+title: "Digits API: Source Metrics"
+sidebarTitle: "Source Metrics"
+description: "Digits API reference for Source Metrics: 1 `digits.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Digits API reference](/plugins/digits/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## store
+
+`sourceMetrics.store`
+
+Batch endpoint to store time series metric samples. Requires scope: `source:sync`.
+
+**Risk:** `write`
+
+```ts
+await corsair.digits.api.sourceMetrics.store({
+	metrics: [{
+		sourceId: { issuer: 'example', id: 'doc_8f2k1x9q' },
+		key: 'UnknownKey',
+		value: 1,
+		time: 'example',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metrics` | `object[]` | Yes | Metrics is a batch of metric samples to record. Metric samples are point in time values for sampleable values, such as a bank account balance or headcount. |
+| `entity` | `object` | No | Entity whose connection scopes the request. Optional unless using an organization-level token. |
+
+<AccordionGroup>
+<Accordion title="metrics full type">
+
+```text
+{
+  sourceId: {
+    issuer: string,
+    id: string
+  },
+  key: UnknownKey | AccountLimit | AvailableBalance | CurrentBalance | Headcount,
+  value: number,
+  time: string
+}[]
+```
+</Accordion>
+
+<Accordion title="entity full type">
+
+```text
+{
+  id?: string,
+  externalId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+
+
+
+---

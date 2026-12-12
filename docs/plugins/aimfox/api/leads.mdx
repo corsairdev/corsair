@@ -1,0 +1,683 @@
+---
+title: "Aimfox API: Leads"
+sidebarTitle: "Leads"
+description: "Aimfox API reference for Leads: 11 `aimfox.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Aimfox API reference](/plugins/aimfox/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addLabel
+
+`leads.addLabel`
+
+This POST request adds a label to a specific lead.
+
+**Risk:** `write`
+
+```ts
+await corsair.aimfox.api.leads.addLabel({
+	lead_id: '1113575872',
+	label_id: '83b3aa1d-cda0-42b3-845c-afccf1192dc5',
+	account_ids: ['1033744867'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lead_id` | `string` | Yes | — |
+| `label_id` | `string` | Yes | — |
+| `account_ids` | `string[]` | No | IDs of the workspace's LinkedIn accounts the lead must belong to; the request fails with `NotLeadError` if the lead belongs to none of them. Each ID must belong to the workspace; leave it out to include all of the workspace's accounts. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## count
+
+`leads.count`
+
+This POST request retrieves the total count of leads matching the provided filters.
+
+**Risk:** `read`
+
+```ts
+await corsair.aimfox.api.leads.count({
+	keywords: 'senior qa',
+	locations: ['101610665'],
+	lead_of: ['1033744867'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `keywords` | `string` | No | Matches leads whose full name, occupation or email starts with this phrase. An empty string applies no filter. |
+| `locations` | `string[]` | No | Location URNs. Matches leads in any of the listed locations. |
+| `lead_of` | `string[]` | No | LinkedIn account IDs. Matches leads of any of the listed accounts. |
+| `account_ids` | `string[]` | No | IDs of the workspace's LinkedIn accounts whose leads are searched. Each ID must belong to the workspace; leave it out to search all of the workspace's accounts. |
+| `origins` | `string[]` | No | Lead origin IDs, such as a campaign ID or `PROFILE_CONNECTIONS`. Matches leads with any of them. |
+| `current_companies` | `string[]` | No | Company URNs. Matches leads currently at every listed company. |
+| `past_companies` | `string[]` | No | Company URNs. Matches leads previously at every listed company. |
+| `labels` | `string[]` | No | Label IDs. Matches leads with any of the listed labels; `NO_LABEL` matches leads without a label. |
+| `interests` | `string[]` | No | Interest names. Matches leads with every listed interest. |
+| `skills` | `string[]` | No | Skill names. Matches leads with every listed skill. |
+| `education` | `string[]` | No | School names. Matches leads who attended every listed school. |
+| `languages` | `string[]` | No | Language names. Matches leads with every listed language. |
+| `favorite` | `boolean` | No | `true` returns only favorite leads; `false` excludes them. |
+| `replied` | `boolean` | No | `true` returns only leads who replied; `false` excludes them. |
+| `premium` | `boolean` | No | `true` returns only LinkedIn Premium leads; `false` applies no filter. |
+| `connections` | `string[]` | No | Connection-count ranges; matches any of them. Allowed values: `0-500`, `500-1000`, `1000-5000`, `5000-10000`, `10000+`, `UNKNOWN`. |
+| `followers` | `string[]` | No | Follower-count ranges; matches any of them. Same allowed values as `connections`. |
+| `order` | `string` | No | Accepted for parity with **Search Leads**; it does not change the count. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null,
+  total_leads?: number | string | null,
+  sync?: boolean | null,
+  accounts_sync?: {
+    885983605?: boolean | null,
+    1222885447?: boolean | null
+  } | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createNote
+
+`leads.createNote`
+
+This POST request adds a note to a specific lead. `lead_id` must be a lead of the workspace; any other ID returns `400` `NotLeadError`, the same as the label routes.
+
+**Risk:** `write`
+
+```ts
+await corsair.aimfox.api.leads.createNote({ lead_id: '1113575872', text: 'Asked to reconnect after their Q1 budget review.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lead_id` | `string` | Yes | — |
+| `text` | `string` | Yes | Note text. Must contain at least one visible character: text made only of spaces or invisible characters, such as a zero-width space, returns `422` like an empty text. It is saved as typed, spaces and line breaks included. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null,
+  note?: {
+    id?: string | null,
+    text?: string | null,
+    created_at?: string | null
+  } | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteNote
+
+`leads.deleteNote`
+
+This DELETE request removes a specific note from a lead. `lead_id` must be a lead of the workspace; any other ID returns `400` `NotLeadError`, the same as the label routes.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aimfox.api.leads.deleteNote({ lead_id: '1113575872', note_id: '48ae319e-e276-4492-bacd-2eb064230c97' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lead_id` | `string` | Yes | — |
+| `note_id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`leads.get`
+
+This POST request retrieves all data associated with a specific lead. Why is reading a lead a POST? The optional `account_ids` filter is a list of the workspace's LinkedIn accounts, which can grow too long for a query string, so it travels in the request body — and a request with a body is a POST. Nothing is created or changed. Send an empty body (`{}`) to include all of the workspace's accounts.
+
+**Risk:** `read`
+
+```ts
+await corsair.aimfox.api.leads.get({
+	lead_id: '1113575872',
+	account_ids: ['1033744867'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lead_id` | `string` | Yes | — |
+| `account_ids` | `string[]` | No | IDs of the workspace's LinkedIn accounts whose data is included for the lead. Each ID must belong to the workspace; leave it out to include all of the workspace's accounts. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null,
+  lead?: {
+    id?: string | null,
+    urn?: string | null,
+    public_identifier?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    full_name?: string | null,
+    industry_urn?: string | null,
+    occupation?: string | null,
+    picture_url?: string | null,
+    location?: {
+      name?: string | null,
+      urn?: string | null
+    } | null,
+    work_experience?: {
+      company?: {
+        urn?: string | null,
+        name?: string | null,
+        universal_name?: string | null,
+        logo_url?: string | null
+      } | null,
+      job_title?: string | null,
+      employment_type?: {
+        urn?: string | null,
+        name?: string | null
+      } | null,
+      start_date?: {
+        month?: number | string | null,
+        year?: number | string | null
+      } | null
+    }[] | null,
+    education?: {
+      school?: {
+        name?: string | null,
+        urn?: string | null,
+        logo_url?: string | null
+      } | null,
+      field_of_study?: {
+        entity?: {
+          urn?: string | null,
+          name?: string | null
+        } | null
+      } | null,
+      degree?: {
+        entity?: {
+          urn?: string | null,
+          name?: string | null
+        } | null
+      } | null
+    }[] | null,
+    interests?: {
+      name?: string | null,
+      type?: string | null,
+      url?: string | null,
+      logo_url?: string | null
+    }[] | null,
+    first_scraped_at?: string | null,
+    last_scraped_at?: string | null,
+    premium?: boolean | null,
+    email?: string | null,
+    current_experience?: {
+      company?: {
+        urn?: string | null,
+        name?: string | null,
+        universal_name?: string | null,
+        logo_url?: string | null
+      } | null,
+      job_title?: string | null,
+      employment_type?: {
+        urn?: string | null,
+        name?: string | null
+      } | null,
+      start_date?: {
+        month?: number | string | null,
+        year?: number | string | null
+      } | null
+    }[] | null,
+    certifications?: any[] | null,
+    languages?: any[] | null,
+    skills?: any[] | null,
+    volunteer_experience?: any[] | null,
+    twitter_handles?: any[] | null,
+    phones?: any[] | null,
+    is_lead?: boolean | null,
+    origins?: {
+      id?: string | null,
+      name?: string | null
+    }[] | null,
+    notes?: any[] | null,
+    labels?: any[] | null,
+    lead_of?: string[] | null
+  } | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getCustomVariables
+
+`leads.getCustomVariables`
+
+This GET request retrieves all custom variables associated with a specific lead.
+
+**Risk:** `read`
+
+```ts
+await corsair.aimfox.api.leads.getCustomVariables({ account_id: '964178669', lead_urn: 'ACoAAEJf0cEB1xJUsEqzamNA07--LN7lnZHDdbk' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | — |
+| `lead_urn` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null,
+  campaign_id?: string | null,
+  flow_id?: string | null,
+  state?: string | null,
+  custom_variable_keys?: string[] | null,
+  custom_variables?: {
+    first_name?: string | null,
+    last_name?: string | null
+  } | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listFacets
+
+`leads.listFacets`
+
+This POST request returns the values of one filter — the `:name` facet — among the leads matching the search, with the number of leads for each value. Use it to build filter options; the body takes the same filters as Search Leads.
+
+**Risk:** `read`
+
+```ts
+await corsair.aimfox.api.leads.listFacets({
+	name: 'locations',
+	keywords: 'senior qa',
+	locations: ['101610665'],
+	lead_of: ['1033744867'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `keywords` | `string` | No | Matches leads whose full name, occupation or email starts with this phrase. An empty string applies no filter. |
+| `locations` | `string[]` | No | Location URNs. Matches leads in any of the listed locations. |
+| `lead_of` | `string[]` | No | LinkedIn account IDs. Matches leads of any of the listed accounts. |
+| `account_ids` | `string[]` | No | IDs of the workspace's LinkedIn accounts whose leads are searched. Each ID must belong to the workspace; leave it out to search all of the workspace's accounts. |
+| `origins` | `string[]` | No | Lead origin IDs, such as a campaign ID or `PROFILE_CONNECTIONS`. Matches leads with any of them. |
+| `current_companies` | `string[]` | No | Company URNs. Matches leads currently at every listed company. |
+| `past_companies` | `string[]` | No | Company URNs. Matches leads previously at every listed company. |
+| `labels` | `string[]` | No | Label IDs. Matches leads with any of the listed labels; `NO_LABEL` matches leads without a label. |
+| `interests` | `string[]` | No | Interest names. Matches leads with every listed interest. |
+| `skills` | `string[]` | No | Skill names. Matches leads with every listed skill. |
+| `education` | `string[]` | No | School names. Matches leads who attended every listed school. |
+| `languages` | `string[]` | No | Language names. Matches leads with every listed language. |
+| `favorite` | `boolean` | No | `true` returns only favorite leads; `false` excludes them. |
+| `replied` | `boolean` | No | `true` returns only leads who replied; `false` excludes them. |
+| `premium` | `boolean` | No | `true` returns only LinkedIn Premium leads; `false` applies no filter. |
+| `connections` | `string[]` | No | Connection-count ranges; matches any of them. Allowed values: `0-500`, `500-1000`, `1000-5000`, `5000-10000`, `10000+`, `UNKNOWN`. |
+| `followers` | `string[]` | No | Follower-count ranges; matches any of them. Same allowed values as `connections`. |
+| `order` | `string` | No | Accepted for parity with **Search Leads**; it does not change the facet counts. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null,
+  lead_of?: {
+    id?: string | null,
+    name?: string | null,
+    target_count?: number | string | null
+  }[] | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listNotes
+
+`leads.listNotes`
+
+This GET request retrieves all notes associated with a specific lead. `lead_id` must be a lead of the workspace; any other ID returns `400` `NotLeadError`, the same as the label routes.
+
+**Risk:** `read`
+
+```ts
+await corsair.aimfox.api.leads.listNotes({ lead_id: '1113575872' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lead_id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null,
+  notes?: {
+    id?: string | null,
+    text?: string | null,
+    created_at?: string | null
+  }[] | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## removeLabel
+
+`leads.removeLabel`
+
+This POST request removes a label from a specific lead. Why a POST to `/delete`? Like other v3 lead routes, it takes the optional `account_ids` filter in the request body (send `{}` to include all of the workspace's accounts). `POST /leads/:lead_id/labels/:label_id` already adds the label, so removal has its own `/delete` path rather than a `DELETE` with a body.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aimfox.api.leads.removeLabel({
+	lead_id: '1113575872',
+	label_id: '83b3aa1d-cda0-42b3-845c-afccf1192dc5',
+	account_ids: ['1033744867'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lead_id` | `string` | Yes | — |
+| `label_id` | `string` | Yes | — |
+| `account_ids` | `string[]` | No | IDs of the workspace's LinkedIn accounts the lead must belong to; the request fails with `NotLeadError` if the lead belongs to none of them. Each ID must belong to the workspace; leave it out to include all of the workspace's accounts. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## search
+
+`leads.search`
+
+This POST request searches through all leads in your workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.aimfox.api.leads.search({
+	start: '0',
+	count: '20',
+	keywords: 'senior qa',
+	locations: ['101610665'],
+	lead_of: ['1033744867'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start` | `string` | No | How many leads to skip, for paging. Defaults to `0`. |
+| `count` | `string` | No | How many leads to return. Defaults to `10`. |
+| `keywords` | `string` | No | Matches leads whose full name, occupation or email starts with this phrase. An empty string applies no filter. |
+| `locations` | `string[]` | No | Location URNs. Matches leads in any of the listed locations. |
+| `lead_of` | `string[]` | No | LinkedIn account IDs. Matches leads of any of the listed accounts. |
+| `account_ids` | `string[]` | No | IDs of the workspace's LinkedIn accounts whose leads are searched. Each ID must belong to the workspace; leave it out to search all of the workspace's accounts. |
+| `origins` | `string[]` | No | Lead origin IDs, such as a campaign ID or `PROFILE_CONNECTIONS`. Matches leads with any of them. |
+| `current_companies` | `string[]` | No | Company URNs. Matches leads currently at every listed company. |
+| `past_companies` | `string[]` | No | Company URNs. Matches leads previously at every listed company. |
+| `labels` | `string[]` | No | Label IDs. Matches leads with any of the listed labels; `NO_LABEL` matches leads without a label. |
+| `interests` | `string[]` | No | Interest names. Matches leads with every listed interest. |
+| `skills` | `string[]` | No | Skill names. Matches leads with every listed skill. |
+| `education` | `string[]` | No | School names. Matches leads who attended every listed school. |
+| `languages` | `string[]` | No | Language names. Matches leads with every listed language. |
+| `favorite` | `boolean` | No | `true` returns only favorite leads; `false` excludes them. |
+| `replied` | `boolean` | No | `true` returns only leads who replied; `false` excludes them. |
+| `premium` | `boolean` | No | `true` returns only LinkedIn Premium leads; `false` applies no filter. |
+| `connections` | `string[]` | No | Connection-count ranges; matches any of them. Allowed values: `0-500`, `500-1000`, `1000-5000`, `5000-10000`, `10000+`, `UNKNOWN`. |
+| `followers` | `string[]` | No | Follower-count ranges; matches any of them. Same allowed values as `connections`. |
+| `order` | `string` | No | Sort order by full name: `asc` (default) or `desc`. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null,
+  leads?: {
+    id?: string | null,
+    is_lead?: boolean | null,
+    lead_of?: string[] | null,
+    origins?: {
+      id?: string | null,
+      name?: string | null
+    }[] | null,
+    notes?: any[] | null,
+    labels?: {
+      id?: string | null,
+      group_id?: string | null,
+      agency_id?: string | null,
+      name?: string | null,
+      color?: string | null
+    }[] | null,
+    favorite?: boolean | null,
+    urn?: string | null,
+    public_identifier?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    full_name?: string | null,
+    picture_url?: string | null,
+    location?: {
+      name?: string | null,
+      urn?: string | null
+    } | null,
+    occupation?: string | null
+  }[] | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateNote
+
+`leads.updateNote`
+
+This PATCH request updates a specific note associated with a lead. `lead_id` must be a lead of the workspace; any other ID returns `400` `NotLeadError`, the same as the label routes.
+
+**Risk:** `write`
+
+```ts
+await corsair.aimfox.api.leads.updateNote({ lead_id: '1113575872', note_id: '48ae319e-e276-4492-bacd-2eb064230c97', text: 'Budget approved. Intro call booked for March 4.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lead_id` | `string` | Yes | — |
+| `note_id` | `string` | Yes | — |
+| `text` | `string` | No | New note text. Must contain at least one visible character: text made only of spaces or invisible characters, such as a zero-width space, returns `422` like an empty text. It is saved as typed, spaces and line breaks included. It is the only field this route updates, so send it on every request. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null,
+  note?: {
+    id?: string | null,
+    text?: string | null,
+    created_at?: string | null
+  } | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

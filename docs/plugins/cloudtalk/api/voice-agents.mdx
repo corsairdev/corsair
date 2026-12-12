@@ -1,0 +1,941 @@
+---
+title: "CloudTalk API: Voice Agents"
+sidebarTitle: "Voice Agents"
+description: "CloudTalk API reference for Voice Agents: 9 `cloudtalk.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [CloudTalk API reference](/plugins/cloudtalk/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## attachAKnowledgeBaseToAVoiceAgent
+
+`voiceAgents.attachAKnowledgeBaseToAVoiceAgent`
+
+Attach a knowledge base to a voice agent.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cloudtalk.api.voiceAgents.attachAKnowledgeBaseToAVoiceAgent({ voiceAgentId: 'Example', knowledgeBaseId: 'Example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `voiceAgentId` | `string` | Yes | — |
+| `knowledgeBaseId` | `string` | Yes | — |
+
+
+
+**Output:** `never \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+never | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createAVoiceAgent
+
+`voiceAgents.createAVoiceAgent`
+
+Create a voice agent.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cloudtalk.api.voiceAgents.createAVoiceAgent({
+	body: {
+		agentName: 'Receptionist',
+		defaultOutboundNumberId: 73836,
+		direction: 'inbound',
+		goalPrompt: 'Example',
+		language: 'en',
+		maxCallDurationMinutes: 30,
+		optimizeStreamingLatency: 1,
+		similarity: 1,
+		stability: 1,
+		temperature: 1,
+		voiceId: 'cgSgspJ2msm6clMCkdW9',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  agentName: string,
+  defaultOutboundNumberId: number | null,
+  dialTimeoutSeconds?: number | null,
+  direction: inbound | outbound,
+  elevenLabsSettings?: {
+    asrKeywords?: string[] | null,
+    backgroundSound?: {
+      isCrossfadeLoopEnabled?: boolean | null,
+      preset: city | elevator | elevator2 | elevator3 | elevator4 | office | office2 | restaurant | typing,
+      volume?: number | null
+    },
+    interruptionIgnoreTermLanguages?: string[] | null,
+    interruptionIgnoreTerms?: string[] | null,
+    isSpeculativeTurnEnabled?: boolean | null,
+    isVadEnabled?: boolean | null,
+    turnEagerness?: patient | normal | eager,
+    turnModel?: turn_v2 | turn_v3
+  },
+  failoverOutboundNumberId?: number | null,
+  goalPrompt: string,
+  greeting?: string,
+  guardrails?: {
+    isEnabled: boolean,
+    reply?: string,
+    when?: string
+  }[] | null,
+  isAgentSpeakingFirst?: boolean | null,
+  knowledgeBaseIds?: string[] | null,
+  language: string,
+  llm?: openai - gpt-4o-mini | openai - gpt-4o | openai - gpt-4.1 | openai - gpt-4.1-mini | openai - gpt-4.1-nano | openai - gpt-5 | openai - gpt-5-mini | openai - gpt-5-nano | openai - gpt-5.1 | openai - gpt-5.2 | openai - gpt-5.4 | openai - gpt-5.4-mini | openai - gpt-5.4-nano | openai - gpt-5.5 | anthropic - claude-haiku-4-5 | anthropic - claude-sonnet-4-5 | anthropic - claude-sonnet-4-6 | google - gemini-2.5-flash | google - gemini-2.5-flash-lite | google - gemini-3-flash-preview | google - gemini-3.1-flash-lite | google - gemini-3.5-flash | google - gemini-3.6-flash | qwen - qwen36-35b-a3b | qwen - qwen35-397b-a17b | null,
+  llmOverride?: openai - gpt-4o-mini | openai - gpt-4o | openai - gpt-4.1 | openai - gpt-4.1-mini | openai - gpt-4.1-nano | openai - gpt-5 | openai - gpt-5-mini | openai - gpt-5-nano | openai - gpt-5.1 | openai - gpt-5.2 | openai - gpt-5.4 | openai - gpt-5.4-mini | openai - gpt-5.4-nano | openai - gpt-5.5 | anthropic - claude-haiku-4-5 | anthropic - claude-sonnet-4-5 | anthropic - claude-sonnet-4-6 | google - gemini-2.5-flash | google - gemini-2.5-flash-lite | google - gemini-3-flash-preview | google - gemini-3.1-flash-lite | google - gemini-3.5-flash | google - gemini-3.6-flash | qwen - qwen36-35b-a3b | qwen - qwen35-397b-a17b | null,
+  maxCallDurationMinutes: number,
+  minorVersion?: number,
+  optimizeStreamingLatency: number,
+  provider?: elevenlabs | deepgram | null,
+  providerOverride?: elevenlabs | deepgram | null,
+  scenarios?: {
+    action?: toolCall | sendSms | hangup | null,
+    actionParameters?: Record<string, JsonValue>,
+    isEnabled: boolean,
+    reply: string,
+    toolId?: string | null,
+    triggerType?: custom | booking_confirmed | booking_failed,
+    when?: string
+  }[] | null,
+  secondaryLanguages?: string[] | null,
+  similarity: number,
+  skills?: {
+    answerQuestions?: {
+      action: admitUncertainty | offerAlternative | transferToHuman,
+      isEnabled: boolean,
+      transferConfig?: {
+        agentExtension?: string | null,
+        agentId?: number | null,
+        destination: agent | group | call_flow,
+        groupExtension?: string | null,
+        groupId?: number | null
+      }
+    },
+    appointmentBooking?: {
+      calendarEventDescription?: string,
+      calendarId: string,
+      durationMinutes: number,
+      eventName: string,
+      integrationId: string,
+      isEnabled: boolean,
+      serviceDescription?: string
+    },
+    custom?: {
+      isEnabled: boolean,
+      name: string,
+      prompt: string
+    }[] | null,
+    extractData?: {
+      endpoint?: string,
+      isEnabled: boolean,
+      properties: {
+        description: string,
+        name: string,
+        type: STRING | NUMBER | BOOLEAN | ARRAY
+      }[] | null
+    },
+    takeMessage?: {
+      isEnabled: boolean,
+      prompt?: string
+    },
+    transferToHuman?: {
+      customProperties?: {
+        description: string,
+        name: string,
+        type: STRING | NUMBER | BOOLEAN | ARRAY
+      }[] | null,
+      includeProperties?: (callerName | summary)[] | null,
+      isConfirmationRequired?: boolean,
+      isEnabled: boolean,
+      rules: {
+        agentExtension?: string | null,
+        agentId?: number | null,
+        condition: string,
+        destination: agent | group | call_flow,
+        fallback?: {
+          text?: string,
+          type: none | instructions
+        },
+        groupExtension?: string | null,
+        groupId?: number | null
+      }[] | null
+    }
+  },
+  stability: number,
+  status?: enabled | disabled,
+  temperature: number,
+  tone?: (professional | friendly | casual | calm | empathetic | direct)[] | null,
+  verbosity?: concise | standard | thorough,
+  voiceId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    attributes?: {
+      agentName?: string | null,
+      createdAt?: string | null,
+      defaultOutboundNumberId?: number | null | null,
+      dialTimeoutSeconds?: number | null | null,
+      direction?: string | null,
+      elevenLabsSettings?: {
+        asrKeywords?: any | null,
+        backgroundSound?: any | null,
+        interruptionIgnoreTermLanguages?: any | null,
+        interruptionIgnoreTerms?: any | null,
+        isSpeculativeTurnEnabled?: any | null,
+        isVadEnabled?: any | null,
+        turnEagerness?: any | null,
+        turnModel?: any | null
+      } | null,
+      failoverOutboundNumberId?: number | null | null,
+      goalPrompt?: string | null,
+      greeting?: string | null,
+      guardrails?: {
+        isEnabled?: any | null,
+        reply?: any | null,
+        when?: any | null
+      }[] | null | null,
+      isAgentSpeakingFirst?: boolean | null | null,
+      knowledgeBaseIds?: string[] | null | null,
+      language?: string | null,
+      llm?: string | null | null,
+      llmOverride?: string | null | null,
+      maxCallDurationMinutes?: number | null,
+      minorVersion?: number | null,
+      optimizeStreamingLatency?: number | null,
+      optimizedSettings?: {
+        changes?: any | null,
+        effects?: any | null,
+        isAvailable?: any | null
+      } | null,
+      provider?: string | null | null,
+      providerOverride?: string | null | null,
+      scenarios?: {
+        action?: any | null,
+        actionParameters?: any | null,
+        isEnabled?: any | null,
+        reply?: any | null,
+        toolId?: any | null,
+        triggerType?: any | null,
+        when?: any | null
+      }[] | null | null,
+      secondaryLanguages?: string[] | null | null,
+      similarity?: number | null,
+      skills?: {
+        answerQuestions?: any | null,
+        appointmentBooking?: any | null,
+        custom?: any | null,
+        extractData?: any | null,
+        takeMessage?: any | null,
+        transferToHuman?: any | null
+      } | null,
+      stability?: number | null,
+      status?: string | null,
+      temperature?: number | null,
+      tone?: string[] | null | null,
+      updatedAt?: string | null,
+      verbosity?: string | null,
+      voiceId?: string | null
+    } | null,
+    id?: string | null,
+    type?: string | null
+  } | null,
+  requestId?: string | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteAVoiceAgent
+
+`voiceAgents.deleteAVoiceAgent`
+
+Delete a voice agent.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cloudtalk.api.voiceAgents.deleteAVoiceAgent({ voiceAgentId: 'Example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `voiceAgentId` | `string` | Yes | — |
+
+
+
+**Output:** `never \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+never | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## detachAKnowledgeBaseFromAVoiceAgent
+
+`voiceAgents.detachAKnowledgeBaseFromAVoiceAgent`
+
+Detach a knowledge base from a voice agent.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cloudtalk.api.voiceAgents.detachAKnowledgeBaseFromAVoiceAgent({ voiceAgentId: 'Example', knowledgeBaseId: 'Example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `voiceAgentId` | `string` | Yes | — |
+| `knowledgeBaseId` | `string` | Yes | — |
+
+
+
+**Output:** `never \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+never | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getAVoiceAgent
+
+`voiceAgents.getAVoiceAgent`
+
+Get a voice agent.
+
+**Risk:** `read`
+
+```ts
+await corsair.cloudtalk.api.voiceAgents.getAVoiceAgent({ voiceAgentId: 'Example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `voiceAgentId` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    attributes?: {
+      agentName?: string | null,
+      createdAt?: string | null,
+      defaultOutboundNumberId?: number | null | null,
+      dialTimeoutSeconds?: number | null | null,
+      direction?: string | null,
+      elevenLabsSettings?: {
+        asrKeywords?: any | null,
+        backgroundSound?: any | null,
+        interruptionIgnoreTermLanguages?: any | null,
+        interruptionIgnoreTerms?: any | null,
+        isSpeculativeTurnEnabled?: any | null,
+        isVadEnabled?: any | null,
+        turnEagerness?: any | null,
+        turnModel?: any | null
+      } | null,
+      failoverOutboundNumberId?: number | null | null,
+      goalPrompt?: string | null,
+      greeting?: string | null,
+      guardrails?: {
+        isEnabled?: any | null,
+        reply?: any | null,
+        when?: any | null
+      }[] | null | null,
+      isAgentSpeakingFirst?: boolean | null | null,
+      knowledgeBaseIds?: string[] | null | null,
+      language?: string | null,
+      llm?: string | null | null,
+      llmOverride?: string | null | null,
+      maxCallDurationMinutes?: number | null,
+      minorVersion?: number | null,
+      optimizeStreamingLatency?: number | null,
+      optimizedSettings?: {
+        changes?: any | null,
+        effects?: any | null,
+        isAvailable?: any | null
+      } | null,
+      provider?: string | null | null,
+      providerOverride?: string | null | null,
+      scenarios?: {
+        action?: any | null,
+        actionParameters?: any | null,
+        isEnabled?: any | null,
+        reply?: any | null,
+        toolId?: any | null,
+        triggerType?: any | null,
+        when?: any | null
+      }[] | null | null,
+      secondaryLanguages?: string[] | null | null,
+      similarity?: number | null,
+      skills?: {
+        answerQuestions?: any | null,
+        appointmentBooking?: any | null,
+        custom?: any | null,
+        extractData?: any | null,
+        takeMessage?: any | null,
+        transferToHuman?: any | null
+      } | null,
+      stability?: number | null,
+      status?: string | null,
+      temperature?: number | null,
+      tone?: string[] | null | null,
+      updatedAt?: string | null,
+      verbosity?: string | null,
+      voiceId?: string | null
+    } | null,
+    id?: string | null,
+    type?: string | null
+  } | null,
+  requestId?: string | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## initiateVoiceAgentCall
+
+`voiceAgents.initiateVoiceAgentCall`
+
+Initiate VoiceAgent call.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cloudtalk.api.voiceAgents.initiateVoiceAgentCall({
+	body: { call_number: '+421000000000', voice_agent_id: '681b0639876543cfbc3d6b55' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  call_number: string,
+  voice_agent_id: string,
+  contact_id?: string | number,
+  call_properties?: {
+    output?: {
+      variables?: Record<string, JsonValue>
+    },
+    system_prompt?: {
+      variables?: Record<string, JsonValue>
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  session_id?: string | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listVoiceAgents
+
+`voiceAgents.listVoiceAgents`
+
+List voice agents.
+
+**Risk:** `read`
+
+```ts
+await corsair.cloudtalk.api.voiceAgents.listVoiceAgents({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `cursor` | `string` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    attributes?: {
+      agentName?: string | null,
+      createdAt?: string | null,
+      direction?: string | null,
+      language?: string | null,
+      status?: string | null,
+      updatedAt?: string | null,
+      voiceId?: string | null
+    } | null,
+    id?: string | null,
+    type?: string | null
+  }[] | null | null,
+  pagination?: {
+    limit?: number | null,
+    next?: string | null | null
+  } | null,
+  requestId?: string | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## replaceAVoiceAgent
+
+`voiceAgents.replaceAVoiceAgent`
+
+Replace a voice agent.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cloudtalk.api.voiceAgents.replaceAVoiceAgent({
+	voiceAgentId: 'Example',
+	body: {
+		agentName: 'Receptionist',
+		defaultOutboundNumberId: 73836,
+		direction: 'inbound',
+		goalPrompt: 'Example',
+		language: 'en',
+		maxCallDurationMinutes: 30,
+		optimizeStreamingLatency: 1,
+		similarity: 1,
+		stability: 1,
+		temperature: 1,
+		voiceId: 'cgSgspJ2msm6clMCkdW9',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `voiceAgentId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  agentName: string,
+  defaultOutboundNumberId: number | null,
+  dialTimeoutSeconds?: number | null,
+  direction: inbound | outbound,
+  elevenLabsSettings?: {
+    asrKeywords?: string[] | null,
+    backgroundSound?: {
+      isCrossfadeLoopEnabled?: boolean | null,
+      preset: city | elevator | elevator2 | elevator3 | elevator4 | office | office2 | restaurant | typing,
+      volume?: number | null
+    },
+    interruptionIgnoreTermLanguages?: string[] | null,
+    interruptionIgnoreTerms?: string[] | null,
+    isSpeculativeTurnEnabled?: boolean | null,
+    isVadEnabled?: boolean | null,
+    turnEagerness?: patient | normal | eager,
+    turnModel?: turn_v2 | turn_v3
+  },
+  failoverOutboundNumberId?: number | null,
+  goalPrompt: string,
+  greeting?: string,
+  guardrails?: {
+    isEnabled: boolean,
+    reply?: string,
+    when?: string
+  }[] | null,
+  isAgentSpeakingFirst?: boolean | null,
+  knowledgeBaseIds?: string[] | null,
+  language: string,
+  llm?: openai - gpt-4o-mini | openai - gpt-4o | openai - gpt-4.1 | openai - gpt-4.1-mini | openai - gpt-4.1-nano | openai - gpt-5 | openai - gpt-5-mini | openai - gpt-5-nano | openai - gpt-5.1 | openai - gpt-5.2 | openai - gpt-5.4 | openai - gpt-5.4-mini | openai - gpt-5.4-nano | openai - gpt-5.5 | anthropic - claude-haiku-4-5 | anthropic - claude-sonnet-4-5 | anthropic - claude-sonnet-4-6 | google - gemini-2.5-flash | google - gemini-2.5-flash-lite | google - gemini-3-flash-preview | google - gemini-3.1-flash-lite | google - gemini-3.5-flash | google - gemini-3.6-flash | qwen - qwen36-35b-a3b | qwen - qwen35-397b-a17b | null,
+  llmOverride?: openai - gpt-4o-mini | openai - gpt-4o | openai - gpt-4.1 | openai - gpt-4.1-mini | openai - gpt-4.1-nano | openai - gpt-5 | openai - gpt-5-mini | openai - gpt-5-nano | openai - gpt-5.1 | openai - gpt-5.2 | openai - gpt-5.4 | openai - gpt-5.4-mini | openai - gpt-5.4-nano | openai - gpt-5.5 | anthropic - claude-haiku-4-5 | anthropic - claude-sonnet-4-5 | anthropic - claude-sonnet-4-6 | google - gemini-2.5-flash | google - gemini-2.5-flash-lite | google - gemini-3-flash-preview | google - gemini-3.1-flash-lite | google - gemini-3.5-flash | google - gemini-3.6-flash | qwen - qwen36-35b-a3b | qwen - qwen35-397b-a17b | null,
+  maxCallDurationMinutes: number,
+  minorVersion?: number,
+  optimizeStreamingLatency: number,
+  provider?: elevenlabs | deepgram | null,
+  providerOverride?: elevenlabs | deepgram | null,
+  scenarios?: {
+    action?: toolCall | sendSms | hangup | null,
+    actionParameters?: Record<string, JsonValue>,
+    isEnabled: boolean,
+    reply: string,
+    toolId?: string | null,
+    triggerType?: custom | booking_confirmed | booking_failed,
+    when?: string
+  }[] | null,
+  secondaryLanguages?: string[] | null,
+  similarity: number,
+  skills?: {
+    answerQuestions?: {
+      action: admitUncertainty | offerAlternative | transferToHuman,
+      isEnabled: boolean,
+      transferConfig?: {
+        agentExtension?: string | null,
+        agentId?: number | null,
+        destination: agent | group | call_flow,
+        groupExtension?: string | null,
+        groupId?: number | null
+      }
+    },
+    appointmentBooking?: {
+      calendarEventDescription?: string,
+      calendarId: string,
+      durationMinutes: number,
+      eventName: string,
+      integrationId: string,
+      isEnabled: boolean,
+      serviceDescription?: string
+    },
+    custom?: {
+      isEnabled: boolean,
+      name: string,
+      prompt: string
+    }[] | null,
+    extractData?: {
+      endpoint?: string,
+      isEnabled: boolean,
+      properties: {
+        description: string,
+        name: string,
+        type: STRING | NUMBER | BOOLEAN | ARRAY
+      }[] | null
+    },
+    takeMessage?: {
+      isEnabled: boolean,
+      prompt?: string
+    },
+    transferToHuman?: {
+      customProperties?: {
+        description: string,
+        name: string,
+        type: STRING | NUMBER | BOOLEAN | ARRAY
+      }[] | null,
+      includeProperties?: (callerName | summary)[] | null,
+      isConfirmationRequired?: boolean,
+      isEnabled: boolean,
+      rules: {
+        agentExtension?: string | null,
+        agentId?: number | null,
+        condition: string,
+        destination: agent | group | call_flow,
+        fallback?: {
+          text?: string,
+          type: none | instructions
+        },
+        groupExtension?: string | null,
+        groupId?: number | null
+      }[] | null
+    }
+  },
+  stability: number,
+  status?: enabled | disabled,
+  temperature: number,
+  tone?: (professional | friendly | casual | calm | empathetic | direct)[] | null,
+  verbosity?: concise | standard | thorough,
+  voiceId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    attributes?: {
+      agentName?: string | null,
+      createdAt?: string | null,
+      defaultOutboundNumberId?: number | null | null,
+      dialTimeoutSeconds?: number | null | null,
+      direction?: string | null,
+      elevenLabsSettings?: {
+        asrKeywords?: any | null,
+        backgroundSound?: any | null,
+        interruptionIgnoreTermLanguages?: any | null,
+        interruptionIgnoreTerms?: any | null,
+        isSpeculativeTurnEnabled?: any | null,
+        isVadEnabled?: any | null,
+        turnEagerness?: any | null,
+        turnModel?: any | null
+      } | null,
+      failoverOutboundNumberId?: number | null | null,
+      goalPrompt?: string | null,
+      greeting?: string | null,
+      guardrails?: {
+        isEnabled?: any | null,
+        reply?: any | null,
+        when?: any | null
+      }[] | null | null,
+      isAgentSpeakingFirst?: boolean | null | null,
+      knowledgeBaseIds?: string[] | null | null,
+      language?: string | null,
+      llm?: string | null | null,
+      llmOverride?: string | null | null,
+      maxCallDurationMinutes?: number | null,
+      minorVersion?: number | null,
+      optimizeStreamingLatency?: number | null,
+      optimizedSettings?: {
+        changes?: any | null,
+        effects?: any | null,
+        isAvailable?: any | null
+      } | null,
+      provider?: string | null | null,
+      providerOverride?: string | null | null,
+      scenarios?: {
+        action?: any | null,
+        actionParameters?: any | null,
+        isEnabled?: any | null,
+        reply?: any | null,
+        toolId?: any | null,
+        triggerType?: any | null,
+        when?: any | null
+      }[] | null | null,
+      secondaryLanguages?: string[] | null | null,
+      similarity?: number | null,
+      skills?: {
+        answerQuestions?: any | null,
+        appointmentBooking?: any | null,
+        custom?: any | null,
+        extractData?: any | null,
+        takeMessage?: any | null,
+        transferToHuman?: any | null
+      } | null,
+      stability?: number | null,
+      status?: string | null,
+      temperature?: number | null,
+      tone?: string[] | null | null,
+      updatedAt?: string | null,
+      verbosity?: string | null,
+      voiceId?: string | null
+    } | null,
+    id?: string | null,
+    type?: string | null
+  } | null,
+  requestId?: string | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## stopOutboundVoiceAgentCalls
+
+`voiceAgents.stopOutboundVoiceAgentCalls`
+
+Stop outbound VoiceAgent calls.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cloudtalk.api.voiceAgents.stopOutboundVoiceAgentCalls({
+	body: { duration_seconds: 600 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  duration_seconds: number,
+  voice_agent_id?: string,
+  reason?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  killed_until_unix?: number | null,
+  drained_count?: number | null,
+  cancelled?: boolean | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

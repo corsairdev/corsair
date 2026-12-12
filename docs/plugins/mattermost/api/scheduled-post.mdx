@@ -1,0 +1,275 @@
+---
+title: "Mattermost API: Scheduled Post"
+sidebarTitle: "Scheduled Post"
+description: "Mattermost API reference for Scheduled Post: 4 `mattermost.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Mattermost API reference](/plugins/mattermost/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`scheduledPost.create`
+
+Creates a scheduled post.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mattermost.api.scheduledPost.create({ channel_id: 'hawos4dqtby53pd64o4a4cmeoo', message: 'volunteer', scheduled_at: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scheduled_at` | `number` | Yes | UNIX timestamp in milliseconds of the time when the scheduled post should be sent |
+| `channel_id` | `string` | Yes | The channel ID to post in |
+| `message` | `string` | Yes | The message contents, can be formatted with Markdown |
+| `root_id` | `string` | No | The post ID to comment on |
+| `file_ids` | `any[]` | No | A list of file IDs to associate with the post. Note that posts are limited to 5 files maximum. Please use additional posts for more files. |
+| `props` | `object` | No | A general JSON property bag to attach to the post |
+| `repeat_type` | `string` | No | Set to `weekly` for a recurring weekly schedule, or omit for a one-time schedule |
+| `repeat_timezone` | `string` | No | IANA timezone for weekly recurrence; required when `repeat_type` is `weekly` |
+
+<AccordionGroup>
+<Accordion title="props full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`scheduledPost.delete`
+
+Delete a scheduled post __Minimum server version__: 10.3.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mattermost.api.scheduledPost.delete({ scheduled_post_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scheduled_post_id` | `string` | Yes | ID of the scheduled post to delete |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getUserScheduledPosts
+
+`scheduledPost.getUserScheduledPosts`
+
+Get user-team scheduled posts.
+
+**Risk:** `read`
+
+```ts
+await corsair.mattermost.api.scheduledPost.getUserScheduledPosts({ team_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | — |
+| `includeDirectChannels` | `boolean` | No | Whether to include scheduled posts from DMs an GMs or not. Default is false |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | Record<string, {
+  id?: string | null,
+  create_at?: number | null,
+  update_at?: number | null,
+  user_id?: string | null,
+  channel_id?: string | null,
+  root_id?: string | null,
+  message?: string | null,
+  props?: {
+  } | null,
+  file_ids?: string[] | null,
+  scheduled_at?: number | null,
+  processed_at?: number | null,
+  error_code?: string | null,
+  repeat_type?: string | null,
+  repeat_timezone?: string | null,
+  metadata?: {
+    embeds?: {
+      type?: string | null,
+      url?: string | null,
+      data?: {
+      } | null
+    }[] | null,
+    emojis?: {
+      id?: string | null,
+      creator_id?: string | null,
+      name?: string | null,
+      create_at?: number | null,
+      update_at?: number | null,
+      delete_at?: number | null
+    }[] | null,
+    files?: {
+      id?: string | null,
+      user_id?: string | null,
+      post_id?: string | null,
+      create_at?: number | null,
+      update_at?: number | null,
+      delete_at?: number | null,
+      name?: string | null,
+      extension?: string | null,
+      size?: number | null,
+      mime_type?: string | null,
+      width?: number | null,
+      height?: number | null,
+      has_preview_image?: boolean | null
+    }[] | null,
+    images?: {
+    } | null,
+    reactions?: {
+      user_id?: string | null,
+      post_id?: string | null,
+      emoji_name?: string | null,
+      create_at?: number | null
+    }[] | null,
+    priority?: {
+      priority?: string | null,
+      requested_ack?: boolean | null,
+      persistent_notifications?: boolean | null
+    } | null,
+    acknowledgements?: {
+      user_id?: string | null,
+      post_id?: string | null,
+      acknowledged_at?: number | null
+    }[] | null,
+    property_values?: {
+      id?: string | null,
+      target_id?: string | null,
+      target_type?: string | null,
+      group_id?: string | null,
+      field_id?: string | null,
+      value?: any | null,
+      create_at?: number | null,
+      update_at?: number | null,
+      delete_at?: number | null,
+      created_by?: string | null,
+      updated_by?: string | null
+    }[] | null,
+    property_values_unavailable?: boolean | null
+  } | null
+}[]>
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`scheduledPost.update`
+
+Updates a scheduled post.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mattermost.api.scheduledPost.update({
+	id: 'hawos4dqtby53pd64o4a4cmeoo',
+	channel_id: 'hawos4dqtby53pd64o4a4cmeoo',
+	user_id: 'hawos4dqtby53pd64o4a4cmeoo',
+	message: 'volunteer',
+	scheduled_at: 1,
+	scheduled_post_id: 'hawos4dqtby53pd64o4a4cmeoo',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scheduled_post_id` | `string` | Yes | ID of the scheduled post to update |
+| `id` | `string` | Yes | ID of the scheduled post to update |
+| `channel_id` | `string` | Yes | The channel ID to post in |
+| `user_id` | `string` | Yes | The current user ID |
+| `scheduled_at` | `number` | Yes | UNIX timestamp in milliseconds of the time when the scheduled post should be sent |
+| `message` | `string` | Yes | The message contents, can be formatted with Markdown |
+| `repeat_type` | `string` | No | Set to `weekly` for a recurring weekly schedule, or empty for a one-time schedule |
+| `repeat_timezone` | `string` | No | IANA timezone for weekly recurrence; required when `repeat_type` is `weekly` |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

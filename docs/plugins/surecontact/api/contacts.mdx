@@ -1,0 +1,1148 @@
+---
+title: "SureContact API: Contacts"
+sidebarTitle: "Contacts"
+description: "SureContact API reference for Contacts: 20 `surecontact.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [SureContact API reference](/plugins/surecontact/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## attachLists
+
+`contacts.attachLists`
+
+Attach lists for the selected contact in the workspace.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.surecontact.api.contacts.attachLists({
+	contact_uuid: '930e3b86-45f3-43e1-b782-966e438f9fb3',
+	list_uuids: ['550e8400-e29b-41d4-a716-446655440000'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_uuid` | `string` | Yes | — |
+| `list_uuids` | `string[]` | Yes | A valid list UUID that exists in the workspace. Must be a valid UUID. The `uuid` of an existing record in the lists table. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## attachTags
+
+`contacts.attachTags`
+
+Attach tags for the selected contact in the workspace.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.surecontact.api.contacts.attachTags({
+	contact_uuid: '930e3b86-45f3-43e1-b782-966e438f9fb3',
+	tag_uuids: ['550e8400-e29b-41d4-a716-446655440000'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_uuid` | `string` | Yes | — |
+| `tag_uuids` | `string[]` | Yes | A valid tag UUID that exists in the workspace. Must be a valid UUID. The `uuid` of an existing record in the tags table. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createActivity
+
+`contacts.createActivity`
+
+Create a new activity for a contact. This is useful for logging external events or custom integrations. The activity will be attributed to the authenticated user (or API key owner).
+
+**Risk:** `write`
+
+```ts
+await corsair.surecontact.api.contacts.createActivity({ contact_uuid: '550e8400-e29b-41d4-a716-446655440000', type: 'form_submitted', description: 'Customer submitted the contact form on the pricing page.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_uuid` | `string` | Yes | The UUID of the contact. |
+| `type` | `string` | Yes | The activity type. Allowed values: email_sent, email_opened, email_clicked, form_submitted, note_added, note_updated, note_deleted, tag_added, tag_removed, contact_created, contact_updated, list_added, list_removed, custom_field_added, custom_field_updated, custom_field_deleted, purchase_completed, purchase_cancelled, purchase_refunded. |
+| `description` | `string` | Yes | A description of the activity. Max 1,000 characters. |
+| `metadata` | `object \| null` | No | Optional metadata for the activity. Can contain any key-value pairs. |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    uuid?: number | null,
+    type?: string | null,
+    type_label?: string | null,
+    icon?: string | null,
+    color?: string | null,
+    description?: string | null,
+    metadata?: {
+      form_name?: string | null,
+      page_url?: string | null
+    } | null,
+    contact?: {
+      uuid?: string | null,
+      email?: string | null,
+      full_name?: string | null
+    } | null,
+    created_by?: {
+      uuid?: string | null,
+      name?: string | null,
+      email?: string | null
+    } | null,
+    created_at?: string | null
+  } | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createNote
+
+`contacts.createNote`
+
+Create a new note for a contact. The note will be attributed to the authenticated user (or API key owner for public API).
+
+**Risk:** `write`
+
+```ts
+await corsair.surecontact.api.contacts.createNote({ contact_uuid: '550e8400-e29b-41d4-a716-446655440000', content: 'Customer requested a callback next week to discuss enterprise pricing.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_uuid` | `string` | Yes | The UUID of the contact. |
+| `title` | `string \| null` | No | Optional title for the note. Max 255 characters. Must not be greater than 255 characters. |
+| `content` | `string` | Yes | The note content. Max 10,000 characters. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    uuid?: string | null,
+    content?: string | null,
+    created_by?: {
+      uuid?: string | null,
+      name?: string | null,
+      email?: string | null
+    } | null,
+    updated_by?: string | null | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`contacts.delete`
+
+Delete the selected contact from the workspace. This operation removes the selected record or association.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.surecontact.api.contacts.delete({ contact_uuid: '930e3b86-45f3-43e1-b782-966e438f9fb3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_uuid` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## detachLists
+
+`contacts.detachLists`
+
+Detach lists for the selected contact in the workspace.
+
+**Risk:** `write`
+
+```ts
+await corsair.surecontact.api.contacts.detachLists({
+	contact_uuid: '930e3b86-45f3-43e1-b782-966e438f9fb3',
+	list_uuids: ['550e8400-e29b-41d4-a716-446655440000'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_uuid` | `string` | Yes | — |
+| `list_uuids` | `string[]` | Yes | A valid list UUID that exists in the workspace. Must be a valid UUID. The `uuid` of an existing record in the lists table. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## detachTags
+
+`contacts.detachTags`
+
+Detach tags for the selected contact in the workspace.
+
+**Risk:** `write`
+
+```ts
+await corsair.surecontact.api.contacts.detachTags({
+	contact_uuid: '930e3b86-45f3-43e1-b782-966e438f9fb3',
+	tag_uuids: ['550e8400-e29b-41d4-a716-446655440000'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_uuid` | `string` | Yes | — |
+| `tag_uuids` | `string[]` | Yes | A valid tag UUID that exists in the workspace. Must be a valid UUID. The `uuid` of an existing record in the tags table. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## findOrCreate
+
+`contacts.findOrCreate`
+
+Find an existing contact by email or create a new one if not found. This is an idempotent operation - calling multiple times with the same email will return the same contact without modifications. Behavior: - If contact with email exists → Return existing contact (no updates to primary fields) - If contact doesn't exist → Create new contact with provided data - If `tag_uuids` or `list_uuids` are provided → Tags/lists are appended to the contact (both new and existing) Use this endpoint when you want to ensure a contact exists without overwriting any existing data.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.surecontact.api.contacts.findOrCreate({
+	primary_fields: { email: 'john.doe@example.com', first_name: 'John', last_name: 'Doe' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `primary_fields` | `object` | Yes | The primary contact information. |
+| `metadata` | `object \| null` | No | Additional metadata as key-value pairs. |
+| `custom_fields` | `object \| null` | No | Custom field values. Keys are field names, values are field values. |
+| `tag_uuids` | `string[]` | No | Array of tag UUIDs to attach to the contact. Tags are appended (existing tags are not removed). |
+| `list_uuids` | `string[]` | No | Array of static list UUIDs to attach to the contact. Lists are appended (existing list memberships are not removed). |
+| `remove_tag_uuids` | `string[]` | No | A valid tag UUID that exists in the workspace. Must be a valid UUID. The `uuid` of an existing record in the tags table. |
+| `remove_list_uuids` | `string[]` | No | A valid list UUID that exists in the workspace. Must be a valid UUID. The `uuid` of an existing record in the lists table. |
+
+<AccordionGroup>
+<Accordion title="primary_fields full type">
+
+```text
+{
+  email: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  phone?: string | null,
+  company?: string | null,
+  job_title?: string | null,
+  birthdate?: string | null,
+  gender?: string | null,
+  anniversary?: string | null,
+  prefix?: string | null,
+  suffix?: string | null,
+  source?: string | null,
+  email_status?: valid | invalid | risky | unknown | bounced | complained | null,
+  sms_opt_in_status?: subscribed | unsubscribed | pending | unknown | null,
+  status?: string | null,
+  language?: string | null,
+  timezone?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success?: boolean | null,
+  is_created?: boolean | null,
+  data?: {
+    uuid?: string | null,
+    email?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    full_name?: string | null,
+    status?: string | null,
+    tags?: any[] | null,
+    lists?: any[] | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`contacts.get`
+
+Retrieve the workspace contacts record identified by its UUID.
+
+**Risk:** `read`
+
+```ts
+await corsair.surecontact.api.contacts.get({ contact_uuid: '930e3b86-45f3-43e1-b782-966e438f9fb3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_uuid` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getByEmail
+
+`contacts.getByEmail`
+
+Look up a contact by their email address. Returns the contact if found, or a 404 response if no contact exists with the given email.
+
+**Risk:** `read`
+
+```ts
+await corsair.surecontact.api.contacts.getByEmail({ email: 'john.doe@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | The email address to search for. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success?: boolean | null,
+  data?: {
+    uuid?: string | null,
+    email?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    full_name?: string | null,
+    status?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## identify
+
+`contacts.identify`
+
+Creates the contact if it does not exist, or updates its name and phone.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.surecontact.api.contacts.identify({ email: 'gbailey@example.net' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | Must be a valid email address. Must not be greater than 255 characters. |
+| `first_name` | `string \| null` | No | Must not be greater than 255 characters. |
+| `last_name` | `string \| null` | No | Must not be greater than 255 characters. |
+| `phone` | `string \| null` | No | Must not be greater than 50 characters. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## linkCompanies
+
+`contacts.linkCompanies`
+
+Symmetric counterpart of POST /companies/&#123;uuid&#125;/contacts/bulk-attach. `is_primary` is only honored when exactly one company_uuid is provided — for multi-attach it is ignored and the existing auto-promote rule applies (a contact's first company link becomes primary by default). Per-company failures are collected and reported in the response, so a single bad UUID does not block the rest of the batch.
+
+**Risk:** `write`
+
+```ts
+await corsair.surecontact.api.contacts.linkCompanies({
+	contact_uuid: '550e8400-e29b-41d4-a716-446655440000',
+	company_uuids: ['6ff8f7f6-1eb3-3525-be4a-3932c805afed'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_uuid` | `string` | Yes | The UUID of the contact. |
+| `company_uuids` | `string[]` | Yes | Must be a valid UUID. The `uuid` of an existing record in the companies table. |
+| `role` | `string \| null` | No | Optional role label applied to every linked company (e.g. "Procurement Lead"). Must not be greater than 255 characters. |
+| `is_primary` | `boolean \| null` | No | Only honored when exactly one company_uuid is provided. Ignored for multi-attach to avoid promoting multiple companies to the same primary slot. |
+| `linked_via` | `manual \| auto_domain_match \| import \| api \| form \| migration \| automation \| null` | No | How the link was created (manual, auto_domain_match, import, api, form, migration). Defaults to manual. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`contacts.list`
+
+List contacts with optional search and sorting. Follow the page number for additional results.
+
+**Risk:** `read`
+
+```ts
+await corsair.surecontact.api.contacts.list({ sort_order: 'desc' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search` | `string \| null` | No | Must not be greater than 100 characters. |
+| `exclude_company_uuid` | `string \| null` | No | Must be a valid UUID. |
+| `custom_field_filters` | `object[]` | No | — |
+| `sort_by_custom_field` | `string \| null` | No | Must be a valid UUID. |
+| `sort_order` | `asc \| desc \| null` | No | — |
+| `category_opted_out_uuids` | `string[]` | No | Must be a valid UUID. The `uuid` of an existing record in the campaign_categories table. |
+| `category_opted_in_uuids` | `string[]` | No | Must be a valid UUID. The `uuid` of an existing record in the campaign_categories table. |
+| `custom_field_filters[].custom_field_uuid` | `string` | No | This field is required when `custom_field_filters.*` is present. Must be a valid UUID. |
+| `custom_field_filters[].operator` | `equals \| not_equals \| contains \| not_contains \| in \| not_in \| greater_than \| less_than \| greater_than_or_equal \| less_than_or_equal \| is_empty \| is_not_empty \| before \| after \| between \| in_last` | No | This field is required when `custom_field_filters.*` is present. |
+| `custom_field_filters[].value` | `string \| null` | No | — |
+| `page` | `number` | No | Page number. |
+| `per_page` | `number` | No | Results per page. |
+
+<AccordionGroup>
+<Accordion title="custom_field_filters full type">
+
+```text
+(
+  {
+  } | null
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listActivities
+
+`contacts.listActivities`
+
+Get paginated activities for a specific contact. Activities are returned in reverse chronological order (newest first).
+
+**Risk:** `read`
+
+```ts
+await corsair.surecontact.api.contacts.listActivities({ contact_uuid: '550e8400-e29b-41d4-a716-446655440000', per_page: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_uuid` | `string` | Yes | The UUID of the contact. |
+| `type` | `string` | No | Filter by activity type. |
+| `from` | `string` | No | Filter activities from this date (ISO 8601). |
+| `to` | `string` | No | Filter activities until this date (ISO 8601). |
+| `days` | `number` | No | Filter to activities from the last N days. |
+| `per_page` | `number` | No | Number of items per page. Default: 15. |
+| `page` | `number` | No | Page number. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    uuid?: number | null,
+    type?: string | null,
+    type_label?: string | null,
+    icon?: string | null,
+    color?: string | null,
+    description?: string | null,
+    metadata?: {
+      campaign_id?: string | null,
+      subject?: string | null
+    } | null,
+    contact?: {
+      uuid?: string | null,
+      email?: string | null,
+      full_name?: string | null
+    } | null,
+    created_by?: {
+      uuid?: string | null,
+      name?: string | null,
+      email?: string | null
+    } | null,
+    created_at?: string | null
+  }[] | null,
+  links?: {
+  } | null,
+  meta?: {
+    current_page?: number | null,
+    per_page?: number | null,
+    total?: number | null
+  } | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listNotes
+
+`contacts.listNotes`
+
+Get paginated notes for a specific contact. Notes are returned in reverse chronological order (newest first).
+
+**Risk:** `read`
+
+```ts
+await corsair.surecontact.api.contacts.listNotes({ contact_uuid: '550e8400-e29b-41d4-a716-446655440000', per_page: 20, page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_uuid` | `string` | Yes | The UUID of the contact. |
+| `per_page` | `number` | No | Number of items per page. Default: 15. |
+| `page` | `number` | No | Page number. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    uuid?: string | null,
+    content?: string | null,
+    created_by?: {
+      uuid?: string | null,
+      name?: string | null,
+      email?: string | null
+    } | null,
+    updated_by?: string | null | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  }[] | null,
+  links?: {
+  } | null,
+  meta?: {
+    current_page?: number | null,
+    per_page?: number | null,
+    total?: number | null
+  } | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## resendDoubleOptIn
+
+`contacts.resendDoubleOptIn`
+
+Regenerates the opt-in token and re-sends the confirmation email using the workspace's configured opt-in template. Only applies to contacts in the `pending` status.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.surecontact.api.contacts.resendDoubleOptIn({ contact_uuid: '550e8400-e29b-41d4-a716-446655440000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_uuid` | `string` | Yes | UUID of the contact. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success?: boolean | null,
+  message?: string | null,
+  data?: {
+    contact?: {
+      uuid?: string | null,
+      email?: string | null
+    } | null
+  } | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## startAutomation
+
+`contacts.startAutomation`
+
+Manually triggers an active automation for a contact. The automation runs asynchronously through the standard execution pipeline. Both the contact and the automation must belong to the caller's workspace, and the automation must be in `active` status. Sibling of ContactController::startAutomation, which takes the automation_uuid from the request body. This variant takes both entities from the URL — used by the public API.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.surecontact.api.contacts.startAutomation({ contact_uuid: '550e8400-e29b-41d4-a716-446655440000', automation_uuid: '7c9e6679-7425-40de-944b-e07fc1f90ae7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_uuid` | `string` | Yes | UUID of the contact. |
+| `automation_uuid` | `string` | Yes | UUID of the automation. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success?: boolean | null,
+  message?: string | null,
+  data?: {
+    automation_uuid?: string | null,
+    automation_name?: string | null
+  } | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`contacts.update`
+
+Update an existing contact's information. Only the fields provided will be updated.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.surecontact.api.contacts.update({
+	contact_uuid: '930e3b86-45f3-43e1-b782-966e438f9fb3',
+	metadata: { utm_source: 'google' },
+	primary_fields: { email: 'john.doe@example.com', first_name: 'John', last_name: 'Doe' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_uuid` | `string` | Yes | — |
+| `primary_fields` | `object \| null` | No | The primary contact information to update. |
+| `metadata` | `object \| null` | No | Additional metadata as key-value pairs. |
+| `custom_fields` | `object \| null` | No | Custom field values. Keys are field names, values are field values. |
+
+<AccordionGroup>
+<Accordion title="primary_fields full type">
+
+```text
+{
+  email?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  phone?: string | null,
+  company?: string | null,
+  job_title?: string | null,
+  birthdate?: string | null,
+  gender?: string | null,
+  anniversary?: string | null,
+  prefix?: string | null,
+  suffix?: string | null,
+  source?: string | null,
+  email_status?: valid | invalid | risky | unknown | bounced | complained | null,
+  sms_opt_in_status?: subscribed | unsubscribed | pending | unknown | null,
+  status?: string | null,
+  language?: string | null,
+  timezone?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  uuid?: string | null,
+  email?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  full_name?: string | null,
+  status?: string | null,
+  language?: string | null,
+  timezone?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateStatus
+
+`contacts.updateStatus`
+
+Change the contact’s email delivery status. Selecting active can reverse an opt-out.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.surecontact.api.contacts.updateStatus({ contact_uuid: '930e3b86-45f3-43e1-b782-966e438f9fb3', status: 'active' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_uuid` | `string` | Yes | — |
+| `status` | `pending \| active \| unsubscribed \| bounced \| invalid \| complained` | Yes | The new status for the contact. Values: active, unsubscribed, bounced, invalid, complained. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## upsert
+
+`contacts.upsert`
+
+Create a new contact or update an existing one based on email address. This is an idempotent operation ideal for syncing contact data from external systems. Behavior: - If contact with email exists → Update with provided data, return with `is_created: false` - If contact doesn't exist → Create new contact, return with `is_created: true` - If `tag_uuids` or `list_uuids` are provided → Tags/lists are appended to the contact (both new and existing) - If `remove_tag_uuids` or `remove_list_uuids` are provided → Those tags/lists are removed from an existing contact (ignored for newly created contacts, and for tags/lists the contact does not have) Use this endpoint when you want to keep contact data synchronized with an external system.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.surecontact.api.contacts.upsert({
+	primary_fields: { email: 'john.doe@example.com', first_name: 'John', last_name: 'Doe' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `primary_fields` | `object` | Yes | The primary contact information. |
+| `metadata` | `object \| null` | No | Additional metadata as key-value pairs. |
+| `custom_fields` | `object \| null` | No | Custom field values. Keys are field names, values are field values. |
+| `tag_uuids` | `string[]` | No | Array of tag UUIDs to attach to the contact. Tags are appended (existing tags are not removed). |
+| `list_uuids` | `string[]` | No | Array of static list UUIDs to attach to the contact. Lists are appended (existing list memberships are not removed). |
+| `remove_tag_uuids` | `string[]` | No | Array of tag UUIDs to remove from an existing contact. A UUID cannot also appear in tag_uuids. |
+| `remove_list_uuids` | `string[]` | No | Array of static list UUIDs to remove the existing contact from. A UUID cannot also appear in list_uuids. |
+
+<AccordionGroup>
+<Accordion title="primary_fields full type">
+
+```text
+{
+  email: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  phone?: string | null,
+  company?: string | null,
+  job_title?: string | null,
+  birthdate?: string | null,
+  gender?: string | null,
+  anniversary?: string | null,
+  prefix?: string | null,
+  suffix?: string | null,
+  source?: string | null,
+  email_status?: valid | invalid | risky | unknown | bounced | complained | null,
+  sms_opt_in_status?: subscribed | unsubscribed | pending | unknown | null,
+  status?: string | null,
+  language?: string | null,
+  timezone?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success?: boolean | null,
+  is_created?: boolean | null,
+  data?: {
+    uuid?: string | null,
+    email?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    full_name?: string | null,
+    status?: string | null,
+    tags?: any[] | null,
+    lists?: any[] | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
