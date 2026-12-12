@@ -321,11 +321,11 @@ describe('webhooks run as the account the delivery matched', () => {
 			expect(await entityAccounts()).toEqual(['acct-b']);
 		});
 
-		it('runs nothing when the tenant has no such account', async () => {
+		it('runs nothing, and asks for a retry, when the tenant has no such account', async () => {
 			await twoAccounts();
 			const ack = await deliver('hub_zz');
 			expect(ack.status).toBe('failed');
-			expect(ack.retryable).toBe(false);
+			expect(ack.retryable).toBe(true);
 			expect(await entityAccounts()).toEqual([]);
 		});
 
@@ -337,11 +337,12 @@ describe('webhooks run as the account the delivery matched', () => {
 			expect(await entityAccounts()).toEqual([]);
 		});
 
-		it('a sole account with no ref yet is the account named', async () => {
+		it('never runs as a sole account that has no ref: it may hold another account', async () => {
 			await addAccount('acct-a', 't1', undefined, undefined, '');
-			const ack = await deliver('hub_a');
-			expect(ack.status).toBe('ok');
-			expect(await entityAccounts()).toEqual(['acct-a']);
+			const ack = await deliver('hub_b');
+			expect(ack.status).toBe('failed');
+			expect(ack.retryable).toBe(true);
+			expect(await entityAccounts()).toEqual([]);
 		});
 
 		it('an unsigned delivery cannot pick the account', async () => {

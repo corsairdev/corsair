@@ -304,16 +304,14 @@ async function namedAccount(
 	if (!accounts) {
 		return noAccount('Could not look up the account for this delivery', true);
 	}
-	// A sole account with no ref predates account names; upsertAccount gives it
-	// the next ref the hub delivers, so it is the account named here.
-	const only =
-		accounts.length === 1 && !accounts[0]!.ref ? accounts[0] : undefined;
-	const accountId = (accounts.find((a) => a.ref === ref) ?? only)?.id;
+	const accountId = accounts.find((a) => a.ref === ref)?.id;
+	// Retryable: the account's credentials may land after its first event, and an
+	// unreadable identity (readIdentity yields no ref) must not drop the event.
 	return accountId
 		? { accountId }
 		: noAccount(
 				`No ${payload.plugin} account for this address in this tenant`,
-				false,
+				true,
 			);
 }
 
