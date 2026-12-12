@@ -1,0 +1,149 @@
+---
+title: "Fuse AI API: Account"
+sidebarTitle: "Account"
+description: "Fuse AI API reference for Account: 3 `fuseai.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Fuse AI API reference](/plugins/fuseai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getCredits
+
+`account.getCredits`
+
+Get the token owner's credit balance. The credits currently available to the token owner. Team members draw on the owner's pool, so a member sees the smaller of their remaining personal cap and the owner's balance. Billable calls answer 402 INSUFFICIENT_CREDITS when this reaches zero. Available to any valid key (no scope needed). Rate limit: 120 requests per minute, 10000 per day.
+
+**Risk:** `read`
+
+```ts
+await corsair.fuseai.api.account.getCredits({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `balance` | `number \| null` | No | — |
+
+
+
+---
+
+## getCreditsUsage
+
+`account.getCreditsUsage`
+
+The credit spend ledger.
+
+**Risk:** `read`
+
+```ts
+await corsair.fuseai.api.account.getCreditsUsage({
+	body: { since: '2026-12-01T12:00:00Z' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  since: string,
+  to?: string,
+  timezone?: string,
+  memberIds?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `since` | `string \| null` | No | — |
+| `to` | `string \| null \| null` | No | — |
+| `memberIds` | `string[] \| null` | No | — |
+| `usage` | `object \| null` | No | — |
+| `spendByDateByProduct` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="usage full type">
+
+```text
+{
+  used?: number | null,
+  available?: number | null,
+  total?: number | null,
+  periodStartDate?: string | null,
+  periodEndDate?: string | null,
+  oneTimeCreditsHoldback?: any | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="spendByDateByProduct full type">
+
+```text
+{
+  date?: any | null,
+  isoDate?: any | null,
+  products?: any | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMe
+
+`account.getMe`
+
+Get the token owner's identity. The identity of the user who owns the API token: user id, email and display name. Handy as a connectivity check because it needs no scope and is exempt from scope enforcement. Rate limit: 120 requests per minute, 10000 per day.
+
+**Risk:** `read`
+
+```ts
+await corsair.fuseai.api.account.getMe({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  id?: string | null,
+  email?: string | null | null,
+  name?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

@@ -1,0 +1,2124 @@
+---
+title: "Fuse AI API: Agents"
+sidebarTitle: "Agents"
+description: "Fuse AI API reference for Agents: 27 `fuseai.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Fuse AI API reference](/plugins/fuseai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## activateAgent
+
+`agents.activateAgent`
+
+Start a draft agent (spends credits).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fuseai.api.agents.activateAgent({ agentId: 'aaaaaaaaaaaaaaaaaaaaaaaa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentId` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  agent?: {
+    id?: string | null,
+    type?: string | null | null,
+    name?: string | null,
+    status?: string | null,
+    config?: Record<string, JsonValue> | null,
+    isReconstructed?: boolean | null,
+    lossyFields?: string[] | null,
+    sourceLists?: {
+      id?: string | null,
+      name?: any | null
+    }[] | null
+  } | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## autocompleteAgentField
+
+`agents.autocompleteAgentField`
+
+Canonical values for agent config filters.
+
+**Risk:** `read`
+
+```ts
+await corsair.fuseai.api.agents.autocompleteAgentField({ field: 'region', q: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `field` | `region \| industry \| title \| school` | Yes | — |
+| `q` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `field` | `string \| null` | No | — |
+| `suggestions` | `string[] \| null` | No | — |
+
+
+
+---
+
+## createCompaniesWatcherAgent
+
+`agents.createCompaniesWatcherAgent`
+
+Create a companies watcher agent.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fuseai.api.agents.createCompaniesWatcherAgent({
+	body: { listName: 'example', eventType: 'company-watch-linkedin-job-postings' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  start?: boolean,
+  listId?: string,
+  listIds?: string[],
+  listName: string,
+  eventType: company-watch-linkedin-job-postings | company-watch-linkedin-posts | company-watch-press-mentions | company-watch-funding-milestones | company-watch-new-hires | company-watch-status-changes | company-watch-new-technologies | company-watch-acquisitions | company-watch-layoffs,
+  expirationDate?: string | null,
+  keywords?: string[],
+  jobPostingLocationTypes?: (remote | on_site | hybrid)[],
+  signalFilters?: {
+    titleKeywords?: string[],
+    minNewHires?: number,
+    toStatuses?: (acquired | ipo | closed | subsidiary | operating)[],
+    technologies?: string[],
+    minPriceUsd?: number,
+    minPeopleAffected?: number,
+    minPercentAffected?: number
+  },
+  enrichPhone?: boolean,
+  enrichEmail?: boolean,
+  frequency?: number,
+  maxContacts?: number,
+  maxCreditSpend?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  agent?: {
+    id?: string | null,
+    type?: string | null,
+    name?: string | null,
+    status?: string | null,
+    started?: boolean | null
+  } | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createCompanyDepartmentHeadcountAgent
+
+`agents.createCompanyDepartmentHeadcountAgent`
+
+Create a company department headcount agent.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fuseai.api.agents.createCompanyDepartmentHeadcountAgent({
+	body: {
+		listName: 'example',
+		departmentHeadcount: { min: 1, max: 1, department: 'example' },
+		industries: ['example'],
+		regions: ['example'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  start?: boolean,
+  listName: string,
+  departmentHeadcount: {
+    min: number,
+    max: number,
+    department: string
+  },
+  industries: string[],
+  regions: string[],
+  companyHeadcount?: string[],
+  annualRevenue?: {
+    min: number,
+    max: number,
+    subFilter?: USD
+  },
+  expirationDate?: string | null,
+  maxContacts?: number,
+  maxCreditSpend?: number,
+  notificationCount?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  agent?: {
+    id?: string | null,
+    type?: string | null,
+    name?: string | null,
+    status?: string | null,
+    started?: boolean | null
+  } | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createCompanyEmployeeJobLocationInTwoCountriesAgent
+
+`agents.createCompanyEmployeeJobLocationInTwoCountriesAgent`
+
+Create a company employee job location in two countries agent.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fuseai.api.agents.createCompanyEmployeeJobLocationInTwoCountriesAgent({
+	body: {
+		listName: 'example',
+		industries: ['example'],
+		regions: ['example'],
+		companyHeadcount: ['example'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  start?: boolean,
+  listName: string,
+  industries: string[],
+  regions: string[],
+  companyHeadcount: string[],
+  companyHeadcountGrowth?: {
+    min: number,
+    max: number
+  },
+  annualRevenue?: {
+    min: number,
+    max: number,
+    subFilter?: USD
+  },
+  expirationDate?: string | null,
+  maxContacts?: number,
+  maxCreditSpend?: number,
+  notificationCount?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  agent?: {
+    id?: string | null,
+    type?: string | null,
+    name?: string | null,
+    status?: string | null,
+    started?: boolean | null
+  } | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createCompanyHeadcountGrowthAgent
+
+`agents.createCompanyHeadcountGrowthAgent`
+
+Create a company headcount growth agent.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fuseai.api.agents.createCompanyHeadcountGrowthAgent({
+	body: {
+		listName: 'example',
+		companyHeadcountGrowth: { min: 0, max: 0 },
+		industries: ['example'],
+		regions: ['example'],
+		companyHeadcount: ['example'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  start?: boolean,
+  listName: string,
+  companyHeadcountGrowth: {
+    min: number,
+    max: number
+  },
+  industries: string[],
+  regions: string[],
+  companyHeadcount: string[],
+  companyCountries?: string[],
+  annualRevenue?: {
+    min: number,
+    max: number,
+    subFilter?: USD
+  },
+  expirationDate?: string | null,
+  maxContacts?: number,
+  maxCreditSpend?: number,
+  notificationCount?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  agent?: {
+    id?: string | null,
+    type?: string | null,
+    name?: string | null,
+    status?: string | null,
+    started?: boolean | null
+  } | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createCompanyHeadcountGrowthOverBaselineAgent
+
+`agents.createCompanyHeadcountGrowthOverBaselineAgent`
+
+Create a company headcount growth over baseline agent.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fuseai.api.agents.createCompanyHeadcountGrowthOverBaselineAgent({
+	body: {
+		listName: 'example',
+		regions: ['example'],
+		timeframe: ['example'],
+		industries: ['example'],
+		baselineHeadcount: [1],
+		companyHeadcountGrowthFromBaseline: [1],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  start?: boolean,
+  listName: string,
+  regions: string[],
+  timeframe: string[],
+  industries: string[],
+  baselineHeadcount: number[],
+  companyHeadcountGrowthFromBaseline: number[],
+  annualRevenue?: {
+    min: number,
+    max: number,
+    subFilter?: USD
+  },
+  expirationDate?: string | null,
+  maxContacts?: number,
+  maxCreditSpend?: number,
+  notificationCount?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  agent?: {
+    id?: string | null,
+    type?: string | null,
+    name?: string | null,
+    status?: string | null,
+    started?: boolean | null
+  } | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createFirstPersonHiredInCompanyDepartmentAgent
+
+`agents.createFirstPersonHiredInCompanyDepartmentAgent`
+
+Create a first person hired in company department agent.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fuseai.api.agents.createFirstPersonHiredInCompanyDepartmentAgent({
+	body: {
+		listName: 'example',
+		companyDepartment: ['example'],
+		industries: ['example'],
+		regions: ['example'],
+		companyHeadcount: ['example'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  start?: boolean,
+  listName: string,
+  companyDepartment: string[],
+  industries: string[],
+  regions: string[],
+  companyHeadcount: string[],
+  annualRevenue?: {
+    min: number,
+    max: number,
+    subFilter?: USD
+  },
+  numOfFollowers?: string[],
+  expirationDate?: string | null,
+  maxContacts?: number,
+  maxCreditSpend?: number,
+  notificationCount?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  agent?: {
+    id?: string | null,
+    type?: string | null,
+    name?: string | null,
+    status?: string | null,
+    started?: boolean | null
+  } | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createFirstPersonHiredInternationallyAgent
+
+`agents.createFirstPersonHiredInternationallyAgent`
+
+Create a first person hired internationally agent.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fuseai.api.agents.createFirstPersonHiredInternationallyAgent({
+	body: {
+		listName: 'example',
+		industries: ['example'],
+		regions: ['example'],
+		companyHeadcount: ['example'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  start?: boolean,
+  listName: string,
+  industries: string[],
+  regions: string[],
+  companyHeadcount: string[],
+  companyHeadcountGrowth?: {
+    min: number,
+    max: number
+  },
+  annualRevenue?: {
+    min: number,
+    max: number,
+    subFilter?: USD
+  },
+  expirationDate?: string | null,
+  maxContacts?: number,
+  maxCreditSpend?: number,
+  notificationCount?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  agent?: {
+    id?: string | null,
+    type?: string | null,
+    name?: string | null,
+    status?: string | null,
+    started?: boolean | null
+  } | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createFundingAnnouncementsAgent
+
+`agents.createFundingAnnouncementsAgent`
+
+Create a funding announcements agent.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fuseai.api.agents.createFundingAnnouncementsAgent({
+	body: {
+		listName: 'example',
+		fundingRoundTypes: ['example'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  start?: boolean,
+  listName: string,
+  fundingRoundTypes: string[],
+  companyHeadcount?: string[],
+  industries?: string[],
+  companyCountries?: string[],
+  expirationDate?: string | null,
+  maxContacts?: number,
+  maxCreditSpend?: number,
+  notificationCount?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  agent?: {
+    id?: string | null,
+    type?: string | null,
+    name?: string | null,
+    status?: string | null,
+    started?: boolean | null
+  } | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createJobChangesWatcherAgent
+
+`agents.createJobChangesWatcherAgent`
+
+Create a job changes watcher agent.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fuseai.api.agents.createJobChangesWatcherAgent({
+	body: { listName: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  start?: boolean,
+  listId?: string,
+  listIds?: string[],
+  listName: string,
+  frequency?: 30 | 7 | 1,
+  maxContacts?: number,
+  maxCreditSpend?: number,
+  enrichPhone?: boolean,
+  enrichEmail?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  agent?: {
+    id?: string | null,
+    type?: string | null,
+    name?: string | null,
+    status?: string | null,
+    started?: boolean | null
+  } | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createJobPostingInLocationAgent
+
+`agents.createJobPostingInLocationAgent`
+
+Create a job posting in location agent.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fuseai.api.agents.createJobPostingInLocationAgent({
+	body: {
+		listName: 'example',
+		regions: ['example'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  start?: boolean,
+  listName: string,
+  regions: string[],
+  industries?: string[],
+  companyHeadcount?: string[],
+  companyCountries?: string[],
+  expirationDate?: string | null,
+  maxContacts?: number,
+  maxCreditSpend?: number,
+  notificationCount?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  agent?: {
+    id?: string | null,
+    type?: string | null,
+    name?: string | null,
+    status?: string | null,
+    started?: boolean | null
+  } | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createJobPostingsAgent
+
+`agents.createJobPostingsAgent`
+
+Create a job postings agent.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fuseai.api.agents.createJobPostingsAgent({
+	body: {
+		listName: 'example',
+		regions: ['example'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  start?: boolean,
+  listName: string,
+  regions: string[],
+  titles?: string[],
+  descriptions?: string[],
+  companyHeadcount?: string[],
+  companyCountries?: string[],
+  industries?: string[],
+  exactKeywordMatch?: boolean,
+  exactIndustryMatch?: boolean,
+  expirationDate?: string | null,
+  maxContacts?: number,
+  maxCreditSpend?: number,
+  notificationCount?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  agent?: {
+    id?: string | null,
+    type?: string | null,
+    name?: string | null,
+    status?: string | null,
+    started?: boolean | null
+  } | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createLinkedinPostAgent
+
+`agents.createLinkedinPostAgent`
+
+Create a linkedin post agent.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fuseai.api.agents.createLinkedinPostAgent({
+	body: {
+		fieldsToScrape: ['likes'],
+		listName: 'example',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  start?: boolean,
+  postUrl?: string,
+  postUrls?: string[],
+  fieldsToScrape: (likes | comments)[],
+  listName: string,
+  enableRecurring?: boolean,
+  enrichPhone?: boolean,
+  enrichEmail?: boolean,
+  maxCreditSpend?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  agent?: {
+    id?: string | null,
+    type?: string | null,
+    name?: string | null,
+    status?: string | null,
+    started?: boolean | null
+  } | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createLinkedinPostsAgent
+
+`agents.createLinkedinPostsAgent`
+
+Create a linkedin posts agent.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fuseai.api.agents.createLinkedinPostsAgent({
+	body: {
+		keywords: ['example'],
+		listName: 'example',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  start?: boolean,
+  keywords: string[],
+  listName: string,
+  companyHeadcount?: string[],
+  companyCountries?: string[],
+  industries?: string[],
+  authorCompany?: string[],
+  authorTitle?: string[],
+  authorLocation?: string[],
+  actorType?: (person | company)[],
+  reactors?: boolean,
+  detailedReactorData?: boolean,
+  postIntent?: string[],
+  postCategory?: string[],
+  currentCompany?: string[],
+  pastCompany?: string[],
+  currentTitle?: string[],
+  pastTitle?: string[],
+  leadCompanyHeadcount?: string[],
+  leadCompanyCountries?: string[],
+  expirationDate?: string | null,
+  maxContacts?: number,
+  maxCreditSpend?: number,
+  notificationCount?: number,
+  enrichPhone?: boolean,
+  enrichEmail?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  agent?: {
+    id?: string | null,
+    type?: string | null,
+    name?: string | null,
+    status?: string | null,
+    started?: boolean | null
+  } | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createLinkedinProfileAgent
+
+`agents.createLinkedinProfileAgent`
+
+Create a linkedin profile agent.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fuseai.api.agents.createLinkedinProfileAgent({
+	body: {
+		fieldsToScrape: ['likes'],
+		listName: 'example',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  start?: boolean,
+  profileUrl?: string,
+  profileUrls?: string[],
+  fieldsToScrape: (likes | comments)[],
+  maxPosts?: number,
+  includeReposts?: boolean,
+  postedLimit?: 24h | week | month | 3months | year,
+  listName: string,
+  enableRecurring?: boolean,
+  recurringExpiresAt?: string,
+  enrichPhone?: boolean,
+  enrichEmail?: boolean,
+  maxCreditSpend?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  agent?: {
+    id?: string | null,
+    type?: string | null,
+    name?: string | null,
+    status?: string | null,
+    started?: boolean | null
+  } | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createPeopleWatcherAgent
+
+`agents.createPeopleWatcherAgent`
+
+Create a people watcher agent.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fuseai.api.agents.createPeopleWatcherAgent({
+	body: { listName: 'example', eventType: 'linkedin-person-profile-updates' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  start?: boolean,
+  listId?: string,
+  listIds?: string[],
+  listName: string,
+  eventType: linkedin-person-profile-updates | linkedin-person-post-updates | linkedin-person-post-engagement | linkedin-person-open-to-work | linkedin-person-hiring,
+  expirationDate?: string | null,
+  frequency?: number,
+  maxContacts?: number,
+  maxCreditSpend?: number,
+  enrichPhone?: boolean,
+  enrichEmail?: boolean,
+  signalFilters?: {
+    toSeniority?: (Internship | Entry level | Associate | Mid-Senior level | Director | Executive)[],
+    titleKeywords?: string[],
+    keywords?: string[],
+    reactionTypes?: (LIKE | LOVE | INSIGHTFUL | CELEBRATE | SUPPORT | FUNNY)[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  agent?: {
+    id?: string | null,
+    type?: string | null,
+    name?: string | null,
+    status?: string | null,
+    started?: boolean | null
+  } | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createPersonDiscoveryViaFiltersAgent
+
+`agents.createPersonDiscoveryViaFiltersAgent`
+
+Create a person discovery via filters agent.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fuseai.api.agents.createPersonDiscoveryViaFiltersAgent({
+	body: { listName: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  start?: boolean,
+  listName: string,
+  regions?: string[],
+  industries?: string[],
+  currentCompany?: string[],
+  pastCompany?: string[],
+  currentTitle?: string[],
+  pastTitle?: string[],
+  companyHeadcount?: string[],
+  companyCountries?: string[],
+  expirationDate?: string | null,
+  maxContacts?: number,
+  maxCreditSpend?: number,
+  notificationCount?: number,
+  enrichPhone?: boolean,
+  enrichEmail?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  agent?: {
+    id?: string | null,
+    type?: string | null,
+    name?: string | null,
+    status?: string | null,
+    started?: boolean | null
+  } | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createPersonStartingNewJobAgent
+
+`agents.createPersonStartingNewJobAgent`
+
+Create a person starting new job agent.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fuseai.api.agents.createPersonStartingNewJobAgent({
+	body: {
+		listName: 'example',
+		industries: ['example'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  start?: boolean,
+  listName: string,
+  industries: string[],
+  authorCompany?: string[],
+  authorTitle?: string[],
+  currentCompany?: string[],
+  pastCompany?: string[],
+  currentTitle?: string[],
+  pastTitle?: string[],
+  leadCompanyHeadcount?: string[],
+  leadCompanyCountries?: string[],
+  reactors?: boolean,
+  detailedReactorData?: boolean,
+  expirationDate?: string | null,
+  maxContacts?: number,
+  maxCreditSpend?: number,
+  notificationCount?: number,
+  enrichPhone?: boolean,
+  enrichEmail?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  agent?: {
+    id?: string | null,
+    type?: string | null,
+    name?: string | null,
+    status?: string | null,
+    started?: boolean | null
+  } | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createWebMonitorAgent
+
+`agents.createWebMonitorAgent`
+
+Create a web monitor agent.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fuseai.api.agents.createWebMonitorAgent({
+	body: { listName: 'example', entityType: 'person', prompt: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  start?: boolean,
+  listName: string,
+  entityType: person | company,
+  prompt: string,
+  searchPeriod?: 1h | 6h | 1d | 7d,
+  numResults?: number,
+  maxContacts?: number,
+  maxCreditSpend?: number,
+  expirationDate?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  agent?: {
+    id?: string | null,
+    type?: string | null,
+    name?: string | null,
+    status?: string | null,
+    started?: boolean | null
+  } | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`agents.delete`
+
+Delete an agent (409 while a run is processing). Deletes the agent and tears down the provider subscriptions behind it. The results list it built and the rows already delivered are KEPT — delete the list separately if you want them gone. Drafts delete immediately. An agent whose run is in progress (`status: processing`) answers 409 AGENT_PROCESSING; wait until it reads `active` or `paused` and retry. Nothing is refunded, and a deleted agent is not recoverable — duplicate it first if you may want it back. Answers 204 with no body.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fuseai.api.agents.delete({ agentId: 'aaaaaaaaaaaaaaaaaaaaaaaa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentId` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## duplicateAgent
+
+`agents.duplicateAgent`
+
+Copy an agent as a fresh draft.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fuseai.api.agents.duplicateAgent({ agentId: 'aaaaaaaaaaaaaaaaaaaaaaaa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentId` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  agent?: {
+    id?: string | null,
+    type?: string | null | null,
+    name?: string | null,
+    status?: string | null,
+    config?: Record<string, JsonValue> | null,
+    isReconstructed?: boolean | null,
+    lossyFields?: string[] | null,
+    sourceLists?: {
+      id?: string | null,
+      name?: any | null
+    }[] | null
+  } | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`agents.get`
+
+An agent's config as the drawer shows it.
+
+**Risk:** `read`
+
+```ts
+await corsair.fuseai.api.agents.get({ agentId: 'aaaaaaaaaaaaaaaaaaaaaaaa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="agent full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null | null,
+  name?: string | null,
+  status?: string | null,
+  config?: Record<string, JsonValue> | null,
+  isReconstructed?: boolean | null,
+  lossyFields?: string[] | null,
+  sourceLists?: {
+    id?: string | null,
+    name?: any | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`agents.list`
+
+The token owner's agents across every kind.
+
+**Risk:** `read`
+
+```ts
+await corsair.fuseai.api.agents.list({ limit: 1, pageNum: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `pageNum` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agents` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="agents full type">
+
+```text
+{
+  id?: string | null,
+  type?: any | null,
+  name?: string | null,
+  status?: string | null,
+  entityType?: string | null,
+  listId?: any | null,
+  sourceListIds?: string[] | null,
+  contactsFound?: number | null,
+  maxContacts?: any | null,
+  expirationDate?: any | null,
+  folderId?: any | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  pageNum?: number | null,
+  totalPages?: number | null,
+  totalRecords?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAgentTypes
+
+`agents.listAgentTypes`
+
+The agent kinds the wizard offers. The 18 agent kinds this API can create, grouped by `category`: `signal` (13 market monitors watching job changes, LinkedIn posts, job postings, headcount, funding or the open web), `watcher` (3 kinds that watch the people or companies of one of your EXISTING lists) and `scrape` (2 one-shot LinkedIn engagement scrapes). `type` is the slug to POST to `/business/agents/{type}`; that operation's request body is the kind's own config. Static catalogue — it reads no account data and never changes between calls. Counts against the agents rate-limit bucket (30/min, 2,000/day).
+
+**Risk:** `read`
+
+```ts
+await corsair.fuseai.api.agents.listAgentTypes({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `signalTypes` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="signalTypes full type">
+
+```text
+{
+  type?: string | null,
+  title?: string | null,
+  category?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## pauseAgent
+
+`agents.pauseAgent`
+
+Pause an agent (one-way, there is no resume). Pauses a running agent: its provider subscriptions (for a scrape, its recurring schedule) stop, `status` becomes `paused`, and no further results are delivered or billed. Already-delivered rows stay in the results list. This is one-way through the API: `activate` only accepts drafts, so a paused agent cannot be resumed here; duplicate it and activate the copy instead. A draft has nothing to pause and is refused with 409 AGENT_NOT_RUNNING (pausing one would strand it: activate takes drafts only). An agent that has already expired can still be paused and answers 200. Answers 200 with the agent as GET returns it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fuseai.api.agents.pauseAgent({ agentId: 'aaaaaaaaaaaaaaaaaaaaaaaa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentId` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  agent?: {
+    id?: string | null,
+    type?: string | null | null,
+    name?: string | null,
+    status?: string | null,
+    config?: Record<string, JsonValue> | null,
+    isReconstructed?: boolean | null,
+    lossyFields?: string[] | null,
+    sourceLists?: {
+      id?: string | null,
+      name?: any | null
+    }[] | null
+  } | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`agents.update`
+
+Update a draft agent's config (partial).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fuseai.api.agents.update({
+	agentId: 'aaaaaaaaaaaaaaaaaaaaaaaa',
+	body: { prompt: 'Track announcements from approved sources' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  listName?: string,
+  entityType?: person | company,
+  prompt?: string,
+  searchPeriod?: 1h | 6h | 1d | 7d,
+  numResults?: number,
+  maxContacts?: number,
+  maxCreditSpend?: number,
+  expirationDate?: string | null
+} | {
+  listName?: string,
+  industries?: string[],
+  authorCompany?: string[],
+  authorTitle?: string[],
+  currentCompany?: string[],
+  pastCompany?: string[],
+  currentTitle?: string[],
+  pastTitle?: string[],
+  leadCompanyHeadcount?: string[],
+  leadCompanyCountries?: string[],
+  reactors?: boolean,
+  detailedReactorData?: boolean,
+  expirationDate?: string | null,
+  maxContacts?: number,
+  maxCreditSpend?: number,
+  notificationCount?: number,
+  enrichPhone?: boolean,
+  enrichEmail?: boolean
+} | {
+  keywords?: string[],
+  listName?: string,
+  companyHeadcount?: string[],
+  companyCountries?: string[],
+  industries?: string[],
+  authorCompany?: string[],
+  authorTitle?: string[],
+  authorLocation?: string[],
+  actorType?: (person | company)[],
+  reactors?: boolean,
+  detailedReactorData?: boolean,
+  postIntent?: string[],
+  postCategory?: string[],
+  currentCompany?: string[],
+  pastCompany?: string[],
+  currentTitle?: string[],
+  pastTitle?: string[],
+  leadCompanyHeadcount?: string[],
+  leadCompanyCountries?: string[],
+  expirationDate?: string | null,
+  maxContacts?: number,
+  maxCreditSpend?: number,
+  notificationCount?: number,
+  enrichPhone?: boolean,
+  enrichEmail?: boolean
+} | {
+  listName?: string,
+  regions?: string[],
+  industries?: string[],
+  currentCompany?: string[],
+  pastCompany?: string[],
+  currentTitle?: string[],
+  pastTitle?: string[],
+  companyHeadcount?: string[],
+  companyCountries?: string[],
+  expirationDate?: string | null,
+  maxContacts?: number,
+  maxCreditSpend?: number,
+  notificationCount?: number,
+  enrichPhone?: boolean,
+  enrichEmail?: boolean
+} | {
+  listName?: string,
+  regions?: string[],
+  titles?: string[],
+  descriptions?: string[],
+  companyHeadcount?: string[],
+  companyCountries?: string[],
+  industries?: string[],
+  exactKeywordMatch?: boolean,
+  exactIndustryMatch?: boolean,
+  expirationDate?: string | null,
+  maxContacts?: number,
+  maxCreditSpend?: number,
+  notificationCount?: number
+} | {
+  listName?: string,
+  regions?: string[],
+  industries?: string[],
+  companyHeadcount?: string[],
+  companyCountries?: string[],
+  expirationDate?: string | null,
+  maxContacts?: number,
+  maxCreditSpend?: number,
+  notificationCount?: number
+} | {
+  listName?: string,
+  companyDepartment?: string[],
+  industries?: string[],
+  regions?: string[],
+  companyHeadcount?: string[],
+  annualRevenue?: {
+    min: number,
+    max: number,
+    subFilter?: USD
+  },
+  numOfFollowers?: string[],
+  expirationDate?: string | null,
+  maxContacts?: number,
+  maxCreditSpend?: number,
+  notificationCount?: number
+} | {
+  listName?: string,
+  industries?: string[],
+  regions?: string[],
+  companyHeadcount?: string[],
+  companyHeadcountGrowth?: {
+    min: number,
+    max: number
+  },
+  annualRevenue?: {
+    min: number,
+    max: number,
+    subFilter?: USD
+  },
+  expirationDate?: string | null,
+  maxContacts?: number,
+  maxCreditSpend?: number,
+  notificationCount?: number
+} | {
+  listName?: string,
+  companyHeadcountGrowth?: {
+    min: number,
+    max: number
+  },
+  industries?: string[],
+  regions?: string[],
+  companyHeadcount?: string[],
+  companyCountries?: string[],
+  annualRevenue?: {
+    min: number,
+    max: number,
+    subFilter?: USD
+  },
+  expirationDate?: string | null,
+  maxContacts?: number,
+  maxCreditSpend?: number,
+  notificationCount?: number
+} | {
+  listName?: string,
+  regions?: string[],
+  timeframe?: string[],
+  industries?: string[],
+  baselineHeadcount?: number[],
+  companyHeadcountGrowthFromBaseline?: number[],
+  annualRevenue?: {
+    min: number,
+    max: number,
+    subFilter?: USD
+  },
+  expirationDate?: string | null,
+  maxContacts?: number,
+  maxCreditSpend?: number,
+  notificationCount?: number
+} | {
+  listName?: string,
+  departmentHeadcount?: {
+    min: number,
+    max: number,
+    department: string
+  },
+  industries?: string[],
+  regions?: string[],
+  companyHeadcount?: string[],
+  annualRevenue?: {
+    min: number,
+    max: number,
+    subFilter?: USD
+  },
+  expirationDate?: string | null,
+  maxContacts?: number,
+  maxCreditSpend?: number,
+  notificationCount?: number
+} | {
+  listName?: string,
+  fundingRoundTypes?: string[],
+  companyHeadcount?: string[],
+  industries?: string[],
+  companyCountries?: string[],
+  expirationDate?: string | null,
+  maxContacts?: number,
+  maxCreditSpend?: number,
+  notificationCount?: number
+} | {
+  listId?: string,
+  listIds?: string[],
+  listName?: string,
+  eventType?: linkedin-person-profile-updates | linkedin-person-post-updates | linkedin-person-post-engagement | linkedin-person-open-to-work | linkedin-person-hiring,
+  expirationDate?: string | null,
+  frequency?: number,
+  maxContacts?: number,
+  maxCreditSpend?: number,
+  enrichPhone?: boolean,
+  enrichEmail?: boolean,
+  signalFilters?: {
+    toSeniority?: (Internship | Entry level | Associate | Mid-Senior level | Director | Executive)[],
+    titleKeywords?: string[],
+    keywords?: string[],
+    reactionTypes?: (LIKE | LOVE | INSIGHTFUL | CELEBRATE | SUPPORT | FUNNY)[]
+  }
+} | {
+  listId?: string,
+  listIds?: string[],
+  listName?: string,
+  eventType?: company-watch-linkedin-job-postings | company-watch-linkedin-posts | company-watch-press-mentions | company-watch-funding-milestones | company-watch-new-hires | company-watch-status-changes | company-watch-new-technologies | company-watch-acquisitions | company-watch-layoffs,
+  expirationDate?: string | null,
+  keywords?: string[],
+  jobPostingLocationTypes?: (remote | on_site | hybrid)[],
+  signalFilters?: {
+    titleKeywords?: string[],
+    minNewHires?: number,
+    toStatuses?: (acquired | ipo | closed | subsidiary | operating)[],
+    technologies?: string[],
+    minPriceUsd?: number,
+    minPeopleAffected?: number,
+    minPercentAffected?: number
+  },
+  enrichPhone?: boolean,
+  enrichEmail?: boolean,
+  frequency?: number,
+  maxContacts?: number,
+  maxCreditSpend?: number
+} | {
+  listId?: string,
+  listIds?: string[],
+  listName?: string,
+  frequency?: 30 | 7 | 1,
+  maxContacts?: number,
+  maxCreditSpend?: number,
+  enrichPhone?: boolean,
+  enrichEmail?: boolean
+} | {
+  profileUrl?: string,
+  profileUrls?: string[],
+  fieldsToScrape?: (likes | comments)[],
+  maxPosts?: number,
+  includeReposts?: boolean,
+  postedLimit?: 24h | week | month | 3months | year,
+  listName?: string,
+  enableRecurring?: boolean,
+  recurringExpiresAt?: string,
+  enrichPhone?: boolean,
+  enrichEmail?: boolean,
+  maxCreditSpend?: number
+} | {
+  postUrl?: string,
+  postUrls?: string[],
+  fieldsToScrape?: (likes | comments)[],
+  listName?: string,
+  enableRecurring?: boolean,
+  enrichPhone?: boolean,
+  enrichEmail?: boolean,
+  maxCreditSpend?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  agent?: {
+    id?: string | null,
+    type?: string | null | null,
+    name?: string | null,
+    status?: string | null,
+    config?: Record<string, JsonValue> | null,
+    isReconstructed?: boolean | null,
+    lossyFields?: string[] | null,
+    sourceLists?: {
+      id?: string | null,
+      name?: any | null
+    }[] | null
+  } | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
