@@ -1,0 +1,1745 @@
+---
+title: "Digits API: Workflow Bills"
+sidebarTitle: "Workflow Bills"
+description: "Digits API reference for Workflow Bills: 11 `digits.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Digits API reference](/plugins/digits/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## approve
+
+`workflowBills.approve`
+
+Approve one or more bills awaiting approval. Requires scope: `bills:manage`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.digits.api.workflowBills.approve({
+	entity: {},
+	bills: [{ billId: 'example' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entity` | `object` | Yes | Client organization and entity that owns the bills. |
+| `bills` | `object[]` | Yes | Bills to approve. If any bill cannot be approved, the request fails and no bills are approved. |
+
+<AccordionGroup>
+<Accordion title="entity full type">
+
+```text
+{
+  clientOrganizationExternalId?: string,
+  clientOrganizationId?: string,
+  clientEntityExternalId?: string,
+  clientEntityId?: string
+}
+```
+</Accordion>
+
+<Accordion title="bills full type">
+
+```text
+{
+  billId: string,
+  userId?: string,
+  userExternalId?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | One result per requested bill, in the same order as the request. |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  billId?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`workflowBills.delete`
+
+Delete one or more pre-approval bills. Requires scope: `bills:manage`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.digits.api.workflowBills.delete({
+	entity: {},
+	bills: [{ billId: 'example' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entity` | `object` | Yes | Client organization and entity that owns the bills. |
+| `bills` | `object[]` | Yes | Bills to delete. |
+| `userId` | `string` | No | — |
+| `userExternalId` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="entity full type">
+
+```text
+{
+  clientOrganizationExternalId?: string,
+  clientOrganizationId?: string,
+  clientEntityExternalId?: string,
+  clientEntityId?: string
+}
+```
+</Accordion>
+
+<Accordion title="bills full type">
+
+```text
+{
+  billId: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  billId?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`workflowBills.get`
+
+Get a workflow bill by its Digits-assigned ID. Requires scope: `bills:manage`.
+
+**Risk:** `read`
+
+```ts
+await corsair.digits.api.workflowBills.get({
+	entity: {},
+	id: 'doc_8f2k1x9q',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entity` | `object` | Yes | Client organization and entity that owns the bill. |
+| `id` | `string` | Yes | Bill's Digits-assigned identifier. |
+
+<AccordionGroup>
+<Accordion title="entity full type">
+
+```text
+{
+  clientOrganizationExternalId?: string,
+  clientOrganizationId?: string,
+  clientEntityExternalId?: string,
+  clientEntityId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Bill's Digits-assigned ID. |
+| `externalId` | `object \| null` | No | Bill's caller- or source-assigned ID, when the bill came from an external source. |
+| `entityId` | `string \| null` | No | Digits-assigned ID of the legal entity that owns this bill. |
+| `entityExternalId` | `string \| null` | No | Caller-assigned ID of the legal entity that owns this bill, when set. |
+| `status` | `string \| null` | No | Public workflow status for this bill. |
+| `source` | `string \| null` | No | Public source label for where this bill originated, for example API, UI, or EMAIL. |
+| `documentHash` | `string \| null` | No | Computed content hash of the bill document, when available. |
+| `documentUrl` | `string \| null` | No | URL for accessing the bill document, when available. |
+| `thumbnailUrl` | `string \| null` | No | URL for accessing a thumbnail image of the bill document, when available. |
+| `invoiceNumber` | `string \| null` | No | Invoice number shown on the vendor bill. |
+| `billDate` | `string \| null` | No | Date the vendor bill was issued. |
+| `dueDate` | `string \| null` | No | Date the vendor bill is due. |
+| `scheduledPaymentDate` | `string \| null` | No | Date this bill is scheduled for payment. |
+| `scheduledSendForApprovalDate` | `string \| null` | No | Date this bill is scheduled to be sent for approval. Present only when status is ScheduledToBeSentForApproval. |
+| `amount` | `object \| null` | No | Current total amount due on the bill, before Digits payment fees. |
+| `vendor` | `object \| null` | No | Vendor or payee associated with the bill. |
+| `lineItems` | `object[] \| null` | No | Accounting line items for the bill. |
+| `memo` | `string \| null` | No | Free-form memo associated with the bill. |
+| `referenceNumber` | `string \| null` | No | Payment reference number for externally managed or manually recorded payments. |
+| `billPaymentId` | `string \| null` | No | Current payment record for this bill, when one has been created. |
+| `statusAt` | `string \| null` | No | Time this bill entered its current status. |
+| `createdAt` | `string \| null` | No | Time this bill was created in Digits. |
+| `updatedAt` | `string \| null` | No | Time this bill was last updated in Digits. |
+| `selectedDestinationPaymentInstrument` | `object \| null` | No | Selected vendor destination payment instrument for this bill, when one has been selected. |
+| `selectedSourcePaymentInstrument` | `object \| null` | No | Selected source payment instrument used to fund this bill payment, when one has been selected. |
+| `externalPayment` | `object \| null` | No | External payment recorded against this bill, when an externally managed payment has been recorded. |
+| `approvers` | `object[] \| null` | No | Users assigned to approve this bill. |
+
+<AccordionGroup>
+<Accordion title="externalId full type">
+
+```text
+{
+  issuer?: string | null,
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="amount full type">
+
+```text
+{
+  amount?: number | null,
+  code?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="vendor full type">
+
+```text
+{
+  partyId?: string | null,
+  externalId?: {
+    issuer?: string | null,
+    id?: string | null
+  } | null,
+  name?: string | null,
+  email?: string | null,
+  address?: {
+    line1?: string | null,
+    line2?: string | null,
+    city?: string | null,
+    state?: string | null,
+    postalCode?: string | null,
+    country?: string | null
+  } | null,
+  paymentInstruments?: {
+    id?: string | null,
+    currencyCode?: string | null,
+    nickname?: string | null,
+    createdAt?: string | null,
+    isDefault?: boolean | null,
+    bankAccount?: {
+      institutionName?: string | null,
+      ach?: {
+        routingNumber?: string | null,
+        accountNumber?: string | null
+      } | null,
+      wire?: {
+        routingNumber?: string | null,
+        accountNumber?: string | null
+      } | null,
+      beneficiaryName?: string | null,
+      beneficiaryAddress?: {
+        line1?: string | null,
+        line2?: string | null,
+        city?: string | null,
+        state?: string | null,
+        postalCode?: string | null,
+        country?: string | null
+      } | null,
+      accountType?: string | null
+    } | null,
+    check?: {
+      address?: {
+        line1?: string | null,
+        line2?: string | null,
+        city?: string | null,
+        state?: string | null,
+        postalCode?: string | null,
+        country?: string | null
+      } | null,
+      recipientName?: string | null,
+      deliverySpeed?: string | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="lineItems full type">
+
+```text
+{
+  id?: string | null,
+  externalId?: {
+    issuer?: string | null,
+    id?: string | null
+  } | null,
+  position?: number | null,
+  name?: string | null,
+  description?: string | null,
+  amount?: {
+    amount?: number | null,
+    code?: string | null
+  } | null,
+  quantity?: number | null,
+  unitPrice?: {
+    amount?: number | null,
+    code?: string | null
+  } | null,
+  categoryId?: string | null,
+  departmentId?: string | null,
+  locationId?: string | null,
+  productId?: string | null,
+  categoryName?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="selectedDestinationPaymentInstrument full type">
+
+```text
+{
+  id?: string | null,
+  currencyCode?: string | null,
+  nickname?: string | null,
+  createdAt?: string | null,
+  isDefault?: boolean | null,
+  bankAccount?: {
+    institutionName?: string | null,
+    ach?: {
+      routingNumber?: string | null,
+      accountNumber?: string | null
+    } | null,
+    wire?: {
+      routingNumber?: string | null,
+      accountNumber?: string | null
+    } | null,
+    beneficiaryName?: string | null,
+    beneficiaryAddress?: {
+      line1?: string | null,
+      line2?: string | null,
+      city?: string | null,
+      state?: string | null,
+      postalCode?: string | null,
+      country?: string | null
+    } | null,
+    accountType?: string | null
+  } | null,
+  check?: {
+    address?: {
+      line1?: string | null,
+      line2?: string | null,
+      city?: string | null,
+      state?: string | null,
+      postalCode?: string | null,
+      country?: string | null
+    } | null,
+    recipientName?: string | null,
+    deliverySpeed?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="selectedSourcePaymentInstrument full type">
+
+```text
+{
+  id?: string | null,
+  externalId?: {
+    issuer?: string | null,
+    id?: string | null
+  } | null,
+  currencyCode?: string | null,
+  nickname?: string | null,
+  createdAt?: string | null,
+  fundsFlow?: string | null,
+  bankAccount?: {
+    accountType?: string | null,
+    accountHolderName?: string | null,
+    institutionName?: string | null,
+    wire?: {
+      routingMask?: string | null,
+      accountMask?: string | null
+    } | null,
+    ach?: {
+      routingMask?: string | null,
+      accountMask?: string | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="externalPayment full type">
+
+```text
+{
+  id?: string | null,
+  amount?: {
+    amount?: number | null,
+    code?: string | null
+  } | null,
+  paidAt?: string | null,
+  referenceNumber?: string | null,
+  destinationPaymentInstrument?: {
+    id?: string | null,
+    currencyCode?: string | null,
+    nickname?: string | null,
+    createdAt?: string | null,
+    isDefault?: boolean | null,
+    bankAccount?: {
+      institutionName?: string | null,
+      ach?: {
+        routingNumber?: string | null,
+        accountNumber?: string | null
+      } | null,
+      wire?: {
+        routingNumber?: string | null,
+        accountNumber?: string | null
+      } | null,
+      beneficiaryName?: string | null,
+      beneficiaryAddress?: {
+        line1?: string | null,
+        line2?: string | null,
+        city?: string | null,
+        state?: string | null,
+        postalCode?: string | null,
+        country?: string | null
+      } | null,
+      accountType?: string | null
+    } | null,
+    check?: {
+      address?: {
+        line1?: string | null,
+        line2?: string | null,
+        city?: string | null,
+        state?: string | null,
+        postalCode?: string | null,
+        country?: string | null
+      } | null,
+      recipientName?: string | null,
+      deliverySpeed?: string | null
+    } | null
+  } | null,
+  sourcePaymentInstrument?: {
+    id?: string | null,
+    externalId?: {
+      issuer?: string | null,
+      id?: string | null
+    } | null,
+    currencyCode?: string | null,
+    nickname?: string | null,
+    createdAt?: string | null,
+    fundsFlow?: string | null,
+    bankAccount?: {
+      accountType?: string | null,
+      accountHolderName?: string | null,
+      institutionName?: string | null,
+      wire?: {
+        routingMask?: string | null,
+        accountMask?: string | null
+      } | null,
+      ach?: {
+        routingMask?: string | null,
+        accountMask?: string | null
+      } | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="approvers full type">
+
+```text
+{
+  userId?: string | null,
+  name?: string | null,
+  userExternalId?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## ingest
+
+`workflowBills.ingest`
+
+Ingest one vendor bill document for asynchronous processing. Repeating an equivalent request with the same external ID returns the existing bill and attempt identities; a different request with that external ID is rejected. Requires scope: `bills:manage`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.digits.api.workflowBills.ingest({
+	entity: {},
+	externalId: 'example',
+	document: { fileName: 'example', contentType: 'example', contents: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entity` | `object` | Yes | Client organization and entity that owns the bill. |
+| `userId` | `string` | No | User's Digits-assigned ID. |
+| `userExternalId` | `string` | No | User's caller-assigned ID, resolved on the backend. |
+| `externalId` | `string` | Yes | Caller-assigned bill ID. Together with the resolved application data source, this is the stable replay and conflict boundary. |
+| `vendor` | `object` | No | Existing vendor selector or vendor definition. A new external ID creates the vendor. For an existing external ID, stored profile fields remain authoritative while new payment destinations may still be added. Omit to use the vendor extracted from the document and best-effort data-source matching. |
+| `document` | `object` | Yes | The single document to ingest. |
+| `invoiceNumber` | `string` | No | Authoritative invoice number. Omit to use the extracted value. |
+| `referenceNumber` | `string` | No | Authoritative reference number. Omit when the bill has no caller-assigned reference. |
+| `billDate` | `string` | No | Authoritative bill date. Omit to use the extracted value. |
+| `dueDate` | `string` | No | Authoritative due date. Omit to use the extracted value. |
+| `memo` | `string` | No | Authoritative memo. Omit to use the extracted value. |
+| `approverUserId` | `string` | No | Authoritative Digits-assigned approver user ID. Omit to use workflow defaults. |
+
+<AccordionGroup>
+<Accordion title="entity full type">
+
+```text
+{
+  clientOrganizationExternalId?: string,
+  clientOrganizationId?: string,
+  clientEntityExternalId?: string,
+  clientEntityId?: string
+}
+```
+</Accordion>
+
+<Accordion title="vendor full type">
+
+```text
+{
+  externalId?: string,
+  externalVendor?: {
+    externalId: string,
+    name: string,
+    email: string,
+    destinations?: {
+      isDefault?: boolean,
+      ach?: {
+        accountNumber: string,
+        routingNumber: string,
+        institutionName?: string
+      },
+      wire?: {
+        accountNumber: string,
+        routingNumber: string,
+        institutionName: string,
+        beneficiaryName: string,
+        beneficiaryAddress: {
+          line1?: string,
+          line2?: string,
+          city?: string,
+          state?: string,
+          postalCode?: string,
+          country?: string
+        },
+        accountType: Unknown | Checking | Savings
+      },
+      check?: {
+        recipientName: string,
+        address: {
+          line1?: string,
+          line2?: string,
+          city?: string,
+          state?: string,
+          postalCode?: string,
+          country?: string
+        },
+        deliverySpeed?: DeliverySpeedUnspecified | Regular | Expedited | Overnight
+      }
+    }[],
+    phoneNumber?: string,
+    address?: {
+      line1?: string,
+      line2?: string,
+      city?: string,
+      state?: string,
+      postalCode?: string,
+      country?: string
+    }
+  }
+}
+```
+</Accordion>
+
+<Accordion title="document full type">
+
+```text
+{
+  fileName: string,
+  contentType: string,
+  contents: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `billId` | `string \| null` | No | Stable Digits-assigned bill ID, preserved across failed-attempt retries. |
+| `ingestionAttemptId` | `string \| null` | No | Ingestion attempt ID. This is also the durable acceptance-operation ID and changes only when retrying an attempt that reached IngestionFailed. |
+
+
+
+---
+
+## pay
+
+`workflowBills.pay`
+
+Pay one or more approved bills, either through Digits-managed payment rails or by recording an external/manual payment. Requires scope: `bills:manage`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.digits.api.workflowBills.pay({
+	entity: {},
+	bills: [{ billId: 'example' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entity` | `object` | Yes | Client organization and entity that owns the bills. |
+| `bills` | `object[]` | Yes | Bills to pay; each must be in Approved status. Bills that are already paid are skipped as no-ops, so repeating a request is safe. The request is validated as a whole; if any bill is in any other status, no payments are initiated. At most 1000 bills per call; larger batches are rejected with InvalidArgument. |
+| `userId` | `string` | No | User's Digits-assigned ID. |
+| `userExternalId` | `string` | No | User's caller-assigned ID, resolved on the backend. |
+
+<AccordionGroup>
+<Accordion title="entity full type">
+
+```text
+{
+  clientOrganizationExternalId?: string,
+  clientOrganizationId?: string,
+  clientEntityExternalId?: string,
+  clientEntityId?: string
+}
+```
+</Accordion>
+
+<Accordion title="bills full type">
+
+```text
+{
+  billId: string,
+  external?: {
+    amount?: {
+      amount: number,
+      code: string
+    },
+    paidAt?: string,
+    referenceNumber?: string,
+    destinationPaymentInstrumentId?: string,
+    idempotencyKey: string,
+    deliverySpeed?: DeliverySpeedUnspecified | Regular | Expedited | Overnight
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bills` | `object[] \| null` | No | The full workflow bill for each paid or scheduled bill, in the same order as the request. Includes server-selected details such as the payment record, scheduled payment date, and destination instrument. |
+
+<AccordionGroup>
+<Accordion title="bills full type">
+
+```text
+{
+  id?: string | null,
+  externalId?: {
+    issuer?: string | null,
+    id?: string | null
+  } | null,
+  entityId?: string | null,
+  entityExternalId?: string | null,
+  status?: string | null,
+  source?: string | null,
+  documentHash?: string | null,
+  documentUrl?: string | null,
+  thumbnailUrl?: string | null,
+  invoiceNumber?: string | null,
+  billDate?: string | null,
+  dueDate?: string | null,
+  scheduledPaymentDate?: string | null,
+  scheduledSendForApprovalDate?: string | null,
+  amount?: {
+    amount?: number | null,
+    code?: string | null
+  } | null,
+  vendor?: {
+    partyId?: string | null,
+    externalId?: {
+      issuer?: string | null,
+      id?: string | null
+    } | null,
+    name?: string | null,
+    email?: string | null,
+    address?: {
+      line1?: string | null,
+      line2?: string | null,
+      city?: string | null,
+      state?: string | null,
+      postalCode?: string | null,
+      country?: string | null
+    } | null,
+    paymentInstruments?: {
+      id?: string | null,
+      currencyCode?: string | null,
+      nickname?: string | null,
+      createdAt?: string | null,
+      isDefault?: boolean | null,
+      bankAccount?: {
+        institutionName?: string | null,
+        ach?: {
+          routingNumber?: string | null,
+          accountNumber?: string | null
+        } | null,
+        wire?: {
+          routingNumber?: string | null,
+          accountNumber?: string | null
+        } | null,
+        beneficiaryName?: string | null,
+        beneficiaryAddress?: {
+          line1?: string | null,
+          line2?: string | null,
+          city?: string | null,
+          state?: string | null,
+          postalCode?: string | null,
+          country?: string | null
+        } | null,
+        accountType?: string | null
+      } | null,
+      check?: {
+        address?: {
+          line1?: string | null,
+          line2?: string | null,
+          city?: string | null,
+          state?: string | null,
+          postalCode?: string | null,
+          country?: string | null
+        } | null,
+        recipientName?: string | null,
+        deliverySpeed?: string | null
+      } | null
+    }[] | null
+  } | null,
+  lineItems?: {
+    id?: string | null,
+    externalId?: {
+      issuer?: string | null,
+      id?: string | null
+    } | null,
+    position?: number | null,
+    name?: string | null,
+    description?: string | null,
+    amount?: {
+      amount?: number | null,
+      code?: string | null
+    } | null,
+    quantity?: number | null,
+    unitPrice?: {
+      amount?: number | null,
+      code?: string | null
+    } | null,
+    categoryId?: string | null,
+    departmentId?: string | null,
+    locationId?: string | null,
+    productId?: string | null,
+    categoryName?: string | null
+  }[] | null,
+  memo?: string | null,
+  referenceNumber?: string | null,
+  billPaymentId?: string | null,
+  statusAt?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  selectedDestinationPaymentInstrument?: {
+    id?: string | null,
+    currencyCode?: string | null,
+    nickname?: string | null,
+    createdAt?: string | null,
+    isDefault?: boolean | null,
+    bankAccount?: {
+      institutionName?: string | null,
+      ach?: {
+        routingNumber?: string | null,
+        accountNumber?: string | null
+      } | null,
+      wire?: {
+        routingNumber?: string | null,
+        accountNumber?: string | null
+      } | null,
+      beneficiaryName?: string | null,
+      beneficiaryAddress?: {
+        line1?: string | null,
+        line2?: string | null,
+        city?: string | null,
+        state?: string | null,
+        postalCode?: string | null,
+        country?: string | null
+      } | null,
+      accountType?: string | null
+    } | null,
+    check?: {
+      address?: {
+        line1?: string | null,
+        line2?: string | null,
+        city?: string | null,
+        state?: string | null,
+        postalCode?: string | null,
+        country?: string | null
+      } | null,
+      recipientName?: string | null,
+      deliverySpeed?: string | null
+    } | null
+  } | null,
+  selectedSourcePaymentInstrument?: {
+    id?: string | null,
+    externalId?: {
+      issuer?: string | null,
+      id?: string | null
+    } | null,
+    currencyCode?: string | null,
+    nickname?: string | null,
+    createdAt?: string | null,
+    fundsFlow?: string | null,
+    bankAccount?: {
+      accountType?: string | null,
+      accountHolderName?: string | null,
+      institutionName?: string | null,
+      wire?: {
+        routingMask?: string | null,
+        accountMask?: string | null
+      } | null,
+      ach?: {
+        routingMask?: string | null,
+        accountMask?: string | null
+      } | null
+    } | null
+  } | null,
+  externalPayment?: {
+    id?: string | null,
+    amount?: {
+      amount?: number | null,
+      code?: string | null
+    } | null,
+    paidAt?: string | null,
+    referenceNumber?: string | null,
+    destinationPaymentInstrument?: {
+      id?: string | null,
+      currencyCode?: string | null,
+      nickname?: string | null,
+      createdAt?: string | null,
+      isDefault?: boolean | null,
+      bankAccount?: {
+        institutionName?: string | null,
+        ach?: {
+          routingNumber?: string | null,
+          accountNumber?: string | null
+        } | null,
+        wire?: {
+          routingNumber?: string | null,
+          accountNumber?: string | null
+        } | null,
+        beneficiaryName?: string | null,
+        beneficiaryAddress?: {
+          line1?: string | null,
+          line2?: string | null,
+          city?: string | null,
+          state?: string | null,
+          postalCode?: string | null,
+          country?: string | null
+        } | null,
+        accountType?: string | null
+      } | null,
+      check?: {
+        address?: {
+          line1?: string | null,
+          line2?: string | null,
+          city?: string | null,
+          state?: string | null,
+          postalCode?: string | null,
+          country?: string | null
+        } | null,
+        recipientName?: string | null,
+        deliverySpeed?: string | null
+      } | null
+    } | null,
+    sourcePaymentInstrument?: {
+      id?: string | null,
+      externalId?: {
+        issuer?: string | null,
+        id?: string | null
+      } | null,
+      currencyCode?: string | null,
+      nickname?: string | null,
+      createdAt?: string | null,
+      fundsFlow?: string | null,
+      bankAccount?: {
+        accountType?: string | null,
+        accountHolderName?: string | null,
+        institutionName?: string | null,
+        wire?: {
+          routingMask?: string | null,
+          accountMask?: string | null
+        } | null,
+        ach?: {
+          routingMask?: string | null,
+          accountMask?: string | null
+        } | null
+      } | null
+    } | null
+  } | null,
+  approvers?: {
+    userId?: string | null,
+    name?: string | null,
+    userExternalId?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## query
+
+`workflowBills.query`
+
+Query workflow bills visible to the caller. Requires scope: `bills:manage`.
+
+**Risk:** `read`
+
+```ts
+await corsair.digits.api.workflowBills.query({
+	entity: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entity` | `object` | Yes | Client organization and entity to scope the list to. |
+| `status` | `(Unknown \| Ingesting \| Draft \| AwaitingApproval \| Approved \| ProcessingPayment \| Paid \| Deleted \| Rejected \| Voided \| Failed \| Refunded \| MarkAsPaid \| ScheduledToBeSentForApproval \| IngestionFailed)[]` | No | Status values to include. Empty returns bills in any status. |
+| `source` | `string[]` | No | Public source labels to include, for example API, UI, or EMAIL. Empty returns bills from any source. |
+| `vendorName` | `string` | No | Vendor name prefix to match. |
+| `dueDateFrom` | `string` | No | Filter to bills due on or after this date. |
+| `dueDateTo` | `string` | No | Filter to bills due on or before this date. |
+| `scheduledPaymentDateFrom` | `string` | No | Filter to bills scheduled for payment on or after this timestamp. |
+| `scheduledPaymentDateTo` | `string` | No | Filter to bills scheduled for payment on or before this timestamp. |
+| `createdAfter` | `string` | No | Filter to bills created after this timestamp. |
+| `createdBefore` | `string` | No | Filter to bills created before this timestamp. |
+| `updatedAfter` | `string` | No | Filter to bills updated after this timestamp. |
+| `updatedBefore` | `string` | No | Filter to bills updated before this timestamp. |
+| `limit` | `number` | No | The number of items to return per request. Default and max size is 100. |
+| `cursor` | `string` | No | Cursor for pagination. |
+| `sort` | `UnknownSort \| CreatedAt \| DueDate \| Amount` | No | Field to sort by. Defaults to CreatedAt. |
+| `order` | `UnknownOrder \| Desc \| Asc` | No | Sort order. Defaults to Desc. |
+
+<AccordionGroup>
+<Accordion title="entity full type">
+
+```text
+{
+  clientOrganizationExternalId?: string,
+  clientOrganizationId?: string,
+  clientEntityExternalId?: string,
+  clientEntityId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bills` | `object[] \| null` | No | Workflow bills visible to the caller. |
+| `next` | `object \| null` | No | Pagination information for the next page of results. |
+
+<AccordionGroup>
+<Accordion title="bills full type">
+
+```text
+{
+  id?: string | null,
+  externalId?: {
+    issuer?: string | null,
+    id?: string | null
+  } | null,
+  entityId?: string | null,
+  entityExternalId?: string | null,
+  status?: string | null,
+  source?: string | null,
+  documentHash?: string | null,
+  documentUrl?: string | null,
+  thumbnailUrl?: string | null,
+  invoiceNumber?: string | null,
+  billDate?: string | null,
+  dueDate?: string | null,
+  scheduledPaymentDate?: string | null,
+  scheduledSendForApprovalDate?: string | null,
+  amount?: {
+    amount?: number | null,
+    code?: string | null
+  } | null,
+  vendor?: {
+    partyId?: string | null,
+    externalId?: {
+      issuer?: string | null,
+      id?: string | null
+    } | null,
+    name?: string | null,
+    email?: string | null,
+    address?: {
+      line1?: string | null,
+      line2?: string | null,
+      city?: string | null,
+      state?: string | null,
+      postalCode?: string | null,
+      country?: string | null
+    } | null,
+    paymentInstruments?: {
+      id?: string | null,
+      currencyCode?: string | null,
+      nickname?: string | null,
+      createdAt?: string | null,
+      isDefault?: boolean | null,
+      bankAccount?: {
+        institutionName?: string | null,
+        ach?: {
+          routingNumber?: string | null,
+          accountNumber?: string | null
+        } | null,
+        wire?: {
+          routingNumber?: string | null,
+          accountNumber?: string | null
+        } | null,
+        beneficiaryName?: string | null,
+        beneficiaryAddress?: {
+          line1?: string | null,
+          line2?: string | null,
+          city?: string | null,
+          state?: string | null,
+          postalCode?: string | null,
+          country?: string | null
+        } | null,
+        accountType?: string | null
+      } | null,
+      check?: {
+        address?: {
+          line1?: string | null,
+          line2?: string | null,
+          city?: string | null,
+          state?: string | null,
+          postalCode?: string | null,
+          country?: string | null
+        } | null,
+        recipientName?: string | null,
+        deliverySpeed?: string | null
+      } | null
+    }[] | null
+  } | null,
+  lineItems?: {
+    id?: string | null,
+    externalId?: {
+      issuer?: string | null,
+      id?: string | null
+    } | null,
+    position?: number | null,
+    name?: string | null,
+    description?: string | null,
+    amount?: {
+      amount?: number | null,
+      code?: string | null
+    } | null,
+    quantity?: number | null,
+    unitPrice?: {
+      amount?: number | null,
+      code?: string | null
+    } | null,
+    categoryId?: string | null,
+    departmentId?: string | null,
+    locationId?: string | null,
+    productId?: string | null,
+    categoryName?: string | null
+  }[] | null,
+  memo?: string | null,
+  referenceNumber?: string | null,
+  billPaymentId?: string | null,
+  statusAt?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  selectedDestinationPaymentInstrument?: {
+    id?: string | null,
+    currencyCode?: string | null,
+    nickname?: string | null,
+    createdAt?: string | null,
+    isDefault?: boolean | null,
+    bankAccount?: {
+      institutionName?: string | null,
+      ach?: {
+        routingNumber?: string | null,
+        accountNumber?: string | null
+      } | null,
+      wire?: {
+        routingNumber?: string | null,
+        accountNumber?: string | null
+      } | null,
+      beneficiaryName?: string | null,
+      beneficiaryAddress?: {
+        line1?: string | null,
+        line2?: string | null,
+        city?: string | null,
+        state?: string | null,
+        postalCode?: string | null,
+        country?: string | null
+      } | null,
+      accountType?: string | null
+    } | null,
+    check?: {
+      address?: {
+        line1?: string | null,
+        line2?: string | null,
+        city?: string | null,
+        state?: string | null,
+        postalCode?: string | null,
+        country?: string | null
+      } | null,
+      recipientName?: string | null,
+      deliverySpeed?: string | null
+    } | null
+  } | null,
+  selectedSourcePaymentInstrument?: {
+    id?: string | null,
+    externalId?: {
+      issuer?: string | null,
+      id?: string | null
+    } | null,
+    currencyCode?: string | null,
+    nickname?: string | null,
+    createdAt?: string | null,
+    fundsFlow?: string | null,
+    bankAccount?: {
+      accountType?: string | null,
+      accountHolderName?: string | null,
+      institutionName?: string | null,
+      wire?: {
+        routingMask?: string | null,
+        accountMask?: string | null
+      } | null,
+      ach?: {
+        routingMask?: string | null,
+        accountMask?: string | null
+      } | null
+    } | null
+  } | null,
+  externalPayment?: {
+    id?: string | null,
+    amount?: {
+      amount?: number | null,
+      code?: string | null
+    } | null,
+    paidAt?: string | null,
+    referenceNumber?: string | null,
+    destinationPaymentInstrument?: {
+      id?: string | null,
+      currencyCode?: string | null,
+      nickname?: string | null,
+      createdAt?: string | null,
+      isDefault?: boolean | null,
+      bankAccount?: {
+        institutionName?: string | null,
+        ach?: {
+          routingNumber?: string | null,
+          accountNumber?: string | null
+        } | null,
+        wire?: {
+          routingNumber?: string | null,
+          accountNumber?: string | null
+        } | null,
+        beneficiaryName?: string | null,
+        beneficiaryAddress?: {
+          line1?: string | null,
+          line2?: string | null,
+          city?: string | null,
+          state?: string | null,
+          postalCode?: string | null,
+          country?: string | null
+        } | null,
+        accountType?: string | null
+      } | null,
+      check?: {
+        address?: {
+          line1?: string | null,
+          line2?: string | null,
+          city?: string | null,
+          state?: string | null,
+          postalCode?: string | null,
+          country?: string | null
+        } | null,
+        recipientName?: string | null,
+        deliverySpeed?: string | null
+      } | null
+    } | null,
+    sourcePaymentInstrument?: {
+      id?: string | null,
+      externalId?: {
+        issuer?: string | null,
+        id?: string | null
+      } | null,
+      currencyCode?: string | null,
+      nickname?: string | null,
+      createdAt?: string | null,
+      fundsFlow?: string | null,
+      bankAccount?: {
+        accountType?: string | null,
+        accountHolderName?: string | null,
+        institutionName?: string | null,
+        wire?: {
+          routingMask?: string | null,
+          accountMask?: string | null
+        } | null,
+        ach?: {
+          routingMask?: string | null,
+          accountMask?: string | null
+        } | null
+      } | null
+    } | null
+  } | null,
+  approvers?: {
+    userId?: string | null,
+    name?: string | null,
+    userExternalId?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="next full type">
+
+```text
+{
+  cursor?: string | null,
+  more?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reject
+
+`workflowBills.reject`
+
+Reject one or more bills awaiting approval. Requires scope: `bills:manage`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.digits.api.workflowBills.reject({
+	entity: {},
+	bills: [{ billId: 'example', comment: 'example' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entity` | `object` | Yes | Client organization and entity that owns the bills. |
+| `bills` | `object[]` | Yes | Bills to reject. If any bill cannot be rejected, the request fails and no bills are rejected. |
+| `userId` | `string` | No | User's Digits-assigned ID. |
+| `userExternalId` | `string` | No | User's caller-assigned ID, resolved on the backend. |
+
+<AccordionGroup>
+<Accordion title="entity full type">
+
+```text
+{
+  clientOrganizationExternalId?: string,
+  clientOrganizationId?: string,
+  clientEntityExternalId?: string,
+  clientEntityId?: string
+}
+```
+</Accordion>
+
+<Accordion title="bills full type">
+
+```text
+{
+  billId: string,
+  comment: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | One result per requested bill, in the same order as the request. |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  billId?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## submit
+
+`workflowBills.submit`
+
+Submit one or more draft bills for approval. Requires scope: `bills:manage`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.digits.api.workflowBills.submit({
+	entity: {},
+	bills: [{ billId: 'example' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entity` | `object` | Yes | Client organization and entity that owns the bills. |
+| `bills` | `object[]` | Yes | Bills to submit. If any bill cannot be submitted, the request fails and no bills are submitted. |
+| `userId` | `string` | No | User's Digits-assigned ID. |
+| `userExternalId` | `string` | No | User's caller-assigned ID, resolved on the backend. |
+
+<AccordionGroup>
+<Accordion title="entity full type">
+
+```text
+{
+  clientOrganizationExternalId?: string,
+  clientOrganizationId?: string,
+  clientEntityExternalId?: string,
+  clientEntityId?: string
+}
+```
+</Accordion>
+
+<Accordion title="bills full type">
+
+```text
+{
+  billId: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | One result per requested bill, in the same order as the request. |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  billId?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sync
+
+`workflowBills.sync`
+
+Create or reconcile 1–100 complete workflow bills as full snapshots. An exact replay returns the same bill identities without an Accounting write; a material update follows the bill's current lifecycle and approver-access policy. Results preserve request order. Validation and payment-destination preflight finish before Accounting. Accounting commits the bill batch atomically, then Payments reconciles destinations atomically, then bill events publish. A failure in a later service does not roll back an earlier service's committed work. Webhook event identity uses the persisted whole-second bill mutation time. Two material updates to the same bill within one second can share a deduplication key and suppress the later webhook. An exact no-op replay cannot recover a missing event after the mutation has committed. Requires scope: `bills:manage`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.digits.api.workflowBills.sync({
+	entity: {},
+	bills: [{
+		externalId: 'example',
+		vendor: {},
+		lineItems: [{
+			amount: { amount: 1, code: 'example' },
+		}],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entity` | `object` | Yes | Client organization and entity that owns every bill in this batch. |
+| `userId` | `string` | No | User's Digits-assigned ID. |
+| `userExternalId` | `string` | No | User's caller-assigned ID, resolved on the backend. |
+| `bills` | `object[]` | Yes | Complete bills in caller order. External bill IDs must be unique within the request and are scoped to the authenticated installed application. |
+
+<AccordionGroup>
+<Accordion title="entity full type">
+
+```text
+{
+  clientOrganizationExternalId?: string,
+  clientOrganizationId?: string,
+  clientEntityExternalId?: string,
+  clientEntityId?: string
+}
+```
+</Accordion>
+
+<Accordion title="bills full type">
+
+```text
+{
+  externalId: string,
+  vendor: {
+    externalId?: string,
+    externalVendor?: {
+      externalId: string,
+      name: string,
+      email: string,
+      destinations?: {
+        isDefault?: boolean,
+        ach?: {
+          accountNumber: string,
+          routingNumber: string,
+          institutionName?: string
+        },
+        wire?: {
+          accountNumber: string,
+          routingNumber: string,
+          institutionName: string,
+          beneficiaryName: string,
+          beneficiaryAddress: {
+            line1?: string,
+            line2?: string,
+            city?: string,
+            state?: string,
+            postalCode?: string,
+            country?: string
+          },
+          accountType: Unknown | Checking | Savings
+        },
+        check?: {
+          recipientName: string,
+          address: {
+            line1?: string,
+            line2?: string,
+            city?: string,
+            state?: string,
+            postalCode?: string,
+            country?: string
+          },
+          deliverySpeed?: DeliverySpeedUnspecified | Regular | Expedited | Overnight
+        }
+      }[],
+      phoneNumber?: string,
+      address?: {
+        line1?: string,
+        line2?: string,
+        city?: string,
+        state?: string,
+        postalCode?: string,
+        country?: string
+      }
+    }
+  },
+  invoiceNumber?: string,
+  billDate?: string,
+  dueDate?: string,
+  memo?: string,
+  approverUserId?: string,
+  lineItems: {
+    externalId?: string,
+    name?: string,
+    description?: string,
+    amount: {
+      amount: number,
+      code: string
+    },
+    quantityValue?: {
+      quantity?: number,
+      quantityMultiplier?: number
+    },
+    unitPrice?: {
+      amount: number,
+      code: string
+    },
+    categoryId?: string,
+    departmentId?: string,
+    locationId?: string,
+    productId?: string
+  }[],
+  referenceNumber?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  billId?: string | null,
+  externalId?: string | null,
+  created?: boolean | null,
+  mutatedAt?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updatePaymentStatus
+
+`workflowBills.updatePaymentStatus`
+
+Report externally managed payment lifecycle updates for one or more bills. Requires scope: `bills:manage`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.digits.api.workflowBills.updatePaymentStatus({
+	entity: {},
+	updates: [{ billId: 'example', status: 'Unknown' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entity` | `object` | Yes | Client organization and entity that owns the bills. |
+| `updates` | `object[]` | Yes | Payment status updates to apply. If any update cannot be applied, the request fails and no updates are applied. |
+| `userId` | `string` | No | User's Digits-assigned ID. |
+| `userExternalId` | `string` | No | User's caller-assigned ID, resolved on the backend. |
+
+<AccordionGroup>
+<Accordion title="entity full type">
+
+```text
+{
+  clientOrganizationExternalId?: string,
+  clientOrganizationId?: string,
+  clientEntityExternalId?: string,
+  clientEntityId?: string
+}
+```
+</Accordion>
+
+<Accordion title="updates full type">
+
+```text
+{
+  billId: string,
+  status: Unknown | Ingesting | Draft | AwaitingApproval | Approved | ProcessingPayment | Paid | Deleted | Rejected | Voided | Failed | Refunded | MarkAsPaid | ScheduledToBeSentForApproval | IngestionFailed,
+  referenceNumber?: string,
+  effectiveAt?: string,
+  note?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | One result per requested update, in the same order as the request. |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  billId?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## void
+
+`workflowBills.void`
+
+Void one or more eligible bills. Requires scope: `bills:manage`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.digits.api.workflowBills.void({
+	entity: {},
+	bills: [{ billId: 'example' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entity` | `object` | Yes | Client organization and entity that owns the bills. |
+| `bills` | `object[]` | Yes | Bills to void. If any bill cannot be voided, the request fails and no bills are voided. |
+| `userId` | `string` | No | User's Digits-assigned ID. |
+| `userExternalId` | `string` | No | User's caller-assigned ID, resolved on the backend. |
+
+<AccordionGroup>
+<Accordion title="entity full type">
+
+```text
+{
+  clientOrganizationExternalId?: string,
+  clientOrganizationId?: string,
+  clientEntityExternalId?: string,
+  clientEntityId?: string
+}
+```
+</Accordion>
+
+<Accordion title="bills full type">
+
+```text
+{
+  billId: string,
+  reason?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | One result per requested bill, in the same order as the request. |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  billId?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
