@@ -365,3 +365,21 @@ it('rejects a resume over the vendor byte limit before contacting Gem', async ()
 	).rejects.toThrow(/too large|bytes|limit/i);
 	expect(wire).not.toHaveBeenCalled();
 });
+
+it('rejects invalid key characters before initializing HTTP headers', async () => {
+	const wire = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json({}));
+	await expect(
+		makeGemRequest(
+			{ key: 'mock-invalid\nsecond-line', options: {} },
+			{
+				method: 'GET',
+				path: '/v0/users',
+			},
+		),
+	).rejects.toThrow(
+		'Gem API key contains characters invalid in an HTTP header',
+	);
+	expect(wire).not.toHaveBeenCalled();
+});

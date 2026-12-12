@@ -144,6 +144,11 @@ export async function makeGemRequest(
 	options: GemRequest,
 ): Promise<GemResponse> {
 	if (!ctx.key && !options.public) throw new AuthMissingError('gem', 'api_key');
+	if (!options.public && !/^[!-~]+$/.test(ctx.key)) {
+		throw new Error(
+			'Gem API key contains characters invalid in an HTTP header',
+		);
+	}
 	const base = baseUrlOf(
 		ctx,
 		await tryGetStoredKey(() => ctx.keys?.get_api_origin?.()),
