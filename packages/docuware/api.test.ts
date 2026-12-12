@@ -1,4 +1,6 @@
+import { randomBytes } from 'node:crypto';
 import { createCorsair } from 'corsair/core';
+import { createIntegrationAndAccount, createTestDatabase } from 'corsair/tests';
 import { docuware } from './index';
 
 const key = process.env.DOCUWARE_ACCESS_TOKEN;
@@ -11,9 +13,23 @@ if (!ready)
 
 (ready ? describe : describe.skip)('DocuWare Cloud API', () => {
 	it('lists organizations for the connected user', async () => {
-		const client = createCorsair({ plugins: [docuware({ key, origin })] });
-		await expect(
-			client.docuware.api.organizations.list({}),
-		).resolves.toMatchObject({ Organization: expect.any(Array) });
+		if (!key || !origin) throw new Error('Missing DocuWare test credentials');
+		const { db, cleanup } = createTestDatabase();
+		try {
+			await createIntegrationAndAccount(db, 'docuware');
+			const { docuware: account } = createCorsair({
+				plugins: [docuware()],
+				database: db,
+				kek: randomBytes(32).toString('base64'),
+			});
+			await account.keys.issue_new_dek();
+			await account.keys.set_api_origin(origin);
+			await account.keys.set_access_token(key);
+			await expect(account.api.organizations.list({})).resolves.toMatchObject({
+				Organization: expect.any(Array),
+			});
+		} finally {
+			cleanup();
+		}
 	});
 });
